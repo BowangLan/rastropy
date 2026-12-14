@@ -1,0 +1,163 @@
+{
+  "sunpy": "8.0.1",
+  "client_sha256": "2e55d224ee1d04f04f8082872e8d4a229194837f3fa945ba25a6703c3566d11d",
+  "astropy": "7.2.4",
+  "numpy": "2.5.5",
+  "payload_sha256": "a10a645c41f3683c70992d03388b196019de54937dc9e567f22c400561936930",
+  "dispatch": [
+    [
+      "time.format",
+      "rust",
+      "ERFA calendar fields; native Unicode assembly",
+      3
+    ],
+    [
+      "time.strptime",
+      "rust",
+      "repeated",
+      3
+    ]
+  ],
+  "same_outputs_and_unchanged_inputs": true,
+  "outputs": {
+    "populated": {
+      "type": "QTable",
+      "meta": {},
+      "columns": [
+        [
+          "Dataset",
+          "Column",
+          "<U7",
+          [
+            4096
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "4f90059c0d3caca9bca71a0ba8032aec5f1130e10e9a6a0a15cd563db963b871"
+        ],
+        [
+          "Start time",
+          "Column",
+          "<U23",
+          [
+            4096
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "dc2ebd061ecf83eea5a482f7c639bf9eac149189b163c35fffa9039cf1b0ab50"
+        ],
+        [
+          "End time",
+          "Column",
+          "<U23",
+          [
+            4096
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "ae7ca2965a6b9fcdf4cb198c37a38093cec819d1ed350fd444be4a08ebc021e3"
+        ],
+        [
+          "URL",
+          "Column",
+          "<U12",
+          [
+            4096
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "534ebd12a3c604dd31ce08f671c56e9f7dc1bbc2b6e0f0eb73a9d4b2b968de11"
+        ]
+      ],
+      "warnings": []
+    },
+    "invalid": {
+      "error": [
+        "ValueError",
+        "day is out of range for month"
+      ],
+      "warnings": []
+    },
+    "missing": {
+      "error": [
+        "KeyError",
+        "'StartTime'"
+      ],
+      "warnings": []
+    },
+    "empty": {
+      "error": [
+        "TypeError",
+        "Expected type is string, a bytes-like object or a sequence of these. Got dtype 'f'"
+      ],
+      "warnings": []
+    },
+    "absent": {
+      "type": "QTable",
+      "meta": {},
+      "columns": [
+        [
+          "Dataset",
+          "Column",
+          "float64",
+          [
+            0
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "Start time",
+          "Column",
+          "float64",
+          [
+            0
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "End time",
+          "Column",
+          "float64",
+          [
+            0
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "URL",
+          "Column",
+          "float64",
+          [
+            0
+          ],
+          "None",
+          null,
+          null,
+          {},
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      ],
+      "warnings": []
+    }
+  }
+}
