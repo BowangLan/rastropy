@@ -77,7 +77,13 @@ frequency, native dispatch, or the fraction of astronomers reached.
 For Python timestamps, `with rastropy.accelerate_datetime():` enables
 batch conversion on existing Astropy `Time` and `TimeDelta` aliases.
 The [datetime guide](docs/time.md#python-datetime-and-timedelta-batches)
-shows how to check which operations used Rust.
+shows how to check which operations used Rust. In the
+[NEOWISE and Fermi benchmark](docs/benchmarks/development257/REPORT.md)
+all 180 worker records matched the stock output checks. Reading 65,536
+visits and returning UTC-aware Python datetimes took 23.01 s with Astropy
+and 37.7 ms with Rastropy on one machine. The two independent Astropy
+controls varied beyond the preset limit. None of the nine primary
+comparisons qualified for a 100× claim.
 
 The [ZTF and Palomar study](docs/benchmarks/development256/REPORT.md)
 compared 183 timed workers against stock outputs. On 13,950,584 retained

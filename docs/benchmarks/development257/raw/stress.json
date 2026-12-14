@@ -1,0 +1,10 @@
+{
+  "seed": 257,
+  "exact_duration_exports": 196608,
+  "exact_time_exports": 65536,
+  "exact_duration_inputs": 65536,
+  "exact_time_inputs": 65536,
+  "duration_jd_sha256": "6623ab931526ceb7f9d48b8dfea1638e4d89282634857c5473c3bdc5175284ae",
+  "time_jd_sha256": "f233206339fd5bb35901879caf552c3a8e7be12e905c7df4723221b59e61fe5c",
+  "near_tie_results_sha256": "bedf4ba6797116831684dbd74f37ea83aa1375a281ada5806ec6392793416d9b"
+}

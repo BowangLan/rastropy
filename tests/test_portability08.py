@@ -247,3 +247,41 @@ def test_existing_alias_callback_parity_still_runs_when_native_oracle_is_unavail
 
     monkeypatch.setattr(rt, "_ranked_duplicates_supported", lambda: False)
     test_duplicate_pairs_keep_original_cartesian_order_and_prepare_once(monkeypatch, mode, False)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "transit_search",
+        "transit_search_snr",
+        "cosmology_original_column_distance",
+        "cosmology_original_age_distance",
+    ],
+)
+def test_unavailable_native_benchmarks_report_reason_before_worker_launch(
+    monkeypatch, tmp_path, case
+):
+    from rastropy_cosmology_test_runtime import SCOPE_RUNTIME_SUPPORTED
+
+    if case.startswith("cosmology"):
+        admitted = SCOPE_RUNTIME_SUPPORTED
+    else:
+        admitted = astropy.__version__ == "7.2.4" and np.__version__ == "2.5.5"
+    assert (run._unavailable_runtime(case) is None) == admitted
+    monkeypatch.setattr(np, "__version__", "2.4.6")
+    assert run._unavailable_runtime("cosmology_distance") is None
+    reason = run._unavailable_runtime(case)
+    assert reason and "NumPy 2.5.5" in reason
+    monkeypatch.setattr(
+        run,
+        "_metadata",
+        lambda *a: {"source_sha256": "fake", "runtime_sha256": "fake", "inputs_sha256": "fake"},
+    )
+    monkeypatch.setattr(run, "_estimate", lambda *a, **k: pytest.fail("unexpected estimate"))
+    monkeypatch.setattr(run.subprocess, "run", lambda *a, **k: pytest.fail("unexpected worker"))
+    output = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["benchmarks.run", "--cases", case, "--output", str(output)])
+    run.main()
+    [result] = json.loads(output.read_text())["results"]
+    assert result["status"] == "skipped"
+    assert result["reason"] == reason

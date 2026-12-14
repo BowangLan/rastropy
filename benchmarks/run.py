@@ -435,6 +435,27 @@ def worker(args):
         journal.close()
 
 
+def _unavailable_runtime(case):
+    """Explain known version restrictions before starting an isolated case."""
+    if case in LINEAR_JOIN_CASES:
+        return linear_join_runtime_unavailable_reason()
+    if case in {"cosmology_original_column_distance", "cosmology_original_age_distance"}:
+        from rastropy._cosmology_scope import _runtime_supported
+
+        if not _runtime_supported():
+            return (
+                "Original cosmology scope requires Linux CPython 3.12, Astropy 7.2.4, "
+                "NumPy 2.5.5 and SciPy 1.18.1"
+            )
+    if case in {"transit_search", "transit_search_snr"}:
+        import astropy
+        import numpy as np
+
+        if astropy.__version__ != "7.2.4" or np.__version__ != "2.5.5":
+            return "Native transit benchmark requires Astropy 7.2.4 and NumPy 2.5.5"
+    return None
+
+
 def _worker(args, journal=None):
     validation_runtime = _validation_runtime()
     import resource
@@ -453,10 +474,8 @@ def _worker(args, journal=None):
         inputs_sha256=initial_inputs,
         validation_runtime=validation_runtime,
     )
-    if args.worker in LINEAR_JOIN_CASES and not (
-        args.worker.startswith("ztf_") and getattr(args, "ztf_parquet", None) is None
-    ):
-        reason = linear_join_runtime_unavailable_reason()
+    if not (args.worker.startswith("ztf_") and getattr(args, "ztf_parquet", None) is None):
+        reason = _unavailable_runtime(args.worker)
         if reason is not None:
             raise RuntimeError(reason)
     _event(journal, "fixture_start")
@@ -1498,12 +1517,8 @@ def main():
                     inputs_sha256=args.expected_inputs_sha256,
                 )
             missing_ztf = case.startswith("ztf_") and args.ztf_parquet is None
-            unavailable_linear = (
-                linear_join_runtime_unavailable_reason()
-                if case in LINEAR_JOIN_CASES and not missing_ztf
-                else None
-            )
-            if missing_ztf or unavailable_linear:
+            unavailable = None if missing_ztf else _unavailable_runtime(case)
+            if missing_ztf or unavailable:
                 memory, expensive = 0, False
             else:
                 memory, expensive = _estimate(
@@ -1524,8 +1539,8 @@ def main():
             reason = (
                 "requires --ztf-parquet observed input; no synthetic substitution"
                 if missing_ztf
-                else unavailable_linear
-                if unavailable_linear
+                else unavailable
+                if unavailable
                 else f"estimated {memory:.0f} MiB exceeds memory budget"
                 if memory > args.max_memory_mib
                 else "requires --allow-expensive for full Astropy baseline"

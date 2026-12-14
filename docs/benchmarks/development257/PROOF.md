@@ -76,3 +76,34 @@ when a different context calls the original. Ordinary copied contexts are
 not task isolation. Use a synchronous main-thread region. Unusual timezone
 implementations, aliases retained across reloads, hostile monkeypatching
 and conflicting patches require separate validation.
+
+## Checked arithmetic
+
+[proof.py](proof.py) with Z3 4.15.4 found the negation of each of
+[56 claims](raw/proof.json) unsatisfiable. The solver checks that each
+set of premises is satisfiable first. The integer model quantifies over
+day values between ±2⁴⁵ and rounded microseconds between ±86400000000,
+including both endpoints. It checks the day addition fits int64, the
+canonical remainder constraints, reconstruction, uniqueness, the Python
+day limit, parity, and the range of integer operands for the ratio.
+Integer multiplication in the proof is unbounded. The implementation
+never forms total microseconds over the entire duration in int64.
+
+For nonnegative binary64 inputs smaller than one half, including
+subnormals, addition of the bias must produce the bias. For exponents
+−1 through 45 the solver uses every possible 52-bit fraction and
+compares the biased sum with a quotient and remainder definition
+of nearest-even rounding. A separate query checks subtraction of
+the bias for all integral magnitudes below 2⁴⁶. Together these queries
+cover the required magnitudes through 2⁴⁵. Sign restoration, including
+negative zero, follows from copysign. The solver does not model sign
+restoration or the Rust compiler. Direct attempts to check the whole
+floating-point expression at once timed out. Splitting at the bias
+addition and by exponent resolved the queries.
+
+```sh
+dir=docs/benchmarks/development257
+mkdir -p benchmark-results
+uv run --locked --no-sync --with z3-solver==4.15.4.0 python "$dir/proof.py" > benchmark-results/proof257.json
+cmp benchmark-results/proof257.json "$dir/raw/proof.json"
+```

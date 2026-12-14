@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Python datetime and timedelta conversion
+
+The [NEOWISE and Fermi study](benchmarks/development257/REPORT.md)
+includes observed timestamps, lossless object checks, two independent
+stock controls and six balanced timing rounds. The
+[reproduction commands](benchmarks/development257/METHOD.md) cover
+download, execution and audit. Read [all stage measurements](benchmarks/development257/METRICS.md)
+for file-to-output, export, import and complete round trips.
+
 ## Combining bias frames in CCDProc
 
 The [masked reductions study](benchmarks/development243/REPORT.md)
