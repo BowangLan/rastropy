@@ -116,14 +116,14 @@ lookup and stable sorting together from warm local files to indexed
 results. The six median speedups over Astropy ranged from 1.60× to 9.93×.
 All six stock comparisons exceeded the preset variability limit.
 The separate follow-up isolates the effect of adding indexed slicing.
+The [installed-wheel checks](docs/benchmarks/development259/CHECKS.md#unresolved-local-failure)
+include one unresolved x87 state failure in a time-series guard.
 
 The [ZTF index study](docs/benchmarks/development258/REPORT.md) checked
 120 workers across two tasks and three scales. Reading and selecting
 262,144 targets from a 4.34-million-object catalog took a median 16.68 s
 with Astropy and 2.15 s with the lookup scope. Across the six complete
 tasks the observed ratios were 1.76× to 11.28×. None qualified for 100×.
-The [verification record](docs/benchmarks/development258/CHECKS.md) includes
-an unresolved floating-point state mismatch in a time-series guard.
 
 For Python timestamps, `with rastropy.accelerate_datetime():` enables
 batch conversion on existing Astropy `Time` and `TimeDelta` aliases.
