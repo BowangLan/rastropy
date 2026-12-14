@@ -68,19 +68,23 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
     assert (data["project_count"], data["file_count"]) == (10, 49)
     assert (data["literal_sites"], data["distinct_targets"]) == (256, 141)
     assert data["resolution_counts"].get("replacement_unavailable", 0) == 0
-    # Both import spellings of the module and the Photutils binding now
-    # resolve to the local facade. vstack now has its own callable as well.
+    # Include each accelerated public replacement explicitly in the
+    # inventory, including the get_sun import used by Astroplan.
     local = {
         ("astropy", "nddata"),
         ("astropy.nddata", None),
         ("astropy.nddata", "block_replicate"),
         ("astropy.table", "vstack"),
+        ("astropy.coordinates", "get_sun"),
     }
     assert data["resolution_counts"]["shared"] + len(local) >= 116
     assert {
         (row["module"], row["member"])
         for row in data["targets"]
-        if (row["module"].startswith("astropy.nddata") or row["member"] in {"nddata", "vstack"})
+        if (
+            row["module"].startswith("astropy.nddata")
+            or row["member"] in {"nddata", "vstack", "get_sun"}
+        )
         and row["resolution"] != "shared"
     } == local
     for row in data["targets"]:
