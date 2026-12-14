@@ -1,0 +1,107 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
+# Rastropy
+
+Rastropy accelerates selected Astropy operations with Rust, PyO3 and NumPy.
+It retains Astropy classes and methods where possible and delegates unsupported
+inputs to the installed Astropy. This is an experimental package. **The goal
+of 100× faster execution for 90% of astronomy workflows remains unproven.**
+
+## Install with uv
+
+Use a Rust toolchain, a C compiler, uv and Python 3.12 for the main test profile.
+Some native paths require the exact locked versions and CPU features.
+
+```sh
+git clone https://github.com/BowangLan/rastropy.git
+cd rastropy
+uv sync --python 3.12 --locked --extra parquet
+uv run --locked --no-sync python -m pytest -q
+```
+
+For an existing project, install from Git with
+`uv add "rastropy @ git+https://github.com/BowangLan/rastropy.git"`.
+The build compiles a local native extension. Keep the uv lockfile to
+reproduce a particular revision.
+
+## Try a catalog calculation
+
+```python
+import numpy as np
+from astropy.stats import biweight_location, biweight_scale
+from astropy.table import Table
+from rastropy import accelerate_tables, capture_dispatch
+
+rng = np.random.default_rng(42)
+visits = Table({
+    "objectid": np.repeat(np.arange(1_000), 40),
+    "mag": rng.normal(18.0, 0.2, 40_000).astype("f4"),
+})
+visits["mag"].unit = "mag"
+
+with capture_dispatch() as calls, accelerate_tables(aggregate=True):
+    sources = visits.group_by("objectid")
+    centers = sources.groups.aggregate(biweight_location)
+    scatter = sources.groups.aggregate(biweight_scale)
+
+print(centers[:3], scatter[:3], calls)
+```
+
+For direct imports, `from rastropy.table import Table` provides a subclass
+with guarded grouping and aggregation. The scope above keeps the original
+class. Scopes can temporarily replace module or class attributes. Use them
+on the main thread in a synchronous region. Imports made earlier can bypass
+some scopes. Use `rastropy.use_backend("astropy")` as a context manager
+to compare against delegated behavior, or set
+`RASTROPY_DISABLE_ACCELERATION=1` before running a program.
+
+## What is covered
+
+| Area | Interfaces and limits |
+|---|---|
+| Catalogs | [Reads and joins](docs/table.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
+| Images | [FITS](docs/fits-images.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [WCS](docs/wcs.md) |
+| Positions | [Coordinates](docs/coordinates.md), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
+| Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
+| Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
+
+See the [API inventory](docs/api-inventory.md) for guarded, partial and
+delegated paths. The [public-code survey](docs/benchmarks/development229/SURVEY.md)
+uses ten astronomy packages. The [expanded comparison](docs/benchmarks/development254/CALLS.md)
+tests 128 names found at 2,659 of 2,848 recognized direct call sites.
+This measures static source occurrences. It cannot establish execution
+frequency, native dispatch, or the fraction of astronomers reached.
+
+## Measurements and parity
+
+The [ZTF and Palomar study](docs/benchmarks/development256/REPORT.md)
+compared 183 timed workers against stock outputs. On 13,950,584 retained
+visits the original-class scope reduced median file-to-selection time
+from 366.79 s to 6.67 s. That is 55×. The two grouped callbacks alone
+measured 143×. Stock controls exceeded the preset variability limit.
+No comparison in that study qualified for a 100× claim.
+Read the [conditional proof and unresolved gaps](docs/benchmarks/development256/PROOF.md)
+and [stage timings](docs/benchmarks/development256/METRICS.md).
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --tier smoke --repeats 3 --output benchmark-results/smoke.json
+uv run --locked --no-sync python -m benchmarks.run --tier medium --repeats 7 --memory
+uv run --locked --no-sync python -m benchmarks.run --tier large --allow-expensive --timeout 3600 --memory
+uv run --locked --no-sync python -m benchmarks.run --tier super --allow-expensive --max-memory-mib 8192 --timeout 14400 --memory
+```
+
+The larger suites can require hours and substantial RAM. See the
+[benchmark guide](docs/benchmarks.md) for real-data options and limits.
+Public checkouts include source, tests, selected measurement records and
+study summaries. The [evidence guide](docs/public-evidence.md) explains
+which historical archives and external datasets are separate.
+
+## Contributing
+
+Build with `uv sync --locked --extra parquet` after changing Rust. Use
+`cargo fmt --check`, `uv run --no-sync ruff check src tests benchmarks`,
+and `PYO3_PYTHON="$PWD/.venv/bin/python" cargo test --locked`.
+New fast paths should compare with stock Astropy, including state changes,
+warnings, error paths, and dispatch boundaries.
+
+[BSD 3-Clause license](LICENSE) · [Third-party notices](src/rastropy/THIRD_PARTY_NOTICES.txt)

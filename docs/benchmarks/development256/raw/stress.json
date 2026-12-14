@@ -1,0 +1,15 @@
+{
+  "powers": {
+    "samples": 200000,
+    "fourth_differs_from_repeat": 99200,
+    "scalar_square_differs": 152
+  },
+  "counts": {
+    "axis_calls": 2160,
+    "axis_elements": 70720,
+    "axis_inputs": 9224160,
+    "axis_warnings": 0,
+    "grouped_elements": 18564,
+    "grouped_inputs": 2421342
+  }
+}

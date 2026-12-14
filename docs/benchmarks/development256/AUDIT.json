@@ -1,0 +1,1575 @@
+{
+  "release": "ce1c4e9bb7ac2b302f8a9f7312e9cf27f70447ac0c273af7a0cc394bd95eb177",
+  "checks": {
+    "tests": {
+      "qualify": {
+        "tests": 960,
+        "passed": 960,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "harness": {
+        "tests": 73,
+        "passed": 73,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "focus": {
+        "tests": 2640,
+        "passed": 2640,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "consumer": {
+        "tests": 772,
+        "passed": 772,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "direct": {
+        "tests": 61,
+        "passed": 61,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "consumers": {
+        "tests": 14,
+        "passed": 14,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "recurrent": {
+        "tests": 109,
+        "passed": 109,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "tail": {
+        "tests": 44,
+        "passed": 44,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "projects": {
+        "tests": 42,
+        "passed": 42,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": []
+      },
+      "complete": {
+        "tests": 21079,
+        "passed": 21077,
+        "subtests": 389,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 2,
+        "failed": []
+      }
+    },
+    "upstream": {
+      "stats-stock": {
+        "tests": 44,
+        "passed": 44,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": [],
+        "calls": {}
+      },
+      "stats-scoped": {
+        "tests": 44,
+        "passed": 44,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "failed": [],
+        "calls": {}
+      },
+      "background-stock": {
+        "tests": 421,
+        "passed": 419,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 2,
+        "failed": [],
+        "calls": {}
+      },
+      "background-scoped": {
+        "tests": 421,
+        "passed": 419,
+        "subtests": 0,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 2,
+        "failed": [],
+        "calls": {
+          "stats.biweight_location|rust|axis": 72,
+          "stats.biweight_scale|rust|axis": 81
+        }
+      }
+    },
+    "rust_tests": 227,
+    "survey": {
+      "projects": {
+        "astroplan": {
+          "sites": 101,
+          "names": 19,
+          "selected_sites": 92,
+          "selected_names": 14,
+          "expanded_sites": 92,
+          "expanded_names": 14,
+          "training_names": 103,
+          "heldout_sites": 59,
+          "heldout_names": 10,
+          "novel_sites": 18,
+          "novel_names": 6,
+          "omitted": {
+            "astropy.coordinates.EarthLocation.from_geodetic": 1,
+            "astropy.coordinates.EarthLocation.of_site": 1,
+            "astropy.coordinates.SkyCoord.from_name": 1,
+            "astropy.coordinates.get_body": 5,
+            "astropy.coordinates.get_sun": 9,
+            "astropy.time.Time.now": 1,
+            "astropy.units.quantity_input": 22,
+            "astropy.utils.iers.IERS_Auto": 1,
+            "astropy.utils.iers.IERS_Auto.open": 1
+          },
+          "training_only": []
+        },
+        "ccdproc": {
+          "sites": 45,
+          "names": 21,
+          "selected_sites": 37,
+          "selected_names": 16,
+          "expanded_sites": 42,
+          "expanded_names": 18,
+          "training_names": 101,
+          "heldout_sites": 23,
+          "heldout_names": 10,
+          "novel_sites": 16,
+          "novel_names": 6,
+          "omitted": {
+            "astropy.io.fits.connect.is_fits": 1,
+            "astropy.log.info": 1,
+            "astropy.modeling.fitting.LinearLSQFitter": 1,
+            "astropy.nddata.CCDData": 8,
+            "astropy.nddata.CCDData.read": 3,
+            "astropy.nddata.bitmask.bitfield_to_boolean_mask": 1,
+            "astropy.nddata.block_replicate": 1,
+            "astropy.stats.median_absolute_deviation": 1,
+            "astropy.table.MaskedColumn": 2,
+            "astropy.utils.deprecated": 1,
+            "astropy.utils.deprecated_renamed_argument": 2
+          },
+          "training_only": []
+        },
+        "gammapy": {
+          "sites": 1041,
+          "names": 64,
+          "selected_sites": 1014,
+          "selected_names": 48,
+          "expanded_sites": 1014,
+          "expanded_names": 48,
+          "training_names": 110,
+          "heldout_sites": 944,
+          "heldout_names": 37,
+          "novel_sites": 64,
+          "novel_names": 18,
+          "omitted": {
+            "astropy.convolution.Ring2DKernel": 2,
+            "astropy.convolution.Tophat2DKernel": 4,
+            "astropy.coordinates.CartesianRepresentation": 1,
+            "astropy.coordinates.CoordinateAttribute": 2,
+            "astropy.coordinates.EarthLocation": 15,
+            "astropy.coordinates.EarthLocationAttribute": 1,
+            "astropy.coordinates.RepresentationMapping": 4,
+            "astropy.coordinates.SkyCoord.from_pixel": 4,
+            "astropy.coordinates.SkyOffsetFrame": 3,
+            "astropy.coordinates.TimeAttribute": 1,
+            "astropy.coordinates.angular_separation": 8,
+            "astropy.coordinates.erfa_astrom.ErfaAstromInterpolator": 1,
+            "astropy.coordinates.erfa_astrom.erfa_astrom.set": 1,
+            "astropy.coordinates.position_angle": 1,
+            "astropy.modeling.models.Gaussian1D.evaluate": 1,
+            "astropy.nddata.Cutout2D": 1,
+            "astropy.nddata.utils.overlap_slices": 1,
+            "astropy.table.hstack": 1,
+            "astropy.time.Time.now": 2,
+            "astropy.units.CompositeUnit": 1,
+            "astropy.units.UnitConversionError": 3,
+            "astropy.units.deg.to_string": 5,
+            "astropy.units.s.to_string": 1,
+            "astropy.utils.introspection.minversion": 1,
+            "astropy.visualization.make_lupton_rgb": 1,
+            "astropy.visualization.quantity_support": 29,
+            "astropy.wcs.utils.proj_plane_pixel_scales": 2
+          },
+          "training_only": [
+            "astropy.constants.si.c.to_value",
+            "astropy.coordinates.HeliocentricMeanEcliptic",
+            "astropy.coordinates.Latitude",
+            "astropy.coordinates.get_body",
+            "astropy.coordinates.representation.SphericalRepresentation",
+            "astropy.cosmology.default_cosmology.get",
+            "astropy.io.ascii.convert_numpy",
+            "astropy.io.registry.read",
+            "astropy.nddata.NDData",
+            "astropy.nddata.VarianceUncertainty",
+            "astropy.nddata.reshape_as_blocks",
+            "astropy.units.arcsecond.to",
+            "astropy.visualization.AsinhStretch",
+            "astropy.visualization.wcsaxes.wcsapi.wcsapi_to_celestial_frame"
+          ]
+        },
+        "lenstronomy": {
+          "sites": 13,
+          "names": 4,
+          "selected_sites": 4,
+          "selected_names": 1,
+          "expanded_sites": 12,
+          "expanded_names": 3,
+          "training_names": 107,
+          "heldout_sites": 4,
+          "heldout_names": 1,
+          "novel_sites": 9,
+          "novel_names": 3,
+          "omitted": {
+            "astropy.cosmology.FlatLambdaCDM": 3,
+            "astropy.cosmology.LambdaCDM": 1,
+            "astropy.cosmology.default_cosmology.get": 5
+          },
+          "training_only": []
+        },
+        "lightkurve": {
+          "sites": 257,
+          "names": 53,
+          "selected_sites": 225,
+          "selected_names": 35,
+          "expanded_sites": 233,
+          "expanded_names": 37,
+          "training_names": 97,
+          "heldout_sites": 210,
+          "heldout_names": 25,
+          "novel_sites": 32,
+          "novel_names": 18,
+          "omitted": {
+            "astropy.config.get_cache_dir": 1,
+            "astropy.config.get_config_dir": 1,
+            "astropy.convolution.convolve": 4,
+            "astropy.io.ascii.convert_numpy": 4,
+            "astropy.io.ascii.read": 2,
+            "astropy.io.fits.ColDefs": 2,
+            "astropy.io.fits.Header.fromtextfile": 2,
+            "astropy.io.fits.card.Undefined": 1,
+            "astropy.io.fits.column._ColumnFormat": 1,
+            "astropy.modeling.fitting.LevMarLSQFitter": 1,
+            "astropy.modeling.models.Gaussian1D": 1,
+            "astropy.nddata.Cutout2D": 1,
+            "astropy.stats.calculate_bin_edges": 1,
+            "astropy.stats.funcs.median_absolute_deviation": 1,
+            "astropy.stats.sigma_clip": 2,
+            "astropy.table.Table.from_pandas": 1,
+            "astropy.table.join": 1,
+            "astropy.timeseries.BoxLeastSquares": 2,
+            "astropy.timeseries.LombScargle": 2,
+            "astropy.timeseries.TimeSeries": 2,
+            "astropy.timeseries.aggregate_downsample": 3,
+            "astropy.timeseries.periodograms.lombscargle.implementations.main._is_regular": 1,
+            "astropy.units.Quantity.__new__": 1,
+            "astropy.units.arcsecond.to": 4,
+            "astropy.utils.deprecated": 2,
+            "astropy.visualization.LinearStretch": 1,
+            "astropy.visualization.PercentileInterval": 1,
+            "astropy.visualization.SqrtStretch": 1
+          },
+          "training_only": []
+        },
+        "photutils": {
+          "sites": 174,
+          "names": 56,
+          "selected_sites": 140,
+          "selected_names": 34,
+          "expanded_sites": 159,
+          "expanded_names": 41,
+          "training_names": 95,
+          "heldout_sites": 118,
+          "heldout_names": 22,
+          "novel_sites": 34,
+          "novel_names": 22,
+          "omitted": {
+            "astropy.convolution.Gaussian2DKernel": 1,
+            "astropy.convolution.discretize_model": 1,
+            "astropy.coordinates.Galactic": 1,
+            "astropy.coordinates.frame_transform_graph.lookup_name": 1,
+            "astropy.io.registry.UnifiedReadWriteMethod": 1,
+            "astropy.io.registry.delay_doc_updates": 1,
+            "astropy.log.info": 2,
+            "astropy.modeling.fitting.TRFLSQFitter": 8,
+            "astropy.modeling.models.AffineTransformation2D": 2,
+            "astropy.modeling.models.Const2D": 2,
+            "astropy.modeling.models.Gaussian1D": 2,
+            "astropy.modeling.models.Gaussian2D": 2,
+            "astropy.modeling.models.Identity": 2,
+            "astropy.modeling.models.Moffat1D": 1,
+            "astropy.modeling.models.Pix2Sky_TAN": 1,
+            "astropy.modeling.models.RotateNative2Celestial": 1,
+            "astropy.modeling.models.Shift": 2,
+            "astropy.modeling.utils.ellipse_extent": 2,
+            "astropy.nddata.NDData": 4,
+            "astropy.nddata.block_replicate": 1,
+            "astropy.nddata.extract_array": 1,
+            "astropy.nddata.overlap_slices": 1,
+            "astropy.nddata.reshape_as_blocks": 5,
+            "astropy.stats.SigmaClip": 1,
+            "astropy.stats.biweight_location": 1,
+            "astropy.stats.biweight_scale": 1,
+            "astropy.stats.mad_std": 1,
+            "astropy.table.hstack": 1,
+            "astropy.table.join": 1,
+            "astropy.units.deg.to": 1,
+            "astropy.utils.data.get_pkg_data_filename": 1,
+            "astropy.utils.data.get_pkg_data_path": 1,
+            "astropy.utils.decorators.deprecated_attribute": 1,
+            "astropy.wcs.wcsapi.high_level_objects_to_values": 1
+          },
+          "training_only": []
+        },
+        "reproject": {
+          "sites": 63,
+          "names": 22,
+          "selected_sites": 55,
+          "selected_names": 17,
+          "expanded_sites": 58,
+          "expanded_names": 18,
+          "training_names": 102,
+          "heldout_sites": 40,
+          "heldout_names": 12,
+          "novel_sites": 15,
+          "novel_names": 6,
+          "omitted": {
+            "astropy.coordinates.BarycentricTrueEcliptic": 1,
+            "astropy.coordinates.Galactic": 2,
+            "astropy.coordinates.SpectralCoord": 3,
+            "astropy.coordinates.frame_transform_graph.lookup_name": 2,
+            "astropy.io.fits.writeto": 1,
+            "astropy.wcs.utils.pixel_to_skycoord": 1,
+            "astropy.wcs.utils.proj_plane_pixel_scales": 1,
+            "astropy.wcs.utils.skycoord_to_pixel": 2,
+            "astropy.wcs.wcsapi.SlicedLowLevelWCS": 3,
+            "astropy.wcs.wcsapi.high_level_wcs_wrapper.HighLevelWCSWrapper": 7
+          },
+          "training_only": []
+        },
+        "spectral-cube": {
+          "sites": 262,
+          "names": 34,
+          "selected_sites": 239,
+          "selected_names": 22,
+          "expanded_sites": 239,
+          "expanded_names": 22,
+          "training_names": 99,
+          "heldout_sites": 171,
+          "heldout_names": 14,
+          "novel_sites": 59,
+          "novel_names": 14,
+          "omitted": {
+            "astropy.constants.si.c.to_value": 6,
+            "astropy.coordinates.StokesCoord": 1,
+            "astropy.coordinates.StokesSymbol": 20,
+            "astropy.coordinates.custom_stokes_symbol_mapping": 1,
+            "astropy.io.fits.Card": 2,
+            "astropy.io.fits.hdu.hdulist.fitsopen": 1,
+            "astropy.io.registry.UnifiedReadWriteMethod": 5,
+            "astropy.io.registry.read": 4,
+            "astropy.io.registry.register_writer": 3,
+            "astropy.io.registry.write": 3,
+            "astropy.log.debug": 16,
+            "astropy.log.log": 1,
+            "astropy.log.warning": 19,
+            "astropy.units.Jy.to": 1,
+            "astropy.units.Quantity.__new__": 2,
+            "astropy.units.arcsec.to_string": 2,
+            "astropy.units.beam_angular_area": 1,
+            "astropy.units.brightness_temperature": 1,
+            "astropy.units.deg.to_string": 1,
+            "astropy.units.doppler_relativistic": 1
+          },
+          "training_only": []
+        },
+        "specutils": {
+          "sites": 294,
+          "names": 58,
+          "selected_sites": 255,
+          "selected_names": 33,
+          "expanded_sites": 267,
+          "expanded_names": 36,
+          "training_names": 96,
+          "heldout_sites": 203,
+          "heldout_names": 22,
+          "novel_sites": 58,
+          "novel_names": 27,
+          "omitted": {
+            "astropy.constants.c.to": 1,
+            "astropy.convolution.CustomKernel": 1,
+            "astropy.convolution.Trapezoid1DKernel": 1,
+            "astropy.convolution.convolve": 4,
+            "astropy.coordinates.SpectralCoord": 2,
+            "astropy.io.fits.connect.is_fits": 1,
+            "astropy.io.fits.header.Header": 1,
+            "astropy.io.fits.util.fileobj_closed": 1,
+            "astropy.io.fits.util.isfile": 1,
+            "astropy.io.registry._readers.items": 1,
+            "astropy.io.registry.identify_format": 1,
+            "astropy.io.registry.register_writer": 2,
+            "astropy.modeling.models.Chebyshev1D": 1,
+            "astropy.modeling.models.Const1D": 1,
+            "astropy.modeling.models.Identity": 1,
+            "astropy.modeling.models.Legendre1D": 1,
+            "astropy.modeling.models.Linear1D": 2,
+            "astropy.modeling.models.Mapping": 2,
+            "astropy.modeling.polynomial.Chebyshev1D": 2,
+            "astropy.nddata.InverseVariance": 10,
+            "astropy.nddata.NDDataArray": 2,
+            "astropy.nddata.StdDevUncertainty": 19,
+            "astropy.nddata.UnknownUncertainty": 1,
+            "astropy.nddata.VarianceUncertainty": 6,
+            "astropy.nddata.nduncertainty.InverseVariance": 1,
+            "astropy.nddata.nduncertainty.StdDevUncertainty": 1,
+            "astropy.nddata.nduncertainty.VarianceUncertainty": 1,
+            "astropy.stats.mad_std": 1,
+            "astropy.uncertainty.normal": 3,
+            "astropy.units.UnitConversionError": 1,
+            "astropy.units.dimensionless_unscaled.is_equivalent": 1,
+            "astropy.units.doppler_redshift": 1,
+            "astropy.units.equivalencies.spectral": 2,
+            "astropy.units.equivalencies.spectral_density": 3,
+            "astropy.units.set_enabled_equivalencies": 2,
+            "astropy.units.spectral_density": 9
+          },
+          "training_only": []
+        },
+        "sunpy": {
+          "sites": 598,
+          "names": 100,
+          "selected_sites": 520,
+          "selected_names": 58,
+          "expanded_sites": 543,
+          "expanded_names": 62,
+          "training_names": 78,
+          "heldout_sites": 231,
+          "heldout_names": 29,
+          "novel_sites": 299,
+          "novel_names": 55,
+          "omitted": {
+            "astropy.constants.Constant": 30,
+            "astropy.coordinates.Attribute": 1,
+            "astropy.coordinates.ConvertError": 31,
+            "astropy.coordinates.Distance": 1,
+            "astropy.coordinates.EarthLocation.from_geodetic": 2,
+            "astropy.coordinates.GCRS": 2,
+            "astropy.coordinates.GeocentricMeanEcliptic": 1,
+            "astropy.coordinates.GeocentricTrueEcliptic": 2,
+            "astropy.coordinates.HCRS": 13,
+            "astropy.coordinates.HeliocentricMeanEcliptic": 6,
+            "astropy.coordinates.ITRS": 1,
+            "astropy.coordinates.Latitude": 6,
+            "astropy.coordinates.Longitude": 10,
+            "astropy.coordinates.QuantityAttribute": 3,
+            "astropy.coordinates.SkyOffsetFrame": 1,
+            "astropy.coordinates.SphericalRepresentation": 1,
+            "astropy.coordinates.attributes.Attribute": 2,
+            "astropy.coordinates.attributes.QuantityAttribute": 1,
+            "astropy.coordinates.baseframe.RepresentationMapping": 26,
+            "astropy.coordinates.baseframe.frame_transform_graph._add_merged_transform": 10,
+            "astropy.coordinates.baseframe.frame_transform_graph.transform": 37,
+            "astropy.coordinates.builtin_frames.intermediate_rotation_transforms.gcrs_precession_mat": 2,
+            "astropy.coordinates.builtin_frames.make_transform_graph_docs": 1,
+            "astropy.coordinates.builtin_frames.utils.get_jd12": 3,
+            "astropy.coordinates.frame_transform_graph._add_merged_transform": 2,
+            "astropy.coordinates.frame_transform_graph.remove_transform": 3,
+            "astropy.coordinates.frame_transform_graph.transform": 4,
+            "astropy.coordinates.get_body_barycentric": 10,
+            "astropy.coordinates.get_body_barycentric_posvel": 1,
+            "astropy.coordinates.matrix_utilities.matrix_transpose": 13,
+            "astropy.coordinates.matrix_utilities.rotation_matrix": 13,
+            "astropy.coordinates.representation.CartesianDifferential": 1,
+            "astropy.coordinates.representation.CartesianRepresentation": 23,
+            "astropy.coordinates.representation.SphericalRepresentation": 5,
+            "astropy.coordinates.representation.UnitSphericalRepresentation": 1,
+            "astropy.io.ascii.read": 2,
+            "astropy.io.fits.Card": 2,
+            "astropy.io.fits.Card._ascii_text_re.match": 1,
+            "astropy.io.fits.hdu.HDUList": 1,
+            "astropy.io.misc.yaml.AstropyDumper.add_multi_representer": 1,
+            "astropy.io.misc.yaml.AstropyLoader.add_constructor": 1,
+            "astropy.io.votable.table.parse_single_table": 1,
+            "astropy.table.MaskedColumn": 4,
+            "astropy.table.QTable._repr_html_": 1,
+            "astropy.table.Table.from_pandas": 2,
+            "astropy.table.TableAttribute": 7,
+            "astropy.time.Time.strptime": 7,
+            "astropy.units.allclose": 7,
+            "astropy.units.equivalencies.spectral": 1,
+            "astropy.units.set_enabled_aliases": 1,
+            "astropy.utils.data.get_pkg_data_filename": 2,
+            "astropy.utils.introspection.minversion": 1,
+            "astropy.utils.masked.Masked": 1,
+            "astropy.utils.metadata.MetaData": 1,
+            "astropy.visualization.AsinhStretch": 6,
+            "astropy.visualization.AsymmetricPercentileInterval": 1,
+            "astropy.visualization.HistEqStretch": 1,
+            "astropy.visualization.ImageNormalize": 9,
+            "astropy.visualization.LinearStretch": 1,
+            "astropy.visualization.LogStretch": 3,
+            "astropy.visualization.PercentileInterval": 1,
+            "astropy.visualization.PowerStretch": 7,
+            "astropy.visualization.hist": 1,
+            "astropy.visualization.mpl_normalize.ImageNormalize": 13,
+            "astropy.visualization.wcsaxes.Quadrangle": 1,
+            "astropy.visualization.wcsaxes.WCSAxes": 1,
+            "astropy.visualization.wcsaxes.wcsapi.wcsapi_to_celestial_frame": 4,
+            "astropy.wcs.utils.FRAME_WCS_MAPPINGS.append": 1,
+            "astropy.wcs.utils.WCS_FRAME_MAPPINGS.append": 1,
+            "astropy.wcs.utils.obsgeo_to_frame": 1,
+            "astropy.wcs.wcsapi.fitswcs.custom_ctype_to_ucd_mapping": 2
+          },
+          "training_only": []
+        }
+      },
+      "expanded_names": 128,
+      "comparisons": 256,
+      "resolution": {
+        "shared": 109,
+        "distinct": 19
+      },
+      "additions": [
+        "astropy.coordinates.HeliocentricMeanEcliptic",
+        "astropy.coordinates.Latitude",
+        "astropy.coordinates.representation.SphericalRepresentation",
+        "astropy.cosmology.FlatLambdaCDM",
+        "astropy.cosmology.default_cosmology.get",
+        "astropy.io.ascii.convert_numpy",
+        "astropy.modeling.models.AffineTransformation2D",
+        "astropy.modeling.models.Const2D",
+        "astropy.modeling.models.Gaussian2D",
+        "astropy.modeling.models.Shift",
+        "astropy.modeling.utils.ellipse_extent",
+        "astropy.nddata.CCDData.read",
+        "astropy.nddata.NDData",
+        "astropy.nddata.VarianceUncertainty",
+        "astropy.nddata.reshape_as_blocks",
+        "astropy.uncertainty.normal",
+        "astropy.units.arcsecond.to",
+        "astropy.units.equivalencies.spectral_density",
+        "astropy.utils.deprecated_renamed_argument",
+        "astropy.visualization.AsinhStretch",
+        "astropy.wcs.wcsapi.SlicedLowLevelWCS"
+      ],
+      "pooled": {
+        "sites": 2848,
+        "selected_sites": 2581,
+        "expanded_sites": 2659,
+        "heldout_sites": 2003,
+        "novel_sites": 604
+      },
+      "equal_weight": {
+        "selected_sites": 0.8217094871712896,
+        "expanded_sites": 0.9210811317787931,
+        "heldout_sites": 0.6169419948327024
+      },
+      "caveat": "Static occurrences only. The nine-project sets are hypothetical selections."
+    },
+    "stress": {
+      "powers": {
+        "samples": 200000,
+        "fourth_differs_from_repeat": 99200,
+        "scalar_square_differs": 152
+      },
+      "counts": {
+        "axis_calls": 2160,
+        "axis_elements": 70720,
+        "axis_inputs": 9224160,
+        "axis_warnings": 0,
+        "grouped_elements": 18564,
+        "grouped_inputs": 2421342
+      }
+    },
+    "finite": {
+      "alphabet": [
+        -9,
+        -6,
+        -1,
+        0,
+        1,
+        6,
+        9
+      ],
+      "widths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "ordered": 137256,
+      "multisets": 1715,
+      "comparisons": 686280,
+      "native_calls": 30,
+      "max_scaled_error": 9.188452760913177e-16
+    }
+  },
+  "gates": {
+    "catalog-medium": {
+      "records": 22781,
+      "raw": 404066,
+      "good": 353410,
+      "sources": 5138,
+      "visits": 286093,
+      "longest": 233,
+      "retained": 2822
+    },
+    "catalog-large": {
+      "records": 128610,
+      "raw": 2426783,
+      "good": 1990364,
+      "sources": 28089,
+      "visits": 1633407,
+      "longest": 242,
+      "retained": 15356
+    },
+    "catalog-super": {
+      "records": 899259,
+      "raw": 18700759,
+      "good": 16417450,
+      "sources": 195600,
+      "visits": 13950584,
+      "longest": 277,
+      "retained": 113110
+    },
+    "tiles-medium": {
+      "shape": [
+        512,
+        512
+      ],
+      "boxes": 256
+    },
+    "tiles-large": {
+      "shape": [
+        2048,
+        1024
+      ],
+      "boxes": 2048
+    },
+    "tiles-super": {
+      "shape": [
+        4096,
+        2048
+      ],
+      "boxes": 8192
+    },
+    "map-medium": {
+      "shape": [
+        512,
+        512
+      ],
+      "boxes": 256
+    },
+    "map-large": {
+      "shape": [
+        2048,
+        1024
+      ],
+      "boxes": 2048
+    },
+    "map-super": {
+      "shape": [
+        4096,
+        2048
+      ],
+      "boxes": 8192
+    }
+  },
+  "results": {
+    "workers": 183,
+    "stats": {
+      "catalog-medium": {
+        "seconds": {
+          "A": 9.850784268,
+          "B": 10.220178431,
+          "C": 0.965360112,
+          "D": 0.095767843,
+          "E": 0.724839983
+        },
+        "control": {
+          "median": 0.9638563880764011,
+          "interval": [
+            0.9259260386713791,
+            1.0338781358407154
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 10.20425864457097,
+            "interval": [
+              8.745255255994426,
+              11.6898059540649
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AD": {
+            "median": 102.86108530187946,
+            "interval": [
+              84.79679311493152,
+              132.21747958307793
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AE": {
+            "median": 13.590288200202664,
+            "interval": [
+              9.796589072698884,
+              14.999754250750039
+            ],
+            "direction": "faster",
+            "screen": false
+          }
+        },
+        "rounds": 5,
+        "callbacks": {
+          "seconds": {
+            "A": 8.951076648,
+            "B": 9.185047514,
+            "C": 0.037534816,
+            "D": 0.039284232,
+            "E": 0.034774449
+          },
+          "control": {
+            "median": 0.9745269835955255,
+            "interval": [
+              0.9460144902154448,
+              1.0328547320566426
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 238.47397168538137,
+              "interval": [
+                215.7653960103582,
+                262.16409413717383
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AD": {
+              "median": 227.85418454915958,
+              "interval": [
+                214.23239018863586,
+                302.4109428997726
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AE": {
+              "median": 257.4038383181859,
+              "interval": [
+                229.77090933881925,
+                295.2942691053698
+              ],
+              "direction": "faster",
+              "screen": false
+            }
+          },
+          "rounds": 5
+        },
+        "peak_kib": {
+          "A": 303268,
+          "B": 303376,
+          "C": 306588,
+          "D": 128996,
+          "E": 305308
+        },
+        "stages": {
+          "A": {
+            "callbacks": 8.951076648,
+            "group": 0.202352667,
+            "location": 3.985231034,
+            "read": 0.685335542,
+            "scale": 4.9065959,
+            "select": 0.000241019,
+            "total": 9.850784268
+          },
+          "B": {
+            "callbacks": 9.185047514,
+            "group": 0.222158578,
+            "location": 4.072456553,
+            "read": 0.828632697,
+            "scale": 4.837022492,
+            "select": 0.000250617,
+            "total": 10.220178431
+          },
+          "C": {
+            "callbacks": 0.037534816,
+            "group": 0.011847168,
+            "location": 0.016730626,
+            "read": 0.918442214,
+            "scale": 0.020666743,
+            "select": 0.000605857,
+            "total": 0.965360112
+          },
+          "D": {
+            "callbacks": 0.039284232,
+            "group": 0.0,
+            "location": 0.014547554,
+            "read": 0.055390426,
+            "scale": 0.022791587,
+            "select": 0.000467531,
+            "total": 0.095767843
+          },
+          "E": {
+            "callbacks": 0.034774449,
+            "group": 0.010918761,
+            "location": 0.015431329,
+            "read": 0.67796855,
+            "scale": 0.019386861,
+            "select": 0.000345482,
+            "total": 0.724839983
+          }
+        }
+      },
+      "catalog-large": {
+        "seconds": {
+          "A": 51.164822671,
+          "B": 51.285122487,
+          "C": 1.386879645,
+          "D": 0.325516686,
+          "E": 1.365850399
+        },
+        "control": {
+          "median": 0.9976542940688015,
+          "interval": [
+            0.9332361107674466,
+            1.150988936628544
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 36.892042402857534,
+            "interval": [
+              31.142446448513688,
+              46.07331586326413
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AD": {
+            "median": 157.18033781838145,
+            "interval": [
+              111.45217529450093,
+              191.52200062988788
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AE": {
+            "median": 37.46004885195337,
+            "interval": [
+              36.7758170790709,
+              44.5748294682777
+            ],
+            "direction": "faster",
+            "screen": false
+          }
+        },
+        "rounds": 5,
+        "callbacks": {
+          "seconds": {
+            "A": 48.7887672,
+            "B": 48.360261221,
+            "C": 0.171304441,
+            "D": 0.232338947,
+            "E": 0.169821479
+          },
+          "control": {
+            "median": 1.0088607043920168,
+            "interval": [
+              0.9400890719924435,
+              1.0956507132957405
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 284.80736935477347,
+              "interval": [
+                244.5044198410242,
+                311.64061454961603
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AD": {
+              "median": 209.98962003559396,
+              "interval": [
+                179.9834523998796,
+                242.4783269578454
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AE": {
+              "median": 287.2944428896418,
+              "interval": [
+                126.8175484071181,
+                304.5488863219711
+              ],
+              "direction": "faster",
+              "screen": false
+            }
+          },
+          "rounds": 5
+        },
+        "peak_kib": {
+          "A": 387564,
+          "B": 387452,
+          "C": 377556,
+          "D": 135584,
+          "E": 376260
+        },
+        "stages": {
+          "A": {
+            "callbacks": 48.7887672,
+            "group": 1.392972161,
+            "location": 21.171163773,
+            "read": 0.79812397,
+            "scale": 27.259850718,
+            "select": 0.000991475,
+            "total": 51.164822671
+          },
+          "B": {
+            "callbacks": 48.360261221,
+            "group": 1.475324822,
+            "location": 21.482578327,
+            "read": 1.022846635,
+            "scale": 26.369276754,
+            "select": 0.000901098,
+            "total": 51.285122487
+          },
+          "C": {
+            "callbacks": 0.171304441,
+            "group": 0.030538003,
+            "location": 0.068784443,
+            "read": 1.185157265,
+            "scale": 0.104787084,
+            "select": 0.000854761,
+            "total": 1.386879645
+          },
+          "D": {
+            "callbacks": 0.232338947,
+            "group": 0.0,
+            "location": 0.086479824,
+            "read": 0.092493125,
+            "scale": 0.144937648,
+            "select": 0.001088405,
+            "total": 0.325516686
+          },
+          "E": {
+            "callbacks": 0.169821479,
+            "group": 0.029814296,
+            "location": 0.066394064,
+            "read": 1.049894496,
+            "scale": 0.104900256,
+            "select": 0.000648847,
+            "total": 1.365850399
+          }
+        }
+      },
+      "catalog-super": {
+        "seconds": {
+          "A": 366.787957929,
+          "B": 373.383130314,
+          "C": 6.665094378,
+          "D": 3.18600495,
+          "E": 7.316844729
+        },
+        "control": {
+          "median": 0.9823367156961437,
+          "interval": [
+            0.9085060680405068,
+            1.003949805878068
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 55.03117242265703,
+            "interval": [
+              46.07335671261142,
+              65.55538257916406
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AD": {
+            "median": 115.1247294606369,
+            "interval": [
+              85.68306689698296,
+              127.60340238306878
+            ],
+            "direction": "faster",
+            "screen": false
+          },
+          "AE": {
+            "median": 50.12925263744516,
+            "interval": [
+              39.324497222339026,
+              57.03704395249596
+            ],
+            "direction": "faster",
+            "screen": false
+          }
+        },
+        "rounds": 5,
+        "callbacks": {
+          "seconds": {
+            "A": 347.857508239,
+            "B": 352.525391452,
+            "C": 2.42868735,
+            "D": 2.733728769,
+            "E": 2.369312119
+          },
+          "control": {
+            "median": 0.9867587319206322,
+            "interval": [
+              0.9130455745999022,
+              0.9997192957271368
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 143.228607930535,
+              "interval": [
+                132.80815203166895,
+                162.19514667926256
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AD": {
+              "median": 127.2465330809854,
+              "interval": [
+                92.34134430084667,
+                146.74757126663593
+              ],
+              "direction": "faster",
+              "screen": false
+            },
+            "AE": {
+              "median": 146.8179331247493,
+              "interval": [
+                83.18820021569623,
+                148.569089877896
+              ],
+              "direction": "faster",
+              "screen": false
+            }
+          },
+          "rounds": 5
+        },
+        "peak_kib": {
+          "A": 1312852,
+          "B": 1312972,
+          "C": 1151108,
+          "D": 396260,
+          "E": 1150024
+        },
+        "stages": {
+          "A": {
+            "callbacks": 347.857508239,
+            "group": 18.445567974,
+            "location": 159.308298995,
+            "read": 2.409683052,
+            "scale": 186.421438339,
+            "select": 0.002866937,
+            "total": 366.787957929
+          },
+          "B": {
+            "callbacks": 352.525391452,
+            "group": 17.804633221,
+            "location": 158.89899552,
+            "read": 2.644856471,
+            "scale": 193.626395932,
+            "select": 0.002931336,
+            "total": 373.383130314
+          },
+          "C": {
+            "callbacks": 2.42868735,
+            "group": 0.897281775,
+            "location": 0.929263221,
+            "read": 3.251133577,
+            "scale": 1.324145238,
+            "select": 0.004606453,
+            "total": 6.665094378
+          },
+          "D": {
+            "callbacks": 2.733728769,
+            "group": 0.0,
+            "location": 1.199007485,
+            "read": 0.495226326,
+            "scale": 1.745087628,
+            "select": 0.003239492,
+            "total": 3.18600495
+          },
+          "E": {
+            "callbacks": 2.369312119,
+            "group": 1.3135092,
+            "location": 1.020021477,
+            "read": 3.635851746,
+            "scale": 1.397094892,
+            "select": 0.003239565,
+            "total": 7.316844729
+          }
+        }
+      },
+      "tiles-medium": {
+        "seconds": {
+          "A": 0.18261407,
+          "B": 0.187278819,
+          "C": 0.0719823905
+        },
+        "control": {
+          "median": 0.9750919563413095,
+          "interval": [
+            0.7999779109066382,
+            1.0665845776750684
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 2.536927000222367,
+            "interval": [
+              2.0392799311233256,
+              3.2391142849718317
+            ],
+            "direction": "faster",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "callbacks": {
+          "seconds": {
+            "A": 0.160174143,
+            "B": 0.160640747,
+            "C": 0.048224926
+          },
+          "control": {
+            "median": 0.9970953571325213,
+            "interval": [
+              0.7890664574782364,
+              1.0569327061702594
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 3.321397382755963,
+              "interval": [
+                2.398968928734116,
+                4.274323770946177
+              ],
+              "direction": "faster",
+              "screen": false
+            }
+          },
+          "rounds": 6
+        },
+        "peak_kib": {
+          "A": 136568,
+          "B": 136656,
+          "C": 138448
+        },
+        "stages": {
+          "A": {
+            "callbacks": 0.160174143,
+            "location": 0.0807352585,
+            "read": 0.0242963725,
+            "scale": 0.080338585,
+            "total": 0.18261407
+          },
+          "B": {
+            "callbacks": 0.160640747,
+            "location": 0.0801109655,
+            "read": 0.0231889915,
+            "scale": 0.0805297815,
+            "total": 0.187278819
+          },
+          "C": {
+            "callbacks": 0.048224926,
+            "location": 0.0236486165,
+            "read": 0.022997044,
+            "scale": 0.024554073,
+            "total": 0.0719823905
+          }
+        }
+      },
+      "tiles-large": {
+        "seconds": {
+          "A": 1.426256905,
+          "B": 1.3732208365,
+          "C": 0.4225080505
+        },
+        "control": {
+          "median": 1.038621660180438,
+          "interval": [
+            0.7106291727069335,
+            1.307015506694881
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 3.375691666258558,
+            "interval": [
+              3.1383225925240574,
+              3.945866324112678
+            ],
+            "direction": "faster",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "callbacks": {
+          "seconds": {
+            "A": 1.3888021735,
+            "B": 1.3373459505,
+            "C": 0.3827465795
+          },
+          "control": {
+            "median": 1.0384763740307896,
+            "interval": [
+              0.7145698682875378,
+              1.3176481464914764
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 3.628516224271052,
+              "interval": [
+                3.309090662777497,
+                4.1944582661737435
+              ],
+              "direction": "faster",
+              "screen": false
+            }
+          },
+          "rounds": 6
+        },
+        "peak_kib": {
+          "A": 242588,
+          "B": 242544,
+          "C": 170344
+        },
+        "stages": {
+          "A": {
+            "callbacks": 1.3888021735,
+            "location": 0.616747131,
+            "read": 0.034940822,
+            "scale": 0.767241161,
+            "total": 1.426256905
+          },
+          "B": {
+            "callbacks": 1.3373459505,
+            "location": 0.591725167,
+            "read": 0.035874886,
+            "scale": 0.7456207835,
+            "total": 1.3732208365
+          },
+          "C": {
+            "callbacks": 0.3827465795,
+            "location": 0.1619691915,
+            "read": 0.035239758,
+            "scale": 0.215089725,
+            "total": 0.4225080505
+          }
+        }
+      },
+      "tiles-super": {
+        "seconds": {
+          "A": 9.7596368905,
+          "B": 8.7407924555,
+          "C": 2.1968955085
+        },
+        "control": {
+          "median": 1.1165620211424776,
+          "interval": [
+            0.9890812656722032,
+            1.1977013887017127
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 4.442467496855916,
+            "interval": [
+              4.1616117214654755,
+              4.837443432207027
+            ],
+            "direction": "inconclusive",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "callbacks": {
+          "seconds": {
+            "A": 9.6886398235,
+            "B": 8.6832498585,
+            "C": 2.1250296745
+          },
+          "control": {
+            "median": 1.1157849861956728,
+            "interval": [
+              0.9896374319340386,
+              1.1965695360214916
+            ]
+          },
+          "stable": false,
+          "comparisons": {
+            "AC": {
+              "median": 4.5592962487828075,
+              "interval": [
+                4.2751085906139314,
+                4.950113292785912
+              ],
+              "direction": "inconclusive",
+              "screen": false
+            }
+          },
+          "rounds": 6
+        },
+        "peak_kib": {
+          "A": 674764,
+          "B": 674744,
+          "C": 348768
+        },
+        "stages": {
+          "A": {
+            "callbacks": 9.6886398235,
+            "location": 4.311536709,
+            "read": 0.0599301955,
+            "scale": 5.0406562785,
+            "total": 9.7596368905
+          },
+          "B": {
+            "callbacks": 8.6832498585,
+            "location": 3.9371303965,
+            "read": 0.05678976,
+            "scale": 4.6162449995,
+            "total": 8.7407924555
+          },
+          "C": {
+            "callbacks": 2.1250296745,
+            "location": 0.9501919515,
+            "read": 0.067088361,
+            "scale": 1.1623000895,
+            "total": 2.1968955085
+          }
+        }
+      },
+      "map-medium": {
+        "seconds": {
+          "A": 0.1253945095,
+          "B": 0.1222383145,
+          "C": 0.1226866785
+        },
+        "control": {
+          "median": 1.025820014067684,
+          "interval": [
+            0.9537262658081058,
+            1.2321173677237296
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 1.0220711085596794,
+            "interval": [
+              0.9005004920649511,
+              1.1557244600950112
+            ],
+            "direction": "inconclusive",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "peak_kib": {
+          "A": 138544,
+          "B": 138616,
+          "C": 140052
+        },
+        "stages": {
+          "A": {
+            "fit": 0.036809652,
+            "read": 0.0251692635,
+            "render": 0.0651091365,
+            "total": 0.1253945095
+          },
+          "B": {
+            "fit": 0.0341466795,
+            "read": 0.022119787,
+            "render": 0.064185037,
+            "total": 0.1222383145
+          },
+          "C": {
+            "fit": 0.0340145935,
+            "read": 0.023278969,
+            "render": 0.064313376,
+            "total": 0.1226866785
+          }
+        }
+      },
+      "map-large": {
+        "seconds": {
+          "A": 0.813329191,
+          "B": 0.7978282705,
+          "C": 0.785422572
+        },
+        "control": {
+          "median": 1.019428893501462,
+          "interval": [
+            0.9145348610456729,
+            1.0961355110869493
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 1.0355307066474275,
+            "interval": [
+              0.9387196290149861,
+              1.1412968717297405
+            ],
+            "direction": "inconclusive",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "peak_kib": {
+          "A": 160132,
+          "B": 159980,
+          "C": 161544
+        },
+        "stages": {
+          "A": {
+            "fit": 0.251547601,
+            "read": 0.0310812085,
+            "render": 0.531803214,
+            "total": 0.813329191
+          },
+          "B": {
+            "fit": 0.235349564,
+            "read": 0.0295061965,
+            "render": 0.5052434765,
+            "total": 0.7978282705
+          },
+          "C": {
+            "fit": 0.234793548,
+            "read": 0.026619573,
+            "render": 0.5074325875,
+            "total": 0.785422572
+          }
+        }
+      },
+      "map-super": {
+        "seconds": {
+          "A": 3.3042824155,
+          "B": 3.2016348565,
+          "C": 3.330995374
+        },
+        "control": {
+          "median": 1.0320609824670055,
+          "interval": [
+            0.9714402713032052,
+            1.112749314042633
+          ]
+        },
+        "stable": false,
+        "comparisons": {
+          "AC": {
+            "median": 0.9919804876618841,
+            "interval": [
+              0.9127231675142893,
+              1.103796494179453
+            ],
+            "direction": "inconclusive",
+            "screen": false
+          }
+        },
+        "rounds": 6,
+        "peak_kib": {
+          "A": 282600,
+          "B": 282656,
+          "C": 284004
+        },
+        "stages": {
+          "A": {
+            "fit": 1.1259580425,
+            "read": 0.045555362,
+            "render": 2.125439333,
+            "total": 3.3042824155
+          },
+          "B": {
+            "fit": 1.1067052275,
+            "read": 0.044177323,
+            "render": 2.0195879915,
+            "total": 3.2016348565
+          },
+          "C": {
+            "fit": 1.168133589,
+            "read": 0.0466854555,
+            "render": 2.101472222,
+            "total": 3.330995374
+          }
+        }
+      }
+    },
+    "qualified_project_votes": 0
+  }
+}

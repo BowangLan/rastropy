@@ -1,0 +1,148 @@
+# Coordinate compatibility and numerical obligations
+
+For existing Astropy and SunPy programs, the optional
+[geometry scope](solar-geometry.md) handles spherical conversions, large Cartesian transforms
+and angle wrapping. Its [parity record](benchmarks/development229/PROOF.md)
+covers array bytes, mutations, warning order and scoped method restoration.
+
+The coordinate namespace shares Astropy objects and provides a local
+`SkyCoord`, the spherical pair functions and the [radius searches](sky-search.md).
+The canonical `rastropy.coordinates.sky_coordinate` module exposes the
+same local SkyCoord class. As a subclass, it has different class identity
+and pickle bytes. The local constructor can batch [combined ICRS
+strings](angle-parsing.md#combined-sky-positions) without changing
+Astropy. The optional [coordinate scope](coordinate-batches.md) wraps construction,
+NumPy assembly and the frame separation helper. Neither route replaces the frame graph or
+representation registries.
+
+## Degree separations
+
+Use the original class in an opt-in scope when the surrounding code needs
+the exact Astropy type. The scope accepts objects constructed before entry.
+
+```python
+import numpy as np
+import rastropy
+from astropy import units as u
+from astropy.coordinates import SkyCoord
+
+catalog = SkyCoord(np.array([359.99, 0.01, 180.]), np.zeros(3), unit="deg")
+center = SkyCoord(0., 0., unit="deg")
+with rastropy.capture_dispatch() as calls, rastropy.accelerate_coordinates():
+    separation = catalog.separation(center)
+assert (separation < 0.02 * u.deg).tolist() == [True, True, False]
+print(calls)
+```
+
+The scope wraps the numerical helper that Astropy's frame method calls
+after its origin checks and frame conversion. A prepared pair can qualify
+even if the original frames differ. The local subclass also handles
+same-frame, direction-only ICRS or Galactic pairs without a scope when
+the self-transform is unchanged. A Rust dispatch for the new path is
+recorded as `("coordinates.SkyCoord.separation", "rust", "degree Vincenty")`.
+
+The prepared inputs must be ordinary Longitude and Latitude objects in
+degrees. Each direction has aligned, C-contiguous components with matching
+shape and dtype, from 1 to 16,000,000 values and rank at most two. Float32
+and float64 in either byte order are supported. The directions can have
+different precision. Use equal shapes or one scalar. Longitude must be
+finite in [0, 360) and latitude finite in [−90, 90]. Masks, incompatible
+shapes, custom metadata, nondefault NumPy error settings and unsupported
+equivalencies return to Astropy. The arithmetic path requires Astropy
+7.2.4 and NumPy 2.5.5. The original unit registry and Astropy's standard
+cosmology redshift equivalency were tested.
+
+Longitudes are subtracted in degrees before conversion. Each latitude
+retains its own precision for sine and cosine. Rust computes products and
+sums in tiles of at most 65,536 positions. NumPy evaluates the transcendental
+functions and Astropy supplies the final degree Angle. These boundaries
+matter for strict angular cuts. See the [parity argument](benchmarks/development226/PROOF.md)
+and [measurements](benchmarks/development226/REPORT.md) for the precise
+scope of the evidence and remaining limitations.
+
+## Other native domains
+
+Spherical pair functions accept float64 arrays and builtin float/NumPy float64
+scalars, either all unitless radians or all ordinary angular Quantities/Angles.
+They broadcast, accept readonly/strided/unaligned inputs, and normalize owned
+native arguments to aligned storage. All values must be finite; longitudes are
+bounded by four pi in absolute value and latitudes by pi/2. Scalar/small calls
+and unsupported classes/dtypes/units use Astropy, preserving its specified
+failures and warnings. Dispatch probes suppress their own conversion warnings;
+reference execution emits the canonical warnings if fallback is selected.
+
+Calibration on the current host showed fused pair operations benefit bounded
+catalog sizes, while NumPy's existing implementation can be faster for very
+large arrays. The global separation function therefore accepts 256 through 131,072 broadcast
+points and native position angle 256 through 32,768 points. These are performance
+gates, not astronomical restrictions: other sizes still work via Astropy.
+Position angles within a numerator norm of 1e-12 of coincidence/antipodes use
+the reference because orientation becomes ill-conditioned.
+
+SkyCoord transforms accelerate ICRS/Galactic **direction-only** catalogs with at
+least 8,192 points. Source data must be an ordinary UnitSphericalRepresentation
+with no mask, distance, differential, auxiliary frame attributes or custom class.
+Other transformations retain Astropy. Target frame representation and merge
+controls are checked. Other local SkyCoord separations and position angles use the pair domain only
+for matching ordinary direction frames with an empty self-transform graph.
+
+Only unchanged, ordinary built-in matrix transformation chains are trusted.
+Graph alterations, nonlinear/custom transforms and mutated matrix functions
+select Astropy. The small reference-derived basis matrix is recalculated for
+accepted transformations rather than assuming cached frame bias constants never
+change. Native evaluation fuses spherical conversion, rotation and inverse
+conversion. Points with cylindrical norm below 1e-3, or longitude atan2 within
+1e-9 radians of the 0/360-degree cut, use a reference subset calculation.
+If all points are sensitive the entire call uses Astropy. Mixed calls audit both
+routes; pointwise matrix rotations permit subset evaluation without altering
+other elements. This avoids amplifying tiny vector errors into pole-longitude
+errors or a full-turn observable representation jump.
+
+## Output and state
+
+Separation returns Astropy's Quantity for the global function with angular units,
+or ndarray for unitless inputs. Position angle returns an Astropy Angle. SkyCoord
+separation retains the reference's degree output unit; position angle uses
+radians. Rotated coordinates retain the reference's unit-spherical data type,
+shape, frame and angle presentation. They allocate new data and do not mutate
+the source. Unsupported frame attributes, proper motions, distances, masked
+coordinates and custom subclasses retain the reference implementation.
+
+Pickle preserves the accelerated class. Table mixin serialization deliberately
+writes the canonical **Astropy SkyCoord** class tag through a local Info class.
+Files can be read by unmodified Astropy without extending its secure constructor
+allowlist. Reading them restores a reference SkyCoord; wrap it in Rastropy
+SkyCoord to re-enable acceleration. ECSV tests check Table/QTable values,
+metadata, masks, observation times and proper motions. This is value/state
+interoperability, not serialization-byte or exact restored-class identity.
+
+## Empirical evidence versus proof
+
+The Vincenty formula and Cartesian rotation identities describe the same
+exact-arithmetic operations as Astropy. That reasoning is not a machine-checked
+proof of the Rust implementation. Randomized tests check global angles within
+5e-13 radians and SkyCoord separations within 2e-12 degrees. Frame tests compare
+longitudes within 1e-10 degrees and latitudes within 1e-11 degrees, including
+near-pole fallback and exact wrap-boundary regressions. These are empirical
+numerical targets, not global worst-case error guarantees on every CPU/NumPy
+build. Different libm/vectorized trigonometric rounding remains an obligation;
+frame graph internals also require revalidation across Astropy releases.
+
+Fresh-process tests cover pre-import graph customization; additional cases cover
+in-place matrix mutation, self-frame transforms, invalid destinations, warning
+counts, subclass guards, disabled backend, readonly/unaligned data, NaN/Inf and
+serialization state. Concurrent mutation of input buffers or arbitrary monkey-
+patching of Astropy internals while executing a call is outside the domain.
+
+Global unit equivalencies do not expand the native physical-angle domain.
+Custom nonlinear conversions (for example length-to-angle) retain Astropy's
+operation order; converting each operand before subtraction could otherwise
+change the result. Regression tests exercise that state explicitly.
+
+Assignment accepts the exact reference SkyCoord counterpart by normalizing it
+to the local class before invoking Astropy's own frame/representation checks.
+This allows reference-tagged table data to be assigned to accelerated catalogs.
+Custom subclasses retain reference restrictions. Astropy's reverse-direction
+strict class checks are not monkeypatched. Tests cover public assignment,
+existing caches, representation-view changes followed by cache clearing, and
+subsequent transformations.

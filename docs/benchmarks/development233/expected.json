@@ -1,0 +1,152 @@
+{
+  "medium_all": {
+    "n": 131072,
+    "first": "00:55:56.11 -27:38:20.70",
+    "last": "01:20:21.86 -27:48:05.22",
+    "columns": [
+      [
+        "<f4",
+        "a271f61c655ed15c8abe035f0159f221e5253e18d67d3209d243902bedf99afa"
+      ],
+      [
+        "<f4",
+        "a55bf74ca77ba5fcd062c4df514b910c1e6eb47449f4797290e1ede7dadd1306"
+      ]
+    ],
+    "size": 3276800,
+    "sha256": "7affb5d320b31b5cc0d8b94888e4ec9edca9b10bb56d67c3744344ada6627cac",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  },
+  "medium_field": {
+    "n": 2101,
+    "first": "01:07:31.83 -28:59:27.27",
+    "last": "01:11:18.16 -28:38:59.85",
+    "columns": [
+      [
+        "<f4",
+        "ec40fba4172fe3a736ed60fc18b346725ed6c9c3f9bbaa1e028513c0481230f4"
+      ],
+      [
+        "<f4",
+        "cddc3bfb6544ef963411d497571ac037711d1137d7b777ebc14d700b681ddb86"
+      ]
+    ],
+    "size": 52525,
+    "sha256": "d560fb5a69655882b5979e42ffafb03a750aa78df758a0fc68c8836cdcd448cc",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  },
+  "large_all": {
+    "n": 546856,
+    "first": "00:00:00.18 +28:25:35.82",
+    "last": "23:59:59.99 +34:44:49.66",
+    "columns": [
+      [
+        ">f8",
+        "0841c12ff91ef8274eaa995acadb77a1edde25e2ec096f2bce055668c74ab023"
+      ],
+      [
+        ">f8",
+        "884a9381bc86e1da11a3ea08158293ec7261c1e750c5b2d9dab166ecaf79c978"
+      ]
+    ],
+    "size": 13671400,
+    "sha256": "f08ed8f96648a5dec78c3d345c4d9f492dfd4c7c6ff1952ed9266f477c84b91c",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  },
+  "large_field": {
+    "n": 28621,
+    "first": "00:00:01.82 +14:11:50.59",
+    "last": "23:59:59.83 +34:43:15.02",
+    "columns": [
+      [
+        ">f8",
+        "c890c42d7fed54a79085fe961ae44c9fea64cad0115b6cfea0b506bffa1ff814"
+      ],
+      [
+        ">f8",
+        "35b4c195fef8a05d1b237056529562afef4a4e411f47dc9dbeb42724190d78b9"
+      ]
+    ],
+    "size": 715525,
+    "sha256": "9a1f2db4aa22894cc9a96aac5a0938818c16f6bd82aea029385bfd0ffc659098",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  },
+  "super_all": {
+    "n": 899259,
+    "first": "00:55:56.11 -27:38:20.70",
+    "last": "00:53:25.34 -30:20:35.18",
+    "columns": [
+      [
+        "<f4",
+        "448f37b84130008668c9d2680eb145025ac7dcab57c053eda6f9ba8f07abbd51"
+      ],
+      [
+        "<f4",
+        "6a1e08a34897f443e72ac31a9d846913b81e57736e3eac840d63901bab21a4e7"
+      ]
+    ],
+    "size": 22481475,
+    "sha256": "a14998f905bb5668b22e215f2eaedec17bf32a13d5f873c23a8a84829216e748",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  },
+  "super_field": {
+    "n": 38153,
+    "first": "01:07:31.83 -28:59:27.27",
+    "last": "01:06:34.88 -27:03:05.10",
+    "columns": [
+      [
+        "<f4",
+        "1071a657a4f4254e1dca08c618ea72be62e3d17b787c675c25d5c65548798d9b"
+      ],
+      [
+        "<f4",
+        "bde67850672d5905729c5837b1ecf500e546fe482ed588960b9e9c451a4c5982"
+      ]
+    ],
+    "size": 953825,
+    "sha256": "4f6c938933b2958c4fc025dd92a5769a275835b0ff17598cd5f1ecc36e80e706",
+    "warnings": [
+      [
+        "RuntimeWarning",
+        "invalid value encountered in do_format (vectorized)",
+        "_function_base_impl.py",
+        2611
+      ]
+    ]
+  }
+}

@@ -1,0 +1,694 @@
+{
+  "schema_version": 1,
+  "retrieved_date": "2026-12-06",
+  "status": "source-backed candidate profile; runtime admission and measurement pending",
+  "selection": "official documented end-to-end recipes plus verified Astropy dependency/import source; latest compatible stable source candidates with incompatible latest sources retained",
+  "oracle_baseline": "Astropy7.2.4; additional oracle environments require separate locked validation",
+  "weight_policy": "equal one-tenth per independent project as declared engineering balance, not population frequency; sizes and extra snippets do not add votes",
+  "project_count": 10,
+  "admitted_projects": 0,
+  "executed_projects": 0,
+  "measured_projects": 0,
+  "source_only_not_runtime_compatibility": true,
+  "target_100x_gate": {
+    "paired_rounds_minimum": 5,
+    "aa_screen_required": true,
+    "parity_required": true,
+    "speedup_95_interval_lower_minimum": 100,
+    "point_estimate_alone_sufficient": false
+  },
+  "population_frequency_estimated": false,
+  "known_full_workflow_blockers": [
+    "lenstronomy latest/hierArc version and transitive environment conflicts",
+    "unadmitted remote data/auxiliary resources in several recipes",
+    "incomplete exercise and source adaptation policy for external FITS-cube notebook",
+    "downstream internal/deep import reachability is not established by caller-only rewrite"
+  ],
+  "projects": [
+    {
+      "id": "photutils_local_background_aperture",
+      "project": "photutils",
+      "repository": "astropy/photutils",
+      "release": {
+        "name": "photutils",
+        "tag": "3.1.1",
+        "published_at": "2026-10-16T23:52:32Z",
+        "html_url": "https://github.com/astropy/photutils/releases/tag/3.1.1",
+        "target_commitish": "main",
+        "body": "See the [changelog](https://photutils.readthedocs.io/en/stable/changelog.html) for release notes."
+      },
+      "commit": "08f0104dacaf205a85692ec64367ff4b861e9981",
+      "recipe": {
+        "source": "photutils/docs/user_guide/aperture.rst",
+        "start_line": 1004,
+        "end_line": 1159,
+        "url": "https://github.com/astropy/photutils/blob/08f0104dacaf205a85692ec64367ff4b861e9981/docs/user_guide/aperture.rst#L1004-L1159",
+        "line_slice_sha256": "150b0d90e5c4507702a864acdd17df8aa5d4bc05e9c99daf63e8f36f83ac3e58",
+        "source_sha256": "4a5627d896b641b515ea8ca28a7d8d0e474f49d15a0faa16d91dd11289fa8029"
+      },
+      "source_group": "imaging",
+      "evidence_file": "imaging/evidence.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "ccdproc_calibration_and_stack",
+      "project": "ccdproc",
+      "repository": "astropy/ccdproc",
+      "release": {
+        "name": "ccdproc",
+        "tag": "2.5.1",
+        "published_at": "2025-07-05T15:40:45Z",
+        "html_url": "https://github.com/astropy/ccdproc/releases/tag/2.5.1",
+        "target_commitish": "main",
+        "body": "## What's Changed\r\n* Remove license for bitfield [ci skip] by @mwcraig in https://github.com/astropy/ccdproc/pull/899\r\n\r\n\r\n**Full Changelog**: https://github.com/astropy/ccdproc/compare/2.5.0...2.5.1"
+      },
+      "commit": "f078a443076ad87ba4bf9250d525f0c9ff68c3cf",
+      "recipe": {
+        "source": "ccdproc/docs/reduction_toolbox.rst",
+        "start_line": 39,
+        "end_line": 339,
+        "url": "https://github.com/astropy/ccdproc/blob/f078a443076ad87ba4bf9250d525f0c9ff68c3cf/docs/reduction_toolbox.rst#L39-L339",
+        "line_slice_sha256": "e88a90730f98a933ffdf46bec10eda008085ba2fd1d2061920f3b36ad5935e00",
+        "source_sha256": "76abd091dbedbbeed0a494f37c260ae3890946bbc430f5ed76b138c969d4bb0e"
+      },
+      "source_group": "imaging",
+      "evidence_file": "imaging/evidence.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "reproject_m17_mosaic",
+      "project": "reproject",
+      "repository": "astropy/reproject",
+      "release": {
+        "name": "reproject",
+        "tag": "v0.21.0",
+        "published_at": "2026-06-25T14:10:55Z",
+        "html_url": "https://github.com/astropy/reproject/releases/tag/v0.21.0",
+        "target_commitish": "main",
+        "body": "<!-- Release notes generated using configuration in .github/release.yml at main -->\r\n\r\n## What's Changed\r\n* Fixes to HiPS functionality by @astrofrog in https://github.com/astropy/reproject/pull/606\r\n* Give each thread its own copy of the WCS in the dask HiPS by @astrofrog in https://github.com/astropy/reproject/pull/605\r\n\r\n\r\n**Full Changelog**: https://github.com/astropy/reproject/compare/v0.20.0...v0.21.0"
+      },
+      "commit": "642008f8454b7dc93a494b07650ea571b086d18a",
+      "recipe": {
+        "source": "reproject/docs/mosaicking.rst",
+        "start_line": 17,
+        "end_line": 305,
+        "url": "https://github.com/astropy/reproject/blob/642008f8454b7dc93a494b07650ea571b086d18a/docs/mosaicking.rst#L17-L305",
+        "line_slice_sha256": "5db2c717d8a1171dff885a57b985d8900f95f518f0e71f8a2639337a234aaa4d",
+        "source_sha256": "39048e9a009ed195c09d63f42f8a3ef0ec84e904623418be1544a7ae9c64d4ab"
+      },
+      "source_group": "imaging",
+      "evidence_file": "imaging/evidence.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "specutils_sdss_continuum_equivalent_width",
+      "project": "Specutils",
+      "repository": "astropy/specutils",
+      "release": "v2.5.0",
+      "commit": "83e8b94eb3c46e16ad62c856470b90d8cd374bcc",
+      "recipe": {
+        "path": "docs/index.rst",
+        "source_lines": [
+          83,
+          145
+        ],
+        "url": "https://github.com/astropy/specutils/blob/83e8b94eb3c46e16ad62c856470b90d8cd374bcc/docs/index.rst#L83",
+        "complete_scope": "All quickstart spectrum construction, plots, continuum normalization and equivalent-width steps, preserving source warning contexts and plot test setup.",
+        "steps": [
+          "FITS open URL and read HDU1 record array",
+          "loglam to wavelength Quantity; flux units",
+          "Spectrum construction",
+          "raw spectrum plot",
+          "fit_generic_continuum with defaults and normalization",
+          "normalized spectrum plot",
+          "SpectralRegion H-alpha equivalent_width"
+        ],
+        "repository": "astropy/specutils",
+        "commit": "83e8b94eb3c46e16ad62c856470b90d8cd374bcc",
+        "same_release_as_implementation": true,
+        "git_blob_sha": "a4f5b987924d2df462fff5524da7b8e13079b138",
+        "scope_difference_from_inspected_main": "None: selected v2.5.0 resolves to the same commit as inspected main."
+      },
+      "source_group": "spectroscopy-radio",
+      "evidence_file": "spectroscopy-radio/workflows.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "spectral_cube_hi4pi_herschel_smc",
+      "project": "spectral-cube",
+      "repository": "radio-astro-tools/spectral-cube",
+      "release": "v0.7.0",
+      "commit": "1882ac2addaf2786b800654b0c319eb268be82db",
+      "recipe": {
+        "repository": "astropy-learn/tutorial--FITS-cubes",
+        "commit": "f42be619c11c1271fd767eca1a515917e4b01615",
+        "path": "FITS-cubes.ipynb",
+        "git_blob_sha": "88c94516d0ad7c6ca108e089730a08fba5fc3f56",
+        "url": "https://github.com/astropy-learn/tutorial--FITS-cubes/blob/f42be619c11c1271fd767eca1a515917e4b01615/FITS-cubes.ipynb",
+        "rendered_url": "https://learn.astropy.org/tutorials/FITS-cubes.html",
+        "cell_count": 58,
+        "cells": [
+          {
+            "index": 0,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "# Working with FITS-cubes "
+          },
+          {
+            "index": 1,
+            "type": "code",
+            "empty": false,
+            "first_line": "import numpy as np"
+          },
+          {
+            "index": 2,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Download the HI Data"
+          },
+          {
+            "index": 3,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Downloads the HI data in a fits file format"
+          },
+          {
+            "index": 4,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "Awesome, so now we have a copy of the data file (a FITS file).  So how do we do anything with it?"
+          },
+          {
+            "index": 5,
+            "type": "code",
+            "empty": false,
+            "first_line": "hi_data = fits.open(hi_datafile)  # Open the FITS file for reading"
+          },
+          {
+            "index": 6,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "<div class=\"alert alert-info\">"
+          },
+          {
+            "index": 7,
+            "type": "code",
+            "empty": false,
+            "first_line": "print(cube)"
+          },
+          {
+            "index": 8,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "### Some things to pay attention to here:"
+          },
+          {
+            "index": 9,
+            "type": "code",
+            "empty": false,
+            "first_line": "cube["
+          },
+          {
+            "index": 10,
+            "type": "code",
+            "empty": false,
+            "first_line": "cube[:, 75, 75].quicklook()  # Extract a single spectrum through the data cube"
+          },
+          {
+            "index": 11,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "#### Try messing around with slicing the cube along different axes, or picking out different spectra"
+          },
+          {
+            "index": 12,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 13,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 14,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Make a smaller cube, focusing on the Magellanic Clouds"
+          },
+          {
+            "index": 15,
+            "type": "code",
+            "empty": false,
+            "first_line": "_, lat, _ = cube.world[0, :, 0]  # extract latitude world coordinates from cube"
+          },
+          {
+            "index": 16,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "You can then extract a `sub_cube` in the spatial coordinates of the cube"
+          },
+          {
+            "index": 17,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Define desired latitude and longitude range"
+          },
+          {
+            "index": 18,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Cut along the Spectral Axis:"
+          },
+          {
+            "index": 19,
+            "type": "code",
+            "empty": false,
+            "first_line": "sub_cube_slab = sub_cube.spectral_slab(-300.0 * u.km / u.s, 300.0 * u.km / u.s)"
+          },
+          {
+            "index": 20,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Moment Maps"
+          },
+          {
+            "index": 21,
+            "type": "code",
+            "empty": false,
+            "first_line": "moment_0 = sub_cube_slab.with_spectral_unit(u.km / u.s).moment("
+          },
+          {
+            "index": 22,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "<a id='better_moments'></a>"
+          },
+          {
+            "index": 23,
+            "type": "code",
+            "empty": false,
+            "first_line": "print(moment_1.wcs)  # Examine the WCS object associated with the moment map"
+          },
+          {
+            "index": 24,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "As expected, the first moment image we created only has two axes (Galactic Longitude and Galactic Latitude).  We can pass in this WCS object directly into a matplotlib axis instance."
+          },
+          {
+            "index": 25,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Initiate a figure and axis object with WCS projection information"
+          },
+          {
+            "index": 26,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "As you can see, the WCSAxes framework is very powerful and similiar to making any matplotlib style plot. "
+          },
+          {
+            "index": 27,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "<a id='l-v slice'></a>"
+          },
+          {
+            "index": 28,
+            "type": "code",
+            "empty": false,
+            "first_line": "lat_slice = 18  # Index of latitude dimension to slice along"
+          },
+          {
+            "index": 29,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "As we can see, the SMC seems to be only along positive velocities. "
+          },
+          {
+            "index": 30,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 31,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 32,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 33,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Find and Download a Herschel Image"
+          },
+          {
+            "index": 34,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Query for Herschel data in a 1 degree radius around the SMC"
+          },
+          {
+            "index": 35,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "Here, the result is a TableList which contains 24 Herschel data products that can be downloaded. We can see what information is available in this TableList by examining the keys in the Herschel Table."
+          },
+          {
+            "index": 36,
+            "type": "code",
+            "empty": false,
+            "first_line": "result[\"HERSCHEL\"].keys()"
+          },
+          {
+            "index": 37,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "We want to find a 350 micron image, so we need to look closer at the filters used for these observations. "
+          },
+          {
+            "index": 38,
+            "type": "code",
+            "empty": false,
+            "first_line": "result[\"HERSCHEL\"][\"filter\"]"
+          },
+          {
+            "index": 39,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "Luckily for us, there is an observation made with three filters: 250, 350, and 500 microns.  This is the object we will want to download. One way to do this is by making a boolean mask to select out the Table entry corresponding with the desired filter. Then, the `ESASky.get_maps()` method will download our data provided a TableList argument."
+          },
+          {
+            "index": 40,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "<div class=\"alert alert-info\">"
+          },
+          {
+            "index": 41,
+            "type": "code",
+            "empty": false,
+            "first_line": "filters = result[\"HERSCHEL\"][\"filter\"].astype("
+          },
+          {
+            "index": 42,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "Since we are just doing some qualitative analysis, we only need the image, but you can also access lots of other information from our downloaded object, such as errors. "
+          },
+          {
+            "index": 43,
+            "type": "code",
+            "empty": false,
+            "first_line": "herschel_header = IR_images[\"HERSCHEL\"][0][\"350\"][\"image\"].header"
+          },
+          {
+            "index": 44,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "With this, we can display this image using matplotlib with [WCSAxes](http://docs.astropy.org/en/stable/visualization/wcsaxes/index.html) and the `LogNorm()` object so we can log scale our image. "
+          },
+          {
+            "index": 45,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Set Nans to zero"
+          },
+          {
+            "index": 46,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Overlay HI 21 cm Contours on the IR 30 micron Image"
+          },
+          {
+            "index": 47,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Initiate a figure and axis object with WCS projection information"
+          },
+          {
+            "index": 48,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "## Using reproject to match image resolutions"
+          },
+          {
+            "index": 49,
+            "type": "code",
+            "empty": false,
+            "first_line": "print(\"IR Resolution (dx,dy) = \", herschel_header[\"cdelt1\"], herschel_header[\"cdelt2\"])"
+          },
+          {
+            "index": 50,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "<div class=\"alert alert-info\">"
+          },
+          {
+            "index": 51,
+            "type": "code",
+            "empty": false,
+            "first_line": "rescaled_herschel_data, _ = reproject_interp("
+          },
+          {
+            "index": 52,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "`rescaled_herschel_imagehdu` will now behave just like the other FITS images we have been working with, but now with a degraded resolution matching the HI data. This includes having its native coordinates in Galactic rather than RA and Dec. "
+          },
+          {
+            "index": 53,
+            "type": "code",
+            "empty": false,
+            "first_line": "# Set Nans to zero"
+          },
+          {
+            "index": 54,
+            "type": "markdown",
+            "empty": false,
+            "first_line": "The real power of reproject is in actually changing the map projection used to display the data.  This is done by creating a WCS object that contains a different projection type such as `CTYPE : 'RA---CAR'  'DEC--CAR'` as opposed to `CTYPE : 'RA---TAN'  'DEC--TAN'`. "
+          },
+          {
+            "index": 55,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 56,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          },
+          {
+            "index": 57,
+            "type": "code",
+            "empty": true,
+            "first_line": ""
+          }
+        ],
+        "scope": "Full notebook through H I/Herschel combined plots and reprojection; plots, network calls, contexts, empty/exercise cells kept visible.",
+        "environment_gap": "requirements.txt does not pin versions and uses an unpinned spectral-cube Git URL.",
+        "steps": [
+          "Read HI4PI reduced cube",
+          "quicklook images/spectrum",
+          "world coordinate slices and spatial crop",
+          "velocity slab",
+          "moment0, moment1, column density",
+          "WCS moment and longitude-velocity plots",
+          "ESASky SMC Herschel query",
+          "filter table and download all selected products",
+          "350 micron FITS image and WCS",
+          "replace NaNs through HDU data alias",
+          "coordinate overlays",
+          "reproject_interp Herschel to HI grid",
+          "replace resampled NaNs and final overlay"
+        ],
+        "same_release_as_implementation": false,
+        "origin": "External official Learn Astropy notebook, not included in the spectral-cube release",
+        "selected_library_release": "v0.7.0",
+        "selected_library_commit": "1882ac2addaf2786b800654b0c319eb268be82db",
+        "external_source_pin_preserved": true,
+        "runtime_compatibility_with_selected_release_verified": false,
+        "requirements_substitution_needed": "Upstream notebook requests an unpinned spectral-cube Git URL. Any future execution using selected v0.7.0 must declare that environment substitution and test the whole recipe."
+      },
+      "source_group": "spectroscopy-radio",
+      "evidence_file": "spectroscopy-radio/workflows.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "sunpy_aia_differential_rotation_reprojection",
+      "project": "SunPy",
+      "repository": "sunpy/sunpy",
+      "release": "v8.0.1",
+      "commit": "b97a28db6e47fbc38369fb49b59162fb7e310aee",
+      "recipe": {
+        "path": "examples/differential_rotation/reprojected_map.py",
+        "url": "https://github.com/sunpy/sunpy/blob/b97a28db6e47fbc38369fb49b59162fb7e310aee/examples/differential_rotation/reprojected_map.py",
+        "rendered_url": "https://docs.sunpy.org/en/stable/generated/gallery/differential_rotation/reprojected_map.html",
+        "scope": "Whole gallery including both reprojections and all plots/contexts",
+        "steps": [
+          "Map(AIA_171_IMAGE)",
+          "date +5days and Earth-observer Helioprojective frame",
+          "SkyCoord center, make_fitswcs_header, WCS",
+          "propagate_with_solar_surface reproject_to",
+          "plot warped map",
+          "repeat reproject_to with SphericalScreen only_off_disk=True",
+          "side-by-side original and screened result plot"
+        ],
+        "repository": "sunpy/sunpy",
+        "commit": "b97a28db6e47fbc38369fb49b59162fb7e310aee",
+        "rendered_version_observed": "8.0.1",
+        "same_release_as_implementation": true,
+        "git_blob_sha": "2e776c2f0c84b65c42639a5684312446c4202198",
+        "scope_difference_from_inspected_main": "None: exact same Git blob and source text, including both reproject_to calls, solar/screen contexts and plots."
+      },
+      "source_group": "spectroscopy-radio",
+      "evidence_file": "spectroscopy-radio/workflows.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "lightkurve-kepler69-transits",
+      "project": "Lightkurve",
+      "repository": "lightkurve/lightkurve",
+      "release": "v2.6.0",
+      "commit": "3d79898eff31b261189bd936d4fad8d2f2e4610a",
+      "recipe": {
+        "title": "Identifying transiting exoplanet signals in a light curve",
+        "url": "https://lightkurve.github.io/lightkurve/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.html",
+        "source": {
+          "repo": "lightkurve/lightkurve",
+          "path": "docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb",
+          "ref": "3d79898eff31b261189bd936d4fad8d2f2e4610a",
+          "url": "https://github.com/lightkurve/lightkurve/blob/3d79898eff31b261189bd936d4fad8d2f2e4610a/docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb",
+          "git_blob_sha1": "ad447dbe70f10a17938baba2447d7553cdd5cbc8",
+          "retained_path": "retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb",
+          "bytes": 24323,
+          "sha256": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4",
+          "git_blob_verified": true
+        },
+        "code_cells_including_all_source_cells": 17
+      },
+      "source_group": "time-domain",
+      "evidence_file": "time-domain/projects.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "astroplan-apo-scheduling",
+      "project": "Astroplan",
+      "repository": "astropy/astroplan",
+      "release": "v0.10.1",
+      "commit": "17d4909e8e37377b2f1e46153a204230b96367b7",
+      "recipe": {
+        "title": "Scheduling an Observing Run",
+        "url": "https://astroplan.readthedocs.io/en/stable/tutorials/scheduling.html",
+        "source": {
+          "repo": "astropy/astroplan",
+          "path": "docs/tutorials/scheduling.rst",
+          "ref": "17d4909e8e37377b2f1e46153a204230b96367b7",
+          "url": "https://github.com/astropy/astroplan/blob/17d4909e8e37377b2f1e46153a204230b96367b7/docs/tutorials/scheduling.rst",
+          "git_blob_sha1": "2541a13901ac418fe4100e8cbfc736cf88715966",
+          "retained_path": "retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/docs/tutorials/scheduling.rst",
+          "bytes": 35038,
+          "sha256": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a",
+          "git_blob_verified": true
+        }
+      },
+      "source_group": "time-domain",
+      "evidence_file": "time-domain/projects.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "gammapy-hess-crab-spectrum",
+      "project": "Gammapy",
+      "repository": "gammapy/gammapy",
+      "release": "v2.2",
+      "commit": "238150f754406a0520136f44637078d9aef6c405",
+      "recipe": {
+        "title": "Spectral analysis",
+        "url": "https://docs.gammapy.org/2.0/tutorials/analysis-1d/spectral_analysis.html",
+        "source": {
+          "repo": "gammapy/gammapy",
+          "path": "examples/tutorials/analysis-1d/spectral_analysis.py",
+          "ref": "238150f754406a0520136f44637078d9aef6c405",
+          "url": "https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py",
+          "git_blob_sha1": "43c4a8dc57ac76ceee2ab5eb3b4f6a523128d45d",
+          "retained_path": "retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py",
+          "bytes": 18458,
+          "sha256": "c581020b916a7e0c0c3c7cc953a5f5a20c0819c3d79bfb52e8833a918903c85a",
+          "git_blob_verified": true
+        },
+        "displayed_docs_version": "2.0; current selected source is2.2, so pinned source controls replay"
+      },
+      "source_group": "time-domain",
+      "evidence_file": "time-domain/projects.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    },
+    {
+      "id": "lenstronomy-cosmographic-posteriors",
+      "project": "lenstronomy",
+      "repository": "lenstronomy/lenstronomy",
+      "release": "v1.14.1",
+      "commit": "89ac03e0a0afeb4989abd663704b0524c170a30f",
+      "recipe": {
+        "title": "Cosmology sampling of cosmographic posteriors",
+        "url": "https://github.com/lenstronomy/lenstronomy-tutorials/blob/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb",
+        "source": {
+          "repo": "lenstronomy/lenstronomy-tutorials",
+          "path": "Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb",
+          "ref": "ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9",
+          "url": "https://github.com/lenstronomy/lenstronomy-tutorials/blob/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb",
+          "git_blob_sha1": "b9e46819dfff4843d1f6e5d4cae3f1dfbde23967",
+          "retained_path": "retained/lenstronomy/lenstronomy-tutorials/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb",
+          "bytes": 44904,
+          "sha256": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+          "git_blob_verified": true
+        },
+        "core_code_and_tutorial_separately_pinned": true
+      },
+      "source_group": "time-domain",
+      "evidence_file": "time-domain/projects.json",
+      "admitted": false,
+      "executed": false,
+      "engineering_weight": 0.1,
+      "population_weight": null
+    }
+  ]
+}

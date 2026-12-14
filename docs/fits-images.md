@@ -1,0 +1,141 @@
+# Accelerating FITS work in existing Astropy code
+
+Use one context around a batch. Include opening, accessing data and
+closing the files, since HDUs may defer parsing and pixel conversion.
+Public functions and classes keep their original identities. This feature
+requires Astropy. Importing Rastropy alone leaves the reader unchanged.
+
+```python
+from io import BytesIO
+from astropy.io import fits
+from astropy.nddata import CCDData
+from astropy import units as u
+import rastropy
+
+
+def checked_copy(path):
+    with rastropy.accelerate_fits():
+        ccd = CCDData.read(path, unit=u.adu)
+        stream = BytesIO()
+        ccd.write(stream, format="fits", checksum=True)
+        stream.seek(0)
+        with fits.open(stream, checksum=True, memmap=False) as hdus:
+            if hdus[0].verify_checksum() != 1:
+                raise ValueError("Invalid FITS checksum")
+            return hdus[0].data
+```
+
+Use the unit appropriate to the detector. Here the inputs contain counts
+in ADU. Pass a new buffer or an explicit destination for each write.
+
+## What changes
+
+The main-thread context temporarily installs wrappers on Astropy's
+Header class and private HDU methods. It also includes the more limited
+[`accelerate_fits_text()`](fits-text.md) context. Astropy continues to
+control file opening, lazy loads, data caching, WCS, units, header
+updates, extension order, padding, warnings, checksum encoding and close.
+
+| Operation | Eligible work in Rust |
+|---|---|
+| Header parsing | Scan consecutive printable ASCII card images and identify ordinary keywords. Astropy parses ambiguous keys, comments and values. |
+| Read pixels | Apply the FITS zero offset and swap byte order in one pass for unsigned 16, 32 and 64-bit data or signed bytes. |
+| Write pixels | Create a big-endian storage buffer from the corresponding physical integers. |
+| Loaded image DATASUM | Sum storage words directly from integer or 32/64-bit float images, including read-only arrays. |
+| Raw checksum | Sum contiguous byte streams with an optional 32-bit seed. |
+
+The image paths target exact PrimaryHDU and ImageHDU instances and
+ordinary aligned C-contiguous ndarrays of one to six dimensions,
+4 KiB to 1 GiB inclusive. Reading requires unit scale, the conventional
+offset, no BLANK and enabled unsigned handling. Strict memmap requests
+go through Astropy. Header scanning requires 16 to 262,144 complete
+80-byte records with no separator. The raw checksum path accepts zero
+to 1 GiB of bytes. Eligibility is per operation. A compressed or
+unusual image can still contain an ordinary header. Other conversions,
+including general scaling and strided sections, use Astropy.
+
+Keep the standard Astropy methods and default numeric semantics in place.
+The measured environment is little-endian CPython 3.12 with Astropy 7.2.4
+and NumPy 2.5.5. Concurrent mutation of arrays, mappings, files or class
+definitions during an operation is outside the contract. Other threads
+may see wrappers but use the original methods. Rust retains the GIL.
+Use `rastropy.use_backend("astropy")` or set
+`RASTROPY_DISABLE_ACCELERATION=1` for a reference run. Wrap the context in
+`with rastropy.capture_dispatch() as calls:` to inspect the successful
+operations afterwards. Capturing routes adds overhead.
+
+For a single small header, setting up the context can cost more than it
+saves. The [Hale study](benchmarks/development236/REPORT.md) measures
+the complete batch including entry and exit. See its
+[parity contract](benchmarks/development236/PROOF.md) and
+[reproduction steps](benchmarks/development236/REPRODUCE.md).
+
+## Private FITS reads
+
+`accelerate_fits()` can now decode a newly read file allocation in
+place when using `memmap=False` on a regular file in read-only mode.
+Astropy still reads the storage bytes and restores the file position.
+The eligible destination is the sole owner of a contiguous, full-width
+buffer. Rust reverses each storage word and toggles its high bit for
+the pseudo-integer convention. The result belongs to the caller.
+This works with previously imported `fits.getdata` as well as lazy
+HDU access. There is no cache of returned arrays. Mapped data, in-memory
+buffers, updates and compressed streams retain the existing paths.
+The [Palomar batch study](benchmarks/development251/REPORT.md) includes
+the cost of entering and leaving the context.
+
+## Preparing a CCD image
+
+For unsigned 16-bit CCDs with a row overscan, the additional
+`prepare_ccd_image` helper can calculate the flat response and select
+a region while avoiding full floating-point intermediate images.
+This is an explicit API for a particular recipe. The scope above cannot
+replace arbitrary NumPy operations in user code.
+
+```python
+import numpy as np
+from rastropy.nddata import prepare_ccd_image
+from rastropy.convolution import Gaussian2DKernel, interpolate_replace_nans
+
+masked = prepare_ccd_image(
+    "object.fits",
+    "flat.fits",
+    data_columns=slice(2048),
+    overscan=slice(2056, 2072),
+    window=(slice(4096), slice(None)),
+    limits=(0.8, 1.2),
+)
+bad = np.isnan(masked)
+repaired = interpolate_replace_nans(masked, Gaussian2DKernel(2))
+```
+
+The slices and cuts above are examples for the specific LFC exposures.
+Choose them for the detector and science goal. If a separate mask is
+unnecessary, passing `kernel=Gaussian2DKernel(2)` to the helper lets it
+repair its own new buffer before returning it. Keep original flags for
+scientific analysis. Filling a missing pixel cannot reconstruct its
+true flux.
+
+* Both inputs must be equally shaped, two-dimensional uint16 arrays
+  or pseudo-unsigned 16-bit FITS images without BLANK, with unit scale
+  and BZERO 32768. Use stable local paths. Arrays and files may be
+  mixed. Astropy opens paths with memory mapping and automatic scaling
+  disabled for the stored pixels. The helper does not return headers.
+* Use disjoint unit-step slices for data columns and overscan columns
+  of the original detector. Each row in each exposure gets its own
+  float32 overscan mean. The median uses the entire corrected flat
+  across all rows in the data columns. The window refers to this
+  trimmed geometry. The ratio of corrected flat to median must fall
+  within the inclusive float32 limits or the science pixel is marked
+  NaN. Science values have the overscan subtracted. There is no flat
+  division of science data, uncertainty propagation or WCS adjustment.
+* The optional kernel acts within the selected window, with the same
+  [boundary behavior](convolution.md#interpolating-missing-pixels)
+  as `interpolate_replace_nans`. The output is a new writable C-order
+  float32 array. A zero median runs the NumPy expression with the
+  caller's floating-point error policy.
+* On the locked runtime Rust accepts contiguous aligned native arrays
+  or pairs of eligible stored frames of at most 2²⁷ samples each.
+  Overscan widths must be powers of two from 1 through 64. Other
+  supported layouts and widths use NumPy. See the [parity argument
+  and exclusions](benchmarks/development251/PROOF.md).

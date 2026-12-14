@@ -1,0 +1,82 @@
+{
+  "photutils": {
+    "registry": "https://pypi.org/pypi/photutils/3.1.1/json",
+    "version": "3.1.1",
+    "url": "https://files.pythonhosted.org/packages/19/a3/df453dd5ce6e1601fa0cb4f5de0b4cee85530b02e5f43bd04c009837887b/photutils-3.1.1.tar.gz",
+    "filename": "photutils-3.1.1.tar.gz",
+    "size": 1798634,
+    "sha256": "32ea59ea38ed910374f7d75a5498b90ef1c5e839c2804f44f25fa024587f0506"
+  },
+  "ccdproc": {
+    "registry": "https://pypi.org/pypi/ccdproc/2.5.1/json",
+    "version": "2.5.1",
+    "url": "https://files.pythonhosted.org/packages/e9/3a/ae23e28caab07887962bb357bc96e35e548387880a91c6df5e5eaf4f8d33/ccdproc-2.5.1.tar.gz",
+    "filename": "ccdproc-2.5.1.tar.gz",
+    "size": 592476,
+    "sha256": "051b42884cd3188e22dbd2d788c37e0d57bead7c906e479da9a2ecabb44ebdfa"
+  },
+  "reproject": {
+    "registry": "https://pypi.org/pypi/reproject/0.21.0/json",
+    "version": "0.21.0",
+    "url": "https://files.pythonhosted.org/packages/cc/44/6fd820ba336484277a91a2f4808b60d6ec0b9f033f588c237e778f20fe89/reproject-0.21.0.tar.gz",
+    "filename": "reproject-0.21.0.tar.gz",
+    "size": 1622661,
+    "sha256": "01ede715a1993c29431f52ff74189ef30f5e7b2e8b4dc88c1b002145a971dc1c"
+  },
+  "specutils": {
+    "registry": "https://pypi.org/pypi/specutils/2.5.0/json",
+    "version": "2.5.0",
+    "url": "https://files.pythonhosted.org/packages/16/56/9234e79c204343292390284300d70b7b8a4b56a14514c4d93125975a4470/specutils-2.5.0.tar.gz",
+    "filename": "specutils-2.5.0.tar.gz",
+    "size": 6968238,
+    "sha256": "c682a8a20c7ec9bfc7a48c1a48c5cf346a401dfe016d84f277c3d7a9d01514e9"
+  },
+  "spectral-cube": {
+    "registry": "https://pypi.org/pypi/spectral-cube/0.7.0/json",
+    "version": "0.7.0",
+    "url": "https://files.pythonhosted.org/packages/40/e0/069091d624dceb1f0fc8132746b5e0f41bb982c460f10099e534c3a82a76/spectral_cube-0.7.0.tar.gz",
+    "filename": "spectral_cube-0.7.0.tar.gz",
+    "size": 280295,
+    "sha256": "474d1c852bc0965812706d3abc4e2eb8cb5cd3884a2a664ccee9f6cd3b4c7a61"
+  },
+  "sunpy": {
+    "registry": "https://pypi.org/pypi/sunpy/8.0.1/json",
+    "version": "8.0.1",
+    "url": "https://files.pythonhosted.org/packages/1f/38/f784e9a10cb2b57587179216a1512b6d7808478e6e3a58eb3c999a04e42f/sunpy-8.0.1.tar.gz",
+    "filename": "sunpy-8.0.1.tar.gz",
+    "size": 4969865,
+    "sha256": "185d545a4a4b04bc8924170d47c25fb4d736e174cf55ff386a2eae52606b1240"
+  },
+  "lightkurve": {
+    "registry": "https://pypi.org/pypi/lightkurve/2.6.0/json",
+    "version": "2.6.0",
+    "url": "https://files.pythonhosted.org/packages/1f/8c/1dfc8f95600b66fd2bb8e74f7c34e629cdc1484e1e25d9785eb388f8b9a9/lightkurve-2.6.0.tar.gz",
+    "filename": "lightkurve-2.6.0.tar.gz",
+    "size": 242919,
+    "sha256": "181d2e68d623685aba030623c48e7480658b9fc03e978074446687fd2892a5d7"
+  },
+  "astroplan": {
+    "registry": "https://pypi.org/pypi/astroplan/0.10.1/json",
+    "version": "0.10.1",
+    "url": "https://files.pythonhosted.org/packages/48/80/1be3af06717245a51adaf6994b682b3ee25ace9bfe5d443d440209d627df/astroplan-0.10.1.tar.gz",
+    "filename": "astroplan-0.10.1.tar.gz",
+    "size": 140603,
+    "sha256": "39d97c3377e1630abff3a94d8c956980f77a3e809e27a0376dd7d30abe3b6959"
+  },
+  "gammapy": {
+    "registry": "https://pypi.org/pypi/gammapy/2.2/json",
+    "version": "2.2",
+    "url": "https://files.pythonhosted.org/packages/1e/43/b4a0a060bfcc39a98e31cb650a8592c4dd04658cafbce0f9063e8608b402/gammapy-2.2.tar.gz",
+    "filename": "gammapy-2.2.tar.gz",
+    "size": 4523408,
+    "sha256": "16862c4c38aefc137d02628b0b1638a63c6ad7a2d8365ad38fd9a47ff2b1512a"
+  },
+  "lenstronomy": {
+    "registry": "https://pypi.org/pypi/lenstronomy/1.14.1/json",
+    "version": "1.14.1",
+    "url": "https://files.pythonhosted.org/packages/b7/94/6ce86935ee66b239ff83e6386ad8da15ce14d0f7d4ea72c9da3a9b16360f/lenstronomy-1.14.1.tar.gz",
+    "filename": "lenstronomy-1.14.1.tar.gz",
+    "size": 1945574,
+    "sha256": "02accbc91eed1f6e3a6b2c7ca584c3ecd7d6be9bd8da6928bac4044cdde61b42"
+  }
+}

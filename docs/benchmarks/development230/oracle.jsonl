@@ -1,0 +1,3 @@
+{"case": "medium", "n": 131072, "seconds": 6.197360933991149, "mask": 14898, "output": [4915994, "ef4a939f15095862441a9a0e3f64dbe57e31c4bf983f50961ca16814f4515a84"], "peak_kib": 131568}
+{"case": "large", "n": 524288, "seconds": 25.598034025984816, "mask": 71767, "output": [19488167, "7ccee854bf827dfd51b6eba780b4ed2ab3e3502ec7948a23ff8b456fa446cb47"], "peak_kib": 329440}
+{"case": "super", "n": 2475295, "seconds": 128.92708040797152, "mask": 435116, "output": [90441349, "8c48ec59865d4e554f2237cc1e6dc9a5c52ac4cb6e1a0868c5c4b93dbfd79c49"], "peak_kib": 1170168}

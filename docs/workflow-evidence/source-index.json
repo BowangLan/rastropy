@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "scope": "primary-source downstream workflow research; no numerical execution or performance result",
+  "artifacts": [
+    {
+      "id": "imaging",
+      "archive": "imaging.source.tar.gz",
+      "archive_sha256": "b079c6b338b75228147720d6e92749141c026e80b94f5f11288097285bed9e2d",
+      "files": {
+        "imaging/README.md": {
+          "bytes": 1253,
+          "sha256": "ef6b4d5f1fd7eff5a0c02901806245a06aca2ad4799b410bb7f9b308e6408582"
+        },
+        "imaging/evidence.json": {
+          "bytes": 57848,
+          "sha256": "ecc8833bc425ac2c73704055ae735656753bbc9db7b2b6151ea66aed5a9a7f0c"
+        },
+        "imaging/inventory.json": {
+          "bytes": 258581,
+          "sha256": "f61acf6e85aa7f0200daff2c20b97021acbeb7e7cb4924bc63122c1a1b23b46a"
+        },
+        "imaging/report.md": {
+          "bytes": 20434,
+          "sha256": "5be5e6d25883dc0afa1fe0590057116972326b7b61c02bcbf33cf071e5ee66b7"
+        },
+        "imaging/source-manifest.json": {
+          "bytes": 36568,
+          "sha256": "86ae022f633a54053784bebea8035a6d250eae77a88b738873d6afa510c2cb93"
+        },
+        "imaging/source-payloads.json": {
+          "bytes": 1322585,
+          "sha256": "681ef61cc7b4c9492d32bd336187b1913fcc89b0f065c677ad8995ee110522c8"
+        },
+        "imaging/sources/astropy_oracle/astropy/nddata/ccddata.py": {
+          "bytes": 29839,
+          "sha256": "1496f0693b9915b42033fc72b54959e63e0c9522bd3d922b96b25d5b1cb8fc8a"
+        },
+        "imaging/sources/astropy_oracle/astropy/stats/sigma_clipping.py": {
+          "bytes": 50886,
+          "sha256": "b28e9fc31ff04dc1a9657ffe11ea1c5f1187dc056e83a83266a732a6a84bed21"
+        },
+        "imaging/sources/astropy_oracle/astropy/wcs/utils.py": {
+          "bytes": 46941,
+          "sha256": "04c350ccf67241627691f2f4a9bf86a02d066def4186015d3e510c60ca9f4f9d"
+        },
+        "imaging/sources/ccdproc/CITATION.rst": {
+          "bytes": 1822,
+          "sha256": "29c36e7c59c60aca98a8dc96ebc024710f88a7e1d984286ecb3a6944dd67a88a"
+        },
+        "imaging/sources/ccdproc/LICENSE.rst": {
+          "bytes": 1503,
+          "sha256": "f93b9a896aed1704ff492f6b1dc9ee20e801cc654b409affda7bd2980b7dc792"
+        },
+        "imaging/sources/ccdproc/ccdproc/combiner.py": {
+          "bytes": 37795,
+          "sha256": "64096f6e8d749eef22efcad34c865c9e3927dfa51e5c9cbf87968ea0296aef3a"
+        },
+        "imaging/sources/ccdproc/ccdproc/core.py": {
+          "bytes": 73789,
+          "sha256": "8d50114286f405182a411c54fb2c7d5735b0c250b8a735a939658b6704be73fc"
+        },
+        "imaging/sources/ccdproc/docs/image_combination.rst": {
+          "bytes": 9836,
+          "sha256": "52c35466dda3628629e7fc2a359ffc70c54890f973a10bd2e3f2f77f1bffc8e1"
+        },
+        "imaging/sources/ccdproc/docs/reduction_toolbox.rst": {
+          "bytes": 21284,
+          "sha256": "76abd091dbedbbeed0a494f37c260ae3890946bbc430f5ed76b138c969d4bb0e"
+        },
+        "imaging/sources/ccdproc/pyproject.toml": {
+          "bytes": 3963,
+          "sha256": "4f532a0441d62c1beff17bdfd19c356e6534ab053132abd7c7065af15baede15"
+        },
+        "imaging/sources/photutils/CITATION.cff": {
+          "bytes": 4610,
+          "sha256": "6aafd345740b0b449e9dc8612f768f843dd4e51a86d1d0f5b886f969b4bf10d1"
+        },
+        "imaging/sources/photutils/LICENSE.rst": {
+          "bytes": 1511,
+          "sha256": "e2d46b2a96dbc2a68693a40a0d992d5326ee373a8659b2444ac57becb17218df"
+        },
+        "imaging/sources/photutils/docs/user_guide/aperture.rst": {
+          "bytes": 57614,
+          "sha256": "4a5627d896b641b515ea8ca28a7d8d0e474f49d15a0faa16d91dd11289fa8029"
+        },
+        "imaging/sources/photutils/docs/user_guide/background.rst": {
+          "bytes": 22654,
+          "sha256": "f40e1c437b5fbb825dc50b80fffbc310c996790c5f6c95d1a86d466c5b870d85"
+        },
+        "imaging/sources/photutils/photutils/aperture/_batch_photometry.pyx": {
+          "bytes": 38627,
+          "sha256": "a3195297867c743e1dc655a2a62434e9565b9946b33841111e4036c9b38eebc9"
+        },
+        "imaging/sources/photutils/photutils/aperture/_batch_stats.pyx": {
+          "bytes": 70862,
+          "sha256": "83ed683e7b9792a55c84b31097e09b427da79054ceb3bdd7c591d1cec92926ff"
+        },
+        "imaging/sources/photutils/photutils/aperture/photometry.py": {
+          "bytes": 33083,
+          "sha256": "6b2147e33e8db8248c07346502ca4cce2db7785885569b7a21b7a4de73afc10a"
+        },
+        "imaging/sources/photutils/photutils/aperture/stats.py": {
+          "bytes": 146965,
+          "sha256": "52fe36a177c93eba823616031c5a45c44f5c70d8b59598a8029b277abef8ea31"
+        },
+        "imaging/sources/photutils/photutils/background/background_2d.py": {
+          "bytes": 56114,
+          "sha256": "be63f2e3d4ef9f7a4e17e53f6708714716c68e9f16daba52bfc86bfa53a388b3"
+        },
+        "imaging/sources/photutils/photutils/background/core.py": {
+          "bytes": 27337,
+          "sha256": "788d9493d0f79b764f09623c15ec828d12c4b9499c7f7eeef1b78009fb3f033b"
+        },
+        "imaging/sources/photutils/photutils/datasets/data/100gaussians_params.ecsv": {
+          "bytes": 13250,
+          "sha256": "411f1fe1979e29f4835f11c85d060b414a88482b6c2eeb69bf7ab49d08981171"
+        },
+        "imaging/sources/photutils/photutils/datasets/examples.py": {
+          "bytes": 4506,
+          "sha256": "af93bca933fe988abf9afbcb6aed51373f1da9a3b403a4ff4f2ea8d9894c180b"
+        },
+        "imaging/sources/photutils/photutils/utils/_parameters.py": {
+          "bytes": 6671,
+          "sha256": "15baf29baa91773c841d56b59ac0b87fe8f2d3f6be28491c4ec59bb151d9d27d"
+        },
+        "imaging/sources/photutils/photutils/utils/_stats.py": {
+          "bytes": 4642,
+          "sha256": "4d467ae6758bfca4ba8d36e01c46018ccee2df387583af650c56ed98c1764e16"
+        },
+        "imaging/sources/photutils/pyproject.toml": {
+          "bytes": 8848,
+          "sha256": "c8ee45b88890de24371616fc20a6930a1cc1684e48dcca1a96bef01dcdd7efdc"
+        },
+        "imaging/sources/reproject/LICENSE": {
+          "bytes": 1500,
+          "sha256": "7d7e866c906911c1fd5c2982bd95a75727e5848ce3bb4184781cf73a709f9f6c"
+        },
+        "imaging/sources/reproject/README.rst": {
+          "bytes": 2077,
+          "sha256": "653612038aec99b9a4ba36ca2ccf80c9edd7b540b8bed08da9bdb4c799a451e6"
+        },
+        "imaging/sources/reproject/docs/index.rst": {
+          "bytes": 5502,
+          "sha256": "6ff852c70adc907043eb5fedf8eaeb028af5affb5fed594e2a809dac6a149735"
+        },
+        "imaging/sources/reproject/docs/mosaicking.rst": {
+          "bytes": 15849,
+          "sha256": "39048e9a009ed195c09d63f42f8a3ef0ec84e904623418be1544a7ae9c64d4ab"
+        },
+        "imaging/sources/reproject/docs/performance.rst": {
+          "bytes": 11662,
+          "sha256": "b78dffd176c735d65c52df94fc45cef5503555013274ae361ae00b3e621b9deb"
+        },
+        "imaging/sources/reproject/docs/performance_mosaicking.rst": {
+          "bytes": 2516,
+          "sha256": "807010b6e43e6bb178c64b37a2bca690f771d4714ffb3795ded7f97015e0fb0a"
+        },
+        "imaging/sources/reproject/pyproject.toml": {
+          "bytes": 5434,
+          "sha256": "45eab132fc1aac8eae7cd09c196395ed1df86999eecfa0d20e16e52162a62ef4"
+        },
+        "imaging/sources/reproject/reproject/_array_utils.py": {
+          "bytes": 10260,
+          "sha256": "7e2b5c66b34ba5c8796911e324db9b9cc40f392501f5e18835c3cd76dc78a88f"
+        },
+        "imaging/sources/reproject/reproject/_wcs_utils.py": {
+          "bytes": 2598,
+          "sha256": "c5bc4106b70d7d80b27d7e7dcb811acf11c1eee9c47ecc1c4a84bf8116d04aa5"
+        },
+        "imaging/sources/reproject/reproject/adaptive/_core.py": {
+          "bytes": 7668,
+          "sha256": "5d6c7a5eb092a9feb211b6438a291a768f8b5e2ed8c971a3ee70fc1f18cd70d4"
+        },
+        "imaging/sources/reproject/reproject/adaptive/deforest.pyx": {
+          "bytes": 34334,
+          "sha256": "5497764525b262a50dcfceed06b7cd9eb33e880f22be01349c485c0910c120a8"
+        },
+        "imaging/sources/reproject/reproject/interpolation/_core.py": {
+          "bytes": 6196,
+          "sha256": "442b53ced5133ca7c65ed754d8f5578c97aa03c1a79ae651a464ffb5c649f65a"
+        },
+        "imaging/sources/reproject/reproject/interpolation/_high_level.py": {
+          "bytes": 6611,
+          "sha256": "5b191df147fc4c4741d60abd9a84b5fab53a508788432516c4b799a4eacf6107"
+        },
+        "imaging/sources/reproject/reproject/interpolation/core.py": {
+          "bytes": 428,
+          "sha256": "803d483c2834ae3aa04ee8eb237ac0b4279c56363368a4060e4b91b0f702d579"
+        },
+        "imaging/sources/reproject/reproject/interpolation/high_level.py": {
+          "bytes": 440,
+          "sha256": "a9e106104a139ba660c594d230235c797f270edba49fd653bb8cb1ba8c2fa094"
+        },
+        "imaging/sources/reproject/reproject/mosaicking/_coadd.py": {
+          "bytes": 21946,
+          "sha256": "5206f99a07736fb794645dce1740000c862876c2a77c86da1ed51c64ba09cd82"
+        },
+        "imaging/sources/reproject/reproject/mosaicking/_wcs_helpers.py": {
+          "bytes": 12956,
+          "sha256": "4085ae60391ea62f0e26164e1358dba2656615dfa60c5329b10185d89bc36297"
+        },
+        "imaging/sources/reproject/reproject/mosaicking/wcs_helpers.py": {
+          "bytes": 436,
+          "sha256": "65b443e8d7fa6f3fe4acdba4b755433b101a36c247855bc0947dcb7909160677"
+        },
+        "imaging/sources/reproject/reproject/spherical_intersect/_core.py": {
+          "bytes": 6157,
+          "sha256": "eb273570fe7793cf7585110cc6c80488684cd62964488099129bbde7eef2170c"
+        },
+        "imaging/sources/reproject/reproject/spherical_intersect/_overlap.pyx": {
+          "bytes": 2735,
+          "sha256": "b4a0c72e1f53728d0a8009c8402db223aa8903d43ca13673b2297d44c808429c"
+        },
+        "imaging/sources/reproject/reproject/utils.py": {
+          "bytes": 13267,
+          "sha256": "0011a3a5b2a31b85716695cb392406b416fca33333d8342f2220df0ca53abd53"
+        },
+        "imaging/validate_artifacts.py": {
+          "bytes": 6806,
+          "sha256": "2fee08ee3cd7eb75f28d20a05186e35d2570ad236926c4d386f27d25679c8caa"
+        },
+        "imaging/validation.json": {
+          "bytes": 1264,
+          "sha256": "13b2bc45f0e52868aee82ed686ca2a37ecc638e8d5531d5e7176e9e567dd3a83"
+        }
+      },
+      "previews": [
+        {
+          "path": "imaging/evidence.json",
+          "member": "imaging/evidence.json"
+        },
+        {
+          "path": "imaging/report.md",
+          "member": "imaging/report.md"
+        }
+      ]
+    },
+    {
+      "id": "spectroscopy-radio",
+      "archive": "spectroscopy-radio.source.tar.gz",
+      "archive_sha256": "495de9aea937738b3110374cbe66da0c613d11224b3cc407686273adcc4d96cb",
+      "files": {
+        "spectroscopy-radio/REPORT.md": {
+          "bytes": 21195,
+          "sha256": "82ac61d13e8bd906a6fbd6a7c25ca209a235cd142aed5292c23e69d24d43160c"
+        },
+        "spectroscopy-radio/SHA256SUMS": {
+          "bytes": 8431,
+          "sha256": "555782d452a832ed55dc3b222f4e35c89495141a558a4c0a5222103cb5448759"
+        },
+        "spectroscopy-radio/extra-sources.json": {
+          "bytes": 2118,
+          "sha256": "40a32cb2fe9e3a3bb019c839bbf2b3b777b955dd8a757dd9dcf63f1f0a6af856"
+        },
+        "spectroscopy-radio/local-snapshot/src/rastropy/__init__.py": {
+          "bytes": 1119,
+          "sha256": "45beb72d3f95dd8a35a656326180990225dc65228dd8aebd136fee17b17f6588"
+        },
+        "spectroscopy-radio/local-snapshot/src/rastropy/_compat.py": {
+          "bytes": 3494,
+          "sha256": "8d98cae92304801244a65e40009bac54cb107fa0cad37ed081b17a2e77a31240"
+        },
+        "spectroscopy-radio/local-snapshot/src/rastropy/coordinates/__init__.py": {
+          "bytes": 12455,
+          "sha256": "1705c08b117df39315e618ed0a420bd86b2c5bff8214d5b79c054be424edfc0d"
+        },
+        "spectroscopy-radio/local-snapshot/src/rastropy/wcs/__init__.py": {
+          "bytes": 5906,
+          "sha256": "bfdfd44f4945a06172b4dc6a93d43ea8e78cb14c1efd7d2353ba620dc255ff2e"
+        },
+        "spectroscopy-radio/refresh_stable_profiles.py": {
+          "bytes": 16879,
+          "sha256": "87ad26a113896c9f6b3134bdc476861a9fd2d768a2bf1f97dbd380a383ddfddb"
+        },
+        "spectroscopy-radio/release-selection.json": {
+          "bytes": 7804,
+          "sha256": "45ac7893510f81465f03b15e5542f702a35c6a12ffac014a9465a9d741e8142f"
+        },
+        "spectroscopy-radio/sources/FITS-cubes/FITS-cubes.ipynb": {
+          "bytes": 35261,
+          "sha256": "99ad6bd6a256a037d3119c012a63ad22dc9ed4eaf45d7040364d292f3aa0d55e"
+        },
+        "spectroscopy-radio/sources/FITS-cubes/LICENSE": {
+          "bytes": 1501,
+          "sha256": "ea00cbd769c5c445f55632a9d5688cb25c34b7dd312e0f83c9a44c99f21e05a3"
+        },
+        "spectroscopy-radio/sources/FITS-cubes/requirements.txt": {
+          "bytes": 239,
+          "sha256": "6d11b459ca26f27d36150db9c7bce7912990decfb4d0ecc7a8777877d8d5cd59"
+        },
+        "spectroscopy-radio/sources/astropy/LICENSE.rst": {
+          "bytes": 1497,
+          "sha256": "7cbbb11bd18c8a1d6179d19a8d38f8c5f3752d277f0970bf042f55cae0611a4e"
+        },
+        "spectroscopy-radio/sources/astropy/astropy/modeling/fitting.py": {
+          "bytes": 4970,
+          "sha256": "73fbd53de1199168d65726e46409ed3bf545650dcafc6c18cc646e08943de5e6"
+        },
+        "spectroscopy-radio/sources/ndcube/LICENSE.rst": {
+          "bytes": 1292,
+          "sha256": "7a137058acd58b1d5815b2be0eadfb608f6f6eaf9c92cca9c7652227b9503133"
+        },
+        "spectroscopy-radio/sources/ndcube/ndcube/ndcube.py": {
+          "bytes": 76452,
+          "sha256": "11d59c5937b3c7c7d1e889c94f9bcfe6276108e4d03c6948178177a3da0c077b"
+        },
+        "spectroscopy-radio/sources/reproject/LICENSE": {
+          "bytes": 1501,
+          "sha256": "2faf23931153acdbc6646ea1e9724247c5d823dbf03c145a496373fe5a179ffa"
+        },
+        "spectroscopy-radio/sources/reproject/reproject/_array_utils.py": {
+          "bytes": 11570,
+          "sha256": "f5d5ade2a55e161d5607ff11f40b6406588cda48a2b3986d2312d53c59c0f886"
+        },
+        "spectroscopy-radio/sources/reproject/reproject/adaptive/deforest.pyx": {
+          "bytes": 2954,
+          "sha256": "2096d4c67d7ca71547fc26feb3aca33388c09b54d0beefe6062823326531616f"
+        },
+        "spectroscopy-radio/sources/reproject/reproject/interpolation/_core.py": {
+          "bytes": 6823,
+          "sha256": "a03b8bd330dfa915cf36ba9d80ded5ce8e41609e9af0c3582a6b038ee4298934"
+        },
+        "spectroscopy-radio/sources/scipy/LICENSE.txt": {
+          "bytes": 1532,
+          "sha256": "32a762dda6bfa460ebca5cda9b1ce2a7840d179300f2a5d3a6447a3c08afa40b"
+        },
+        "spectroscopy-radio/sources/scipy/scipy/ndimage/_filters.py": {
+          "bytes": 1406,
+          "sha256": "22db1c5337689afd427a07bd1b1c34a24903022ee1250d61009de480134b9612"
+        },
+        "spectroscopy-radio/sources/scipy/scipy/signal/_signaltools.py": {
+          "bytes": 2112,
+          "sha256": "814bc21eeca1e47fe01d3575e3e369f9be24a74b38bdfc2a76ae637493cb7eee"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/LICENSE.rst": {
+          "bytes": 1495,
+          "sha256": "d91f41e6554517bfec84d1fd60c3c28a535e6c29b230a2d706197dd5cf39e67a"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/README.rst": {
+          "bytes": 1511,
+          "sha256": "a68b5f29469900ba01c0e86a6b31ffd1e9d4f1f7d1db055d6e53db1b9e738d40"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/docs/big_data.rst": {
+          "bytes": 6409,
+          "sha256": "32757dc135079db2bf40ee86a61468409c8440b8adbe73cb874a08cb6fc07535"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/docs/dask.rst": {
+          "bytes": 18083,
+          "sha256": "98092bc8905e53c0979afbb352479fffefbd66e7a0147319feee92775cc2ff8a"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/docs/index.rst": {
+          "bytes": 3196,
+          "sha256": "158d5a5c61e13cac3098ba30f6604f922b17a4a00fc645d7dbade6475cdbfc87"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/pyproject.toml": {
+          "bytes": 3815,
+          "sha256": "f68a3393f19d2997884b402762fdd3fcf489ad8171d542efedf5cd4685b45810"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/spectral_cube/_moments.py": {
+          "bytes": 5147,
+          "sha256": "6cab2b4e4a101706e936972e3b0c83239d73a3f45678982aed4af8b387c23032"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/spectral_cube/io/fits.py": {
+          "bytes": 11683,
+          "sha256": "8b5afe18fd480aa0e75569d4cdd93cdd358d95013b2e597811250005566bf87b"
+        },
+        "spectroscopy-radio/sources/selected-stable/spectral-cube/spectral_cube/spectral_cube.py": {
+          "bytes": 184127,
+          "sha256": "1738de4e907a02d1b871091af01bc9352ee70f04b0f377a2758d324b0cc65a7d"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/LICENSE.rst": {
+          "bytes": 1308,
+          "sha256": "2c6712d805b236b4f8aeae1fd6562701d808bc783e66a28f4e49d46adafd63cf"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/examples/differential_rotation/reprojected_map.py": {
+          "bytes": 3776,
+          "sha256": "919bbba44f776563a7f8c6840bf193059145019b97669793a6414892fa68151e"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/pyproject.toml": {
+          "bytes": 8266,
+          "sha256": "8167d7167eaf3c455ac9e1a837b8b7d8c16346b228079a8f4615bf931959d177"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/CITATION.rst": {
+          "bytes": 2790,
+          "sha256": "d6aadb7fbdac92ceb950b22a752b28d329834653316a69016ae84aaa3b6fdf0f"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/coordinates/_transformations.py": {
+          "bytes": 62576,
+          "sha256": "13915e81cd64f673823bdf86e70e65e3e2247ae9d03d907e3696708d05b21bc9"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/coordinates/wcs_utils.py": {
+          "bytes": 7563,
+          "sha256": "abccfca760749c0254b72e7f2c9b679454305f451319291f7adefd4efcab4ce0"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/data/_sample.py": {
+          "bytes": 7191,
+          "sha256": "b6d99f9c9292c404c80729e09068ea825becdd1bb6e7c12d1d3e02abf0bfcddd"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/data/sample.py": {
+          "bytes": 2145,
+          "sha256": "b15cf1d7bfd36caf6416b8ac837b5a9b07860949a93e9c8a569c380cf66a99e3"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/map/header_helper.py": {
+          "bytes": 18738,
+          "sha256": "f2f278d5c03b652c4a2c9c05bd714d4af9aa43c96a92be6e7f6fe4e6e0a13b04"
+        },
+        "spectroscopy-radio/sources/selected-stable/sunpy/sunpy/map/mapbase.py": {
+          "bytes": 134272,
+          "sha256": "1f1b9d5b16fc93f438abbbd5def64d9e29a70ab30b8ddecf705c9365315e9c94"
+        },
+        "spectroscopy-radio/sources/spectral-cube/LICENSE.rst": {
+          "bytes": 1495,
+          "sha256": "d91f41e6554517bfec84d1fd60c3c28a535e6c29b230a2d706197dd5cf39e67a"
+        },
+        "spectroscopy-radio/sources/spectral-cube/README.rst": {
+          "bytes": 1510,
+          "sha256": "241256a89c59e0bf2780dd5d59b2bbe4cfb239d95df4d0f5ad839ff69c167f0a"
+        },
+        "spectroscopy-radio/sources/spectral-cube/docs/big_data.rst": {
+          "bytes": 6408,
+          "sha256": "f97e0ac53d375a39885d76b180443ea255552cb14ab53214784b40b2336baabc"
+        },
+        "spectroscopy-radio/sources/spectral-cube/docs/dask.rst": {
+          "bytes": 7776,
+          "sha256": "0a29842f2bcee5c8b31e28846d021d5a42b76e2f16f44f63c460c0f33fc6c3e7"
+        },
+        "spectroscopy-radio/sources/spectral-cube/docs/index.rst": {
+          "bytes": 3196,
+          "sha256": "158d5a5c61e13cac3098ba30f6604f922b17a4a00fc645d7dbade6475cdbfc87"
+        },
+        "spectroscopy-radio/sources/spectral-cube/docs/moments.rst": {
+          "bytes": 6686,
+          "sha256": "aa34991a6bb4983678ca0d16fbb5297573bcc6f087f713705560784e2781e298"
+        },
+        "spectroscopy-radio/sources/spectral-cube/pyproject.toml": {
+          "bytes": 3771,
+          "sha256": "32ba9524757357a9c9f7cd82a58cf14363c80f678eeb93d08a2c92f0e50119be"
+        },
+        "spectroscopy-radio/sources/spectral-cube/spectral_cube/_moments.py": {
+          "bytes": 5146,
+          "sha256": "b592a5a6491dd894d6522789768668f06f440c54255bddb35fce9869235712df"
+        },
+        "spectroscopy-radio/sources/spectral-cube/spectral_cube/io/fits.py": {
+          "bytes": 6178,
+          "sha256": "b3095ed2ac46abf8fff260d5c67f6dc04b29705e9ba2d3c1ad5e711fd9846e73"
+        },
+        "spectroscopy-radio/sources/spectral-cube/spectral_cube/spectral_cube.py": {
+          "bytes": 3538,
+          "sha256": "df81414102251542c86fb211d473bc4090c43e80dd21b9fb45dddcd7615e64b2"
+        },
+        "spectroscopy-radio/sources/spectral-cube-release/pyproject.toml": {
+          "bytes": 3815,
+          "sha256": "f68a3393f19d2997884b402762fdd3fcf489ad8171d542efedf5cd4685b45810"
+        },
+        "spectroscopy-radio/sources/specutils/README.rst": {
+          "bytes": 5528,
+          "sha256": "64719d1771967bb884ec05c0e46b7238803b3a28e7eaee0e88ed2519b150ac3d"
+        },
+        "spectroscopy-radio/sources/specutils/docs/index.rst": {
+          "bytes": 7567,
+          "sha256": "8582be2429ea1100b52f51c8b13790e5c0055f38f95c43bc9b78b1eaf5bdb961"
+        },
+        "spectroscopy-radio/sources/specutils/licenses/LICENSE.rst": {
+          "bytes": 1481,
+          "sha256": "634fe61a95e1ab1a73065d19e48c7e2ad17c071e61bc36a99cf8001127db3916"
+        },
+        "spectroscopy-radio/sources/specutils/setup.cfg": {
+          "bytes": 4336,
+          "sha256": "f3fe54fbe15662dec9d556e2be732ff2c5e5781ac6d005eba97b6cda67300106"
+        },
+        "spectroscopy-radio/sources/specutils/specutils/analysis/flux.py": {
+          "bytes": 12035,
+          "sha256": "c3c37eb469859dde44042d35c2ae13028a415f7cd95eb45da1538e9edddc0304"
+        },
+        "spectroscopy-radio/sources/specutils/specutils/fitting/continuum.py": {
+          "bytes": 4561,
+          "sha256": "1ab2606d052410eb360dfebfee88055c05d83938d40f9e1298e66399364d7a1a"
+        },
+        "spectroscopy-radio/sources/specutils/specutils/fitting/fitmodels.py": {
+          "bytes": 5702,
+          "sha256": "5d99d00a7ed1760b4b4a38cfb366227e0f6beee6249dacbf18dbf4a2d53de961"
+        },
+        "spectroscopy-radio/sources/specutils/specutils/manipulation/smoothing.py": {
+          "bytes": 9364,
+          "sha256": "402084ad93c36909998b269942e6a700a1d2c07836c1be1c0394dea762a3c73b"
+        },
+        "spectroscopy-radio/sources/specutils/specutils/spectra/spectrum.py": {
+          "bytes": 5428,
+          "sha256": "1aa4420e1edebcda88b94deda7504d6d9b8cdc931c80d4d6c2fbe5cc1a1ae04c"
+        },
+        "spectroscopy-radio/sources/specutils-release/setup.cfg": {
+          "bytes": 4336,
+          "sha256": "f3fe54fbe15662dec9d556e2be732ff2c5e5781ac6d005eba97b6cda67300106"
+        },
+        "spectroscopy-radio/sources/sunpy/LICENSE.rst": {
+          "bytes": 1308,
+          "sha256": "2c6712d805b236b4f8aeae1fd6562701d808bc783e66a28f4e49d46adafd63cf"
+        },
+        "spectroscopy-radio/sources/sunpy/examples/differential_rotation/reprojected_map.py": {
+          "bytes": 3776,
+          "sha256": "919bbba44f776563a7f8c6840bf193059145019b97669793a6414892fa68151e"
+        },
+        "spectroscopy-radio/sources/sunpy/pyproject.toml": {
+          "bytes": 10092,
+          "sha256": "6c4f8399e295a36185e0e1c33fbd89984536afd23a663e5395680be1eb944cc3"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/CITATION.rst": {
+          "bytes": 2789,
+          "sha256": "f6ae8d366c8e4b5165b6b704683823cf4702b76fc9123332fe07ad8ad71748c0"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/coordinates/_transformations.py": {
+          "bytes": 3350,
+          "sha256": "de9bbb69b98919cc7010e0963c07618009a92c2d168da9961c52f6223de38a88"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/coordinates/wcs_utils.py": {
+          "bytes": 7563,
+          "sha256": "abccfca760749c0254b72e7f2c9b679454305f451319291f7adefd4efcab4ce0"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/data/_sample.py": {
+          "bytes": 6166,
+          "sha256": "e8e5133655f44d0ceaae1e1735b9368ec8adaeb41ceb8bb65539283c09cf5d43"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/data/sample.py": {
+          "bytes": 2145,
+          "sha256": "b15cf1d7bfd36caf6416b8ac837b5a9b07860949a93e9c8a569c380cf66a99e3"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/map/header_helper.py": {
+          "bytes": 18738,
+          "sha256": "f2f278d5c03b652c4a2c9c05bd714d4af9aa43c96a92be6e7f6fe4e6e0a13b04"
+        },
+        "spectroscopy-radio/sources/sunpy/sunpy/map/mapbase.py": {
+          "bytes": 91407,
+          "sha256": "d37bf82f722e0fe0db8bc222ce0db9a2a944fda0b48fa3a3b415aeaca88dbd80"
+        },
+        "spectroscopy-radio/sources/sunpy-data/README.md": {
+          "bytes": 546,
+          "sha256": "2e59cbb1920bcd963796bd7c3aebf77c0ab4d43f3fa1a1de50de187dd73dd529"
+        },
+        "spectroscopy-radio/sources/sunpy-data/sunpy/v1/AIA20110607_063302_0171_lowres.fits.lfs-pointer": {
+          "bytes": 132,
+          "sha256": "eff40198163e7cb03da9153f4a65f364c8a1c52e2305740548ada05688243051"
+        },
+        "spectroscopy-radio/sources/sunpy-release/pyproject.toml": {
+          "bytes": 8266,
+          "sha256": "8167d7167eaf3c455ac9e1a837b8b7d8c16346b228079a8f4615bf931959d177"
+        },
+        "spectroscopy-radio/sources.json": {
+          "bytes": 57727,
+          "sha256": "d8dbbff52a5cc83838bb3efb36689db64c0f01055380299abc2e6db0102414e3"
+        },
+        "spectroscopy-radio/stable-source-additions.json": {
+          "bytes": 10965,
+          "sha256": "48b9c7fadc3f1fda747092fe004853d7b45465e5a8e241e241df61f4c91fdf31"
+        },
+        "spectroscopy-radio/workflows.json": {
+          "bytes": 35504,
+          "sha256": "b876ba518db975579e8ba2b51c0d9d77f786ec57e43710957bdc2d9e8003b35c"
+        }
+      },
+      "previews": [
+        {
+          "path": "spectroscopy-radio/workflows.json",
+          "member": "spectroscopy-radio/workflows.json"
+        },
+        {
+          "path": "spectroscopy-radio/REPORT.md",
+          "member": "spectroscopy-radio/REPORT.md"
+        }
+      ]
+    },
+    {
+      "id": "time-domain",
+      "archive": "time-domain.source.tar.gz",
+      "archive_sha256": "8f1f032e7de4fc3d0bdfc3e93d183a15fb0647442487c8f27768501053046a66",
+      "files": {
+        "time-domain/REPORT.md": {
+          "bytes": 14229,
+          "sha256": "0e26a91dc976d77e76094a73a5b7e094b05b66ec7d0ffa08b37e6660459bd1e8"
+        },
+        "time-domain/astropy-cosmology-base-source.json": {
+          "bytes": 50973,
+          "sha256": "9f3233d9558dba7da142e15718092a2b252c42448c9d48ad1054f03a40d9f6f2"
+        },
+        "time-domain/astropy-license-source.json": {
+          "bytes": 1816,
+          "sha256": "c4b42b85cc9f40e2b101fd6c8e195062301223ebe4fe2857f028065ad90e6644"
+        },
+        "time-domain/build_evidence.py": {
+          "bytes": 24915,
+          "sha256": "93284b1ce07bcddc83b07402903b6ee74b7f62a3351bf1259cfe680e3387e45b"
+        },
+        "time-domain/checksums.json": {
+          "bytes": 20508,
+          "sha256": "e45cfdaa320a6c3be87b5391851608d0decdf7666fc62f53fc12ed487b8592ed"
+        },
+        "time-domain/gammapy-astropy-hooks.json": {
+          "bytes": 119889,
+          "sha256": "f4344ddd172f396e60c5c6a9be185cd32188c8d1d9d57cdc1506fe89c879d3ab"
+        },
+        "time-domain/gammapy-data-tree-evidence.json": {
+          "bytes": 1916,
+          "sha256": "065419aa7118ec31699ed15a87d50ba0b4a9d55ee8b84b3f55a51abad6fcf792"
+        },
+        "time-domain/github-source-payload.json": {
+          "bytes": 619445,
+          "sha256": "16b203c5b75bf4f4af27b3f11676778c161d1293d2144d6bbd240451656cebac"
+        },
+        "time-domain/hierarc-constructor-source.json": {
+          "bytes": 10529,
+          "sha256": "2248f90ac2424e8db4ed3349ce698907dad6096e7683cf3abd654040f77e23be"
+        },
+        "time-domain/hierarc-hook-evidence.json": {
+          "bytes": 22914,
+          "sha256": "667e345beacf33accbac847790f954676c3f890d56a7d55cdf4883ebe11c565e"
+        },
+        "time-domain/lenstronomy-tag-candidates-additional.json": {
+          "bytes": 17690,
+          "sha256": "4e07dcf4947983c065d22fc70c9b28feccd818f5b730a176709b48377c45d047"
+        },
+        "time-domain/lenstronomy-tag-candidates.json": {
+          "bytes": 28549,
+          "sha256": "f1eef2a1cc0b7ff07bed4977879db5d756eb49fad1770f063bd984674c0342ce"
+        },
+        "time-domain/lenstronomy-v1.14.1-source.json": {
+          "bytes": 36938,
+          "sha256": "c039a3702cc236c93205c3825101693ee6a46dff5e38c9db934a42cc46c1d322"
+        },
+        "time-domain/projects.json": {
+          "bytes": 49928,
+          "sha256": "0d5bddc989396ee2e1a8fb7b83876b6a2698cf05d07845753cca2671fa3867da"
+        },
+        "time-domain/retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/LICENSE.rst": {
+          "bytes": 1497,
+          "sha256": "fe363622a8398b92a1601c0b3e9687ecf5fbe95d85c7dea7693b2745aea110dd"
+        },
+        "time-domain/retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/astroplan/observer.py": {
+          "bytes": 81969,
+          "sha256": "d25d8148b19aeb78c7aaf59cc7c4acab7912b915fb82b83a97c3d8716ee4f1ba"
+        },
+        "time-domain/retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/docs/tutorials/scheduling.rst": {
+          "bytes": 35038,
+          "sha256": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        "time-domain/retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/pyproject.toml": {
+          "bytes": 111,
+          "sha256": "203aec82dd8daf50aca940812b55c7a69e09516c0318f634b238e184d9d69e0d"
+        },
+        "time-domain/retained/astropy/astroplan/17d4909e8e37377b2f1e46153a204230b96367b7/setup.cfg": {
+          "bytes": 2128,
+          "sha256": "4c8cdd8eecee90b2f27c933b07c4dbcd284946fa119b4b658e92c806cebfb902"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/CITATION.bib": {
+          "bytes": 795,
+          "sha256": "4f3f3633c37d9f391a8ab78d715ad2cb6362fe8ed4177bedbc51ef1912d8565a"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/LICENSE.rst": {
+          "bytes": 1497,
+          "sha256": "fe363622a8398b92a1601c0b3e9687ecf5fbe95d85c7dea7693b2745aea110dd"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/astroplan/observer.py": {
+          "bytes": 90188,
+          "sha256": "8d97f408b11a6f31fc6ce25657ee595563e4f9e5a2e095a37870f03c6a26d347"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/docs/tutorials/scheduling.rst": {
+          "bytes": 35038,
+          "sha256": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/docs/tutorials/speed.rst": {
+          "bytes": 3516,
+          "sha256": "62d07a2e6233c515b1fd523da8583390b2bdab8e1e9688893e7c9ea6405a46dd"
+        },
+        "time-domain/retained/astropy/astroplan/84f305aaced0895fbe8a90c8bf1964ef3ca5825c/pyproject.toml": {
+          "bytes": 3046,
+          "sha256": "259f9fc6425ec75211ccf48b7be40a4d0a433608db7a5abf4b0615a899957f8c"
+        },
+        "time-domain/retained/astropy/astropy/8b9b5cb9eefc8b6f3821fa09189eadeb5e749947/LICENSE.rst": {
+          "bytes": 1496,
+          "sha256": "97d28d33c40cadc630cddfca53969fdd9dc44ede20faa2d892ba730933e9a20e"
+        },
+        "time-domain/retained/astropy/astropy/8b9b5cb9eefc8b6f3821fa09189eadeb5e749947/astropy/cosmology/_src/flrw/base.py": {
+          "bytes": 48653,
+          "sha256": "cefdc53f2c15cbe416ac4de4bafd06580da545f9df1ac8aece075021f5d811dd"
+        },
+        "time-domain/retained/astropy/astropy/8b9b5cb9eefc8b6f3821fa09189eadeb5e749947/astropy/timeseries/periodograms/bls/_impl.pyx": {
+          "bytes": 3668,
+          "sha256": "2be0b3649fb0e7bb24ac8c62820997dd36a16afc4580b01cd4398b0229417ce4"
+        },
+        "time-domain/retained/astropy/astropy/8b9b5cb9eefc8b6f3821fa09189eadeb5e749947/astropy/timeseries/periodograms/bls/core.py": {
+          "bytes": 34147,
+          "sha256": "5a56ba45dfcfc7be3f602417d2b72b0296129d475bbe4b107f0b96d2023111a3"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/LICENSE.rst": {
+          "bytes": 1491,
+          "sha256": "b93e0ae03ff4f7777b7a89fc93fb9643a5c3f14840694b30632b8825bf274093"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py": {
+          "bytes": 18458,
+          "sha256": "c581020b916a7e0c0c3c7cc953a5f5a20c0819c3d79bfb52e8833a918903c85a"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/data/data_store.py": {
+          "bytes": 32620,
+          "sha256": "9e57a61e1c4836e3cd2073ae1eafb21a32d5874b8ad6b1169f101f2b060be14f"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/data/event_list.py": {
+          "bytes": 37108,
+          "sha256": "feb40fb9b11100ed236ed4d43f848d6fa87d621b467f88b10d7efbbd022b16da"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/maps/wcs/geom.py": {
+          "bytes": 43415,
+          "sha256": "2453bbc9851fd4c413e224fab93fb897eda8ce8c95b02ef1de02be73e1d6cee0"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/modeling/fit.py": {
+          "bytes": 28405,
+          "sha256": "138f2eca3bf3298de18a17246354a3b592058d1f9931b9fd69eaaef2b80fd023"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/modeling/iminuit.py": {
+          "bytes": 6849,
+          "sha256": "7c8ca0e6d27fd829555d1ba75baec0dbde7302d30ea7bd00c111b4881ec8b3eb"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/gammapy/stats/fit_statistics_cython.pyx": {
+          "bytes": 4552,
+          "sha256": "bcdd13c142450e5265ade25862b3d86bef88142cc08bd58911ec2b95307623f1"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/pyproject.toml": {
+          "bytes": 6487,
+          "sha256": "2287edd92631f881388a3a8b484016ac740a45e721c77a4ff9171ef0678cd07f"
+        },
+        "time-domain/retained/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/setup.py": {
+          "bytes": 2154,
+          "sha256": "41fa32901213b462b51dabb875a8cdb45266c6e919d8d67b23e7b9578bbe0385"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/CITATION.cff": {
+          "bytes": 9782,
+          "sha256": "93440851a17ad96323ce32d00c2afebdaf12d93bb0121698fc7778358ebf3180"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/LICENSE.rst": {
+          "bytes": 1491,
+          "sha256": "b93e0ae03ff4f7777b7a89fc93fb9643a5c3f14840694b30632b8825bf274093"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/examples/tutorials/analysis-1d/spectral_analysis.py": {
+          "bytes": 18458,
+          "sha256": "c581020b916a7e0c0c3c7cc953a5f5a20c0819c3d79bfb52e8833a918903c85a"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/gammapy/modeling/fit.py": {
+          "bytes": 28405,
+          "sha256": "138f2eca3bf3298de18a17246354a3b592058d1f9931b9fd69eaaef2b80fd023"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/gammapy/modeling/iminuit.py": {
+          "bytes": 6849,
+          "sha256": "7c8ca0e6d27fd829555d1ba75baec0dbde7302d30ea7bd00c111b4881ec8b3eb"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/gammapy/stats/fit_statistics_cython.pyx": {
+          "bytes": 4552,
+          "sha256": "bcdd13c142450e5265ade25862b3d86bef88142cc08bd58911ec2b95307623f1"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/pyproject.toml": {
+          "bytes": 6642,
+          "sha256": "912f7230a2def7fe9ad22356d2af2eaa5729377fc76928afd439be567f14bac9"
+        },
+        "time-domain/retained/gammapy/gammapy/bdc0647ddc6576f4af62c10efc017c4b7b5afb43/setup.py": {
+          "bytes": 2154,
+          "sha256": "41fa32901213b462b51dabb875a8cdb45266c6e919d8d67b23e7b9578bbe0385"
+        },
+        "time-domain/retained/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/README.md": {
+          "bytes": 1289,
+          "sha256": "d9f7289e5a512fbacdac8ae2ddb71d2c6ecc3f4bd18c20523f61fa381e6a7baf"
+        },
+        "time-domain/retained/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/README.md": {
+          "bytes": 730,
+          "sha256": "ca8c85f8a385b5fadfb102c868e40e9f8f02000d4980a14b8344fe56b55fcf99"
+        },
+        "time-domain/retained/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/README.txt": {
+          "bytes": 1184,
+          "sha256": "0525229f8d7d0541ea62b64b96bd985819c258aaefeaca00d4dedba472b6780c"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/CITATION.rst": {
+          "bytes": 1523,
+          "sha256": "1045e07d3edbc1632d02f9133f1f8c38ec7940a5568c7c22084e2e79f84fa788"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/LICENSE": {
+          "bytes": 1532,
+          "sha256": "52d129cbc053c9e844cc202fea527a8a6a5c43f869feb330b88b38f2c5de4abe"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/lenstronomy/Cosmo/_cosmo_interp_astropy_v5.py": {
+          "bytes": 2480,
+          "sha256": "a04b803baf103bb8131fbc7df8bf77873174cd148cbeb6122c86614a4760fd3f"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/lenstronomy/Cosmo/background.py": {
+          "bytes": 4437,
+          "sha256": "5af9b132b3e11a2967ac8e977f33769a8a0f080ea58683d85726e3b34c339127"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/lenstronomy/Cosmo/cosmo_interp.py": {
+          "bytes": 9632,
+          "sha256": "231f13bf6cda76bc0d6d31055a96684bed73d4d80d81ccc78185323d2d56f789"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/lenstronomy/Cosmo/lens_cosmo.py": {
+          "bytes": 20392,
+          "sha256": "5f757e08e21b4eb3bca3683dfed47a62080e96439768f2b79345cca412ef3bec"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/requirements.txt": {
+          "bytes": 424,
+          "sha256": "1d13631132d9ebe69ef50cbb72d283d2c6580c7f6846b1e9a704c5efb9cd0c57"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/2ac3cdcefbf4cbdd0e8727d13b41cb202f860a41/setup.py": {
+          "bytes": 2255,
+          "sha256": "3526bc6f360c8364f7472661d32e39ac0fd518b83dc61a3147f4d527fd59608b"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/7f7ae2ae1f9febe78f2387093245b8ba3c40f838/lenstronomy/Cosmo/background.py": {
+          "bytes": 4146,
+          "sha256": "ce53c0cdad848aba8f92c29f8b3d29bcdebc37136a83b6d5af35b6585c192372"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/7f7ae2ae1f9febe78f2387093245b8ba3c40f838/requirements.txt": {
+          "bytes": 595,
+          "sha256": "ca9d62037ef076c00a17d8aee1ca27d139f05c622a37fc03736366155ec664f5"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/7f7ae2ae1f9febe78f2387093245b8ba3c40f838/setup.py": {
+          "bytes": 2141,
+          "sha256": "870bc5e23e444480711a3e793c8ecbcf03e4dabeb2ec9a2544fac541081fb9a3"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/LICENSE": {
+          "bytes": 1532,
+          "sha256": "52d129cbc053c9e844cc202fea527a8a6a5c43f869feb330b88b38f2c5de4abe"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/lenstronomy/Cosmo/_cosmo_interp_astropy_v5.py": {
+          "bytes": 2481,
+          "sha256": "f53a7e36bf597b0103fd80182d52dd325a527504e9622da80e1f02cd1145d036"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/lenstronomy/Cosmo/background.py": {
+          "bytes": 4146,
+          "sha256": "ce53c0cdad848aba8f92c29f8b3d29bcdebc37136a83b6d5af35b6585c192372"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/lenstronomy/Cosmo/cosmo_interp.py": {
+          "bytes": 9456,
+          "sha256": "28d43aeabad50dea00b258bafa6716e40b5638b611df1cbba05792653a7bd113"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/lenstronomy/Cosmo/lens_cosmo.py": {
+          "bytes": 20444,
+          "sha256": "d7b7c0c2f04fc9662f2da9436da2efc2e4d45466d809364be1cf8a639812b175"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/requirements.txt": {
+          "bytes": 409,
+          "sha256": "14846ac5c302e28fe4377c2645dfc4c9b7c608efb7978f168fc0674b3de3f37a"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/89ac03e0a0afeb4989abd663704b0524c170a30f/setup.py": {
+          "bytes": 2189,
+          "sha256": "94ac94fcbfcc4374792037a64f88ea053edc760c3a51db56c70b4db21c2ea1da"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/aa165e6fde5729c464a9b11d51412245bbe624d5/lenstronomy/Cosmo/background.py": {
+          "bytes": 4115,
+          "sha256": "4fd888baa75a157813874dabfeef53999a9565a88d616554a744b77b025277dd"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/aa165e6fde5729c464a9b11d51412245bbe624d5/requirements.txt": {
+          "bytes": 423,
+          "sha256": "e7f82db33ebf7a3ebb5bf8748952f62a7f9decab25a778ee9734dd44fad6967c"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/aa165e6fde5729c464a9b11d51412245bbe624d5/setup.py": {
+          "bytes": 2254,
+          "sha256": "59b5924a52ea174fc60dd92c163050bcf3c6060779055b7661062b210e35d018"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/cb5bc7cf4a1eb27b40d066aded343b6a16afbb97/lenstronomy/Cosmo/background.py": {
+          "bytes": 4146,
+          "sha256": "ce53c0cdad848aba8f92c29f8b3d29bcdebc37136a83b6d5af35b6585c192372"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/cb5bc7cf4a1eb27b40d066aded343b6a16afbb97/requirements.txt": {
+          "bytes": 595,
+          "sha256": "ca9d62037ef076c00a17d8aee1ca27d139f05c622a37fc03736366155ec664f5"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/cb5bc7cf4a1eb27b40d066aded343b6a16afbb97/setup.py": {
+          "bytes": 2189,
+          "sha256": "f4c67d4d09be3ebcb1a0beb7fb433219ebfdfb050fb9e7466c455fd7b80f6b47"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/dd563d9fafd8ca1ce73c46bc14c381ada381cf69/lenstronomy/Cosmo/background.py": {
+          "bytes": 4115,
+          "sha256": "4fd888baa75a157813874dabfeef53999a9565a88d616554a744b77b025277dd"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/dd563d9fafd8ca1ce73c46bc14c381ada381cf69/requirements.txt": {
+          "bytes": 424,
+          "sha256": "1d13631132d9ebe69ef50cbb72d283d2c6580c7f6846b1e9a704c5efb9cd0c57"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy/dd563d9fafd8ca1ce73c46bc14c381ada381cf69/setup.py": {
+          "bytes": 2255,
+          "sha256": "3526bc6f360c8364f7472661d32e39ac0fd518b83dc61a3147f4d527fd59608b"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy-tutorials/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/LICENSE": {
+          "bytes": 1537,
+          "sha256": "de7382770a35bbf8167cae97879d556657610018b09bc6d051b180e6b3c03c94"
+        },
+        "time-domain/retained/lenstronomy/lenstronomy-tutorials/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb": {
+          "bytes": 44904,
+          "sha256": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c"
+        },
+        "time-domain/retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/LICENSE": {
+          "bytes": 1073,
+          "sha256": "bc7e9f3af057b11c5c8647f0bba07bb9abd9d8f3813c551605b6eb1bb2cc8758"
+        },
+        "time-domain/retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb": {
+          "bytes": 24323,
+          "sha256": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4"
+        },
+        "time-domain/retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/pyproject.toml": {
+          "bytes": 3190,
+          "sha256": "46258f6c4798c326e75d0f59fdf294774bad7a05b8315eec8f78c94599802503"
+        },
+        "time-domain/retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/src/lightkurve/lightcurve.py": {
+          "bytes": 156607,
+          "sha256": "2903ad16d5a803e0479376435f5b661eb3bf7382e399bb7bfdd32c896ce70751"
+        },
+        "time-domain/retained/lightkurve/lightkurve/3d79898eff31b261189bd936d4fad8d2f2e4610a/src/lightkurve/periodogram.py": {
+          "bytes": 54174,
+          "sha256": "afb7dfce48d418dabc827a4b2b03c92b35f17f480a47a0e835227f1efeee509d"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/CITATION": {
+          "bytes": 185,
+          "sha256": "f60b32fa57d8e78a80cc461fc209323e540d2db46c47866fa157f3b4d1d22f06"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/LICENSE": {
+          "bytes": 1073,
+          "sha256": "bc7e9f3af057b11c5c8647f0bba07bb9abd9d8f3813c551605b6eb1bb2cc8758"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb": {
+          "bytes": 24323,
+          "sha256": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/pyproject.toml": {
+          "bytes": 3644,
+          "sha256": "2ced1c18d15fb7f53ffbcc244e7babb63ed90f4fd1bfc76bdab904a12e1a2669"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/src/lightkurve/lightcurve.py": {
+          "bytes": 156609,
+          "sha256": "9f79f2e56100ba93f01953191974e92e538af185fd82e30df1759f1ea9657392"
+        },
+        "time-domain/retained/lightkurve/lightkurve/f762d52b09f0e928b691e4a5700dcb849fcbcb27/src/lightkurve/periodogram.py": {
+          "bytes": 54311,
+          "sha256": "52ef7ee0567f4209d0c42f2216523ca37b5b936e54b18160f06dc07f4f388a7a"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/LICENSE": {
+          "bytes": 1506,
+          "sha256": "7c20c4941dcfd67c29ceac6009fa1d7a0e7ae665e449f1e7c9d085114ea66bd1"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/hierarc/Likelihood/cosmo_likelihood.py": {
+          "bytes": 11438,
+          "sha256": "f6bc1c2e1ae3c52327472511cea4c6cc057594f4e82763c7cf9476eb57749f2f"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/hierarc/Sampling/ParamManager/cosmo_model.py": {
+          "bytes": 2774,
+          "sha256": "d2ac6bbf15ab45b35bbed4474437cce6aa580a3128d97cf6a1a3ba02bef39842"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/hierarc/Sampling/ParamManager/cosmo_param.py": {
+          "bytes": 9571,
+          "sha256": "a421acf1cb5a9b4342527bc438257591f67b651a00e30dd253d91c87ddde5b2c"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/hierarc/Sampling/mcmc_sampling.py": {
+          "bytes": 4090,
+          "sha256": "17e9639eba55475b92dec6f9640dccce03b9b4fd2c776b384d518a808cf38ee4"
+        },
+        "time-domain/retained/sibirrer/hierArc/2e24c6a55fb80d0767d7e7154a39cdb6f4394770/requirements.txt": {
+          "bytes": 132,
+          "sha256": "603570d033f3a310fea8ea912cca4f6fc10f00be82fe290956b62b9cbd9712aa"
+        },
+        "time-domain/sources.json": {
+          "bytes": 49648,
+          "sha256": "96f02cde2f8cd583e22279fed6014477044deee3afe68ea0184ff5ae92721079"
+        },
+        "time-domain/stable-hook-source.json": {
+          "bytes": 208254,
+          "sha256": "d3338a6c4c48dd1e28bf4fec59d48674341943de10db55c83d29be3b4b7f09db"
+        },
+        "time-domain/stable-license-source.json": {
+          "bytes": 5180,
+          "sha256": "921a76d93974e6a3f4befedb34cb8d76b8ab1b095c3b23563fd7e4d713caaa1f"
+        },
+        "time-domain/stable-source-candidates.json": {
+          "bytes": 239896,
+          "sha256": "8ae7bd472bdf8aa199c4ac256cc0e2a8980c9f3b4439c7c176101681bae319c9"
+        },
+        "time-domain/web-evidence.json": {
+          "bytes": 4119,
+          "sha256": "9764ebce2b4809101baa2b6fe755e5b09a3a8d60f7ec603618a3505229824b45"
+        }
+      },
+      "previews": [
+        {
+          "path": "time-domain/projects.json",
+          "member": "time-domain/projects.json"
+        },
+        {
+          "path": "time-domain/REPORT.md",
+          "member": "time-domain/REPORT.md"
+        }
+      ]
+    }
+  ]
+}

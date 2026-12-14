@@ -1,0 +1,376 @@
+"""Astropy-compatible imports with guarded Rust acceleration.
+
+Change ``astropy`` imports to ``rastropy``. Unaccelerated namespaces are the
+original Astropy modules and retain their class identities and registries.
+"""
+
+import importlib as _importlib
+
+import astropy as _astropy
+
+from ._compat import install_aliases as _install_aliases
+from ._config import capture_dispatch as capture_dispatch
+from ._config import use_backend as use_backend
+from ._table_scope import accelerate_tables as accelerate_tables
+
+__version__ = "0.13.0"
+__astropy_version__ = _astropy.__version__
+__all__ = list(_astropy.__all__) + [
+    "accelerate_angle_parsing",
+    "accelerate_binning_pipeline",
+    "accelerate_blocks",
+    "accelerate_ccdproc",
+    "accelerate_biweight",
+    "accelerate_coordinate_formatting",
+    "accelerate_coordinates",
+    "accelerate_cosmology",
+    "accelerate_datetime64",
+    "accelerate_downsampling",
+    "accelerate_ecsv",
+    "accelerate_fits",
+    "accelerate_fits_text",
+    "accelerate_frame_copies",
+    "accelerate_geometry",
+    "accelerate_indexed_slicing",
+    "accelerate_lomb_scargle",
+    "accelerate_quantities",
+    "accelerate_sigma_clip",
+    "accelerate_spectral",
+    "accelerate_table_sort",
+    "accelerate_tables",
+    "accelerate_vstack",
+    "accelerate_time_scales",
+    "accelerate_transit_search",
+    "capture_dispatch",
+    "reuse_ephemerides",
+    "reuse_precession_nutation",
+    "use_backend",
+]
+_install_aliases()
+
+
+def accelerate_biweight():
+    """Accelerate array-axis reductions in Astropy and loaded Photutils backgrounds."""
+    from .stats._biweight import scope
+
+    return scope()
+
+
+def accelerate_frame_copies():
+    """Accelerate coordinate frame and WCS deep copies in existing Astropy code."""
+    from ._frame_copy import scope
+
+    return scope()
+
+
+def accelerate_table_sort():
+    """Accelerate multi-key argsort and in-place sort on original Table and QTable.
+
+    Enter once on the main thread. Astropy retains column mutation and indices.
+    """
+    from .table._sort import SortScope
+
+    return SortScope()
+
+
+def accelerate_blocks():
+    """Temporarily accelerate Astropy block sums, means and replication.
+
+    Wraps the package and blocks module on the main thread, including the
+    original block_replicate alias in Photutils Background2D when loaded.
+    Other pre-existing aliases remain unchanged.
+    """
+    from .nddata.blocks import _scope
+
+    return _scope()
+
+
+def accelerate_ccdproc():
+    """Accelerate clipping and unweighted CCDProc averages, medians and sums.
+
+    Enter on the main thread with CCDProc installed. The scope includes
+    accelerate_sigma_clip and tracks accepted reductions in `combinations`.
+    Use `ccdproc.combine` inside the scope for whole-list acceleration.
+    `fused` counts whole-list calls. Earlier aliases use the Combiner hooks.
+    """
+    from ._sigma_scope import _SigmaScope
+
+    return _SigmaScope(ccdproc=True)
+
+
+def accelerate_coordinate_formatting():
+    """Batch original SkyCoord.to_string and Angle.to_string calls on catalogs."""
+    from .coordinates._format import scope
+
+    return scope()
+
+
+def accelerate_coordinates():
+    """Accelerate degree pairs, separations, SkyCoord lists, stack and concatenate.
+
+    Temporarily wraps the original SkyCoord constructor, NumPy dispatch and
+    the frame separation helper on the main thread. Aliases retain identity.
+    """
+    from .coordinates._batch import scope
+
+    return scope()
+
+
+def accelerate_ecsv():
+    """Temporarily accelerate scalar ECSV reads and writes on original Astropy tables."""
+    from .table._ecsv import read_write_scope
+
+    return read_write_scope()
+
+
+def accelerate_fits():
+    """Accelerate FITS headers, pseudo-integer images, checksums and table text.
+
+    Include lazy data access and close in the main-thread context. Works
+    with existing Astropy HDU classes, functions and CCDData readers.
+    """
+    from ._fits_image import scope
+
+    return scope()
+
+
+def accelerate_fits_text():
+    """Accelerate fixed-width FITS text fields on original Astropy records.
+
+    Include column access and any update or close in the main-thread scope.
+    Includes fixed-width ASCII table numbers. Raw bytes, unsupported fields
+    and earlier cache hits stay upstream.
+    """
+    from ._fits_text import scope
+
+    return scope()
+
+
+def accelerate_geometry():
+    """Accelerate spherical conversions, Cartesian rotations and longitude wrapping.
+
+    Temporarily wrap the original coordinate representation and angle methods
+    in the owning main-thread context. Existing class aliases remain usable.
+    Other inputs use the original Astropy behavior.
+    """
+    from ._geometry import scope
+
+    return scope()
+
+
+def accelerate_datetime64(*, format_strings=False):
+    """Accelerate eligible NumPy timestamps on the original Astropy Time class.
+
+    The main-thread scope temporarily wraps TimeDatetime64.set_jds, including
+    for previously imported aliases. Other contexts use the original parser.
+    With format_strings=True, also accelerate ISO, ISOT and YDAY output.
+    This temporarily wraps the original TimeString.value property.
+    """
+    from .time import _accelerate_datetime64
+
+    return _accelerate_datetime64(format_strings)
+
+
+def accelerate_lomb_scargle():
+    """Accelerate regular-frequency Lomb-Scargle searches on the main thread.
+
+    Includes previously imported Astropy classes and Lightkurve calls.
+    Astropy retains method selection, units, time handling and FFTs.
+    """
+    from ._lomb_scargle import scope
+
+    return scope()
+
+
+def accelerate_quantities():
+    """Batch lists and tuples of ordinary measurements on the original Quantity.
+
+    A main-thread context temporarily wraps Quantity.__new__ and
+    Quantity.__array_function__.
+    Quantity construction, np.stack and supported concatenations can use
+    Rust to collect same-shape floating measurements. Other calls delegate.
+    """
+    from ._quantity_scope import QuantityScope
+
+    return QuantityScope()
+
+
+def accelerate_sigma_clip():
+    """Accelerate global and exposure-stack clipping on Astropy's SigmaClip class.
+
+    A main-thread scope covers previously imported aliases and downstream
+    consumers such as SigmaClippedStats. See docs/sigma-clip.md for limits.
+    """
+    from ._sigma_scope import _SigmaScope
+
+    return _SigmaScope()
+
+
+def accelerate_spectral():
+    """Fuse selected spectral and flux density conversions on large arrays.
+
+    Wrap UnitBase.to on the main thread. Astropy resolves unit scales,
+    equivalencies and Quantity return types, including downstream aliases.
+    """
+    from ._spectral import scope
+
+    return scope()
+
+
+def accelerate_time_scales():
+    """Batch time scales, observer corrections and apparent sidereal time in Astropy."""
+    from .time._scales import scope
+
+    return scope()
+
+
+def accelerate_transit_search(*, workers=None):
+    """Accelerate eligible fast BoxLeastSquares likelihood or SNR searches.
+
+    Independent periods can use up to eight threads. An explicit workers
+    limit (1 through 8) overrides the automatic environment limits.
+
+    Enter on the main thread. The original public class handles units, input
+    validation and formatting. The scope temporarily replaces the low-level
+    fast helper and restores it on exit. See docs/transit-search.md.
+    """
+    from ._bls_scope import _TransitSearch
+
+    return _TransitSearch(workers)
+
+
+def accelerate_cosmology():
+    """Explicitly accelerate bounded vectors on original FlatLambdaCDM objects.
+
+    Original models, public classes and realization/default-object identities
+    remain unchanged. Three inherited private integral methods are temporarily
+    wrapped in one main-thread Context. Plain numeric arrays and certified
+    ordinary unitless Columns in distance calls can use the existing native
+    integral engine. Column age/lookback, custom metadata/classes and unsupported
+    domains retain original calls. No model or result cache is introduced.
+
+    Numerical agreement is tolerance-based, not bitwise or formally uniform.
+    Private reflection, allocations, complete floating-point/errno state and
+    asynchronous behavior remain outside the validated contract.
+    """
+    from ._cosmology_scope import _CosmologyScope
+
+    return _CosmologyScope()
+
+
+def accelerate_binning_pipeline(*, mean=True):
+    """Accelerate admitted gaps, index work and default-mean preparation.
+
+    This explicit context owns original aggregate code and a guarded reduction
+    binding. It preserves classes and the default mean's NumPy division/mask
+    reconstruction. Use mean=False for gap/index work alone. Scope exit
+    restores owned bindings; imports install no patches.
+    """
+    from ._binning_pipeline import accelerate_binning_pipeline as factory
+
+    return factory(mean=mean)
+
+
+def accelerate_downsampling():
+    """Batch supported explicit mean/median bins using original Astropy classes.
+
+    Only the segmented reduction helper is temporarily owned. Original Time,
+    bin selection, Quantity construction and BinnedTimeSeries state remain in
+    Astropy. Unsupported calls retain the original reducer. General private
+    state, allocation and reflection equivalence are not established.
+    """
+    from ._timeseries_scope import accelerate_downsampling as factory
+
+    return factory()
+
+
+def accelerate_indexed_slicing():
+    """Reduce relabeling memory for supported original indexed table gathers.
+
+    The explicit context preserves original index classes and key-data slicing.
+    Unsupported gathers, metadata, callbacks and runtimes use Astropy. Full
+    private-state, allocation and reflection equivalence remain unproved.
+    """
+    from ._index_scope import accelerate_index_relabeling as factory
+
+    return factory()
+
+
+def accelerate_angle_parsing():
+    """Explicitly batch-parse canonical sexagesimal catalogs using original classes.
+
+    The bounded native parser extracts integer components; original NumPy/Angle
+    code handles arithmetic and objects. Ordinary 1D Unicode arrays and standard
+    byte-string Columns with degree/hour units can accelerate. The scope also
+    wraps SkyCoord.__init__ for combined ICRS text batches. Unsupported calls
+    retain original construction. The scope preserves selected parser/unit-cache
+    transitions; complete hidden-state and reflection equivalence are unproved.
+    """
+    from ._angle_scope import accelerate_angle_parsing as factory
+
+    return factory()
+
+
+def reuse_ephemerides(*, max_bytes=64 * 2**20, max_entries=16):
+    """Explicitly reuse identical EPV00 arrays in a bounded owning context.
+
+    Original ERFA computes every miss; hits return fresh owned result arrays.
+    No binding changes until entry. Only the ordinary validated CPython3.12/
+    Astropy7.2.4/NumPy2.5.5/PyERFA2.0.1.5 Linux release context is admitted.
+    Other runtimes and use_backend('astropy')/disable-env entry pass through.
+    Supported inputs are equal-shape aligned contiguous plain float64 1D arrays,
+    length3/100 or256..131072, integral JD1 in2415021..2488069 and finite
+    normal-or-signed-zero abs(JD2)<=0.5. Other calls use original ERFA.
+
+    Install/exit on the main thread and owning Context; nesting/reuse is refused.
+    Entries clear on exit, including exceptions. Only top-level erfa.epv00 is
+    temporarily wrapped; prebound aliases bypass reuse and reflection can see
+    that wrapper. FENV sticky flags and complete hidden-state parity are not
+    promised. Scope.counts/fallbacks/cache.stats() expose selected raw outcomes.
+    """
+    from ._ephemeris import _EphemerisReuse
+
+    return _EphemerisReuse(max_bytes=max_bytes, max_entries=max_entries)
+
+
+def reuse_precession_nutation(*, max_bytes=64 * 2**20, max_entries=16):
+    """Explicitly reuse original ERFA matrices on identical ordinary TT grids.
+
+    Original ERFA computes every miss. Hits return fresh owned, writable arrays;
+    only the top-level erfa.pnm06a binding is temporarily owned by this scope.
+    The guarded runtime and one-dimensional date domain match reuse_ephemerides.
+    The two scopes can be composed; their retained-storage budgets are additive.
+    Unsupported calls use original ERFA, and older native builds enter passively.
+    Sticky floating status, traps and complete hidden-state parity are unproved.
+    """
+    from ._precession_nutation import reuse_precession_nutation as factory
+
+    return factory(max_bytes=max_bytes, max_entries=max_entries)
+
+
+def __getattr__(name):
+    if name.startswith("_") and name not in _astropy.__all__:
+        raise AttributeError(f"module 'rastropy' has no attribute {name!r}")
+    try:
+        result = _importlib.import_module(f"rastropy.{name}")
+    except ModuleNotFoundError as exc:
+        if exc.name not in {f"rastropy.{name}", f"astropy.{name}"}:
+            raise
+        result = getattr(_astropy, name)
+    globals()[name] = result
+    return result
+
+
+def __dir__():
+    return sorted(set(globals()) | set(dir(_astropy)))
+
+
+def accelerate_vstack():
+    """Stack homogeneous numeric columns and unmasked times on original Tables.
+
+    The reversible main-thread context covers previously imported vstack aliases.
+    Astropy validates arguments and merges the table metadata.
+    """
+    from .table._stack import scope
+
+    return scope()

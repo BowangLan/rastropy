@@ -1,0 +1,37 @@
+{
+  "objectid": {
+    "shape": [
+      2475295
+    ],
+    "dtype": "<i8",
+    "sha256": "1b3e93e9388c5cb876f26a146bc27cb7daf10e3a516c55263bbab2bed2541ce2"
+  },
+  "filterid": {
+    "shape": [
+      2475295
+    ],
+    "dtype": "|i1",
+    "sha256": "4bf1c651bb9dbb98a5d01b2f58d37206ea518f3c036923fcbda366ec0703e30e"
+  },
+  "mag": {
+    "shape": [
+      2475295
+    ],
+    "dtype": "<f4",
+    "sha256": "94b2325314f5398b57a5fb2eb742872271d043c141f8ff87f42c284eb59aab2f"
+  },
+  "magerr": {
+    "shape": [
+      2475295
+    ],
+    "dtype": "<f4",
+    "sha256": "7cb740037544a5340400150c6897e8d095e1d49b3d76f23c533ee669f91751fa"
+  },
+  "mask": {
+    "shape": [
+      2475295
+    ],
+    "dtype": "|b1",
+    "sha256": "71c52cdb3fc43f20d31722ed84556be27e024856a5cb26af6a850e11817d31fc"
+  }
+}

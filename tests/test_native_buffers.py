@@ -1,0 +1,528 @@
+"""NumPy permits unaligned buffers; native Rust slices must never borrow those."""
+
+import numpy as np
+import pytest
+from astropy import convolution, cosmology
+from astropy import units as u
+from scipy.special import roots_legendre
+
+from rastropy import _native, capture_dispatch
+from rastropy import convolution as fast_convolution
+from rastropy import cosmology as fast_cosmology
+
+
+def unaligned(values):
+    # Retain each binding's dtype. Coercing an int64/int32 input to float64
+    # would test Python dtype rejection rather than the Rust alignment guard.
+    values = np.asarray(values)
+    assert values.dtype.alignment > 1
+    storage = np.empty(values.nbytes + 1, dtype=np.uint8)
+    result = np.ndarray(values.shape, dtype=values.dtype, buffer=storage, offset=1)
+    result[...] = values
+    assert result.flags.c_contiguous and not result.flags.aligned
+    return result
+
+
+def _planck18_realization_case(nodes, weights):
+    model = cosmology.Planck18
+    info = model._nu_info
+    assert info.has_massive_nu
+    physics_key = [
+        float(model.H0.value),
+        float(model.Om0),
+        float(model.Tcmb0.value),
+        float(model.Neff),
+        *(float(value) for value in model.m_nu.value),
+    ]
+    return (
+        _native.flcdm_realization_integrals,
+        [
+            np.zeros(4096, dtype=np.float64),
+            np.linspace(0.1, 4.0, 4096),
+            float(model.Om0),
+            float(model.Ode0),
+            float(model.Ogamma0),
+            float(info.neff_per_nu),
+            int(info.n_massless_nu),
+            np.array(info.nu_y, dtype=np.float64, copy=True),
+            nodes,
+            weights,
+            False,
+            physics_key,
+            True,
+        ],
+    )
+
+
+def _planck18_zero_tail_case(nodes, weights):
+    _, args = _planck18_realization_case(nodes, weights)
+    args[1] = np.linspace(0.1, 6.0, 4096)
+    return _native.flcdm_zero_tail_integrals, args
+
+
+def native_cases():
+    x = np.linspace(0.1, 1, 256)
+    nodes, weights = roots_legendre(48)
+    image = np.ones((32, 32))
+    kernel = np.ones((3, 3))
+    ids = np.arange(256, dtype=np.int64)
+    calendar = [np.full(256, value, dtype=np.int32) for value in [2001, 1, 1, 0, 0, 0, 0]]
+    tan_state = np.array(
+        [
+            -0.001,
+            0.0,
+            0.0,
+            0.001,
+            64.0,
+            64.0,
+            180.0,
+            np.sin(np.pi / 4),
+            np.cos(np.pi / 4),
+            180 / np.pi,
+        ]
+    )
+    ephemerides = _native.EphemerisCache()
+    precession = _native.Pnm06aCache()
+    precession_state = _native._pnm_capture_state()
+    jd1, jd2 = np.full(256, 2461383.0), np.zeros(256)
+    pv = np.zeros(256 * 48, dtype=np.uint8)
+    return [
+        (
+            _native.downsample_gap_keep,
+            [
+                np.ones(256, dtype=np.bool_),
+                np.array([8, 40], dtype=np.intp),
+                np.array([16, 48], dtype=np.intp),
+            ],
+        ),
+        (
+            _native.index_dense_relabel,
+            [np.arange(256, dtype=np.intp), np.arange(255, -1, -1, dtype=np.intp)],
+        ),
+        (
+            _native.skycoord_sexagesimal_components,
+            [np.full(256, "J235959+002400", dtype="U16").view(np.uint32).reshape(256, 16), True],
+        ),
+        (
+            _native.angle_sexagesimal_components,
+            [np.array(["01:02:03.4"] * 256, dtype="U12").view(np.uint32).reshape(256, 12), False],
+        ),
+        (_native.median_absolute_deviation, [x]),
+        (_native.short_stack_mad_axis0, [np.arange(42.0).reshape(3, 2, 7)]),
+        (_native.median_absolute_deviation_axis, [x, 1, 256, 1]),
+        (_native.sigma_clip_mean, [x, 3.0, 3.0, 5]),
+        (_native.sigma_clip_state, [x, 3.0, 3.0, 5, True, False, True]),
+        (_native.exposure_reduce, [np.ones((4, 1024)), "stats", 0, np.zeros((4, 1024), "u1")]),
+        (_native.fused_exposures, [[np.ones(1024) for _ in range(4)], [], "stats", 0, None]),
+        (_native.sigma_clip_stack, [np.ones((4, 1024), dtype="f8"), 2.0, 2.0, 1]),
+        (_native.sigma_clip_stack, [np.ones((4, 1024), dtype="f4"), 2.0, 2.0, 5]),
+        (_native.sigma_clip_state_f32, [x.astype("f4"), 3.0, 3.0, 5, True, False, True]),
+        (_native.sigma_clipped_stats, [x, 3.0, 3.0, 5, True, False, 0]),
+        (_native.wcdm_integrals, [x, 0.3, -0.9, nodes, weights]),
+        (_native.wcdm_interval_integrals, [x, x, 0.3, -0.9, nodes, weights]),
+        (
+            _native.flcdm_integrals,
+            [x, x, 0.3, 0.6999, 0.0001, 1.0, 2, np.array([300.0]), nodes, weights, False],
+        ),
+        _planck18_realization_case(nodes, weights),
+        (_native.angle_pairs, [x, x, x, x, False]),
+        (
+            _native.render_angles,
+            [x, x, *((False, 2, 3, False, True, (":", ":", ""), False),) * 2],
+        ),
+        (_native.cartesian_rows, [x, x, x, np.eye(3).ravel().tolist(), np.empty((256, 3))]),
+        (_native.wrap_longitudes, [x.copy(), 180.0, 360.0]),
+        (_native.spherical_rows, [x, x, x, [1.0, 1.0], np.empty((256, 3))]),
+        (_native.spherical_rows, [x, x, None, [1.0, 1.0], np.empty((256, 3))]),
+        (_native.polar_rows, [x, x, x, np.empty(256), np.empty(256), np.empty(256)]),
+        (_native.polar_rows, [x, x, x, np.empty(256), np.empty(256), None]),
+        (
+            _native.block_sum,
+            [np.arange(16, dtype="i2"), np.zeros(4, dtype="u8"), [1, 4, 4], [1, 2, 2]],
+        ),
+        (
+            _native.block_expand,
+            [np.arange(8, dtype="u1"), np.zeros(32, dtype="u1"), [1, 2, 2], [1, 2, 2], 2],
+        ),
+        (_native.vincenty_f32, [x.astype("f4")] * 6),
+        (_native.vincenty_f64, [x] * 6),
+        (_native.finite_sky_catalog, [x, x]),
+        (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
+        (_native.day_parts, [jd1, jd2, 0]),
+        (_native.epoch_offsets, [jd1.view("u8"), (2451545.0, 0.0), 86400, False, False]),
+        (_native.time_scale, [jd1, jd2, 2461382, np.full(4, 37.0), "taiutc"]),
+        (_native.exposure_index, [jd1, jd2]),
+        (
+            _native.exposure_subset,
+            [np.arange(256, dtype=np.intp), np.arange(256, dtype="u2"), jd1, jd2],
+        ),
+        (_native.exposure_values, [np.arange(256, dtype="u2"), jd1, jd2, jd2]),
+        (_native.mjd_parts, [jd1]),
+        (_native.mjd_values, [jd1, jd2]),
+        (_native.sparse_radius_pairs, [np.repeat(x, 3), np.repeat(x, 3), x * 0.001, ids, True]),
+        (_native.sky_collect, [[], (), 0]),
+        (_native.sky_degree_words, [x.view("u8"), x.view("u8"), False]),
+        (_native.sky_degree_words, [x.astype("u4"), x.astype("u4"), True]),
+        (_native.sky_degrees, [x, x]),
+        (_native.sky_degrees, [x.astype("f4"), x.astype("f4")]),
+        (_native.quantity_collect, [[1 * u.m, 2 * u.m], u.Quantity, False]),
+        (_native.spectral_convert, [x, x, "f_la_to_f_nu", (1.0, 1.0, 2.998e18, 1.0)]),
+        (
+            _native.spectral_convert,
+            [x.astype("f4"), x, "f_la_from_f_nu", (1.0, 1.0, 2.998e18, 1.0)],
+        ),
+        (_native.ecsv_rows, [[("u", 1, np.arange(10, dtype="u1"), None)], 10, " "]),
+        (_native.ecsv_columns, ["1\n" * 4096, 0, ["int8"], " ", 1024, True]),
+        (
+            _native.fits_pixels,
+            [np.arange(16, dtype="u1"), np.empty(16, dtype="u1"), 2, True, False],
+        ),
+        (_native.fits_image_sum, [np.arange(16, dtype="u1"), 2, True, True, 0]),
+        (_native.fits_decode_owned, [np.arange(16, dtype="u1"), 2]),
+        (
+            _native.prepare_ccd,
+            [
+                np.ones((4, 8), "u2"),
+                np.arange(32, dtype="u2").reshape(4, 8),
+                np.zeros((4, 4), "f4"),
+                (0, 4),
+                (4, 8),
+                (0, 4, 0, 4),
+                (0.8, 1.2),
+                False,
+            ],
+        ),
+        (_native.fits_cards, [b"SIMPLE  = T".ljust(80)]),
+        (_native.stack_bytes, [[np.arange(32, dtype=np.uint8)] * 2, 4]),
+        (_native.stack_array, [[np.arange(32, dtype=np.uint8)] * 2, [True, False], "f", (16,)]),
+        (_native.lomb_grid, [x, x, 1024, False]),
+        (_native.lomb_systems, [np.ones((14, 512)), 2, True, 0, 128]),
+        (_native.fits_decode, [np.zeros((4, 3), dtype="u1"), np.empty(12, dtype="u4")]),
+        (_native.fits_encode, [np.zeros(10, dtype="u4")]),
+        (_native.fits_numbers, [np.full((4, 3), 49, dtype="u1"), "i4", b""]),
+        (_native.fixed_width_source, [b" 7  .45\n" * 128, 0, None]),
+        (_native.fixed_width_columns, [[" 7  .45"] * 128, [(0, 3, True), (3, None, True)]]),
+        (_native.rotate_spherical, [x, x, np.eye(3).reshape(-1)]),
+        (_native.convolve_fft, [image, kernel, [1, 1], [32, 32]]),
+        (_native.interpolate_f64, [image, kernel, "fill", 0.0]),
+        (_native.interpolate_f32, [image.astype("f4"), kernel, "fill", 0.0]),
+        (_native.convolve_fft_weighted, [image, image, kernel, [1, 1], [32, 32], 9.0, 0.05]),
+        (_native.table_group_indices, [ids]),
+        (_native.parquet_leaf, [b"", False, 4, 2, 3, 0, np.array([2], dtype="i8")]),
+        (
+            _native.parquet_visits,
+            [np.array([2], dtype="i8"), 1, 1, [(np.zeros(4, dtype="u1"), False, 3, 4)] * 4],
+        ),
+        (
+            _native.select_visits,
+            [
+                np.array([2], dtype="i8"),
+                np.zeros(2),
+                np.ones(2, dtype="f4"),
+                np.ones(2, dtype="f4"),
+                np.zeros(2, dtype="i4"),
+                1,
+            ],
+        ),
+        (_native.table_group_runs, [np.repeat(ids, 16).view(np.uint8), 8, True, False]),
+        (
+            _native.table_gather_runs,
+            [
+                np.arange(128, dtype=np.uint8),
+                np.array([8, 0], dtype=np.intp),
+                np.array([0, 8, 16], dtype=np.intp),
+                np.zeros(128, dtype=np.uint8),
+            ],
+        ),
+        (_native.table_argsort, [[(ids.view("u1"), ids.dtype.str)], "stable"]),
+        (_native.table_group_indices_multi, [np.vstack((ids, ids % 5)).astype(np.uint64)]),
+        (_native.table_join_indices, [ids, ids + 128, "inner"]),
+        (
+            _native.table_join_ranked_linear,
+            [np.array([1, 0, 1, 2, 0], dtype=np.uint64), 3, "outer"],
+        ),
+        (_native.format_calendar, [*calendar, 3, 1, 0]),
+        (_native.datetime64_calendar, [*calendar, 0]),
+        (_native.histogram_uniform, [x, np.linspace(0.0, 2.0, 17)]),
+        (_native.segmented_reduce, [x, np.array([0, 128, 256], dtype=np.intp), "median"]),
+        (
+            _native.segmented_masked_reduce,
+            [x, np.array([0, 128], dtype=np.intp), np.zeros(256, dtype=np.uint8), "median"],
+        ),
+        (
+            _native.default_nanmean_prepare,
+            [x, np.array([0, 128], dtype=np.intp), np.zeros(256, dtype=np.bool_)],
+        ),
+        (_native.segmented_nan_reduce_f64, [x, np.array([0, 128], dtype=np.intp), "nanmedian"]),
+        (_native.segmented_sigma_f64, [x, np.array([0, 128, 256], dtype=np.intp)]),
+        (
+            _native.segmented_sigma_f32,
+            [x.astype(np.float32), np.array([0, 128, 256], dtype=np.intp)],
+        ),
+        (
+            _native.segmented_nan_reduce_f32,
+            [x.astype(np.float32), np.array([0, 128], dtype=np.intp), "nanmean"],
+        ),
+        (
+            _native.segmented_reduce_f32,
+            [x.astype(np.float32), np.array([0, 128, 256], dtype=np.intp), "median"],
+        ),
+        (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
+        (_native.biweight_estimate, [x, 6.0, None, False, False]),
+        (
+            _native.segmented_biweight,
+            [x, np.array([0, 128, 256], dtype=np.intp), "groups", True, False, False],
+        ),
+        (_native.bayesian_events, [np.linspace(2.0, 0.0, 257), np.ones(256), 4.0]),
+        (
+            _native.bls_likelihood,
+            [
+                np.arange(256.0) / 16,
+                x,
+                np.ones(256),
+                np.linspace(1.0, 3.0, 8),
+                np.array([0.125, 0.25]),
+                10,
+            ],
+        ),
+        _planck18_zero_tail_case(nodes, weights),
+        (ephemerides.probe, [jd1, jd2]),
+        (ephemerides.store, [jd1, jd2, pv, pv.copy()]),
+        (precession.probe, [jd1, jd2]),
+        (precession.store, [jd1, jd2, np.zeros(256 * 72, dtype=np.uint8)]),
+        (precession.probe_state, [jd1, jd2, precession_state]),
+        (
+            precession.store_state,
+            [jd1, jd2, precession_state, precession_state, np.zeros(256 * 72, dtype=np.uint8)],
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    "function,args", native_cases(), ids=lambda v: getattr(v, "__name__", None)
+)
+def test_every_native_input_array_is_checked_before_forming_a_slice(function, args):
+    function(*args)  # Ensure unrelated invalid fixture data cannot mask a guard.
+    for index, value in enumerate(args):
+        if isinstance(value, np.ndarray) and value.dtype.alignment > 1:
+            invalid = args.copy()
+            invalid[index] = unaligned(value)
+            if function is _native.block_sum:
+                message = "incompatible block buffers"
+            elif function in (
+                _native.cartesian_rows,
+                _native.wrap_longitudes,
+                _native.spherical_rows,
+                _native.polar_rows,
+            ):
+                message = "invalid coordinate buffer"
+            else:
+                message = "aligned"
+            with pytest.raises(ValueError, match=message):
+                function(*invalid)
+
+
+def test_native_buffer_inventory_covers_all_exported_array_bindings():
+    cases = native_cases()
+    cache_types = (_native.EphemerisCache, _native.Pnm06aCache)
+    covered = {
+        function.__name__
+        for function, arguments in cases
+        if not isinstance(getattr(function, "__self__", None), cache_types)
+    }
+    for cache_type in cache_types:
+        cache_covered = {
+            function.__name__
+            for function, arguments in cases
+            if isinstance(getattr(function, "__self__", None), cache_type)
+        }
+        cache_exports = {
+            name
+            for name, value in vars(cache_type).items()
+            if not name.startswith("_") and callable(value)
+        }
+        assert cache_covered == cache_exports - {"clear", "stats"}
+    exported = {
+        name
+        for name in dir(_native)
+        if not name.startswith("_") and callable(getattr(_native, name))
+    }
+    assert covered == exported - {
+        "build_info",
+        "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
+        "short_stack_fp_supported",
+        "ephemeris_rounding_nearest",
+        "ephemeris_cache_info",
+        "EphemerisCache",
+        "Pnm06aCache",
+    }
+
+
+@pytest.mark.parametrize("position", range(5))
+def test_frame_copy_takes_no_array_arguments(position):
+    args = [{}, {}, type, type, type]
+    args[position] = np.arange(10)[::2]
+    with pytest.raises(TypeError):
+        _native.frame_info_copy(*args)
+
+
+@pytest.mark.parametrize("position", [2, 3])
+def test_ephemeris_cache_rejects_strided_byte_payloads_before_storing(position):
+    for function, arguments in native_cases():
+        if function.__name__ == "store":
+            invalid = arguments.copy()
+            storage = np.zeros(arguments[position].size * 2, dtype=np.uint8)
+            invalid[position] = storage[::2]
+            assert not invalid[position].flags.c_contiguous
+            with pytest.raises(TypeError, match="not contiguous"):
+                function(*invalid)
+            assert function.__self__.stats()["entries"] == 0
+            break
+    else:
+        pytest.fail("EPV00 store fixture missing")
+
+
+@pytest.mark.parametrize("method,position", [("store", 2), ("store_state", 4)])
+def test_precession_cache_rejects_strided_matrix_payload_before_storing(method, position):
+    for function, arguments in native_cases():
+        if (
+            isinstance(getattr(function, "__self__", None), _native.Pnm06aCache)
+            and function.__name__ == method
+        ):
+            invalid = arguments.copy()
+            invalid[position] = np.zeros(arguments[position].size * 2, dtype=np.uint8)[::2]
+            with pytest.raises(TypeError, match="not contiguous"):
+                function(*invalid)
+            assert function.__self__.stats()["entries"] == 0
+            break
+    else:
+        pytest.fail("PNM06A store binding is absent from the native buffer inventory")
+
+
+def test_realization_buffer_fixture_exercises_canonical_native_chebyshev_branch():
+    nodes, weights = roots_legendre(48)
+    function, arguments = _planck18_realization_case(nodes, weights)
+    values, counts = function(*arguments)
+    assert values.shape == (4096,) and values.dtype == np.dtype(np.float64)
+    assert np.isfinite(values).all() and (values > 0).all()
+    assert counts["supported_physics_key"]
+    assert counts["rows"] == counts["chebyshev_rows"] == 4096
+    assert counts["setup_attempts"] == 1 and counts["setup_integrand_samples"] == 49
+    assert not counts["setup_failed"]
+    assert counts["quadrature_rows"] == counts["equal_rows"] == counts["tiny_interval_rows"] == 0
+    assert counts["nonfinite_or_wrong_sign_rows"] == 0
+
+
+@pytest.mark.parametrize(
+    "function,args", native_cases(), ids=lambda v: getattr(v, "__name__", None)
+)
+def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(function, args):
+    readonly = []
+    saved = []
+    for i, argument in enumerate(args):
+        if (
+            (
+                i == 1
+                and function
+                in (
+                    _native.block_sum,
+                    _native.block_expand,
+                    _native.fits_decode,
+                    _native.fits_pixels,
+                )
+            )
+            or (i == 4 and function in (_native.cartesian_rows, _native.spherical_rows))
+            or (i >= 3 and function is _native.polar_rows and argument is not None)
+            or (i == 0 and function in (_native.wrap_longitudes, _native.fits_decode_owned))
+            or (i == 2 and function is _native.prepare_ccd)
+            or (i == 3 and function is _native.table_gather_runs)
+        ):
+            # Explicit writable destination or in-place operation.
+            readonly.append(argument.copy())
+            continue
+        if isinstance(argument, np.ndarray):
+            snapshot = argument.copy()
+            snapshot.flags.writeable = False
+            readonly.append(snapshot)
+            saved.append((snapshot, snapshot.copy()))
+        else:
+            readonly.append(argument)
+    function(*readonly)
+    for actual, expected in saved:
+        np.testing.assert_array_equal(actual, expected)
+        assert not actual.flags.writeable
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_public_image_accepts_unaligned_array_and_kernel_without_mutating(missing):
+    rng = np.random.default_rng(7)
+    image = unaligned(rng.normal(100, 3, (64, 64)))
+    kernel = unaligned(np.ones((25, 25)))
+    if missing:
+        image[30, 30] = np.nan
+    image_before, kernel_before = image.copy(), kernel.copy()
+    with capture_dispatch() as routes:
+        actual = fast_convolution.convolve(image, kernel)
+    expected = convolution.convolve(image, kernel)
+    np.testing.assert_allclose(
+        actual, expected, rtol=0, atol=64 * np.finfo(float).eps * np.nanmax(abs(image))
+    )
+    assert any(k[1] == "rust" for k in routes)
+    np.testing.assert_array_equal(image, image_before)
+    np.testing.assert_array_equal(kernel, kernel_before)
+
+
+@pytest.mark.parametrize("planck", [False, True])
+def test_public_cosmology_accepts_unaligned_redshift(planck):
+    z = unaligned(np.linspace(0, 4, 256))
+    if planck:
+        fast, reference = fast_cosmology.Planck18, cosmology.Planck18
+    else:
+        fast = fast_cosmology.FlatwCDM(70, 0.3, w0=-0.9)
+        reference = cosmology.FlatwCDM(70, 0.3, w0=-0.9)
+    original = z.copy()
+    with capture_dispatch() as routes:
+        output = fast.comoving_distance(z)
+    expected = reference.comoving_distance(z)
+    np.testing.assert_allclose(output.value, expected.value, rtol=2e-11, atol=2e-8)
+    assert any(k[1] == "rust" for k in routes)
+    np.testing.assert_array_equal(z, original)
+
+
+def test_native_tan_rejects_column_major_coordinates_instead_of_reinterpreting_rows():
+    for function, arguments in native_cases():
+        if function is _native.tan_transform:
+            arguments[0] = np.asfortranarray(np.arange(512.0).reshape(256, 2))
+            with pytest.raises(ValueError, match="C-contiguous"):
+                function(*arguments)
+            break
+    else:
+        pytest.fail("TAN fixture missing")
+
+
+@pytest.mark.parametrize("key_count", [0, 9])
+def test_composite_grouping_rejects_unsupported_key_counts(key_count):
+    with pytest.raises(ValueError, match="1..=8"):
+        _native.table_group_indices_multi(np.zeros((key_count, 3), dtype=np.uint64))
+
+
+def test_composite_grouping_rejects_reinterpretable_layouts_and_wrong_dtypes():
+    keys = np.arange(24, dtype=np.uint64).reshape(3, 8)
+    for invalid in [np.asfortranarray(keys), keys[:, ::2]]:
+        with pytest.raises(ValueError, match="C-contiguous"):
+            _native.table_group_indices_multi(invalid)
+    for invalid in [
+        keys.astype(np.int64),
+        keys.astype(np.float64),
+        keys.reshape(-1),
+        keys.astype(keys.dtype.newbyteorder("S")),
+    ]:
+        with pytest.raises(TypeError):
+            _native.table_group_indices_multi(invalid)
+
+
+@pytest.mark.parametrize("key_count", [1, 8])
+def test_composite_grouping_empty_has_exact_intp_output(key_count):
+    order, boundaries = _native.table_group_indices_multi(np.empty((key_count, 0), dtype=np.uint64))
+    assert order.shape == boundaries.shape == (0,)
+    assert order.dtype == boundaries.dtype == np.dtype(np.intp)

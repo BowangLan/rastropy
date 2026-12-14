@@ -1,0 +1,185 @@
+//! Copy ordinary Quantity buffers into one NumPy-owned array. Unit conversion
+//! and all scientific dispatch stay with the Python owner. Never release the
+//! GIL while looking at a Python list or an input Quantity.
+use numpy::{
+    ndarray::IxDyn, Element, IntoPyArray, PyArrayDyn, PyArrayMethods, PyUntypedArray,
+    PyUntypedArrayMethods,
+};
+use pyo3::{
+    prelude::*,
+    types::{PyDict, PyList, PyTuple, PyType},
+};
+
+const MAX_INPUTS: usize = 2_000_000;
+const MAX_VALUES: usize = 32_000_000;
+const MAX_UNITS: usize = 32;
+
+type Batch<'py> = (
+    Bound<'py, PyAny>,
+    Vec<Bound<'py, PyAny>>,
+    Option<Bound<'py, PyAny>>,
+);
+
+fn layout(n: usize, shape: &[usize], join: bool) -> Option<(usize, Vec<usize>)> {
+    if !(2..=MAX_INPUTS).contains(&n) || shape.len() > 6 || shape.contains(&0) {
+        return None;
+    }
+    let width = shape.iter().try_fold(1usize, |a, &b| a.checked_mul(b))?;
+    if width > MAX_VALUES / n {
+        return None;
+    }
+    let mut dims = shape.to_vec();
+    if join {
+        *dims.first_mut()? *= n;
+    } else {
+        dims.insert(0, n);
+    }
+    Some((width, dims))
+}
+
+fn gather<'py, T: Element + Copy>(
+    py: Python<'py>,
+    entries: &Bound<'py, PyAny>,
+    n: usize,
+    cls: &Bound<'py, PyType>,
+    join: bool,
+) -> PyResult<Option<Batch<'py>>> {
+    let first = entries.get_item(0)?;
+    let Ok(array) = first.cast::<PyArrayDyn<T>>() else {
+        return Ok(None);
+    };
+    let shape = array.shape().to_vec();
+    let Some((width, dims)) = layout(n, &shape, join) else {
+        return Ok(None);
+    };
+    let dtype = numpy::dtype::<T>(py);
+    let data = PyArrayDyn::<T>::zeros(py, IxDyn(&dims), false);
+    let mut target = data.readwrite();
+    let out = target.as_slice_mut()?;
+    let list = entries.cast_exact::<PyList>().ok();
+    let tuple = entries.cast_exact::<PyTuple>().ok();
+    let unit_key = pyo3::intern!(py, "_unit");
+    let mut units = Vec::<Bound<'py, PyAny>>::new();
+    let mut labels = Vec::<u8>::new();
+    for (i, row) in out.chunks_exact_mut(width).enumerate() {
+        let item = match (list, tuple) {
+            (Some(seq), _) => seq.get_item(i)?,
+            (_, Some(seq)) => seq.get_item(i)?,
+            _ => return Ok(None),
+        };
+        if !item.get_type().is(cls) {
+            return Ok(None);
+        }
+        // SAFETY: CPython returns a new reference to the object's real
+        // attribute dictionary, or NULL with an exception. No attribute
+        // override can replace the dictionary used for the state check.
+        let attrs = unsafe {
+            Bound::from_owned_ptr_or_err(
+                py,
+                pyo3::ffi::PyObject_GenericGetDict(item.as_ptr(), std::ptr::null_mut()),
+            )
+        };
+        let attrs = match attrs {
+            Ok(d) => d,
+            Err(err) if err.is_instance_of::<pyo3::exceptions::PyAttributeError>(py) => {
+                return Ok(None)
+            }
+            Err(err) => return Err(err),
+        };
+        let Ok(dict) = attrs.cast_exact::<PyDict>() else {
+            return Ok(None);
+        };
+        // A user-supplied method can alter conversions even on an instance
+        // of the exact class. Decline any additional attributes.
+        if dict.len() != 1 {
+            return Ok(None);
+        }
+        let Some(unit) = dict.get_item(unit_key)? else {
+            return Ok(None);
+        };
+        let code = match units.iter().position(|u| unit.is(u)) {
+            Some(k) => k,
+            None if units.len() == MAX_UNITS => return Ok(None),
+            None => {
+                units.push(unit);
+                if units.len() == 2 {
+                    labels.reserve_exact(n);
+                    labels.resize(i, 0);
+                }
+                units.len() - 1
+            }
+        };
+        if units.len() > 1 {
+            labels.push(code as u8);
+        }
+
+        let Ok(a) = item.cast::<PyUntypedArray>() else {
+            return Ok(None);
+        };
+        if !a.dtype().is(&dtype) || a.shape() != shape || !a.is_c_contiguous() {
+            return Ok(None);
+        }
+        // SAFETY: a is a NumPy array with the canonical T descriptor. The
+        // checked, nonempty shape gives exactly width contiguous elements.
+        // No Python calls or GIL release occur between the last check and
+        // copying. The owner remains pinned and the fresh destination cannot
+        // overlap. No shared Rust slice is made over mutable input storage.
+        let src = unsafe { a.cast_unchecked::<PyArrayDyn<T>>() }.data();
+        if src.is_null() || src.align_offset(std::mem::align_of::<T>()) != 0 {
+            return Ok(None);
+        }
+        unsafe { std::ptr::copy_nonoverlapping(src, row.as_mut_ptr(), width) };
+    }
+    drop(target);
+    let codes = (!labels.is_empty()).then(|| labels.into_pyarray(py).into_any());
+    Ok(Some((data.into_any(), units, codes)))
+}
+
+#[pyfunction]
+pub(crate) fn quantity_collect<'py>(
+    py: Python<'py>,
+    entries: &Bound<'py, PyAny>,
+    cls: &Bound<'py, PyType>,
+    join: bool,
+) -> PyResult<Option<Batch<'py>>> {
+    if !entries.is_exact_instance_of::<PyList>() && !entries.is_exact_instance_of::<PyTuple>() {
+        return Ok(None);
+    }
+    let n = entries.len()?;
+    if !(2..=MAX_INPUTS).contains(&n) {
+        return Ok(None);
+    }
+    let first = entries.get_item(0)?;
+    if !first.get_type().is(cls) {
+        return Ok(None);
+    }
+    if first.cast::<PyArrayDyn<f64>>().is_ok() {
+        gather::<f64>(py, entries, n, cls, join)
+    } else if first.cast::<PyArrayDyn<f32>>().is_ok() {
+        gather::<f32>(py, entries, n, cls, join)
+    } else {
+        Ok(None)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bounded_axis_zero_layout() {
+        assert_eq!(layout(3, &[], false), Some((1, vec![3])));
+        assert_eq!(layout(3, &[], true), None);
+        assert_eq!(layout(3, &[2, 4], false), Some((8, vec![3, 2, 4])));
+        assert_eq!(layout(3, &[2, 4], true), Some((8, vec![6, 4])));
+        assert_eq!(
+            layout(MAX_INPUTS, &[16], true),
+            Some((16, vec![MAX_VALUES]))
+        );
+        assert!(layout(MAX_INPUTS, &[17], false).is_none());
+        assert!(layout(MAX_INPUTS + 1, &[2], true).is_none());
+        for shape in [&[usize::MAX, 2][..], &[0, 1], &[1; 7]] {
+            assert!(layout(2, shape, true).is_none());
+        }
+    }
+}

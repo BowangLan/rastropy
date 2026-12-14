@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biweights on ZTF and Palomar observations</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;color:var(--foreground,CanvasText);font:14px/1.44 var(--font-sans,system-ui);font-variant-numeric:tabular-nums;--fine:var(--muted-foreground,GrayText);--edge:var(--border,GrayText);--data:var(--chart-2,Highlight)}
+h2 {font-size:18px;margin:0 0 6px;line-height:1.2}
+p {margin:5px 0} .sub, small, .mark {color:var(--fine);font-size:12px}
+.controls,.choice,.item,.twocol {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.controls {justify-content:space-between;margin:13px 0 10px}
+button,select{font:inherit;font-size:13px;border:1px solid var(--edge);border-radius:var(--radius,6px);background-color:transparent;color:inherit;padding:6px 9px;cursor:pointer}
+option {background:var(--popover,Canvas);color:var(--popover-foreground,CanvasText)}
+button[aria-pressed=true]{background-color:var(--secondary,ButtonFace);color:var(--secondary-foreground,ButtonText);border-color:var(--foreground,CanvasText)}
+button:disabled,select:disabled {cursor:default;opacity:.5}
+button:focus-visible,select:focus-visible {outline:2px solid var(--ring,Highlight)}
+.twocol {justify-content:space-between;gap:8px}
+.unit {font-size:13px;color:var(--fine)}
+.row {border-top:1px solid var(--edge);padding:11px 0 10px}
+b {font-weight:620}
+.value {font-size:19px;line-height:1.2}
+.scale {height:33px;position:relative;margin:1px 15px}
+.line,.span,.mark,.pin {position:absolute}
+.line {height:1px;top:13px;width:100%;background-color:var(--edge)}
+.span {top:10px;height:7px;background:var(--data);border-radius:5px;min-width:2px}
+.pin {top:6px;width:14px;height:15px;border-radius:50%;border:2px solid var(--background,Canvas);background:var(--data);transform:translateX(-50%)}
+.mark {top:19px;transform:translateX(-50%);font-size:11px}
+.mark:before {content:"";position:absolute;height:12px;top:-12px;left:50%;border-left:1px solid var(--edge)}
+.goal:before,.equal:before {height:19px;top:-16px;border-color:var(--fine)}
+.goal,.equal {color:inherit;font-weight:600}
+#notes {border-top:1px solid var(--edge);padding-top:9px}
+[hidden]{display:none}
+@media(max-width:510px){body{font-size:13px}.controls{gap:10px}.choice{gap:4px}button{padding:6px 7px}.sub{font-size:11.5px}.value{font-size:17px}.row{padding:9px 0}.twocol{gap:3px}}
+</style>
+</head>
+<body>
+<h2>Biweight location and scale</h2>
+<p class="sub">Stock Astropy time divided by candidate time · 95% paired intervals</p>
+<div class="controls">
+<div class="choice" aria-label="Observation and recipe">
+<button id="catalog" type="button">ZTF catalog</button>
+<button id="tiles" type="button">CCD boxes</button>
+<button id="map" type="button">CCD maps</button>
+</div>
+<select id="role" aria-label="Candidate interface">
+<option value="C">Original classes in scope</option>
+<option value="E">Local table subclass</option>
+<option value="D">Packed list API</option>
+</select>
+</div>
+<div class="choice">
+<button id="total" type="button">Whole recipe</button>
+<button id="callbacks" type="button">Estimators only</button>
+</div>
+<p id="detail" class="unit"></p>
+<div id="rows" aria-live="polite"></div>
+<div id="notes" class="sub"></div>
+<script>
+const data={"stats":{"catalog-medium":{"seconds":{"A":9.850784268,"B":10.220178431,"C":0.965360112,"D":0.095767843,"E":0.724839983},"control":{"median":0.9638563880764011,"interval":[0.9259260386713791,1.0338781358407154]},"stable":false,"comparisons":{"AC":{"median":10.20425864457097,"interval":[8.745255255994426,11.6898059540649],"direction":"faster","screen":false},"AD":{"median":102.86108530187946,"interval":[84.79679311493152,132.21747958307793],"direction":"faster","screen":false},"AE":{"median":13.590288200202664,"interval":[9.796589072698884,14.999754250750039],"direction":"faster","screen":false}},"rounds":5,"callbacks":{"seconds":{"A":8.951076648,"B":9.185047514,"C":0.037534816,"D":0.039284232,"E":0.034774449},"control":{"median":0.9745269835955255,"interval":[0.9460144902154448,1.0328547320566426]},"stable":false,"comparisons":{"AC":{"median":238.47397168538137,"interval":[215.7653960103582,262.16409413717383],"direction":"faster","screen":false},"AD":{"median":227.85418454915958,"interval":[214.23239018863586,302.4109428997726],"direction":"faster","screen":false},"AE":{"median":257.4038383181859,"interval":[229.77090933881925,295.2942691053698],"direction":"faster","screen":false}},"rounds":5},"peak_kib":{"A":303268,"B":303376,"C":306588,"D":128996,"E":305308},"stages":{"A":{"callbacks":8.951076648,"group":0.202352667,"location":3.985231034,"read":0.685335542,"scale":4.9065959,"select":0.000241019,"total":9.850784268},"B":{"callbacks":9.185047514,"group":0.222158578,"location":4.072456553,"read":0.828632697,"scale":4.837022492,"select":0.000250617,"total":10.220178431},"C":{"callbacks":0.037534816,"group":0.011847168,"location":0.016730626,"read":0.918442214,"scale":0.020666743,"select":0.000605857,"total":0.965360112},"D":{"callbacks":0.039284232,"group":0.0,"location":0.014547554,"read":0.055390426,"scale":0.022791587,"select":0.000467531,"total":0.095767843},"E":{"callbacks":0.034774449,"group":0.010918761,"location":0.015431329,"read":0.67796855,"scale":0.019386861,"select":0.000345482,"total":0.724839983}}},"catalog-large":{"seconds":{"A":51.164822671,"B":51.285122487,"C":1.386879645,"D":0.325516686,"E":1.365850399},"control":{"median":0.9976542940688015,"interval":[0.9332361107674466,1.150988936628544]},"stable":false,"comparisons":{"AC":{"median":36.892042402857534,"interval":[31.142446448513688,46.07331586326413],"direction":"faster","screen":false},"AD":{"median":157.18033781838145,"interval":[111.45217529450093,191.52200062988788],"direction":"faster","screen":false},"AE":{"median":37.46004885195337,"interval":[36.7758170790709,44.5748294682777],"direction":"faster","screen":false}},"rounds":5,"callbacks":{"seconds":{"A":48.7887672,"B":48.360261221,"C":0.171304441,"D":0.232338947,"E":0.169821479},"control":{"median":1.0088607043920168,"interval":[0.9400890719924435,1.0956507132957405]},"stable":false,"comparisons":{"AC":{"median":284.80736935477347,"interval":[244.5044198410242,311.64061454961603],"direction":"faster","screen":false},"AD":{"median":209.98962003559396,"interval":[179.9834523998796,242.4783269578454],"direction":"faster","screen":false},"AE":{"median":287.2944428896418,"interval":[126.8175484071181,304.5488863219711],"direction":"faster","screen":false}},"rounds":5},"peak_kib":{"A":387564,"B":387452,"C":377556,"D":135584,"E":376260},"stages":{"A":{"callbacks":48.7887672,"group":1.392972161,"location":21.171163773,"read":0.79812397,"scale":27.259850718,"select":0.000991475,"total":51.164822671},"B":{"callbacks":48.360261221,"group":1.475324822,"location":21.482578327,"read":1.022846635,"scale":26.369276754,"select":0.000901098,"total":51.285122487},"C":{"callbacks":0.171304441,"group":0.030538003,"location":0.068784443,"read":1.185157265,"scale":0.104787084,"select":0.000854761,"total":1.386879645},"D":{"callbacks":0.232338947,"group":0.0,"location":0.086479824,"read":0.092493125,"scale":0.144937648,"select":0.001088405,"total":0.325516686},"E":{"callbacks":0.169821479,"group":0.029814296,"location":0.066394064,"read":1.049894496,"scale":0.104900256,"select":0.000648847,"total":1.365850399}}},"catalog-super":{"seconds":{"A":366.787957929,"B":373.383130314,"C":6.665094378,"D":3.18600495,"E":7.316844729},"control":{"median":0.9823367156961437,"interval":[0.9085060680405068,1.003949805878068]},"stable":false,"comparisons":{"AC":{"median":55.03117242265703,"interval":[46.07335671261142,65.55538257916406],"direction":"faster","screen":false},"AD":{"median":115.1247294606369,"interval":[85.68306689698296,127.60340238306878],"direction":"faster","screen":false},"AE":{"median":50.12925263744516,"interval":[39.324497222339026,57.03704395249596],"direction":"faster","screen":false}},"rounds":5,"callbacks":{"seconds":{"A":347.857508239,"B":352.525391452,"C":2.42868735,"D":2.733728769,"E":2.369312119},"control":{"median":0.9867587319206322,"interval":[0.9130455745999022,0.9997192957271368]},"stable":false,"comparisons":{"AC":{"median":143.228607930535,"interval":[132.80815203166895,162.19514667926256],"direction":"faster","screen":false},"AD":{"median":127.2465330809854,"interval":[92.34134430084667,146.74757126663593],"direction":"faster","screen":false},"AE":{"median":146.8179331247493,"interval":[83.18820021569623,148.569089877896],"direction":"faster","screen":false}},"rounds":5},"peak_kib":{"A":1312852,"B":1312972,"C":1151108,"D":396260,"E":1150024},"stages":{"A":{"callbacks":347.857508239,"group":18.445567974,"location":159.308298995,"read":2.409683052,"scale":186.421438339,"select":0.002866937,"total":366.787957929},"B":{"callbacks":352.525391452,"group":17.804633221,"location":158.89899552,"read":2.644856471,"scale":193.626395932,"select":0.002931336,"total":373.383130314},"C":{"callbacks":2.42868735,"group":0.897281775,"location":0.929263221,"read":3.251133577,"scale":1.324145238,"select":0.004606453,"total":6.665094378},"D":{"callbacks":2.733728769,"group":0.0,"location":1.199007485,"read":0.495226326,"scale":1.745087628,"select":0.003239492,"total":3.18600495},"E":{"callbacks":2.369312119,"group":1.3135092,"location":1.020021477,"read":3.635851746,"scale":1.397094892,"select":0.003239565,"total":7.316844729}}},"tiles-medium":{"seconds":{"A":0.18261407,"B":0.187278819,"C":0.0719823905},"control":{"median":0.9750919563413095,"interval":[0.7999779109066382,1.0665845776750684]},"stable":false,"comparisons":{"AC":{"median":2.536927000222367,"interval":[2.0392799311233256,3.2391142849718317],"direction":"faster","screen":false}},"rounds":6,"callbacks":{"seconds":{"A":0.160174143,"B":0.160640747,"C":0.048224926},"control":{"median":0.9970953571325213,"interval":[0.7890664574782364,1.0569327061702594]},"stable":false,"comparisons":{"AC":{"median":3.321397382755963,"interval":[2.398968928734116,4.274323770946177],"direction":"faster","screen":false}},"rounds":6},"peak_kib":{"A":136568,"B":136656,"C":138448},"stages":{"A":{"callbacks":0.160174143,"location":0.0807352585,"read":0.0242963725,"scale":0.080338585,"total":0.18261407},"B":{"callbacks":0.160640747,"location":0.0801109655,"read":0.0231889915,"scale":0.0805297815,"total":0.187278819},"C":{"callbacks":0.048224926,"location":0.0236486165,"read":0.022997044,"scale":0.024554073,"total":0.0719823905}}},"tiles-large":{"seconds":{"A":1.426256905,"B":1.3732208365,"C":0.4225080505},"control":{"median":1.038621660180438,"interval":[0.7106291727069335,1.307015506694881]},"stable":false,"comparisons":{"AC":{"median":3.375691666258558,"interval":[3.1383225925240574,3.945866324112678],"direction":"faster","screen":false}},"rounds":6,"callbacks":{"seconds":{"A":1.3888021735,"B":1.3373459505,"C":0.3827465795},"control":{"median":1.0384763740307896,"interval":[0.7145698682875378,1.3176481464914764]},"stable":false,"comparisons":{"AC":{"median":3.628516224271052,"interval":[3.309090662777497,4.1944582661737435],"direction":"faster","screen":false}},"rounds":6},"peak_kib":{"A":242588,"B":242544,"C":170344},"stages":{"A":{"callbacks":1.3888021735,"location":0.616747131,"read":0.034940822,"scale":0.767241161,"total":1.426256905},"B":{"callbacks":1.3373459505,"location":0.591725167,"read":0.035874886,"scale":0.7456207835,"total":1.3732208365},"C":{"callbacks":0.3827465795,"location":0.1619691915,"read":0.035239758,"scale":0.215089725,"total":0.4225080505}}},"tiles-super":{"seconds":{"A":9.7596368905,"B":8.7407924555,"C":2.1968955085},"control":{"median":1.1165620211424776,"interval":[0.9890812656722032,1.1977013887017127]},"stable":false,"comparisons":{"AC":{"median":4.442467496855916,"interval":[4.1616117214654755,4.837443432207027],"direction":"inconclusive","screen":false}},"rounds":6,"callbacks":{"seconds":{"A":9.6886398235,"B":8.6832498585,"C":2.1250296745},"control":{"median":1.1157849861956728,"interval":[0.9896374319340386,1.1965695360214916]},"stable":false,"comparisons":{"AC":{"median":4.5592962487828075,"interval":[4.2751085906139314,4.950113292785912],"direction":"inconclusive","screen":false}},"rounds":6},"peak_kib":{"A":674764,"B":674744,"C":348768},"stages":{"A":{"callbacks":9.6886398235,"location":4.311536709,"read":0.0599301955,"scale":5.0406562785,"total":9.7596368905},"B":{"callbacks":8.6832498585,"location":3.9371303965,"read":0.05678976,"scale":4.6162449995,"total":8.7407924555},"C":{"callbacks":2.1250296745,"location":0.9501919515,"read":0.067088361,"scale":1.1623000895,"total":2.1968955085}}},"map-medium":{"seconds":{"A":0.1253945095,"B":0.1222383145,"C":0.1226866785},"control":{"median":1.025820014067684,"interval":[0.9537262658081058,1.2321173677237296]},"stable":false,"comparisons":{"AC":{"median":1.0220711085596794,"interval":[0.9005004920649511,1.1557244600950112],"direction":"inconclusive","screen":false}},"rounds":6,"peak_kib":{"A":138544,"B":138616,"C":140052},"stages":{"A":{"fit":0.036809652,"read":0.0251692635,"render":0.0651091365,"total":0.1253945095},"B":{"fit":0.0341466795,"read":0.022119787,"render":0.064185037,"total":0.1222383145},"C":{"fit":0.0340145935,"read":0.023278969,"render":0.064313376,"total":0.1226866785}}},"map-large":{"seconds":{"A":0.813329191,"B":0.7978282705,"C":0.785422572},"control":{"median":1.019428893501462,"interval":[0.9145348610456729,1.0961355110869493]},"stable":false,"comparisons":{"AC":{"median":1.0355307066474275,"interval":[0.9387196290149861,1.1412968717297405],"direction":"inconclusive","screen":false}},"rounds":6,"peak_kib":{"A":160132,"B":159980,"C":161544},"stages":{"A":{"fit":0.251547601,"read":0.0310812085,"render":0.531803214,"total":0.813329191},"B":{"fit":0.235349564,"read":0.0295061965,"render":0.5052434765,"total":0.7978282705},"C":{"fit":0.234793548,"read":0.026619573,"render":0.5074325875,"total":0.785422572}}},"map-super":{"seconds":{"A":3.3042824155,"B":3.2016348565,"C":3.330995374},"control":{"median":1.0320609824670055,"interval":[0.9714402713032052,1.112749314042633]},"stable":false,"comparisons":{"AC":{"median":0.9919804876618841,"interval":[0.9127231675142893,1.103796494179453],"direction":"inconclusive","screen":false}},"rounds":6,"peak_kib":{"A":282600,"B":282656,"C":284004},"stages":{"A":{"fit":1.1259580425,"read":0.045555362,"render":2.125439333,"total":3.3042824155},"B":{"fit":1.1067052275,"read":0.044177323,"render":2.0195879915,"total":3.2016348565},"C":{"fit":1.168133589,"read":0.0466854555,"render":2.101472222,"total":3.330995374}}}},"gates":{"catalog-medium":{"records":22781,"raw":404066,"good":353410,"sources":5138,"visits":286093,"longest":233,"retained":2822},"catalog-large":{"records":128610,"raw":2426783,"good":1990364,"sources":28089,"visits":1633407,"longest":242,"retained":15356},"catalog-super":{"records":899259,"raw":18700759,"good":16417450,"sources":195600,"visits":13950584,"longest":277,"retained":113110},"tiles-medium":{"shape":[512,512],"boxes":256},"tiles-large":{"shape":[2048,1024],"boxes":2048},"tiles-super":{"shape":[4096,2048],"boxes":8192},"map-medium":{"shape":[512,512],"boxes":256},"map-large":{"shape":[2048,1024],"boxes":2048},"map-super":{"shape":[4096,2048],"boxes":8192}}};
+const el=id=>document.getElementById(id);
+const sizes=['medium','large','super'];
+const tasks=['catalog','tiles','map'];
+let task='catalog',part='total';
+const f=x=>x.toFixed(x<10?2:1);
+const time=x=>x<1?f(x*1000)+' ms':f(x)+' s';
+const band=x=>f(x.interval[0])+'–'+f(x.interval[1])+'×';
+const pos=x=>Math.max(0,Math.min(100,25*(1+Math.log10(x))));
+function choose(name){
+ task=name;
+ if(name==='map') part='total';
+ if(name!=='catalog') el('role').value='C';
+ render();
+}
+function render(){
+ const role=el('role').value;
+ el('role').hidden=task!=='catalog';
+ el('callbacks').disabled=task==='map';
+ for(const k of tasks) el(k).setAttribute('aria-pressed',String(task===k));
+ for(const k of ['total','callbacks']) el(k).setAttribute('aria-pressed',String(part===k));
+ const title=task==='map'?'Background2D uses its own fused path for these estimators.':task==='tiles'?
+ (part==='callbacks'?'Two clipped Photutils estimators on prepared boxes.':'FITS read through clipped background and noise in 32 × 32 boxes.'):
+ (part==='total'?'Parquet read through source selection at 0.10 mag.':role==='D'?'Grouped Astropy tables vs packed lists with key sorting.':'Two callbacks on an already grouped table.');
+ el('detail').textContent=title;
+ let passed=0;
+ const blocks=sizes.map((tier,i)=>{
+   const k=task+'-'+tier, gate=data.gates[k], d=data.stats[k];
+   const m=part==='total'?d:d.callbacks;
+   const x=m.comparisons['A'+role];
+   if(x.screen) passed++;
+   const input=task==='catalog'?gate.visits.toLocaleString('en-US')+' visits':gate.shape.join(' × ')+' pixels';
+   const heading=['Medium','Large','Super large'][i];
+   const ticks=[.1,1,10,100,1000].map(v=>'<span class="mark '+(v===100?'goal':v===1?'equal':'')+'" style="left:'+pos(v)+'%">'+v+'×</span>').join('');
+   const interval='<div class="span" style="left:'+pos(x.interval[0])+'%;width:'+(pos(x.interval[1])-pos(x.interval[0]))+'%"></div>';
+   const dot='<div class="pin" style="left:'+pos(x.median)+'%"></div>';
+   return '<section class="row"><div class="twocol"><span><b>'+heading+'</b> · '+input+'</span><b class="value">'+f(x.median)+'×</b></div>'+
+     '<div class="twocol"><span>'+time(m.seconds.A)+' → '+time(m.seconds[role])+'</span><small>95% '+band(x)+'</small></div>'+
+     '<div class="scale" aria-hidden="true"><div class="line"></div>'+ticks+interval+dot+'</div>'+
+     '<div class="twocol"><small>Stock control '+band(m.control)+'</small><small>'+(x.screen?'Passed 100× screen':x.direction+' · screen missed')+'</small></div></section>';
+ });
+ el('rows').innerHTML=blocks.join('');
+ const rounds=task==='catalog'?5:6;
+ const warning=role==='D'?'Changed API. ':role==='E'?'Different Table type. ':'';
+ el('notes').textContent=warning+passed+' of 3 sizes met the screen. It requires a lower bound of 100× and a stock control interval within ±5%. Log scale, '+rounds+' rounds per size. Overlapping inputs carry no population weight.';
+}
+for(const key of tasks) el(key).onclick=()=>choose(key);
+for(const key of ['total','callbacks']) el(key).onclick=()=>{part=key;render()};
+el('role').onchange=render;
+render();
+</script>
+</body></html>

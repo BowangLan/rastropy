@@ -1,0 +1,9 @@
+{
+  "source": "Astropy7.2.4 packaged wcs/tests/data/dss.14.29.56-62.41.05.fits.gz",
+  "source_sha256": "d9e8a9adced55200b418517d5fba5f61a403842aa5eb57df9281eb38beb8d68a",
+  "fixture": "header cards only; image data not copied",
+  "fixture_sha256": "221f089801f7d4d80165264c31d9f1fd893d6698b963984a73ec5dff2cfe1efb",
+  "reference_test": "astropy.wcs.tests.test_wcs.test_distortion_header",
+  "license": "Astropy BSD-3-Clause distribution; astronomical plate metadata",
+  "serialization_note": "Astropy FITS tostring normalizes the invalid SKEW card to a quoted string (three VerifyWarnings); model coefficients retained, no distortion terms stripped."
+}

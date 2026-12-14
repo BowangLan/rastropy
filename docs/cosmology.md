@@ -1,0 +1,409 @@
+# Cosmology compatibility and numerical obligations
+
+`rastropy.cosmology.FlatwCDM` and `FlatLambdaCDM` subclass the reference
+Astropy 7.2 classes. Top-level Planck/WMAP realizations use the local
+`FlatLambdaCDM` subclass with the reference parameters and copied metadata.
+Other cosmology classes remain reference objects. The working-tree public
+[`z_at_value`](cosmology-brent.md) has a guarded batched reference-Brent path;
+other helper functions retain their reference implementations. The public distance methods retain Astropy's own wrappers,
+argument parsing, unit handling and deprecation warnings. Acceleration happens
+at the internal line-of-sight distance integral, so the inherited luminosity,
+angular-diameter, volume and related calculations can use it as well. The constant-w class retains reference ages and lookback times. The
+radiation-aware Lambda-CDM class also accelerates lookback times and a precisely
+bounded subset of realization ages, as described below.
+
+## Multidimensional layout correction in 0.12.1
+
+The active 0.12.1 guards accelerate one-dimensional broadcast results. Every
+multidimensional cosmology integral delegates to Astropy with the original
+arguments. This corrects the earlier C-order versus reference F-order mismatch
+for broadcast arrays. The correction applies to low-redshift paths as well as
+the new high-redshift extension. Existing route expectations were updated to
+require truthful reference dispatch; one-dimensional Rust checks remain.
+
+All 197 tail-module tests pass on the actual Main binary. A separate retained
+18-case gate compares Planck18 age, distance and lookback time at low/high
+redshifts across C, F and broadcast layouts. Its independent reader verifies all
+saved reference/result bits and serialized C/F order. Ownership, writeability,
+live broadcast strides and selected state remain captured observations rather
+than facts recoverable from NPY headers. The [failed 0.12 evidence](prototypes/zero-tail012/README.md)
+and [accepted 0.12.1 evidence](releases/0.12.1/README.md) remain separate.
+
+## Canonical zero-anchor extension in 0.12.1
+
+For one-dimensional arrays with at least 4,096 outputs, the eight exact admitted
+Planck/WMAP parameter sets support zero-anchored age, lookback and comoving
+distance integrals through redshift 6. Both endpoints must be finite in
+`[0, 6]`, and every interval with an endpoint above 4 must have its other endpoint
+at zero. Generic high-redshift intervals and other physical parameter sets use
+the reference implementation. Original private native entries retain their
+previous `[0, 4]` domains and specified failures.
+
+The existing `[0, 4]` fit and per-row arithmetic remain unchanged. A second
+per-call fit uses `t = 2 * (z - 4)` and one `0.5` Jacobian for the `[4, 6]` tail.
+The implementation adds that tail to the shared prefix only after separate
+finite/positive checks. Fit failure or an invalid tail declines the entire
+public call. Scalar age(0) is evaluated afresh only after successful native
+admission. There is no persistent result or polynomial cache.
+
+The substitution is a real-arithmetic identity. Uniform approximation and
+floating point bounds remain proof obligations; agreement with Astropy is
+empirical under the declared `2e-11` relative and `2e-8` absolute Mpc/Gyr budget.
+Independent Main readback covers 617,244 public values and separate probes,
+550,212 exact old-low bit comparisons, and 1,234,488 private-build control bits.
+It includes all 105,783 original SDSS DR7 rows, including 1,248 above redshift 4.
+The early realization-key read assumes ordinary immutable Astropy parameter
+fields; arbitrary descriptor side effects and concurrent mutation are not
+proved equivalent. Hidden state, trapping/FENV behavior, every compiler/platform,
+non-AVX2 hardware and the declared minimum Rust version remain unproved.
+
+## FlatwCDM supported native domain
+
+All these conditions must hold for the native kernel to run:
+
+* The object's exact class is `rastropy.cosmology.FlatwCDM`, rather than a user
+  subclass whose equations might differ.
+* `Tcmb0 == 0 K`, `0.1 <= Om0 <= 1`, and `-1.5 <= w0 <= -0.3`. Other construction
+  parameters and their validation remain Astropy's responsibility.
+* Broadcast results are one-dimensional; each endpoint is finite, real, and in `[0, 4]`.
+* At least 32 output elements are requested. Scalar and small calls use Astropy.
+* Inputs have integer or floating dtypes and are not masked arrays.
+
+Inputs may be noncontiguous, multidimensional or redshift quantities. Broadcasting
+is performed before flattening into contiguous float64 native input arrays. The
+native kernel returns new storage and never changes the inputs or cosmology's
+parameters. Empty arrays and invalid types are passed back to the reference,
+including its specified failures. The same applies to NaN, infinity, negative
+redshifts, values just beyond the domain, massive neutrinos with nonzero
+background temperature, and custom subclasses.
+
+The backend context and `RASTROPY_DISABLE_ACCELERATION` can force the reference
+implementation. Dispatch auditing identifies `rust` versus `astropy` execution.
+This is particularly useful when evaluating how much of an actual workload is
+accelerated.
+
+## Algorithm and accuracy contract
+
+For the flat, radiation-free constant-w model, the defining dimensionless
+integral is
+
+```
+I = integral[z1,z2] dz / sqrt(Om0*(1+z)^3 + (1-Om0)*(1+z)^(3*(1+w0)))
+```
+
+Set `t = log(1+z)`. The native Rust routine evaluates a fixed 48-node
+Gauss-Legendre rule over the resulting interval, with the Jacobian `exp(t)`.
+Nodes and weights are obtained from SciPy once at import. There is no
+interpolation table, result cache, approximation of the physical model, or
+substitution of one cosmology for another. Integrating endpoint intervals directly
+avoids subtraction of two large distance values when redshifts are close.
+
+The empirical differential-test tolerance is `rtol=2e-11, atol=2e-8 Mpc` for
+line-of-sight distances. For derived observables, the absolute tolerance
+is expressed in the observable's output unit; the relative tolerance is 6e-11 for
+cubic comoving volumes and 2e-11 for the remaining tested observables. Tests also enforce output units,
+shape, dtype, zero distance, monotonicity, distance duality, and the derivative
+`dD_C/dz = D_H/E(z)`. This is floating point tolerance parity; it does not promise
+bitwise identical sums or formally proven equivalence over all real values.
+
+## What is established and what remains open
+
+The change of variables and the integrand's algebra follow from the model's
+defining integral. Fixed-order quadrature does **not** constitute an analytical
+evaluation of that integral. The randomized tests, parameter-box corners,
+redshift boundaries, and comparisons with Astropy's adaptive integration are
+empirical evidence. They do not prove a global worst-case error bound. A rigorous
+quadrature remainder bound over the full parameter box, directed-rounding error
+analysis, and exhaustive representable-input equivalence are unresolved proof
+obligations. The threshold of 32 is a dispatch choice, rather than evidence of a
+speed advantage at every size or on every CPU.
+
+Fallback calls execute Astropy's numerical method. This gives a much stronger
+compatibility basis than independent reimplementation, but it is still tied to
+the declared Astropy version range. Tests check errors and warning categories and
+messages for representative unsupported inputs; they are not a proof for every
+possible Python object.
+
+The accelerated object is a subclass, so exact class identity and pickle bytes
+necessarily differ. Its printable class name and parameters match Astropy's. Value equality and
+physical equivalence with the reference FlatwCDM class are supported explicitly;
+custom subclasses retain Astropy's own comparison rules.
+Registering a new class under Astropy's unqualified `FlatwCDM` registry key would
+replace reference deserialization globally, so Rastropy deliberately avoids that.
+Mapping format with a class object and pickle preserve the accelerated class;
+YAML uses a separate `rastropy.cosmology.FlatwCDM` tag. Serialized formats that
+store only the unqualified class name can resolve to Astropy's reference class,
+retaining physical values but losing acceleration. New formats, custom
+serialization registries, and Astropy's private internal API stability need
+separate validation.
+
+## Reference integration discrepancies
+
+Astropy uses SciPy adaptive integration with default error tolerances. Its values
+can differ observably from a tighter numerical integral. During randomized
+differential validation we found these concrete cases:
+
+* `Om0=0.05, w0=-2, z=16.066512317793066`: Astropy gives
+  `23458.375623198077 Mpc` at `H0=70`, while tightened SciPy integration and
+  48/96-node transformed quadrature agree near `23458.37671831532 Mpc`. This
+  regime is excluded from acceleration; reference results are preserved exactly.
+* A seeded scan of 400 models and 128 redshifts per model in the remaining box
+  found a maximum relative reference difference of about `1.28e-9` at
+  `Om0=0.6411558203936327, w0=-1.4131309599327628, z=16.760402969859403`.
+
+A further 200-model by 128-redshift scan over `[0,6]` found a maximum
+relative discrepancy of about `1.61e-11`, leaving little margin against a
+`2e-11` contract. The implemented native domain therefore conservatively limits
+redshifts to `[0,4]`; all higher redshifts take the reference path. Both reported
+high-redshift discrepancy cases are explicit bitwise-equal fallback regression
+tests. A separate tighter-integration oracle test checks the native quadrature
+independently. Seeded scans are empirical evidence, not a global error guarantee,
+and previously unseen integrator discrepancies remain possible.
+
+The final seeded 200-model by 128-redshift scan in `[0,4]` found a maximum
+relative reference difference of about `8.58e-13` at
+`Om0=0.3, w0=-1.5, z=3.9111017750691417`, below the empirical distance contract.
+
+### Reproduce the exploratory scans
+
+The scan generation is committed in [`scan_cosmology.py`](scan_cosmology.py).
+Each scan starts a fresh NumPy `default_rng(209817)`, draws `Om0` and `w0` in
+that order even when the first nine models are replaced by corners, then draws
+128 redshifts per model. The original model counts were 400 for the `[0,20]`
+scan and 200 each for `[0,6]` and `[0,4]`. The reported maxima above are
+exploratory observations from those development commands; their original JSON
+artifacts were not archived. The script reconstructs those inputs and records
+its current environment and binary/lockfile hashes in a new JSON artifact:
+
+```sh
+uv run python docs/scan_cosmology.py --preset all --output cosmology-scan.json
+```
+
+The broader presets explicitly call the private Rust candidate integrator;
+they must not be interpreted as current public dispatch tests, because the
+public wrapper delegates `z>4` to Astropy. The script's metric divides absolute
+distance discrepancy by `max(abs(reference_distance), 1 Mpc)`, matching the
+original scan commands. Reproduction may produce different low-order digits
+with different binaries, mathematical libraries, or dependency versions. No
+fresh scan result is claimed merely by committing this reproducer. Run it
+outside timed throughput benchmarking to avoid CPU contention.
+
+A fresh replay of all three presets is archived in
+[cosmology-scan.json](benchmarks/cosmology-scan.json). It contains the exact
+seed, generator order, domains, worst cases and environment hashes. The recorded
+maxima reproduce the exploratory observations above. The `[0,4]` preset tests
+25,600 points in the selected public native parameter box; broader presets
+probe private candidate quadrature and do not expand the public fast domain.
+
+
+## Radiation-aware FlatLambdaCDM
+
+`FlatLambdaCDM` has an additional Rust integral for flat Lambda-CDM models with
+radiation and massless or massive neutrinos. This uses the reference physical
+model, including Astropy's existing analytical neutrino-density approximation;
+it does not remove neutrinos or replace radiation with a matter-only model.
+The defining inverse expansion function is
+
+```
+1/E(z) = 1/sqrt((1+z)^3 * (Or(z)*(1+z) + Om0) + Ode0)
+```
+
+For massless neutrinos, `Or = Ogamma0 + Onu0`, including fractional `Neff` below
+one neutrino species. For massive neutrinos, the Rust implementation reproduces
+the Komatsu fitting expression and constants used by the installed Astropy
+7.2 FLRW implementation: `0.22710731766`, `0.3173`, `1.83`, and the deliberately
+rounded inverse exponent `0.54644808743`. Computing the last constant as `1/1.83`
+would introduce a model discrepancy, so the reference constant is retained.
+Astropy computes and validates density coefficients and dimensionless neutrino
+masses; Rust integrates those same quantities.
+
+Distance integration uses the same `t=log(1+z)` substitution and 48-node
+Gauss-Legendre rule. Lookback time integrates `dt/E(z)` rather than the distance
+integrand `exp(t)*dt/E(z)`. Output scaling uses Astropy's own Hubble distance or
+Hubble time. No data-dependent interpolation grid or persistent output cache is
+used. The numerical contract is the same empirical `rtol=2e-11` and `atol=2e-8`
+in each observable's output unit, with `rtol=6e-11` for cubic comoving volumes.
+These tolerances are tested, not globally proved.
+
+### Additional native domain
+
+* Exact class `rastropy.cosmology.FlatLambdaCDM`, at least 32 one-dimensional broadcast outputs,
+  finite real redshifts in `[0,4]`, integer or floating input dtypes, no masked
+  arrays. Input units, broadcasting and invalid argument handling retain the
+  reference parsing and fallback behavior.
+* `0.1 <= Om0 <= 1`, `0 <= Ode0 <= 1`, `50 <= H0 <= 100 km/(s Mpc)`,
+  `1 <= Tcmb0 <= 4 K`, `0 <= Neff <= 6`, and each neutrino mass in `[0,2] eV`.
+* Standard NumPy floating point warning settings. Customized warning/raise
+  settings delegate to Astropy because Rust does not implement NumPy's
+  configurable intermediate-arithmetic warning policy. This rule also applies
+  to the constant-w accelerator.
+
+Models with `Tcmb0=0` retain Astropy's existing hypergeometric, de Sitter or
+Einstein-de Sitter distance and age optimizations. Replacing those analytical
+paths with fixed quadrature would not establish a useful acceleration and is
+therefore avoided. Scalars, tiny arrays, out-of-domain parameters, custom
+subclasses, NaNs, infinities and invalid quantities retain reference behavior.
+Boundary and fallback tests compare outputs and specified errors/warnings.
+
+### Realizations, defaults and object identity
+
+The top-level exports `rastropy.cosmology.Planck18`, other Planck versions, and
+WMAP versions are independently constructed accelerated instances with the same
+parameters, name and copied metadata as their Astropy counterparts. Their
+value equality and physical-equivalence comparisons with reference instances
+are supported. `clone()` retains the local subclass, while `to_nonflat=True`
+retains Astropy's reference nonflat behavior. Mapping, pickle and YAML
+roundtrips are tested; YAML uses its own Rastropy tag without replacing
+Astropy's unqualified class registry entries.
+
+The instances have different Python identity and class identity from Astropy's
+realizations. Deep imports through `rastropy.cosmology.realizations` still refer
+to the original Astropy module and objects. Astropy's default-cosmology state and
+name lookup registry remain unchanged: setting the default to `"Planck18"`
+returns the reference realization. Such paths are compatible reference execution
+and must not be counted as native acceleration.
+
+### Carefully limited age acceleration
+
+For exact physical parameter tuples of the eight bundled Planck/WMAP
+realizations, vector ages in the native redshift domain use
+`age(z) = age(0) - lookback_time(z)`. `age(0)` is calculated once per call by
+Astropy's scalar integrator; lookback times use Rust. The anchor is not cached
+on the object. Dispatch auditing marks the age operation as Rust with the reason
+`Astropy scalar age(0) anchor`, so throughput measurements include the scalar
+reference work. Name and metadata changes do not alter this physical domain.
+Changing physical parameters through `clone` normally removes the age fast path
+unless the resulting tuple exactly matches another validated realization.
+
+General Lambda-CDM ages remain reference integration. This restriction is
+necessary for observable parity: an exploratory 25-model comparison using seed
+`2026120603` found about `1.23e-8` relative disagreement between the age identity
+and Astropy's direct age integration for one otherwise valid model near `z=4`.
+The concrete parameter tuple is committed as a reference-fallback regression
+test. Physical correctness of the age identity does not imply bitwise or tighter
+numerical agreement with the reference's separate adaptive integrations.
+
+Differential tests cover all bundled realizations, fractional/massless/massive
+neutrino models, random physical parameters, shape/dtype/units, inverse redshift
+intervals, native dispatch, scalar and parameter-domain fallbacks, registry state,
+serialization and distance/time derivative identities. A formal uniform
+quadrature error bound, all representable values, arbitrary mutated private
+state, and future Astropy internal API changes remain open proof obligations.
+
+
+## Per-call polynomial integrals in 0.10.0
+
+The 0.10.0 implementation introduced a second algorithm for the eight bundled
+Planck/WMAP physical parameter tuples. The isolated wheel passes 5,707 Python
+tests and 68 subtests; its native source passes 50 Rust tests, strict Clippy and
+rustfmt. The editable build matches the validated wheel's native bytes; its
+complete workspace suite also passes the same 5,707 tests and 68 subtests.
+All existing public guards still apply. Selection additionally
+requires at least 4,096 broadcast outputs and an exact seven-binary64 physical
+key; signed zero is distinguished by its bits. Names and metadata do not select
+the algorithm. Other models and smaller arrays keep the existing integral path.
+
+Each eligible call samples the actual radiation/neutrino integrand at 49
+Chebyshev nodes, forms degree-48 coefficients with compensated summation, and
+integrates the polynomial using a paired Clenshaw recurrence. There is no
+persistent interpolation table or result cache. Integrating the divided
+difference directly avoids subtracting two nearly equal antiderivative values.
+Equal endpoints return positive zero. Subnormal endpoints or widths and widths
+at most `64*eps*max(1, abs(z1), abs(z2))` use the original quadrature expression;
+a nonfinite or wrong-sign polynomial result also falls back per row. The scalar
+Astropy age anchor, Quantity construction and public dispatch events are retained.
+
+The polynomial integration identity holds in exact arithmetic. Neither that
+identity nor the finite empirical checks prove a uniform approximation and
+roundoff bound over every representable endpoint. The
+[physical validation archive](prototypes/chebyshev-cosmology39/README.md)
+records 222 checks, including 144 numerical comparisons over 3,014,688 elements;
+repeated grids and controls are not independent observations. The separate
+[timing archive](benchmarks/chebyshev-cosmology43/README.md) retains raw paired
+measurements and an independent statistics audit. Both medium cases failed the
+predeclared A/A stability screen, so their descriptive ratios provide no
+qualified speedup or workflow vote. Large and super timing cases remain unrun.
+
+The identity can be checked separately from the physical approximation. Write
+`p(x) = sum(c[k] * T[k](x))`, with `x = z/2 - 1`. Its antiderivative uses
+`integral(T[0]) = T[1]`, `integral(T[1]) = T[2]/4` and, for `k >= 2`,
+`integral(T[k]) = T[k+1]/(2*(k+1)) - T[k-1]/(2*(k-1))`, up to a constant.
+Set `u = min(z1,z2)/2 - 1` and `v = max(z1,z2)/2 - 1`.
+If `B[k](x) = a[k] + 2*x*B[k+1](x) - B[k+2](x)` is the Clenshaw recurrence
+for these antiderivative coefficients, `D[k] = (B[k](v)-B[k](u))/(v-u)` satisfies
+`D[k] = 2*v*D[k+1] + 2*B[k+1](u) - D[k+2]`. Hence the integral in redshift
+is `(z2-z1) * (B[1](u) + v*D[1] - D[2])`. This follows by subtracting the
+two recurrences algebraically; the implementation evaluates the resulting
+recurrence without that subtraction. Endpoint sorting and the signed width
+handle reversed intervals. This manual exact-arithmetic argument does not bound
+the fitted integrand error or the rounding error of the compiled recurrence.
+
+The integrated implementation is tested through ordinary package dispatch,
+including threshold neighbors, eight realization keys, signed-zero key rejection,
+reverse/equal/tiny intervals, redshift and dimensionless quantities, broadcasting,
+strided inputs, failure matching, input bytes and selected state restoration.
+These checks remain empirical. Full process state, floating-point environment,
+resource-exhaustion equivalence, every Python observer and other platforms or
+dependency versions remain unresolved. The current execution status is recorded
+in [the evidence ledger](workflow-replay/execution-status.json).
+
+## Shared endpoints and SIMD in 0.11.0
+
+The historical accepted 0.11.0 workspace build retained its public guards, physical
+keys, polynomial degree and scalar age anchor. Each call prepares the common
+zero-endpoint recurrence once. Eligible four-row blocks use runtime-guarded
+AVX2 multiply/add/subtract operations; other blocks and scalar remainders retain
+scalar processing. Input/output ordering and existing per-row fallbacks remain.
+No polynomial or result persists between calls.
+
+The source argument is conditional: a zero minimum endpoint gives exactly
+`u = -1`, so each original `A[k]` recurrence has the same binary64 operands in
+every row. Hoisting it preserves each rounded value if rounding and denormal
+controls remain stable. Storing `round(2*A[k])` preserves the original rounded
+multiplication operand. Each vector lane then follows the original separate
+multiply/add/subtract grouping without cross-lane reduction. Induction over the
+recurrence gives matching candidate bits under those arithmetic and compiler
+assumptions. This establishes a conditional operation-graph argument between
+the two Rastropy evaluators; it does not prove agreement with Astropy's adaptive
+integrator over every input.
+
+The actual private and editable binaries were inspected independently. Both
+vector functions contain 51 packed multiplies, 51 adds and 48 subtracts, with
+no FMA or reciprocal approximation instructions. The installed editable binary
+has its own complete 5,746-test/68-subtest pass and independent report readback.
+All four public calls on the original and selected SDSS catalog match the
+accepted 0.10 output files bit for bit. Each of two separate probes executes
+26,133 vector blocks and three scalar rows; these are probe counts rather than
+instrumentation of public calls. See the [0.11 evidence](releases/0.11.0/README.md).
+
+The [private 100,000-row distance experiment](benchmarks/production-cosmology011-56/README.md)
+qualifies at 145.96× with a paired-bootstrap 95% interval of 140.29–149.08× and
+a passing A/A screen. Its 120 balanced rounds were fixed before execution.
+That synthetic-case measurement belongs to the private binary; it is not a
+timing of the separately rebuilt editable binary or a whole-project vote.
+The original SDSS catalog still falls back because 1,248 redshifts exceed four.
+
+Moving arithmetic before rows and evaluating lanes together changes execution
+order. FENV/errno, traps, signaling-NaN payloads, arbitrary observers, concurrent
+foreign changes, all compiler/hardware combinations and a uniform approximation
+error bound remain unresolved. Actual non-AVX2 hardware and the declared minimum
+Rust version have not been executed separately. The empirical gates and manual
+argument do not establish full-domain or hidden-state equivalence.
+
+## Observed Main 0.13 SDSS benchmark
+
+The [fresh 0.13 benchmark](benchmarks/sdss-main013-117/README.md) retains all
+105,783 original SDSS DR7 quasar redshifts, including the 1,248 above four.
+Consecutive public `Planck18.age(z)` and `comoving_distance(z)` calls on resident
+input measured 1,200.99× against Astropy, with paired 95% interval
+1,129.53–1,337.94×. Its A/A interval [0.96847, 1.04374] passes the declared screen.
+
+The independent NumPy49 implementation of the same fitting/recurrence algorithm
+already measures 522.69× against Astropy; Rust's additional ratio is 2.30×.
+Coefficient fitting, the scalar age-zero anchor, conversion, allocation and
+units are included per call. Input I/O and model construction are excluded.
+An independent stored-output and statistics reader verifies the numerical
+budgets and all 24 paired rounds. Live value-view flags and selected state are
+producer observations; Quantity ownership graphs and full hidden state are
+not proved. This result belongs to the recorded 0.13 source/native binary and
+qualifies one component case, with zero whole-project or population votes.

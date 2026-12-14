@@ -1,0 +1,571 @@
+# Evidence-derived workflow mix
+
+The working mix is derived from official documentation, published software and
+science papers, and actual public projects that depend on Astropy. It is not
+selected from the kernels Rastropy happens to accelerate. Research was checked
+on 2026-12-06; immutable source references control replay rather than moving
+`stable`/`latest` pages.
+
+The [Astropy user guide](https://docs.astropy.org/en/stable/index_user_docs.html)
+supplies the core functionality inventory. The
+[2013](https://arxiv.org/abs/1307.6212),
+[2018](https://arxiv.org/abs/1801.02634) and
+[2022 Astropy papers](https://arxiv.org/abs/2206.14220) establish its role as
+shared infrastructure. The 2022 paper also describes existing C/Cython work:
+Rust must be compared with those real baselines. The
+[official ecosystem registry](https://github.com/astropy/astropy.github.com/blob/1b9ca83e31d9e5597804615c54a5ebeea17a7523/affiliated/registry.json)
+helps find projects, but membership is not proof of a runtime dependency or
+usage frequency. Its historical review flags are not current version checks.
+The [registry evidence](workflow-replay/ecosystem-registry-evidence.json)
+retains the exact source identity and these limitations.
+
+## Practical workflow families
+
+| Family | Public project and candidate analysis scope | Core capabilities to validate |
+|---|---|---|
+| CCD reduction | [CCDProc](https://github.com/astropy/ccdproc/blob/f078a443076ad87ba4bf9250d525f0c9ff68c3cf/docs/reduction_toolbox.rst): calibration, uncertainty/mask propagation and image combination | CCDData, units, FITS, clipping, WCS and metadata |
+| Image photometry | [Photutils](https://github.com/astropy/photutils/blob/08f0104dacaf205a85692ec64367ff4b861e9981/docs/user_guide/aperture.rst#L1004): annular background and aperture fluxes; broader background/PSF cases retained as adjacent evidence | statistics, SigmaClip objects, tables, models, units and WCS |
+| Image mosaics | [Reproject](https://github.com/astropy/reproject/blob/642008f8454b7dc93a494b07650ea571b086d18a/docs/mosaicking.rst): survey tiles through projection, coaddition and background matching | FITS, WCS interfaces, coordinates, footprints and flux semantics |
+| Spectral analysis | [Specutils](https://github.com/astropy/specutils/blob/83e8b94eb3c46e16ad62c856470b90d8cd374bcc/docs/index.rst#L83): SDSS spectrum, continuum fitting, normalization and equivalent width | FITS, quantities, SpectralCoord, uncertainties, modeling/fitting and statistics |
+| Radio cubes | [spectral-cube tutorial](https://github.com/astropy-learn/tutorial--FITS-cubes/blob/f42be619c11c1271fd767eca1a515917e4b01615/FITS-cubes.ipynb): HI4PI/Herschel cube selection, moments and image comparison | multidimensional FITS/WCS, units, masks, table selection and reprojection |
+| Time-domain photometry | [Lightkurve](https://github.com/lightkurve/lightkurve/blob/3d79898eff31b261189bd936d4fad8d2f2e4610a/docs/source/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.ipynb): Kepler-69 preparation, transit search and diagnostics | TimeSeries, Time, clipping, table stacking, units and BoxLeastSquares |
+| Observing plans | [Astroplan](https://github.com/astropy/astroplan/blob/17d4909e8e37377b2f1e46153a204230b96367b7/docs/tutorials/scheduling.rst): APO targets, constraints, filter transitions and scheduling | Time, locations, SkyCoord, AltAz, Sun/body coordinates and IERS |
+| High-energy spectra | [Gammapy](https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py): H.E.S.S. Crab extraction, joint/stacked fitting and flux points | FITS/Table/Time, coordinates, WCS, units and statistical fitting |
+| Solar imaging | [SunPy](https://github.com/sunpy/sunpy/blob/b97a28db6e47fbc38369fb49b59162fb7e310aee/examples/differential_rotation/reprojected_map.py): AIA differential-rotation reprojection with both coordinate contexts | custom solar frames, Time, WCS, units, maps and reprojection |
+| Lensing cosmology | [lenstronomy/hierArc tutorial](https://github.com/lenstronomy/lenstronomy-tutorials/blob/ef7fa1826965a5dd4b4bf0afcc263de14cbbfdd9/Notebooks/TimeDelayCosmography/cosmology_sampling_of_cosmographic_posteriors.ipynb): distance simulation through posterior sampling | cosmology construction/distances, quantities, interpolation and fitting |
+
+These are ten project candidates, not ten admitted or passing workflows. The
+[machine-readable profile](workflow-evidence/profile.json) records every
+selected version and recipe. Source, dependency, import-path, paper, data and
+compiled-control evidence is retained in the
+[imaging report](workflow-evidence/imaging/report.md),
+[spectroscopy/radio/solar report](workflow-evidence/spectroscopy-radio/REPORT.md)
+and [time-domain/cosmology report](workflow-evidence/time-domain/REPORT.md), with
+[archive/file hashes](workflow-evidence/source-index.json). Capability surfaces
+include conditional dependency code; actual calls and runtime shares need
+profiling. Adjacent examples do not silently extend a selected recipe. The separately
+[pinned official tutorial corpus](workflow-corpus.md) supplies additional core
+API/state checks. Its 17 proposed recipes are not extra frequency votes for
+projects already represented above.
+
+## Additional survey operations
+
+The [NEOWISE and Fermi study](benchmarks/development252/REPORT.md)
+examines TDB scale conversion with two different timestamp distributions.
+[Astropy's time guide](https://docs.astropy.org/en/stable/time/)
+uses `times.tdb` as one step in a light travel calculation.
+[PINT's default observatory conversion](https://nanograv-pint.readthedocs.io/en/stable/_modules/pint/observatory.html)
+also calls this property. The [NEOWISE source table](https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/sec2_1a.html#mjd)
+provides repeated frameset times. The [Fermi event list](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/lat_data_columns.html)
+provides a distinct arrival time control. These common operations supply
+additional behavioral and timing evidence. Neither earns a project vote.
+The [MJD comparison](benchmarks/development253/REPORT.md) repeats the
+same file-to-array expression with new Rust input and output kernels
+and measures both builds on the same rows. The three overlapping
+NEOWISE sizes describe one operation.
+
+The [arrival time study](benchmarks/development254/REPORT.md) follows
+the [Astropy timing guide](https://docs.astropy.org/en/stable/time/)
+through the addition of a barycentric light travel delay. The
+[Susie timing implementation](https://susie.readthedocs.io/en/latest/_modules/src/susie/timing_data.html)
+also combines these operations. The benchmark retains a separate
+sky direction for every detection and fixes the observer at the
+geocenter. It exercises the API on public measurements. It omits
+spacecraft orbit corrections and the rest of the downstream project.
+The follow-up sidereal calculation reuses the same time instances.
+These samples leave the project denominator unchanged.
+
+The [biweight study](benchmarks/development256/REPORT.md) combines
+[Astropy grouped tables](https://docs.astropy.org/en/stable/table/operations.html)
+and [IRSA survey lists](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/)
+for a variability screen. An independent use of the estimators appears in
+[Photutils background estimation](https://docs.astropy.org/projects/photutils/en/stable/user_guide/background.html).
+The CCD comparison includes both the individual estimators and
+`Background2D`, which can bypass Astropy's callbacks. These are
+supplemental tasks. Input sizes, repeated estimators and alternative
+interfaces contribute no additional project votes.
+
+The [per-project comparison](benchmarks/development254/CALLS.md)
+checks 128 names in automatic and forced-reference modes. Their
+share of recognized call sites reaches 90% in each of ten source
+releases used for selection. A separate leave-one-project-out
+calculation finds only 61.7% mean coverage for a list selected
+from the other nine. This limits extrapolation to new projects.
+
+The [Palomar FITS and calibration comparisons](benchmarks/development251/REPORT.md)
+separate unchanged FITS reads from image preparation. The [Astropy CCD
+guide](https://www.astropy.org/ccd-reduction-and-photometry-guide/v/dev/notebooks/02-02-Calibrating-bias-images.html)
+describes row overscan and trimming. Its [bad-pixel section](https://www.astropy.org/ccd-reduction-and-photometry-guide/v/dev/notebooks/08-02-Creating-a-mask.html)
+discusses deriving image masks. The measured cuts and reduction steps
+are study choices. The comparison adds no CCDProc project qualification.
+
+The [Palomar image study](benchmarks/development250/REPORT.md) adds a
+missing-pixel workload. [Astropy documents the interpolation API](https://docs.astropy.org/en/stable/api/astropy.convolution.interpolate_replace_nans.html).
+[Zaritsky et al. 2024, page 8](https://pure.rug.nl/ws/portalfiles/portal/1065684953/Zaritsky_2024_AJ_168_69.pdf#page=8)
+describe its use in LIGHTS survey processing. [DKIST's DL-NIRSP calibration
+guide](https://docs.dkist.nso.edu/projects/dl-nirsp/en/latest/bad_pixel_calibration.html)
+identifies it in bad-pixel correction and [SImMER's published source](https://simmer.readthedocs.io/en/stable/_modules/simmer/image/)
+calls it during image combination. We measured a separate Palomar recipe
+and selected SImMER functions. The evidence establishes use in multiple
+settings. It supplies no user-frequency estimate or additional project votes.
+
+The [automatic Parquet read study](benchmarks/development249/REPORT.md)
+uses Astropy's [format registry](https://docs.astropy.org/en/stable/io/registry.html)
+on fixed-size survey vectors. It separately checks a packed variability
+recipe across [all five order-3 ZTF partitions](benchmarks/development249/raw/shards.json).
+These are files within one release. Only pixel 558 and its prefixes
+are timed. The five-file check broadens the input sample and leaves
+the ten-project denominator unchanged.
+
+The [Parquet reader comparison](benchmarks/development248/REPORT.md)
+separates an ordinary [Astropy table read](https://docs.astropy.org/en/stable/io/unified_table_parquet.html)
+of equal-length vectors from a packed light-curve API for the
+[IRSA ZTF survey](https://caltech-ipac.github.io/irsa-tutorials/ztf-lightcurves/).
+The latter changes the recipe. A separate timing covers the existing
+grouping expression with scoped acceleration. The survey examples share
+one shard and add no project votes. The [installed-wheel comparisons](benchmarks/development248/raw/recurrence.json)
+exercise 107 names associated with 2,581 of 2,848 direct calls in the
+public source sample. Call counts do not measure runtime or user frequency.
+
+The [ZTF grouping and last-observation study](benchmarks/development247/REPORT.md)
+checks two tasks using the same observations. It times the complete
+variability calculation from a Parquet file, and separately selects the last
+good observation per retained object from an existing table. The latter
+uses the [Astropy unique contract](https://docs.astropy.org/en/stable/api/astropy.table.unique.html)
+and an independent time-order check. The public-source sample again covers
+107 direct call names. These checks do not establish how often astronomers
+run either task.
+
+The [ZTF clipping study](benchmarks/development246/REPORT.md) measures
+per-object clipped statistics after filtering observations from DR24.
+It compares both table and column aggregation with the original Astropy
+table calculation. The same survey shard underlies several studies.
+The experiments add no separate projects to the denominator.
+
+The [Palomar comparison](benchmarks/development244/REPORT.md)
+measures clipped averaging, median combination and clipped summaries
+at three detector sizes. It includes an original-function repeat,
+the tile methods and the whole-list implementation. The [calibration
+check](benchmarks/development244/calibration.py) compares two serialized
+science products. These measurements belong to the same CCD reduction
+family and carry no additional project weight.
+
+The [combined image reductions](benchmarks/development243/REPORT.md)
+follow CCDProc clipping through averaging and uncertainty calculation.
+An extra [calibration check](benchmarks/development243/calibration.py)
+uses fourteen exposures, including g and i flats and science crops. It
+checks output FITS products independently of the timing runs. Neither
+study replaces the selected reduction-toolbox recipe.
+
+The [CCDProc image combination study](benchmarks/development242/REPORT.md)
+uses six observed Palomar LFC bias frames. It checks clipping and the
+resulting master bias, including uncertainty and mask propagation.
+It measures one stage of CCD reduction. Calibration of the science
+exposures remains outside that measurement.
+
+The [ZTF Source Classification Project](https://academic.oup.com/mnras/article/505/2/2954/6284767)
+uses median absolute deviation to characterize variability. The
+[DR24 scatter study](benchmarks/development241/REPORT.md) combines the
+[Astropy grouping interface](https://docs.astropy.org/en/stable/table/operations.html)
+with [`mad_std`](https://docs.astropy.org/en/stable/api/astropy.stats.mad_std.html)
+and compares a vectorized implementation on the same data. A
+[spelling scan](benchmarks/development241/raw/incidence.json) across
+ten pinned source releases found five calls spelled `group_by` and
+four spelled `mad_std` or `median_absolute_deviation`. None used the
+exact chain `.groups.aggregate(...)`. Dynamic calls, aliases and other
+consumer code can escape that search. The project votes and their
+denominator stay unchanged.
+
+## Which Astropy calls recur in the public code?
+
+The [catalog study](benchmarks/development245/REPORT.md) extends the
+ten-release scan with paired examples for 107 names, accounting for
+2,581 of the 2,848 direct call sites. Ninety of these names resolve to
+the original Astropy object. The site count measures the reach of the
+test selection, with no estimate of native execution or user frequency.
+Instance methods need separate evidence. Rubin Butler's
+[catalog helper](https://github.com/lsst/daf_butler/blob/29.0.1/python/lsst/daf/butler/cli/utils.py#L1122-L1163)
+constructs an ordered set of column names and calls `Table.sort`.
+The [integration tests](benchmarks/development245/test_butler.py) run
+that helper on real ZTF data and registry fixtures. They add no project
+vote and no entries to the direct-call ranking.
+
+The [current wheel check](benchmarks/development244/RECURRENCE.md)
+compared examples for each of the 85 recurring names in both automatic
+and forced-reference modes. The [machine-readable mapping](benchmarks/development244/raw/recurrence.json)
+ties each name to a passing test. This gives selected behavioral
+evidence independently of the performance denominator.
+
+The [release survey](benchmarks/development229/raw/calls.json)
+finds 19 direct uses of `table.vstack` in Gammapy, Lightkurve,
+Photutils and SunPy. The [stacking study](benchmarks/development239/REPORT.md)
+exercises two of [Gammapy's calls](https://github.com/gammapy/gammapy/blob/v2.2/gammapy/data/event_list.py#L164-L196)
+on public photon lists. These are related operations in one project.
+The complete spectral analysis and its qualification remain separate.
+
+Gammapy's [event reader](https://github.com/gammapy/gammapy/blob/v2.2/gammapy/data/io.py)
+also adds a duration array to a scalar epoch. The [arrival time
+study](benchmarks/development240/REPORT.md) traces that expression in
+four H.E.S.S. files and times the Fermi pipeline at three sizes.
+Both studies exercise parts of the same project's analysis.
+
+On the [arrival time wheel](benchmarks/development240/REPORT.md), the
+[name check](benchmarks/development240/raw/extended.json) resolved
+all 260 names with optional dependencies installed. Of the 85 names
+used by at least two projects, 70 share the reference callable or
+bound method. The other 15 include `table.vstack`. Their 549 call
+sites are potential uses. The static scan cannot measure how often
+these run or which arguments reach Rust.
+
+A [release-wide scan](benchmarks/development229/SURVEY.md) covers
+1,060 Python modules from the ten selected projects. It identifies
+2,848 direct calls to 260 distinct names. Across two or more projects,
+85 names account for 2,244 sites. Quantity and WCS appear in eight
+projects apiece. The full ranking includes methods, decorators and
+exception classes. The result measures source recurrence, with no
+inference about how often a person runs each call.
+
+A [scan of 49 retained Python files](benchmarks/development218/DIRECT.md)
+identified 563 direct calls to 117 distinct Astropy targets. Twenty-four
+appeared in multiple projects. Quantity construction recurred most often
+by project count. [Selected behavior checks](benchmarks/development218/test_direct_calls.py)
+exercise those 24 targets against Astropy in both backend modes. The scan
+omits calls through instances and ambiguous aliases. It measures the
+selected source files and cannot establish population frequencies or
+execution time.
+
+A follow-up checked the [Gammapy EventList implementation](https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/gammapy/data/event_list.py#L257-L281).
+Its `radec` property passes two degree Columns to SkyCoord. The
+[event-coordinate study](benchmarks/development225/REPORT.md) exercises
+that call on four observations from the
+[H.E.S.S. public test release](https://arxiv.org/abs/1810.04516).
+It measures one dependency and several ways to use it. The original
+ten-project denominator and the separate full-recipe obligations stay
+unchanged.
+
+An [ECSV-specific scan](benchmarks/development230/raw/incidence.json)
+found four attribute calls that read using a literal ECSV format keyword
+and no such writes. This filter misses variable arguments and inferred
+formats. The [JWST white-light step](https://jwst-pipeline.readthedocs.io/en/1.20.2/_modules/jwst/white_light/white_light_step.html)
+provides an external example of ECSV output. The [ZTF catalog study](benchmarks/development230/REPORT.md)
+uses that interface on real photometry and keeps these measurements
+separate from the ten project scores.
+
+A [follow-up study](benchmarks/development231/REPORT.md) exercises
+the original Astropy imports inside three public packages. Of six examples,
+only the Specutils DESI spectrum used Rust. The SDSS spectrum, both HAWC
+catalogs in Gammapy and two Photutils model images used Astropy. All six
+matched their respective reference observations. These examples cover
+file interchange and selected subsequent operations. They do not establish
+the speed of the full spectral analysis, high-energy or photometry recipes.
+
+The [ten-release survey](benchmarks/development229/SURVEY.md) found
+54 direct calls to `io.fits.open` across seven packages. Which columns
+are subsequently read matters. The [FITS study](benchmarks/development232/REPORT.md)
+measured identifier access, file updates and ASCII numbers on SDSS and
+ZTF observations. [Gammapy's 4FGL reader](https://github.com/gammapy/gammapy/blob/v2.2/gammapy/catalog/fermi.py#L2082-L2147)
+kept byte columns on the NASA file and used no Rust text conversion.
+An explicit Unicode read used 15 native conversions on the same file.
+These comparisons add no complete project score.
+
+The [Astropy formatting guide](https://docs.astropy.org/en/stable/coordinates/formatting.html)
+demonstrates coordinate labels and a
+[Data Carpentry lesson](https://datacarpentry.github.io/astronomy-python/instructor/02-coords.html)
+formats sky positions for an archive query. A
+[scan of ten releases](benchmarks/development233/raw/incidence.json)
+found 121 calls spelled `.to_string(...)` across 1,089 Python files.
+These include units, individual angles and diagnostics. A method name
+cannot establish the runtime type or the size of the input. The
+[target export study](benchmarks/development233/REPORT.md) tests the
+array operations at survey scale without assigning a project a speed vote.
+
+The same ten distributions included 130 direct calls to Time in four
+projects and 23 to TimeDelta in three. The [Fermi arrival-time
+study](benchmarks/development235/REPORT.md) uses Gammapy to prepare
+and select events around the 2016 leap second. This measures a
+time-domain operation. The separate [Gammapy replay](benchmarks/development255/REPORT.md)
+uses all 107 statements of the selected H.E.S.S. Crab tutorial. It compares
+selected scientific state at 19 checkpoints. The event-centered cutouts
+in that study add scale tests without additional project votes.
+
+The [release scan](benchmarks/development229/raw/calls.json) identified
+46 direct calls to `units.spectral` across spectral-cube, Specutils
+and SunPy and nine to `units.spectral_density` in Specutils. The
+[DESI conversion study](benchmarks/development234/REPORT.md) tests
+those operations on real spectra, including a Specutils conversion
+that also propagates uncertainty. The selected Specutils project
+recipe additionally requires continuum fitting and equivalent width,
+so the conversion measurements supply no independent project vote.
+
+FITS opening occurs at 54 direct call sites in seven of the ten packages.
+The [Hale camera study](benchmarks/development236/REPORT.md) checks FITS
+headers, data and checksums in six bias, six flat and two science frames.
+It measures one part of the CCD reduction workflow. Full calibration,
+combination and uncertainty propagation remain separate requirements.
+
+The [source survey](benchmarks/development229/raw/calls.json) identified two
+LombScargle construction sites in Lightkurve, one in each Astropy version
+branch. The [period search study](benchmarks/development237/REPORT.md)
+measures Lightkurve's current branch on Kepler-69. That workflow tests a
+different periodogram from the selected box least squares tutorial, so it
+does not increase Lightkurve's weight or count as another project.
+
+## Selection and scoring rules
+
+1. Select a complete official recipe and its actual dependency implementation,
+   then retain source/data identity and every cell, expected failure, output,
+   mask/unit operation and side effect. Do not substitute a fast kernel for the
+   complete recipe. An incomplete tutorial exercise is an admission gap, not a
+   passing analysis.
+2. Prefer the latest stable project release whose declared requirements permit
+   the chosen oracle. Verify behavior separately: dependency bounds are not a
+   runtime-compatibility proof. Keep newer-version incompatibilities visible.
+   Different oracle environments require separately locked profiles.
+3. Use equal weight per independent project for the initial engineering
+   benchmark profile. This is an explicit balancing assumption, not a survey
+   result. Extra snippets, datasets or repeated sizes do not increase a
+   project's vote. Report project and size results individually as well.
+4. Rank API implementation priorities by independently verified project/API
+   incidence, then profile complete recipes before attributing cost. Distinct
+   imports, call counts, citations, stars and downloads are different signals;
+   none is silently converted into a fraction of astronomers.
+5. Keep compatibility, actual native dispatch and speed as separate measures.
+   Reference reuse may preserve behavior but earns no native-speed credit.
+   Record actual class/state gaps; do not normalize them away. Unadmitted,
+   failed and skipped cases remain in the inventory and are unverified.
+6. For a demonstrated 100× result, require the predeclared parity gate, at least
+   five paired rounds, a passing A/A screen and a 95% speedup interval whose
+   lower endpoint is at least 100. A point ratio alone does not meet that
+   threshold. The existing `faster` verdict tests a gain over 1×, so it is not
+   automatically a 100× verdict.
+7. Retain existing compiled and algorithmic alternatives. Measure original
+   inputs first and separately named medium/large/super derivatives afterward.
+   Disclose local-data preparation, I/O, plotting and startup boundaries; do
+   not imply faster remote-service latency from a CPU-kernel result.
+
+The initial project-balanced 90% engineering target means nine of these ten
+project workflows meeting the declared conditions. This is an operational test
+denominator for the user's requested broad scope. It does **not** establish a
+population-weighted 90% claim, which remains unverified alongside the full
+performance objective. No project above has yet earned full-state replay
+equivalence or a qualified speed result under this profile. A separately named
+controlled Photutils experiment passes its declared captured subset below.
+
+The [additional cosmology call-site check](workflow-evidence/cosmology-public-code-2026-12-08.md)
+finds vector ages in Synference and catalog distances in GraphWeb_DESI, alongside
+a scalar group-finder path that cannot reach the new vector strategy. These
+source observations motivate separately named stress tests; they do not add
+projects to this denominator, establish typical row counts or qualify speed.
+
+## Solar differential rotation
+
+The [selected SunPy example](benchmarks/development229/REPORT.md) now
+runs to the end in both roles with the registered 1024² AIA image. It
+includes both solar contexts, both reprojections and the final figures.
+The comparison checks specific observables and records native dispatch.
+The measured speed is below 100×. The three sizes used for the coordinate
+components add no project votes. The previous partial original run and
+the later observations remain separate in the
+[execution ledger](workflow-replay/execution-status.json).
+
+## Detector image processing
+
+The [direct-call survey](benchmarks/development218/direct_calls.json)
+identified two CCDProc calls to `block_reduce` and one call each to
+`block_replicate` in CCDProc and Photutils. The
+[image study](benchmarks/development227/REPORT.md) exercises the original
+client code with real LFC detector data and a Horsehead FITS image. It adds
+evidence about binning and background count maps. Neither operation completes
+the chosen calibration and stacking or aperture photometry recipe. The
+project denominator and qualifications stay unchanged.
+
+## Coordinate selection evidence
+
+The [degree separation study](benchmarks/development226/REPORT.md) adds
+Gammapy EventList measurements and ZTF quality selection to the SDSS
+catalog tasks. An Astroplan diagnostic compares the before and after state
+of two schedulers. The data sizes and the number of internal calls carry
+no additional project weight. The ten project denominator and nine
+required successes stay fixed. This evidence measures parts of workflows
+and cannot identify a population percentile.
+
+## Consequences for implementation
+
+The [downstream import audit](benchmarks/development211/downstream-imports.json)
+now counts literal targets in 49 retained Python files across the ten selected
+projects. Each project contributes at most once to each dotted path. All ten
+imported `astropy.units`. Four projects each imported `SkyCoord`, FITS,
+`Time` and `WCS`. This puts unit handling and preservation of class behavior
+high on the compatibility test list. The counts include conditional imports
+and omit dynamic calls, notebooks and documentation. They cannot establish
+runtime share or astronomer frequency. See the
+[measurement and sampling limits](benchmarks/development211/REPORT.md).
+
+The current source audit already changes priorities:
+
+- **Dependency import routing:** caller-only AST rewrites do not generally
+  change a library's module-bound or deep Astropy imports. Test the real call
+  sites and prove dispatch before claiming downstream acceleration.
+- **Stateful/class APIs:** SigmaClip, TimeSeries, CCDData, fitting objects and
+  WCS interfaces matter alongside standalone functions. An accelerated function
+  with a similar name is insufficient evidence for these paths.
+- **Existing compiled work:** periodograms, optimizers, image kernels,
+  reprojection and NumPy/Dask cube reductions must remain in the reference.
+  Removing Python callbacks from a different catalog recipe does not measure
+  their performance.
+- **Version coverage:** the 0.6 release is tied to Astropy 7.2.4 evidence. Newer
+  lenstronomy/hierArc sources expose Astropy-8 and conflicting dependency needs;
+  a compatible core distance example does not admit the full sampler.
+- **Cross-cutting foundations:** units, FITS/tables, masks/uncertainties,
+  coordinates, WCS and Time need broad parity coverage even where native speed
+  remains unavailable. Measure their end-to-end share rather than assuming it.
+
+Measured 0.6 artifacts and reports retain their archived sources. The
+[completed 0.7 join matrix](benchmarks/joins/results.md) separately measures
+the integrated join paths, with no qualified project vote. This mix guides
+broader work; it does not
+replace the original goal with the already-fast catalog cases.
+
+The 0.7 tree integrates the earlier
+[deep-import candidate](prototypes/deep-imports/README.md), whose retained
+78-case record identifies its historical prototype. Ten canonical local module
+paths expose the package's existing local functions/classes and refresh bindings
+through parent reloads. Module/file identity, module-global rebinding and other
+introspection gaps remain explicit in the [current contract](parity.md#canonical-deep-imports-in-07).
+No dependent-project replay or acceleration credit follows from these imports.
+
+The [SigmaClip state investigation](prototypes/sigma-clipping/README.md) also
+shows why a function wrapper is insufficient: repeated calls can retain stale
+bounds, fast axis calls update different state, and cached reducers can survive
+public attribute changes. Its small probes are empirical evidence for those
+cases. A future no-axis subclass would also miss original instances and the
+compiled/axis paths used by standard Photutils and CCDProc recipes; it earns no
+downstream acceleration credit without an actual complete-recipe measurement.
+
+The [first complete core Time replay](workflow-replay/time-execution/README.md)
+now executes both variants with pinned offline resources: 32 statements plus
+the original source skip. Numeric/storage state agrees in the declared bounded
+observer; class identity differs, so strict observed parity fails. It records
+no native route or speed result and adds no project vote. The
+[Photutils uv profile](workflow-replay/photutils-profile/README.md) subsequently
+passed independent runtime admission with its scientific pins unchanged.
+
+The historical [Photutils preparation](workflow-replay/photutils-runtime/README.md)
+retains all source units and tested executor/clock/plot/observer components.
+The subsequent [complete replay](workflow-replay/photutils-execution/README.md)
+executes all 35 units, including actual rendering, in two fresh references and
+one candidate using the preserved 0.6 wheel. Captured text, warnings and errors
+agree. Strict observed equality fails on 20 raw metadata dates and PDF/SVG
+artifact bytes, also different between references; all other captured numerical
+and table fields agree. Dates and IDs are retained, without adjusted parity.
+Excluded object/figure state remains unverified. No native route or performance
+was recorded, so this adds no scored project or speed vote.
+The retained plotting sources have an accompanying
+[Matplotlib license and provenance](workflow-replay/matplotlib-license/README.md).
+
+The subsequent [controlled Photutils replay](workflow-replay/photutils-controlled-execution06/README.md)
+retains all 35 units and explicitly supplies fixed datetime, rendering epoch
+and SVG salt inputs. Fresh reference/reference and reference/candidate runs
+pass strict comparison of the declared captured subset, including raw date
+strings and render artifacts. This does not change the natural experiment's
+failure or establish omitted object/registry/figure state. It records empty
+native dispatch and no performance samples, so the project speed vote stays
+unqualified.
+
+The later [private Gaussian Photutils replay](workflow-replay/photutils-gaussian09/README.md)
+executes all 35 units in fresh A1/A2/Rust workers and passes its declared strict
+captured subset and four raw render comparisons, with 200 actual native accepts.
+The [complete prepared-recipe timing](benchmarks/photutils-whole09/README.md) and
+[four-shape, two-boundary scaling matrix](benchmarks/gaussian-scaling09/README.md)
+retain every planned result. All their predeclared A/A screens fail, so no speed
+gain is demonstrated. The generated large grids are synthetic and add no project
+votes. Private or excluded state remains unproved; the released runtime and
+zero qualified project votes are unchanged.
+
+The [M17 reference preparation](workflow-replay/reproject-m17-preparation09/README.md)
+now retains the selected 29-unit source, a separate locked 44-distribution
+`uv` environment identity and a bounded metadata-extraction proposal. Thirteen
+transport/parser tests pass and rejected drafts remain available. The source
+snapshot authorizes no acquisition: metadata queries, FITS processing, full
+recipe parity and performance remain separate gates.
+The [first supervised attempt](workflow-replay/reproject-m17-metadata09/README.md)
+subsequently imported the scientific dependencies and reached the first
+`SkyCoord.from_name` call, then failed because its adapter incorrectly refused
+Astropy's default `cache=True`. It records zero transport requests and no FITS
+acquisition, with clean restoration. This is a retained adapter defect, not a
+service failure or a completed M17 workflow.
+The separately reviewed [cache correction](workflow-replay/reproject-m17-cache09/README.md)
+then accepted the default and made one resolver request. It retained an HTTP 302
+and its 362-byte body, then stopped under its frozen no-redirect rule. No
+coordinates, SIA query or FITS result followed. The redirect is a policy refusal,
+not evidence that the service is unavailable; a bounded redirect revision is
+separate work.
+
+The later [M17 selection gate](workflow-replay/reproject-m17-selection10/README.md)
+retains the actual resolver result and IRSA response. The original offline parser
+and both authored selectors yield the same eight ordered string URLs. The
+[image acquisition](workflow-replay/reproject-m17-gzip10/README.md) then retains
+all eight complete compressed responses with validated gzip CRC/EOF and FITS
+headers. These are SIN projections. Input acquisition and header checks do not
+establish decoded-array parity, complete mosaic execution or workflow speed.
+The subsequent [complete M17 reference](workflow-replay/reproject-m17-reference10/README.md)
+accounts for all 29 selected source units: 26 execute and three retain their
+authored skips. Both plot blocks and background matching complete, with 27
+partial state captures, three render files and no expected-text mismatches.
+The fixed offline input adaptations and omitted state remain explicit.
+The [controlled candidate comparison](workflow-replay/reproject-m17-controlled10/README.md)
+later executes all 29 selected units with fixed RNG and render inputs. The
+private Rust path accepts 96 coordinate transforms. Three image arrays differ
+in bytes, with maximum absolute difference 0.0001220703125 against the fixed
+0.001 engineering tolerance; footprints, masks and raw renders agree exactly.
+This is empirical validation of the specified observations, with strict image
+equality false and full-state parity unresolved. It awards no workflow speed vote.
+The later [complete timing matrix](benchmarks/reproject-m17-whole-timing10/README.md)
+finishes all 24 calls with the declared output checks. Its independent audit
+hashes all physical arrays and reproduces the fixed statistics. The entire
+Astropy-control interval exceeds the allowed stability band, leaving the result
+inconclusive and the project vote unchanged.
+
+The [first Specutils reference execution](workflow-replay/specutils-exploratory07/README.md)
+now retains all 24 selected source units, the original cached SDSS input,
+actual Spectrum/model/fitter/Quantity results and two explicitly exploratory
+renders. Rastropy was not imported. Configuration isolation and complete state
+observation remain unresolved; candidate parity and performance have not run.
+The living execution ledger records reference execution without awarding a vote.
+
+The later [complete Specutils diagnostic](benchmarks/specutils-whole-profile10/README.md)
+passes raw profiler accounting and captured output checks after disabling a
+verified extension-event failure mode. The invalid first profile remains
+rejected. The retained work-context breakdown includes native work and supplies
+no removable-work estimate, speedup or additional workflow vote.
+
+The [catalog-join](prototypes/catalog-joins/README.md) and
+[differently named-key](prototypes/alias-joins/README.md) records retain their
+345/463-case prototype results and source identities. The current 0.7 tree
+integrates those unique-key extensions, callback/info guards and alias-preparation
+lifetime handling, and adds version-gated linear duplicate matching plus fresh
+Table-cache regressions. It admits up to eight primitive integer/boolean keys,
+with complete-key and reference-version restrictions in the [table contract](table.md).
+Many-to-many duplicates still use reference matching. The
+[0.7 validation record](releases/0.7.0/README.md) supplies source/wheel checks.
+The completed timing matrix has 22 zero-tolerance benchmark-input parity passes,
+26 skips and no qualifying 100× measurement; eight measured rows fail the A/A
+screen. These case/size rows add no scored dependent-project vote. Measured
+0.6 artifacts remain immutable.
+
+Five of those prepared synthetic join cases now pass
+[medium correctness admission](prototypes/alias-joins-medium/README.md), with
+100,000 rows per input and 150,000 exact output rows each. Explicit dispatch and
+original-matcher checks distinguish Rust candidate matching from reference and
+NumPy-control matching. This is expanded input evidence, not a timing result or
+a new workflow vote.
+
+
+## Kepler-69 timing update
+
+The [offline Lightkurve timing study](benchmarks/development215/REPORT.md)
+compares all 17 cells against two fresh Astropy controls in five measured
+rounds after a warmup. All recorded observations matched. The control
+interval extended beyond ±5%, and the observed fresh-process ratio was
+1.57×. The numerical grid timings are separate diagnostics. This adds
+no qualifying project vote and leaves the ten-project denominator unchanged.

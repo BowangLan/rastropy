@@ -1,0 +1,6 @@
+{"case": "medium", "n": 131072, "bytes": 6560640, "offset": 5760, "row": 50, "sha256": "6274115fde93d61d8aac84b13496924ebf01e32f20d9131001e2b2843566fece"}
+{"case": "medium-ascii", "n": 131072, "bytes": 4726080, "offset": 5760, "row": 36, "sha256": "a8b001c5cd3f6ac21333966485c6e26c84fe6f2bb01fbd662f579cdc8c7274a3"}
+{"case": "large", "n": 546856, "bytes": 115951680, "offset": 17280, "row": 212, "sha256": "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84"}
+{"case": "large-ascii", "n": 546856, "bytes": 19693440, "offset": 5760, "row": 36, "sha256": "78d82e7bfeba832fa5b9a34a37537418e8e662f77b2d25a7b76f8b7ab812e00e"}
+{"case": "super", "n": 2475295, "bytes": 64365120, "offset": 5760, "row": 26, "sha256": "a3cd2cb28ae2dd2bdc09222811f9c919f906637302adf27479923d5ab94990e5"}
+{"case": "super-ascii", "n": 2475295, "bytes": 89118720, "offset": 5760, "row": 36, "sha256": "ed1e39257488ae6501628216092cf02f4eeec870031aa5dbf7a55ef72e3aca81"}

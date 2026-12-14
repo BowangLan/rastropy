@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.pyd
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+target/
+dist/
+benchmark-results/
+*.whl
+*.tar.gz
+.env
+.env.*
+
+# Historical recordings can include multi-GB arrays, third-party source,
+# machine-specific traces and snapshots. Publish selected reports explicitly.
+/docs/benchmarks/*
+!/docs/benchmarks/development257/
+/docs/benchmarks/*/raw/
+/docs/compatibility/
+/docs/data-discovery/
+/docs/parity-audits/
+/docs/profiles/
+/docs/prototypes/
+/docs/releases/
+/docs/workflow-evidence/*
+/docs/workflow-replay/

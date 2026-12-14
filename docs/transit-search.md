@@ -1,0 +1,130 @@
+# Transit searches with original Astropy objects
+
+`rastropy.accelerate_transit_search()` routes both fast objectives of
+`BoxLeastSquares.power` through Rust. It also applies when
+`BoxLeastSquares.autopower` builds the trial grid. The scope works with previously imported
+Astropy classes, prebound methods and calls from Lightkurve. It leaves validation,
+median subtraction, time conversion, units, the results class, plotting and
+transit masks to Astropy.
+
+```python
+import numpy as np
+from astropy.timeseries import BoxLeastSquares
+from rastropy import accelerate_transit_search
+
+t = np.arange(0, 90, 0.02)
+flux = 1.0 - 0.01 * ((t % 3.25) < 0.15)
+power = BoxLeastSquares(t, flux).power
+with accelerate_transit_search() as scope:
+    result = power(np.linspace(1, 20, 1000), [0.1, 0.15, 0.2], objective="snr")
+print(result.period[np.argmax(result.power)], scope.accepted, scope.restored)
+```
+
+The scope is single-use and requires main-thread entry and exit. It temporarily
+wraps the private `methods.bls_impl` binding. Other threads, independent contexts,
+the slow method, disabled acceleration and unsupported inputs use
+Astropy. A copied context inherits the opt-in while the scope is active. A
+prebound private helper bypasses it. Nested entry is rejected. Exit restores
+the binding on normal return or exceptions and refuses to overwrite a foreign
+replacement. Reflection can observe the temporary wrapper. Use
+`rastropy.use_backend("astropy")` to select the original implementation.
+
+## Workers and state
+
+Omit `objective` for Astropy's likelihood default, or select `"likelihood"`
+or `"snr"`. Pass `workers=1` to keep a search serial. An explicit limit
+must be a Python integer from 1 to 8. The default `None` uses up to eight
+workers, respecting positive limits from `OMP_NUM_THREADS` (first entry)
+and `RAYON_NUM_THREADS` at scope entry. Explicit limits override those
+environment hints. All modes also respect available parallelism, trial
+count and a combined 64 MiB limit for bin and phase-index workspaces.
+The memory limit excludes shared input copies, thread stacks and outputs.
+Grids with fewer than a million sample-period pairs stay serial.
+
+The counters `scope.accepted` and `scope.declined` count decisions at the
+hook. `scope.last_workers` reports actual use by the last accepted call
+and resets to zero on a hook decline. Calls that never reach this hook,
+including the slow method and most public validation failures, leave
+these counters unchanged. `scope.restored` confirms normal restoration
+of the private binding.
+
+## Numerical domain
+
+The native route targets Astropy 7.2.4 and NumPy 2.5.5. The checks apply to
+the **prepared** arrays passed by Astropy after its public input handling.
+
+- The five vectors must be plain, aligned, contiguous, native float64 arrays.
+  The 32 to 2,000,000 samples must have matching time, flux and weight lengths.
+- Relative times include zero and lie in [0, 10⁷]. Absolute centered flux is
+  at most 10³⁰. Each inverse variance lies in [10⁻²⁰, 10³⁰].
+- The grid contains 8 to 100,000 periods and 1 to 32 durations. Durations
+  lie in [10⁻⁶, 10⁶] in the model's time unit. Oversampling ranges from 1 to
+  64. Each period exceeds every duration and spans at most one million fine
+  bins. All numerical inputs must be finite.
+- If no valid transit window exists for any trial, the whole request returns
+  to Astropy. In this case some fields of its C result may be unspecified.
+
+## Correctness argument and limits
+
+The [reference C algorithm](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/bls.c)
+folds timestamps into phase bins and scores each dip by likelihood or depth divided by its uncertainty. Rust
+copies the input before releasing the GIL. It precomputes weighted flux once
+and sums each bin in the same sample order. The grid starts at index one.
+The reference padding starts **at** the ceiling of period divided by bin width.
+Forward writes matter when that ceiling equals the oversampling factor.
+The cumulative sums preserve the original left-to-right order.
+
+The worker with index j processes periods j, j + workers, and so on,
+using a private grid. Reassembling the outputs by the same quotient and
+remainder restores the input order, including duplicate periods. A worker
+decline discards the entire native result. No sample reduction spans workers.
+The seven returned arrays are independent even when two fields are equal.
+
+On Linux x86-64 the workers check the floating-point environment.
+AVX2 groups four phase indices or four windows. It skips a window only
+when its conservative upper bound cannot beat the current score.
+Survivors are examined in increasing order, using the original divisions,
+square root and strict comparison. The scalar path also handles tails.
+See [the inequalities and finite-domain argument](benchmarks/development215/PRUNING.md)
+for the exact assumptions, the underflow counterexample and its regression
+tests. Compiler transformations, other hardware, floating-point status
+flags, allocation failure timing, tracing, concurrent mutation and arbitrary
+hidden state remain open. Reference equivalence for all admissible arrays
+has not been established.
+
+## Reproducing the generated searches
+
+Use a release build in the locked uv environment. The fixture has irregular
+cadences, variable uncertainties, an injected periodic dip and the six duration
+values from [Lightkurve's public transit example](https://lightkurve.github.io/lightkurve/tutorials/3-science-examples/exoplanets-identifying-transiting-planet-signals.html).
+Each timed candidate is serial and includes scope construction, entry, the
+public method and exit. Both roles include conversion to the output mapping. Fixture creation is outside the clock. Each role returns a plain
+mapping with every result field so the artifact writer preserves the arrays.
+
+| Tier | Samples | Periods | Sample-period pairs |
+| --- | ---: | ---: | ---: |
+| medium | 100,000 | 256 | 25,600,000 |
+| large | 1,000,000 | 1,024 | 1,024,000,000 |
+| super | 2,000,000 | 4,096 | 8,192,000,000 |
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --cases transit_search transit_search_snr \
+  --tier medium --repeats 12 --warmups 1 --timeout 1200 \
+  --output benchmark-results/transit-medium.json
+uv run --locked --no-sync python -m benchmarks.run --cases transit_search transit_search_snr \
+  --tier super --allow-expensive --gate-only --timeout 1200 \
+  --parity-artifacts-dir benchmark-results/transit-super-arrays \
+  --output benchmark-results/transit-super.json
+```
+
+Use a fresh artifact directory for each run. Omitting `--gate-only` enables
+the timed matrix. The super grid can take much longer than a single correctness
+comparison. Use `--timeout` to set the budget for that matrix. Huge and extreme
+tiers exceed the current native sample limit and serve as fallback controls.
+
+The [updated measurements](benchmarks/development215/REPORT.md) include
+both objectives, archived results and fresh-process timings for all 17
+cells of the Kepler-69 notebook. The [earlier Kepler-69 report](benchmarks/development211/REPORT.md) includes the
+offline notebook, observed FITS inputs, uv profile, wheel and an independent
+reader for the saved numerical results. It also covers the overlap regression
+at a period one binary64 step above the shortest duration.

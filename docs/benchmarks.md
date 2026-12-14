@@ -1,0 +1,733 @@
+# Reliable workflow benchmarks
+
+Run from the repository root with `uv run python -m benchmarks.run --help`.
+The benchmark is an experiment, not a test asserting a desired speedup.
+
+## Combining bias frames in CCDProc
+
+The [masked reductions study](benchmarks/development243/REPORT.md)
+compares end-to-end CCDProc combination and Astropy clipped statistics
+on observed detector data. It includes an
+[independent reduction](benchmarks/development243/oracle.py), an
+[integration check](benchmarks/development243/calibration.py)
+through saved science images and
+[replay commands](benchmarks/development243/REPRODUCE.md).
+
+The [exposure stack study](benchmarks/development242/REPORT.md) measures
+six observed LFC images through a master bias and uncertainty map. It
+includes the default CCDProc callbacks and Astropy's compiled mean/std
+alternative. See the [design](benchmarks/development242/design.md),
+[measurements](benchmarks/development242/METRICS.md),
+[parity checks](benchmarks/development242/PROOF.md) and
+[uv replay](benchmarks/development242/REPRODUCE.md).
+
+## Robust scatter in ZTF light curves
+
+The [variability study](benchmarks/development241/REPORT.md) reads up to
+18,700,759 visits, removes flagged observations, groups measurements and
+selects candidates by robust scatter. On the full shard the table workflow
+ran 16.72× faster with Rastropy and the grouped MAD step ran 172.11× faster.
+Astropy on equal-length batches finished the file faster than either
+table path. The build retains a [time-series state failure](benchmarks/development241/PROOF.md#exception-cleanup-state).
+See the [measurement plan](benchmarks/development241/design.md),
+[raw results and estimates](benchmarks/development241/METRICS.md),
+[proof notes](benchmarks/development241/PROOF.md) and [uv replay](benchmarks/development241/REPRODUCE.md).
+
+## From elapsed seconds to a photon catalog
+
+The [Fermi and H.E.S.S. study](benchmarks/development240/REPORT.md)
+compares two installed wheels with stock Astropy in each process.
+It times FITS-order and native-order seconds separately and follows
+the full file through event selection. See the [arithmetic checks](benchmarks/development240/PROOF.md),
+[paired intervals](benchmarks/development240/METRICS.md) and
+[uv replay](benchmarks/development240/REPRODUCE.md).
+
+## Stacking event lists and light curves
+
+The [Fermi LAT and ZTF study](benchmarks/development239/REPORT.md)
+includes FITS through energy selection, separate prepared-table timings,
+a full 18.7-million-observation Parquet shard and H.E.S.S. mutations.
+See the [numerical and state checks](benchmarks/development239/PROOF.md),
+[timings and control results](benchmarks/development239/METRICS.md)
+and [uv replay](benchmarks/development239/REPRODUCE.md).
+
+## Stellar period searches
+
+The [Kepler-69 study](benchmarks/development237/REPORT.md) covers 1, 5
+and 17 quarters. It measures one-, two- and four-harmonic searches
+and Lightkurve file processing. See the [measurement plan](benchmarks/development237/design.md),
+[paired comparisons](benchmarks/development237/METRICS.md), [independent peak checks](benchmarks/development237/raw/direct.json)
+and [replay instructions](benchmarks/development237/REPRODUCE.md).
+
+## Reading and verifying detector images
+
+The [Hale camera study](benchmarks/development236/REPORT.md) times FITS
+header reads, physical pixels, DATASUM creation and CCDData round trips
+for one, six and fourteen exposures. See the [measurement plan](benchmarks/development236/design.md),
+[results](benchmarks/development236/METRICS.md) and
+[replay guide](benchmarks/development236/REPRODUCE.md).
+
+## Timing photons across a leap second
+
+The [Fermi LAT study](benchmarks/development235/REPORT.md) starts with
+100,000, 1,000,000 and 3,776,789 observed events. It includes a Gammapy
+selection, a raw mission-clock check, [paired timings](benchmarks/development235/METRICS.md)
+and [instructions for replay](benchmarks/development235/REPRODUCE.md).
+
+## Converting spectra
+
+The [DESI study](benchmarks/development234/REPORT.md) tests spectral
+unit conversion on up to 26,968,946 measured pixels. It includes
+prepared Astropy arrays, Specutils spectra and a paired FITS read,
+selection and conversion. See the [measurements](benchmarks/development234/METRICS.md),
+[parity checks](benchmarks/development234/PROOF.md) and
+[replay guide](benchmarks/development234/REPRODUCE.md).
+
+## Exporting survey targets
+
+The [coordinate formatting study](benchmarks/development233/REPORT.md)
+times whole-file and filtered target lists on SDSS and ZTF.
+It includes the time spent opening the catalog, selecting targets and
+writing the output. The [measurements](benchmarks/development233/METRICS.md)
+separate descriptive comparisons against two Astropy implementations
+from runs with identical-code controls. See the
+[parity checks](benchmarks/development233/PROOF.md) and
+[replay guide](benchmarks/development233/REPRODUCE.md).
+
+## FITS catalog columns and updates
+
+The [SDSS and ZTF report](benchmarks/development232/REPORT.md)
+covers three sizes from 131,072 to 2,475,295 rows. It compares
+reading identifiers, editing a catalog and decoding FITS ASCII
+numbers. An additional Fermi example checks Gammapy's actual use.
+See [measurements](benchmarks/development232/METRICS.md),
+[test scope](benchmarks/development232/PROOF.md) and
+[replay instructions](benchmarks/development232/REPRODUCE.md).
+
+## Reading and exchanging catalogs
+
+The [ZTF read study](benchmarks/development231/REPORT.md) measures public
+file reads and overwrite/read cycles on three sizes of the same masked
+catalog. See the [raw records](benchmarks/development231/raw/),
+[scope limits](benchmarks/development231/PROOF.md) and
+[offline replay](benchmarks/development231/REPRODUCE.md#one-command-replay). The study also
+compares Astropy's named ECSV engines and times two Specutils spectra.
+
+## Writing a masked photometry catalog
+
+The [ZTF study](benchmarks/development230/REPORT.md) measures an ECSV
+export at three scales from 131,072 to 2,475,295 real observations.
+A separate test includes writing and reading back a local file.
+[Reproduction instructions](benchmarks/development230/REPRODUCE.md)
+cover the offline inputs, two reference versions and the timing controls.
+
+## Differential rotation of a solar image
+
+The [SunPy study](benchmarks/development229/REPORT.md) executes all
+28 statements of the selected example, from local FITS input through
+two reprojections and two rendered figures. It checks intermediate map
+bytes and final scientific state. The [timing tables](benchmarks/development229/METRICS.md)
+separate that whole run from 131,072, 1,048,576 and 4,194,304 element
+component cases. [Replay instructions](benchmarks/development229/REPRODUCE.md)
+include a fresh uv profile and an offline audit of the archived results.
+
+## Detector binning, mask propagation and count maps
+
+[Image block results](benchmarks/development227/METRICS.md) cover original
+CCDProc and Photutils code, the Horsehead image and 512², 2048² and 4096²
+simulations. The 14-frame run processed 120,207,360 observed pixels. Use
+[the archived replay](benchmarks/development227/REPRODUCE.md) for the same
+wheel, FITS inputs, controls and timing schedule. For an exploratory run
+against the current build, use the following command.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases image_block_flux image_block_restore image_block_missing image_block_mask \
+    --tier medium --repeats 31 --warmups 2 --seed 20261231 --memory \
+    --output benchmark-results/image-blocks.json
+```
+
+`--image-side` selects a square simulation. `--image-fits` selects the
+integer primary image for flux and restore only. The separate CCDProc
+file case includes the FITS read and CCDData construction in the clock.
+
+## Sky separation and field selection
+
+The [distance study](benchmarks/development226/REPORT.md) evaluates SDSS,
+H.E.S.S. event lists and ZTF light curves, including a selection that
+inspects 18,700,759 epoch flags. A separate matrix uses 100,000, 1,000,000
+and 4,194,304 simulated positions for complete angles and strict cuts.
+The three distance cases start with prepared coordinates. The fourth
+case constructs coordinates from interleaved FITS-style columns in memory.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_distance_events sky_distance_fields sky_distance_neighbors sky_batch_fits_cone \
+    --tier medium --repeats 19 --warmups 1 --seed 20261216 --memory \
+    --output benchmark-results/sky-distances.json
+```
+
+[Reproduction instructions](benchmarks/development226/REPRODUCE.md)
+cover the archived wheel, exact output checks and the measured datasets.
+[All time ratios](benchmarks/development226/METRICS.md) include the
+Astropy repeat and alternative implementations where available.
+
+## FITS and catalog coordinates
+
+The [event-coordinate study](benchmarks/development225/REPORT.md) pairs
+original and accelerated calls on H.E.S.S. observations, the complete
+SDSS DR7 quasar table and simulated record layouts. The three synthetic
+tiers contain 100,000, 1,000,000 and 4,194,304 rows. For a quick run
+of the two construction cases and an angular selection, use
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch_fits_columns sky_batch_fits_records sky_batch_fits_cone \
+    --tier medium --repeats 7 --warmups 1 --seed 20261216 --memory \
+    --output benchmark-results/event-columns.json
+```
+
+The [reproduction instructions](benchmarks/development225/REPRODUCE.md)
+cover the measured wheels, larger inputs, comparative controls and
+independent numerical checks.
+
+## Numeric SkyCoord construction
+
+The [catalog study](benchmarks/development224/REPORT.md) measures
+construction from ordinary float64 and float32 degree columns, lists
+of existing coordinates and lists built inside the timed region.
+The observed SDSS case includes reading a compressed table and
+applying both angular and redshift selections. The
+[results](benchmarks/development224/METRICS.md) include both reference
+arms, a vectorized control and all inconclusive results.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch_columns sky_batch_columns_f32 sky_batch_build \
+    --tier large --repeats 15 --warmups 1 --seed 20261216 --memory \
+    --allow-expensive --timeout 1800 --max-memory-mib 3072 \
+    --output benchmark-results/new-coordinate-large.json
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch_sdss_table --tier medium \
+    --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz \
+    --repeats 11 --warmups 1 --seed 20261216 --memory \
+    --output benchmark-results/new-coordinate-table.json
+uv run --locked --no-sync python -B docs/benchmarks/development224/verify.py
+```
+
+## Coordinate batches and survey target ranking
+
+The [survey comparison](benchmarks/development223/REPORT.md) includes
+SDSS DR7, a ZTF DR24 partition and synthetic catalogs with 100,000,
+1,000,000 and 4,194,304 positions. Use `sky_batch` for list construction,
+`sky_batch_join` for NumPy concatenation and `sky_batch_stack` for stacking.
+All three accept the additional huge tier of 10 million positions.
+The comparison uses original Astropy classes inside the optional scope,
+two Astropy timing controls and a direct numeric-column implementation.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch sky_batch_join sky_batch_stack \
+    --tier medium --repeats 15 --warmups 1 --seed 20261216 --memory \
+    --output benchmark-results/new-batch-medium.json
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch_join --tier super --repeats 7 --warmups 1 \
+    --seed 20261216 --memory --allow-expensive --timeout 1800 --max-memory-mib 3072 \
+    --output benchmark-results/new-batch-super.json
+uv run --locked --no-sync python -m benchmarks.run \
+    --cases sky_batch_sdss sky_batch_sdss_file --tier medium \
+    --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz \
+    --repeats 13 --warmups 1 --seed 20261216 --memory \
+    --output benchmark-results/new-batch-sdss.json
+```
+
+For actual recorded round counts, the balanced target-list trials, source and
+input requirements, see [reproduction](benchmarks/development223/REPORT.md#reproduce).
+The [auditor](benchmarks/development223/verify.py) independently checks
+timings, saved outputs, field membership and target order.
+
+## NumPy timestamps and solar flare data
+
+The [time study](benchmarks/development222/REPORT.md) separates reading
+an existing SunPy index from opening a FITS file and measuring a flare.
+The companion benchmark uses 100,000, 1,000,000 and 4,194,304 timestamps
+for medium, large and super. Each input spans four dates including the
+2016 positive leap second. A huge tier provides ten million timestamps.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --cases time_datetime64_input \
+    --tier medium --repeats 15 --warmups 1 --seed 20261213 --memory
+uv run --locked --no-sync python -m benchmarks.run --cases time_datetime64_input \
+    --tier super --repeats 7 --warmups 1 --seed 20261213 --memory \
+    --allow-expensive --timeout 1800 --max-memory-mib 3072
+uv run --locked --no-sync python -B docs/benchmarks/development222/verify.py
+```
+
+The [raw results and intervals](benchmarks/development222/METRICS.md)
+include inconclusive runs and a direct ERFA control. The
+[SunPy driver](benchmarks/development222/fixed/goes.py) uses its own uv lock.
+
+## Repeated nearest-neighbor matching
+
+The [matching study](benchmarks/development221/REPORT.md) measures
+sequential batches, a combined Astropy call, mutable and immutable
+catalogs, and fresh runs with tree construction. Its separate ZTF
+exercise retains all rows in one public DR24 partition. The SDSS driver
+matches 256 name-derived directions against all 105,783 published rows.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --tier medium --cases match_sdss match_sdss_stream \
+    --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz \
+    --repeats 9 --warmups 1 --seed 20261213 --memory
+uv run --locked --no-sync python -m benchmarks.run --tier super \
+    --cases match_mutable match_immutable match_stream --seed 20261213 \
+    --repeats 9 --warmups 1 --memory --allow-expensive --max-memory-mib 3072 --timeout 1800
+```
+
+For the exact per-case repeat counts, retained outputs, event journals
+and processor affinity used in the report see the
+[measurement script](benchmarks/development221/campaign.py).
+
+## Text coordinates and catalog matching
+
+[Measured inputs and timing rules](benchmarks/development220/REPORT.md)
+include the complete compressed SDSS DR7 quasar file, a Galactic latitude
+cut starting with the published names and three generated survey sizes.
+Each case compares with a vectorized parser specific to the 19-byte layout.
+The two SDSS cases require the pinned archive. The simulation needs no
+download. Run the following from the project root in a locked environment.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --tier medium --cases sky_names_sdss sky_names_galactic \
+    --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz \
+    --repeats 5 --warmups 1 --memory --allow-expensive --max-memory-mib 3072 --timeout 1800
+uv run --locked --no-sync python -m benchmarks.run --tier super --cases sky_names_match \
+    --repeats 5 --warmups 1 --memory --allow-expensive --max-memory-mib 3072 --timeout 1800
+```
+
+## Quantity collections
+
+The [collection measurements](benchmarks/development219/REPORT.md) include
+all costs of entering and leaving the original-class scope. A second
+algorithm starts with the underlying numeric array. Its elapsed time,
+including vectorized unit conversion, is reported separately.
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --tier medium \
+    --cases quantity_flux quantity_spectra --memory --repeats 9
+uv run --locked --no-sync python -m benchmarks.run --tier medium \
+    --cases quantity_sdss quantity_sdss_from_values --memory --repeats 9 \
+    --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz
+```
+
+The generated cases use their own measurement and spectrum counts. To run
+the large or super tiers, pass `--allow-expensive` and sufficient
+`--max-memory-mib`. The [driver](benchmarks/development219/campaign.py)
+specifies the original CPU, limits, output paths and paired schedules.
+
+## Datasets and workloads
+
+| Tier | Catalog / light-curve elements | Image dimensions | Ordinary PSF kernel |
+| --- | ---: | ---: | ---: |
+| smoke | 2,000 | 128 × 128 | 17 × 17 |
+| medium | 100,000 | 512 × 512 | 65 × 65 |
+| large | 1,000,000 | 2048 × 2048 | 129 × 129 |
+| super | 10,000,000 | 4096 × 4096 | 257 × 257 |
+
+The [fixed-width reader cases](benchmarks/development218/REPORT.md) use
+512, 100,000, 500,000 and 1,500,000 decoded rows. Select `read_fixed` for
+all six fields or `read_projected` for two. Run large and super with
+`--allow-expensive` and set a sufficient memory budget. For the real
+compressed catalog use the command below. Both read cases include
+decompression. The comparison gate retains numeric results, byte views of
+text columns with dtype in the key and any masks. It requires Rust dispatch.
+The [audit](benchmarks/development218/verify.py) additionally verifies native
+gzip or indexed-text dispatch and compares each output with the archived
+[original reader benchmarks](benchmarks/development217/REPORT.md).
+
+```sh
+uv run --locked python -m benchmarks.run --tier medium --cases read_sdss read_sdss_all \
+  --sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz \
+  --repeats 7 --warmups 1 --memory --timeout 1800 --max-memory-mib 4096 \
+  --output benchmark-results/sdss-reader.json
+```
+
+The [radius search cases](benchmarks/development216/REPORT.md) take two
+catalogs. Select `sky_variable`, `sky_fixed` and `space_variable` explicitly.
+The four tiers use 256 × 2,000, 10,000 × 100,000, 100,000 × 1,000,000 and
+250,000 × 5,000,000 query and catalog rows. Large and super require
+`--allow-expensive`. To use the observed catalog, select `--tier medium`
+and `--sdss-dr7 docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz`.
+The `sky_sdss`, `sky_sdss_cold` and `sky_sdss_pipeline` cases each use all
+105,783 quasars. The first prepares the catalog tree, the second rebuilds
+it on each call, and the third also times parsing, Planck18 radii and a
+redshift cut. All require a native search at the correctness check.
+
+For [box least squares transit searches](transit-search.md), the two cases
+`transit_search` and `transit_search_snr` use 100,000 × 256, 1,000,000 × 1,024
+and 2,000,000 × 4,096 sample-period pairs. The last size is capped by the
+native sample limit. Both cases run six durations and require an observed
+single-worker Rust dispatch. [Results and independent checks](benchmarks/development215/REPORT.md)
+also cover the complete offline Lightkurve transit notebook.
+
+The separate broad-PSF case uses 257 × 257 kernels (33 × 33 for smoke), useful
+for expensive background/PSF smoothing. A broad smoothing kernel is intentionally
+not presented as typical of every telescope PSF. Scientific use cases include
+survey redshift-distance catalogs with four derived columns, noisy sky images
+with a point source, contaminated light-curve scatter and cosmic-ray rejection,
+Galactic transforms, spectral unit conversions, UTC/TAI timestamps, flux-selected
+table sorting, FITS checksum reads and TAN WCS projection.
+
+The [clipping matrix](benchmarks/development213/REPORT.md) uses
+`clip_object` and `clip_statistics` at the catalog sample counts above.
+An optional `--image-fits` replaces the generated samples with a complete
+2D primary image. The additional cases `photutils_detection` and
+`photutils_annuli` require an explicit case selection, that FITS option
+and Photutils 3.1.1. All four include entry to and exit from the
+[original class scope](sigma-clip.md) in every candidate time.
+
+The [Kepler-69 comparison](benchmarks/development214/REPORT.md) adds
+`flux_clip32` and `flux_clip64` for generated Quantity count rates, including
+masked output and both bounds. Select `kepler_outliers` or `kepler_outliers_io`
+explicitly with Lightkurve 2.6.0 and `--kepler-dir` pointing to the 17 pinned
+FITS files. Both invoke the public `remove_outliers` method and include
+scope setup and teardown. The latter also times FITS reading. Each requires
+all quarters to use both native paths. The full notebook is a separate
+correctness check.
+
+Default fixtures use a recorded deterministic RNG seed, realistic units and
+contamination, but are **synthetic**, not real observations. Real input support:
+
+- `--image-fits PATH`: primary-HDU 2D image used for the image/FITS cases.
+- `--catalog-fits PATH`: HDU 1 binary table with finite numeric redshift column
+  `z`; all rows are used, without silently subselecting to the chosen tier.
+- `--photometry-archive PATH --photometry-band g|all`: observed Sesar (2010)
+  Stripe 82 epochs for grouped reductions and `epoch_catalog`. All valid
+  measurements in the selected bands are used, regardless of tier or `--rows`.
+  All-band work groups by both source and band. Magnitudes retain `mag` units;
+  no observations are repeated or converted into invented fluxes. The
+  [input contract and pinned provenance](photometry-data.md) describe quality
+  filtering, original row keys and the external archive.
+- `--ztf-parquet PATH [--ztf-row-groups 0 1 ...]`: original nested ZTF DR24
+  photometry for `ztf_group`, `ztf_unique`, `ztf_catalog` and `ztf_catalog_io`.
+  Only whole object row groups are selected; actual counts override synthetic
+  tier sizes. Float32 magnitudes/errors retain their precision. The
+  [ZTF input and workflow contract](ztf-benchmarks.md) states the proposed
+  quality predicate, instrumental identity and external checksum-pinned input.
+
+Input files are hashed (SHA-256) into the report. Generated inputs of both
+backends share the same in-process arrays. Setup, RNG and fixture I/O are excluded
+from algorithm timing. The FITS workload deliberately includes reads/copies and
+checksum verification; OS page cache is warmed, so this is not a cold-disk test.
+The catalog workflow includes table construction, allocation and units.
+The new ZTF `catalog_io` case additionally includes warmed local Parquet
+decoding, validation, selection and initial input-table construction on every
+call. The other ZTF cases prepare that input table outside algorithm timing.
+
+The 0.6 runner binds every observed input's resolved path, byte count and SHA
+to coordinator metadata and checks that identity before setup and after each
+timing/RSS worker. Hashing is outside the timed calls. It rejects nonregular
+files without blocking on a FIFO, changes detected while hashing, and changed
+bytes between workers. ZTF byte/metadata bounds precede full-file hashing.
+Inputs must remain stable throughout the experiment: endpoint hashes are not
+a proof against transient changes that are restored before the final check.
+Historical reports retain their original, weaker input-checking contract.
+
+## Validation without timing and recoverable outputs
+
+`--gate-only` runs each selected case's full reference/candidate correctness
+gate and applicable controls, then returns `status="validated"` and
+`performance_measured=false`. It performs no warmups, timing rounds or RSS
+workers. The coordinator rejects performance fields in validation-only results;
+a completed correctness gate supplies no speedup distribution.
+
+`--parity-artifacts-dir PATH` saves complete numerical gate outputs before
+their comparison, outside measurement clocks, including failing values when
+serialization succeeds. Each fresh case directory contains a manifest and
+content-addressed NPY blobs with pickle disabled. Supported outputs are ordinary
+numeric arrays/quantities, scalars and nested tuple/list/string-key dictionaries.
+Tables, masked/object arrays and custom classes are rejected clearly. Numerical
+values, dtype and shape can be recovered independently; live class, unit,
+ownership, strides and alias observations remain producer records. The
+coordinator checks manifest/blob integrity and its case, fixture, warning,
+budget and source/runtime/input bindings.
+
+`--events-dir PATH` records flushed gate, warmup and sampling boundaries,
+including completed samples and their actual order. Journals survive a worker
+timeout; an incomplete worker cannot qualify parity or performance. Use fresh
+artifact and journal directories for each attempt. The
+[observed inverse recipe](sdss-dr7-quasar-benchmarks.md) demonstrates all three
+options while retaining every original catalog row.
+
+## Measurement contract
+
+Each case runs in a fresh child process. Correctness of output values, units,
+dtype/shape, exact masks and warnings is checked against Astropy **before**
+timing. A mismatch fails the experiment, never becoming a speed result. Backend
+dispatch records distinguish native kernels from reference fallbacks.
+After warmup, reference A, independent reference A/control, and candidate B calls
+run in a seeded randomized order each round. Input conversion, Python dispatch,
+allocation, native entry and kernel setup are inside the timings. There is no
+cached reference output or cached kernel FFT in the timed candidate. GC is
+disabled consistently only within timed calls, with collection between calls.
+No outliers are deleted. Output deallocation occurs after the timer for both.
+
+Applicable cases include separately named algorithm controls: existing Astropy
+FFT convolution, NumPy integer-bin histograms, Astropy's existing extrema ufunc
+`reduceat`, and vectorized NumPy reductions for regular synthetic cadence.
+Controls pass the same output/warning gate before any timing, receive warmups
+and join the randomized rounds. Regular-cadence controls require the declared
+partition and are omitted for geometric or observed visit counts. Their paired
+candidate/control intervals are descriptive; they have no separate
+control/control noise screen. Large gains against Python per-group callbacks
+must not be described as equivalent gains against these compiled alternatives.
+ZTF's independent ragged control gathers groups of the same exact length into
+original-precision C-order matrices and calls NumPy along rows. It uses no NaN
+padding or payload promotion. Outside its warning-free bounded default-policy
+domain it calls the original scalar reducer per group, preserving warning and
+error-callback multiplicity. All preparation is part of the named control's
+timing; no grouped matrix or summary is cached.
+
+JSON records raw wall-clock samples, median, p95, MAD, median speedup,
+nonparametric bootstrap 95% interval (2,000 resamples), and A/A ratio. The interval
+is descriptive for these samples, not a proof of cross-machine performance.
+Fewer than five samples or differences within max(5%, twice the observed A/A
+ratio deviation) yield an **inconclusive** verdict. This noise rule is a simple
+engineering screen; it does not replace a rigorous performance study or control
+CPU frequency/thermal load. Use an idle machine and pin CPU affinity externally
+when appropriate. Rust kernels run one thread; BLAS/OpenMP environment and CPU
+affinity are recorded. Do not compare a debug build to an optimized reference.
+
+`--memory` runs separate fresh reference/candidate processes, reports absolute
+process peak RSS including imports and fixture setup, setup peak RSS, and peak
+growth while calling. Growth is a high-water-mark difference, **not** a precise
+allocation trace or exclusive kernel memory measurement. Linux uses KiB and
+macOS bytes; this runner currently targets those platforms. All outputs are
+materialized; no chunking-only candidate is compared with an eager reference.
+
+Environment records include lock hash, dependency versions, platform, CPU
+count/affinity, total memory, Rust/uv versions, git revision/dirty flag, seed and
+thread settings. Raw reports belong in `benchmark-results/` by default; selected
+measured reports live under `docs/benchmarks/` with their limitations intact.
+When the optional PyArrow dependency is installed, its actual version and module
+path are part of the runtime identity. Only the Rust extension's binary is
+hashed directly; unchanged locked reference dependency installations remain an
+environment assumption.
+
+## Resource controls and scale
+
+Every large/super result includes a **full measured Astropy reference**, never an
+extrapolated baseline. Expensive baselines require `--allow-expensive`;
+`--max-memory-mib` defaults to 2,048 and controls conservative estimates, not an
+OS-enforced memory limit. Timed child processes have a configurable timeout.
+Skips and failures are saved explicitly. Raising limits does not make the run
+safe on a memory-constrained machine; choose a suitable host. Large and super
+benchmarks may take hours because the unaccelerated direct convolution and
+scalar quadrature baselines must actually run several times.
+
+Report performance per case, not a single geometric mean mixing unrelated
+workloads. A kernel exceeding 100× does not establish a 100× end-to-end pipeline,
+and compatibility fallbacks do not count toward accelerated workflow coverage.
+
+## Observed image provenance
+
+The recorded observed-image experiment uses the 893 × 891-pixel Horsehead FITS
+sample distributed through Astropy's data repository and used by its
+[WCS documentation](https://docs.astropy.org/en/stable/wcs/wcstools.html).
+Download it without modifying/resampling the image:
+
+```sh
+mkdir -p benchmark-results/inputs
+curl -fL https://raw.githubusercontent.com/astropy/astropy-data/gh-pages/tutorials/FITS-images/HorseHead.fits \
+  -o benchmark-results/inputs/HorseHead.fits
+uv run python -m benchmarks.run --tier medium --cases image_psf fits_io \
+  --image-fits benchmark-results/inputs/HorseHead.fits --repeats 5 --memory \
+  --output benchmark-results/observed.json
+```
+
+The downloaded file SHA-256 is
+`c4bcc0bccbadf1488e4e361c0d8f04255dc344ff401fd4827139b3354eafe863`.
+The dataset is kept in the ignored input directory rather than redistributed
+with the library. Its recorded element count takes precedence over the tier's
+synthetic dimensions. FITS `checksum=True` verifies checksums when present; it
+does not invent checksum cards for input files that omit them.
+
+## Interpreting correctness and timing labels
+
+The initial benchmark gate records `rtol=2e-11, atol=2e-8` for floating outputs, along with
+exact dtype/shape, units and masks. This is deliberately an explicitly reported
+benchmark tolerance; it does **not** establish every stricter per-module test
+criterion at the benchmark's array size. For example, the MAD differential tests
+require exact values and convolution tests use a scale-dependent epsilon bound.
+Read the raw tolerance alongside each reported parity pass. These comparisons
+are empirical checks on the generated/observed inputs, not proofs over a domain.
+
+The raw `performance_verdict` is an engineering A/A-noise screen, not a test of
+statistical significance. Inspect its bootstrap interval too: if that interval
+spans 1×, the experiment is inconclusive about a speed difference, even when the
+screen labels the median faster/slower. Reference-forwarded cases can fluctuate
+on a shared host despite calling the same implementation. Five repetitions are
+a starting point; independent repeats on dedicated hosts are needed before
+turning small differences into performance claims.
+
+
+## Expanded 0.2 experiments
+
+The `expanded/` reports use the extended Rust paths and a stricter runner than
+initial 0.1 results. The 0.1 source snapshot is preserved in the repository as
+`initial-source.tar.gz`, verified against every measured source-file hash;
+generated distributions, caches and downloaded observations were removed from
+that snapshot. The old runner's statistics remain tied to its archived source.
+
+New cases cover Planck18 distance/lookback/age with radiation and neutrinos,
+default median clipping and global clipped summaries, per-source axis MAD,
+sparse missing-pixel images, dense missing-data warning controls, and plain
+ICRS/Galactic catalogs/separations/position angles. The full imaging pipeline
+includes FITS reading, bad-pixel smoothing, background clipping, output writing,
+checksum verification and persisted-value reading. Input generation is still
+outside timing; pipeline I/O and conversion are inside. Output files may differ
+in floating-point bytes/checksums, so the gate checks persisted values and each
+file's own valid checksum rather than falsely asserting byte-identical files.
+
+Per-case numeric gates now include exact MAD and clipping data/masks, clipped
+summary rtol/atol 2e-12, convolution absolute64eps times valid image scale,
+coordinate angle budgets and documented cosmology tolerances. Container types,
+keys/order, scalar/Quantity/Angle classes, dtype/shape, units, NaN locations and
+warnings are checked. Exact gates additionally compare zero signs. Pipeline
+composition has its own recorded empirical budget because clipping input comes
+from a preceding tolerance-equivalent convolution.
+
+Confidence intervals now resample entire paired rounds. Faster/slower verdicts
+require at least five rounds, a 95% interval excluding 1, A/A point ratio within
+5% of 1, and an effect beyond the declared noise floor. Unstable small differences
+remain inconclusive. Source content hashes are checked before and after each
+worker, including memory workers; a changing implementation fails the run.
+
+`--rows`, `--image-side` and odd `--kernel-width` override synthetic sizes.
+Observed FITS inputs retain their actual dimensions/row counts; overrides do
+not silently subset observations. Added `huge` defaults are 100 million elements
+and 16384² images; `extreme` defaults are 1 billion and 32768². Those configurations
+are supported by the harness, **not measured claims**. Memory estimates and
+explicitly recorded skips precede allocation. Larger-host examples:
+
+```sh
+uv run python -m benchmarks.run --tier huge --cases cosmology_planck_distance \
+  --allow-expensive --max-memory-mib 32768 --timeout 14400
+uv run python -m benchmarks.run --tier extreme --cases coordinates \
+  --allow-expensive --max-memory-mib 262144 --timeout 86400
+```
+
+The per-case `category`, `backend` and dispatch list report acceleration in this
+selected, unweighted corpus. Multiple operations from one astronomy category
+are not a population survey. Counts of cases touching Rust do not establish 90%
+workflow coverage, end-to-end 100× gains, or independence from Astropy. Reference
+anchors and sensitive-coordinate subsets are recorded as mixed execution.
+
+Build-provenance assumption: run the documented `uv` commands from this
+checkout, with its current installed extension, and do not rebuild or replace
+the extension during measurement. Source guards cover repository Python/Rust
+files and lockfiles; the native binary hash and build profile are recorded at
+launch. They are not a concurrency proof for arbitrary loader/path shadowing or
+external binary replacement. Future stronger runtime provenance guards should
+compare every worker's loaded package paths and binary hash to the coordinator.
+
+## Catalog and time experiments (0.3)
+
+Additional cases measure integer source-ID grouping, first-detection uniqueness,
+one-to-one outer joins, forward/inverse TAN transforms, biweight estimators,
+adaptive photon-event segmentation and cold ISO/ISOT/YDAY/datetime64 conversion.
+`survey_catalog` composes TAN astrometry, UTC timestamp formatting, a unit-aware
+catalog and calibration join, including all allocation and construction. Catalog
+and photon fixtures are synthetic survey models, not downloaded observations.
+
+Formatting constructs a fresh Time object on every call, avoiding cached
+representation lookups. Table operation baselines and candidates use the same
+local Table subclass to compare exact output classes. The baseline forces
+`use_backend('astropy')` throughout, including any reference helper callbacks
+into the subclass. Both table-operation paths pay a backend-context entry. This
+experiment measures operation parity within the shared subclass; it does not
+hide the documented class-identity difference from original Astropy Table.
+Forward WCS timing uses origin 1 so repeated rounds do not drift input values
+through Astropy's observable origin-0 add/subtract mutation. Origin 0 parity and
+post-call buffer changes are covered by differential tests instead.
+
+Bayesian Blocks is quadratic. Its default smoke/medium/large/super tiers contain
+256/1,000/5,000/10,000 photon arrival times, respectively, rather than the much
+larger linear catalog counts. `--rows` overrides this explicitly. Huge/extreme
+segmentation baselines require `--allow-expensive`; counts above the native
+20,000-input domain use the reference. No million-event segmentation claim is
+made. Memory estimates account for materialized UTF-32 date arrays and wide
+joined catalogs; super formatting/pipelines may be explicitly skipped on this
+host. A skipped workload is not a measured speedup.
+
+Every worker, including RSS workers, now compares resolved package/native module
+paths, dependency versions, build metadata and the actual native-file SHA-256
+against the coordinator before work and against its initial identity afterward.
+Repository source hashes are also rechecked. This detects normal loader shadowing
+and binary replacement between checkpoints. It is not an adversarial race proof:
+transient replacement restored between checks or arbitrary in-memory monkeypatching
+remain outside the measurement assumptions. Historical 0.1/0.2 results retain
+their original, weaker provenance contracts and archived source.
+
+Width-stress table cases (`table_group_wide`, `table_unique_wide`,
+`table_join_wide`) map compact IDs bijectively to positive 63-bit integers,
+preserving repeated detections and join overlap while varying all eight key
+bytes. Each raw description records actual min/max and varying-byte count.
+These are synthetic distribution stresses, not a model of any survey's encoded
+ID correlations or evidence of stable IDs across releases. They expose the
+radix pass cost hidden by compact keys. The final runner also records memory,
+timeout, expensive-baseline and case-selection controls, and rejects a native
+build without release/opt-level-3/no-debug-assertion settings.
+
+
+## Grouped reductions and direct time counts (0.4)
+
+Grouped-median/std/variance/min/max cases time aggregation of an already grouped
+three-column epoch catalog. Fixture construction and grouping are excluded from
+those primitive cases. Epoch-catalog pipelines include grouping plus median and
+scatter reductions, metadata/units and materialized output construction; no
+reference aggregate or grouping result is reused inside those timed calls.
+Both backends use the same local container class and an explicit backend context
+so reference callbacks cannot accidentally invoke native reducers.
+
+Default visits/source are 4 / 4 / 32 / 256 in smoke/medium/large/super tiers.
+Every description records actual source/visit counts and group-size range.
+`--epochs-per-source` overrides the cadence (1–1,000,000); the geometric option
+`--group-distribution geometric` draws a bounded synthetic visit distribution,
+truncated at 4,096 visits/group. These are different cadences, not observations
+or a constant-group-size scaling experiment. Positive-63-bit and string-ID
+pipelines expose key-distribution and reference-grouping costs. Mean and masked
+median controls remain reference operations. All integer and Boolean outputs
+now use exact comparisons regardless of floating tolerance, avoiding float64
+promotion of large int64 IDs. Historical wide-ID outputs were independently
+replayed under the original 0.3 binary with this stricter gate; see
+[captured replay](benchmarks/catalog/strict_integer_replay.json).
+
+Datetime64 cases still include fresh Time construction and reference ERFA fields,
+but valid outputs now use native exact integer counts. Day/minute/ns dtype units
+are tested. The reference's string construction remains inside its timing and
+memory measurement. Leap-second errors retain the original NumPy conversion.
+
+Uniform histogram cases additionally time NumPy's existing integer-bin algorithm;
+signed image filters additionally time Astropy's existing FFT algorithm. These
+controls pass the same value/dtype/warning gate before any timing. They receive
+warmups and join randomized A/A/R rounds, with raw control samples and paired
+candidate/control intervals. The control intervals are descriptive: there is no
+separate control/control noise screen. The main speed verdict continues to use
+Astropy A/A and the declared engineering screen. Controls separate algorithm
+selection from Rust-versus-already-compiled implementation differences.
+
+The 0.4 reports retain a primary source revision and a later cache/observational
+revision in `source-index.json`. The initial ten-million-value histogram result
+is retained even though a later disjoint-chunk refinement improves locality.
+Revised histograms are rerun at medium, large and super sizes instead of
+silently assigning old measurements to changed code. Integer-bin counts remain
+exact and the eager input/output contract is unchanged.
+
+Observed Stripe 82 cases use the pinned external archive's actual 27,161 valid
+g measurements or 136,196 valid ugriz measurements. The all-band grouping key
+includes band; the combined output has 2,415 source-band groups. Input loading,
+quality filtering and fixture-table construction occur before timing. Primitive
+cases additionally exclude grouping; `epoch_catalog` includes grouping and both
+median/scatter aggregations. These small observations complement synthetic
+large-data stress cases and are not labeled million-row observed surveys.
