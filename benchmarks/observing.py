@@ -1,7 +1,6 @@
 """Solar elongations from NEOWISE, solar positions at Fermi epochs, Astroplan schedules."""
 
 import argparse
-import itertools
 import json
 import os
 import platform
@@ -15,13 +14,14 @@ from contextlib import nullcontext
 from pathlib import Path
 from time import perf_counter_ns
 
+from benchmarks import index_order, time_text
 from benchmarks import observing_schedule as tutorial
 from benchmarks import time_objects as clocks
-from benchmarks import time_text
 from benchmarks.time_objects import DATA, FERMI, ROUNDS, THREADS, WISE, require, sha
 
 FILES = {**DATA, tutorial.RST: tutorial.SOURCE}
 SIZES = {"medium": 8192, "large": 65536, "super": 732246}
+SURVEY_ORDERS = tuple(s.replace("L", "D") for s in index_order.ROUNDS)
 CASES = {
     **dict.fromkeys(SIZES, WISE),
     "distinct": FERMI,
@@ -39,7 +39,16 @@ ENV = {
 
 def code():
     return tutorial.digest(
-        [sha(f) for f in (__file__, tutorial.__file__, clocks.__file__, time_text.__file__)]
+        [
+            sha(f)
+            for f in (
+                __file__,
+                tutorial.__file__,
+                clocks.__file__,
+                time_text.__file__,
+                index_order.__file__,
+            )
+        ]
     )
 
 
@@ -58,17 +67,25 @@ def fetch(folder, cases):
         require(sha(dest) == fingerprint, name)
 
 
-def elongations(path, n, scope=nullcontext, scales=nullcontext):
+def elongations(path, n, scope=nullcontext, scales=nullcontext, direct=False):
     """Read a physical prefix of the catalog and retain all detections in file order."""
     import numpy as np
     import pyarrow.parquet as pq
     from astropy.coordinates import GCRS, SkyCoord, get_sun
     from astropy.time import Time
 
+    # Both candidates use the same Time class and scale scope. The direct
+    # version opens observing after get_sun so its import can run independently.
+    early, late = scope, nullcontext
+    if direct:
+        from rastropy.coordinates import get_sun
+
+        early, late = nullcontext, scope
+
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         start = perf_counter_ns()
-        with scope(), scales():
+        with early(), scales():
             with pq.ParquetFile(path) as data:
                 batch = next(
                     data.iter_batches(batch_size=n, columns=["ra", "dec", "mjd"], use_threads=False)
@@ -79,8 +96,9 @@ def elongations(path, n, scope=nullcontext, scales=nullcontext):
             ready = perf_counter_ns()
             sun = get_sun(times)
             positions = perf_counter_ns()
-            apparent = catalog.transform_to(GCRS(obstime=times))
-            separation = apparent.separation(sun)
+            with late():
+                apparent = catalog.transform_to(GCRS(obstime=times))
+                separation = apparent.separation(sun)
         end = perf_counter_ns()
     require(len(times) == n and np.isfinite(separation).all(), "missing or invalid angles")
     return (
@@ -93,6 +111,7 @@ def elongations(path, n, scope=nullcontext, scales=nullcontext):
             tdb=time_text.clock_state(times.tdb),
             sun=tutorial.encode(sun),
             apparent=tutorial.encode(apparent),
+            obstimes=tutorial.encode([sun.obstime, apparent.obstime]),
             separation=tutorial.array(separation),
             warnings=[[w.category.__name__, str(w.message)] for w in caught],
         ),
@@ -115,7 +134,7 @@ def distinct(path, scope=nullcontext, scales=nullcontext):
         dict(total=elapsed),
         dict(
             rows=len(times),
-            epochs=int(np.unique(times.jd2).size),
+            epochs=len(np.unique(np.stack((times.jd1, times.jd2), axis=1).view("u8"), axis=0)),
             time=time_text.clock_state(times),
             tdb=time_text.clock_state(times.tdb),
             sun=tutorial.encode(sun),
@@ -164,7 +183,7 @@ def worker(folder, job):
     before = bindings()
     native = None
     scope = scales = capture = nullcontext
-    if role == "C":
+    if role in ("C", "D"):
         import rastropy as r
         from rastropy import _native
 
@@ -176,7 +195,7 @@ def worker(folder, job):
     # Warm imports, parser and scale machinery on separate small data. Each
     # time sample and cache is fresh. Tutorial replay includes first-use costs.
     if name == WISE:
-        elongations(path, 256, scope, scales)
+        elongations(path, 256, scope, scales, role == "D")
     elif name == FERMI:
         from astropy.coordinates import get_sun
 
@@ -188,11 +207,11 @@ def worker(folder, job):
             elapsed, out = tutorial.replay(path, case == "adapted", scope)
             times = {"total": elapsed}
         elif name == WISE:
-            times, out = elongations(path, SIZES[case], scope, scales)
+            times, out = elongations(path, SIZES[case], scope, scales, role == "D")
         else:
             times, out = distinct(path, scope, scales)
     require(before == bindings(), "binding drift")
-    require(role == "C" or "rastropy" not in sys.modules, "stock imported rastropy")
+    require(role in ("C", "D") or "rastropy" not in sys.modules, "stock imported rastropy")
     return dict(
         identity=identity,
         runner=code(),
@@ -208,6 +227,8 @@ def worker(folder, job):
 def jobs(case):
     # The two tutorial variants are parity checks, never timing claims.
     orders = ("ABC",) if CASES[case] == tutorial.RST else ("AC", *ROUNDS)
+    if case in SIZES:
+        orders = ("ACD", *SURVEY_ORDERS)
     return [[case, turn, role] for turn, order in enumerate(orders, -1) for role in order]
 
 
@@ -282,7 +303,9 @@ def check_catalog(out, case):
         )
     if case != "distinct":
         require(
-            out["separation"][1] == "deg"
+            len(out["obstimes"]) == 2
+            and out["obstimes"][0] == out["obstimes"][1]
+            and out["separation"][1] == "deg"
             and out["separation"][3] == [n]
             and valid_hash(out["separation"][-1])
             and len(out["input"]) == 3
@@ -309,13 +332,13 @@ def validate(records, case, complete=True):
             row["input"] == FILES[CASES[case]][0] and row["identity"] == records[0]["identity"],
             "input or runtime",
         )
-        if role == "C":
+        if role in ("C", "D"):
             native.add(row["native"])
             require(valid_hash(row["native"]) and len(native) == 1, "native")
         else:
             require(row["native"] is None, "stock")
         routes = row["routes"]
-        if role == "C" and turn == -1:
+        if role in ("C", "D") and turn == -1:
             calls = {tuple(route[:3]): route[3] for route in routes}
             require(
                 len(routes) == len(calls)
@@ -327,6 +350,12 @@ def validate(records, case, complete=True):
                     calls.get(("observing.epv00", "astropy", "cold")) == 1
                     and not any(k[0].startswith("observing.") and k[1] == "rust" for k in calls),
                     "unique dates",
+                )
+            elif role == "D":
+                require(
+                    calls.get(("coordinates.get_sun", "rust", "distinct TDB dates")) == 1
+                    and calls.get(("observing.epv00", "rust", "subset")) == 1,
+                    "direct dispatch",
                 )
             else:
                 for fn in ["epv00"] if case in SIZES else ["epv00", "pnm06a"]:
@@ -376,10 +405,11 @@ def summary(records, case):
             failure=out["failure"],
             curves_match=True,
         )
+    letters = "ABCD" if case in SIZES else "ABC"
     roles = [
-        [row for row in records if row["job"][1] >= 0 and row["job"][2] == role] for role in "ABC"
+        [row for row in records if row["job"][1] >= 0 and row["job"][2] == role] for role in letters
     ]
-    idx = np.array(list(itertools.product(range(len(ROUNDS)), repeat=len(ROUNDS))))
+    idx, weights = index_order.bootstrap_plan(len(roles[0]))
     result = dict(
         case=case,
         rows=records[0]["output"]["rows"],
@@ -390,18 +420,20 @@ def summary(records, case):
         data = np.array([[row["ns"][metric] for row in role] for role in roles])
         med = np.median(data, axis=1)
         boot = np.median(data[:, idx], axis=2)
-        control, speed = med[0] / med[1:]
-        bounds = np.quantile(boot[0] / boot[1:], [0.025, 0.975], axis=1).T
-        stable = bool(bounds[0, 0] >= 0.95 and bounds[0, 1] <= 1.05)
+        bounds = [index_order.interval(boot[0] / x, weights) for x in boot[1:]]
+        stable = bool(bounds[0][0] >= 0.95 and bounds[0][1] <= 1.05)
         result[metric] = dict(
             median_ms=(med / 1e6).tolist(),
-            ratio=float(speed),
-            control=float(control),
-            ratio_ci=bounds[1].tolist(),
-            control_ci=bounds[0].tolist(),
+            control=float(med[0] / med[1]),
+            control_ci=bounds[0],
             stable=stable,
-            clears_threshold=bool(stable and bounds[1, 0] >= 100),
         )
+        for i, role in enumerate(letters[2:], 2):
+            result[metric][role] = dict(
+                ratio=float(med[0] / med[i]),
+                ratio_ci=bounds[i - 1],
+                clears_threshold=bool(stable and bounds[i - 1][0] >= 100),
+            )
     return result
 
 

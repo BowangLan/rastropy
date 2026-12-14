@@ -28,12 +28,14 @@ def catalog(tmp_path_factory):
         row_group_size=73,
     )
     _, ref = bench.elongations(path, n)
-    with rastropy.capture_dispatch() as calls:
-        _, out = bench.elongations(
-            path, n, rastropy.accelerate_observing, rastropy.accelerate_time_scales
-        )
-    assert ref == out
-    routes = sorted([*key, count] for key, count in calls.items())
+    routes = {}
+    for role in "CD":
+        with rastropy.capture_dispatch() as calls:
+            _, out = bench.elongations(
+                path, n, rastropy.accelerate_observing, rastropy.accelerate_time_scales, role == "D"
+            )
+        assert ref == out
+        routes[role] = sorted([*key, count] for key, count in calls.items())
     rows = []
     for job in bench.jobs("medium"):
         _, turn, role = job
@@ -42,12 +44,12 @@ def catalog(tmp_path_factory):
                 job=job,
                 runner=bench.code(),
                 identity=["test"],
-                native="d" * 64 if role == "C" else None,
+                native="d" * 64 if role in "CD" else None,
                 input=bench.DATA[bench.WISE][0],
                 output=deepcopy(ref),
                 ns=dict(total=10000 if role != "C" else 80, get_sun=50),
                 peak_kib=10,
-                routes=routes if turn == -1 and role == "C" else [],
+                routes=routes.get(role, []) if turn == -1 else [],
             )
         )
     return rows
@@ -55,14 +57,26 @@ def catalog(tmp_path_factory):
 
 def test_complete_rounds_and_noisy_control(catalog):
     summary = bench.summary(catalog, "medium")
-    assert summary["total"]["clears_threshold"]
-    assert summary["total"]["ratio_ci"] == [125, 125]
-    assert not summary["get_sun"]["clears_threshold"]
+    assert summary["total"]["C"]["clears_threshold"]
+    assert not summary["total"]["D"]["clears_threshold"]
+    assert summary["total"]["C"]["ratio_ci"] == [125, 125]
+    assert not summary["get_sun"]["C"]["clears_threshold"]
     rows = deepcopy(catalog)
     for row in rows:
         if row["job"][-1] == "B":
             row["ns"]["total"] *= 2
-    assert not bench.summary(rows, "medium")["total"]["clears_threshold"]
+    assert not bench.summary(rows, "medium")["total"]["C"]["clears_threshold"]
+
+
+def test_order_balance():
+    from collections import Counter
+
+    orders = bench.SURVEY_ORDERS
+    assert len(orders) == 8
+    for position in zip(*orders, strict=True):
+        assert Counter(position) == Counter("AABBCCDD")
+    pairs = Counter(a + b for order in orders for a, b in zip(order, order[1:]))
+    assert pairs == {a + b: 2 for a in "ABCD" for b in "ABCD" if a != b}
 
 
 @pytest.mark.parametrize(
