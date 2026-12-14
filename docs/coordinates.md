@@ -33,13 +33,38 @@ with rastropy.accelerate_observing():
 assert np.array_equal(first.cartesian.xyz, second.cartesian.xyz[:, ::-1])
 ```
 
-The scope temporarily wraps three top-level PyERFA functions. It uses
+The scope temporarily wraps three top-level PyERFA functions and the
+function on Astropy's standard ICRS to GCRS transform. It uses
 Rust to find identical two-part dates, computes new rows with ERFA, and
 returns independent arrays in input order. Each function keeps at most
 65,536 dates until exit. Date grids with little repetition may cost more.
 Bindings are visible to other callers. Keep this scope separate from the
 older `reuse_ephemerides` and `reuse_precession_nutation` scopes.
 See the [input limits, ownership assumptions and parity evidence](benchmarks/development262/PROOF.md).
+
+### Apparent catalog directions
+
+For many sources per exposure you can use the local class directly.
+The following calculation leaves the Astropy frame graph untouched.
+
+```python
+import numpy as np
+from astropy.coordinates import GCRS
+from rastropy.coordinates import SkyCoord
+from rastropy.time import Time
+
+t = Time(np.repeat([57400.25, 57401.125], 128), format="mjd", scale="utc")
+catalog = SkyCoord(np.linspace(0., 12., t.size), np.zeros(t.size), unit="deg")
+directions = catalog.transform_to(GCRS(obstime=t))
+```
+
+With existing Astropy imports, use `accelerate_observing()` around the
+transformation. Both paths evaluate the Earth and observer once per
+distinct exposure and correct each individual direction. They require
+at least 256 unmasked directions without distances, a fixed observer
+and identical grouping by both TT and TDB date pairs. General frame
+transforms continue through Astropy. See the
+[numerical argument and limits](benchmarks/development263/PROOF.md).
 
 ## Degree separations
 

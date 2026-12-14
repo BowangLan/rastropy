@@ -296,6 +296,18 @@ class SkyCoord(_SkyCoord):
 
     def transform_to(self, frame, merge_attributes=True):
         original_frame = frame
+        if (
+            type(self) is SkyCoord
+            and type(frame) is _reference.GCRS
+            and type(merge_attributes) is bool
+            and self.size >= 256
+            and _enabled()
+        ):
+            from rastropy import _apparent
+
+            result = _apparent.direct(self, frame)
+            if result is not None:
+                return result
         target = _FRAMES.get(frame) if type(frame) is str else frame
         if target is _ICRS or target is _Galactic:
             target = target()

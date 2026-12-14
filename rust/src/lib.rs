@@ -3,6 +3,7 @@
 //! Explicit EPV00 scopes additionally own bounded exact-byte reuse caches.
 mod angle_format;
 mod angle_parse;
+mod apparent;
 mod blocks;
 mod bls;
 mod convolution;
@@ -605,6 +606,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_scale::time_scale, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_index, module)?)?;
     module.add_function(wrap_pyfunction!(epoch_rows::epoch_rows, module)?)?;
+    module.add_function(wrap_pyfunction!(apparent::apparent_directions, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_subset, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_values, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::mjd_parts, module)?)?;

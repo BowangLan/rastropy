@@ -158,6 +158,14 @@ def native_cases():
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
         (_native.epoch_rows, [jd1, jd2, jd1[:1], jd2[:1]]),
+        (
+            _native.apparent_directions,
+            [
+                np.tile([1.0, 0.0, 0.0], 256),
+                np.zeros(256, dtype=np.int32),
+                np.array([1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]),
+            ],
+        ),
         (_native.index_lookup, [ids[None, :], ids, ids[None, :]]),
         (_native.index_order, [ids, np.zeros_like(ids), 0]),
         (_native.delta_objects, [jd1, jd2]),

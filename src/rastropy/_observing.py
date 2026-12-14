@@ -85,7 +85,7 @@ def _array(a):
     )
 
 
-def _evaluate(name, fn, a, b, cache):
+def _evaluate(name, fn, a, b, cache, *, projected=False):
     # The first part and the fraction must match independently in the SAME
     # scale. Never reuse a position as a matrix, or a matrix of a different kind.
     shape = a.shape
@@ -107,7 +107,10 @@ def _evaluate(name, fn, a, b, cache):
         rows = result if name == "epv00" else (result,)
         packed = tuple(row.reshape((a.size, *row.shape[a.ndim :])).copy() for row in rows)
         new_day, new_part = day.copy(), part.copy()
-        record_dispatch("observing." + name, "astropy", "cold")
+        if projected:
+            record_dispatch("observing." + name, "rust", "subset")
+        else:
+            record_dispatch("observing." + name, "astropy", "cold")
     elif first.size:
         new_day, new_part = day[first], part[first]
         compact = fn(new_day, new_part)
@@ -135,6 +138,14 @@ def _evaluate(name, fn, a, b, cache):
     gathered = tuple(_TAKE(row, indices, axis=0) for row in packed)
     record_dispatch("observing." + name, "rust", "subset" if first.size else "reuse")
     return gathered if name == "epv00" else gathered[0]
+
+
+def _projected_epv(day, part, cache):
+    """The Rust exposure map has already reduced the requested rows."""
+    if cache is None or day.size < 3:
+        record_dispatch("observing.epv00", "rust", "subset")
+        return _ORIGINAL["epv00"](day, part)
+    return _evaluate("epv00", _ORIGINAL["epv00"], day, part, cache, projected=True)
 
 
 def _wrapper(name, fn, owner, cache):
@@ -176,7 +187,7 @@ def scope():
     # These lazy guards capture original ERFA references at first import.
     # Load them before installing any wrappers, even if their public API is
     # first requested from within this scope.
-    from . import _ephemeris, _precession_nutation  # noqa: F401
+    from . import _apparent, _ephemeris, _precession_nutation  # noqa: F401
     from .time import _observer  # noqa: F401
 
     owner = {}
@@ -186,7 +197,8 @@ def scope():
         for name, fn in _ORIGINAL.items():
             owner[name] = _wrapper(name, fn, owner, cache)
             setattr(erfa, name, owner[name])
-        yield
+        with _apparent.attach(owner, cache):
+            yield
     finally:
         try:
             for name, wrapped in owner.items():

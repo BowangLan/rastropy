@@ -74,7 +74,10 @@ def accelerate_observing():
 
     Within a synchronous main-thread scope the original ERFA routines compute
     new dates. A bounded per-function table reuses exact date pairs on
-    later calls. Existing Astropy and Astroplan imports remain usable.
+    later calls. The standard ICRS to GCRS transform can also reuse
+    astrometric parameters across sources with the same observation time.
+    The scope temporarily wraps the registered transform's function and
+    three top-level ERFA functions. Existing Astropy imports remain usable.
     """
     from ._observing import scope
 
