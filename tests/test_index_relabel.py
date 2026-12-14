@@ -1,6 +1,7 @@
 """Prepared real indexed-table state/reads/writes parity; Root owns execution."""
 
 import cProfile
+import sys
 from contextvars import copy_context
 
 import astropy.table.index as index_module
@@ -104,7 +105,8 @@ def query_sig(table, key):
 
 
 def test_actual_native_and_source_admission_are_required_not_all_skips():
-    assert p._SOURCE_OK and p._runtime()
+    assert p._SOURCE_OK
+    assert p._runtime() is (sys.version_info[:2] == (3, 12))
     fn = vars(p._NATIVE)["index_dense_relabel"]
     assert fn is p._EXPECTED_FUNCTION and fn.__self__ is p._NATIVE
 

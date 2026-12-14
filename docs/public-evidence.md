@@ -10,6 +10,24 @@ original recording environment.
 
 ## Offline checks
 
+The main Linux CI profile runs the complete suite on CPython 3.12.
+On 3.11 and 3.13 use `uv run --no-sync python -m pytest tests -q --portable`.
+The [profile list](../tests/conftest.py) reports entire native qualification
+modules outside their interpreter or NumPy contract as skips. This also
+excludes negative cases in those modules. These jobs exercise less than
+the complete suite. Without the flag, several thousand historical
+dispatch requirements fail outside the main profile. The
+[portable science checks](../tests/test_portable_science.py) compare
+public results, failure behavior and warnings with the actual installed
+Astropy on all three interpreters. The unfiltered suite is still the
+default. A green portable job cannot certify every fallback.
+
+Global median absolute deviation has a stricter binary and system math
+library allowlist. With a different build the ordinary public operation
+must use Astropy. Register-level validation cases require a qualified
+pair and are explicitly skipped elsewhere. An explicitly pinned release
+validation still fails if its native identity is unknown.
+
 After installing the locked environment from the [README](../README.md),
 run the following commands from the repository root.
 

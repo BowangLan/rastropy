@@ -453,6 +453,7 @@ assert not calls
 """)
 
 
+@NATIVE
 def test_changed_native_constructor_is_rejected_before_invocation():
     child("""
 import erfa

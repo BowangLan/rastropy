@@ -1,6 +1,7 @@
 """Staged original-class downsampling obligations; Root owns execution."""
 
 import cProfile
+import sys
 import threading
 import warnings
 from contextvars import copy_context
@@ -57,7 +58,10 @@ def same_capture(actual, expected):
 
 
 def test_new_native_symbols_and_source_cannot_be_hidden_by_all_skips():
-    assert p._SOURCE_OK and p._runtime_supported()
+    if sys.version_info[:2] == (3, 12):
+        assert p._SOURCE_OK and p._runtime_supported()
+    else:
+        assert not p._runtime_supported()
     assert p._numeric_policy() and np.getbufsize() == 8192
     for name, fn in p._EXPECTED_NATIVE:
         assert vars(p._NATIVE)[name] is fn and fn.__self__ is p._NATIVE

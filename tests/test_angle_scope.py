@@ -3,6 +3,7 @@
 import cProfile
 import re
 import struct
+import sys
 import threading
 import warnings
 from contextvars import copy_context
@@ -72,7 +73,8 @@ def parser_state():
 
 
 def test_native_symbol_cannot_be_silently_replaced_with_all_skips():
-    assert p._PARSE_OK and p._SOURCE_OK and p._NUMERIC_HELPERS_OK and p._runtime_supported()
+    assert p._PARSE_OK and p._SOURCE_OK and p._NUMERIC_HELPERS_OK
+    assert p._runtime_supported() is (sys.version_info[:2] == (3, 12))
     assert p._PARSE.__self__ is p._NATIVE
 
 
