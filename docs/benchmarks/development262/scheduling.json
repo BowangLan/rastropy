@@ -1,0 +1,44 @@
+[
+  {
+    "cache_entries": 419,
+    "candidate_matches_across_runs": [
+      2,
+      2
+    ],
+    "case": "original",
+    "constraints": 1755,
+    "curves_match": true,
+    "failure": [
+      322,
+      "NameError",
+      "name 'prior_schedule' is not defined"
+    ],
+    "figures": 2,
+    "identical_ab": 2,
+    "identical_ac": 1,
+    "identical_candidate_to_either": 1,
+    "plot_order_pairs": 4,
+    "schedules": 3,
+    "scores": 2,
+    "steps": 45
+  },
+  {
+    "cache_entries": 526,
+    "candidate_matches_across_runs": [
+      8,
+      8
+    ],
+    "case": "adapted",
+    "constraints": 1808,
+    "curves_match": true,
+    "failure": null,
+    "figures": 8,
+    "identical_ab": 1,
+    "identical_ac": 5,
+    "identical_candidate_to_either": 7,
+    "plot_order_pairs": 16,
+    "schedules": 10,
+    "scores": 9,
+    "steps": 84
+  }
+]
