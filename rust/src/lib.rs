@@ -65,6 +65,7 @@ mod tail64;
 mod time_input;
 mod time_objects;
 mod time_scale;
+mod time_text;
 mod timefmt;
 mod vincenty;
 mod wcs;
@@ -608,6 +609,9 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_scale::day_parts, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::epoch_offsets, module)?)?;
     module.add_function(wrap_pyfunction!(timefmt::format_calendar, module)?)?;
+    module.add_function(wrap_pyfunction!(time_text::time_text_groups, module)?)?;
+    module.add_function(wrap_pyfunction!(time_text::time_text_parse, module)?)?;
+    module.add_function(wrap_pyfunction!(time_text::time_text_format, module)?)?;
     module.add_function(wrap_pyfunction!(timefmt::datetime64_calendar, module)?)?;
     module.add_function(wrap_pyfunction!(wcs::tan_transform, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::sparse_radius_pairs, module)?)?;

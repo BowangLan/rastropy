@@ -257,6 +257,12 @@ def native_cases():
         ),
         (_native.format_calendar, [*calendar, 3, 1, 0]),
         (_native.datetime64_calendar, [*calendar, 0]),
+        (_native.time_text_groups, [jd1.view("u1").reshape(-1, 8), jd2.view("u1").reshape(-1, 8)]),
+        (
+            _native.time_text_parse,
+            [np.full(256, b"2001-01-01").view("u1").reshape(-1, 10), 1, "%Y-%m-%d"],
+        ),
+        (_native.time_text_format, [np.stack(calendar), 3, "%Y-%j"]),
         (_native.histogram_uniform, [x, np.linspace(0.0, 2.0, 17)]),
         (_native.segmented_reduce, [x, np.array([0, 128, 256], dtype=np.intp), "median"]),
         (

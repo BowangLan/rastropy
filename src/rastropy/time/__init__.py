@@ -38,7 +38,7 @@ from rastropy._compat import cache_loaded_aliases as _cache_aliases
 from rastropy._config import acceleration_enabled as _enabled
 from rastropy._config import record_dispatch as _record
 
-from . import _objects, _scales
+from . import _objects, _scales, _text
 
 _cache_aliases(_reference)
 __all__ = [name for name in dir(_reference) if not name.startswith("_")]
@@ -231,6 +231,12 @@ def _accelerate_datetime64(format_strings):
 
 
 class _StringAssembly:
+    def get_jds_python(self, val1, val2):
+        result = _text.utc_rows(self, val1, val2)
+        if result is not None:
+            return result
+        return super().get_jds_python(val1, val2)
+
     @property
     def value(self):
         value = _assemble(self, _NATIVE_CLASSES.get(type(self)))
@@ -264,8 +270,12 @@ def _assemble(self, descriptor):
     original_precision = self.precision
     if datetime64:
         self.precision = 9
-    year, month, day, clock = _erfa.d2dtf(
-        self.scale.upper().encode("ascii"), self.precision, self.jd1, self.jd2
+    (year, month, day, clock), inverse = _text.calendar(
+        self.scale.upper().encode("ascii"),
+        self.precision,
+        self.jd1,
+        self.jd2,
+        compress=not datetime64 and kind != 2 and _text._ready(),
     )
     if kind == 2:
         invalid = (year < 1) | (year > 9999)
@@ -295,14 +305,14 @@ def _assemble(self, descriptor):
             return result
     packed = _native.format_calendar(*arrays, self.precision, kind, part)
     width = packed.shape[1]
-    result = packed.view(np.dtype(f"U{width}")).reshape(self.jd1.shape)
+    result = packed.view(np.dtype(f"U{width}")).reshape(-1)
     if datetime64:
         self.precision = original_precision
-        result = result.astype("datetime64")
+        result = result.reshape(self.jd1.shape).astype("datetime64")
     else:
         # np.array(list_of_strings).reshape(...) exposes a one-dimensional
         # owning Unicode base, including when the output is one-dimensional.
-        result = result.reshape(-1).copy().reshape(self.jd1.shape)
+        result = (result.copy() if inverse is None else result[inverse]).reshape(self.jd1.shape)
     _record("time.format", "rust", "ERFA calendar fields; native Unicode assembly")
     return result
 
@@ -405,6 +415,23 @@ class Time(_Time):
 
     FORMATS = _Formats()
     info = _CompatibleTimeInfo()
+
+    @classmethod
+    @_wraps(_Time.strptime.__func__)
+    def strptime(cls, time_string, format_string, **kwargs):
+        if cls is Time:
+            result = _text.parse(cls, time_string, format_string, kwargs)
+            if result is not None:
+                return result
+        return super().strptime(time_string, format_string, **kwargs)
+
+    @_wraps(_Time.strftime)
+    def strftime(self, format_spec):
+        if type(self) is Time:
+            result = _text.render(self, format_spec)
+            if result is not None:
+                return result
+        return super().strftime(format_spec)
 
     def __add__(self, other):
         if type(self) is Time:

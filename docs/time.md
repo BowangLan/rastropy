@@ -8,6 +8,31 @@ The local class views the live registry and supplies format subclasses
 for specific operations. Shallow and deep copies of the view are independent
 snapshots. Restoring them through the view preserves Astropy's own classes.
 
+## Parsing and formatting numeric timestamps
+
+```python
+import numpy as np
+from astropy.time import Time
+from rastropy import accelerate_time_strings, capture_dispatch
+
+times = Time(60200 + np.arange(4096) / 86400, format="mjd", scale="utc", precision=6)
+pattern = "%Y-%m-%dT%H:%M:%S.%fZ"
+with capture_dispatch() as routes, accelerate_time_strings():
+    text = times.strftime(pattern)
+    parsed = Time.strptime(text, pattern, scale="utc", precision=6)
+    display = parsed.iso
+print(display[:2], routes)
+```
+
+The scope keeps existing Astropy `Time` aliases. For direct imports,
+`from rastropy.time import Time` also accelerates these methods. Both
+forms delegate unsupported strings to Astropy. The native paths handle
+fixed-width numeric calendar fields, including ordinal dates, and ISO
+timestamps with fractional seconds and a trailing UTC `Z`. The literal
+`Z` in a custom format does no scale conversion. Convert to UTC first.
+Keep both Julian date arrays if microsecond rounding would lose information.
+See the [supported domain and parity checks](benchmarks/development260/PROOF.md).
+
 ## Python datetime and timedelta batches
 
 ```python

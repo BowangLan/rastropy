@@ -43,6 +43,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_tables",
     "accelerate_vstack",
     "accelerate_time_scales",
+    "accelerate_time_strings",
     "accelerate_transit_search",
     "capture_dispatch",
     "reuse_ephemerides",
@@ -55,6 +56,13 @@ _install_aliases()
 def accelerate_datetime():
     """Batch Python datetime and timedelta conversions on original Astropy classes."""
     from .time._objects import scope
+
+    return scope()
+
+
+def accelerate_time_strings():
+    """Batch numeric Time.strptime and Time.strftime, including ISO string output."""
+    from .time._text import scope
 
     return scope()
 
