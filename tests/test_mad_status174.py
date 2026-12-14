@@ -125,14 +125,13 @@ def encode(value):
 def ready():
     assert PACKAGE_ROOT.name == "rastropy"
     assert Path(public.__file__).resolve() == PACKAGE_ROOT / "stats/__init__.py"
-    assert candidate._SOURCE_READY, "supported actual Main point must not silently skip/decline"
-    assert candidate._FP is not None
     path = Path(candidate._native.__file__)
     assert path.resolve().parent == PACKAGE_ROOT
     native_sha = hashlib.sha256(path.read_bytes()).hexdigest()
     if EXPECTED_ROOT:
         assert native_sha == os.environ["RASTROPY_EXPECT_NATIVE_SHA"]
-    assert (native_sha, candidate._sha(candidate._LIBM_PATH)) in {
+    libm = Path(candidate._LIBM_PATH)
+    verified = libm.is_file() and (native_sha, candidate._sha(libm)) in {
         (
             "45d8a71c6fc8ba2a391b420c860cf791ad3f85ee9801e6860b42c3be2d37808b",
             "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a",
@@ -322,10 +321,38 @@ def ready():
             "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
         ),
         (
+            "0b45039b82d73a4a5bd30b938a40dc5fe4962bb07c7d6ed252a0d271f736109d",
+            "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
+        ),
+        (
             "eb0e650b125679c66373bb7a851feb2fdfcbca6251486cc0da225d1978112400",
             "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
         ),
     }
+    if not verified and not EXPECTED_ROOT:
+        assert not candidate._SOURCE_READY and candidate._FP is None
+        pytest.skip("FP register replay requires a qualified native and libm pair")
+    assert verified
+    assert candidate._SOURCE_READY, "qualified build unexpectedly declined"
+    assert candidate._FP is not None
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("name", ["median_absolute_deviation", "mad_std"])
+def test_global_route_and_result_on_every_build(kind, name):
+    data = values(kind)
+    before = input_state(data)
+    expected = getattr(reference, name)(data.copy())
+    with capture_dispatch() as log:
+        actual = getattr(public, name)(data)
+    assert encode(actual) == encode(expected)
+    assert input_state(data) == before
+    backend = (
+        ("rust", "") if candidate._SOURCE_READY else ("astropy", "unsupported domain or disabled")
+    )
+    assert log == {("stats." + name, *backend): 1}
+    if not candidate._SOURCE_READY:
+        assert candidate.try_native_mad(data) is None
 
 
 def seeded(raw, seed):

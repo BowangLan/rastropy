@@ -38,7 +38,7 @@ from rastropy._compat import cache_loaded_aliases as _cache_aliases
 from rastropy._config import acceleration_enabled as _enabled
 from rastropy._config import record_dispatch as _record
 
-from . import _scales
+from . import _objects, _scales
 
 _cache_aliases(_reference)
 __all__ = [name for name in dir(_reference) if not name.startswith("_")]
@@ -343,6 +343,7 @@ _NATIVE_CLASSES = {
 _STRING_FORMATS = {v[0]: v for v in _NATIVE_CLASSES.values() if not v[2]}
 _EXPECTED_TEMPLATES = {cls: cls.subfmts for cls, _, _ in _NATIVE_CLASSES.values()}
 _OVERRIDES = {cls.name: (cls, native) for native, (cls, _, _) in _NATIVE_CLASSES.items()}
+_OVERRIDES["datetime"] = (_formats.TimeDatetime, _objects.LocalDatetime)
 
 
 class _Formats(_MutableMapping):

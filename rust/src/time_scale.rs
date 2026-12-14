@@ -262,13 +262,13 @@ fn sum(a: f64, b: f64) -> (f64, f64) {
 
 // Nearest-even with the sign of a zero result, for |x| < 2^44 in this kernel.
 #[inline]
-fn nearest(x: f64) -> f64 {
+pub(crate) fn nearest(x: f64) -> f64 {
     const BIAS: f64 = 4503599627370496.0;
     ((x.abs() + BIAS) - BIAS).copysign(x)
 }
 
 #[inline]
-fn split_day<const DIV: u32>(a: f64, b: f64) -> (f64, f64) {
+pub(crate) fn split_day<const DIV: u32>(a: f64, b: f64) -> (f64, f64) {
     let (s, e) = sum(a, b);
     let (s, e) = if DIV == 0 {
         (s, e)
@@ -296,7 +296,7 @@ fn split_day<const DIV: u32>(a: f64, b: f64) -> (f64, f64) {
 }
 
 #[inline]
-fn finite_part(x: f64) -> bool {
+pub(crate) fn finite_part(x: f64) -> bool {
     // Bound the exponent without inspecting a possible signalling NaN as a float.
     let bits = x.to_bits() & 0x7fff_ffff_ffff_ffff;
     bits == 0 || ((823_u64 << 52)..(1066_u64 << 52)).contains(&bits)

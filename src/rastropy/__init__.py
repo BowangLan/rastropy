@@ -24,6 +24,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_coordinate_formatting",
     "accelerate_coordinates",
     "accelerate_cosmology",
+    "accelerate_datetime",
     "accelerate_datetime64",
     "accelerate_downsampling",
     "accelerate_ecsv",
@@ -47,6 +48,13 @@ __all__ = list(_astropy.__all__) + [
     "use_backend",
 ]
 _install_aliases()
+
+
+def accelerate_datetime():
+    """Batch Python datetime and timedelta conversions on original Astropy classes."""
+    from .time._objects import scope
+
+    return scope()
 
 
 def accelerate_biweight():

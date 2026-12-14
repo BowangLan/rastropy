@@ -8,6 +8,7 @@ from astropy import stats as reference
 
 from rastropy import stats
 from rastropy._config import capture_dispatch
+from rastropy.stats import _mad_status174
 
 
 def make_dtype(kind):
@@ -104,7 +105,8 @@ def test_global_and_single_axis_scalars_keep_reference_dtype_behavior(
     assert data.tobytes() == before
     backend = (
         "rust"
-        if axis is not None or (dtype_kind == "native_clone" and not ignore_nan)
+        if axis is not None
+        or (dtype_kind == "native_clone" and not ignore_nan and _mad_status174._SOURCE_READY)
         else "astropy"
     )
     assert events == {

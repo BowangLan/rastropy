@@ -1,5 +1,7 @@
 """NumPy permits unaligned buffers; native Rust slices must never borrow those."""
 
+import datetime as dt
+
 import numpy as np
 import pytest
 from astropy import convolution, cosmology
@@ -16,8 +18,14 @@ def unaligned(values):
     # would test Python dtype rejection rather than the Rust alignment guard.
     values = np.asarray(values)
     assert values.dtype.alignment > 1
-    storage = np.empty(values.nbytes + 1, dtype=np.uint8)
-    result = np.ndarray(values.shape, dtype=values.dtype, buffer=storage, offset=1)
+    if values.dtype.hasobject:
+        # NumPy must initialize and release every reference, including in the
+        # intentionally unaligned view. Let an owning structured array do it.
+        storage = np.empty(1, dtype=[("pad", "u1"), ("data", values.dtype, values.shape)])
+        result = storage["data"][0]
+    else:
+        storage = np.empty(values.nbytes + 1, dtype=np.uint8)
+        result = np.ndarray(values.shape, dtype=values.dtype, buffer=storage, offset=1)
     result[...] = values
     assert result.flags.c_contiguous and not result.flags.aligned
     return result
@@ -149,6 +157,10 @@ def native_cases():
         (_native.finite_sky_catalog, [x, x]),
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
+        (_native.delta_objects, [jd1, jd2]),
+        (_native.delta_fields, [np.full(256, dt.timedelta(seconds=1))]),
+        (_native.time_objects, [*calendar[:3], np.column_stack(calendar[3:]), True]),
+        (_native.time_fields, [np.full(256, dt.datetime(2001, 1, 1))]),
         (_native.epoch_offsets, [jd1.view("u8"), (2451545.0, 0.0), 86400, False, False]),
         (_native.time_scale, [jd1, jd2, 2461382, np.full(4, 37.0), "taiutc"]),
         (_native.exposure_index, [jd1, jd2]),
@@ -307,6 +319,14 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
         if isinstance(value, np.ndarray) and value.dtype.alignment > 1:
             invalid = args.copy()
             invalid[index] = unaligned(value)
+            if function in (
+                _native.delta_fields,
+                _native.time_fields,
+                _native.delta_objects,
+                _native.time_objects,
+            ):
+                assert function(*invalid) is None
+                continue
             if function is _native.block_sum:
                 message = "incompatible block buffers"
             elif function in (

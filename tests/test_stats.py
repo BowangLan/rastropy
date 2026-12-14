@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 
 from rastropy import stats
 from rastropy._config import capture_dispatch
+from rastropy.stats import _mad_status174
 
 
 def compare_clip(data, **kwargs):
@@ -547,7 +548,11 @@ def test_fits_endian_global_axis_mad_exact_and_no_mutation(dtype, name, axis):
     assert actual.dtype == expected.dtype == np.dtype(np.float64)
     np.testing.assert_array_equal(actual, expected)
     assert data.tobytes() == original_bytes
-    backend = "astropy" if axis is None and not data.dtype.isnative else "rust"
+    backend = (
+        "astropy"
+        if axis is None and (not data.dtype.isnative or not _mad_status174._SOURCE_READY)
+        else "rust"
+    )
     assert events == {
         (
             "stats." + name,

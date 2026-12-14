@@ -8,6 +8,40 @@ The local class views the live registry and supplies format subclasses
 for specific operations. Shallow and deep copies of the view are independent
 snapshots. Restoring them through the view preserves Astropy's own classes.
 
+## Python datetime and timedelta batches
+
+```python
+from datetime import timezone
+import numpy as np
+from astropy.time import Time, TimeDelta
+from rastropy import accelerate_datetime, capture_dispatch
+
+visits = Time(60000.0 + np.arange(4096) / 86400, format="mjd", scale="utc")
+intervals = TimeDelta(np.diff(visits.mjd), format="jd")
+with capture_dispatch() as routes, accelerate_datetime():
+    timestamps = visits.to_datetime(timezone=timezone.utc)
+    durations = intervals.to_datetime()
+    recovered = Time(timestamps)
+    elapsed = TimeDelta(durations)
+print(timestamps[:2], durations[:2], routes)
+```
+
+This synchronous main-thread scope covers the original classes, including
+previously imported aliases. It temporarily replaces two format classes'
+conversion methods and properties. The local `rastropy.time.Time` also
+uses the calendar conversion without a scope. The scope is required for
+`TimeDelta` acceleration. Constructing Python objects rounds to microseconds
+as in Astropy. Keep the two Julian date parts for higher precision.
+
+The guarded route requires CPython 3.12, Astropy 7.2.4, NumPy 2.5.5,
+PyERFA 2.0.1.5 and the standard floating-point environment. Batches have
+256 to 8,000,000 elements, one to six dimensions and contiguous aligned
+format buffers. Only exact Python datetimes with no timezone or the
+UTC singleton and exact timedeltas use native input conversion. UTC
+output accepts standard fixed offsets and `ZoneInfo`. Leap seconds,
+dubious dates, custom timezones and duration overflow defer to Astropy.
+See the [parity argument and limits](benchmarks/development257/PROOF.md).
+
 ## Reading datetime64 arrays
 
 ```python

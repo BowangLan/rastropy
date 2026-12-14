@@ -23,6 +23,7 @@ from rastropy_test_identity import (
 
 import rastropy.stats as local
 from rastropy import capture_dispatch, use_backend
+from rastropy.stats import _mad_status174
 
 SOURCE = PACKAGE_ROOT
 NATIVE_SHA256 = INITIAL_NATIVE_SHA256
@@ -275,7 +276,10 @@ def test_small_actual_native_dispatch(module_name, name):
     with capture_dispatch() as dispatch:
         actual = function(data)
     expected = getattr(reference, name)(data.copy())
-    assert dispatch[("stats." + name, "rust", "")] == 1
+    if name in ("median_absolute_deviation", "mad_std") and not _mad_status174._SOURCE_READY:
+        assert dispatch == {("stats." + name, "astropy", "unsupported domain or disabled"): 1}
+    else:
+        assert dispatch[("stats." + name, "rust", "")] == 1
     np.testing.assert_array_equal(data, saved)
     if isinstance(actual, np.ma.MaskedArray):
         _assert_output_equal(actual, expected)

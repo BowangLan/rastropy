@@ -61,6 +61,7 @@ mod table_sort;
 #[path = "cosmology_zero_tail64.rs"]
 mod tail64;
 mod time_input;
+mod time_objects;
 mod time_scale;
 mod timefmt;
 mod vincenty;
@@ -590,6 +591,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(time_input::datetime64_parts, module)?)?;
+    module.add_function(wrap_pyfunction!(time_objects::time_objects, module)?)?;
+    module.add_function(wrap_pyfunction!(time_objects::delta_objects, module)?)?;
+    module.add_function(wrap_pyfunction!(time_objects::time_fields, module)?)?;
+    module.add_function(wrap_pyfunction!(time_objects::delta_fields, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::time_scale, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_index, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_subset, module)?)?;

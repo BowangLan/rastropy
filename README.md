@@ -74,6 +74,11 @@ frequency, native dispatch, or the fraction of astronomers reached.
 
 ## Measurements and parity
 
+For Python timestamps, `with rastropy.accelerate_datetime():` enables
+batch conversion on existing Astropy `Time` and `TimeDelta` aliases.
+The [datetime guide](docs/time.md#python-datetime-and-timedelta-batches)
+shows how to check which operations used Rust.
+
 The [ZTF and Palomar study](docs/benchmarks/development256/REPORT.md)
 compared 183 timed workers against stock outputs. On 13,950,584 retained
 visits the original-class scope reduced median file-to-selection time

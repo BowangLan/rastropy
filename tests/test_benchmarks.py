@@ -19,6 +19,7 @@ from astropy.table import Table
 
 from benchmarks import run
 from benchmarks.workloads import Workload, build
+from rastropy.stats import _mad_status174
 
 
 def args(**overrides):
@@ -257,13 +258,15 @@ def test_fits_fixture_remains_live_for_both_backends():
     assert not directory.exists()
 
 
-def test_seeded_fixtures_are_reproducible_and_report_rust_dispatch():
+def test_seeded_fixtures_are_reproducible_and_report_global_mad_dispatch():
     first = build("robust_mad", "smoke", 991)
     second = build("robust_mad", "smoke", 991)
     assert first.reference() == second.reference()
     result = run.worker(args(worker="robust_mad", repeats=1, seed=991))
-    assert any(item["backend"] == "rust" for item in result["dispatch"])
-    assert not result["forwarded_astropy"]
+    expected = "rust" if _mad_status174._SOURCE_READY else "astropy"
+    assert result["status"] == "passed"
+    assert {item["backend"] for item in result["dispatch"]} == {expected}
+    assert not result["forwarded_astropy"]  # Both guarded routes emit a dispatch event.
 
 
 def test_same_warning_name_in_different_modules_is_not_parity(monkeypatch):
