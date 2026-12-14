@@ -1,0 +1,26 @@
+{
+  "versions": [
+    "7.2.4",
+    "2.5.5",
+    "2.0.1.5"
+  ],
+  "native_sha256": "77b524f390e349d42e6fd0d3f90e787ecbd496166025df2803460ad919d23ce4",
+  "ordinal": {
+    "rows": 146097,
+    "batches": 5,
+    "native_calls": 10,
+    "sha256": "1887219dae7afefe6eed7b836243257433d249c0ab2d60cf17afc5a45b3bce9a"
+  },
+  "fractions": {
+    "rows": 1111110,
+    "batches": 34,
+    "native_calls": 68,
+    "sha256": "3f22dad216982689d16964ccb2b390b7a9e8fd0ca92a9b226cceff8f1cf73199"
+  },
+  "nanoseconds": {
+    "rows": 65536,
+    "batches": 2,
+    "native_calls": 4,
+    "sha256": "bde1eb5cab2416e257388f2731234968460a0b5e94dd0e1186356ea2a208d85a"
+  }
+}

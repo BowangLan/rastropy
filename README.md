@@ -113,6 +113,14 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For numeric timestamps, `with rastropy.accelerate_time_strings():`
+accelerates eligible calls to `Time.strftime`, `Time.strptime` and ISO
+conversion on existing Astropy classes. See the [example](docs/time.md#parsing-and-formatting-numeric-timestamps)
+and [NEOWISE and Fermi study](docs/benchmarks/development260/REPORT.md).
+Across six warm file-to-ISO tasks the median speedups were 7.67× to
+70.48×. None qualified for 100×. All six stock control intervals
+exceeded the allowed variation.
+
 The [ordered ZTF study](docs/benchmarks/development259/REPORT.md) measured
 lookup and stable sorting together from warm local files to indexed
 results. The six median speedups over Astropy ranged from 1.60× to 9.93×.
