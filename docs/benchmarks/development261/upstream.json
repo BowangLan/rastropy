@@ -1,0 +1,8 @@
+{
+  "passed": 33,
+  "skipped": 0,
+  "xfail": 0,
+  "failed": 0,
+  "sha256": "e7e50b1b2885ac6938fb008af4a92cf5bedd1b7303f8d9308999f4f8548ce75d",
+  "astropy": "7.2.4"
+}

@@ -1,0 +1,208 @@
+{
+  "astropy": "7.2.4",
+  "numpy": "2.5.5",
+  "gammapy": "2.2",
+  "matplotlib": "3.11.2",
+  "outputs": [
+    {
+      "rows": 7613,
+      "inputs": [
+        [
+          ">f4",
+          [
+            7613
+          ],
+          "34794896a898f36878b97b7fa037ef8e4585b25174a5f2e7e2fac87913a6fe74"
+        ],
+        [
+          "float64",
+          [
+            7613
+          ],
+          "164b5f916cb225716d28b44c2f337e9a8f986bb91d67be55fbae8a1dcfe5cfbd"
+        ],
+        [
+          "float64",
+          [
+            7613
+          ],
+          "9b34e8456d62b6293ab35d87e59dcfe3f5c1ba31564ad66cc31ed0d61a61e883"
+        ]
+      ],
+      "energy_edges": [
+        "float64",
+        [
+          21
+        ],
+        "2138a90ea2209d424e44787934361aee5061676f6077ebd2a7bb0dd6a1792356"
+      ],
+      "time_edges": [
+        "float64",
+        [
+          2
+        ],
+        "61bbb9d16d3ed154421158bfa0c529af3f4e92a8bc56f63746cf9d24fe959ca2"
+      ],
+      "counts": [
+        "float64",
+        [
+          1
+        ],
+        "82ec9e0b9010c8fba9480735f689115d529c10e891d82ce782161d86abc00d1a"
+      ],
+      "patches": 1,
+      "pixels": "0bd14305edeb94bce5068a0b458b9de6995e4c226f7c03544d3754da0255c7c8",
+      "warnings": []
+    },
+    {
+      "rows": 7581,
+      "inputs": [
+        [
+          ">f4",
+          [
+            7581
+          ],
+          "9ca6593b0df7f3248e5a5f371ff810c7c77c16fb1bfcb6f387d12a5a8f6f973f"
+        ],
+        [
+          "float64",
+          [
+            7581
+          ],
+          "317a2a398e4ca25ea553510403dcda9e1506319827ec5c610d498bd79b489e5f"
+        ],
+        [
+          "float64",
+          [
+            7581
+          ],
+          "3d8669872425462c0973010ad57c75174c9643123f3dc65c33ed5412c5ca0cc1"
+        ]
+      ],
+      "energy_edges": [
+        "float64",
+        [
+          22
+        ],
+        "f24157ed248e8d938cc26952f2f50ed076a0a98a222322ddb0cdc33bfa73e5d7"
+      ],
+      "time_edges": [
+        "float64",
+        [
+          2
+        ],
+        "57e300546c5b41b32bab15767ac74534d2451f90a0f263a0d4081fa24300ec2c"
+      ],
+      "counts": [
+        "float64",
+        [
+          1
+        ],
+        "6503442017f18a1924db4d1ef35c898102ae3934eacd9fc356e1f175f2f26f09"
+      ],
+      "patches": 1,
+      "pixels": "b565c44e83b1e85679bf92c276aa86840fa1fc77b215216d94674dd9c053e1e5",
+      "warnings": []
+    },
+    {
+      "rows": 7601,
+      "inputs": [
+        [
+          ">f4",
+          [
+            7601
+          ],
+          "a39b49f86b2d8295d201a00b5e0dd827109045ad86ab82db0284c306c137bf94"
+        ],
+        [
+          "float64",
+          [
+            7601
+          ],
+          "83b12e0020ebeb204f29d73355bf6419dfcd1561daf5cbca14e3227767412f77"
+        ],
+        [
+          "float64",
+          [
+            7601
+          ],
+          "895e946ef013dc3a123a700fb5da47ec104c7445c875bde4e33539eb12da38be"
+        ]
+      ],
+      "energy_edges": [
+        "float64",
+        [
+          21
+        ],
+        "6a745e399eb71dc503a81a2a90852550211a16023ac13820276752550b418d12"
+      ],
+      "time_edges": [
+        "float64",
+        [
+          2
+        ],
+        "928a0774161f5c48c9cb36bd12c3b9d550a72a56c2457ac19d0080a907a01271"
+      ],
+      "counts": [
+        "float64",
+        [
+          1
+        ],
+        "eff4b6eed7805aeb792d519d460bfc621dba4ae7982530217c7785fc7409385f"
+      ],
+      "patches": 1,
+      "pixels": "4ef302e9480cfa336ae28be543576b349a2f896e8116c37441334f828afe8021",
+      "warnings": []
+    },
+    {
+      "rows": 7334,
+      "inputs": [
+        [
+          ">f4",
+          [
+            7334
+          ],
+          "714ad0c3adadf791d2c1e0e339364f2c5dd36e132606cf5ae3a493c3c2a4dcfd"
+        ],
+        [
+          "float64",
+          [
+            7334
+          ],
+          "7610df84ef0a44cb7fc43ce1af716726a3b48994ddd5d0815dc403de65e77e25"
+        ],
+        [
+          "float64",
+          [
+            7334
+          ],
+          "03db36a2cde4b57c4d3180d127cc4db574a62401c63c2fe9afbb9dd2408e441f"
+        ]
+      ],
+      "energy_edges": [
+        "float64",
+        [
+          23
+        ],
+        "c596fff6b411e770ffa9eb4940bf092813817826ee827a374f5623a88ce28171"
+      ],
+      "time_edges": [
+        "float64",
+        [
+          2
+        ],
+        "ba81e1dc009d9b177c9db0e34e964cfd61757a0aafc91d63625e6c41c6d47b7e"
+      ],
+      "counts": [
+        "float64",
+        [
+          1
+        ],
+        "c988ea7960ce1a7a3e4459cb50985128fb8780394e8d615b1bdfdd1c963f2fc6"
+      ],
+      "patches": 1,
+      "pixels": "946434e1daa32ecf448830f0a7f9769b07f100dd904cfec3c2ab7578688ef2bf",
+      "warnings": []
+    }
+  ]
+}
