@@ -1,0 +1,47 @@
+[
+  {
+    "case": "arrival",
+    "compared_with": "astropy",
+    "events": 2048,
+    "unique": 2048,
+    "blocks": 2,
+    "transitions": 1983682,
+    "edges_sha256": "7cd67d464f0ea34d0a7f27a4131e1ed5ab1b347906fa5b089551dd169af868e1"
+  },
+  {
+    "case": "arrival",
+    "compared_with": "astropy",
+    "events": 8192,
+    "unique": 8192,
+    "blocks": 2,
+    "transitions": 22727780,
+    "edges_sha256": "34174e33fe7ed4f262368b2b6a7b72a3939d5fc98ee82e35b8eb8147bec0a38f"
+  },
+  {
+    "case": "arrival",
+    "compared_with": "astropy",
+    "events": 32768,
+    "unique": 32768,
+    "blocks": 12,
+    "transitions": 109592835,
+    "edges_sha256": "69e3471704b05a235e45cb7af738d091dfe99632e2edcac8d5670bd0547dc4eb"
+  },
+  {
+    "case": "arrival",
+    "compared_with": "rastropy",
+    "events": 1048576,
+    "unique": 1048576,
+    "blocks": 365,
+    "transitions": 4881331739,
+    "edges_sha256": "f46544ed49e41569d3538988e471a0958e23cf53a8c4e10cde2a2375f41b1d1d"
+  },
+  {
+    "case": "arrival",
+    "compared_with": "rastropy",
+    "events": 2000000,
+    "unique": 2000000,
+    "blocks": 696,
+    "transitions": 9889637081,
+    "edges_sha256": "dd2b23f1f1e3af65d284a27f28eefd29909ef6ed69e4ef11781dc98c845a0f92"
+  }
+]

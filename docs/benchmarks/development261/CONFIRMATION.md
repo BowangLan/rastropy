@@ -1,0 +1,72 @@
+# Protocol for a separate energy sample
+
+This follow-up was designed after examining the [original nine timings](REPORT.md).
+The six-round intervals on the two Astropy controls were all too wide
+or displaced. The task was selected because adaptive energy histograms
+showed large ratios in that study. This selection limits generalization.
+The new analysis leaves the original verdicts unchanged.
+
+## Frozen before measuring
+
+Use Fermi LAT week 448 from the [same pinned file](METHOD.md). Select
+the 16,384 consecutive measurements at zero-based rows
+`[3_000_000, 3_016_384)` in the ENERGY column. This interval is disjoint
+from the first two million events used for energy checks. The file's
+TIME column has already been used for the full-file minute series.
+This is a separate sample within one observation week, on the same
+machine. There is no claim of an independent observatory or host.
+
+The one endpoint starts before scope entry and ends after scope exit.
+It includes the local memory-mapped FITS open, header and length checks,
+energy slice copy, file close, `astropy.stats.histogram(bins="blocks")`
+and construction of a `QTable` with two energy boundaries, counts and
+counts per MeV. Startup, imports, the file digest, a 512-event warmup
+from the file prefix and result verification are outside the wall clock.
+Peak worker RSS through the endpoint includes this setup.
+
+Use the [dedicated runner](../../../benchmarks/photon_confirmation.py).
+An initial stock A and candidate C gate must agree on all recorded
+observations and C must record one native dispatch. Keep those two
+records outside the estimator. Then use 12 cycles, each with the six
+orders ABC, BCA, CAB, CBA, ACB and BAC. This gives 72 paired rounds
+and 218 processes including the gates. A and B are separate processes
+without Rastropy. C wraps the original import in the public scope,
+with dispatch recording off during measurement. Each process gets
+one logical CPU and thread limits of one. Run sequentially after local
+test suites, build jobs and independent grid checks have finished.
+
+Require exact agreement with the stock gate in every process on the
+post-fit input, bin edges, counts and table, including digests, units,
+shapes and dtypes. Treat warnings, a changed binding, missing worker,
+build drift, invalid timing or output disagreement as failures. Use a
+new file in exclusive creation mode. Keep every timed observation.
+No interim decision, automatic retry, outlier removal or sample extension.
+
+## Estimation
+
+The primary ratio is median(A) / median(C). The control is median(A) /
+median(B). Bootstrap whole cycles, preserving all six orders and the
+three arms within each round. Draw 12 cycles with replacement in each
+of 65,536 samples using NumPy PCG64 with seed 20261214. Take the
+linearly interpolated 2.5th and 97.5th percentiles of each ratio.
+The larger sample and cycle resampling address the short initial run
+and variation over nearby rounds. Dependence across cycles and slow
+machine drift are still possible.
+
+Retain the [same two criteria](METHOD.md). The entire stock interval
+must be inside [0.95, 1.05] and the lower speedup endpoint must reach
+100. A qualifying measurement would apply solely to this operation,
+sample and machine. It cannot replace a full project in the
+[workflow mix](../../workflow-mix.md).
+
+## Repeat
+
+Fetch the file once as in [the primary study](METHOD.md). Run from
+the repository root and choose a free logical CPU. The audit needs
+only the saved journal and the source from the measurement revision.
+
+```sh
+uv run --locked --no-sync python -m pytest -q tests/test_photon_confirmation.py
+uv run --locked --no-sync python -m benchmarks.photon_confirmation run --cpu 1 --output benchmark-results/confirmation.jsonl
+uv run --locked --no-sync python -m benchmarks.photon_confirmation audit --output benchmark-results/confirmation.jsonl
+```

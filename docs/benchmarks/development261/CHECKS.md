@@ -67,7 +67,8 @@ Three checks address different failure modes.
    counts to the executable. It compares the SHA-256 of every recovered
    edge array with stock outputs at 2,048, 8,192 and 32,768 events, then
    with the large scoped outputs. The first six checks against
-   Astropy passed. The four larger checks are still running at this revision. The standalone test compares
+   Astropy passed. [Both larger time series](grid-arrival.json) matched.
+   The energy checks are still running at this revision. The standalone test compares
    every predecessor with all pruning disabled on 60 generated series
    at five penalties each.
 

@@ -50,3 +50,6 @@ be interpreted as source fluxes. A separate check compared plots from
 four H.E.S.S. observations using Gammapy. None of these tasks meets the
 criteria for a complete [project workflow](../../workflow-mix.md).
 The qualifying count remains zero of ten, with nine required.
+
+A [separate follow-up protocol](CONFIRMATION.md) sets aside a different
+energy slice for a longer measurement. It keeps the original decisions.
