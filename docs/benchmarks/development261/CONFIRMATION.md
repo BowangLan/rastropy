@@ -87,3 +87,23 @@ same rows with the same machine, CPU 1, installed wheel, validation rules,
 order, sample size, seed and estimator. This decision was made because
 the original schedule did not finish. The two journals stay separate.
 The new invocation starts from fresh gates and uses an empty output path.
+
+## Replication log and recovery rule
+
+The separate replication started on 14 December 2026 at 19:28 UTC.
+The coordinator again exited with status 143. The first 56 records
+passed prefix validation and the complete audit refused the short
+journal. These two gates and 18 rounds end at a complete cycle.
+Their SHA-256 is `5e3faf92f9a9ae5f72de2690ff41d442a5bda40b1b9a0027ddca308b23c34ddb`.
+They are distinct from the 12 observations in the first invocation.
+
+The [continuation script](continue_trial.py) checks a prefix hash, copies
+the saved bytes into a new file and requests only the unsaved suffix of
+the frozen schedule. It uses the original worker, clock, selection, CPU,
+build, validation and order. No saved measurements are replaced. A worker
+terminated without a durable observation can have started computation
+before the interruption. There is no automatic retry. Further interruptions
+use the same rule and retain every complete record. The gaps alter timing
+conditions, so this series is diagnostic only. No result from these
+interrupted runs will qualify for the speed target, even if both numeric
+criteria are met.
