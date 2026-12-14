@@ -1,7 +1,7 @@
 # From Fermi LAT photon events to adaptive tables
 
 This study times three analyses on the public week 448 photon file.
-The [Fermi data guide](https://fermi.gsfc.nasa.gov/ssc/data/analysis/documentation/Cicerone/Cicerone_Data/LAT_Data_Columns.html)
+The [Fermi data guide](https://fermi.gsfc.nasa.gov/ssc/data/access/lat/lat_data_columns.html)
 describes the event columns. The [Astropy event segmentation API](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 and [adaptive histogram guide](https://docs.astropy.org/en/stable/visualization/histogram.html)
 motivate the operations. The [statistical model](https://arxiv.org/abs/1207.5578)

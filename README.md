@@ -113,6 +113,16 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`
+accelerates eligible `bayesian_blocks` and `histogram(bins="blocks")` calls
+through existing Astropy imports. See the [dispatch example](docs/robust-statistics.md#bayesian-blocks-contract).
+In the [Fermi LAT study](docs/benchmarks/development261/REPORT.md),
+reading 32,768 arrivals and building an adaptive table took a median
+20.54 s with Astropy and 52.31 ms with Rastropy. The full 3.78-million-event
+file grouped into complete minutes measured 5.47×. **None of the nine
+timings qualified for 100×** because stock control variation exceeded
+the preset limit. Separate untimed checks cover two million unbinned photons.
+
 For numeric timestamps, `with rastropy.accelerate_time_strings():`
 accelerates eligible calls to `Time.strftime`, `Time.strptime` and ISO
 conversion on existing Astropy classes. See the [example](docs/time.md#parsing-and-formatting-numeric-timestamps)

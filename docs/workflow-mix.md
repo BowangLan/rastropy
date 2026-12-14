@@ -50,6 +50,14 @@ projects already represented above.
 
 ## Additional survey operations
 
+The [photon study](benchmarks/development261/REPORT.md) uses
+[Astropy's adaptive histogram workflow](https://docs.astropy.org/en/stable/visualization/histogram.html)
+on public Fermi LAT data. A separate check uses
+[Gammapy's event lists](https://docs.gammapy.org/2.0/api/gammapy.data.EventList.html)
+and four H.E.S.S. Crab observations to compare plots and data.
+The check supplies adaptive energy edges to Gammapy. Neither task
+replays the selected spectral fitting tutorial or adds a project vote.
+
 The [NEOWISE and Fermi study](benchmarks/development252/REPORT.md)
 examines TDB scale conversion with two different timestamp distributions.
 [Astropy's time guide](https://docs.astropy.org/en/stable/time/)

@@ -1,0 +1,102 @@
+[
+  {
+    "case": "arrival",
+    "events": 1048576,
+    "unique": 1048576,
+    "blocks": 365,
+    "input_sha256": "92b24ae96716b95c1ac03cb77ee9baf3c1c272eca8cf4f90e4429420c9e91314",
+    "edges_sha256": "f46544ed49e41569d3538988e471a0958e23cf53a8c4e10cde2a2375f41b1d1d",
+    "restricted_coordinates": 8555,
+    "restricted_transitions": 36589735,
+    "restricted_traceback_equal": true,
+    "alternatives": {
+      "insert": {
+        "count": 1048211,
+        "max_gain": -0.040624809538712725
+      },
+      "delete": {
+        "count": 364,
+        "max_gain": -0.03313153782983136
+      },
+      "move": {
+        "count": 2092303,
+        "max_gain": -1.5711793821537867e-05
+      }
+    }
+  },
+  {
+    "case": "arrival",
+    "events": 2000000,
+    "unique": 2000000,
+    "blocks": 696,
+    "input_sha256": "02e1e638f06341ff5f8ddf96d1946ccba21bc63d43154391edeef9a2a0f51c46",
+    "edges_sha256": "dd2b23f1f1e3af65d284a27f28eefd29909ef6ed69e4ef11781dc98c845a0f92",
+    "restricted_coordinates": 8858,
+    "restricted_transitions": 39227653,
+    "restricted_traceback_equal": true,
+    "alternatives": {
+      "insert": {
+        "count": 1999304,
+        "max_gain": -0.15412150013253267
+      },
+      "delete": {
+        "count": 695,
+        "max_gain": -0.034438959027284
+      },
+      "move": {
+        "count": 3992624,
+        "max_gain": -1.5711793821537867e-05
+      }
+    }
+  },
+  {
+    "case": "spectrum",
+    "events": 1048576,
+    "unique": 1035593,
+    "blocks": 87,
+    "input_sha256": "12b390a42a33e053cefb86ceb93562f5a66d3944b9e95c964a8012eaf433f4ec",
+    "edges_sha256": "4a6b4e40a18c9881458f2bfc7eb1c49111fa90ec121e3fe2910311d6aefde971",
+    "restricted_coordinates": 8242,
+    "restricted_transitions": 33961161,
+    "restricted_traceback_equal": true,
+    "alternatives": {
+      "insert": {
+        "count": 1035506,
+        "max_gain": -0.5049526503571542
+      },
+      "delete": {
+        "count": 86,
+        "max_gain": -1.8393122431007214
+      },
+      "move": {
+        "count": 2070990,
+        "max_gain": -0.00260644662193954
+      }
+    }
+  },
+  {
+    "case": "spectrum",
+    "events": 2000000,
+    "unique": 1952916,
+    "blocks": 117,
+    "input_sha256": "f68c798473f0282199a1849333661987e91864da3b83bec553a1e7df78462969",
+    "edges_sha256": "cf000733eefb915909ea5c0aeb73b9134aa54c1394eca381d1954d4b3c9e30f0",
+    "restricted_coordinates": 8288,
+    "restricted_transitions": 34341328,
+    "restricted_traceback_equal": true,
+    "alternatives": {
+      "insert": {
+        "count": 1952799,
+        "max_gain": -0.8323360961148865
+      },
+      "delete": {
+        "count": 116,
+        "max_gain": -0.3407117340248078
+      },
+      "move": {
+        "count": 3905581,
+        "max_gain": -2.666065120138228e-05
+      }
+    }
+  }
+]

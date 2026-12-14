@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Adaptive photon tables
+
+The [Fermi study](benchmarks/development261/REPORT.md) compares
+arrival times, adaptive energy histograms and one-minute counts
+on the same event list. The [runner](benchmarks/development261/METHOD.md)
+measures warm local FITS access through a table with physical units.
+The [large-input checks](benchmarks/development261/CHECKS.md)
+compare two searches on up to two million unbinned events.
+
 ## Python datetime and timedelta conversion
 
 The [NEOWISE and Fermi study](benchmarks/development257/REPORT.md)

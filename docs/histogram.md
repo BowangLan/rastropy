@@ -84,13 +84,13 @@ cases retain that function's reference fallback. After block selection, requeste
 range endpoints replace the first/last edges exactly as Astropy does. Histogram
 counting of the resulting adaptive edges uses NumPy.
 
-This composition closes the internal-callback gap in which Astropy's histogram
-function called its own reference Bayesian Blocks despite importing the public
-function through rastropy. The DP's own dispatch audit records the actual
-native/reference route; a native win is never inferred solely from the requested
-bin method. The algorithm remains quadratic in the number of unique events.
-Large aggregate datasets should be benchmarked as their actual independent event
-series, rather than claiming that a single million-event DP is efficient.
+With existing Astropy imports, wrap the call in
+`with rastropy.accelerate_bayesian_blocks():`. This reaches the same search
+through the original `Events` class. The [example](robust-statistics.md#bayesian-blocks-contract)
+shows how to check dispatch. Pruning can discard most candidate starts, but
+the worst case remains quadratic in the number of distinct coordinates.
+The [Fermi study](benchmarks/development261/REPORT.md) separates fully
+timed Astropy comparisons from untimed checks at larger sizes.
 
 ## Other rules, callbacks and proof gaps
 
