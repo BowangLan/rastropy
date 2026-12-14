@@ -61,8 +61,10 @@ directions = catalog.transform_to(GCRS(obstime=t))
 With existing Astropy imports, use `accelerate_observing()` around the
 transformation. Both paths evaluate the Earth and observer once per
 distinct exposure and correct each individual direction. They require
-at least 256 unmasked directions without distances, a fixed observer
-and identical grouping by both TT and TDB date pairs. General frame
+at least 256 unmasked directions without distances and identical
+grouping by both TT and TDB date pairs. The observer can be fixed or
+have a different position and velocity at each exposure. Every component
+must match exactly within an exposure. General frame
 transforms continue through Astropy. See the
 [numerical argument and limits](benchmarks/development263/PROOF.md).
 

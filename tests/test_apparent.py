@@ -13,6 +13,7 @@ from astropy.coordinates import (
     GCRS,
     ICRS,
     CartesianRepresentation,
+    EarthLocation,
     SkyCoord,
     solar_system_ephemeris,
 )
@@ -363,3 +364,68 @@ def test_original_row_count_on_custom_helpers(name, monkeypatch):
     with r.accelerate_observing(), r.capture_dispatch() as calls:
         assert observable(*inputs()) == expected
     assert shapes == [256] and not calls[ROUTE]
+
+
+@pytest.mark.parametrize("method", ["scope", "local"])
+@pytest.mark.parametrize("shape", [(257,), (19, 17), (4, 9, 8)])
+@pytest.mark.parametrize("motion", ["position", "velocity", "both"])
+def test_ground_site_at_repeated_epochs(method, shape, motion):
+    place = EarthLocation.from_geodetic(-155.47 * u.deg, 19.82 * u.deg, 4139 * u.m)
+    cls = Local if method == "local" else SkyCoord
+
+    def make():
+        sky, frame = inputs(cls, shape)
+        pos, vel = place.get_gcrs_posvel(frame.obstime)
+        attrs = {}
+        if motion != "velocity":
+            attrs["obsgeoloc"] = pos
+        if motion != "position":
+            attrs["obsgeovel"] = vel
+        return sky, GCRS(obstime=frame.obstime, **attrs)
+
+    with r.use_backend("astropy"):
+        expected = observable(*make())
+    scope = r.accelerate_observing if method == "scope" else nullcontext
+    with scope(), r.capture_dispatch() as calls:
+        assert observable(*make()) == expected
+    assert calls[ROUTE] == 1
+
+
+@pytest.mark.parametrize("kind", ["position", "velocity", "negative_zero", "nonfinite", "limit"])
+def test_inconsistent_group_or_unphysical_observer(kind):
+    def make():
+        sky, frame = inputs()
+        x = np.zeros((3, sky.size))
+        v = np.zeros_like(x)
+        x[0] = 1000.0 + np.arange(sky.size) % 5
+        v[1] = -100.0 + np.arange(sky.size) % 5
+        if kind == "position":
+            x[0, -1] = np.nextafter(x[0, -1], np.inf)
+        elif kind == "velocity":
+            v[1, -1] = np.nextafter(v[1, -1], np.inf)
+        elif kind == "negative_zero":
+            v[2, -1] = -0.0
+        elif kind == "nonfinite":
+            x[1, -1] = np.nan
+        else:
+            x[0] = np.nextafter(1e8, np.inf)
+        return sky, GCRS(obstime=frame.obstime, obsgeoloc=x * u.m, obsgeovel=v * u.m / u.s)
+
+    expected = observable(*make())
+    with r.accelerate_observing(), r.capture_dispatch() as calls:
+        assert observable(*make()) == expected
+    assert not calls[ROUTE]
+
+
+def test_sensor_chunk_boundary_and_signed_zero():
+    from rastropy._apparent import _observer_vector
+
+    n = 65537
+    labels = np.arange(n, dtype=np.int32) % 4
+    plan = np.arange(4), labels
+    xyz = np.array([labels, -labels, np.zeros(n)], dtype="f8")
+    pos = CartesianRepresentation(xyz, unit=u.m, copy=False)
+    selected = _observer_vector(pos, (n,), plan, 1e8)
+    assert selected.tobytes() == xyz[:, :4].T.tobytes()
+    xyz[2, -1] = -0.0
+    assert _observer_vector(pos, (n,), plan, 1e8) is None

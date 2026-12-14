@@ -154,6 +154,35 @@ def _dates(pair, shape):
     return epochs._INDEX(a.ravel(), b.ravel(), epochs._EMPTY, epochs._EMPTY)
 
 
+def _observer_vector(vector, shape, plan, limit):
+    xyz = vector.get_xyz(xyz_axis=-1).value
+    if not vector.shape:
+        return xyz if np.all(np.abs(xyz) <= limit) else None
+    if (
+        type(xyz) is not np.ndarray
+        or xyz.dtype != np.float64
+        or xyz.dtype.metadata is not None
+        or xyz.shape != (*shape, 3)
+        or not xyz.flags.aligned
+    ):
+        return None
+    first, labels = plan
+    # A terrestrial site moves in GCRS. Require the actual components to
+    # agree bit for bit inside each TT group, even for signed zeros. Bound
+    # the temporary gather rather than expanding a second observer array.
+    rows = xyz.reshape(-1, 3)
+    representatives = rows[first]
+    if not np.all(np.abs(representatives) <= limit):
+        return None
+    bits = rows.view(np.uint64)
+    packed = representatives.view(np.uint64)
+    for start in range(0, len(labels), 65536):
+        block = slice(start, start + 65536)
+        if not np.array_equal(bits[block], packed[labels[block]]):
+            return None
+    return representatives
+
+
 def _compact(frame, cache):
     # Request the original time scales in ErfaAstrom.apcs order. In particular
     # two equal TT rows can carry different user-supplied TDB corrections.
@@ -162,9 +191,9 @@ def _compact(frame, cache):
     tt_plan = _dates(tt, t.shape)
     if tt_plan is None or tt_plan[0].size > t.size // 2:
         return None
-    xyz = frame.obsgeoloc.get_xyz(xyz_axis=-1).value
-    velocity = frame.obsgeovel.get_xyz(xyz_axis=-1).value
-    if not (np.all(np.abs(xyz) <= 1e8) and np.all(np.abs(velocity) <= 1e5)):
+    xyz = _observer_vector(frame.obsgeoloc, t.shape, tt_plan, 1e8)
+    velocity = _observer_vector(frame.obsgeovel, t.shape, tt_plan, 1e5)
+    if xyz is None or velocity is None:
         return None
     observer = astrometry.pav2pv(xyz, velocity)
     solar_system_ephemeris.get()
@@ -210,7 +239,11 @@ def _calculate(source, frame, owner, cache):
     ):
         return None
     for vector in (frame.obsgeoloc, frame.obsgeovel):
-        if type(vector) is not CartesianRepresentation or vector.shape or vector.differentials:
+        if (
+            type(vector) is not CartesianRepresentation
+            or vector.shape not in ((), t.shape)
+            or vector.differentials
+        ):
             return None
         if any(type(getattr(vector, k)) is not u.Quantity for k in vector.components):
             return None

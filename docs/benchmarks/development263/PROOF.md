@@ -22,7 +22,12 @@ would call `ldsun` with a distance-dependent limiter near the Sun.
   and observation times have identical shapes, rank 1–3 and 256 to
   4,194,304 elements. Time is an ordinary unmasked Astropy or local Time
   in UTC, TAI, TT or TDB with no attached location.
-* Single Cartesian observer position and velocity with ordinary components.
+* Cartesian observer position and velocity with ordinary components.
+  Each vector is either scalar or a native float64 array matching the time
+  shape. For each position and velocity component every row must have
+  the same bits as its group's first row. The fixed-observer benchmark
+  wheel admitted only scalar vectors. The site extension described below
+  also checks array-valued vectors.
   Component bounds in the frame's units are 100,000,000 m and 100,000 m/s.
   ERFA must produce identity BPN matrices. The native check further bounds
   the Sun distance to 0.5–1.5 au, speed to 0.01 c and inverse Lorentz
@@ -47,8 +52,11 @@ stencil may independently qualify.
    a TT group causes delegation. No elapsed-time tolerance is used.
 2. **Observer.** Assume deterministic row-local EPV00 and APCS on the
    admitted range, with unchanged numerical controls. The four date
-   words and scalar observer arguments of any row equal those of its
-   representative. Thus the selected Earth vectors and astrometric
+   words of each row agree with those of its representative. Scalar
+   observer components broadcast. For arrays a separate scan verifies
+   equality of all three position and all three velocity words per group.
+   Consequently each row has the same APCS arguments as its representative.
+   Thus the selected Earth vectors and astrometric
    fields equal those from independent evaluations. Each detection keeps
    its own direction and receives its own group's fields. No interpolation
    or averaging occurs.
@@ -97,3 +105,25 @@ or monkeypatch behavior and concurrent mutation remain unresolved. Use
 synchronous scopes, without interleaving async tasks. Reflection can see
 the wrappers. The local SkyCoord class retains distinct identity and
 pickle representation. No result here establishes population coverage.
+
+## Ground-based observing
+
+[Astroplan 0.10.1](https://github.com/astropy/astroplan/blob/v0.10.1/astroplan/constraints.py#L503-L505)
+computes the angle from the observer's Sun to the targets. Even a
+stationary observatory has time-dependent GCRS position and velocity.
+The extra observer comparison works in blocks of 65,536 detections.
+It checks the actual supplied numbers, without inferring an observer
+from a telescope name or treating equal timestamps alone as sufficient.
+A one-bit change in the last row, including a zero sign change, forces
+the original position transform.
+
+The [optional integration test](test_astroplan.py) uses Astroplan's
+unmodified solar constraint with two terrestrial sites and 513 targets.
+It checks masks, the missing-bounds failure, warnings, source positions,
+time arrays and cache keys. This is a constraint comparison, separate
+from a complete observing schedule and from the geocentric timing study.
+
+```sh
+uv run --locked --no-sync --with numpy==2.5.5 --with astroplan==0.10.1 \
+  --with matplotlib==3.10.9 python -m pytest -q docs/benchmarks/development263/test_astroplan.py
+```
