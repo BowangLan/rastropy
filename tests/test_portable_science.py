@@ -1,13 +1,14 @@
 """Public operations on every supported interpreter, including guarded fallbacks."""
 
 import io
+import sys
 from contextlib import nullcontext
 
 import numpy as np
 import pytest
 from astropy import units as u
 from astropy.coordinates import SkyCoord
-from astropy.cosmology import Planck18
+from astropy.cosmology import FlatLambdaCDM, Planck18
 from astropy.io import fits
 from astropy.nddata import block_reduce
 from astropy.stats import sigma_clip
@@ -115,7 +116,22 @@ def test_portable_scopes_match_stock_apis(scope, public, dtype):
         assert error[0] is ValueError and "Unable to avoid copy" in error[1]
     else:
         assert error is None
-    for factory in (getattr(rastropy, scope), nullcontext):
+    if scope == "accelerate_cosmology" and sys.version_info[:2] != (3, 12):
+        from rastropy.cosmology import FlatLambdaCDM as Local
+
+        with pytest.raises(RuntimeError, match="requires audited CPython3.12"):
+            with rastropy.accelerate_cosmology():
+                pytest.fail("Unexpected admission on an unsupported interpreter")
+        # The explicit scope declines this runtime. Exercise the local API and
+        # verify that the failed scope left the original Planck18 method intact.
+        params = dict(H0=67.7, Om0=0.31, Tcmb0=2.725)
+        measured = Local(**params).comoving_distance(x)
+        stock = FlatLambdaCDM(**params).comoving_distance(x)
+        assert_parity(measured, stock, rtol=2e-10, atol=2e-11)
+        factories = (nullcontext,)
+    else:
+        factories = (getattr(rastropy, scope), nullcontext)
+    for factory in factories:
         with factory():
             actual, failure, observed = outcome(lambda: public(x))
         assert (failure, observed) == (error, warnings)
