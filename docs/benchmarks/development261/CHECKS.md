@@ -20,6 +20,16 @@ digests. These checks overlap and should not be added into one test count.
 | [API inventory](../../../checks/public_api/README.md) | Both modes matched on all 260 examples. Three automatic cases recorded Rust dispatches locally. Optional CCDProc tests passed 378 cases separately. |
 | Packaging and compatibility | Verified 157 files in the source distribution. The statistics qualification suite passed 982 tests with six warnings on the new extension and local math library. |
 
+The complete local wheel run at the benchmark revision had 22,069
+passes, 389 passing subtests, 11 warnings and two skips for the CCDProc
+modules exercised separately. It included Lightkurve and the offline
+Kepler file. The [follow-up revision](https://github.com/BowangLan/rastropy/actions/runs/49366809683)
+added 12 passing measurement checks. Its main CI run passed 21,068
+tests with 992 skips and 389 passing subtests. CI recorded two Rust
+dispatching examples in the 260-name automatic suite. The Git install
+in a fresh uv project reproduced the documented example with two Rust
+dispatches and 6,000 events.
+
 ## Crab event lists
 
 The [downstream script](crab.py) reads four checksummed public
@@ -66,11 +76,17 @@ Three checks address different failure modes.
    Astropy and sends only that penalty, the length array and cumulative
    counts to the executable. It compares the SHA-256 of every recovered
    edge array with stock outputs at 2,048, 8,192 and 32,768 events, then
-   with the large scoped outputs. The first six checks against
-   Astropy passed. [Both larger time series](grid-arrival.json) matched.
-   The energy checks are still running at this revision. The standalone test compares
+   with the large scoped outputs. All six direct Astropy checks and
+   all four large comparisons matched. The standalone test compares
    every predecessor with all pruning disabled on 60 generated series
    at five penalties each.
+
+| Search | Input events | Unique coordinates | Blocks | Segments evaluated | Edge digest |
+|---|---:|---:|---:|---:|---|
+| [Arrival times](grid-arrival.json) | 1,048,576 | 1,048,576 | 365 | 4,881,331,739 | matched |
+| [Arrival times](grid-arrival.json) | 2,000,000 | 2,000,000 | 696 | 9,889,637,081 | matched |
+| [Energy](grid-spectrum.json) | 1,048,576 | 1,035,593 | 87 | 24,989,649,735 | matched |
+| [Energy](grid-spectrum.json) | 2,000,000 | 1,952,916 | 117 | 87,873,300,247 | matched |
 
 To see why the third check works in exact arithmetic, write F(i,k) for
 unpenalized fitness and B(i) for the optimal penalized prefix score.
@@ -104,7 +120,7 @@ uv run --locked --no-sync python -m pytest -q tests/test_event_blocks.py tests/t
 
 With the pinned Fermi file from [the method](METHOD.md), run the untimed
 checks separately from performance measurements. The standalone searches
-can take many minutes. The two million row fast path needs the precise
+can take many minutes. The fast path for two million rows needs the precise
 [native profile](../../robust-statistics.md#bayesian-blocks-contract).
 
 ```sh
@@ -115,6 +131,7 @@ benchmark-results/test-pelt
 rustc -O --edition=2021 "$study/pelt.rs" -o benchmark-results/pelt
 for case in arrival spectrum; do
   uv run --locked --no-sync python "$study/verify_grid.py" benchmark-results/pelt "$case" --scale benchmark-results/scale.json > "benchmark-results/grid-$case.json"
+  cmp "$study/grid-$case.json" "benchmark-results/grid-$case.json"
 done
 ```
 

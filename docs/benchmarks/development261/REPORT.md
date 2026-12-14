@@ -42,8 +42,10 @@ events. At the larger size the arrival search found 696 blocks on two
 million distinct times. Energy gave 117 blocks on 1,952,916 distinct
 energies. None of 18,098,579 individual boundary edits improved the
 penalized Astropy score across these four partitions. Restricted searches
-covering 144,119,877 transitions selected identical boundaries. A full
-unpruned Astropy search was not run at these sizes.
+covering 144,119,877 transitions selected identical boundaries. A second
+full-grid algorithm independently evaluated 127,633,918,802 segments
+across the four inputs. Its [recovered edges](CHECKS.md#tests-beyond-the-timed-unbinned-range)
+matched exactly. A full unpruned Astropy search was not run at these sizes.
 
 The inputs overlap. These are exploratory detector products and cannot
 be interpreted as source fluxes. A separate check compared plots from

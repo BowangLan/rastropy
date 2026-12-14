@@ -70,3 +70,20 @@ uv run --locked --no-sync python -m pytest -q tests/test_photon_confirmation.py
 uv run --locked --no-sync python -m benchmarks.photon_confirmation run --cpu 1 --output benchmark-results/confirmation.jsonl
 uv run --locked --no-sync python -m benchmarks.photon_confirmation audit --output benchmark-results/confirmation.jsonl
 ```
+
+## Interruption and separate replication
+
+The [first invocation](raw/interrupted.jsonl) at
+[the frozen revision](https://github.com/BowangLan/rastropy/commit/08a7d5a8ad9e0329d687d97a2928ef6e05eddde1)
+started at 19:26 UTC on 14 December 2026. It exited with status 143.
+There was no traceback and the origin of the termination is unknown.
+All 12 durable records, two gates and ten timed observations, passed
+prefix validation. The last complete record was C in zero-based round 3.
+The complete audit rejected the journal as incomplete. No ratio, interval
+or qualification decision was made from these observations.
+
+The replication is a separate invocation of the exact same runner on the
+same rows with the same machine, CPU 1, installed wheel, validation rules,
+order, sample size, seed and estimator. This decision was made because
+the original schedule did not finish. The two journals stay separate.
+The new invocation starts from fresh gates and uses an empty output path.

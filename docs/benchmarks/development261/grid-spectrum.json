@@ -1,0 +1,47 @@
+[
+  {
+    "case": "spectrum",
+    "compared_with": "astropy",
+    "events": 2048,
+    "unique": 2048,
+    "blocks": 11,
+    "transitions": 784870,
+    "edges_sha256": "e4af4f3cea4d7a02d178be0daa5d72ca8e5560f045e0f6f985065e5fbd505839"
+  },
+  {
+    "case": "spectrum",
+    "compared_with": "astropy",
+    "events": 8192,
+    "unique": 8192,
+    "blocks": 18,
+    "transitions": 8426544,
+    "edges_sha256": "14c0d5b6ab7728cec34d096f74ae3d2e0d31a8809aba204a8f043fcd3e030e5b"
+  },
+  {
+    "case": "spectrum",
+    "compared_with": "astropy",
+    "events": 32768,
+    "unique": 32749,
+    "blocks": 26,
+    "transitions": 90677320,
+    "edges_sha256": "30bb9f34288539cb3de5c94721ef7cc836e2bc160d8e7ad57f71271ab0ed6fec"
+  },
+  {
+    "case": "spectrum",
+    "compared_with": "rastropy",
+    "events": 1048576,
+    "unique": 1035593,
+    "blocks": 87,
+    "transitions": 24989649735,
+    "edges_sha256": "4a6b4e40a18c9881458f2bfc7eb1c49111fa90ec121e3fe2910311d6aefde971"
+  },
+  {
+    "case": "spectrum",
+    "compared_with": "rastropy",
+    "events": 2000000,
+    "unique": 1952916,
+    "blocks": 117,
+    "transitions": 87873300247,
+    "edges_sha256": "cf000733eefb915909ea5c0aeb73b9134aa54c1394eca381d1954d4b3c9e30f0"
+  }
+]
