@@ -7,6 +7,17 @@ The source distribution verifier compared 160 source files. The statistical
 path tied to a qualified binary was retested on that binary before its
 identity was added to the allowlist.
 
+The first installed-wheel run collected the old import and native buffer
+inventories. It finished with 22,209 passes, two skips and two failures.
+The same inventory failures appeared in [CI](https://github.com/BowangLan/rastropy/actions/runs/49386816633).
+After adding `get_sun` and four `epoch_rows` buffers to those checks,
+both affected files passed locally (255 tests), and the [corrected CI run](https://github.com/BowangLan/rastropy/actions/runs/49388444751)
+passed on CPython 3.11, 3.12 and 3.13. The extra CCDProc run below
+covered the two deferred modules. A fresh consumer installed the public
+[benchmark revision](https://github.com/BowangLan/rastropy/commit/a224b088a1653c82eab071c28a87c35e1084342c)
+via `uv add` with the Git revision pinned. The example reached both
+scoped routes and direct solar evaluation, matching Astropy Cartesian values.
+
 | Check | Outcome |
 |---|---|
 | Rust unit tests | 249 passed including the new [date indexing cases](../../../rust/src/epoch_rows.rs) |
