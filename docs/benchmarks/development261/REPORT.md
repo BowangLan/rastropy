@@ -53,5 +53,9 @@ four H.E.S.S. observations using Gammapy. None of these tasks meets the
 criteria for a complete [project workflow](../../workflow-mix.md).
 The qualifying count remains zero of ten, with nine required.
 
-A [separate follow-up protocol](CONFIRMATION.md) sets aside a different
-energy slice for a longer measurement. It keeps the original decisions.
+The [separate follow-up](CONFIRMATION.md#diagnostic-outcome) used a
+disjoint slice of 16,384 photon energies. After interruptions, all 72
+diagnostic rounds were recorded. The ratio of medians was 225.48×,
+but the stock interval of 0.979–1.063 exceeded the upper limit of 1.05.
+This series is ineligible for a speed claim and leaves the nine original
+measurements unchanged.

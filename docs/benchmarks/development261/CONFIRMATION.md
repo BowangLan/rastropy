@@ -107,3 +107,40 @@ use the same rule and retain every complete record. The gaps alter timing
 conditions, so this series is diagnostic only. No result from these
 interrupted runs will qualify for the speed target, even if both numeric
 criteria are met.
+
+## Diagnostic outcome
+
+All 218 records are available in the [replication journal](raw/confirmation.jsonl).
+The first continuation started at 19:36 UTC and also exited with status
+143, after five additional records. The prefix of 61 records ends with
+C in zero-based round 19. Its SHA-256 is
+`c2dd6baddf5835731231ed92d9e004efe5a75123ff2f8bcc808a4d830f1a6556`.
+The second continuation ran from 19:37 to 19:54 UTC. Both prefix hashes
+match. Every saved position appears once and in the original order.
+The interrupted initial invocation remains separate. It has the same
+observations for its 12 corresponding positions.
+
+**The numeric stock control also failed.** The 16,384 energy values
+had 16,380 unique coordinates. All processes agreed on 19 blocks,
+counts, units, arrays and table observations. The median wall times
+from opening the scope through the completed table were 7.105 s in A,
+6.906 s in B and 31.512 ms in C. Maximum process RSS through this endpoint
+was 61.75 MiB, 61.71 MiB and 65.41 MiB, respectively.
+
+| Comparison | Ratio of medians | Cycle bootstrap 95% interval | Numeric criterion |
+|---|---:|---:|---|
+| A/C | 225.48× | 206.33–239.42× | Lower endpoint reached 100× |
+| A/B | 1.029 | 0.979–1.063 | Upper endpoint exceeded 1.05 |
+
+The [summary](confirmation.json) and [verification script](verify_confirmation.py)
+retain the failed decision. The script checks that the short journals are
+rejected, verifies the preserved bytes, compares the two sets of scientific
+outputs and recomputes the percentiles with a second indexing scheme.
+Bootstrap resampling preserves complete cycles. It cannot reconstruct
+the timing conditions that would have prevailed without the interruptions.
+
+```sh
+study=docs/benchmarks/development261
+uv run --locked --no-sync python "$study/verify_confirmation.py"
+uv run --locked --no-sync python -m benchmarks.photon_confirmation audit --output "$study/raw/confirmation.jsonl" | cmp - "$study/confirmation.json"
+```
