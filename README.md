@@ -120,6 +120,9 @@ measured 123.4 seconds for stock Astropy and 2.05 seconds with observing
 and time acceleration from Parquet to 732,246 solar separations. The
 stock controls exceeded the stability limit at all three sizes. These
 medians are diagnostic. No full separation workflow qualified for 100×.
+The [solar ephemeris table](docs/benchmarks/development262/EPHEMERIS.md#results)
+follow-up clocked 23.48 ms versus about 6.2 seconds for 65,536 rows.
+It also missed the preregistered stock-control limit.
 
 For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`
 accelerates eligible `bayesian_blocks` and `histogram(bins="blocks")` calls

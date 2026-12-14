@@ -1,5 +1,6 @@
 """Check the follow-up experiment with synthetic data and injected journal errors."""
 
+import sys
 from collections import Counter
 from contextlib import nullcontext
 from copy import deepcopy
@@ -24,7 +25,8 @@ def test_balanced_blocks():
             assert Counter(pos) == Counter("AABBCC")
 
 
-def test_end_to_end_and_controls(tmp_path, monkeypatch):
+@pytest.fixture
+def records(tmp_path, monkeypatch):
     pa = pytest.importorskip("pyarrow")
     pq = pytest.importorskip("pyarrow.parquet")
     monkeypatch.setattr(study, "N", 8192)
@@ -52,6 +54,29 @@ def test_end_to_end_and_controls(tmp_path, monkeypatch):
                 routes=[[*k, v] for k, v in calls.items()] if job == [-1, "C"] else [],
             )
         )
+    return rows
+
+
+def test_end_to_end_admission(records):
+    routes = records[2]["routes"]
+    assert ["coordinates.get_sun", "rust", "distinct TDB dates", 1] in routes
+    # The scale accelerator explicitly admits CPython 3.12 only. A portable
+    # run must agree scientifically and fail performance admission on fallback.
+    if sys.version_info[:2] == (3, 12):
+        assert study.summary(records)["passes"]
+    else:
+        assert not any(route[0] == "time.scale" for route in routes)
+        with pytest.raises(ValueError, match="missing dispatch"):
+            study.summary(records)
+
+
+def test_synthetic_controls(records):
+    rows = records
+    # This fixture tests the journal independently of the local interpreter.
+    rows[2]["routes"] = [
+        ["coordinates.get_sun", "rust", "distinct TDB dates", 1],
+        ["time.scale", "rust", "utctdb", 1],
+    ]
     assert study.summary(rows)["passes"]
     with pytest.raises(ValueError, match="incomplete"):
         study.summary(rows[:-1])

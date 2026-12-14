@@ -40,6 +40,15 @@ A separate Fermi control with 8,192 distinct observation times returned
 the same positions with no row reuse. The observed ratio was 0.97×,
 with an interval spanning one. This path can add overhead.
 
+## Separate ephemeris table
+
+The [60-round follow-up](EPHEMERIS.md#results) used a second catalog
+partition. Reading 65,536 timestamps and constructing a solar ephemeris
+table took 23.48 ms with the direct path and 6.23 s and 6.16 s with stock.
+The two measured ratios exceeded 260×. The stock interval reached 1.058
+against a 1.05 limit, so the result remains diagnostic. This table
+omits source directions and their transformation to GCRS.
+
 ## Observing plans
 
 With [Astroplan](https://astroplan.readthedocs.io/en/stable/tutorials/scheduling.html),

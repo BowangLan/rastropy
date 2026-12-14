@@ -47,7 +47,10 @@ the unstable controls in the earlier experiment.
 ## Reproduce
 
 Use the [uv environment](METHOD.md#reproduction-with-uv) and an available
-logical CPU. The [runner](../../../benchmarks/solar_ephemeris.py) requires
+logical CPU. Timing admission requires the locked CPython 3.12 runtime.
+The scale accelerator delegates on 3.11 and 3.13. The portable tests
+require matching science outputs and reject timing records from this fallback.
+The [runner](../../../benchmarks/solar_ephemeris.py) requires
 a new journal path. The [tests](../../../tests/test_solar_ephemeris.py)
 use synthetic timestamps, inject bad results and generate an unstable
 control.
@@ -56,4 +59,33 @@ control.
 uv run --locked --no-sync python -m benchmarks.solar_ephemeris fetch
 uv run --locked --no-sync python -m benchmarks.solar_ephemeris run --cpu 2
 uv run --locked --no-sync python -m benchmarks.solar_ephemeris audit
+```
+
+## Results
+
+The [protocol and runner](https://github.com/BowangLan/rastropy/tree/4a208b505f9053d6e96b4180b984e0a58aa6acec)
+were public before timing. All three initial records and all 180 timed
+records matched the stock table and checked state. The timing run used
+the same release wheel and CPU as the separation study. It ran to
+completion in one attempt.
+
+| Comparison | Median times | Ratio | Paired 95% interval |
+|---|---:|---:|---:|
+| Stock A / Stock B | 6,233.06 ms / 6,157.11 ms | 1.012× | 0.974–1.058× |
+| Stock A / Direct | 6,233.06 ms / 23.48 ms | 265.41× | 242.60–288.81× |
+| Stock B / Direct | 6,157.11 ms / 23.48 ms | 262.18× | 241.00–282.84× |
+
+**The result did not qualify.** Both candidate comparisons cleared the
+speed floor. The upper stock endpoint exceeded 1.05. The control limit
+and planned sample count stayed fixed. Peak RSS was 194.4, 194.5 and
+184.0 MiB for A, B and C. The experiment establishes neither stable
+100× behavior across hosts nor performance on source-specific transforms.
+
+To regenerate the [summary](ephemeris.json) from the [journal](raw/ephemeris.jsonl)
+without downloading the source data, run the following from the repository root.
+
+```sh
+study=docs/benchmarks/development262
+uv run --locked --no-sync python -m benchmarks.solar_ephemeris audit \
+  --output "$study/raw/ephemeris.jsonl" | cmp - "$study/ephemeris.json"
 ```
