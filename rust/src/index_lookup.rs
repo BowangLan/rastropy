@@ -11,6 +11,30 @@ const MAX_CELLS: usize = 32_000_000;
 const MAX_REQUESTS: usize = 2_000_000;
 const MAX_MATCHES: usize = 4_000_000;
 const MAX_WIDTH: usize = 4;
+const LANES: usize = 8;
+
+// Interleave independent probes on one thread. At every step each true
+// lower bound lies in [base, base + len], including the past-end value.
+// Keep the same interval length for every lane, even on odd-sized inputs.
+fn lower_bounds(keys: &[i64], queries: &[i64]) -> [usize; LANES] {
+    debug_assert!(!keys.is_empty() && queries.len() == LANES);
+    let mut bases = [0; LANES];
+    let mut len = keys.len();
+    while len > 1 {
+        let mid = len / 2;
+        for lane in 0..LANES {
+            let probe = bases[lane] + mid;
+            if keys[probe] < queries[lane] {
+                bases[lane] = probe;
+            }
+        }
+        len -= mid;
+    }
+    for lane in 0..LANES {
+        bases[lane] += usize::from(keys[bases[lane]] < queries[lane]);
+    }
+    bases
+}
 
 fn ordered(keys: &[i64], n: usize) -> bool {
     for (j, pair) in keys[..n].windows(2).enumerate() {
@@ -54,13 +78,21 @@ fn matches(
     }
     let mut out = Vec::new();
     out.try_reserve_exact(count).ok()?;
+    let mut starts = [0; LANES];
     for j in 0..count {
         let (mut lo, mut hi) = (0, n);
         for col in 0..width {
             let key = requests[col * count + j];
             let begin = col * n;
             let segment = &keys[begin + lo..begin + hi];
-            let first = segment.partition_point(|v| *v < key);
+            let first = if width == 1 && j < count - count % LANES {
+                if j % LANES == 0 {
+                    starts = lower_bounds(keys, &requests[j..j + LANES]);
+                }
+                starts[j % LANES]
+            } else {
+                segment.partition_point(|v| *v < key)
+            };
             if segment.get(first) != Some(&key) {
                 // Delegate the entire operation so the original implementation
                 // chooses the exception type, key string, and first miss.
@@ -121,6 +153,43 @@ pub fn index_lookup<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interleaved_lower_bounds_cover_every_insertion_position() {
+        for n in 1..=257 {
+            let keys: Vec<i64> = (0..n).map(|x| (x / 3) * 2).collect();
+            for start in -2..=keys[n as usize - 1] + 2 {
+                let q: [i64; LANES] = std::array::from_fn(|i| start + i as i64 - 3);
+                assert_eq!(
+                    lower_bounds(&keys, &q),
+                    q.map(|value| keys.partition_point(|&k| k < value))
+                );
+            }
+        }
+        let keys = [i64::MIN, -10, -10, 0, i64::MAX];
+        let rows = [1, 0, 4, 2, 3];
+        for len in LANES..=3 * LANES {
+            let mut req: Vec<i64> = keys.iter().rev().copied().cycle().take(len).collect();
+            let expected: Vec<_> = req
+                .iter()
+                .flat_map(|k| {
+                    keys.iter()
+                        .zip(rows)
+                        .filter_map(move |(v, r)| (v == k).then_some(r))
+                })
+                .collect();
+            assert_eq!(
+                matches(&keys, &rows, &req, 1, expected.len()),
+                Some(expected)
+            );
+            for i in 0..len {
+                let saved = req[i];
+                req[i] = -9;
+                assert_eq!(matches(&keys, &rows, &req, 1, 100), None);
+                req[i] = saved;
+            }
+        }
+    }
 
     #[test]
     fn all_tiny_sorted_indices_match_exhaustive_scan() {

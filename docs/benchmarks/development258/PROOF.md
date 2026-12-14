@@ -66,6 +66,17 @@ the slices in request order preserves all repetitions and tie order. The
 width, cell, request and match guards bound all offsets. The routine holds
 the GIL and returns fresh storage. No table pointer or answer is cached.
 
+For one field, complete groups of eight probes share a search depth on one
+thread. Each private lower bound `p` starts in the inclusive interval
+`[base, base + length] = [0, n]`. Put `m = floor(length / 2)`. A smaller
+value at `base + m` implies `p > base + m` and the new base is that probe.
+Otherwise `p ≤ base + m` and the base stays put. Both branches can keep
+`length − m` as the new length since `m ≤ length − m`. The upper endpoint
+never increases, and each probe is in bounds. At length one a final comparison
+selects the base or its successor. This includes a past-end miss. Each lane
+therefore gives the ordinary lower bound. A scalar search handles the tail
+and composite prefixes. Rows are still emitted in request order.
+
 On a missing prefix, Rust returns no output and Python replays the original
 batch, including all earlier successes. Astropy determines the first exception
 and lazy metadata effects. On success the adapter triggers ordinary slicing
@@ -80,8 +91,10 @@ from just the visible values.
 This is a proof about integer intervals under stated assumptions. It does
 not prove that every Python dispatch, metadata effect, or version of NumPy
 satisfies them. The Rust tests enumerate all length 1–6 arrays over three
-values with all pairs of requests over five values. They also probe composite
-prefix boundaries, malformed arrays and budgets. [Python tests](../../../tests/test_index_lookup.py)
+values with all pairs of requests over five values. The eight-probe tests
+cover lengths 1 through 257 on a duplicate-key pattern, each missing lane and
+tail lengths. Other tests probe composite prefix boundaries, malformed arrays
+and budgets. [Python tests](../../../tests/test_index_lookup.py)
 compare actual inputs and outputs against stock Astropy, including dtype
 limits, mixed widths, lazy attributes, index updates, freeze, sort, rename,
 removal, views, stale proxies, warning categories and messages, exceptions,
