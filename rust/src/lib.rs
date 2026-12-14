@@ -13,6 +13,7 @@ mod default_mean;
 mod ecsv;
 mod ecsv_read;
 mod ephemeris_cache;
+mod event_blocks;
 mod interpolate;
 mod pnm06a_cache;
 // Retain the byte-identical validation probes; production uses fit/interval only.

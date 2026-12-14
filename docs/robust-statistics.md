@@ -3,8 +3,8 @@
 Package-level exports in `rastropy.stats` provide independent Rust kernels for
 `biweight_location`, `biweight_midvariance`, `biweight_scale` and event-mode
 `bayesian_blocks`. The corresponding `rastropy.stats.biweight` names
-reach the same local functions. Unsupported inputs use Astropy. Its
-`Events` and `FitnessFunc` classes keep their original implementations.
+reach the same local functions. Unsupported inputs use Astropy. The original classes remain available, including inside the optional
+event search scope below.
 
 ## Batches
 
@@ -93,8 +93,32 @@ A formal condition-number/error bound for every permitted dataset remains open.
 
 ## Bayesian Blocks contract
 
+Use the local function or a synchronous main-thread scope for existing
+imports, including those inside histogram and plotting code.
+
+```python
+import numpy as np
+from astropy.stats import bayesian_blocks, histogram
+from rastropy import accelerate_bayesian_blocks, capture_dispatch
+
+rng = np.random.default_rng(42)
+seconds = np.cumsum(rng.exponential(np.repeat([0.8, 0.1, 0.9], 2000)))
+with capture_dispatch() as calls, accelerate_bayesian_blocks():
+    edges = bayesian_blocks(seconds, p0=0.01)
+    counts, limits = histogram(seconds, bins="blocks")
+print(edges, counts.sum(), calls)
+```
+
+The scope temporarily wraps the inherited `Events.fit` method and restores
+the owned binding even on an exception. The change is visible to reflection.
+Existing aliases of the public function use the same class. Previously bound
+methods may bypass the scope. Do not change the class hierarchy or registry
+while running. Other threads and unrelated contexts delegate. The main
+validated profile uses Astropy 7.2.4, NumPy 2.4.6 or 2.5.5, Linux x86-64
+and standard floating-point controls.
+
 The public signature is unchanged. Native acceleration supports `fitness='events'`
-with a plain 1D numeric ndarray containing 32–20,000 finite original times,
+with a plain 1D numeric ndarray containing 32–2,000,000 finite original times,
 bounded by magnitude 1e100, and at least 32 unique representable float64 times.
 Times may be unsorted, repeated, byte-swapped, noncontiguous or readonly. With
 `x=None`, repeated times become event counts. Explicit `x` must be a writable
@@ -104,7 +128,7 @@ instances, lists, masked arrays and unsupported inputs are delegated.
 
 Ordinary finite scalar prior keywords are supported with Astropy's precedence:
 `ncp_prior` first, otherwise `gamma`, otherwise `p0`. Direct `ncp_prior` is in
-[0,1000]; gamma/p0 are in (0,1], and the resulting prior must remain in [0,1000].
+(0,1000]. Gamma and p0 are in [1e-25,1], with a computed prior in (0,1000].
 The actual prior is computed by the reference helper, so its empirical p0
 formula and scalar arithmetic are preserved. Ignored lower-priority arguments
 retain the reference's behavior; unknown keywords go through the reference.
@@ -116,28 +140,15 @@ in-place zero addition can change the sign of negative zeros in caller-owned
 explicitly compared in tests. A native ambiguity fallback fits already validated
 copies, avoiding repeated writes to the caller's original `x`.
 
-Python creates the same cell edges and block lengths as Astropy. Rust evaluates
-all candidate final blocks and retains predecessor states. Integer suffix sums
-are exactly representable under the count bound. Candidate durations must be
->=1e-100; zero/rounded durations and excessive spans delegate so reference
-warnings propagate. The implementation retains O(N²) time and O(N) state;
-20,000 is a deliberate resource/domain limit, not evidence that adaptive
-segmentation can process arbitrary million-event inputs efficiently.
+Python creates Astropy's cell edges and block lengths. Rust uses functional
+pruning of the Poisson rate objective, with conservative inner and outer
+intervals. It always considers exact original boundaries. Integer prefix sums
+are exact under the stated count limit. Rounded durations below 1e-100,
+spans over 1e100, uncertain recovered predecessors and full splits
+delegate. The worst case still has quadratic work and linear storage.
 
-NumPy and Rust/libm logarithms can round differently. At each recurrence the
-best and runner-up candidates must be separated by more than
-`256*epsilon*(R+1)*max(1, abs(prior), abs(candidate score), abs(fitness))`.
-Ties and near-ties rerun the reference. The full split case is also delegated
-because the reference's finite backtracking buffer has special observable
-boundary behavior. Native results select the exact original edge entries;
-**edge membership is compared exactly**, rather than accepting approximately
-similar partition locations.
-
-The DP recurrence describes the same exact-arithmetic optimization problem.
-The ambiguity screen is conservative engineering, **not a verified error bound
-for every DP state**. Universal partition equivalence under floating-point
-logarithms and accumulated best scores remains unresolved. Randomized,
-parameter-precedence, duplicate, count-state, prior-tie, boundary and failure
-tests provide empirical validation; no analytical proof or universal speedup is
-claimed. Runtime `RASTROPY_DISABLE_ACCELERATION=1` and `use_backend('astropy')`
-retain the reference for rollback and comparison.
+The [reasoning and tests](benchmarks/development261/PROOF.md) distinguish
+the exact-arithmetic argument from the numerical assumptions. Agreement
+of selected boundaries is tested byte for byte. Universal floating-point
+equivalence is unresolved. To force the original computation, use
+`RASTROPY_DISABLE_ACCELERATION=1` or `use_backend("astropy")`.

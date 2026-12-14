@@ -15,6 +15,7 @@ from astropy import stats as _public_reference
 from rastropy import _native
 from rastropy._config import acceleration_enabled, record_dispatch
 
+from ._events import MAX_EVENTS as _MAX_EVENTS
 from .robust import bayesian_blocks as _bayesian_blocks
 
 _reference = importlib.import_module("astropy.stats.histogram")
@@ -75,7 +76,7 @@ def _blocks_supported(a, bins, range, weights):
         and weights is None
         and _ordinary_range(range)
         and _ordinary_array(a)
-        and 32 <= a.size <= 20_000
+        and 32 <= a.size <= _MAX_EVENTS
     )
 
 

@@ -664,7 +664,7 @@ Bayesian Blocks is quadratic. Its default smoke/medium/large/super tiers contain
 256/1,000/5,000/10,000 photon arrival times, respectively, rather than the much
 larger linear catalog counts. `--rows` overrides this explicitly. Huge/extreme
 segmentation baselines require `--allow-expensive`; counts above the native
-20,000-input domain use the reference. No million-event segmentation claim is
+2,000,000-input domain use the reference. No million-event segmentation claim is
 made. Memory estimates account for materialized UTF-32 date arrays and wide
 joined catalogs; super formatting/pipelines may be explicitly skipped on this
 host. A skipped workload is not a measured speedup.

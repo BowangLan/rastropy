@@ -17,6 +17,7 @@ __version__ = "0.13.0"
 __astropy_version__ = _astropy.__version__
 __all__ = list(_astropy.__all__) + [
     "accelerate_angle_parsing",
+    "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
     "accelerate_blocks",
     "accelerate_ccdproc",
@@ -63,6 +64,13 @@ def accelerate_datetime():
 def accelerate_time_strings():
     """Batch numeric Time.strptime and Time.strftime, including ISO string output."""
     from .time._text import scope
+
+    return scope()
+
+
+def accelerate_bayesian_blocks():
+    """Prune event-mode Bayesian Blocks searches on existing Astropy imports."""
+    from .stats._events import scope
 
     return scope()
 

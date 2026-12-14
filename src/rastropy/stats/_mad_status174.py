@@ -239,6 +239,10 @@ _AUDITED_BINARIES = frozenset(
             "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
         ),
         (
+            "bce9f39687de65020f55f4de3d4b26410aa3922c41a3b4343f6c2b6fb32f782b",
+            "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
+        ),
+        (
             "eb0e650b125679c66373bb7a851feb2fdfcbca6251486cc0da225d1978112400",
             "9f251faba7797b5ff70da47a84169d1d1d3f31516660f55cf301bb5647222416",
         ),

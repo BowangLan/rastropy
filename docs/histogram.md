@@ -74,7 +74,7 @@ regardless of a range argument, just as Astropy does.
 
 ## Bayesian block composition
 
-For builtin `bins='blocks'`, plain finite numeric ndarrays containing 32–20,000
+For builtin `bins='blocks'`, plain finite numeric ndarrays containing 32–2,000,000
 values, weights=None and an ordinary range, the wrapper performs Astropy's same
 flattening and inclusive range filtering, then calls the existing guarded
 `rastropy.stats.bayesian_blocks`. Its native-domain, tie handling, count rules,

@@ -182,8 +182,8 @@ its in-place zero addition to explicit count arrays. Rust's recurrence selects
 predecessors; returned edges index the same Python-created edge array. Thus edge
 bits are preserved **conditional on selecting the same predecessors**, which is
 tested but not formally established for every input. Logarithm rounding and
-propagated best-score errors still need a rigorous recurrence-level bound. Ties,
-near-ties and the reference's special full-split backtracking boundary delegate.
+propagated best-score errors still need a rigorous recurrence-level bound. [Functional pruning](benchmarks/development261/PROOF.md) delegates ambiguous
+traceback decisions and the reference's special full-split boundary.
 No native speed claim covers custom fitness classes, regular events, measured
 points or datasets outside the stated event-count/time domain.
 

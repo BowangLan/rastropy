@@ -263,7 +263,7 @@ separately require exact counts/edge bytes and callback/protocol preservation.
 | 64 | `stats.biweight_location` | G | [Dense axes and grouped callbacks](robust-statistics.md#batches) plus global float64, N≥256, bounded tuning/center/magnitude; numerical guard selects reference for ambiguous cases. |
 | 65 | `stats.biweight_scale` | G | Same bounded robust-estimator family; supported sample-size option and reference-compatible scale conversion. |
 | 66 | `stats.biweight_midvariance` | G | Global float64 and guarded [batch reductions](robust-statistics.md#batches). Unsupported axes, masks and reducers retain reference behavior. |
-| 67 | `stats.bayesian_blocks` | G | Events fitness, 32–20,000 input points with supported priors/counts; reference input/prior preparation plus native dynamic programming. Ambiguous partitions and other fitness models delegate. |
+| 67 | `stats.bayesian_blocks` | G | Events fitness, 32–2,000,000 input points with supported priors/counts; reference input/prior preparation plus native dynamic programming. Ambiguous partitions and other fitness models delegate. |
 | 68 | `stats.histogram` | G | Uniform unweighted counts against reference edges, builtin 1–4096 bins, finite float64 N≥16,384. Named blocks can compose existing DP; weights/density arithmetic and other rules remain reference. |
 | 69 | `stats.calculate_bin_edges` | P | Numeric/Scott/Freedman/Knuth edges remain reference; eligible named blocks compose guarded Bayesian selection, retaining range endpoints and exact edge bytes. |
 

@@ -100,69 +100,7 @@ pub fn biweight_estimate(
     Ok(py.detach(move || biweight(&owned, c, initial, variance, modify_sample_size)))
 }
 
-fn event_blocks(block_length: &[f64], counts: &[f64], prior: f64) -> Option<Vec<i64>> {
-    let n = counts.len();
-    if block_length
-        .windows(2)
-        .any(|pair| pair[0] - pair[1] < 1e-100)
-    {
-        return None;
-    }
-    let mut best = vec![0.0; n];
-    let mut last = vec![0usize; n];
-    for end in 0..n {
-        let mut count = 0.0;
-        let (mut maximum, mut second) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
-        let mut winner = 0;
-        let mut magnitude = prior.abs().max(1.0);
-        for start in (0..=end).rev() {
-            count += counts[start]; // integer sums remain exactly representable
-            let width = block_length[start] - block_length[end + 1];
-            let fitness = if count == 0.0 {
-                0.0
-            } else {
-                count * (count / width).ln()
-            };
-            let mut score = fitness - prior;
-            if start > 0 {
-                score += best[start - 1];
-            }
-            if !score.is_finite() {
-                return None;
-            }
-            magnitude = magnitude.max(score.abs()).max(fitness.abs());
-            if score > maximum || (score == maximum && start < winner) {
-                second = maximum;
-                maximum = score;
-                winner = start;
-            } else if score > second {
-                second = score;
-            }
-        }
-        // libm and NumPy logarithms can round differently. This screen is an
-        // engineering guard, not a formal error bound for every DP recurrence.
-        let guard = 256.0 * f64::EPSILON * (end + 1) as f64 * magnitude;
-        if second.is_finite() && maximum - second <= guard {
-            return None;
-        }
-        best[end] = maximum;
-        last[end] = winner;
-    }
-    let mut changes = vec![n as i64];
-    let mut index = n;
-    while index > 0 {
-        index = last[index - 1];
-        changes.push(index as i64);
-    }
-    changes.reverse();
-    // Reference backtracking allocates N slots and has a special boundary
-    // behavior when every cell is split. Delegate rather than silently return
-    // an idealized N+1-edge partition in that case.
-    if changes.len() > n {
-        return None;
-    }
-    Some(changes)
-}
+use crate::event_blocks::solve as event_blocks;
 
 #[pyfunction]
 pub fn bayesian_events<'py>(
@@ -174,6 +112,7 @@ pub fn bayesian_events<'py>(
     let lengths = crate::owned_f64(&block_length)?;
     let counts = crate::owned_f64(&counts)?;
     if counts.is_empty()
+        || counts.len() > 2_000_000
         || lengths.len() != counts.len() + 1
         || !prior.is_finite()
         || !(0.0..=1000.0).contains(&prior)
