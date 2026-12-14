@@ -26,15 +26,25 @@ fn owned_i64(array: &PyReadonlyArray1<'_, i64>) -> PyResult<Vec<i64>> {
     Ok(array.as_slice()?.to_vec())
 }
 
-/// Stable LSD radix order over all signed 64-bit integers, including extrema.
+/// Stable radix order over all signed 64-bit integers, including extrema.
 /// XOR maps signed order to unsigned order without arithmetic overflow.
 pub(crate) fn radix_order(values: &[i64]) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..values.len()).collect();
-    let mut scratch = vec![0usize; values.len()];
     let first = values.first().copied().unwrap_or(0) as u64;
     let varying = values
         .iter()
         .fold(0u64, |bits, &value| bits | ((value as u64) ^ first));
+    // Large, wide IDs benefit from discarding shared prefixes within each
+    // bucket. Retain the original byte passes for short or narrow columns.
+    if (65536..=crate::index_order::MAX_ROWS).contains(&values.len())
+        && varying.to_le_bytes().iter().filter(|&&v| v != 0).count() >= 4
+    {
+        return crate::index_order::permutation(values)
+            .into_iter()
+            .map(|i| i as usize)
+            .collect();
+    }
+    let mut order: Vec<usize> = (0..values.len()).collect();
+    let mut scratch = vec![0usize; values.len()];
     for shift in (0..64).step_by(8) {
         // A byte shared by every key is an identity stable counting pass.
         // Omitting it preserves the exact permutation and avoids six redundant

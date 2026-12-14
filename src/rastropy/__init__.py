@@ -21,6 +21,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_blocks",
     "accelerate_ccdproc",
     "accelerate_biweight",
+    "accelerate_column_sort",
     "accelerate_coordinate_formatting",
     "accelerate_coordinates",
     "accelerate_cosmology",
@@ -68,6 +69,13 @@ def accelerate_biweight():
 def accelerate_frame_copies():
     """Accelerate coordinate frame and WCS deep copies in existing Astropy code."""
     from ._frame_copy import scope
+
+    return scope()
+
+
+def accelerate_column_sort():
+    """Use stable numeric Column.argsort on original Astropy tables and indices."""
+    from .table._order import scope
 
     return scope()
 

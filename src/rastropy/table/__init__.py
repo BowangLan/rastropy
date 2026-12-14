@@ -48,7 +48,7 @@ from rastropy._compat import bind_local_exports as _bind_exports
 from rastropy._compat import cache_loaded_aliases as _cache_loaded_aliases
 from rastropy._config import acceleration_enabled, record_dispatch
 
-from . import _lookup, _sort
+from . import _lookup, _order, _sort
 from ._ecsv import write as _write
 from ._fixed_width import read as _read
 from ._stack import vstack as vstack
@@ -338,7 +338,17 @@ class Table(_REFERENCE_TABLE):
 
     def argsort(self, keys=None, kind=None, reverse=False):
         """Return Astropy's row permutation, accelerating ordinary numeric records."""
+        if type(self) in (Table, QTable):
+            result = _order.single(self, keys, kind, reverse)
+            if result is not None:
+                return result
         return _sort.local(self, keys, kind, reverse)
+
+    def add_index(self, colnames, engine=None, unique=False):
+        """Build an Astropy index, accelerating stable single-column ordering."""
+        if engine is None and type(self) in (Table, QTable):
+            engine = _order.local_engine(self, colnames, unique)
+        return super().add_index(colnames, engine=engine, unique=unique)
 
     @property
     def groups(self):

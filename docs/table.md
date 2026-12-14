@@ -7,6 +7,15 @@ follow Astropy 7.2. Importing the module leaves Astropy methods and registries
 intact. The ECSV scope temporarily wraps methods on the original reader and
 data classes.
 
+## Stable sorting and index construction
+
+Use `with rastropy.accelerate_column_sort():` around `table.add_index("id")`,
+`table.argsort("mjd", kind="stable")` or `table.sort("mjd", kind="stable")`
+to accelerate supported numeric Columns. The local Table and QTable
+classes also accelerate eligible single-key calls directly. Default
+quicksort requests retain Astropy's ordering. See the [domain, algorithm
+and tests](benchmarks/development259/PROOF.md).
+
 ## Batch lookup by observation ID
 
 Build the index once and request many IDs together. The same code works

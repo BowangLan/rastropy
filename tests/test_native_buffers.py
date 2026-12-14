@@ -158,6 +158,7 @@ def native_cases():
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
         (_native.index_lookup, [ids[None, :], ids, ids[None, :]]),
+        (_native.index_order, [ids, np.zeros_like(ids), 0]),
         (_native.delta_objects, [jd1, jd2]),
         (_native.delta_fields, [np.full(256, dt.timedelta(seconds=1))]),
         (_native.time_objects, [*calendar[:3], np.column_stack(calendar[3:]), True]),
@@ -450,6 +451,7 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
                     _native.block_expand,
                     _native.fits_decode,
                     _native.fits_pixels,
+                    _native.index_order,
                 )
             )
             or (i == 4 and function in (_native.cartesian_rows, _native.spherical_rows))

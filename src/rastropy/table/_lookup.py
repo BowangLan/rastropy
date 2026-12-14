@@ -60,7 +60,7 @@ def _ready():
     )
 
 
-def _plain(column):
+def _plain(column, kinds="iu"):
     if type(column) is not Column:
         return False
     state = vars(column)
@@ -68,7 +68,7 @@ def _plain(column):
     # its metadata. A missing _meta is handled after a successful lookup.
     return (
         column.ndim == 1
-        and column.dtype.kind in "iu"
+        and column.dtype.kind in kinds
         and column.dtype.metadata is None
         and column.flags.aligned
         and column.flags.c_contiguous

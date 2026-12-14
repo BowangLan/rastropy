@@ -1,0 +1,114 @@
+{
+  "photutils": [
+    [
+      "photutils-3.1.1/photutils/detection/peakfinder.py",
+      200,
+      "argsort",
+      "stable",
+      "np"
+    ],
+    [
+      "photutils-3.1.1/photutils/segmentation/deblend.py",
+      392,
+      "argsort",
+      "stable",
+      "np"
+    ],
+    [
+      "photutils-3.1.1/photutils/utils/_coords.py",
+      49,
+      "argsort",
+      "stable",
+      "pairs[:, 0]"
+    ],
+    [
+      "photutils-3.1.1/photutils/utils/_deprecation.py",
+      496,
+      "add_index",
+      "index",
+      "super()"
+    ]
+  ],
+  "ccdproc": [],
+  "reproject": [],
+  "specutils": [],
+  "spectral-cube": [],
+  "sunpy": [
+    [
+      "sunpy-8.0.1/sunpy/net/cdaweb/helpers.py",
+      61,
+      "add_index",
+      "index",
+      "t"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/net/cdaweb/helpers.py",
+      117,
+      "add_index",
+      "index",
+      "t"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/sun/models.py",
+      56,
+      "add_index",
+      "index",
+      "interior"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/sun/models.py",
+      83,
+      "add_index",
+      "index",
+      "evolution"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/timeseries/conftest.py",
+      132,
+      "add_index",
+      "index",
+      "table"
+    ]
+  ],
+  "lightkurve": [],
+  "astroplan": [
+    [
+      "astroplan-0.10.1/astroplan/scheduling.py",
+      751,
+      "argsort",
+      "mergesort",
+      "np"
+    ],
+    [
+      "astroplan-0.10.1/astroplan/scheduling.py",
+      789,
+      "argsort",
+      "mergesort",
+      "np"
+    ]
+  ],
+  "gammapy": [
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      561,
+      "add_index",
+      "index",
+      "hdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      565,
+      "add_index",
+      "index",
+      "subhdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/obs_table.py",
+      118,
+      "add_index",
+      "index",
+      "self"
+    ]
+  ],
+  "lenstronomy": []
+}
