@@ -10,20 +10,20 @@ including a file URL for the download check.
 ```sh
 uv sync --locked --python 3.12 --extra benchmark-data
 uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python -m pytest -q checks/public_api/test_survey.py
-uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python -m checks.public_api
+uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python -m checks.public_api --report dispatch.json
 ```
 
 The first check verifies that all 260 names resolve to callables in
 both packages, tests the selection rules and rejects incomplete results.
 Resolution alone says nothing about the behavior of a call.
 
-The [runner](__main__.py) separately collects examples for 128 selected
-names. Each example calls the Astropy reference and repeats the operation
+The [runner](__main__.py) collects examples for all 260 recorded
+names. Each comparison calls the Astropy reference and repeats the operation
 using Rastropy in automatic or forced-reference mode. A successful run
-requires exactly 256 passing comparisons. A failed setup, failure,
+requires exactly 520 passing comparisons. A failed setup, failure,
 skip, expected failure, missing case, duplicate, or unrecognized target
 invalidates the comparison. The function names reported by pytest must
-agree with an independent [selection](survey.py) from the
+agree with the independent [inventory](survey.py) from the
 [recorded call locations](../../docs/benchmarks/development229/raw/calls.json).
 A changed input digest stops the check.
 
@@ -34,15 +34,34 @@ A changed input digest stops the check.
 | [Other recurring names](test_recurrent.py) | 54 | I/O registry changes, FITS output, models and transforms |
 | [Frequent in one project](test_tail.py) | 22 | Time conversions, visualization and coordinate representations |
 | [Per-project additions](../../docs/benchmarks/development256/test_project_calls.py) | 21 | Cosmology, CCD data, masks, uncertainties and WCS slicing |
+| [Remaining names](test_remaining.py) | 132 | [Fitting, time series and units](science.py), [frames and plots](frames.py), [FITS, tables and state](catalogs.py) |
+
+The optional `--report` file lists each comparison's dispatch events as
+`[operation, backend, reason, count]`. The [wheel run](dispatch.json) on
+CPython 3.12.16, Astropy 7.2.4 and NumPy 2.5.5 recorded Rust events in
+three automatic examples, `block_reduce`, `block_replicate` and `mad_std`.
+A Rust event may come from a nested call. An empty list means no events
+were recorded. Shared functions can run with no instrumentation. The
+runner rejects Rust events in forced-reference comparisons. This small
+input suite has no timing criterion. Use the [larger workloads](../../README.md#measurements-and-parity)
+to study specific accelerated domains.
 
 These are examples on selected inputs. Observations vary by case and
 include returned data, types, units, mutations, warnings and exception
-messages. Shared reference objects, delegated implementations and native
-kernels can all pass. The checks do not prove universal equivalence.
+messages. The additional examples include a local site registry, a
+substitute name resolver, the bundled Earth orientation table, temporary
+files and negative cases. Private helpers used by downstream projects
+remain in the inventory. The comparisons for `SkyCoord` class methods
+accept subclasses while checking frame and coordinate data. The HTML
+table test normalizes its object identifier. Shared reference objects,
+delegated implementations and native kernels can all pass. The checks
+do not prove universal equivalence.
 
 The [selection study](../../docs/benchmarks/development254/CALLS.md)
-explains the denominator. The selected 128 names appear at 2,659 of
-2,848 recognized direct call sites. Holding one project out at a time
+explains the denominator. The original 128 names appear at 2,659 of
+2,848 recognized direct call sites. The remaining 132 appear at 189 sites.
+Each name has an example. We have not replayed all 2,848 call sites.
+Holding one project out at a time
 and rebuilding the original ranking from the other nine gives 61.7%
 mean site coverage in the omitted project. The ten packages are not
 weighted by runtime or population. Neither value estimates end-to-end

@@ -30,6 +30,16 @@ def test_reference_and_candidate_both_resolve_every_survey_name():
     assert not issues
 
 
+def test_frequency_sample_and_remaining_names_partition_the_survey():
+    from .test_remaining import REMAINING
+
+    original = set(coverage()["names"])
+    extra = ["astropy." + key for key in REMAINING]
+    assert len(extra) == len(set(extra)) == 132
+    assert not original.intersection(extra)
+    assert original.union(extra) == {row["target"] for row in ranking()}
+
+
 def test_complete_ties_and_unseen_names():
     counts = {"first": {"a": 8}, "second": {"a": 1}, "third": {"a": 1}, "novel": {"a": 0}}
     assert select(counts, {"a"}) == {"first", "second", "third"}
@@ -53,6 +63,7 @@ def test_pairs_cannot_be_substituted(wrong):
 def test_partial_results_cannot_pass(phase):
     outcomes = Outcomes()
     outcomes.cases = {"a": ("k", "auto"), "b": ("k", "astropy")}
+    outcomes.events = {pair: [] for pair in outcomes.cases.values()}
     for nodeid in outcomes.cases:
         outcomes.pytest_runtest_logreport(SimpleNamespace(nodeid=nodeid, passed=True, when="call"))
     outcomes.verify(["k"])
@@ -62,3 +73,18 @@ def test_partial_results_cannot_pass(phase):
     outcomes.pytest_runtest_logreport(record)
     with pytest.raises(ValueError, match="Incomplete"):
         outcomes.verify(["k"])
+
+
+def test_missing_observations_and_forced_reference_dispatch():
+    outcomes = Outcomes()
+    outcomes.cases = {"a": ("k", "auto"), "b": ("k", "astropy")}
+    outcomes.passed = list(outcomes.cases.values())
+    rust = [["op", "rust", "probe", 1]]
+    outcomes.events["k", "auto"] = rust
+    with pytest.raises(ValueError, match="Missing"):
+        outcomes.observations(["k"])
+    outcomes.events["k", "astropy"] = rust
+    with pytest.raises(ValueError, match="Rust dispatch"):
+        outcomes.observations(["k"])
+    outcomes.events["k", "astropy"] = []
+    assert outcomes.observations(["k"]) == {"k": {"auto": rust, "astropy": []}}

@@ -103,11 +103,13 @@ Astropy 7.2.4 can retain a reference to the earlier table's column.
 See the [API inventory](docs/api-inventory.md) for guarded, partial and
 delegated paths. The [public-code survey](docs/benchmarks/development229/SURVEY.md)
 uses ten astronomy packages. The [expanded comparison](docs/benchmarks/development254/CALLS.md)
-tests 128 names found at 2,659 of 2,848 recognized direct call sites.
+selected 128 names found at 2,659 of 2,848 recognized direct call sites.
 This measures static source occurrences. It cannot establish execution
 frequency, native dispatch, or the fraction of astronomers reached.
-Run the [public API comparisons](checks/public_api/README.md) to verify
-each selected name against the installed Astropy in both backend modes.
+The [public API comparisons](checks/public_api/README.md) now exercise
+all 260 recorded names against Astropy in both backend modes. Of the
+260 automatic comparisons, three recorded Rust dispatches on these
+small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
