@@ -3,6 +3,7 @@
 from astropy.coordinates import funcs as _reference
 
 from ._batch import concatenate as concatenate
+from ._solar import get_sun as get_sun
 
 __all__ = list(_reference.__all__)
 

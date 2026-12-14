@@ -15,6 +15,32 @@ Astropy. The optional [coordinate scope](coordinate-batches.md) wraps constructi
 NumPy assembly and the frame separation helper. Neither route replaces the frame graph or
 representation registries.
 
+## Repeated observation times
+
+Use `rastropy.coordinates.get_sun(times)` directly, or keep existing Astropy
+and Astroplan imports and wrap a synchronous block on the main thread.
+
+```python
+import numpy as np
+import rastropy
+from astropy.coordinates import get_sun
+from astropy.time import Time
+
+times = Time(np.repeat([57400.25, 57401.125], 128), format="mjd", scale="utc")
+with rastropy.accelerate_observing():
+    first = get_sun(times)
+    second = get_sun(times[::-1].copy())
+assert np.array_equal(first.cartesian.xyz, second.cartesian.xyz[:, ::-1])
+```
+
+The scope temporarily wraps three top-level PyERFA functions. It uses
+Rust to find identical two-part dates, computes new rows with ERFA, and
+returns independent arrays in input order. Each function keeps at most
+65,536 dates until exit. Date grids with little repetition may cost more.
+Bindings are visible to other callers. Keep this scope separate from the
+older `reuse_ephemerides` and `reuse_precession_nutation` scopes.
+See the [input limits, ownership assumptions and parity evidence](benchmarks/development262/PROOF.md).
+
 ## Degree separations
 
 Use the original class in an opt-in scope when the surrounding code needs

@@ -37,6 +37,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
+    "accelerate_observing",
     "accelerate_quantities",
     "accelerate_sigma_clip",
     "accelerate_spectral",
@@ -64,6 +65,18 @@ def accelerate_datetime():
 def accelerate_time_strings():
     """Batch numeric Time.strptime and Time.strftime, including ISO string output."""
     from .time._text import scope
+
+    return scope()
+
+
+def accelerate_observing():
+    """Share exact Earth positions and rotation matrices across observation times.
+
+    Within a synchronous main-thread scope the original ERFA routines compute
+    new dates. A bounded per-function table reuses exact date pairs on
+    later calls. Existing Astropy and Astroplan imports remain usable.
+    """
+    from ._observing import scope
 
     return scope()
 

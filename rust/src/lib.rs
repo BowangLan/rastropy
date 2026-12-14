@@ -13,6 +13,7 @@ mod default_mean;
 mod ecsv;
 mod ecsv_read;
 mod ephemeris_cache;
+mod epoch_rows;
 mod event_blocks;
 mod interpolate;
 mod pnm06a_cache;
@@ -603,6 +604,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_objects::delta_fields, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::time_scale, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_index, module)?)?;
+    module.add_function(wrap_pyfunction!(epoch_rows::epoch_rows, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_subset, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_values, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::mjd_parts, module)?)?;
