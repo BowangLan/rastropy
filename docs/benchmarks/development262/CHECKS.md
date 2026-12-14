@@ -11,7 +11,7 @@ identity was added to the allowlist.
 |---|---|
 | Rust unit tests | 249 passed including the new [date indexing cases](../../../rust/src/epoch_rows.rs) |
 | Numerical qualification | 982 passed with six warnings |
-| [Focused comparisons](../../../tests/test_observing.py) | 130 passed, including import order and eviction |
+| [Focused comparisons](../../../tests/test_observing.py) | 142 passed, including leap seconds at two sites, import order and eviction |
 | [Benchmark tests](../../../tests/test_observing_benchmark.py) | 21 passed, including record corruption, control instability and order balance |
 | Additional CCDProc tests | 378 passed |
 | Public API survey | 13 controls and 520 comparisons passed, unchanged dispatch report |

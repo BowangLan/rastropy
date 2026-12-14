@@ -351,6 +351,55 @@ def test_solar_public_alias_and_pickle():
     assert pickle.loads(pickle.dumps(deep)) is direct
 
 
+@pytest.mark.parametrize("sites", [1, 2])
+@pytest.mark.parametrize("shape", [(128,), (16, 8), (4, 8, 4)])
+def test_leap_second_utc_locations_and_obstime(sites, shape):
+    # Identical UTC labels at two sites can have different TDB corrections.
+    index = np.arange(128).reshape(shape) % sites
+    loc = EarthLocation.from_geodetic(254.18 - index * 100, 32.78 - index * 45, 2798.0)
+    labels = np.resize(["2016-12-31T23:59:59", "2016-12-31T23:59:60", "2017-01-01T00:00:00"], shape)
+
+    def run(func):
+        times = Time(labels, scale="utc", location=loc)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = func(times)
+        return (
+            sky_state(result),
+            time_state(times),
+            time_state(times.tdb),
+            result.obstime is times,
+            state(result.obstime.location),
+            [(w.category, str(w.message)) for w in caught],
+        )
+
+    with iers.conf.set_temp("auto_download", False):
+        expected = run(get_sun)
+        with r.capture_dispatch() as calls:
+            assert run(direct) == expected
+        assert calls["coordinates.get_sun", "rust", "distinct TDB dates"] == 1
+
+
+@pytest.mark.parametrize("unique", [1, 2, 31, 32, 33, 64])
+def test_direct_repetition_boundary_and_independent_rows(unique):
+    # Include near-neighbours below one ulp of a summed date.
+    rng = np.random.default_rng(82165)
+    days = rng.integers(2415386, 2487704, size=unique).astype(float)
+    parts = rng.uniform(-0.49, 0.49, size=unique)
+    if unique > 1:
+        days[1] = days[0]
+        parts[1] = np.nextafter(parts[0], 0.0)
+    idx = rng.permutation(np.arange(64) % unique)
+    t = Time(days[idx], parts[idx], format="jd", scale="tdb")
+    expected = get_sun(t)
+    with r.capture_dispatch() as calls:
+        out = direct(t)
+    assert sky_state(out) == sky_state(expected)
+    assert calls["coordinates.get_sun", "rust", "distinct TDB dates"] == int(unique <= 32)
+    out.data.distance[0] = 0.0 * u.au
+    assert np.array_equal(out.data.distance[1:], expected.data.distance[1:])
+
+
 def test_first_import_during_scope():
     subprocess.run(
         [
