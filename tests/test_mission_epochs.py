@@ -262,6 +262,8 @@ def test_inherited_format_local_monitoring_invalidates_cached_proof():
 
     from astropy.time.formats import TimeFromEpoch
 
+    if not hasattr(sys, "monitoring"):
+        pytest.skip("CPython monitoring requires Python 3.12+")
     value = proof()
     tool = next((i for i in range(6) if sys.monitoring.get_tool(i) is None), None)
     if tool is None:

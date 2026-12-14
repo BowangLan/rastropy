@@ -20,7 +20,7 @@ _DECORATORS_SHA = "33886e50f478b7a0296338457984aeadac69bde8afc86832fd81c07467d85
 _ISSUED = weakref.WeakKeyDictionary()
 _ANCHORS = None
 _AUTH_CACHE = None
-_GETLOCAL = sys.monitoring.get_local_events
+_GETLOCAL = getattr(getattr(sys, "monitoring", None), "get_local_events", None)
 _EXPECTED_ISSUED = _ISSUED
 
 
@@ -365,7 +365,8 @@ def _pristine():
         sys.implementation.name == "cpython"
         and sys.version_info[:2] == (3, 12)
         and type(sys.modules) is dict
-        and sys.monitoring.get_local_events is _GETLOCAL
+        and _GETLOCAL is not None
+        and getattr(getattr(sys, "monitoring", None), "get_local_events", None) is _GETLOCAL
         and _ISSUED is _EXPECTED_ISSUED
         and type(_ISSUED) is weakref.WeakKeyDictionary
         and _EpochProof.__hash__ is object.__hash__

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 ORIGINAL = erfa.core.epv00
 MON = getattr(sys, "monitoring", None)
 TOOL = 3
-EVENT = MON.events.PY_START
+EVENT = MON.events.PY_START if MON is not None else None
 BACKENDS = ("rust", "numpy_exact_bytes")
 
 

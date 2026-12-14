@@ -119,6 +119,8 @@ def test_specified_argument_and_boundary_failures_match_type_and_message(argumen
 def test_local_monitoring_on_the_new_owner_is_passive_before_native():
     import sys
 
+    if not hasattr(sys, "monitoring"):
+        pytest.skip("CPython monitoring requires Python 3.12+")
     tool = next((i for i in range(6) if sys.monitoring.get_tool(i) is None), None)
     if tool is None:
         pytest.skip("no free CPython monitoring tool")
