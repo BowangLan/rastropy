@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEOWISE processing times</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+*{box-sizing:border-box}
+body{margin:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+button{font:inherit;color:inherit;border:1px solid var(--border,GrayText);background:transparent;border-radius:var(--radius,6px);padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--foreground,CanvasText);font-weight:620}
+button:focus-visible{outline:2px solid var(--ring,Highlight)}
+small,.axis,footer{font-size:12px;color:var(--muted-foreground,GrayText)}
+.axis,.measure{display:grid;grid-template-columns:65px minmax(100px,1fr) 157px;align-items:center;gap:12px}
+.axis{padding-block:7px}
+.measure{min-height:37px}
+.axis>span:last-child,.measure>span:last-child{text-align:right}
+.plot{position:relative;height:23px;display:flex;align-items:center}
+.tick,.limit{position:absolute;top:0;height:100%;border-left:1px dashed var(--border,GrayText)}
+.limit{border-color:var(--foreground,CanvasText);opacity:.65}
+.tickname{position:absolute;transform:translateX(-50%)}
+section{border-top:1px solid var(--border,GrayText);padding:7px 0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px}
+.measure.c{--tone:var(--chart-1,#3182ce)}
+.measure.d{--tone:var(--chart-2,#0b978b)}
+.range{position:absolute;height:5px;background:var(--tone);border-radius:4px}
+.point{position:absolute;border:1.5px solid var(--background,Canvas);border-radius:50%;height:12px;width:12px;transform:translateX(-50%);background:var(--tone)}
+.measure>span:first-child{font-weight:570}
+.estimate strong{margin-right:5px}
+.note{margin-block:5px}
+footer{border-top:1px solid var(--border,GrayText);padding-block:8px}
+@media(max-width:485px){
+.axis,.measure{grid-template-columns:43px minmax(100px,1fr) 109px;gap:7px}
+.measure{min-height:43px}.estimate small{display:block}.estimate strong{margin:0}
+.axis,.tickname{font-size:10px}header{display:block}header small{display:block}
+}
+</style>
+<main>
+<nav aria-label="Measurement"><button id="total" aria-pressed="true">File to separation</button><button id="get_sun" aria-pressed="false">Solar step</button></nav>
+<div class="note" id="caption"></div>
+<div class="axis"><span>Method</span><div class="plot" id="scale"></div><span>Ratio &amp; 95% interval</span></div>
+<div id="rows" aria-live="polite"></div>
+<footer id="note"></footer>
+</main>
+<script>
+const cases = DATA_HERE;
+const el = id => document.getElementById(id);
+const rows = cases.filter(x=>x.case!=="distinct");
+const series = rows.flatMap(r=>[r.get_sun,r.total]);
+const hi = Math.max(3,Math.ceil(Math.log10(Math.max(...series.flatMap(s=>[s.C,s.D].map(m=>m.ratio_ci[1]))))));
+const pos = n => 100*(Math.log10(n)+0.25)/(hi+0.5);
+const ticks = Array.from({length:hi+1},(_,i)=>10**i);
+const num = n => n.toLocaleString("en-US",{maximumFractionDigits:2});
+el("scale").innerHTML=ticks.map(t=>'<span class="tickname" style="left:'+pos(t)+'%">'+(t>=1000?t/1000+"k":t)+'×</span>').join("");
+function mark(k,s){
+ const m=s[k], [lo,max]=m.ratio_ci;
+ const rules=ticks.map(t=>'<span class="'+(t===100?'limit':'tick')+'" style="left:'+pos(t)+'%"></span>').join("");
+ const plot=rules+'<span class="range" style="left:'+pos(lo)+'%;width:'+(pos(max)-pos(lo))+'%"></span>'+
+ '<span class="point" style="left:'+pos(m.ratio)+'%"></span>';
+ return '<div class="measure '+k.toLowerCase()+'"><span>'+(k==='C'?'Scope':'Direct')+
+ '</span><div class="plot" aria-hidden="true">'+plot+'</div><span class="estimate"><strong>'+num(m.ratio)+
+ '×</strong><small>'+num(lo)+'–'+num(max)+'</small></span></div>';
+}
+function render(metric) {
+ for(const k of ["total","get_sun"])el(k).setAttribute("aria-pressed",String(k===metric));
+ el("caption").textContent=metric==="total"?"NEOWISE detections from Parquet through angular separation":"Solar coordinates at the same observation times, inside the full calculation";
+ el("rows").innerHTML=rows.map(r=>{
+   const s=r[metric],[a,b,c,d]=s.median_ms;
+   const control=s.stable?"Stock control passed":"Stock control outside ±5%";
+   return '<section><header><strong>'+num(r.rows)+' rows · '+r.epochs+' times</strong><small>'+control+'</small></header>'+
+   mark("C",s)+mark("D",s)+'<small>Median ms · Stock '+num(a)+' and '+num(b)+' · Scope '+num(c)+' · Direct '+num(d)+'</small></section>';
+ }).join("");
+ const passed=rows.reduce((n,r)=>n+["C","D"].filter(k=>r[metric][k].clears_threshold).length,0);
+ el("note").textContent="Log scale · Higher is faster. Eight paired rounds per size. The line at 100× marks the target. "+passed+
+ " of 6 comparisons clear both the lower interval bound and the stock control. Scope keeps the Astropy import. Direct uses Rastropy’s solar function. Both use the time accelerator.";
+}
+for(const k of ["total","get_sun"])el(k).onclick=()=>render(k);
+render("total");
+</script>
+</html>
