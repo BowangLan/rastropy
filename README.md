@@ -113,6 +113,14 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For repeated observation times, use `rastropy.coordinates.get_sun` or
+[keep existing imports](docs/coordinates.md#repeated-observation-times)
+with `rastropy.accelerate_observing()`. A [NEOWISE study](docs/benchmarks/development262/REPORT.md)
+measured 123.4 seconds for stock Astropy and 2.05 seconds with observing
+and time acceleration from Parquet to 732,246 solar separations. The
+stock controls exceeded the stability limit at all three sizes. These
+medians are diagnostic. No full separation workflow qualified for 100×.
+
 For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`
 accelerates eligible `bayesian_blocks` and `histogram(bins="blocks")` calls
 through existing Astropy imports. See the [dispatch example](docs/robust-statistics.md#bayesian-blocks-contract).

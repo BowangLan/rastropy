@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEOWISE processing times</title>
+<style>
+:root{color-scheme:light dark;font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+*{box-sizing:border-box}
+body{margin:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+button{font:inherit;color:inherit;border:1px solid var(--border,GrayText);background:transparent;border-radius:var(--radius,6px);padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--foreground,CanvasText);font-weight:620}
+button:focus-visible{outline:2px solid var(--ring,Highlight)}
+small,.axis,footer{font-size:12px;color:var(--muted-foreground,GrayText)}
+.axis,.measure{display:grid;grid-template-columns:65px minmax(100px,1fr) 157px;align-items:center;gap:12px}
+.axis{padding-block:7px}
+.measure{min-height:37px}
+.axis>span:last-child,.measure>span:last-child{text-align:right}
+.plot{position:relative;height:23px;display:flex;align-items:center}
+.tick,.limit{position:absolute;top:0;height:100%;border-left:1px dashed var(--border,GrayText)}
+.limit{border-color:var(--foreground,CanvasText);opacity:.65}
+.tickname{position:absolute;transform:translateX(-50%)}
+section{border-top:1px solid var(--border,GrayText);padding:7px 0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px}
+.measure.c{--tone:var(--chart-1,#3182ce)}
+.measure.d{--tone:var(--chart-2,#0b978b)}
+.range{position:absolute;height:5px;background:var(--tone);border-radius:4px}
+.point{position:absolute;border:1.5px solid var(--background,Canvas);border-radius:50%;height:12px;width:12px;transform:translateX(-50%);background:var(--tone)}
+.measure>span:first-child{font-weight:570}
+.estimate strong{margin-right:5px}
+.note{margin-block:5px}
+footer{border-top:1px solid var(--border,GrayText);padding-block:8px}
+@media(max-width:485px){
+.axis,.measure{grid-template-columns:43px minmax(100px,1fr) 109px;gap:7px}
+.measure{min-height:43px}.estimate small{display:block}.estimate strong{margin:0}
+.axis,.tickname{font-size:10px}header{display:block}header small{display:block}
+}
+</style>
+<main>
+<nav aria-label="Measurement"><button id="total" aria-pressed="true">File to separation</button><button id="get_sun" aria-pressed="false">Solar step</button></nav>
+<div class="note" id="caption"></div>
+<div class="axis"><span>Method</span><div class="plot" id="scale"></div><span>Ratio &amp; 95% interval</span></div>
+<div id="rows" aria-live="polite"></div>
+<footer id="note"></footer>
+</main>
+<script>
+const cases = [
+  {
+    "case": "medium",
+    "epochs": 32,
+    "get_sun": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 77.5276221879413,
+        "ratio_ci": [
+          64.73476049752944,
+          102.78628413745729
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 100.31633596940853,
+        "ratio_ci": [
+          84.8188834403517,
+          130.53552605846934
+        ]
+      },
+      "control": 0.9036830326204355,
+      "control_ci": [
+        0.8316651265195106,
+        1.161881405899865
+      ],
+      "median_ms": [
+        722.05913,
+        799.0181335,
+        9.3135725,
+        7.197822
+      ],
+      "stable": false
+    },
+    "identity": [
+      "3.12.16",
+      "x86_64",
+      "6.8.0-147-generic",
+      2,
+      "7.2.4",
+      "2.0.1.5",
+      "2.5.5",
+      "23.0.0"
+    ],
+    "peak_kib": [
+      182196,
+      181808,
+      183676,
+      202836
+    ],
+    "rows": 8192,
+    "total": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 40.03221333492733,
+        "ratio_ci": [
+          26.71730376221962,
+          51.46325668441293
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 34.967393208051526,
+        "ratio_ci": [
+          31.170852337448892,
+          47.65919511443253
+        ]
+      },
+      "control": 0.895695066627645,
+      "control_ci": [
+        0.8586642447161725,
+        1.0341046348949117
+      ],
+      "median_ms": [
+        1260.4100735,
+        1407.1865755,
+        31.484896,
+        36.045297
+      ],
+      "stable": false
+    },
+    "workers": 35
+  },
+  {
+    "case": "large",
+    "epochs": 101,
+    "get_sun": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 117.91101585405559,
+        "ratio_ci": [
+          99.96924285382384,
+          130.18965360574245
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 280.1617197923504,
+        "ratio_ci": [
+          246.87497107405176,
+          328.356462422838
+        ]
+      },
+      "control": 1.0337065676797503,
+      "control_ci": [
+        0.9253542547116828,
+        1.085662146929265
+      ],
+      "median_ms": [
+        5918.06879,
+        5725.095472,
+        50.1909745,
+        21.1237595
+      ],
+      "stable": false
+    },
+    "identity": [
+      "3.12.16",
+      "x86_64",
+      "6.8.0-147-generic",
+      2,
+      "7.2.4",
+      "2.0.1.5",
+      "2.5.5",
+      "23.0.0"
+    ],
+    "peak_kib": [
+      206480,
+      206056,
+      209460,
+      230132
+    ],
+    "rows": 65536,
+    "total": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 78.2253021593801,
+        "ratio_ci": [
+          75.07728677575835,
+          90.85818131765537
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 85.29754123869833,
+        "ratio_ci": [
+          77.90962822120402,
+          91.977076498649
+        ]
+      },
+      "control": 1.016098842434719,
+      "control_ci": [
+        0.9562572663266191,
+        1.0798646806726875
+      ],
+      "median_ms": [
+        10272.997844,
+        10110.2347675,
+        131.3257675,
+        120.4372095
+      ],
+      "stable": false
+    },
+    "workers": 35
+  },
+  {
+    "case": "super",
+    "epochs": 309,
+    "get_sun": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 80.82559760365285,
+        "ratio_ci": [
+          54.70740183614925,
+          103.48783194902782
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 756.8670954652948,
+        "ratio_ci": [
+          398.73967572304105,
+          823.7410714906608
+        ]
+      },
+      "control": 1.0133350579423976,
+      "control_ci": [
+        0.9061771916564569,
+        1.105191381568802
+      ],
+      "median_ms": [
+        69083.759378,
+        68174.6465165,
+        854.726243,
+        91.275945
+      ],
+      "stable": false
+    },
+    "identity": [
+      "3.12.16",
+      "x86_64",
+      "6.8.0-147-generic",
+      2,
+      "7.2.4",
+      "2.0.1.5",
+      "2.5.5",
+      "23.0.0"
+    ],
+    "peak_kib": [
+      571008,
+      571020,
+      550492,
+      560056
+    ],
+    "rows": 732246,
+    "total": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 60.27149991650459,
+        "ratio_ci": [
+          47.35000296753671,
+          69.09303921483416
+        ]
+      },
+      "D": {
+        "clears_threshold": false,
+        "ratio": 58.84644416462258,
+        "ratio_ci": [
+          50.62045216854702,
+          66.34895991313627
+        ]
+      },
+      "control": 1.0055365347887644,
+      "control_ci": [
+        0.9272276740640728,
+        1.0650465428569456
+      ],
+      "median_ms": [
+        123404.9182945,
+        122725.444601,
+        2047.483777,
+        2097.066697
+      ],
+      "stable": false
+    },
+    "workers": 35
+  },
+  {
+    "case": "distinct",
+    "epochs": 8192,
+    "identity": [
+      "3.12.16",
+      "x86_64",
+      "6.8.0-147-generic",
+      2,
+      "7.2.4",
+      "2.0.1.5",
+      "2.5.5"
+    ],
+    "peak_kib": [
+      156452,
+      156612,
+      157764
+    ],
+    "rows": 8192,
+    "total": {
+      "C": {
+        "clears_threshold": false,
+        "ratio": 0.9707850277090326,
+        "ratio_ci": [
+          0.8981962369597227,
+          1.0877531862251086
+        ]
+      },
+      "control": 1.0413285698196755,
+      "control_ci": [
+        0.7736872484690355,
+        1.074458343319275
+      ],
+      "median_ms": [
+        698.511044,
+        670.788322,
+        719.532156
+      ],
+      "stable": false
+    },
+    "workers": 20
+  }
+];
+const el = id => document.getElementById(id);
+const rows = cases.filter(x=>x.case!=="distinct");
+const series = rows.flatMap(r=>[r.get_sun,r.total]);
+const hi = Math.max(3,Math.ceil(Math.log10(Math.max(...series.flatMap(s=>[s.C,s.D].map(m=>m.ratio_ci[1]))))));
+const pos = n => 100*(Math.log10(n)+0.25)/(hi+0.5);
+const ticks = Array.from({length:hi+1},(_,i)=>10**i);
+const num = n => n.toLocaleString("en-US",{maximumFractionDigits:2});
+el("scale").innerHTML=ticks.map(t=>'<span class="tickname" style="left:'+pos(t)+'%">'+(t>=1000?t/1000+"k":t)+'×</span>').join("");
+function mark(k,s){
+ const m=s[k], [lo,max]=m.ratio_ci;
+ const rules=ticks.map(t=>'<span class="'+(t===100?'limit':'tick')+'" style="left:'+pos(t)+'%"></span>').join("");
+ const plot=rules+'<span class="range" style="left:'+pos(lo)+'%;width:'+(pos(max)-pos(lo))+'%"></span>'+
+ '<span class="point" style="left:'+pos(m.ratio)+'%"></span>';
+ return '<div class="measure '+k.toLowerCase()+'"><span>'+(k==='C'?'Scope':'Direct')+
+ '</span><div class="plot" aria-hidden="true">'+plot+'</div><span class="estimate"><strong>'+num(m.ratio)+
+ '×</strong><small>'+num(lo)+'–'+num(max)+'</small></span></div>';
+}
+function render(metric) {
+ for(const k of ["total","get_sun"])el(k).setAttribute("aria-pressed",String(k===metric));
+ el("caption").textContent=metric==="total"?"NEOWISE detections from Parquet through angular separation":"Solar coordinates at the same observation times, inside the full calculation";
+ el("rows").innerHTML=rows.map(r=>{
+   const s=r[metric],[a,b,c,d]=s.median_ms;
+   const control=s.stable?"Stock control passed":"Stock control outside ±5%";
+   return '<section><header><strong>'+num(r.rows)+' rows · '+r.epochs+' times</strong><small>'+control+'</small></header>'+
+   mark("C",s)+mark("D",s)+'<small>Median ms · Stock '+num(a)+' and '+num(b)+' · Scope '+num(c)+' · Direct '+num(d)+'</small></section>';
+ }).join("");
+ const passed=rows.reduce((n,r)=>n+["C","D"].filter(k=>r[metric][k].clears_threshold).length,0);
+ el("note").textContent="Log scale · Higher is faster. Eight paired rounds per size. The line at 100× marks the target. "+passed+
+ " of 6 comparisons clear both the lower interval bound and the stock control. Scope keeps the Astropy import. Direct uses Rastropy’s solar function. Both use the time accelerator.";
+}
+for(const k of ["total","get_sun"])el(k).onclick=()=>render(k);
+render("total");
+</script>
+</html>
