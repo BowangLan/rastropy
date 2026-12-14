@@ -50,6 +50,53 @@ one expected failure and 30 deselections in each mode
 The tests used offline IERS data and excluded remote tests. These runs
 check compatibility. They do not show that each test used the new kernel.
 
+## Floating-point environment
+
+The full installed-wheel run for the timed build had 22,366 passes,
+**two failures**, two skipped CCDProc modules and 389 passing subtests
+with the optional Lightkurve profile. The [strict tests](../../../tests/test_guard_ambient.py)
+found a difference in the saved environment after the pipeline guard
+and after the passive disable check. In both [failure excerpts](raw/guard-failures.txt),
+the first differing byte was 22, with observed value 0 and expected
+value 16. A separate run of the same guard module on that wheel passed
+all 19 tests. The original failures remain part of the result.
+
+The [serialized key](../../../rust/src/pnm06a_cache.rs) has a ten-byte
+prefix followed by the 32-byte environment. Byte 22 is at offset 12
+in [glibc's x86-64 layout](https://codebrowser.dev/glibc/glibc/sysdeps/x86/fpu/bits/fenv.h.html),
+the first byte of the x87 instruction pointer field. The [standalone
+control](ambient.c) asserts the layout at compile time. It uses only the
+system C library and libm. It restores one saved environment with nonzero
+instruction history before each sample, verifies that entire input, runs
+one of four operations in rotating order and captures the result.
+
+| Operation | Valid inputs | Changed images | Zero instruction pointer |
+|---|---:|---:|---:|
+| Immediate capture | 1,024 | 0 | 0 |
+| Integer loop | 1,024 | 92 | 92 |
+| Scheduler yield | 1,024 | 10 | 10 |
+| 100 µs sleep | 1,024 | 943 | 943 |
+
+All [observed changes](raw/ambient.json) were within environment offsets
+12–24, including fields beyond the instruction pointer. No changes
+appeared in the control word, status word, MXCSR or errno. This
+demonstrates that instruction metadata can change on this machine even
+in a process with no Python or Rastropy. It cannot identify the cause
+of either failed test. See the [earlier observations](../../default-mean.md).
+Full hidden-state equivalence is unresolved. No test or comparison
+was relaxed. The catalog workflows do not call the time-series guard.
+
+Run this separate diagnostic on glibc x86-64. The sample counts are
+machine-dependent. The recorded build used GCC 13.3.0.
+
+```sh
+mkdir -p benchmark-results
+cc -std=c11 -O2 -fno-fast-math -frounding-math -Wall -Wextra -Werror \
+  docs/benchmarks/development263/ambient.c -o benchmark-results/ambient -lm
+taskset -c 1 benchmark-results/ambient
+uv run --locked --no-sync python -m pytest -q tests/test_guard_ambient.py
+```
+
 ## Packaging
 
 Both wheel installations matched the corresponding Git revisions for

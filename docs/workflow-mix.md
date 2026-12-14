@@ -383,6 +383,10 @@ order can change plot colors even between stock processes. The evidence
 preserves those differences. It adds no speed vote for the original
 recipe. The [NEOWISE and Fermi measurements](benchmarks/development262/METHOD.md)
 test repeated and distinct timestamps separately from this denominator.
+The [GCRS follow-up](benchmarks/development263/REPORT.md) compares
+scoped acceleration and local imports on one NEOWISE region. Its
+six-region parity study and two-site Astroplan constraint checks
+add no project votes. Neither approach passed the stock timing check.
 
 ## Solar differential rotation
 

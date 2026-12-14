@@ -115,11 +115,15 @@ small inputs. Passing an example does not imply native execution.
 
 For repeated observation times, use `rastropy.coordinates.get_sun` or
 [keep existing imports](docs/coordinates.md#repeated-observation-times)
-with `rastropy.accelerate_observing()`. A [NEOWISE study](docs/benchmarks/development262/REPORT.md)
-measured 123.4 seconds for stock Astropy and 2.05 seconds with observing
-and time acceleration from Parquet to 732,246 solar separations. The
-stock controls exceeded the stability limit at all three sizes. These
-medians are diagnostic. No full separation workflow qualified for 100×.
+with `rastropy.accelerate_observing()`. The [NEOWISE benchmark](docs/benchmarks/development263/REPORT.md)
+measured 124.01 seconds for stock Astropy, 1.28 seconds with observing
+and time acceleration, and 0.847 seconds with [local imports](docs/coordinates.md#apparent-catalog-directions)
+for 732,246 solar separations from a warm Parquet file. The 146.45×
+local estimate missed the stock stability requirement. None of the
+six full-task comparisons qualified for 100×. A separate [six-region
+check](docs/benchmarks/development263/CHECKS.md) matched recorded scientific
+results for 4,498,894 rows. Two strict time-series guard tests failed
+in the installed-wheel suite and passed separately.
 The [solar ephemeris table](docs/benchmarks/development262/EPHEMERIS.md#results)
 follow-up clocked 23.48 ms versus about 6.2 seconds for 65,536 rows.
 It also missed the preregistered stock-control limit.
