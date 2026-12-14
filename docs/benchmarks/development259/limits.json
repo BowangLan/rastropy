@@ -1,0 +1,34 @@
+{
+  "astropy": "7.2.4",
+  "numpy": "2.5.5",
+  "cases": [
+    {
+      "rows": 31999999,
+      "run_length": 32,
+      "route": "runs",
+      "input": "76ebcadddc53d57f25ce118cc13b4e95a13b0bdcd22fb706a63a62bbfa179712",
+      "order": "7fcdd758cdd5a43c04402c941e97f0793a7394cb6f47f90b7036b107488cab27"
+    },
+    {
+      "rows": 32000000,
+      "run_length": 1,
+      "route": "radix",
+      "input": "5e81a98b5ebafbcb9a569f28f6834415703f741b5f633555299674e2076e1db2",
+      "order": "c935dcb002878e6ffd6462badbbea9430dd6ecaca02982e1a43e012cd7f0742f"
+    },
+    {
+      "rows": 32000000,
+      "run_length": 32000000,
+      "route": "ascending",
+      "input": "9e3adfcdca8b1edb9617e7570f498d770af730cde69174ccc2e9ecee8d44cd42",
+      "order": "9b2797d0575a8fb3aa8e9648a7f32feb3aaf62044c71f92d6c7b40160ea426ae"
+    },
+    {
+      "rows": 32000001,
+      "run_length": 1,
+      "route": "stock",
+      "input": "e073b9f7fa59d87563ea21e7c33e192f0151593057a9e037222ade6f5e5b3cd8",
+      "order": "2c64b23cfd21348584b8e706e554afc8aaac1999625fbd52f7bea97b59a2d7ae"
+    }
+  ]
+}

@@ -469,6 +469,92 @@ def test_composition_and_table_scopes():
     assert index_state(actual) == index_state(expected)
 
 
+@pytest.mark.parametrize("cls", [Table, QTable])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ordered_visits_keep_duplicate_index_state_after_scope_exit(cls, reverse):
+    """Repeat a target, sort equal times and NaNs, then edit the returned table."""
+    from contextlib import ExitStack
+
+    from astropy.table import index as ix
+
+    ids = np.repeat(np.arange(512, dtype="i8")[::-1], 16)
+    times = np.resize(np.array([0.0, -0.0, 3.0, 1.0, np.nan], dtype=">f8"), len(ids))
+    q = np.r_[np.random.default_rng(259).permutation(512)[:256], 42, 42]
+    q.flags.writeable = False
+    methods = (Column.argsort, ix.TableLoc._get_row_idxs_as_list, ix.SlicedIndex.replace_rows)
+
+    def run(enable):
+        source = cls(dict(id=ids, mjd=times, visit=np.arange(len(ids))))
+        with ExitStack() as stack, r.capture_dispatch() as calls:
+            if enable:
+                stack.enter_context(r.accelerate_index_lookup())
+                stack.enter_context(r.accelerate_column_sort())
+                owner = stack.enter_context(r.accelerate_indexed_slicing())
+            source.add_index("id")
+            selected = source[source.loc_indices[q]]
+            order = selected.argsort("mjd", kind="stable", reverse=reverse)
+            ordered = selected[order]
+        assert methods == (
+            Column.argsort,
+            ix.TableLoc._get_row_idxs_as_list,
+            ix.SlicedIndex.replace_rows,
+        )
+        if enable:
+            assert hits(calls) == 3 and calls["table.index_lookup", "rust", "1"] == 1
+            if owner.installed:
+                assert owner.restored
+                # Reversing a permutation produces a negative stride and delegates.
+                assert owner.counts["accepted"] == int(not reverse)
+        assert len(ordered) == 16 * len(q)
+        # Astropy can retain a copy of the pre-permutation Column. Compare
+        # both the stored key and its relationship to each live table.
+        key = ordered.indices[0].index.columns[0]
+        links = tuple(
+            (key is t["id"], np.shares_memory(key, t["id"]), key.parent_table is t)
+            for t in (ordered, selected, source)
+        )
+        stored = signature(key)
+        before = index_state(ordered)
+        repeated = event(lambda: ordered.loc_indices[42])
+        missing = event(lambda: ordered.loc_indices[[42, 999]])
+        assert missing[0][0] is KeyError
+        rejected = event(lambda: ordered["id"].__setitem__(0, 999))
+        assert (
+            rejected[0][0] is ValueError and rejected[0][2] == "Could not remove row 0 from index"
+        )
+        failed_state = index_state(ordered)
+        removal = event(lambda: ordered.remove_indices("id"))
+        assert removal[0][0] is ValueError
+        with ordered.index_mode("discard_on_copy"):
+            rebuilt = ordered.copy()
+        assert not rebuilt.indices
+        rebuilt.add_index("id")
+        rebuilt["id"][0] = 999
+        rebuilt.remove_row(1)
+        found = event(lambda: rebuilt.loc_indices[[42, 999]])
+        assert rebuilt.loc_indices[999] == 0
+        return (
+            signature(order),
+            links,
+            stored,
+            signature(key),
+            before,
+            repeated,
+            missing,
+            rejected,
+            failed_state,
+            removal,
+            found,
+            index_state(rebuilt),
+            index_state(ordered),
+            index_state(selected),
+            index_state(source),
+        )
+
+    reference = run(False)
+    assert run(True) == reference
+
+
 def test_private_buffer_alias_size_and_invalid_encodings():
     x = np.arange(6001, dtype="i8")[::-1].copy()
     original = x.copy()

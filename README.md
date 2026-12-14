@@ -36,6 +36,7 @@ rng = np.random.default_rng(42)
 visits = Table({
     "objectid": np.repeat(np.arange(1_000), 40),
     "mag": rng.normal(18.0, 0.2, 40_000).astype("f4"),
+    "hmjd": rng.uniform(60_000, 60_365, 40_000),
 })
 visits["mag"].unit = "mag"
 
@@ -61,6 +62,34 @@ For batches of integer catalog IDs, add an index with
 The [indexing guide](docs/benchmarks/development258/PROOF.md) covers duplicate
 matches, missing keys, composite indices and the Gammapy observation test.
 
+To select visits from the example above and order them by observation
+time, combine the three scopes around standard Astropy operations.
+
+```python
+import rastropy
+
+targets = np.arange(199, -1, -1, dtype=np.int64)
+with (
+    rastropy.accelerate_index_lookup(),
+    rastropy.accelerate_column_sort(),
+    rastropy.accelerate_indexed_slicing(),
+):
+    visits.add_index("objectid")
+    selected = visits[visits.loc_indices[targets]]
+    ordered = selected[selected.argsort("hmjd", kind="stable")]
+
+assert len(ordered) == 8_000
+assert np.all(np.diff(ordered["hmjd"]) >= 0)
+```
+
+The [sorter](docs/benchmarks/development259/PROOF.md) accelerates
+explicitly stable numeric sorts and eligible index construction. Indexed
+slicing can speed up copying an index to the reordered rows. Each scope
+can delegate to Astropy when a call falls outside its supported domain.
+If you plan to edit an indexed key after reordering, see the
+[copy and reindex example](docs/benchmarks/development259/CHECKS.md#editing-a-reordered-table).
+Astropy 7.2.4 can retain a reference to the earlier table's column.
+
 ## What is covered
 
 | Area | Interfaces and limits |
@@ -79,6 +108,12 @@ This measures static source occurrences. It cannot establish execution
 frequency, native dispatch, or the fraction of astronomers reached.
 
 ## Measurements and parity
+
+The [ordered ZTF study](docs/benchmarks/development259/REPORT.md) measured
+lookup and stable sorting together from warm local files to indexed
+results. The six median speedups over Astropy ranged from 1.60× to 9.93×.
+All six stock comparisons exceeded the preset variability limit.
+The separate follow-up isolates the effect of adding indexed slicing.
 
 The [ZTF index study](docs/benchmarks/development258/REPORT.md) checked
 120 workers across two tasks and three scales. Reading and selecting

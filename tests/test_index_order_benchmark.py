@@ -158,3 +158,68 @@ def test_modified_worker_is_rejected(field):
             log[2]["ns"]["materialize"] += 3
     with pytest.raises(ValueError):
         run.check(log, ["visits"], ["medium"])
+
+
+def test_relabel_extension_requires_original_digest_and_one_accepted_gather():
+    from benchmarks import index_materialize as ext
+
+    refs = ext.controls(fixture(), ["visits"], ["medium"])
+    assert len(refs) == 1
+    ref = refs["visits", "medium"]
+    records = []
+    for job in ext.schedule(refs):
+        role = job[-1]
+        before = 100
+        materialize = 10 if role == "R" else 100
+        scope = None
+        if role == "R":
+            scope = dict(
+                installed=True,
+                restored=True,
+                active=False,
+                fallbacks={},
+                issues=[],
+                counts={
+                    "native_attempts": 1,
+                    "accepted": 1,
+                    "rows": 77036,
+                    "gather_rows": 77036,
+                    "column_gathers": 1,
+                },
+            )
+        records.append(
+            dict(
+                job=job,
+                code=ext.code(),
+                extra=["1" * 64] * len(ext.EXTRA),
+                native=ref["native"],
+                package=ref["package"],
+                runtime=ref["runtime"],
+                output=ref["output"].copy(),
+                input=ref["input"],
+                routes=run.routes("visits", job[2], "C"),
+                scope=scope,
+                peak_kib=2000,
+                ns=dict(
+                    before_gather=before,
+                    materialize=materialize,
+                    file_to_ordered=before + materialize + 1,
+                ),
+            )
+        )
+    assert len(records) == 14
+    summary = ext.summarize(records, refs)
+    assert summary[1]["ratio"] == 10 and summary[2]["ratio"] == 201 / 111
+    for name, bad in [
+        ("accepted", 0),
+        ("rows", 77035),
+        ("column_gathers", 0),
+    ]:
+        saved = records[1]["scope"]["counts"][name]
+        records[1]["scope"]["counts"][name] = bad
+        with pytest.raises(ValueError, match="relabel admission"):
+            ext.check(records, refs)
+        records[1]["scope"]["counts"][name] = saved
+    records[-1]["output"]["ordered"] = "2" * 64
+    with pytest.raises(ValueError, match="main study mismatch"):
+        ext.check(records, refs)

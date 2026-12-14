@@ -5,10 +5,12 @@ import numpy as np
 from astropy.table import Table
 from rastropy import accelerate_column_sort, accelerate_index_lookup, capture_dispatch
 
-visits = Table({
-    "id": np.repeat(np.arange(1024, dtype="i8")[::-1], 32),
-    "mjd": np.linspace(60000., 60100., 32768),
-})
+visits = Table(
+    {
+        "id": np.repeat(np.arange(1024, dtype="i8")[::-1], 32),
+        "mjd": np.linspace(60000.0, 60100.0, 32768),
+    }
+)
 with capture_dispatch() as calls, accelerate_column_sort(), accelerate_index_lookup():
     visits.add_index("id")
     selected = visits.loc[np.arange(256, dtype="i8")]
@@ -120,8 +122,10 @@ monkeypatches, lazy metadata side effects, callbacks or floating-point
 processor state. Transient introspection, traceback locations, foreign
 writers and code executing concurrently in the same context are outside
 the guarantee. The [earlier x87 observation](../development258/CHECKS.md)
-remains unresolved. The 32-million-row boundary is guarded in code and
-not exhaustively exercised with full-size allocations.
+remains unresolved. The [full-size checks](limits.py) exercise the
+32-million-row boundary on selected signed integer patterns. Their
+[digests](limits.json) document those four cases. Other types and
+patterns at that size remain untested.
 
 ## Empirical checks
 

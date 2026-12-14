@@ -178,6 +178,14 @@ denominator stay unchanged.
 
 ## Which Astropy calls recur in the public code?
 
+The [index and stable sort scan](benchmarks/development259/sites.json)
+found nine calls spelled `add_index` and five sort calls requesting
+stable order in the ten releases. Some are NumPy calls. Receiver types
+and execution counts remain unknown. The [ordered ZTF study](benchmarks/development259/REPORT.md)
+uses original Astropy tables and compares lookup alone, lookup with
+sorting, and a separate follow-up with indexed slicing. These designed
+cases add no project votes.
+
 The [catalog study](benchmarks/development245/REPORT.md) extends the
 ten-release scan with paired examples for 107 names, accounting for
 2,581 of the 2,848 direct call sites. Ninety of these names resolve to

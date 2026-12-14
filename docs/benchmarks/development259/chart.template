@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastropy • Stable ordering on ZTF observations</title>
+<style>
+:root{color-scheme:light dark;--line:var(--border,light-dark(#d8dce3,#364458));--blue:var(--chart-1,light-dark(#245aca,#8ab4ff));--dim:var(--muted-foreground,light-dark(#58647a,#adbace));--pass:var(--success,light-dark(#127453,#70d4aa))}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:auto}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+button{border:1px solid var(--line);border-radius:var(--radius,6px);background:transparent;font:inherit;color:inherit;padding:6px 9px;cursor:pointer}
+button[aria-pressed=true]{color:var(--blue);border-color:currentColor;background:color-mix(in srgb,var(--blue) 8%,transparent)}
+p{margin:7px 0;color:var(--dim);font-size:12px}
+strong{font-weight:650}
+.line{display:grid;grid-template-columns:minmax(121px,1.05fr) minmax(118px,1.65fr) 88px minmax(129px,1.15fr);align-items:center;column-gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+small{display:block;color:var(--dim);font-size:12px}
+.axis{position:relative;height:26px;display:block}
+.axis span{position:absolute;transform:translateX(-50%);top:4px}
+.header{font-size:12px;color:var(--dim);min-height:36px}
+.num{text-align:right}
+.plot{height:26px;position:relative}
+.plot i{display:block;position:absolute}
+.tick{top:-13px;bottom:-13px;width:1px;background:var(--line)}
+.target{border-left:1px dashed var(--dim);background:none}
+.ci{height:4px;top:11px;border-radius:2px;background:var(--blue)}
+.point{height:10px;width:10px;top:8px;border-radius:50%;background:var(--blue);transform:translateX(-50%)}
+.pass .ci,.pass .point{background:var(--pass)}
+.pass strong{color:var(--pass)}
+#summary{margin:3px 0 6px}
+#rows{border-top:1px solid var(--line)}
+@media(max-width:590px){.line{grid-template-columns:minmax(113px,1.15fr) minmax(88px,1fr) 75px;column-gap:5px;font-size:12px}.time{display:none}.axis,.line small{font-size:10.5px}button{font-size:12px;padding:6px}.header{font-size:11px}.plot .tick{top:-11px;bottom:-11px}}
+</style></head>
+<body><main><nav id="tabs" aria-label="Timed operation"></nav>
+<nav id="base" aria-label="Comparison baseline"></nav>
+<div id="summary" aria-live="polite"></div>
+<p id="legend"></p>
+<section id="rows" aria-label="Median ratios with paired intervals"></section>
+<p id="note"></p>
+<p>Eight balanced rounds in the main comparison and six paired rounds in the relabeling study. The full task includes reading, building the index, selecting objects and materializing the ordered result. All other views describe stages of that task.</p>
+</main>
+<script>
+const data={{DATA}},followup={{FOLLOWUP}},names={{NAMES}},labels={{LABELS}};
+const byId=id=>document.getElementById(id),tabs=byId('tabs'),base=byId('base');
+const number=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
+const ms=v=>v>=1000?number(v/1000)+' s':number(v)+' ms';
+let stage='file_to_ordered',mode='ratio';
+const notes={
+ file_to_ordered:'Catalogs are ordered by right ascension and visits by observation time. The end-to-end measurement includes scope entry and exit.',
+ build:'Time to create the Astropy object ID index on the in-memory table.',
+ selection:'Find every matching position and gather an indexed result in request order.',
+ file_to_selected:'Read warm files, create the index, find targets and gather matching rows. This stops before the final ordering.',
+ order:'Compute a stable permutation of selected right ascensions or observation times.',
+ materialize:'Gather the final table using that permutation, retaining its object ID index.'
+};
+function draw(){
+ const third=mode==='relabel';
+ if(third&&!['materialize','file_to_ordered'].includes(stage))stage='file_to_ordered';
+ for(const button of tabs.children)button.hidden=third&&!['materialize','file_to_ordered'].includes(button.dataset.key);
+ const items=(third?followup:data).filter(r=>r.stage===stage).sort((a,b)=>a.case.localeCompare(b.case)||a.rows-b.rows);
+ const extra=mode!=='ratio',metric=third?'ratio':mode,key=metric+'_ci',target=extra?1:100;
+ for(const button of tabs.children)button.setAttribute('aria-pressed',String(stage===button.dataset.key));
+ for(const button of base.children)button.setAttribute('aria-pressed',String(mode===button.dataset.key));
+ const lo=Math.min(extra?-1:0,Math.floor(Math.log10(Math.min(...items.map(r=>r[key][0])))));
+ const hi=Math.max(extra?1:2,Math.ceil(Math.log10(Math.max(...items.map(r=>r[key][1])))));
+ const pos=v=>5+90*(Math.log10(v)-lo)/(hi-lo);
+ let axis='',grid='';
+ for(let i=lo;i<=hi;i++){
+    const value=10**i, left=pos(value)+'%';
+    axis+='<span style="left:'+left+'">'+(value>=1000?value/1000+'k':Number(value.toPrecision(2)))+'×</span>';
+    grid+='<i class="tick '+(value===target?'target':'')+'" style="left:'+left+'"></i>';
+ }
+ const label=third?'Before':extra?'Lookup only':'Astropy';
+ let html='<div class="line header"><span>Task / index rows</span><div class="axis">'+axis+'</div><span class="num">Ratio</span><span class="time num">'+label+' → '+(third?'After':'Both')+'</span></div>';
+ for(const r of items){
+    const [a,b,l,c]=third?[0,0,...r.median_ms]:r.median_ms,[p,q]=r[key],[s,t]=r.control_ci||[0,0];
+    const stable=s>=0.95&&t<=1.05;
+    const verdict=extra?(p>1?'Faster':q<1?'Slower':'Uncertain'):(r.qualifies?'Qualified':stable?'Below goal':'Noisy control');
+    const desc=names[r.case]+' '+number(r.rows)+' rows. Ratio '+number(r[metric])+'×. Interval '+number(p)+'–'+number(q)+'. '+verdict;
+    const pass=extra?p>1:r.qualifies;
+    html+='<div class="line '+(pass?'pass':'')+'" title="'+desc+'">'+
+        '<span>'+names[r.case]+'<small>'+number(r.rows)+'</small></span>'+
+        '<div class="plot" role="img" aria-label="'+desc+'">'+grid+
+        '<i class="ci" style="left:'+pos(p)+'%;width:'+(pos(q)-pos(p))+'%"></i>'+
+        '<i class="point" style="left:'+pos(r[metric])+'%"></i></div>'+
+        '<span class="num"><strong>'+number(r[metric])+'×</strong><small>'+verdict+'</small></span>'+
+        '<span class="time num">'+ms(extra?l:a)+' → '+ms(c)+'<small>'+(third?'Adding relabel':extra?'Astropy '+ms(a):'Control '+ms(b))+'</small></span></div>';
+ }
+ byId('rows').innerHTML=html;
+ const n=items.filter(r=>extra?r[key][0]>1:r.qualifies).length;
+ byId('summary').textContent=n+' of 6 '+(third?'intervals favor adding relabeling':extra?'intervals favor adding the stable sorter':'comparisons meet both performance criteria');
+ byId('legend').textContent='Points are ratios of medians on a log scale. Lines show paired 95% intervals. '+(third?'The dashed line marks parity. The same search and sort now include native index relabeling. There is no concurrent stock control.':extra?'The dashed line is parity with lookup alone. Higher ratios favor both scopes.':'The dashed line marks 100×. Qualification requires a lower endpoint of at least 100× and a stock control interval inside 0.95–1.05.');
+ byId('note').textContent=notes[stage];
+}
+function buttons(parent,options,select){
+ for(const [k,label] of Object.entries(options)){
+    const b=document.createElement('button');b.type='button';b.dataset.key=k;b.textContent=label;
+    b.onclick=()=>{select(k);draw()};parent.appendChild(b);
+ }
+}
+buttons(tabs,labels,k=>stage=k);
+buttons(base,{ratio:'Compare with Astropy',incremental:'Add sorting',relabel:'Add relabeling'},k=>mode=k);
+draw();
+</script></body></html>
