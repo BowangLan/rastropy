@@ -44,8 +44,8 @@ speed or astronomer market share.
 
 The [resolution probe](survey.py) starts at each top-level namespace
 and walks attributes, importing submodules if necessary. In the main
-environment [three WCSAxes names](raw/surface.json) require Matplotlib.
-With the [extra dependencies](extra.sh), all 260 names resolve to
+environment three WCSAxes names require Matplotlib.
+With the [extra dependencies](../../../checks/public_api/README.md), all 260 names resolve to
 callables. Among the 85 recurrent names, 71 share the reference object
 or bound function and owner, and 14 give a distinct object. Descriptors
 can produce distinct objects on each access. Identity alone says nothing
@@ -53,11 +53,10 @@ about acceleration or call behavior. This probe does not establish direct
 deep imports or compare every possible argument.
 
 We exercised all 14 distinct recurrent names in automatic and reference
-modes. Seven have cases among the [24 earlier targets](../development218/test_direct_calls.py)
-and seven have [additional cases](test_consumers.py) for table reads,
+modes. Seven have cases among the [24 earlier targets](../../../checks/public_api/test_direct.py)
+and seven have [additional cases](../../../checks/public_api/test_consumers.py) for table reads,
 QTable, pandas conversion, UTC clock construction with a fixed time,
-image reduction and joins. The [earlier tests](raw/direct.xml) and
-[additional tests](raw/extra02.xml) passed. These compare selected
+image reduction and joins. Both sets of tests passed. These compare selected
 values, mutations, warnings and failures. A matching observation does
 not imply identical class identity, cache contents or complete coverage.
 

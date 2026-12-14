@@ -17,13 +17,19 @@ jobs:
           components: rustfmt, clippy
       - run: uv sync --locked --extra benchmark-data --python ${{ matrix.python }} --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
       # Archived experiment sources retain their original bytes and diagnostics.
-      - run: uv run --no-sync ruff check src tests benchmarks docs/generate_report.py docs/scan_cosmology.py docs/verify_release.py
+      - run: uv run --no-sync ruff check src tests benchmarks checks docs/generate_report.py docs/scan_cosmology.py docs/verify_release.py
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Check surveyed Astropy APIs in both backend modes
+        if: matrix.python == '3.12'
+        run: |
+          tools=(uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python)
+          "${tools[@]}" -m pytest -q --tb=short checks/public_api/test_survey.py
+          "${tools[@]}" -m checks.public_api
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

@@ -5,7 +5,7 @@ in the [direct-call survey](../development229/SURVEY.md) contain
 2,848 recognized call sites for 260 Astropy names. The earlier
 selection of 107 names covered 90.6% of these sites overall.
 It covered 97.4% of Gammapy sites and 30.8% of lenstronomy sites.
-The imbalance motivated 21 more [differential cases](test_project_calls.py).
+The imbalance motivated 21 more [differential cases](../development256/test_project_calls.py).
 
 The expanded set represents **2,659 sites (93.4%)** across these
 ten releases. Each release has at least 90% of its recognized sites
@@ -30,9 +30,9 @@ its name has a test. We did not run the original code at every site.
 
 ## How the sets were chosen
 
-[The original selection](recurrence.py) ranks names by project count,
+[The original selection](../../../checks/public_api/survey.py) ranks names by project count,
 then by site count, including all ties when the prefix reaches 90% of
-the total. The [expanded selection](transfer.py) starts with that set.
+the total. The expanded selection starts with that set.
 For each project independently, add names in descending order of
 remaining site count until the project reaches 90%, keeping complete
 ties. Take the union. Both selections use all the project data.
@@ -47,12 +47,13 @@ selection and 92.1% for the expanded selection on their own inputs.
 Names unique to one project account for 604 sites. They cannot be
 learned from the other nine by this method. The expanded set was
 chosen after examining these gaps, so it provides no out-of-sample
-coverage guarantee. See [individual results and omissions](raw/transfer.json).
+coverage guarantee. See [individual results and omissions](../development256/raw/transfer.json).
 
 ## What is tested
 
-The auditor binds [the original comparisons](raw/recurrence.json)
-and [42 additional results](raw/projects.xml) to the selected names.
+The [public runner](../../../checks/public_api/README.md) reconstructs the
+selection from recorded call locations and requires one successful
+comparison per selected name in each of two backend modes.
 The additions include time-independent cosmology, masks, CCD
 reading, units, WCS slicing, models, coordinate frames and uncertainty
 propagation. The cosmology comparison checks the local subclass

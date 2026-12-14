@@ -106,6 +106,8 @@ uses ten astronomy packages. The [expanded comparison](docs/benchmarks/developme
 tests 128 names found at 2,659 of 2,848 recognized direct call sites.
 This measures static source occurrences. It cannot establish execution
 frequency, native dispatch, or the fraction of astronomers reached.
+Run the [public API comparisons](checks/public_api/README.md) to verify
+each selected name against the installed Astropy in both backend modes.
 
 ## Measurements and parity
 
