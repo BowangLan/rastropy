@@ -1,0 +1,105 @@
+{
+  "photutils": [
+    [
+      "photutils-3.1.1/photutils/utils/_deprecation.py",
+      496,
+      "add_index",
+      "super()"
+    ]
+  ],
+  "ccdproc": [],
+  "reproject": [],
+  "specutils": [],
+  "spectral-cube": [],
+  "sunpy": [
+    [
+      "sunpy-8.0.1/sunpy/net/cdaweb/helpers.py",
+      61,
+      "add_index",
+      "t"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/net/cdaweb/helpers.py",
+      117,
+      "add_index",
+      "t"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/net/jsoc/jsoc.py",
+      683,
+      "loc",
+      "si.keywords"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/sun/models.py",
+      56,
+      "add_index",
+      "interior"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/sun/models.py",
+      83,
+      "add_index",
+      "evolution"
+    ],
+    [
+      "sunpy-8.0.1/sunpy/timeseries/conftest.py",
+      132,
+      "add_index",
+      "table"
+    ]
+  ],
+  "lightkurve": [],
+  "astroplan": [],
+  "gammapy": [
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      561,
+      "add_index",
+      "hdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      563,
+      "loc",
+      "hdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      565,
+      "add_index",
+      "subhdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/data_store.py",
+      567,
+      "loc",
+      "subhdutable"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/obs_table.py",
+      118,
+      "add_index",
+      "self"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/obs_table.py",
+      121,
+      "loc",
+      "self"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/obs_table.py",
+      121,
+      "with_index",
+      "self.loc"
+    ],
+    [
+      "gammapy-2.2/gammapy/data/obs_table.py",
+      123,
+      "loc",
+      "self"
+    ]
+  ],
+  "lenstronomy": []
+}

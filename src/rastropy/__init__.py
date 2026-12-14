@@ -32,6 +32,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_text",
     "accelerate_frame_copies",
     "accelerate_geometry",
+    "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
     "accelerate_quantities",
@@ -290,6 +291,13 @@ def accelerate_downsampling():
     from ._timeseries_scope import accelerate_downsampling as factory
 
     return factory()
+
+
+def accelerate_index_lookup():
+    """Accelerate batches of integer keys on the original Table.loc and loc_indices."""
+    from .table._lookup import scope
+
+    return scope()
 
 
 def accelerate_indexed_slicing():

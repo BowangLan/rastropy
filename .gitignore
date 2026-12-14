@@ -19,6 +19,7 @@ benchmark-results/
 # machine-specific traces and snapshots. Publish selected reports explicitly.
 /docs/benchmarks/*
 !/docs/benchmarks/development257/
+!/docs/benchmarks/development258/
 /docs/benchmarks/*/raw/
 /docs/compatibility/
 /docs/data-discovery/

@@ -48,7 +48,7 @@ from rastropy._compat import bind_local_exports as _bind_exports
 from rastropy._compat import cache_loaded_aliases as _cache_loaded_aliases
 from rastropy._config import acceleration_enabled, record_dispatch
 
-from . import _sort
+from . import _lookup, _sort
 from ._ecsv import write as _write
 from ._fixed_width import read as _read
 from ._stack import vstack as vstack
@@ -321,6 +321,20 @@ class Table(_REFERENCE_TABLE):
 
     read = _read
     write = _write
+
+    @property
+    def loc(self):
+        """Look up rows by value using the current table index."""
+        if _REFERENCE_TABLE.loc is not _lookup._LOC:
+            return super().loc
+        return _lookup.TableLoc(self)
+
+    @property
+    def loc_indices(self):
+        """Look up row positions by value using the current table index."""
+        if _REFERENCE_TABLE.loc_indices is not _lookup._INDICES:
+            return super().loc_indices
+        return _lookup.TableLocIndices(self)
 
     def argsort(self, keys=None, kind=None, reverse=False):
         """Return Astropy's row permutation, accelerating ordinary numeric records."""

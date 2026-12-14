@@ -1,0 +1,35 @@
+{
+  "events": [
+    [
+      "5bd62e2841ac969d3336198745176ddc60616f7733caa5d3e50d2cb2832dd258",
+      "4718300258437bb560bef6c4ccceac78c66eef214a6d25f5fb63cb70dcaacde3"
+    ],
+    [
+      "95387f614a10d346f1ee38dc6bb890474ce8b7339d23b1ba4e76e45a147d73a7",
+      "4718300258437bb560bef6c4ccceac78c66eef214a6d25f5fb63cb70dcaacde3"
+    ],
+    [
+      "'No matches found for key -1'",
+      "4718300258437bb560bef6c4ccceac78c66eef214a6d25f5fb63cb70dcaacde3"
+    ]
+  ],
+  "warnings": [
+    [
+      "DeprecationWarning",
+      "The `data` argument is deprecated and will be removed in a future release. Please use the `table` argument instead."
+    ],
+    [
+      "DeprecationWarning",
+      "The `data` argument is deprecated and will be removed in a future release. Please use the `table` argument instead."
+    ],
+    [
+      "DeprecationWarning",
+      "The `data` argument is deprecated and will be removed in a future release. Please use the `table` argument instead."
+    ]
+  ],
+  "gammapy": "2.2",
+  "astropy": "7.2.4",
+  "numpy": "2.5.5",
+  "source": "5ab015335af29ce4b7adaf65bd3365e8111c54cc93b2533abd9ef9a8b50ed185",
+  "input": "f44f788d37147439ff03bca3fd1144f8b1d3ecd7caae292ff7592ff7e6b1a8b9"
+}

@@ -41,6 +41,7 @@ mod grouped_clip;
 mod grouped_f32;
 mod histogram;
 mod index_dense;
+mod index_lookup;
 mod lomb_scargle;
 mod nan_segmented;
 mod parquet;
@@ -530,6 +531,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_function(wrap_pyfunction!(gap_mask::downsample_gap_keep, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::index_dense_relabel, module)?)?;
+    module.add_function(wrap_pyfunction!(index_lookup::index_lookup, module)?)?;
     module.add_function(wrap_pyfunction!(build_info, module)?)?;
     module.add_function(wrap_pyfunction!(
         angle_parse::skycoord_sexagesimal_components,

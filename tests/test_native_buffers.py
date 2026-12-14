@@ -157,6 +157,7 @@ def native_cases():
         (_native.finite_sky_catalog, [x, x]),
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
+        (_native.index_lookup, [ids[None, :], ids, ids[None, :]]),
         (_native.delta_objects, [jd1, jd2]),
         (_native.delta_fields, [np.full(256, dt.timedelta(seconds=1))]),
         (_native.time_objects, [*calendar[:3], np.column_stack(calendar[3:]), True]),

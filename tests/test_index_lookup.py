@@ -1,0 +1,411 @@
+"""Differential checks for indexed requests, including lazy state and failure order."""
+
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from contextvars import Context, copy_context
+
+import numpy as np
+import pytest
+from astropy.table import Column, QTable, Table, index, sorted_array
+
+import rastropy as r
+import rastropy.table as rt
+from rastropy.table import _lookup as impl
+
+
+def signature(value):
+    if isinstance(value, Table):
+        return (
+            type(value).__name__,
+            value.masked,
+            value.primary_key,
+            value.meta.copy(),
+            tuple((name, column(value[name])) for name in value.colnames),
+            indices(value),
+        )
+    if isinstance(value, list):
+        return type(value), tuple((type(x), int(x)) for x in value)
+    return type(value), repr(value)
+
+
+def column(col):
+    a = np.asarray(col)
+    return (
+        type(col),
+        a.dtype.str,
+        a.shape,
+        a.strides,
+        a.flags.num,
+        a.tobytes(),
+        tuple(sorted(getattr(col, "__dict__", {}))),
+        repr(getattr(col, "__dict__", {}).get("_meta")),
+    )
+
+
+def indices(t):
+    return tuple(
+        (
+            idx.original,
+            idx._frozen,
+            idx.start,
+            idx.step,
+            idx._stop,
+            tuple(c.name for c in idx.columns),
+            idx.index.data.unique,
+            tuple(column(c) for c in idx.index.data.cols),
+            column(idx.index.data.row_index),
+        )
+        for idx in t.indices
+    )
+
+
+def observe(call):
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        try:
+            value = call()
+        except Exception as exc:
+            out = type(exc), exc.args, str(exc)
+        else:
+            out = signature(value)
+    return out, tuple((w.category, str(w.message)) for w in seen)
+
+
+def hits(counts, width=1):
+    return counts["table.index_lookup", "rust", str(width)]
+
+
+def example(cls=Table):
+    t = cls(dict(id=np.arange(127, -1, -1), x=np.arange(128) % 11), meta={"run": [5]})
+    t.add_index("id")
+    return t
+
+
+@pytest.mark.parametrize(
+    "dtype", ["i1", "u1", "i2", "u2", "i4", "u4", "i8", "u8", ">i2", ">u4", ">u8", ">i8"]
+)
+@pytest.mark.parametrize("form", ["array", "scalars", "column", "int"])
+def test_limits_order_and_representation(dtype, form):
+    dt = np.dtype(dtype)
+    info = np.iinfo(dt)
+    bounds = [info.max, info.min, 1, info.max - 1, info.min + 1, 0]
+    if dt == np.dtype("u8") or dtype == ">u8":
+        bounds += [2**53, 2**53 + 1, 2**63 - 1, 2**63, 2**63 + 1]
+    data = np.array(bounds * 3, dtype=dtype)
+    q = np.array(bounds * 7, dtype=dtype)[::-1]
+    q.flags.writeable = False
+    if form == "scalars":
+        q = list(q)
+    elif form == "int":
+        q = q.tolist()
+    elif form == "column":
+        q = Column(q, copy=True)
+    pairs = []
+    for mode in (nullcontext, r.accelerate_index_lookup):
+        t = Table(dict(k=data))
+        t.add_index("k")
+        with mode(), r.capture_dispatch() as counts:
+            pairs.append((observe(lambda: t.loc_indices[q]), indices(t)))
+    assert pairs[0] == pairs[1]
+    assert hits(counts) == int(form != "int" or dt.type is not np.uint64)
+
+
+@pytest.mark.parametrize("cls", [Table, QTable, rt.Table, rt.QTable])
+@pytest.mark.parametrize("width", [1, 2, 3, 4])
+@pytest.mark.parametrize("seed", [14, 15, 191])
+def test_prefix_ranges_and_real_table_selection(cls, width, seed):
+    rng = np.random.default_rng(seed)
+    data = {
+        f"k{j}": rng.integers(0, 5, size=139, dtype=dtype)
+        for j, dtype in enumerate(["i2", "u8", "i4", "u1"][:width])
+    }
+    if width > 1:
+        data["k1"] += np.uint64(2**63)
+    indices_to_select = rng.integers(0, 139, size=47)
+    req = (
+        [tuple(col[i] for col in data.values()) for i in indices_to_select]
+        if width > 1
+        else data["k0"][indices_to_select]
+    )
+    results = []
+    for kind in (QTable if issubclass(cls, QTable) else Table, cls):
+        t = kind(data, meta={"test": [1, 2]})
+        t["payload"] = np.arange(len(t))
+        t.add_index(list(data))
+        t.add_index("payload", unique=True)
+        before = tuple(map(id, t.indices))
+        active = len(results) == 1 and kind in (QTable, Table)
+        with (
+            r.accelerate_index_lookup() if active else nullcontext(),
+            r.capture_dispatch() as counts,
+        ):
+            rows = t.loc_indices.with_index(*data)[req]
+            selected = t.loc.with_index(tuple(data))[req]
+            assert type(selected) is kind
+            assert type(rows) is list and all(type(row) is np.int64 for row in rows)
+            np.testing.assert_array_equal(selected["payload"], rows)
+            assert not np.shares_memory(t["payload"], selected["payload"])
+            assert tuple(map(id, t.indices)) == before
+            results.append((signature(rows), signature(selected), signature(t)))
+    assert hits(counts, width) == 2
+    assert results[0] == results[1]
+
+
+def test_transitions_with_same_proxy():
+    def run(scope):
+        t = example()
+        ids = t.loc_indices
+        t.add_index("x")
+        alt = t.loc_indices.with_index("x")
+        outputs = []
+
+        def record():
+            outputs.append(
+                (
+                    observe(lambda: ids[list(range(48))]),
+                    observe(lambda: alt[np.arange(47) % 11]),
+                    signature(t),
+                )
+            )
+
+        with scope(), r.capture_dispatch() as counts:
+            record()
+            t["id"][0] = 13
+            record()
+            t.add_row([17, 2])
+            record()
+            t.remove_rows([1, 8])
+            record()
+            with t.index_mode("freeze"):
+                t["id"][0] = 10
+                record()
+            record()
+            t.sort("x")
+            record()
+            t.rename_column("id", "source")
+            record()
+            t.remove_indices("source")
+            record()
+            t.remove_indices("x")
+            record()
+            outputs.append(observe(lambda: t.loc_indices[list(range(64))]))
+        return outputs, counts
+
+    expected, _ = run(nullcontext)
+    actual, counts = run(r.accelerate_index_lookup)
+    assert actual == expected
+    assert hits(counts) >= 4
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        [],
+        [1],
+        1,
+        np.int64(2),
+        np.array(1),
+        slice(5, 47),
+        slice(None, None, -1),
+        list(range(31)),
+        [0] * 31 + [200, 201],
+        [-1, 201] * 20,
+        list(range(34)) + [2**100],
+        [True] * 32,
+        [2.0] * 32,
+        [np.uint64(1)] * 32,
+        [np.int32(3)] * 32,
+        [(1,)] * 32,
+        [None] * 32,
+        ["apple"] * 32,
+        np.arange(34).astype("O"),
+        np.arange(64).reshape(32, 2),
+        np.ma.array(np.arange(36), mask=False),
+        np.arange(64, dtype="f8"),
+        ("bad", list(range(33))),
+    ],
+)
+def test_original_shapes_warnings_and_first_miss(q):
+    results = []
+    for scope in (nullcontext, r.accelerate_index_lookup):
+        t = example()
+        with scope(), r.capture_dispatch() as calls:
+            results.append((observe(lambda: t.loc_indices[q]), indices(t)))
+        assert not hits(calls)
+    assert results[0] == results[1]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        [(1, 1)] * 32 + [(1, 999), (0, 999)],
+        [(999, 1)] * 33,
+        [(1,)] * 33,
+        [[1, 1]] * 33,
+        [(1, 1, 1)] * 33,
+        [1] * 33,
+        [(1, 1)] * 33 + [(1, object())],
+    ],
+)
+def test_composite_failures(q):
+    results = []
+    for scope in (nullcontext, r.accelerate_index_lookup):
+        t = Table(dict(a=np.arange(128) % 3, b=np.arange(128) % 7))
+        t.add_index(["a", "b"])
+        with scope(), r.capture_dispatch() as counts:
+            results.append((observe(lambda: t.loc_indices[q]), indices(t)))
+        assert not hits(counts, 2)
+    assert results[0] == results[1]
+
+
+def test_relabelled_table_and_scopes():
+    t = example()
+    q = np.arange(len(t))
+    with (
+        r.accelerate_indexed_slicing(),
+        r.accelerate_index_lookup(),
+        r.capture_dispatch() as counts,
+    ):
+        x = t.loc[q]
+        assert type(x.indices[0].index.data.row_index) is np.ndarray
+        assert x.loc_indices[q[::-1]] == list(q[::-1])
+    assert hits(counts) == 2
+
+
+def test_disabled_nested_contexts_and_worker(monkeypatch):
+    t = example()
+    proxy = t.loc_indices
+    saved = index.TableLoc._get_row_idxs_as_list
+    q = list(range(32))
+
+    def run():
+        with r.capture_dispatch() as counts:
+            assert proxy[q] == list(range(127, 95, -1))
+        return hits(counts)
+
+    def enter():
+        with r.accelerate_index_lookup():
+            return run()
+
+    with pytest.raises(ZeroDivisionError), r.accelerate_index_lookup():
+        copied = copy_context()
+        assert run() == enter() == 1 and Context().run(run) == 0
+        with ThreadPoolExecutor(1) as pool:
+            assert pool.submit(copied.run, run).result() == 0
+            with pytest.raises(RuntimeError, match="main thread"):
+                pool.submit(enter).result()
+        with r.use_backend("astropy"):
+            assert run() == 0
+        with monkeypatch.context() as mp:
+            mp.setenv("RASTROPY_DISABLE_ACCELERATION", "yes")
+            assert run() == 0
+        raise ZeroDivisionError()
+    assert saved is index.TableLoc._get_row_idxs_as_list
+    assert run() == copied.run(run) == 0
+    with r.accelerate_index_lookup():
+        assert copied.run(run) == 0 and run() == 1
+
+
+def test_foreign_bindings_and_native_reference(monkeypatch):
+    t = example(rt.Table)
+    q = list(range(32))
+    saved = index.TableLoc._get_row_idxs_as_list
+    with monkeypatch.context() as m:
+        m.setattr(index.TableLoc, "_get_row_idxs_as_list", saved)
+        with r.accelerate_index_lookup():
+            m.setattr(index.TableLoc, "_get_row_idxs_as_list", lambda *args: [123])
+        assert t.loc_indices[q] == [123]
+        with r.accelerate_index_lookup():
+            assert t.loc_indices[q] == [123]
+    with monkeypatch.context() as m:
+        m.setattr(Table, "loc_indices", property(lambda self: "proxy"))
+        assert t.loc_indices == "proxy"
+    original = sorted_array.SortedArray.find
+    seen = []
+
+    def wrapped(self, key):
+        seen.append(key)
+        return original(self, key)
+
+    with monkeypatch.context() as m, r.accelerate_index_lookup(), r.capture_dispatch() as counts:
+        m.setattr(sorted_array.SortedArray, "find", wrapped)
+        assert len(t.loc_indices[q]) == 32
+        assert seen == [(i,) for i in q] and not hits(counts)
+    with r.accelerate_index_lookup(), r.capture_dispatch() as counts:
+        monkeypatch.setattr(impl._native, "index_lookup", lambda *a: pytest.fail("unexpected call"))
+        assert len(t.loc_indices[q]) == 32 and not hits(counts)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["view", "frozen", "masked", "custom", "meta", "sparse", "wide", "dirty", "packed", "units"],
+)
+def test_delegation(kind):
+    class Engine(sorted_array.SortedArray):
+        pass
+
+    def run(scope):
+        n = 65537 if kind == "sparse" else 129
+        t = Table(dict(k=np.arange(n)), masked=kind == "masked")
+        q = np.arange(32)
+        if kind == "wide":
+            for j in range(4):
+                t[str(j)] = t["k"].copy()
+            q = [(i,) * 5 for i in q]
+        if kind == "units":
+            t["k"].unit = "s"
+        t.add_index(t.colnames, engine=Engine if kind == "custom" else None)
+        if kind == "view":
+            t = t[::2]
+            q *= 2
+        if kind == "meta":
+            t.indices[0].index.data.cols[0].meta["a"] = 1
+        if kind == "dirty":
+            c = t.indices[0].index.data.cols[0]
+            c[126] = 128
+        if kind == "packed":
+            q = np.ndarray((32,), dtype="i8", buffer=bytearray(257), offset=1)
+            q[:] = np.arange(32)
+        with (
+            scope(),
+            r.capture_dispatch() as calls,
+            t.index_mode("freeze") if kind == "frozen" else nullcontext(),
+        ):
+            out = observe(lambda: t.loc_indices[q])
+        assert not hits(calls)
+        return out
+
+    assert run(nullcontext) == run(r.accelerate_index_lookup)
+
+
+def test_kernel_guards_and_ownership():
+    rows = np.arange(64)
+    keys = rows.reshape(1, 64)
+    q = keys[:, :32].copy()
+    fn = impl._native.index_lookup
+    for k, v in [
+        (keys[:, :63], q),
+        (keys, np.vstack([q, q])),
+        (np.vstack([keys] * 5), np.vstack([q] * 5)),
+    ]:
+        assert fn(k, rows, v) is None
+    assert fn(keys, rows, np.full_like(q, 200)) is None
+    assert fn(keys, rows, np.zeros((1, 2000001), dtype="i8")) is None
+    with pytest.raises(ValueError):
+        fn(keys, rows, q[:, ::-1])
+    out = fn(keys, rows, q)
+    np.testing.assert_array_equal(out, q[0])
+    out[0] = -1
+    assert rows[0] == keys[0, 0] == q[0, 0] == 0
+
+
+def test_legacy_syntax_same_warning_and_threshold():
+    t = example()
+    t.add_index("x")
+    for count in (31, 32, 33):
+        q = np.arange(count) % 11
+        ref = observe(lambda: t.loc_indices["x", q])
+        with r.accelerate_index_lookup(), r.capture_dispatch() as counts:
+            assert ref == observe(lambda: t.loc_indices["x", q])
+        assert hits(counts) == int(count >= 32)
