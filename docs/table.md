@@ -7,6 +7,38 @@ follow Astropy 7.2. Importing the module leaves Astropy methods and registries
 intact. The ECSV scope temporarily wraps methods on the original reader and
 data classes.
 
+## Batch lookup by observation ID
+
+Build the index once and request many IDs together. The same code works
+on an existing indexed Table or QTable. The result follows the order of
+the requests, including all rows for repeated IDs.
+
+```python
+import numpy as np
+from astropy.table import Table
+from rastropy import accelerate_index_lookup
+
+visits = Table({"objectid": np.repeat(np.arange(500, dtype=np.int64), 4)})
+visits.add_index("objectid")
+targets = np.arange(200, 100, -1, dtype=np.int64)
+with accelerate_index_lookup():
+    selected = visits.loc[targets]
+    positions = visits.loc_indices[targets]
+
+assert len(selected) == len(positions) == 400
+```
+
+Use `loc_indices` when positions suffice. Use `loc` to gather a table.
+For a composite index pass a list of tuples to `loc.with_index("field", "id")`.
+The scoped lookup works on the current index and keeps no private copy
+between calls. Missing IDs delegate the entire request to Astropy, which
+raises the first key error. Small requests, slices and unsupported types
+also go to Astropy. The local `rastropy.table` classes enable lookup
+directly using subclasses of Astropy's proxies.
+
+Read the [integer input rules and proof](benchmarks/development258/PROOF.md)
+and the [ZTF timing study](benchmarks/development258/REPORT.md).
+
 ## Parquet catalogs
 
 Install the optional dependencies with `uv sync --locked --extra parquet`.

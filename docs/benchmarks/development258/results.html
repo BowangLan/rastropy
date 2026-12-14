@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastropy • ZTF catalog and visit queries</title>
+<style>
+:root{color-scheme:light dark;--line:var(--border,light-dark(#d8dce3,#364458));--blue:var(--chart-1,light-dark(#245aca,#8ab4ff));--dim:var(--muted-foreground,light-dark(#58647a,#adbace));--pass:var(--success,light-dark(#127453,#70d4aa))}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:auto}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+button{border:1px solid var(--line);border-radius:var(--radius,6px);background:transparent;font:inherit;color:inherit;padding:6px 9px;cursor:pointer}
+button[aria-pressed=true]{color:var(--blue);border-color:currentColor;background:color-mix(in srgb,var(--blue) 8%,transparent)}
+p{margin:7px 0;color:var(--dim);font-size:12px}
+strong{font-weight:650}
+.line{display:grid;grid-template-columns:minmax(121px,1.05fr) minmax(118px,1.65fr) 88px minmax(129px,1.15fr);align-items:center;column-gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+small{display:block;color:var(--dim);font-size:12px}
+.axis{position:relative;height:26px;display:block}
+.axis span{position:absolute;transform:translateX(-50%);top:4px}
+.header{font-size:12px;color:var(--dim);min-height:36px}
+.num{text-align:right}
+.plot{height:26px;position:relative}
+.plot i{display:block;position:absolute}
+.tick{top:-13px;bottom:-13px;width:1px;background:var(--line)}
+.target{border-left:1px dashed var(--dim);background:none}
+.ci{height:4px;top:11px;border-radius:2px;background:var(--blue)}
+.point{height:10px;width:10px;top:8px;border-radius:50%;background:var(--blue);transform:translateX(-50%)}
+.pass .ci,.pass .point{background:var(--pass)}
+.pass strong{color:var(--pass)}
+#summary{margin:3px 0 6px}
+#rows{border-top:1px solid var(--line)}
+@media(max-width:590px){.line{grid-template-columns:minmax(113px,1.15fr) minmax(88px,1fr) 75px;column-gap:5px;font-size:12px}.time{display:none}.axis,.line small{font-size:10.5px}button{font-size:12px;padding:6px}.header{font-size:11px}.plot .tick{top:-11px;bottom:-11px}}
+</style></head>
+<body><main>
+<nav id="tabs" aria-label="Timed operation"></nav>
+<div id="summary" aria-live="polite"></div>
+<p>Points show median speedup over Astropy. Lines show the 95% paired interval. The dashed line marks 100× on a logarithmic axis.</p>
+<section id="rows" aria-label="Measured ratios and elapsed times"></section>
+<p id="note"></p>
+<p>Six balanced rounds per cell. To qualify, the speedup interval must start at 100× or higher and the two stock runs’ ratio interval must stay within 0.95–1.05. The six comparisons cover two tasks on one survey.</p>
+</main>
+<script>
+const data=[{"tier":"medium","case":"catalog","stage":"lookup","rows":65536,"requests":4096,"matches":4096,"median_ms":[232.0252875,202.979627,1.424885],"ratio":162.8379044624654,"control":1.1430964325301474,"control_ci":[0.9927898283123294,1.3779745763049154],"ratio_ci":[132.85223175332342,191.26187038661794],"qualifies":false,"peak_kib":[144736,144736,148844]},{"tier":"medium","case":"catalog","stage":"selection","rows":65536,"requests":4096,"matches":4096,"median_ms":[236.6867945,206.9849075,4.9141865],"ratio":48.16398288913129,"control":1.143497839329179,"control_ci":[0.994568668871303,1.382164093654526],"ratio_ci":[39.59438911980988,63.19417299963659],"qualifies":false,"peak_kib":[144736,144736,148844]},{"tier":"medium","case":"catalog","stage":"file_to_table","rows":65536,"requests":4096,"matches":4096,"median_ms":[256.4783125,226.371317,25.9062645],"ratio":9.90024295088935,"control":1.13299827866443,"control_ci":[0.999163930395129,1.367950185556823],"ratio_ci":[7.8473477521989885,12.926997035825462],"qualifies":false,"peak_kib":[144736,144736,148844]},{"tier":"medium","case":"catalog","stage":"numpy_lookup","rows":65536,"requests":4096,"matches":4096,"median_ms":[1.135622,1.10756,1.3410695],"ratio":0.8468032417410134,"control":1.0253367763371737,"control_ci":[0.9219668275220781,1.1966308983052087],"ratio_ci":[0.7353686807524304,0.9810399630500443],"qualifies":false,"peak_kib":[144736,144736,148844]},{"tier":"medium","case":"visits","stage":"lookup","rows":144957,"requests":4096,"matches":77036,"median_ms":[266.804902,236.687537,8.7785075],"ratio":30.392968508598983,"control":1.1272452507712731,"control_ci":[0.9640326110422242,1.2694391493490846],"ratio_ci":[24.862787919572884,34.70537310914598],"qualifies":false,"peak_kib":[171828,171836,176192]},{"tier":"medium","case":"visits","stage":"selection","rows":144957,"requests":4096,"matches":77036,"median_ms":[298.0398215,281.8729855,40.857226],"ratio":7.294666101413737,"control":1.0573550387289596,"control_ci":[0.9411924137779045,1.2232924213029026],"ratio_ci":[6.396483953426356,8.601158990150738],"qualifies":false,"peak_kib":[171828,171836,176192]},{"tier":"medium","case":"visits","stage":"file_to_table","rows":144957,"requests":4096,"matches":77036,"median_ms":[335.6058945,315.970647,72.029359],"ratio":4.659293087697754,"control":1.0621426315590639,"control_ci":[0.9734903538746232,1.197475287277761],"ratio_ci":[3.7631506225000586,5.28210259108495],"qualifies":false,"peak_kib":[171828,171836,176192]},{"tier":"medium","case":"visits","stage":"numpy_lookup","rows":144957,"requests":4096,"matches":77036,"median_ms":[10.979922,10.400324,10.157432],"ratio":1.0809742068664598,"control":1.0557288407553458,"control_ci":[0.8080830308745222,1.3957074591798981],"ratio_ci":[0.8423377132995802,1.418754042507582],"qualifies":false,"peak_kib":[171828,171836,176192]},{"tier":"large","case":"catalog","stage":"lookup","rows":899259,"requests":65536,"matches":65536,"median_ms":[3454.0883495,3630.7849405,38.924566],"ratio":88.73800544108828,"control":0.9513337766087387,"control_ci":[0.8422527317078343,1.1154133574281386],"ratio_ci":[63.80817805990554,131.9948577357355],"qualifies":false,"peak_kib":[209472,209344,213840]},{"tier":"large","case":"catalog","stage":"selection","rows":899259,"requests":65536,"matches":65536,"median_ms":[3508.639487,3691.9578335,92.9306045],"ratio":37.755479003690326,"control":0.9503465763241903,"control_ci":[0.8504503268009577,1.1109830927877065],"ratio_ci":[32.21060160177973,48.29503710756998],"qualifies":false,"peak_kib":[209472,209344,213840]},{"tier":"large","case":"catalog","stage":"file_to_table","rows":899259,"requests":65536,"matches":65536,"median_ms":[3741.5096455,3895.65431,331.6924025],"ratio":11.280058323012087,"control":0.960431636835867,"control_ci":[0.8595721648353315,1.2259666782406027],"ratio_ci":[8.106843677682361,12.90713092488304],"qualifies":false,"peak_kib":[209472,209344,213840]},{"tier":"large","case":"catalog","stage":"numpy_lookup","rows":899259,"requests":65536,"matches":65536,"median_ms":[30.2908225,31.0533165,30.3678095],"ratio":0.9974648484277405,"control":0.9754456500644625,"control_ci":[0.794421549603738,1.161364474022359],"ratio_ci":[0.8281132881037729,1.268007893244641],"qualifies":false,"peak_kib":[209472,209344,213840]},{"tier":"large","case":"visits","stage":"lookup","rows":1803118,"requests":16384,"matches":303542,"median_ms":[1130.3289145,1125.459281,73.5819745],"ratio":15.361492025468818,"control":1.0043267966973208,"control_ci":[0.8851986792835028,1.2410133698899493],"ratio_ci":[9.228059595679506,21.74439394222197],"qualifies":false,"peak_kib":[294084,294500,298904]},{"tier":"large","case":"visits","stage":"selection","rows":1803118,"requests":16384,"matches":303542,"median_ms":[1274.05207,1261.6454665,207.922471],"ratio":6.12753428656588,"control":1.0098336686727198,"control_ci":[0.8813464958292386,1.1412994347647663],"ratio_ci":[4.131384122402777,8.359940184086929],"qualifies":false,"peak_kib":[294084,294500,298904]},{"tier":"large","case":"visits","stage":"file_to_table","rows":1803118,"requests":16384,"matches":303542,"median_ms":[1539.453824,1793.8833125,516.7183635],"ratio":2.9792899435051723,"control":0.8581683174557097,"control_ci":[0.6071214241356021,1.0560102613909272],"ratio_ci":[1.463912742692827,3.4777656782189417],"qualifies":false,"peak_kib":[294084,294500,298904]},{"tier":"large","case":"visits","stage":"numpy_lookup","rows":1803118,"requests":16384,"matches":303542,"median_ms":[46.7444475,40.852865,39.6621945],"ratio":1.1785643252795808,"control":1.1442146713578105,"control_ci":[0.8719086663996092,2.4915118162765166],"ratio_ci":[0.6681885760589729,2.490664056450188],"qualifies":false,"peak_kib":[294084,294500,298904]},{"tier":"super","case":"catalog","stage":"lookup","rows":4339839,"requests":262144,"matches":262144,"median_ms":[14739.7232535,14509.6662825,196.9649785],"ratio":74.8342338102507,"control":1.0158554281346546,"control_ci":[0.9466908135638124,1.0798078820178931],"ratio_ci":[65.44592642086303,92.77147982398034],"qualifies":false,"peak_kib":[534116,525592,538588]},{"tier":"super","case":"catalog","stage":"selection","rows":4339839,"requests":262144,"matches":262144,"median_ms":[15033.675685,14800.724899,418.6656685],"ratio":35.908546642629716,"control":1.0157391470748665,"control_ci":[0.9473047594117282,1.0846209205597537],"ratio_ci":[31.549519190148395,41.06632979495162],"qualifies":false,"peak_kib":[534116,525592,538588]},{"tier":"super","case":"catalog","stage":"file_to_table","rows":4339839,"requests":262144,"matches":262144,"median_ms":[16675.6760765,16542.5404935,2146.4013185],"ratio":7.769132423079994,"control":1.0080480735744497,"control_ci":[0.9428937919243233,1.078269891012735],"ratio_ci":[5.860425766091634,9.655755718119655],"qualifies":false,"peak_kib":[534116,525592,538588]},{"tier":"super","case":"catalog","stage":"numpy_lookup","rows":4339839,"requests":262144,"matches":262144,"median_ms":[223.2981445,235.4041295,254.5898705],"ratio":0.8770896660635208,"control":0.9485736081787809,"control_ci":[0.8018985080868555,1.2538378187118415],"ratio_ci":[0.7194404118259459,1.0553034630187732],"qualifies":false,"peak_kib":[534116,525592,538588]},{"tier":"super","case":"visits","stage":"lookup","rows":18700759,"requests":65536,"matches":1364819,"median_ms":[4146.112362,4417.905078,404.0339275],"ratio":10.261792586712907,"control":0.9384792766704165,"control_ci":[0.6475723731452819,1.0299943431525822],"ratio_ci":[9.399418349830434,11.245112096562293],"qualifies":false,"peak_kib":[1103920,1103856,1108164]},{"tier":"super","case":"visits","stage":"selection","rows":18700759,"requests":65536,"matches":1364819,"median_ms":[4778.9938115,5123.924051,1057.2705795],"ratio":4.5201237073673814,"control":0.9326824058930612,"control_ci":[0.6718243739361888,1.0084533160095541],"ratio_ci":[4.359054413318362,5.328934798497877],"qualifies":false,"peak_kib":[1103920,1103856,1108164]},{"tier":"super","case":"visits","stage":"file_to_table","rows":18700759,"requests":65536,"matches":1364819,"median_ms":[8938.845116,8978.6725555,5090.8879875],"ratio":1.7558518549117852,"control":0.9955642173991963,"control_ci":[0.7425015725820137,1.0512379915526797],"ratio_ci":[1.564244306862287,1.9200429194781716],"qualifies":false,"peak_kib":[1103920,1103856,1108164]},{"tier":"super","case":"visits","stage":"numpy_lookup","rows":18700759,"requests":65536,"matches":1364819,"median_ms":[244.10604,204.7920165,218.6882605],"ratio":1.1162283674573377,"control":1.1919704887519382,"control_ci":[1.053462720712793,1.5817198772991703],"ratio_ci":[0.7036249973591984,1.800908835321511],"qualifies":false,"peak_kib":[1103920,1103856,1108164]}],names={"catalog":"ZTF catalog","visits":"ZTF visits"},labels={"file_to_table":"File to table","selection":"Select rows","lookup":"Look up IDs"};
+const rows=document.getElementById("rows"),tabs=document.getElementById("tabs");
+const number=v=>v.toLocaleString("en-US",{maximumFractionDigits:2});
+const ms=v=>v>=1000?number(v/1000)+" s":number(v)+" ms";
+function draw(stage){
+ const active=data.filter(r=>r.stage===stage).sort((a,b)=>Object.keys(names).indexOf(a.case)-Object.keys(names).indexOf(b.case)||a.rows-b.rows);
+ for(const btn of tabs.children) btn.setAttribute("aria-pressed",String(btn.dataset.stage===stage));
+ const lo=Math.min(0,Math.floor(Math.log10(Math.min(...active.map(r=>r.ratio_ci[0])))));
+ const hi=Math.max(3,Math.ceil(Math.log10(Math.max(...active.map(r=>r.ratio_ci[1])))));
+ const pos=x=>4+92*(Math.log10(x)-lo)/(hi-lo);
+ let axis="",grid="";
+ for(let k=lo;k<=hi;k++){
+   const left=pos(10**k)+"%";
+   const label=k<3?10**k:(10**(k-3))+"k";
+   axis+='<span style="left:'+left+'">'+label+'×</span>';
+   grid+='<i class="tick '+(k===2?'target':'')+'" style="left:'+left+'"></i>';
+ }
+ let html='<div class="line header"><span>Task / rows</span><div class="axis">'+axis+'</div><span class="num">Speedup</span><span class="time num">Astropy → Rastropy</span></div>';
+ for(const r of active){
+   const [a,b,c]=r.median_ms,[l,h]=r.ratio_ci,[s,t]=r.control_ci;
+   const stable=s>=0.95&&t<=1.05;
+   const verdict=r.qualifies?"Qualified":stable?"Below goal":"Noisy control";
+   const description=number(l)+"–"+number(h)+"×. Stock ratio "+s.toFixed(3)+"–"+t.toFixed(3)+". "+verdict;
+   html+='<div class="line '+(r.qualifies?'pass':'')+'" title="'+description+'">'+
+    '<span>'+names[r.case]+'<small>'+number(r.rows)+'</small></span>'+
+    '<div class="plot" role="img" aria-label="'+description+'">'+grid+
+    '<i class="ci" style="left:'+pos(l)+'%;width:'+(pos(h)-pos(l))+'%"></i>'+
+    '<i class="point" style="left:'+pos(r.ratio)+'%"></i></div>'+
+    '<span class="num"><strong>'+number(r.ratio)+'×</strong><small>'+verdict+'</small></span>'+
+    '<span class="time num">'+ms(a)+' → '+ms(c)+'<small>Control '+ms(b)+'</small></span></div>';
+ }
+ rows.innerHTML=html;
+ document.getElementById('summary').textContent=active.filter(r=>r.qualifies).length+" of 6 comparisons meet both criteria";
+ document.getElementById('note').textContent=({
+    file_to_table:"Primary comparison. Read warm Parquet files, build the Astropy index, look up IDs and gather an indexed Table.",
+    selection:"Start with an indexed table in memory. Look up IDs and gather the selected rows, including result index construction.",
+    lookup:"Look up requested IDs on the resident index and return every matching row position. Excludes row gathering."
+ })[stage];
+}
+for(const [key,label] of Object.entries(labels)){
+ const b=document.createElement('button');b.type='button';b.dataset.stage=key;
+ b.textContent=label;b.onclick=()=>draw(key);tabs.appendChild(b);
+}
+draw("file_to_table");
+</script></body></html>

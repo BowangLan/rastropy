@@ -130,7 +130,7 @@ deprecation warnings occur in each process. This checks one actual downstream
 method, with no timing or whole-project performance claim.
 
 For [upstream.py](upstream.py), run `uv run --locked --no-sync python
-docs/benchmarks/development258/upstream.py A /tmp/index-A.json` and repeat
+docs/benchmarks/development258/upstream.py A index-A.json` and repeat
 with `C` and a fresh output. The [matching outcome record](upstream.json)
 covers index, binary tree, item access, row and subclass tests. To rerun
 the scan, place the ten listed source archives under one directory and pass

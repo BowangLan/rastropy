@@ -80,6 +80,14 @@ frequency, native dispatch, or the fraction of astronomers reached.
 
 ## Measurements and parity
 
+The [ZTF index study](docs/benchmarks/development258/REPORT.md) checked
+120 workers across two tasks and three scales. Reading and selecting
+262,144 targets from a 4.34-million-object catalog took a median 16.68 s
+with Astropy and 2.15 s with the lookup scope. Across the six complete
+tasks the observed ratios were 1.76× to 11.28×. None qualified for 100×.
+The [verification record](docs/benchmarks/development258/CHECKS.md) includes
+an unresolved floating-point state mismatch in a time-series guard.
+
 For Python timestamps, `with rastropy.accelerate_datetime():` enables
 batch conversion on existing Astropy `Time` and `TimeDelta` aliases.
 The [datetime guide](docs/time.md#python-datetime-and-timedelta-batches)

@@ -17,6 +17,11 @@ in existing callers of `copy.deepcopy`. The Rust helper copies a bounded
 representation dictionary, and a separate Python hook initializes the WCS
 copy. Neither adds an entry to the 103-entry count.
 
+The [batch index lookup](table.md#batch-lookup-by-observation-id) also
+serves `loc` and `loc_indices` through one search kernel. These properties
+are outside the original 103-entry inventory. Coverage counts stay on the
+same denominator.
+
 Route labels describe the current tree:
 
 * **G — guarded native:** this entry point can directly invoke Rust within an

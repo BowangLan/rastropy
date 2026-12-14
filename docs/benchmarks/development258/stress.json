@@ -1,0 +1,18 @@
+{
+  "astropy": "7.2.4",
+  "numpy": "2.5.5",
+  "counts": {
+    "binary_hit": 126,
+    "width1_miss": 32,
+    "width1_hit": 64,
+    "width2_miss": 32,
+    "width2_hit": 64,
+    "width3_miss": 32,
+    "width3_hit": 64,
+    "width4_miss": 32,
+    "width4_hit": 64
+  },
+  "cases": 510,
+  "matched_labels": 365782,
+  "events_sha256": "8f0e06ef3246ce18871fa36dc6855258b9f4569638b3030cc8243ea1e38c7cc6"
+}
