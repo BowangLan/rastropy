@@ -89,8 +89,13 @@ not independently test every equivalency, constant, dtype or registry mutation.
 [adversarial graph/state/serialization tests](../tests/test_coordinates_extra.py)
 cover the native paths. `rastropy.coordinates.sky_coordinate` now exposes the
 same local SkyCoord as the package. `rastropy.coordinates.matching` now exposes
-the local radius searches. The local `funcs` module exports the guarded concatenation helper. Other coordinate modules remain reference
-aliases. The [ten canonical shims](parity.md#canonical-deep-imports-in-07) extend
+the local radius searches. The local `funcs` module exports guarded
+`concatenate` and `get_sun` helpers. The latter is an additional path
+outside this fixed twelve-entry list. For existing imports,
+[observing acceleration](coordinates.md#repeated-observation-times)
+can reuse exact Earth ephemeris and rotation rows in an explicit scope.
+Other coordinate modules remain reference aliases.
+The [ten canonical shims](parity.md#canonical-deep-imports-in-07) extend
 import routing without redirecting unchanged downstream Astropy imports.
 The local `SkyCoord` is a subclass: exact class/pickle identity differs, and ECSV
 writes the canonical Astropy tag and restores a reference object.

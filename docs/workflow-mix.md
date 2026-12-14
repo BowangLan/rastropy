@@ -373,6 +373,17 @@ a scalar group-finder path that cannot reach the new vector strategy. These
 source observations motivate separately named stress tests; they do not add
 projects to this denominator, establish typical row counts or qualify speed.
 
+## Observing schedules
+
+The [Astroplan replay](benchmarks/development262/CHECKS.md) includes
+the original example's failure on line 322 and a separate execution
+with two variable-name corrections. It checks transitions, constraints,
+score arrays, cached coordinates and rendered curves. Target iteration
+order can change plot colors even between stock processes. The evidence
+preserves those differences. It adds no speed vote for the original
+recipe. The [NEOWISE and Fermi measurements](benchmarks/development262/METHOD.md)
+test repeated and distinct timestamps separately from this denominator.
+
 ## Solar differential rotation
 
 The [selected SunPy example](benchmarks/development229/REPORT.md) now
