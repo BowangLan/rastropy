@@ -58,6 +58,8 @@ uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 \
 | Row gather | 5 | Given valid spans and widths of 1, 2, 4, 8 and 16 bytes, every data byte comes from the same original row as its mask with byte position unchanged. |
 | Unique | 2 | The last row of the final nonempty span is the last group row. Singleton groups occupy exactly one span of one row. |
 | Key order | 8 | Given the decoded unsigned word, the sign-bit transforms preserve numeric order for every pair of signed or unsigned 8, 16, 32 and 64 bit keys. |
+| Batch offsets | 2 | Subtracting the batch start preserves each group length and maps every local index to the same original row. |
+| Batch progress | 2 | Given at least one complete group within the row budget, clipping by the group budget consumes at least one group and strictly decreases the remaining count. |
 
 ### Composition argument and remaining obligations
 
@@ -87,7 +89,22 @@ uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 \
    copying, callback behavior, warning policy and scope restoration are
    obligations of the Python implementation. They are tested empirically.
 
-The 26 formulas do not prove parser, allocator, stable-sort, compiler,
+4. The [batched reducer](../../../src/rastropy/table/grouped.py) was
+   added after timing. For a checked, strictly increasing partition,
+   the next group fits because it has at most 4,096 rows. Searching to
+   the right of the inclusive ten-million-row bound and stepping back
+   one position gives the last admissible exclusive boundary. Cap the
+   number of groups at one million and start the next batch at the
+   previous exclusive end. Each output row belongs to exactly one
+   batch. Subtract the same offset from each start and slice the values
+   and mask together. Each group's floating-point order is unchanged.
+   Use only under the usual immutable-input assumption throughout the
+   entire call, including between snapshots. A decline discards the
+   temporary output and delegates the column in full. This covers at
+   most 32 million rows and four million groups for non-clipping
+   masked reductions. Clipping retains its own native checks.
+
+The 30 formulas do not prove parser, allocator, stable-sort, compiler,
 floating-point reduction or Python behavior. They do not establish the
 correspondence of every compiled path to the mathematical model. See
 the [masked callback study](../development273/PROOF.md) for separate
@@ -106,6 +123,11 @@ reduction assumptions. Timing cannot establish semantic equivalence.
   keys and boundaries, serialized state, subsequent edits and exclusions.
   [Buffer tests](../../../tests/test_native_buffers.py) cover native
   argument checks including misalignment.
+* [Batch tests](../../../tests/test_masked_group_batches.py) compare
+  two precisions and eight operations under tight artificial budgets
+  against a single Rust snapshot. At 10,000,001 rows, the standard
+  deviation comparison uses Astropy for every group. The last group
+  is then masked completely to check that no partial result escapes.
 * The [survey audit](regions.py) uses the [five pinned files](../development249/raw/shards.json).
   It builds predicates with Arrow compute, counts via prefix differences
   and compares every retained ID, length, hidden and visible bit pattern

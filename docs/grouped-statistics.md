@@ -279,8 +279,13 @@ print(routes)
 
 The masked and NaN-aware routes require the default NumPy error policy, NumPy 2.5.5 and
 the default 8192 buffer size for both precisions. Their additional limits
-are 10 million input rows and 1 million groups per column for the masked
-reducers other than clipping and for the NaN-aware functions. They accept
+are 10 million input rows and 1 million groups per native call for the
+masked reducers other than clipping and for the NaN-aware functions.
+For an actual MaskedColumn, the masked reducers can handle up to 32 million
+rows and 4 million groups by passing complete groups in successive calls.
+Each group retains all its original slots. If any batch declines, Astropy
+receives the entire column. Ordinary columns and the NaN-aware functions
+retain the single-call limits. They accept
 zeros and finite absolute magnitudes in [1e-100, 1e100] for float64 or
 [1e-30, 1e30] for float32, with bounds evaluated in that precision.
 Only NaN-aware callbacks admit unmasked quiet NaNs. Masked sums, means,

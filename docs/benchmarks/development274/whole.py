@@ -14,6 +14,7 @@ from astropy.table import Table
 
 import rastropy
 from benchmarks import masked_visits as study
+from benchmarks.quality_catalog import PYTHON_FILES
 from docs.benchmarks.development273 import fits_check, verify_fits
 from examples import ztf_catalog
 from rastropy import _native
@@ -84,6 +85,9 @@ def run(path):
     assert curves.raw_visits == sum(row["raw"] for row in ref["batches"])
     return dict(
         script=study.digest(__file__),
+        python_sources={
+            name: study.digest(Path(rastropy.__file__).parent / name) for name in PYTHON_FILES
+        },
         example=study.digest(ztf_catalog.__file__),
         comparator=study.digest(fits_check.__file__),
         stock=verify_fits.STOCK_HASH,

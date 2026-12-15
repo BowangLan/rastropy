@@ -280,6 +280,31 @@ def _mask_bytes(column):
     return np.ascontiguousarray(mask.view(np.uint8))
 
 
+def _masked_batches(values, indices, flags, name, row_limit=10_000_000, group_limit=1_000_000):
+    """Reduce a checked partition without splitting a group or exposing partial output."""
+    groups = len(indices) - 1
+    if len(values) > 32_000_000 or groups > 4_000_000:
+        return None
+    result = np.empty(groups, dtype=np.float64)
+    first = 0
+    while first < groups:
+        start = int(indices[first])
+        # The terminal boundary itself can be exactly at the row limit.
+        stop = int(indices.searchsorted(start + row_limit, side="right")) - 1
+        stop = min(stop, first + group_limit)
+        if stop <= first:
+            return None
+        end = int(indices[stop])
+        local = indices[first:stop] - start
+        block = _native.segmented_masked_reduce(values[start:end], local, flags[start:end], name)
+        if block is None:
+            # Astropy needs the entire input for promotions and warning order.
+            return None
+        result[first:stop] = block
+        first = stop
+    return result
+
+
 def _missing_reduction(column, values, indices, operation):
     """Missing-value callbacks have distinct dtype, warning and mask rules."""
     if np.__version__ != _F32_REFERENCE_NUMPY or np.getbufsize() != _F32_REFERENCE_BUFFER:
@@ -312,7 +337,10 @@ def _missing_reduction(column, values, indices, operation):
     name = operation.removeprefix("ma.")
     if name in ("mad_std", "median_absolute_deviation"):
         name = "mad"
-    reduced = _native.segmented_masked_reduce(values, indices[:-1], flags, name)
+    if masked and (values.size > 10_000_000 or len(indices) > 1_000_001):
+        reduced = _masked_batches(values, indices, flags, name)
+    else:
+        reduced = _native.segmented_masked_reduce(values, indices[:-1], flags, name)
     if reduced is None or (masked and name in ("mean", "std", "var")):
         return reduced
     return reduced.astype(values.dtype, copy=False)

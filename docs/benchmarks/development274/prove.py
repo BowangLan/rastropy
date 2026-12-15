@@ -135,6 +135,27 @@ def prove():
 
             lemma("key order", [], (rank(x) < rank(y)) == (x < y if signed else z.ULT(x, y)))
 
+    # Work on an already checked partition. Each local row is obtained
+    # from the same start offset for values, masks and group boundaries.
+    base, left, right, end, k = z.Ints("base left right end k")
+    window = [
+        0 <= base,
+        base <= left,
+        left < right,
+        right <= end,
+        end <= 32_000_000,
+        end - base <= 10_000_000,
+        0 <= k,
+        k < right - left,
+    ]
+    local = left - base + k
+    lemma("rebase", window, z.And(0 <= local, local < end - base, base + local == left + k))
+    lemma("rebase", window, (right - base) - (left - base) == right - left)
+    limit, first, after = z.Ints("limit first after")
+    batch = [0 <= first, first < after, after <= 4_000_000, first < limit, limit <= after]
+    stop = z.If(limit < first + 1_000_000, limit, first + 1_000_000)
+    lemma("batch progress", batch, z.And(first < stop, stop <= limit, stop - first <= 1_000_000))
+    lemma("batch progress", batch, z.And(0 <= after - stop, after - stop < after - first))
     return counts
 
 
