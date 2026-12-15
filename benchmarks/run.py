@@ -24,6 +24,8 @@ from .coordinate_text import estimate as estimate_text
 from .cosmology_inverse import INVERSE_CASES
 from .fixed_width import READ_CASES
 from .fixed_width import estimate as estimate_read
+from .gaussian import GAUSSIANS
+from .gaussian import estimate as gaussian_estimate
 from .image_blocks import BLOCK_CASES
 from .image_blocks import estimate as estimate_blocks
 from .image_blocks import routes as block_routes
@@ -318,7 +320,14 @@ def _check_runtime(expected=None):
 def _input_files(args):
     """Hash stable regular inputs outside timed calls; reject changing files."""
     sources = {}
-    for kind in ("image_fits", "catalog_fits", "photometry_archive", "ztf_parquet", "sdss_dr7"):
+    for kind in (
+        "image_fits",
+        "catalog_fits",
+        "photometry_archive",
+        "ztf_parquet",
+        "sdss_dr7",
+        "photutils_guide",
+    ):
         source = getattr(args, kind, None)
         if source is None:
             continue
@@ -502,6 +511,11 @@ def _worker(args, journal=None):
         getattr(args, "ztf_batch_objects", 65536),
         getattr(args, "kepler_dir", None),
         getattr(args, "sdss_dr7", None),
+        **(
+            {"photutils_guide": args.photutils_guide}
+            if getattr(args, "photutils_guide", None)
+            else {}
+        ),
     )
     _event(
         journal,
@@ -956,6 +970,7 @@ def _worker_cmd(args, case, tier, memory_backend=None, events_dir=None, parity_a
         "ztf_parquet",
         "kepler_dir",
         "sdss_dr7",
+        "photutils_guide",
     ):
         if getattr(args, flag, None):
             cmd += ["--" + flag.replace("_", "-"), str(Path(getattr(args, flag)).resolve())]
@@ -1197,6 +1212,8 @@ def _estimate(
             raise ValueError("image FITS primary HDU must contain a 2D image")
         image_shape = (header["NAXIS2"], header["NAXIS1"])
         observed_bytes = math.prod(image_shape) * abs(header["BITPIX"]) // 8
+    if case in GAUSSIANS:
+        return gaussian_estimate(case, tier)
     if case in SYSTEM_CASES:
         return estimate_system(case, tier)
     if case == MODEL_GRID:
@@ -1350,6 +1367,7 @@ def main():
         | {TIME_INPUT: "Read NumPy timestamps"}
         | {MODEL_GRID: GRID_DESCRIPTION}
         | SYSTEM_CASES
+        | GAUSSIANS
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1402,6 +1420,7 @@ def main():
         "--kepler-dir", type=Path, help="Directory with all 17 Kepler-69 long cadence products"
     )
     parser.add_argument("--sdss-dr7", type=Path, help="Pinned SDSS DR7 quasar catalogue (.dat.gz)")
+    parser.add_argument("--photutils-guide", type=Path, help="Pinned Photutils aperture.rst")
     parser.add_argument("--catalog-fits", type=Path, help="HDU1 table with column 'z'")
     parser.add_argument(
         "--photometry-archive",
@@ -1432,6 +1451,7 @@ def main():
         | {TIME_INPUT: "Read NumPy timestamps"}
         | {MODEL_GRID: GRID_DESCRIPTION}
         | SYSTEM_CASES
+        | GAUSSIANS
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES

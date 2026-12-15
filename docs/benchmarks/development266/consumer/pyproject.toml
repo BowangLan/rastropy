@@ -8,6 +8,7 @@ dependencies = [
     "scipy==1.18.1",
     "photutils==3.1.1",
     "matplotlib==3.11.2",
+    "psutil>=6",
 ]
 
 [tool.uv]

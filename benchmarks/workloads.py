@@ -14,6 +14,7 @@ from .clipping import CLASS_CASES, PHOTO_CASES, clipping_workload
 from .coordinate_text import TEXT_CASES, build_text
 from .cosmology_inverse import INVERSE_CASES
 from .fixed_width import READ_CASES, build_read
+from .gaussian import GAUSSIANS, GUIDE, build_gaussian
 from .image_blocks import BLOCK_CASES, build_blocks
 from .join_workloads import JOIN_CASES
 from .kepler_clipping import FLUX_CASES, KEPLER_CASES, flux_case, kepler_case
@@ -524,6 +525,7 @@ def build(
     ztf_batch_objects=65536,
     kepler_dir=None,
     sdss_dr7=None,
+    photutils_guide=None,
 ):
     import astropy as a
     import astropy.coordinates
@@ -549,6 +551,26 @@ def build(
     controls = None
     description = None
     fixture_metadata = None
+    if photutils_guide is not None and name != GUIDE:
+        raise ValueError("the guide is specific to photutils_aperture")
+    if name in GAUSSIANS:
+        if any(
+            v is not None
+            for v in (
+                image_fits,
+                catalog_fits,
+                rows,
+                image_side,
+                kernel_width,
+                epochs_per_source,
+                photometry_archive,
+                ztf_parquet,
+                ztf_row_groups,
+                kepler_dir,
+            )
+        ):
+            raise ValueError("Gaussian workloads use fixed shapes")
+        return build_gaussian(name, tier, seed, sdss_dr7, photutils_guide)
     if name in BLOCK_CASES:
         if any(
             v is not None
