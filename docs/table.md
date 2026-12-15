@@ -148,8 +148,22 @@ describes the callback limits. Without positional buffered reads, or
 if the compressed columns exceed the 96 MiB limit, the masked reader
 uses PyArrow. The default compact reader remains unchanged.
 
-The [measurements and validation](benchmarks/development248/REPORT.md)
-distinguish these two APIs.
+The [catalog example](../examples/ztf_catalog.py) reports ordinary and
+robust scatter plus the clipped mean, median and standard deviation. It
+uses a minimum of 20 good visits per record. Run from a checkout with
+the Parquet extra and a local ZTF DR24 HATS file.
+
+```sh
+uv run --locked --extra parquet python -m examples.ztf_catalog \
+    part0.snappy.parquet --limit 4096 --output sources.ecsv
+```
+
+Omit `--limit` for the entire file. Grouping requires room for the
+expanded table and a sorted copy. The example refuses to overwrite an
+existing file and reports an error if no records qualify. See the
+[comparison design](benchmarks/development274/METHOD.md) for a separate
+selection experiment and the [earlier measurements](benchmarks/development248/REPORT.md)
+for the compact reader.
 
 ## Copying grouped rows
 
