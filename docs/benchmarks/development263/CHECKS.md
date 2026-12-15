@@ -61,6 +61,16 @@ the first differing byte was 22, with observed value 0 and expected
 value 16. A separate run of the same guard module on that wheel passed
 all 19 tests. The original failures remain part of the result.
 
+The extended wheel had **22,424 passes and one failure**, two skipped
+CCDProc modules and 389 passing subtests in the same dependency profile.
+The [pipeline guard failed again](raw/site-guard-failure.txt) at the same
+assertion and byte. The passive disable case passed. A separate run of
+the guard module passed all 19 tests on this wheel too. The two builds
+have identical native libraries and time-series guard source. The
+[hosted checks](https://github.com/BowangLan/rastropy/actions/runs/49414635472)
+on Python 3.11, 3.12 and 3.13 passed using the CI profiles. Those checks
+do not resolve the local failures.
+
 The [serialized key](../../../rust/src/pnm06a_cache.rs) has a ten-byte
 prefix followed by the 32-byte environment. Byte 22 is at offset 12
 in [glibc's x86-64 layout](https://codebrowser.dev/glibc/glibc/sysdeps/x86/fpu/bits/fenv.h.html),
@@ -114,7 +124,10 @@ The wheels contained the same release extension, SHA-256
 
 An independent uv project installed the [public timing revision](https://github.com/BowangLan/rastropy/commit/c210324a5c313f3b295d3c56793ed2092a7882d6)
 with a pinned Git URL. Both [coordinate examples](../../coordinates.md#repeated-observation-times)
-matched Astropy and reported the intended native paths. These are local
+matched Astropy and reported the intended native paths. A second clean
+project installed the [extended public revision](https://github.com/BowangLan/rastropy/commit/e9316fd12ce08c3349043386485eaa89f405a1bd)
+and reproduced those checks plus an EarthLocation observation with
+time-varying GCRS position and velocity. These are local
 build identities. No binary distribution is required to install from Git.
 
 ## Recheck

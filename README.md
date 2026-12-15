@@ -122,8 +122,8 @@ for 732,246 solar separations from a warm Parquet file. The 146.45×
 local estimate missed the stock stability requirement. None of the
 six full-task comparisons qualified for 100×. A separate [six-region
 check](docs/benchmarks/development263/CHECKS.md) matched recorded scientific
-results for 4,498,894 rows. Two strict time-series guard tests failed
-in the installed-wheel suite and passed separately.
+results for 4,498,894 rows. A [strict time-series guard check](docs/benchmarks/development263/CHECKS.md#floating-point-environment)
+failed in both full local wheel runs and passed in isolation.
 The [solar ephemeris table](docs/benchmarks/development262/EPHEMERIS.md#results)
 follow-up clocked 23.48 ms versus about 6.2 seconds for 65,536 rows.
 It also missed the preregistered stock-control limit.

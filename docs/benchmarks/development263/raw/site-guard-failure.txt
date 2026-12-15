@@ -1,0 +1,8 @@
+=================================== FAILURES ===================================
+_ test_read_only_guard_restores_complete_nonzero_metadata_and_actual_errno[pipeline] _
+tests/test_guard_ambient.py:98: in test_read_only_guard_restores_complete_nonzero_metadata_and_actual_errno
+    assert _native._pnm_state_key(after) == _native._pnm_state_key(before)
+E   AssertionError: assert b'PNM-FENV1\x...!\x00\x00\x00' == b'PNM-FENV1\x...!\x00\x00\x00'
+E
+E     At index 22 diff: b'\x00' != b'\x10'
+E     Use -v to get more diff
