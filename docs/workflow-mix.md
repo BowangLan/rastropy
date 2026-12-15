@@ -408,6 +408,12 @@ projects to this denominator, establish typical row counts or qualify speed.
 
 ## Observing schedules
 
+The [lunar illumination study](benchmarks/development270/README.md)
+calls Astroplan at recorded NEOWISE timestamps, including all costs
+from opening the local file through returning the fraction for every
+detection. This separate task does not exercise the scheduler, evaluate
+its constraints or add a vote to the project count.
+
 The [Astroplan replay](benchmarks/development262/CHECKS.md) includes
 the original example's failure on line 322 and a separate execution
 with two variable-name corrections. It checks transitions, constraints,

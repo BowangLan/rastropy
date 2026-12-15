@@ -41,6 +41,9 @@ before editing it.
 
 ## Scope and delegation
 
+See the [Astroplan illumination measurements](benchmarks/development270/README.md)
+for clock state, peak memory and results on one public survey partition.
+
 The [implementation](../src/rastropy/_bodies.py) uses the
 [Rust two-part date index](../rust/src/epoch_rows.rs). It requires
 ordinary unmasked Astropy or local Time arrays, one to three axes,

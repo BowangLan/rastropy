@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunar illumination at NEOWISE times</title>
+<style>
+:root{font:14px/1.45 var(--font-sans,system-ui,sans-serif);color-scheme:light dark;
+--dim:var(--muted-foreground,light-dark(#465d71,#b8c9d8));--rule:var(--border,light-dark(#d6dfe8,#3d495a));
+--base:var(--chart-1,light-dark(#305c99,#99bbfb));--fast:var(--chart-2,light-dark(#01765c,#69d8b8));
+--other:var(--chart-3,light-dark(#885120,#ffc58a))}
+body{margin:0;color:var(--foreground,CanvasText)}
+main{max-width:840px;margin:auto;font-variant-numeric:tabular-nums}
+header,.line,.choices{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header strong{font-size:15px}
+select{font:inherit;font-size:12px;color:inherit;background:var(--background,Canvas);border:1px solid var(--rule);border-radius:6px;padding:5px}
+p,footer{font-size:12px;color:var(--dim);margin:6px 0 0}
+hr{background:var(--rule);border:0;height:1px;margin:14px 0 10px}
+.row,.axis{display:grid;grid-template-columns:73px 1fr 93px;align-items:center;gap:9px;font-size:13px;margin:10px 0}
+.axis{color:var(--dim);font-size:11px;margin:6px 0 0}
+.axis div,.track{position:relative;height:16px}
+.track{background:color-mix(in srgb,var(--dim) 8%,transparent);border-radius:3px}
+.tick{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.track i,.mid,.interval{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.track i{width:6px;height:6px;background:currentColor;opacity:.58;border-radius:50%}
+.mid{width:3px;height:18px;background:currentColor;border:1px solid var(--background,Canvas)}
+.interval{height:3px;background:currentColor;opacity:.38}
+.row span:last-child,.axis span:last-child{text-align:right}
+.line{font-size:13px;margin:8px 0}
+.line b{font-weight:600}
+@media(max-width:504px){.row,.axis{grid-template-columns:59px 1fr 75px;gap:7px;font-size:12px}
+.axis{font-size:10px}.line{font-size:12px}header strong{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>Astroplan · lunar illumination</strong>
+<div class="choices">
+<select id="tier" aria-label="Survey sample">
+<option value="medium">8,192 rows</option><option value="large">65,536 rows</option>
+<option selected value="super">732,246 rows</option>
+</select>
+<select id="metric" aria-label="Measurement">
+<option value="ns">Elapsed time</option><option value="cpu">CPU time</option>
+<option value="memory">Peak memory</option></select>
+</div>
+</header>
+<div id="panel" aria-live="polite"></div>
+<hr>
+<footer>Stock A and B run the same Astropy code. Scope keeps Astroplan’s imports. Local substitutes two coordinate functions. NumPy evaluates distinct MJDs and reproduces the fractions with a shorter clock. Each worker reads the local Parquet file.</footer>
+</main>
+<script type="application/json" id="data">[{"tier":"medium","n":8192,"epochs":32,"ns":[[5404197800,5590441883,5201039339,4345189440,4478503681,5013888297,7430460758,4753907241,4724538331,4995711261],[6069042925,5146065301,4542937524,7304889624,4692995642,5142284250,5334294798,5081357695,5266855858,4807447357],[50464524,48733800,58910613,77936050,82743597,45680809,48197454,53657945,84974959,55360234],[78518404,59364715,52331392,40247717,43424204,143185446,100682402,61358251,48045118,49235723],[36295657,52789128,40507274,41802673,34184542,37398029,44572362,33928634,43543769,39395792]],"ratio":[[1.0,1.0,1.0],[0.9729062478273878,0.8838098235331122,1.0605160954235697],[91.81587557062387,58.806929430209664,109.40052606768091],[89.61457858150777,62.38032600845314,101.46517521434589],[125.27178316286387,111.40258760874882,140.71831839274876]],"medians":[5004799779.0,5144174775.5,54509089.5,55848053.5,39951533.0],"cpu":[4990533455.5,5096510533.5,54431132.5,55770559.5,39861219.5],"phase":[5000828631.5,5140042975.0,49295334.0,50415419.0,34294841.0],"memory":[103.58984375,103.58203125,132.08984375,124.96875,98.08203125],"outcomes":["reference","control","inconclusive","inconclusive","different state"]},{"tier":"large","n":65536,"epochs":101,"ns":[[40698684789,42040730405,39011745802,40769081230,43015393365,39477989087,41753467686,39410786492,39839187014,39010785085],[40351000841,42775146550,39340055361,39772152572,39554703305,39542280994,41431098629,40149017109,38397781873,39338137624],[253578119,370513242,283756874,357401081,303313764,230686906,202635560,224064972,308631953,312847084],[256540752,120447028,198449709,197536410,163327854,149213366,119790664,175904259,199222755,266525114],[77214616,83159835,138426415,134717375,82972787,112669332,109830272,79848988,88566879,73592103]],"ratio":[[1.0,1.0,1.0],[1.0152661530904203,0.9877847804550597,1.0450685124984318],[137.1859987366631,123.55097105711583,173.93070050755287],[215.664437455793,178.8914823251895,282.06215895574434],[468.988603619353,333.4244408411748,506.4022668183052]],"medians":[40268935901.5,39663427938.5,293535319.0,186720334.5,85863357.0],"cpu":[39881710401.0,39522788117.5,288102712.0,185928675.5,85692900.0],"phase":[40253502940.0,39647734279.5,286166184.0,174554912.5,74385882.0],"memory":[145.69140625,145.62890625,167.00390625,137.2109375,100.97265625],"outcomes":["reference","control","clears 100\u00d7","clears 100\u00d7","different state"]},{"tier":"super","n":732246,"epochs":309,"ns":[[495734357366,499625206543,495318142706,487041222980,505421127732,477238959234,455508291293,461302806999,476268276597,470534209603],[497779215205,516051065412,480392904195,511758394158,483860513259,503154489910,466557197402,453637747695,474520950746,455471175266],[2930049369,3335773194,2298115586,2553691247,2517535643,3156869855,2888452881,2255236251,2430163620,2705993843],[1156241156,918703727,944170382,753990554,939049459,1077794225,863804106,792384909,864359410,945538469],[854241225,420902306,323164832,290528281,377895478,653619050,545903619,530996818,326486746,370044214]],"ratio":[[1.0,1.0,1.0],[1.0000277569770721,0.9582346988362185,1.0310688155063623],[183.33420456052437,161.45697752502326,200.23879146543567],[519.0572081807212,485.84399661848283,568.2397569554339],[1207.1643180897959,829.2640612222493,1491.7641495315097]],"medians":[482140091107.0,482126708727.0,2629842545.0,928876593.0,399398892.0],"cpu":[480436977196.5,480540058701.0,2623410046.5,926453826.0,397019126.0],"phase":[481646194672.5,481635814707.0,2596636613.5,899945005.5,286184303.0],"memory":[523.96484375,524.00390625,567.87890625,281.54296875,134.14453125],"outcomes":["reference","control","clears 100\u00d7","clears 100\u00d7","different state"]}]</script>
+<script>
+const $=id=>document.getElementById(id);
+const rows=JSON.parse($("data").textContent);
+const labels=["Stock A","Stock B","Scope","Local","NumPy"];
+const fg=["base","base","fast","fast","other"];
+const pretty=(x,f=2)=>x.toLocaleString("en-US",{maximumFractionDigits:f,minimumFractionDigits:f});
+const elapsed=x=>x<1e9?pretty(x/1e6)+" ms":pretty(x/1e9)+" s";
+function draw(){
+  const s=rows.find(row=>row.tier===$("tier").value);
+  const metric=$("metric").value;
+  const rss=metric==="memory", showDots=metric==="ns";
+  const points=showDots?s.ns:s[metric].map(n=>[n]);
+  const low=rss?0:Math.floor(Math.log10(Math.min(...points.flat())/1e6));
+  const high=rss?Math.ceil(Math.max(...s.memory)/50)*50:Math.ceil(Math.log10(Math.max(...points.flat())/1e6));
+  const x=v=>3+94*((rss?v:Math.log10(v/1e6))-low)/(high-low);
+  const scale=rss?[0,high/2,high]:Array.from({length:high-low+1},(_,i)=>low+i);
+  const ticks=scale.map((t,i)=>{
+    if(!rss && scale.length>5 && i%2 && i<scale.length-1)return "";
+    const v=rss?t:10**t*1e6;
+    const label=rss?t:(t<3?10**t+"ms":10**(t-3)+"s");
+    return `<span class="tick" style="left:${x(v)}%">${label}</span>`;
+  }).join("");
+  const chart=points.map((values,i)=>{
+    const v=showDots?s.medians[i]:values[0], left=x(Math.min(...values)),right=x(Math.max(...values));
+    const dots=showDots?values.map((n,j)=>`<i style="left:${x(n)}%" title="Round ${j+1} · ${(n/1e6).toFixed(4)} ms"></i>`).join(""):"";
+    return `<div class="row"><span>${labels[i]}</span>
+      <div class="track" style="color:var(--${fg[i]})">
+        <span class="interval" style="left:${(left+right)/2}%;width:${right-left}%"></span>
+        ${dots}<span class="mid" style="left:${x(v)}%"></span>
+      </div><span>${rss?pretty(v,1)+" MiB":elapsed(v)}</span></div>`;
+  }).join("");
+  const comparison=[1,2,3,4].map(i=>{
+    const [v,l,h]=s.ratio[i],digits=i===1?3:2;
+    return `<div class="line"><b>Stock A / ${labels[i]}</b>
+    <span>${pretty(v,digits)}× &nbsp; (${pretty(l,digits)}–${pretty(h,digits)}) · ${s.outcomes[i]}</span></div>`;
+  }).join("");
+  const desc=rss?"Highest process RSS over ten runs, including warmup. Linear scale.":
+    showDots?"Log scale · Dots show ten elapsed times. Vertical marks show medians.":"Log scale · Vertical marks show median process CPU time.";
+  $("panel").innerHTML=`<p>${s.n.toLocaleString("en-US")} detections · ${s.epochs} distinct observation times</p>
+    <div class="axis"><span></span><div>${ticks}</div><span>${rss?"Max":"Median"}</span></div>
+    ${chart}<p>${desc}</p><hr>
+    <strong>Elapsed time ratios</strong><p>Paired 95% intervals in parentheses. The full stock control interval must fit within 0.95–1.05.</p>${comparison}`;
+}
+$("metric").onchange=$("tier").onchange=draw;
+draw();
+</script>
+</body></html>

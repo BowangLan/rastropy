@@ -47,6 +47,10 @@ def links(tracked):
         BENCH / "development269/README.md",
         BENCH / "development269/REPORT.md",
         BENCH / "development269/METHOD.md",
+        DOCS / "bodies.md",
+        BENCH / "development270/README.md",
+        BENCH / "development270/REPORT.md",
+        BENCH / "development270/METHOD.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")

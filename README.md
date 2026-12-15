@@ -128,6 +128,13 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For repeated observations, [`rastropy.coordinates.get_body`](docs/bodies.md)
+shares the Sun or Moon light-time calculation across identical instants.
+Existing Astropy and Astroplan scripts can use `--scope observing --scope time-scales`.
+The [lunar illumination study](docs/benchmarks/development270/README.md)
+checks the original Astroplan calculation, both accelerated paths
+and a NumPy alternative on up to 732,246 NEOWISE detections.
+
 For mosaics, [`rastropy.reuse_wcs_transforms()`](docs/wcs-reuse.md)
 keeps WCSLIB results in a bounded Rust cache across repeated grids.
 The [Reproject M17 study](docs/benchmarks/development269/README.md)

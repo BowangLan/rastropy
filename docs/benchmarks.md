@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Lunar illumination
+
+The [NEOWISE time series](benchmarks/development270/README.md)
+compares Astroplan's geocentric lunar illumination at recorded detection
+times. The [protocol](benchmarks/development270/METHOD.md) describes
+five arms per round. The [results](benchmarks/development270/REPORT.md)
+and [interactive chart](benchmarks/development270/results.html)
+include wall time, CPU time, storage differences and peak memory.
+
 ## Repeated image grids
 
 The [M17 study](benchmarks/development269/README.md) uses two, four and

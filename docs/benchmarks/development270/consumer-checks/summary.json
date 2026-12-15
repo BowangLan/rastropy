@@ -1,0 +1,34 @@
+[
+  {
+    "cache_entries": 419,
+    "case": "original",
+    "constraints": 1755,
+    "curves_match": true,
+    "failure": [
+      322,
+      "NameError",
+      "name 'prior_schedule' is not defined"
+    ],
+    "figures": 2,
+    "identical_ab": 1,
+    "identical_ac": 2,
+    "identical_candidate_to_either": 2,
+    "schedules": 3,
+    "scores": 2,
+    "steps": 45
+  },
+  {
+    "cache_entries": 526,
+    "case": "adapted",
+    "constraints": 1808,
+    "curves_match": true,
+    "failure": null,
+    "figures": 8,
+    "identical_ab": 6,
+    "identical_ac": 6,
+    "identical_candidate_to_either": 6,
+    "schedules": 10,
+    "scores": 9,
+    "steps": 84
+  }
+]

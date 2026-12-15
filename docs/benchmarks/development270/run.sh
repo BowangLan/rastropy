@@ -28,3 +28,4 @@ for tier in "$@"; do
     taskset -c "${CPU:-$cpu}" uv run --no-sync --locked --project "$study/consumer" \
         python -B -m benchmarks.lunar "$file" --tier "$tier" --out "$out/$tier"
 done
+.venv/bin/python -B "$study/report.py" --summarize-run "$out" | tee "$out/REPORT.md"
