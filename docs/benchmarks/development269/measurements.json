@@ -1,0 +1,2065 @@
+{
+  "environment": {
+    "commit": "1168fb07178c5ca55aad59bf273530c0bb5d3328",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "affinity": [
+      2
+    ],
+    "settings": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "TZ": "UTC",
+      "SOURCE_DATE_EPOCH": "1483228800",
+      "MPLBACKEND": "Agg",
+      "PYTHONHASHSEED": "0"
+    },
+    "manifest_sha256": "67a9c1190554a4848d82b926ef2906f4edc21c22c4ef8eb345da8a47ecd36fbd",
+    "consumer_lock": "f4b859f71c55d4daa2648fecbb988c129ec7316b34008937261e5d9269e2184d",
+    "worker_sha256": "119b076dec83341e1e9a01586bfda279aa5f31f4fa4294db6c50694b764661b7",
+    "series_sha256": "fd62a32f1e18ebb3578620d1f7b0af245149f6ab1a5c5580efa1f99526d3b154",
+    "seed": 20261215,
+    "rounds": 7
+  },
+  "observations": {
+    "medium": {
+      "arrays": {
+        "ordinary.array": {
+          "shape": [
+            1995,
+            514
+          ],
+          "dtype": "<f8",
+          "strides": [
+            4112,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "eff03ba9beb59cced129b650cff05fa726d1275699bd587b2394afcac88ad0bb",
+          "finite": 1025430,
+          "nbytes": 8203440
+        },
+        "ordinary.array_bgmatch": {
+          "shape": [
+            1995,
+            514
+          ],
+          "dtype": "<f8",
+          "strides": [
+            4112,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "09d6fc62fa0d793f42289f54077cdfc267419687ea82328cf6c48b4f8860d7a0",
+          "finite": 1025430,
+          "nbytes": 8203440
+        },
+        "ordinary.footprint": {
+          "shape": [
+            1995,
+            514
+          ],
+          "dtype": "<f8",
+          "strides": [
+            4112,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "69c78fdc43950121c10c522409d29c5a6699c5e84d0942490ffa126517515993",
+          "finite": 1025430,
+          "nbytes": 8203440
+        },
+        "ordinary._": {
+          "shape": [
+            1995,
+            514
+          ],
+          "dtype": "<f8",
+          "strides": [
+            4112,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "69c78fdc43950121c10c522409d29c5a6699c5e84d0942490ffa126517515993",
+          "finite": 1025430,
+          "nbytes": 8203440
+        }
+      },
+      "tables": {},
+      "steps": [],
+      "plot_sha256": {},
+      "stdout": "",
+      "stderr": "",
+      "warnings": [],
+      "requests": [],
+      "headers": [
+        "WCSAXES =                    2 / Number of coordinate axes                      CRPIX1  =     -424.10799813373 / Pixel coordinate of reference point            CRPIX2  =      784.25049704964 / Pixel coordinate of reference point            CDELT1  =     -0.0002777777845 / [deg] Coordinate increment at reference point  CDELT2  =      0.0002777777845 / [deg] Coordinate increment at reference point  CUNIT1  = 'deg'                / Units of coordinate increment and value        CUNIT2  = 'deg'                / Units of coordinate increment and value        CTYPE1  = 'RA---TAN'           / Right ascension, gnomonic projection           CTYPE2  = 'DEC--TAN'           / Declination, gnomonic projection               CRVAL1  =      275.19584027596 / [deg] Coordinate value at reference point      CRVAL2  =      -16.17166093602 / [deg] Coordinate value at reference point      LONPOLE =                180.0 / [deg] Native longitude of celestial pole       LATPOLE =      -16.17166093602 / [deg] Native latitude of celestial pole        MJDREF  =                  0.0 / [d] MJD of fiducial time                       RADESYS = 'FK5'                / Equatorial coordinate system                   EQUINOX =               2000.0 / [yr] Equinox of equatorial coordinates         END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             "
+      ],
+      "coordinate": [
+        275.19583333,
+        -16.17166667
+      ],
+      "rng": [
+        "MT19937",
+        "034145be4bacb335eda7cf888e05d944d2856d708e6f538cebe8a6baf67dd9e9",
+        2,
+        0,
+        0.0
+      ]
+    },
+    "large": {
+      "arrays": {
+        "ordinary.array": {
+          "shape": [
+            2201,
+            943
+          ],
+          "dtype": "<f8",
+          "strides": [
+            7544,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "d63c6e7b085c25016d14649c30bcf7f0f1e398624e62b6fd9c43c94bda2a539f",
+          "finite": 2075543,
+          "nbytes": 16604344
+        },
+        "ordinary.array_bgmatch": {
+          "shape": [
+            2201,
+            943
+          ],
+          "dtype": "<f8",
+          "strides": [
+            7544,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "26c7f8d04e1f24d179548fe56dcbb3e76ddee4013b8e13f481571ee2d9639e8e",
+          "finite": 2075543,
+          "nbytes": 16604344
+        },
+        "ordinary.footprint": {
+          "shape": [
+            2201,
+            943
+          ],
+          "dtype": "<f8",
+          "strides": [
+            7544,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "175c3ca60df659700db9a5dded5528d3e122322ae203fb7cd5b7d9fa75df432e",
+          "finite": 2075543,
+          "nbytes": 16604344
+        },
+        "ordinary._": {
+          "shape": [
+            2201,
+            943
+          ],
+          "dtype": "<f8",
+          "strides": [
+            7544,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "175c3ca60df659700db9a5dded5528d3e122322ae203fb7cd5b7d9fa75df432e",
+          "finite": 2075543,
+          "nbytes": 16604344
+        }
+      },
+      "tables": {},
+      "steps": [],
+      "plot_sha256": {},
+      "stdout": "",
+      "stderr": "",
+      "warnings": [],
+      "requests": [],
+      "headers": [
+        "WCSAXES =                    2 / Number of coordinate axes                      CRPIX1  =      4.9497912961806 / Pixel coordinate of reference point            CRPIX2  =      990.84968022531 / Pixel coordinate of reference point            CDELT1  =     -0.0002777777845 / [deg] Coordinate increment at reference point  CDELT2  =      0.0002777777845 / [deg] Coordinate increment at reference point  CUNIT1  = 'deg'                / Units of coordinate increment and value        CUNIT2  = 'deg'                / Units of coordinate increment and value        CTYPE1  = 'RA---TAN'           / Right ascension, gnomonic projection           CTYPE2  = 'DEC--TAN'           / Declination, gnomonic projection               CRVAL1  =      275.19584027596 / [deg] Coordinate value at reference point      CRVAL2  =      -16.17166093602 / [deg] Coordinate value at reference point      LONPOLE =                180.0 / [deg] Native longitude of celestial pole       LATPOLE =      -16.17166093602 / [deg] Native latitude of celestial pole        MJDREF  =                  0.0 / [d] MJD of fiducial time                       RADESYS = 'FK5'                / Equatorial coordinate system                   EQUINOX =               2000.0 / [yr] Equinox of equatorial coordinates         END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             "
+      ],
+      "coordinate": [
+        275.19583333,
+        -16.17166667
+      ],
+      "rng": [
+        "MT19937",
+        "034145be4bacb335eda7cf888e05d944d2856d708e6f538cebe8a6baf67dd9e9",
+        51,
+        0,
+        0.0
+      ]
+    },
+    "super": {
+      "arrays": {
+        "ordinary.array": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "4d75e32a221021911e4a5294c4121ce5dfef9384e353dcc68e5d6ff5b05e1f69",
+          "finite": 3961800,
+          "nbytes": 31694400
+        },
+        "ordinary.array_bgmatch": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "5c8fad04c44d41945070ffeb4350cb51b279fdda857ce8511d8be3a2eb407fb8",
+          "finite": 3961800,
+          "nbytes": 31694400
+        },
+        "ordinary.footprint": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "94a38cac2b342f6453e8c4fa498f2b66d47be5497b9b363546245d5a96b0382d",
+          "finite": 3961800,
+          "nbytes": 31694400
+        },
+        "ordinary._": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "94a38cac2b342f6453e8c4fa498f2b66d47be5497b9b363546245d5a96b0382d",
+          "finite": 3961800,
+          "nbytes": 31694400
+        },
+        "plot.array": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "4d75e32a221021911e4a5294c4121ce5dfef9384e353dcc68e5d6ff5b05e1f69",
+          "finite": 3961800,
+          "nbytes": 31694400
+        },
+        "plot.footprint": {
+          "shape": [
+            2201,
+            1800
+          ],
+          "dtype": "<f8",
+          "strides": [
+            14400,
+            8
+          ],
+          "writeable": true,
+          "owned": true,
+          "sha256": "94a38cac2b342f6453e8c4fa498f2b66d47be5497b9b363546245d5a96b0382d",
+          "finite": 3961800,
+          "nbytes": 31694400
+        }
+      },
+      "tables": {
+        "ordinary": [
+          [
+            "name",
+            "download",
+            "center_ra",
+            "center_dec",
+            "naxes",
+            "naxis",
+            "scale",
+            "format",
+            "crpix",
+            "crval",
+            "crota2",
+            "band",
+            "bref",
+            "bhi",
+            "blo",
+            "pers_art",
+            "glint_art",
+            "type",
+            "dataset",
+            "pixflags",
+            "id",
+            "scntr",
+            "date",
+            "hem",
+            "scan",
+            "image",
+            "ut_date",
+            "coadd_key",
+            "seesh",
+            "magzp",
+            "msnr10",
+            "bin"
+          ],
+          [
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=135&name=ki1350080.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=135&name=ki1350092.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=142&name=ki1420186.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=142&name=ki1420198.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=143&name=ki1430080.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=143&name=ki1430092.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=144&name=ki1440186.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=144&name=ki1440198.fits"
+          ]
+        ],
+        "plot": [
+          [
+            "name",
+            "download",
+            "center_ra",
+            "center_dec",
+            "naxes",
+            "naxis",
+            "scale",
+            "format",
+            "crpix",
+            "crval",
+            "crota2",
+            "band",
+            "bref",
+            "bhi",
+            "blo",
+            "pers_art",
+            "glint_art",
+            "type",
+            "dataset",
+            "pixflags",
+            "id",
+            "scntr",
+            "date",
+            "hem",
+            "scan",
+            "image",
+            "ut_date",
+            "coadd_key",
+            "seesh",
+            "magzp",
+            "msnr10",
+            "bin"
+          ],
+          [
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=135&name=ki1350080.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=135&name=ki1350092.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=142&name=ki1420186.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=142&name=ki1420198.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=143&name=ki1430080.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=143&name=ki1430092.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=144&name=ki1440186.fits",
+            "https://irsa.ipac.caltech.edu:443/cgi-bin/2MASS/IM/nph-im?ds=asky&atdir=/ti05&dh=990502s&scan=144&name=ki1440198.fits"
+          ]
+        ]
+      },
+      "steps": [
+        [
+          23,
+          [
+            "fits"
+          ]
+        ],
+        [
+          24,
+          [
+            "SkyCoord",
+            "fits"
+          ]
+        ],
+        [
+          25,
+          [
+            "SkyCoord",
+            "fits",
+            "imagesearch"
+          ]
+        ],
+        [
+          26,
+          [
+            "SkyCoord",
+            "fits",
+            "imagesearch",
+            "pos"
+          ]
+        ],
+        [
+          27,
+          [
+            "SkyCoord",
+            "fits",
+            "imagesearch",
+            "pos",
+            "table"
+          ]
+        ],
+        [
+          29,
+          [
+            "SkyCoord",
+            "fits",
+            "imagesearch",
+            "pos",
+            "table"
+          ]
+        ],
+        [
+          30,
+          [
+            "SkyCoord",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "table"
+          ]
+        ],
+        [
+          57,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "table"
+          ]
+        ],
+        [
+          58,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          84,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          100,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          122,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          136,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          164,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          178,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          179,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          193,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          202,
+          [
+            "SkyCoord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          203,
+          [
+            "SkyCoord",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          204,
+          [
+            "SkyCoord",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          220,
+          [
+            "SkyCoord",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          221,
+          [
+            "SkyCoord",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "reproject_and_coadd",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          222,
+          [
+            "SkyCoord",
+            "array",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "footprint",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "reproject_and_coadd",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ],
+        [
+          257,
+          [
+            "SkyCoord",
+            "array",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "footprint",
+            "imagesearch",
+            "m17_hdus",
+            "np",
+            "plt",
+            "pos",
+            "reproject_and_coadd",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          284,
+          [
+            "SkyCoord",
+            "array",
+            "ax1",
+            "ax2",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "footprint",
+            "im1",
+            "im2",
+            "imagesearch",
+            "m17_hdus",
+            "np",
+            "plt",
+            "pos",
+            "reproject_and_coadd",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "wcs_out"
+          ]
+        ],
+        [
+          302,
+          [
+            "SkyCoord",
+            "_",
+            "array",
+            "array_bgmatch",
+            "coord",
+            "find_optimal_celestial_wcs",
+            "fits",
+            "footprint",
+            "imagesearch",
+            "m17_hdus",
+            "pos",
+            "reproject_and_coadd",
+            "reproject_interp",
+            "shape_out",
+            "table",
+            "u",
+            "wcs_out"
+          ]
+        ]
+      ],
+      "plot_sha256": {
+        "png": "3e7cc48b5ba801573e5d2b0c849345e3bc08c49362455079c681f9b2b35a940a",
+        "svg": "be2c058abd4b30f40f0094eaf2ac7f8e92c1d2274b64ad10f5c89e81a23ff5bb",
+        "pdf": "ab05ce2ccc6604804f9eba7fd27d25c0262a92cb7be1bf162d4a83f34560ffc6"
+      },
+      "stdout": "(2201, 1800)\n(2623, 2424)\n(1800, 2201)\n",
+      "stderr": "",
+      "warnings": [],
+      "requests": [
+        "https://irsa.ipac.caltech.edu/cgi-bin/2MASS/IM/nph-im_sia?type=at&ds=asky&&POS=275.19583333%2C-16.17166667&SIZE=0.25&VERB=2",
+        "https://irsa.ipac.caltech.edu/cgi-bin/2MASS/IM/nph-im_sia?type=at&ds=asky&&POS=275.19583333%2C-16.17166667&SIZE=0.25&VERB=2"
+      ],
+      "headers": [
+        "WCSAXES =                    2 / Number of coordinate axes                      CRPIX1  =      861.58700790075 / Pixel coordinate of reference point            CRPIX2  =      990.84968022531 / Pixel coordinate of reference point            CDELT1  =     -0.0002777777845 / [deg] Coordinate increment at reference point  CDELT2  =      0.0002777777845 / [deg] Coordinate increment at reference point  CUNIT1  = 'deg'                / Units of coordinate increment and value        CUNIT2  = 'deg'                / Units of coordinate increment and value        CTYPE1  = 'RA---TAN'           / Right ascension, gnomonic projection           CTYPE2  = 'DEC--TAN'           / Declination, gnomonic projection               CRVAL1  =      275.19584027596 / [deg] Coordinate value at reference point      CRVAL2  =      -16.17166093602 / [deg] Coordinate value at reference point      LONPOLE =                180.0 / [deg] Native longitude of celestial pole       LATPOLE =      -16.17166093602 / [deg] Native latitude of celestial pole        MJDREF  =                  0.0 / [d] MJD of fiducial time                       RADESYS = 'FK5'                / Equatorial coordinate system                   EQUINOX =               2000.0 / [yr] Equinox of equatorial coordinates         END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ",
+        "WCSAXES =                    2 / Number of coordinate axes                      CRPIX1  =      861.58700790075 / Pixel coordinate of reference point            CRPIX2  =      990.84968022531 / Pixel coordinate of reference point            CDELT1  =     -0.0002777777845 / [deg] Coordinate increment at reference point  CDELT2  =      0.0002777777845 / [deg] Coordinate increment at reference point  CUNIT1  = 'deg'                / Units of coordinate increment and value        CUNIT2  = 'deg'                / Units of coordinate increment and value        CTYPE1  = 'RA---TAN'           / Right ascension, gnomonic projection           CTYPE2  = 'DEC--TAN'           / Declination, gnomonic projection               CRVAL1  =      275.19584027596 / [deg] Coordinate value at reference point      CRVAL2  =      -16.17166093602 / [deg] Coordinate value at reference point      LONPOLE =                180.0 / [deg] Native longitude of celestial pole       LATPOLE =      -16.17166093602 / [deg] Native latitude of celestial pole        MJDREF  =                  0.0 / [d] MJD of fiducial time                       RADESYS = 'FK5'                / Equatorial coordinate system                   EQUINOX =               2000.0 / [yr] Equinox of equatorial coordinates         END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             "
+      ],
+      "coordinate": [
+        275.19583333,
+        -16.17166667
+      ],
+      "rng": [
+        "MT19937",
+        "034145be4bacb335eda7cf888e05d944d2856d708e6f538cebe8a6baf67dd9e9",
+        507,
+        0,
+        0.0
+      ]
+    }
+  },
+  "samples": [
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4277905384,
+      "stages_ns": [
+        2233045904,
+        1922872932
+      ],
+      "peak_kib": 279504,
+      "round": 0,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "6c1bf28d200f2cb1d00cc1dd59547067a9b6ef462ce9029d4c0757fbfac6c846"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3847785140,
+      "stages_ns": [
+        1821880270,
+        1922176959
+      ],
+      "peak_kib": 279532,
+      "round": 0,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "b2e0f9af0b447336e516241e2958a46c3f459efbbb8107389dd0902a0bc8ec93"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3401278051,
+      "stages_ns": [
+        2375001377,
+        889953941
+      ],
+      "peak_kib": 397604,
+      "round": 0,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "06c4aa56fd82eb52410814f55531b7651cc7652931a189265ec05c6f0af1d45f"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3146439779,
+      "stages_ns": [
+        2176426563,
+        843985998
+      ],
+      "peak_kib": 397832,
+      "round": 1,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "2fe4517b858e6b1f6c61a6cd861e0c3cc336a62a750530269093eb92e70be872"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3408897407,
+      "stages_ns": [
+        1707474866,
+        1598256101
+      ],
+      "peak_kib": 279848,
+      "round": 1,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "ed228f2929cfaad229d01aad5ddc849da0f90b8a49565306e6feaef08b74e5f3"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4073320296,
+      "stages_ns": [
+        1827889652,
+        2057073447
+      ],
+      "peak_kib": 279864,
+      "round": 1,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "39bd138dc400e55aae196902d4bef1313a595c9d43ce7a549c48435c935a1a62"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3003445839,
+      "stages_ns": [
+        1936194239,
+        901385585
+      ],
+      "peak_kib": 397720,
+      "round": 2,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "4ef45915c5a0cd7bc8b9c5e1d6b89967e72b938158d113ff771fe571aa0e6598"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3659450815,
+      "stages_ns": [
+        1866329713,
+        1697854411
+      ],
+      "peak_kib": 280052,
+      "round": 2,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "b2794d6faec30a871eadc7bae5db55404215558a0aa73fd3da6c22be4e6e5038"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3974278638,
+      "stages_ns": [
+        2056368900,
+        1809099736
+      ],
+      "peak_kib": 279820,
+      "round": 2,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "f4157a9852891a7cca1d5cac6b1fa21b717fd0d2a2be30e1fa47d3f8a08cb691"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4189795124,
+      "stages_ns": [
+        2373409988,
+        1700615988
+      ],
+      "peak_kib": 279912,
+      "round": 3,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "67042d436b210640f7f3c7ce8540c069033774d9a02c3dd47d1663af296a07a0"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3269503522,
+      "stages_ns": [
+        2329614818,
+        806827722
+      ],
+      "peak_kib": 397664,
+      "round": 3,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "04f9985012d6a95256e9ef83636df66824ffbcab91bdd60a44731f12d51972d1"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3715011831,
+      "stages_ns": [
+        1818836326,
+        1794484904
+      ],
+      "peak_kib": 279904,
+      "round": 3,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "9f43eeb6fcf5f403f1d7e012e5edb255fabe7145d50c9ebc3b2231b0ea3b5fc1"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4320871267,
+      "stages_ns": [
+        2295726586,
+        1896679291
+      ],
+      "peak_kib": 279928,
+      "round": 4,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "bcbdd6329c7c72d23bb82b497d3b9ffec700c56b81380b84a76360c4af946691"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 2959793318,
+      "stages_ns": [
+        1993493710,
+        861134662
+      ],
+      "peak_kib": 397744,
+      "round": 4,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "b3df210aba5cd7b87b8b9a6be20c1c018da10a50246287f6e030200a681e3fd5"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4024550589,
+      "stages_ns": [
+        1986442220,
+        1911493261
+      ],
+      "peak_kib": 279896,
+      "round": 4,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "6b7706599d146e3cbb7fcab199a99650aabdea52e916c6454c4706560b0e74cd"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3893045948,
+      "stages_ns": [
+        1789836360,
+        1990004045
+      ],
+      "peak_kib": 279852,
+      "round": 5,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "e364bbd2fc17ade31922d2335e46e03360c176e796f88bd36660335249bc9cf6"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 3981545584,
+      "stages_ns": [
+        2123562949,
+        1735563988
+      ],
+      "peak_kib": 279948,
+      "round": 5,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "b48ed3b4bfc1dfff7fdfd50c334a6094380ea7ab60faaa77154871a668c7b110"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3301024356,
+      "stages_ns": [
+        2141055011,
+        1051272766
+      ],
+      "peak_kib": 397764,
+      "round": 5,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "940b64f4abbf6eb4b6dc8dfd5f154a5b3ac889d60cdfd91e0b7c09efee7e69bd"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4174795577,
+      "stages_ns": [
+        2273878728,
+        1798221872
+      ],
+      "peak_kib": 280196,
+      "round": 6,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "770d043a5dcb55ddfc7d6237cd65854fc55061412ddb2dd5820911bce8cf7c84"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4111892055,
+      "stages_ns": [
+        1963534062,
+        2025834111
+      ],
+      "peak_kib": 280032,
+      "round": 6,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "ecbd6a04e35487d98e8d37eb5f1b7b971f7657d7984b0c898cfa5fb8938874bc"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3461006333,
+      "stages_ns": [
+        2394533046,
+        938999324
+      ],
+      "peak_kib": 397916,
+      "round": 6,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "a7a662ea22fe8ae21e08e31b2bdfc8c521a5eba6739692ccd09f2e08071ea2a5"
+    },
+    {
+      "arm": "stock",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4315010176,
+      "stages_ns": [
+        2002845962,
+        2198925252
+      ],
+      "peak_kib": 279884,
+      "round": 7,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "d021c4fef8d55b74ec4d22644a89622e36004c66bc02393228044d49e1a13515"
+    },
+    {
+      "arm": "control",
+      "tier": "medium",
+      "route": null,
+      "elapsed_ns": 4582741585,
+      "stages_ns": [
+        2177361114,
+        2292948956
+      ],
+      "peak_kib": 279756,
+      "round": 7,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "56958c9fe8af78aa93540d59321c195f014f4c8a5fe29059d81b52accdf5d226"
+    },
+    {
+      "arm": "reuse",
+      "tier": "medium",
+      "route": {
+        "hits": 8,
+        "misses": 8,
+        "stores": 8,
+        "fallbacks": 13,
+        "peak_bytes": 134759672,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 3697178254,
+      "stages_ns": [
+        2520389466,
+        1052682080
+      ],
+      "peak_kib": 409844,
+      "round": 7,
+      "evidence_sha256": "be09722e98f35b70e3fcba37424147ef19567b3b0fe8b0f87d7bc391dd4de575",
+      "record_sha256": "0c3183f8ade2aee0d96b7116797765c299049fe355389ef6d52c2862df36ef34"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7308998835,
+      "stages_ns": [
+        3604341385,
+        3436324865
+      ],
+      "peak_kib": 333356,
+      "round": 0,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "9a8b8d42954eadc69c51a2e425aa502ba467da54450a319bfbdc923d8a8f2918"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7876840430,
+      "stages_ns": [
+        4185854677,
+        3459187805
+      ],
+      "peak_kib": 333172,
+      "round": 0,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "5d2ef5d13b5cd2144d44d493913f483c07b2942c353b5c7b13fa840fa841aa9f"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 7223688490,
+      "stages_ns": [
+        5000030075,
+        2016651307
+      ],
+      "peak_kib": 586312,
+      "round": 0,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "96c596e1edee08adad772f5fe74b2c30f85c58ef21357fe0fb6f50080d3562a3"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7380980339,
+      "stages_ns": [
+        3523517406,
+        3673235870
+      ],
+      "peak_kib": 333172,
+      "round": 1,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "56268f9e837433d9821bb1de2971ed9b8755c916f22edcfba6562a1ca5ba9c31"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8886490628,
+      "stages_ns": [
+        4123904678,
+        4574429137
+      ],
+      "peak_kib": 333228,
+      "round": 1,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "28c2c3383bd04afbb0a1225d7038c3cf687c2b774ce0d6eb8b1f4d5178a28b93"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 6902185038,
+      "stages_ns": [
+        4494288518,
+        2189639746
+      ],
+      "peak_kib": 586372,
+      "round": 1,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "3b092fba194999f4ef3b8b5b3ce1fd26b71617aede692cbae27dba3b89db2131"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7049383472,
+      "stages_ns": [
+        3275389906,
+        3609781369
+      ],
+      "peak_kib": 337064,
+      "round": 2,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "ef9434e967fc3c050aa854e3b69b60bba132ec6fc27616c22ae2aaf3ceb157ab"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 6313891153,
+      "stages_ns": [
+        4294724810,
+        1830883572
+      ],
+      "peak_kib": 586372,
+      "round": 2,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "378a5835e70fe6194d168484cc6ca55e0a7180fc134ce9732c1239a1670ed954"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 11530068224,
+      "stages_ns": [
+        3738307737,
+        7631331667
+      ],
+      "peak_kib": 333348,
+      "round": 2,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "6f7befef2552a07e8e9817164403dbc0235be0e949bf2b27f9f92c66e59c09e8"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8233145578,
+      "stages_ns": [
+        4127621796,
+        3921082954
+      ],
+      "peak_kib": 336840,
+      "round": 3,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "9898e0d09425c953b22435724be9b9f77132df413848d80a6979fda4568cae5f"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7695511091,
+      "stages_ns": [
+        3823625122,
+        3693472670
+      ],
+      "peak_kib": 333056,
+      "round": 3,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "bc989a733d0a96586f228e114484b135e07c7bf3a83116e520234e95626b34d1"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 6957068055,
+      "stages_ns": [
+        4675761492,
+        1993812786
+      ],
+      "peak_kib": 586140,
+      "round": 3,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "9070ab19e2996a244aa73d9848ca0317bbba3e3c379d73d988174a53ed049898"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 5769795229,
+      "stages_ns": [
+        4031829166,
+        1560799055
+      ],
+      "peak_kib": 586236,
+      "round": 4,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "edc3707eab799c841379304beb261531559b9e442fbbbddd3b542c31cc1c8071"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8094043579,
+      "stages_ns": [
+        3421260045,
+        4502412056
+      ],
+      "peak_kib": 333176,
+      "round": 4,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "cee416fe64313c06f8275971ab7fdff8c2e1b19823179e064ece5c29e56d38d0"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8974250941,
+      "stages_ns": [
+        3788526295,
+        5008358551
+      ],
+      "peak_kib": 333032,
+      "round": 4,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "814b29a344de74110efa72cc500d8a2c91615c964001c2761de529f0209ee8a2"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8682642896,
+      "stages_ns": [
+        4096701475,
+        4404513492
+      ],
+      "peak_kib": 333224,
+      "round": 5,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "76cad2b1ba6ad096a3ce7e202aa78efaab5cca4dcc9293fa294cd7ae4f9868aa"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 8496947166,
+      "stages_ns": [
+        6371044345,
+        1934709796
+      ],
+      "peak_kib": 586356,
+      "round": 5,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "d72491add5d408ab4b1cbcecffad2fcc8f806dc041abbbd0d877eedbc28f0111"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8595322082,
+      "stages_ns": [
+        3977917462,
+        4414299186
+      ],
+      "peak_kib": 333180,
+      "round": 5,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "90e6a1fe89d005c6e834add59bfb5d129fa784bdfc2ab13450dd77822a1e7d57"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 7126613493,
+      "stages_ns": [
+        4708946977,
+        2241071089
+      ],
+      "peak_kib": 586476,
+      "round": 6,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "818d33bb260779336b3f71bac1121eebc62b95e8530cb4333089c2ba59557713"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8639616421,
+      "stages_ns": [
+        3840069520,
+        4586328569
+      ],
+      "peak_kib": 333340,
+      "round": 6,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "55900ebd690929969c10d55ada43f010193fccec25ebcbd070a372bde0d7f420"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 7733964459,
+      "stages_ns": [
+        3865155668,
+        3689470592
+      ],
+      "peak_kib": 333224,
+      "round": 6,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "af8e7c24e385c2b38f871a999d880b69576ecca695d9ff3fc1e35811f1740870"
+    },
+    {
+      "arm": "control",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 8023244334,
+      "stages_ns": [
+        4202829289,
+        3537849432
+      ],
+      "peak_kib": 333208,
+      "round": 7,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "6ac9b29cb2acfe909aaedc4ff991f9ab51afa384404ad86ee21105bf343e27b6"
+    },
+    {
+      "arm": "stock",
+      "tier": "large",
+      "route": null,
+      "elapsed_ns": 9955274277,
+      "stages_ns": [
+        4356939157,
+        4818617140
+      ],
+      "peak_kib": 336708,
+      "round": 7,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "27815af1b090b92b8772d4a94098ffdda3688a0101847713fc1ec7cd0494f316"
+    },
+    {
+      "arm": "reuse",
+      "tier": "large",
+      "route": {
+        "hits": 16,
+        "misses": 16,
+        "stores": 16,
+        "fallbacks": 25,
+        "peak_bytes": 269453936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 6285975675,
+      "stages_ns": [
+        4028028894,
+        2072673537
+      ],
+      "peak_kib": 586352,
+      "round": 7,
+      "evidence_sha256": "bb40df65733bdc2d79ebd68c3ae4fa4031a443584e53f0550d62c69a6fa3698b",
+      "record_sha256": "f33e757d27c7828244ce95db9f09b2edfd8232057ea168194490bf35527cf7a8"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 40340631299,
+      "stages_ns": [
+        7275813235,
+        8133624509,
+        10873121844
+      ],
+      "peak_kib": 632644,
+      "round": 0,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "76c3f2ffedbe487811dd881de849a9950051cb704948285ed360553089bebeea"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 37502597146,
+      "stages_ns": [
+        7531738169,
+        8146165848,
+        7251351305
+      ],
+      "peak_kib": 632872,
+      "round": 0,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "9970708932366b1bb924872bbf73552ba92f48445af01b7f0bda69b40a26962b"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 60772736332,
+      "stages_ns": [
+        14449402954,
+        15000782512,
+        7027380408
+      ],
+      "peak_kib": 1189816,
+      "round": 0,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "af49a374d5e3e40b7fe211c47d4666aa8d50db856acc148befc02406d623bae2"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 64071351812,
+      "stages_ns": [
+        24247803742,
+        13045780352,
+        8816883628
+      ],
+      "peak_kib": 634868,
+      "round": 1,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "d36da18c9f4e3286cf7ee0fbb0552f3cff3b86e381b30b2891ea2ada76b3853b"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 29956730792,
+      "stages_ns": [
+        9285861191,
+        3909648129,
+        3474194883
+      ],
+      "peak_kib": 1216480,
+      "round": 1,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "dd41fcc06cef794447b7688fbeadf974619f7a931f86a5030a2370b51c3b4c84"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 40437059452,
+      "stages_ns": [
+        8314323231,
+        8305461193,
+        8856524372
+      ],
+      "peak_kib": 631356,
+      "round": 1,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "d1329ef37150dcfe4385d6e45211ae418d9b13b519dc4236bce7dfe1a3c90d21"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 34310979551,
+      "stages_ns": [
+        9092931764,
+        4278837270,
+        4021108806
+      ],
+      "peak_kib": 1232968,
+      "round": 2,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "e37dcce96ff61021c45d5996477f844bc53be4d05a7486d568c31f4762fd4508"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 67677860497,
+      "stages_ns": [
+        20522154511,
+        12906900117,
+        16090000700
+      ],
+      "peak_kib": 635200,
+      "round": 2,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "c3b153ce8b8dda5e5d892ea22a439f6dfc80e93c9d3c8384173ec0875d22fa38"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 37012689901,
+      "stages_ns": [
+        8282989110,
+        7891779361,
+        7603378423
+      ],
+      "peak_kib": 631352,
+      "round": 2,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "f9c7d7d174384c24af3b3b222fef03efb2d780935f140f3ba341b185cadbacd3"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 37732357985,
+      "stages_ns": [
+        8229069019,
+        7812083424,
+        7252096040
+      ],
+      "peak_kib": 631368,
+      "round": 3,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "29839989da1f01733776fff02d5db74483ab0eac0082831dcb06d94177eca7bc"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 34321838198,
+      "stages_ns": [
+        8702425560,
+        7022140224,
+        4382666653
+      ],
+      "peak_kib": 1216324,
+      "round": 3,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "0ce21813d532d42a5ffff4ee4a3e349a74db30f948b35791ce4dc5bf93b2d734"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 37493803563,
+      "stages_ns": [
+        8261472270,
+        8202862576,
+        7066772702
+      ],
+      "peak_kib": 634804,
+      "round": 3,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "7e4dab1cb893c763e7d8f91fc6ced314c5c9ab13e749211a823cc5eece9c737f"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 41078568136,
+      "stages_ns": [
+        8251138952,
+        8576208155,
+        10398939997
+      ],
+      "peak_kib": 631348,
+      "round": 4,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "8ef720ff9018d2b73fec30b2c530a9f0e3f8534f77afa89e7496f3005b481788"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 40194169635,
+      "stages_ns": [
+        7545327181,
+        9289144136,
+        7361171288
+      ],
+      "peak_kib": 631280,
+      "round": 4,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "633504524b8e6bab964fee626f9a369609d23b0e67e830aada66dc917cb6ae4f"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 30890949718,
+      "stages_ns": [
+        8809872494,
+        3776595599,
+        3237821080
+      ],
+      "peak_kib": 1232884,
+      "round": 4,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "3c0650aff4caab6cfd5f56d5dc10a73451c59ab504750e1e0736ad9022b74e48"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 38614491516,
+      "stages_ns": [
+        8345324221,
+        8332827294,
+        7544557999
+      ],
+      "peak_kib": 631260,
+      "round": 5,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "99d4d5d776a4ddb19eef5b066da7ce7ceaaa6b0fa1317332107a7f5d514a78c8"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 41541923731,
+      "stages_ns": [
+        7971969567,
+        8476199765,
+        7986042016
+      ],
+      "peak_kib": 631360,
+      "round": 5,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "e271692dcf17c40d1ea6b8e422db7ca2a77354aab66fc29ce6f7db942756a66e"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 31561415332,
+      "stages_ns": [
+        9400089079,
+        4260345265,
+        4220531876
+      ],
+      "peak_kib": 1233096,
+      "round": 5,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "d8fba4510d27c66addd6b57c226f6474d4cdcf05491c73a448b261ba218b39f4"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 29194353606,
+      "stages_ns": [
+        7587977481,
+        4579589785,
+        3433873875
+      ],
+      "peak_kib": 1232920,
+      "round": 6,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "3ba27b32b5e9c17560eaf8e9fc1698f0c6becbd2b36b4f5f480d4fffb590cf55"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 43223400280,
+      "stages_ns": [
+        8027508094,
+        11830457360,
+        7854436080
+      ],
+      "peak_kib": 635060,
+      "round": 6,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "7aa78f572c1d68c23416714d333a1499e2e8a1b9b659713c1aeeca8390d06795"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 49236775107,
+      "stages_ns": [
+        7981452518,
+        9582230075,
+        9753957815
+      ],
+      "peak_kib": 631228,
+      "round": 6,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "8d291107b2819ed86aa0bf189b6943c0545ed86d5ba3526bef45b6fbed12cbc2"
+    },
+    {
+      "arm": "reuse",
+      "tier": "super",
+      "route": {
+        "hits": 64,
+        "misses": 32,
+        "stores": 32,
+        "fallbacks": 168,
+        "peak_bytes": 539235936,
+        "retained_bytes": 0,
+        "evictions": 0,
+        "restored": true
+      },
+      "elapsed_ns": 31502252698,
+      "stages_ns": [
+        9938389632,
+        4152044180,
+        2962042127
+      ],
+      "peak_kib": 1232708,
+      "round": 7,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "4b99d349a2d502016a047579a91c565da3cfaf804ee0fe1208b4dc3db01f5030"
+    },
+    {
+      "arm": "stock",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 36771812700,
+      "stages_ns": [
+        7937073045,
+        7934122471,
+        7877748423
+      ],
+      "peak_kib": 631364,
+      "round": 7,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "75169bca687b5493a7da68fa57ce23f9bf2ce63cc436eb1853d38fcfd9bd4a0d"
+    },
+    {
+      "arm": "control",
+      "tier": "super",
+      "route": null,
+      "elapsed_ns": 35204613261,
+      "stages_ns": [
+        7641008738,
+        7089732235,
+        7146818191
+      ],
+      "peak_kib": 631232,
+      "round": 7,
+      "evidence_sha256": "b0a3d738e09f373cab5f38c8d9dffc6cf793c46d74959d4a4e8cc58b2afdedf1",
+      "record_sha256": "5e352a6edab996817e89428315f3a7c52d48c7320f56b8b9b9f4640d8266768d"
+    }
+  ],
+  "build": {
+    "native_sha256": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+    "versions": {
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "reproject": "0.21.0",
+      "matplotlib": "3.11.2",
+      "pyvo": "1.10.0",
+      "scipy": "1.18.1",
+      "shapely": "2.2.0",
+      "rastropy": "0.13.0"
+    },
+    "python": "3.12.16"
+  }
+}

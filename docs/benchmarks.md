@@ -3,6 +3,16 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Repeated image grids
+
+The [M17 study](benchmarks/development269/README.md) uses two, four and
+eight observed 2MASS tiles. Its [protocol](benchmarks/development269/METHOD.md)
+accounts for the first pass through the empty cache. The
+[table](benchmarks/development269/REPORT.md) and
+[interactive chart](benchmarks/development269/results.html) include
+independent Astropy controls, coadd times and process peak memory.
+See the [WCS contract](wcs-reuse.md) for key identity and fallback rules.
+
 ## Continuum fitting and equivalent width
 
 The [spectroscopy study](benchmarks/development268/README.md) runs all

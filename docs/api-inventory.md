@@ -232,6 +232,11 @@ new numerical path, not a replacement for WCSLIB's complete projection engine.
 `rastropy.wcs.wcs.WCS` exposes the same local class as the package; other names
 continue forwarding to original Astropy objects.
 
+With ordinary Astropy WCS objects the [optional reuse scope](wcs-reuse.md)
+also serves repeated TAN and SIN grids from a Rust cache of exact WCSLIB
+results. This is another route through entries 52–55. The entry counts
+stay the same.
+
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
 | 51 | `wcs.WCS(...)` | R | Local subclass retains reference parser/WCSLIB object; no independent header or distortion parser. |

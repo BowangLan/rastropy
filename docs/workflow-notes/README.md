@@ -38,6 +38,13 @@ have separate checksums. An input cutoff prevented the first build
 from accelerating the entire solar atlas. The follow-up measured all
 sizes again after a guard change.
 
+The [Reproject replay](../benchmarks/development269/README.md) measures
+the selected eight-tile example with a public WCS cache. Its
+[records](../benchmarks/development269/measurements.json) include
+two smaller field cuts for scaling. Only the full example appears in
+the ledger. The earlier private projection results are preserved in
+`historical_10`.
+
 ## Reading the evidence
 
 * The [project profile](../workflow-evidence/profile.json) fixes the

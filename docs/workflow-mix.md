@@ -600,6 +600,14 @@ hashes all physical arrays and reproduces the fixed statistics. The entire
 Astropy-control interval exceeds the allowed stability band, leaving the result
 inconclusive and the project vote unchanged.
 
+The [public grid reuse replay](benchmarks/development269/README.md)
+uses the same eight tiles and upstream source selection. It stores 32
+original WCSLIB answers and reuses 64 in each scoped full run.
+All 24 eight-tile workers agreed on the six array digests and three
+encoded plots. The [recorded outputs](benchmarks/development269/measurements.json)
+cover a subset of state. The [timings](benchmarks/development269/REPORT.md)
+remain below 100×. The smaller cuts carry no project weight.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

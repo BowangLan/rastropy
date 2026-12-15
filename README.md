@@ -128,6 +128,14 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For mosaics, [`rastropy.reuse_wcs_transforms()`](docs/wcs-reuse.md)
+keeps WCSLIB results in a bounded Rust cache across repeated grids.
+The [Reproject M17 study](docs/benchmarks/development269/README.md)
+includes the first pass, background matching and three plot formats.
+All six full-size image and footprint digests matched Astropy.
+Read the [timing and memory results](docs/benchmarks/development269/REPORT.md)
+before enabling reuse. The eight-tile run retained 514 MiB for grids.
+
 For spectra, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
 constructs polynomial derivatives during Astropy least-squares fits.
 The [Specutils guide](docs/benchmarks/development268/README.md) took

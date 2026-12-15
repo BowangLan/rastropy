@@ -1,0 +1,105 @@
+start medium-0-stock.json
+accepted medium-0-stock.json 4.2779 s
+start medium-0-control.json
+accepted medium-0-control.json 3.8478 s
+start medium-0-reuse.json
+accepted medium-0-reuse.json 3.4013 s
+start medium-1-reuse.json
+accepted medium-1-reuse.json 3.1464 s
+start medium-1-stock.json
+accepted medium-1-stock.json 3.4089 s
+start medium-1-control.json
+accepted medium-1-control.json 4.0733 s
+start medium-2-reuse.json
+accepted medium-2-reuse.json 3.0034 s
+start medium-2-control.json
+accepted medium-2-control.json 3.6595 s
+start medium-2-stock.json
+accepted medium-2-stock.json 3.9743 s
+start medium-3-stock.json
+accepted medium-3-stock.json 4.1898 s
+start medium-3-reuse.json
+accepted medium-3-reuse.json 3.2695 s
+start medium-3-control.json
+accepted medium-3-control.json 3.715 s
+start medium-4-control.json
+accepted medium-4-control.json 4.3209 s
+start medium-4-reuse.json
+accepted medium-4-reuse.json 2.9598 s
+start medium-4-stock.json
+accepted medium-4-stock.json 4.0246 s
+start medium-5-stock.json
+accepted medium-5-stock.json 3.893 s
+start medium-5-control.json
+accepted medium-5-control.json 3.9815 s
+start medium-5-reuse.json
+accepted medium-5-reuse.json 3.301 s
+start medium-6-control.json
+accepted medium-6-control.json 4.1748 s
+start medium-6-stock.json
+accepted medium-6-stock.json 4.1119 s
+start medium-6-reuse.json
+accepted medium-6-reuse.json 3.461 s
+start medium-7-stock.json
+accepted medium-7-stock.json 4.315 s
+start medium-7-control.json
+accepted medium-7-control.json 4.5827 s
+start medium-7-reuse.json
+accepted medium-7-reuse.json 3.6972 s
+start large-0-stock.json
+accepted large-0-stock.json 7.309 s
+start large-0-control.json
+accepted large-0-control.json 7.8768 s
+start large-0-reuse.json
+accepted large-0-reuse.json 7.2237 s
+start large-1-control.json
+accepted large-1-control.json 7.381 s
+start large-1-stock.json
+accepted large-1-stock.json 8.8865 s
+start large-1-reuse.json
+accepted large-1-reuse.json 6.9022 s
+start large-2-control.json
+accepted large-2-control.json 7.0494 s
+start large-2-reuse.json
+accepted large-2-reuse.json 6.3139 s
+start large-2-stock.json
+accepted large-2-stock.json 11.5301 s
+start large-3-stock.json
+accepted large-3-stock.json 8.2331 s
+start large-3-control.json
+accepted large-3-control.json 7.6955 s
+start large-3-reuse.json
+accepted large-3-reuse.json 6.9571 s
+start large-4-reuse.json
+accepted large-4-reuse.json 5.7698 s
+start large-4-stock.json
+accepted large-4-stock.json 8.094 s
+start large-4-control.json
+accepted large-4-control.json 8.9743 s
+start large-5-stock.json
+accepted large-5-stock.json 8.6826 s
+start large-5-reuse.json
+accepted large-5-reuse.json 8.4969 s
+start large-5-control.json
+accepted large-5-control.json 8.5953 s
+start large-6-reuse.json
+accepted large-6-reuse.json 7.1266 s
+start large-6-control.json
+accepted large-6-control.json 8.6396 s
+start large-6-stock.json
+accepted large-6-stock.json 7.734 s
+start large-7-control.json
+accepted large-7-control.json 8.0232 s
+start large-7-stock.json
+accepted large-7-stock.json 9.9553 s
+start large-7-reuse.json
+accepted large-7-reuse.json 6.286 s
+start super-0-stock.json
+accepted super-0-stock.json 40.3406 s
+start super-0-control.json
+accepted super-0-control.json 37.5026 s
+start super-0-reuse.json
+accepted super-0-reuse.json 60.7727 s
+start super-1-stock.json
+accepted super-1-stock.json 64.0714 s
+start super-1-reuse.json

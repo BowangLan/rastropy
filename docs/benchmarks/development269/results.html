@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reproject M17 timing and memory</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.45 var(--font-sans,system-ui,sans-serif);
+--quiet:var(--muted-foreground,light-dark(#42536a,#b7c6d6));
+--line:var(--border,light-dark(#d0d9e3,#3b4652));
+--stock:var(--chart-1,light-dark(#41649e,#8cb4f4));
+--reuse:var(--chart-2,light-dark(#087755,#65dca7))}
+body{margin:0;color:var(--foreground,CanvasText)}
+main{max-width:860px;margin:auto;font-variant-numeric:tabular-nums}
+header,.split,.title{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header strong{font-size:16px}
+select{font:inherit;color:inherit;background:var(--background,Canvas);border:1px solid var(--line);border-radius:6px;padding:5px}
+p,footer{color:var(--quiet);font-size:12px;margin:6px 0 0}
+section{margin-top:12px}
+.title{font-size:13px;font-weight:600;padding:5px 0}
+.split{font-size:13px;margin:8px 0}
+.row{display:grid;grid-template-columns:75px 1fr 100px;gap:10px;font-size:13px;align-items:center;margin:5px 0}
+.row span:last-child{text-align:right}
+.track{height:12px;position:relative;background:color-mix(in srgb,var(--quiet) 9%,transparent)}
+.bar,.track{height:12px;border-radius:3px}
+i{position:absolute;top:2px;transform:translateX(-50%);width:6px;height:6px;box-sizing:content-box;
+border:1px solid var(--background,Canvas);border-radius:50%;background:var(--foreground,CanvasText)}
+hr{height:1px;background:var(--line);margin:12px 0 8px;border:0}
+small{font-size:12px;color:var(--quiet);font-weight:400}
+@media(max-width:480px){.row{grid-template-columns:60px 1fr 83px;gap:8px;font-size:12px}
+header strong{font-size:14px}select{font-size:12px}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>2MASS · M17 mosaic</strong>
+<select id="tier" aria-label="Tile selection">
+<option value="medium">2 tiles · two coadds</option>
+<option value="large">4 tiles · two coadds</option>
+<option value="super" selected>8 tiles · full guide</option>
+</select>
+</header>
+<div id="panel" aria-live="polite"></div>
+<hr>
+<footer>Bars start at zero. Timing dots show seven paired rounds. A and B both use stock Astropy. Reuse starts with an empty cache each time. The first and last coadds are already included in the total.</footer>
+</main>
+<script type="application/json" id="samples">[{"tier":"medium","n":2,"pixels":1025430,"ratio":1.2309363063594827,"aa":0.9880270385199289,"ci":[1.179344811838159,1.3399777471399243],"noise":[0.9314210816084468,1.1278012869402354],"outcome":"inconclusive","times":[[3408897407,3974278638,4189795124,4024550589,3893045948,4111892055,4315010176],[4073320296,3659450815,3715011831,4320871267,3981545584,4174795577,4582741585],[3146439779,3003445839,3269503522,2959793318,3301024356,3461006333,3697178254]],"rss":[273.46875,273.62890625,400.23828125],"first":[1986442220,2123562949,2176426563],"last":[1911493261,1798221872,901385585],"route":{"hits":8,"misses":8,"stores":8,"fallbacks":13,"peak_bytes":134759672,"retained_bytes":0,"evictions":0,"restored":true}},{"tier":"large","n":4,"pixels":2075543,"ratio":1.257955683337622,"aa":1.08218602532216,"ci":[1.1357489201498359,1.5837277761976067],"noise":[0.9368521916466226,1.3487739866204242],"outcome":"inconclusive","times":[[8886490628,11530068224,8233145578,8094043579,8682642896,7733964459,9955274277],[7380980339,7049383472,7695511091,8974250941,8595322082,8639616421,8023244334],[6902185038,6313891153,6957068055,5769795229,8496947166,7126613493,6285975675]],"rss":[328.9453125,329.1640625,572.73046875],"first":[4096701475,3823625122,4494288518],"last":[4502412056,3693472670,1993812786],"route":{"hits":16,"misses":16,"stores":16,"fallbacks":25,"peak_bytes":269453936,"retained_bytes":0,"evictions":0,"restored":true}},{"tier":"super","n":8,"pixels":3961800,"ratio":1.3039882744197522,"aa":1.0220031539158827,"ci":[1.0924182832720433,1.442861057840894],"noise":[0.7517285569691565,1.0758117509792149],"outcome":"inconclusive","times":[[64071351812,37012689901,37493803563,41078568136,41541923731,43223400280,36771812700],[40437059452,67677860497,37732357985,40194169635,38614491516,49236775107,35204613261],[29956730792,34310979551,34321838198,30890949718,31561415332,29194353606,31502252698]],"rss":[620.17578125,620.3125,1204.1953125],"first":[8251138952,8229069019,9092931764],"last":[7877748423,7544557999,3474194883],"route":{"hits":64,"misses":32,"stores":32,"fallbacks":168,"peak_bytes":539235936,"retained_bytes":0,"evictions":0,"restored":true}}]</script>
+<script>
+const $ = id=>document.getElementById(id);
+const samples=JSON.parse($("samples").textContent);
+const names=["Stock A","Stock B","Reuse"];
+const colors=["stock","quiet","reuse"];
+const med=v=>[...v].sort((a,b)=>a-b)[3];
+const interval=v=>v.map(x=>x.toFixed(3)).join("–");
+function bars(values,unit,samples) {
+  const top=Math.max(...(samples?samples.flat():values));
+  return values.map((v,i)=>{
+    const dots=samples?samples[i].map((n,j)=>`<i style="left:${100*n/top}%" title="Round ${j+1} · ${(n/1e9).toFixed(4)} s"></i>`).join(""):"";
+    const value=unit==="s"?(v/1e9).toFixed(3):v.toFixed(1);
+    return `<div class="row"><span>${names[i]}</span><div class="track"><div class="bar" style="width:${100*v/top}%;background:var(--${colors[i]})"></div>${dots}</div><span>${value} ${unit}</span></div>`;
+  }).join("");
+}
+function draw(){
+  const r=samples.find(v=>v.tier===$("tier").value);
+  $("panel").innerHTML=`<p>${r.pixels.toLocaleString("en-US")} pixels per mosaic · ${r.route.stores} grids stored · ${r.route.hits} reused</p>
+    <section><div class="title">Median elapsed time <span>${r.ratio.toFixed(3)}× · ${r.outcome}</span></div>
+    ${bars(r.times.map(med),"s",r.times)}
+    <p>95% interval for A / reuse &nbsp; ${interval(r.ci)}×<br>Stock A / B &nbsp; ${r.aa.toFixed(3)} &nbsp; · &nbsp; 95% interval &nbsp; ${interval(r.noise)}</p></section>
+    <hr>
+    <div class="split">First coadd <span>${(r.first[0]/1e9).toFixed(3)} s → ${(r.first[2]/1e9).toFixed(3)} s</span></div>
+    <div class="split">Background match <span>${(r.last[0]/1e9).toFixed(3)} s → ${(r.last[2]/1e9).toFixed(3)} s</span></div>
+    <p>Median time for each step in stock A → reuse</p>
+    <hr>
+    <section><div class="title">Peak resident memory <small>${(r.route.peak_bytes/1048576).toFixed(1)} MiB retained in cache</small></div>
+    ${bars(r.rss,"MiB",null)}
+    <p>Highest worker peak per arm, including setup and verification.</p></section>`;
+}
+$("tier").onchange=draw;
+draw();
+</script>
+</body></html>

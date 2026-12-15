@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -83,11 +83,36 @@
       "project": "reproject",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
-      "parity": "empirical_declared_numeric_budget_pass; strict_AR_image_and_partial_graph_equality_false; full_state_equivalence_unresolved",
-      "native_dispatch": "96_private_SIN_TAN_transforms_in_controlled_Rust_recipe; no_public_0.9.1_SIN_promotion",
-      "end_to_end_speed": "completed_fixed24call_engineering_matrix_inconclusive_AA_no_qualified_gain",
-      "qualified_100x_vote": false
+      "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
+      "parity": "Identical recorded observations across all 24 full-guide workers, including SHA-256 of six arrays and three plots. Hidden object state and full behavioral parity remain unproved.",
+      "native_dispatch": "32 original WCSLIB results stored and 64 Rust cache hits in the public reuse scope per full guide.",
+      "end_to_end_speed": "1.304× observed ratio in seven paired rounds. The predeclared verdict was inconclusive. Below 100×.",
+      "qualified_100x_vote": false,
+      "historical_10": {
+        "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
+        "parity": "empirical_declared_numeric_budget_pass; strict_AR_image_and_partial_graph_equality_false; full_state_equivalence_unresolved",
+        "native_dispatch": "96_private_SIN_TAN_transforms_in_controlled_Rust_recipe; no_public_0.9.1_SIN_promotion",
+        "end_to_end_speed": "completed_fixed24call_engineering_matrix_inconclusive_AA_no_qualified_gain"
+      },
+      "controlled_replay": {
+        "measurements": "docs/benchmarks/development269/measurements.json",
+        "timed_commit": "1168fb07178c5ca55aad59bf273530c0bb5d3328",
+        "upstream_commit": "642008f8454b7dc93a494b07650ea571b086d18a",
+        "source_sha256": "39048e9a009ed195c09d63f42f8a3ef0ec84e904623418be1544a7ae9c64d4ab",
+        "source_lines": [
+          17,
+          305
+        ],
+        "executed": 26,
+        "arrays": 6,
+        "renders": 3,
+        "tiles": 8,
+        "hits": 64,
+        "stores": 32,
+        "speedup": 1.3039882744197522,
+        "aa_ratio": 1.0220031539158827,
+        "verdict": "inconclusive"
+      }
     },
     {
       "id": "specutils_sdss_continuum_equivalent_width",

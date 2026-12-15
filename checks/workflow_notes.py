@@ -43,6 +43,10 @@ def links(tracked):
         DOCS / "polynomial-fits.md",
         BENCH / "development268/README.md",
         BENCH / "development268/REPORT.md",
+        DOCS / "wcs-reuse.md",
+        BENCH / "development269/README.md",
+        BENCH / "development269/REPORT.md",
+        BENCH / "development269/METHOD.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -85,7 +89,66 @@ def reports(tracked):
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
+    project = next(p for p in projects if p["id"] == "reproject_m17_mosaic")
+    selected = next(p for p in original["projects"] if p["id"] == project["id"])
+    check_m17(tracked, edition["m17"], project, selected)
     return len(editions), votes
+
+
+def check_m17(tracked, edition, project, selected):
+    """Only the eight-tile M17 guide has the selected scope."""
+    from statistics import median
+
+    result = project["controlled_replay"]
+    path = BENCH / "development269/measurements.json"
+    check(path in tracked and ROOT / edition["path"] == path, "M17 file")
+    check(sha(path) == edition["sha256"], "M17 digest")
+    check(result["measurements"] == edition["path"], "M17 ledger")
+    data = load(path)
+    manifest = path.with_name("inputs.json")
+    check(
+        manifest in tracked and sha(manifest) == data["environment"]["manifest_sha256"], "M17 data"
+    )
+    recipe = selected["recipe"]
+    check(result["upstream_commit"] == selected["commit"], "M17 commit")
+    check(result["timed_commit"] == data["environment"]["commit"], "M17 build")
+    check(
+        result["source_sha256"] == recipe["source_sha256"] == load(manifest)["guide.rst"]["sha256"],
+        "M17 source",
+    )
+    check(
+        result["source_lines"] == [recipe["start_line"], recipe["end_line"]] == [17, 305],
+        "M17 selection",
+    )
+    guide = data["observations"]["super"]
+    check(len(guide["steps"]) == result["executed"] == 26, "M17 units")
+    check(len(guide["arrays"]) == result["arrays"] == 6, "M17 mosaics")
+    check(len(guide["plot_sha256"]) == result["renders"] == 3, "M17 plots")
+    check(len(guide["tables"]["ordinary"][1]) == result["tiles"] == 8, "M17 tiles")
+    observed = hashlib.sha256(
+        json.dumps(guide, sort_keys=True, allow_nan=False).encode()
+    ).hexdigest()
+    samples = [s for s in data["samples"] if s["tier"] == "super"]
+    check(
+        len(samples) == 24 and all(s["evidence_sha256"] == observed for s in samples),
+        "M17 evidence",
+    )
+    durations = []
+    for arm in ("stock", "control", "reuse"):
+        group = [s for s in samples if s["arm"] == arm]
+        check([s["round"] for s in group] == list(range(8)), "M17 rounds")
+        if arm == "reuse":
+            for sample in group:
+                route = sample["route"]
+                check(route["hits"] == result["hits"] == 64, "M17 reuse")
+                check(route["stores"] == result["stores"] == 32, "M17 grids")
+                check(route["restored"] and route["retained_bytes"] == 0, "M17 teardown")
+        else:
+            check(all(s["route"] is None for s in group), "M17 controls")
+        durations.append(median(s["elapsed_ns"] for s in group[1:]))
+    a, b, c = durations
+    check(a / b == result["aa_ratio"] and a / c == result["speedup"] < 100, "M17 speed")
+    check(not project["qualified_100x_vote"], "M17 vote")
 
 
 def check_specutils(tracked, edition, spec, selected):

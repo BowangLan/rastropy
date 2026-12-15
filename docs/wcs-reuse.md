@@ -33,6 +33,11 @@ them. Inputs and returned arrays can be modified between calls.
 
 ## Resource limits
 
+The [2MASS M17 study](benchmarks/development269/README.md) measures
+the tradeoff between retaining grids and repeating transforms.
+Its [results](benchmarks/development269/REPORT.md) separate time spent
+on the initial and final coadds and report peak process memory.
+
 The scope starts empty. The default maximum is 640 MiB across 64 entries.
 These are upper limits on the stored input, output and model bytes.
 Each entry uses `32 × rows` bytes for two pairs of binary64 coordinates
@@ -92,6 +97,16 @@ behavior, mutation, layout, lifetime and restoration. Completeness of
 the WCSLIB state description, checksum behavior for arbitrary combined
 edits, hidden C caches, floating exception flags, memory failures and
 the compiled binary remain unproved.
+
+The [bounded state test](../tests/test_wcs_cache_state.py) runs all
+625 four-step sequences of four fixed requests and a clear operation,
+under six byte and entry budgets. It checks returned bits against Astropy
+and membership, accounting and evictions against an ordered dictionary.
+This covers every prefix in that finite alphabet. The small matrices
+exercise the Rust store directly. They do not pass through the public
+8,192-row guard. The [Reproject test](../tests/test_m17_coadd.py)
+exercises that guard with two larger tiles, edits to image flux and
+a shift to one WCS between coadds.
 
 Enter once on the main thread in a synchronous region. Temporary
 class bindings are visible process-wide. Other threads and inactive
