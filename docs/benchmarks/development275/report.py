@@ -133,7 +133,7 @@ def analyze_all(plan, rows, sdss):
     ]
 
 
-def describe(cases, plan, rows, sdss):
+def describe(cases, plan, rows, sdss, interrupted):
     print("# Measured cosmology workloads\n")
     print(
         "Times are medians in seconds. Intervals resample paired rounds. "
@@ -150,6 +150,23 @@ def describe(cases, plan, rows, sdss):
                 f"| {r['low']:.3f}–{r['high']:.3f} | {r['decision']} |"
             )
         print()
+    if interrupted:
+        first = analyze(
+            "Uninterrupted rounds",
+            rows[:20],
+            ("stock", "repeat", "density", "grid"),
+            ("Control", "Density", "Both", "Grid"),
+        )["comparisons"]
+        a, b = first[0], first[2]
+        print("## Sensitivity to the interruption\n")
+        print(
+            "The last round was interrupted. As a post hoc check, keeping just the "
+            "first five complete rounds gives a stock repeat interval of "
+            f"{a['low']:.3f}–{a['high']:.3f}×. The stock to both-scopes ratio is "
+            f"{b['ratio']:.3f}× ({b['low']:.3f}–{b['high']:.3f}×). "
+            f"The control decision is **{a['decision'].lower()}**. "
+            "The primary analysis above retains all six rounds.\n"
+        )
     print("## Process measurements\n")
     print(
         "Median phase and process CPU seconds for the notebook, with maximum peak RSS. "
@@ -201,7 +218,7 @@ def main():
                 + end
             )
         require(json.loads(payload) == cases, "chart drift")
-    describe(cases, plan, rows, sdss)
+    describe(cases, plan, rows, sdss, interrupted=folder.resolve() == HERE)
 
 
 if __name__ == "__main__":

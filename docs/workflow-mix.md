@@ -30,7 +30,12 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
-* [Cosmographic posterior sampling](benchmarks/development264/lensing/README.md)
+* The [complete three-lens notebook](benchmarks/development275/README.md)
+  runs on lenstronomy 1.14.0 and hierArc 1.1.2 without a KDE alias.
+  All 24 timed workers matched the stock observations. The two explicit
+  scopes include a change to a downstream interpolation method. The
+  observed 4.53× ratio had an inconclusive timing control.
+* [Earlier cosmographic posterior sampling](benchmarks/development264/lensing/README.md)
   records both the dependency failure and a separate full chain using
   the upstream KDE method rename on both sides. One CGS search served
   17,940 models per adapted candidate run.

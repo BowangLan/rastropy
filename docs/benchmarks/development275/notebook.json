@@ -1,0 +1,5138 @@
+[
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 637.3199999999999,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 445380703,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 33080833,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 295028,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 641315006933,
+    "total_ns": 641793468469,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 206.91,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 535913268,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 35891218,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290928,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 206969456307,
+    "total_ns": 207541260793,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 621.27,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 521947135,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 25175005,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 295380,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 622548240887,
+    "total_ns": 623095363027,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 142.09,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 450228930,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 44738456,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 291428,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 141742869928,
+    "total_ns": 142237837314,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 216.47,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 405339759,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 29478413,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290928,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 216848694885,
+    "total_ns": 217283513057,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 145.70000000000002,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 463959091,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 43284967,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 291268,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 145510072109,
+    "total_ns": 146017316167,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 649.38,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 726949359,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 35567642,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 295292,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 651109011480,
+    "total_ns": 651871528481,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 695.42,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 753242726,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 27397264,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 294504,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 696681441390,
+    "total_ns": 697462081380,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 669.2499999999999,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 474116731,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 42869965,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 295008,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 669994373697,
+    "total_ns": 670511360393,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 665.3499999999999,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 342035163,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 27600329,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 294568,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 667553027146,
+    "total_ns": 667922662638,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 140.83999999999997,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 502358189,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 40918765,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290972,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 140674558794,
+    "total_ns": 141217835748,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 202.68,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 433746640,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 33625943,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290984,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 202404727839,
+    "total_ns": 202872100422,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 145.32,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 662756908,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 50656760,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 291052,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 144783770172,
+    "total_ns": 145497183840,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 642.7700000000001,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 470742297,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 29387772,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 294756,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 642893132599,
+    "total_ns": 643393262668,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 243.25,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 2254138241,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 39589739,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290584,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 247428904379,
+    "total_ns": 249722632359,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 730.74,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 2917366052,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 48667023,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 289404,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 975924919620,
+    "total_ns": 978890952695,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 214.1,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 402193368,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 33162963,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 288928,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 214245786045,
+    "total_ns": 214681142376,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 672.2600000000001,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 387594271,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 30553725,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 294412,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 677037002647,
+    "total_ns": 677455150643,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 668.44,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 3286567075,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 41888560,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 289360,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 789215536396,
+    "total_ns": 792543992031,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 158.88000000000002,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 567211035,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 92314069,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 289588,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 182607453760,
+    "total_ns": 183266978864,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "grid",
+    "cpu_s": 162.15,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 503945439,
+    "grid": {
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true
+    },
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 41157144,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 290648,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 180817532266,
+    "total_ns": 181362634849,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "repeat",
+    "cpu_s": 726.4200000000001,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 1714058587,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 29541415,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 294320,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 735256628461,
+    "total_ns": 737000228463,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "stock",
+    "cpu_s": 647.01,
+    "cpus": [
+      1
+    ],
+    "density": null,
+    "draw_ns": 449041924,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 25817602,
+    "native": null,
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 293644,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 648987563591,
+    "total_ns": 649462423117,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  },
+  {
+    "audit": false,
+    "backend": "density",
+    "cpu_s": 200.71,
+    "cpus": [
+      1
+    ],
+    "density": {
+      "active": false,
+      "fallbacks": 0,
+      "hits": 17939,
+      "restored": true,
+      "searches": 1
+    },
+    "draw_ns": 388925690,
+    "grid": null,
+    "grids": {},
+    "lock": "9fc6e10e6df61fae13f62aae04272c956a012927b73031c96455703bdd52e62d",
+    "mock_ns": 29803078,
+    "native": "91530d48a80f2fcfb973c8ece19731c056152b20096637b973bde85c5126c5c1",
+    "notebook": "5261c41a7ebe1ccf50865a741bf3daeb326c32fdd09a67132a3c5c5cf109ab6c",
+    "observed": {
+      "chain": {
+        "dtype": "<f8",
+        "sha256_c": "e683b1585c25f11177567dbf9e67d1f0e3cc899f7df1d208f8b1c4dbdf543266",
+        "shape": [
+          10000,
+          2
+        ],
+        "strides": [
+          16,
+          8
+        ],
+        "writable": true
+      },
+      "critical_density0": "0x1.755a7dc6b3b54p-97",
+      "failure": null,
+      "figures": [
+        1
+      ],
+      "labels": [
+        "$H_0$",
+        "$\\Omega_{\\rm m}$"
+      ],
+      "logp": {
+        "dtype": "<f8",
+        "sha256_c": "d0b5972ba76811ff246ff4b67c295f956e8e1b785b339d2793f74476378503c1",
+        "shape": [
+          10000
+        ],
+        "strides": [
+          8
+        ],
+        "writable": true
+      },
+      "mock": [
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "977fc448e2d57382af84c8a48e2d1bb9097e124741d078ced198f01da893ace3",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "3a4a7f9c9f69fdc0c4270745d5a60419d463bc77c3da7cde6a900454d7f48a2e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.8,
+          "z_source": 3.0
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "aa0161722bb7d37dd864a99a33bfe7ce23c39efb7a44da09aecb4875f7993a4e",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "9addcb91b16fa4186e161001c16a28241a29dcc9db0d6ff414675ec42b269faf",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.3,
+          "z_source": 1.1
+        },
+        {
+          "bandwidth": 2,
+          "dd_samples": {
+            "dtype": "<f8",
+            "sha256_c": "f01d457600e3ebdb7f42ffb4779f49f5aa94758aa100cce4b0e8ee0f6a98ab84",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "ddt_samples": {
+            "dtype": "<f8",
+            "sha256_c": "66530f8bf7321e9916baebdcbe0b1e45ddf7d4d3d1606c6eca657bd7d3c9ff34",
+            "shape": [
+              10000
+            ],
+            "strides": [
+              8
+            ],
+            "writable": true
+          },
+          "kde_type": "scipy_gaussian",
+          "likelihood_type": "DdtDdKDE",
+          "z_lens": 0.5,
+          "z_source": 1.7
+        }
+      ],
+      "model": "FlatLambdaCDM(name=None, H0=<Quantity 70. km / (Mpc s)>, Om0=0.3, Tcmb0=<Quantity 0. K>, Neff=3.04, m_nu=None, Ob0=0.0)",
+      "outputs_present": [
+        "log_prob_cosmo",
+        "mcmc_samples"
+      ],
+      "percentiles": [
+        [
+          68.58080236782726,
+          0.07881098906761093
+        ],
+        [
+          71.69247958342035,
+          0.21941422892501578
+        ],
+        [
+          74.90922296240392,
+          0.4653143358879477
+        ]
+      ],
+      "pixels": {
+        "dtype": "|u1",
+        "sha256_c": "c5719cbdca34852930cf77d71bb9655d039e41281240f3b796552512e2d6fd0b",
+        "shape": [
+          550,
+          550,
+          4
+        ],
+        "strides": [
+          2200,
+          4,
+          1
+        ],
+        "writable": true
+      },
+      "rng": [
+        "MT19937",
+        {
+          "dtype": "<u4",
+          "sha256_c": "3661db1d0e07de521ccf7a1bed6d67be1e837512576ebf854b3d670982b30f5e",
+          "shape": [
+            624
+          ],
+          "strides": [
+            4
+          ],
+          "writable": true
+        },
+        212,
+        0,
+        "0x0.0p+0"
+      ],
+      "warnings": []
+    },
+    "program": "2311755b75240130924b6514450ecbc134233a137dffd9d1f0af39b3f8f182f7",
+    "python": "3.12.16",
+    "rss_kib": 291352,
+    "runner": "c28bcb967bc0a9b925205c658e845d504c68b4f56ad7430a4ebd8fec12826c81",
+    "sample_ns": 200492324172,
+    "total_ns": 200911052940,
+    "versions": {
+      "astropy": "7.2.4",
+      "corner": "2.2.3",
+      "emcee": "3.1.6",
+      "hierarc": "1.1.2",
+      "lenstronomy": "1.14.0",
+      "matplotlib": "3.10.9",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1"
+    }
+  }
+]

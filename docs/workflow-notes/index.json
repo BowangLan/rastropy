@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "3ecd3ea761bb5e2f1c25f238a50b91e434fbd18d6c1531065a8d57e04c4bf37c",
+    "sha256": "e3de5fd62b4449e9c4684e54b92b6b7c89b27c10c0d18ba89bdcb6e6711163ca",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -220,6 +220,13 @@
       "path": "docs/benchmarks/development272/measurements.json",
       "sha256": "d9cb9cf5888516d62937eac18cfbc211e705189812d2c61bb385350747768b36",
       "individual_sha256": "b4c6b8b694b79785c3d38f9773016177dbdafcce9414c00ceefdb1ec8be96f4f"
+    },
+    "lensing": {
+      "notebook.json": "6794e90b8a4bbfcfbb2c4d6e8e0703ea807e24d192b56a0481f156f8529ba0e8",
+      "sdss.json": "afcb9b438c54e64e5dcae1147e3ad7e511d02fd37016bbe2cc384f0dd650808c",
+      "plan.json": "396cfc37e79a1dee6fb98514fde78f0ab7481d2962b42566e31d7c0c301be45d",
+      "execution.txt": "e79e6a8fbf8d44487a84ae3e92861a4996291e527dc38092abf1e562dc121f43",
+      "finish.py": "127bdb22d5817c189736808643fe9349ef4fb0d49338f0d2c7ffd1f0b3c8bed5"
     }
   }
 ]

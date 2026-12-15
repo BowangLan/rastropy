@@ -67,6 +67,11 @@ def links(tracked):
         BENCH / "development274/REPORT.md",
         BENCH / "development274/METHOD.md",
         BENCH / "development274/PROOF.md",
+        BENCH / "development275/README.md",
+        BENCH / "development275/REPORT.md",
+        BENCH / "development275/METHOD.md",
+        BENCH / "development275/PROOF.md",
+        BENCH / "development275/REPLAY.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -118,7 +123,42 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "lightkurve-kepler69-transits")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_kepler(tracked, edition["kepler"], project, selected)
+    project = next(p for p in projects if p["id"] == "lenstronomy-cosmographic-posteriors")
+    selected = next(p for p in original["projects"] if p["id"] == project["id"])
+    check_lensing(tracked, edition["lensing"], project, selected)
     return len(editions), votes
+
+
+def check_lensing(tracked, edition, project, selected):
+    """Keep the same notebook and project weight through the dependency change."""
+    from statistics import median
+
+    study = BENCH / "development275"
+    for filename in ("plan.json", "notebook.json", "sdss.json", "execution.txt", "finish.py"):
+        path = study / filename
+        check(path in tracked and sha(path) == edition[filename], f"lensing {filename}")
+    plan = load(study / "plan.json")
+    rows = load(study / "notebook.json")
+    result = project["controlled_replay"]
+    ref = plan["stock"]
+    check(ref["notebook"] == selected["recipe"]["source"]["sha256"], "lensing notebook")
+    check(ref["grids"] == plan["grid"]["grids"], "interpolation grids")
+    check(ref["observed"] == plan["grid"]["observed"], "lensing audit")
+    check(len(plan["order"]) == result["rounds"] == 6, "lensing rounds")
+    check([r["backend"] for r in rows] == sum(plan["order"], []), "lensing order")
+    for row in rows:
+        check(row["observed"] == ref["observed"], "lensing observations")
+        if row["backend"] == "grid":
+            check(row["native"] == plan["binary"], "lensing native")
+            check(row["grid"] == dict(hits=17939, fallbacks=0, restored=True), "grid state")
+    times = {}
+    for arm in ("stock", "repeat", "density", "grid"):
+        workers = [r["total_ns"] for r in rows if r["backend"] == arm]
+        check(len(workers) == 6, "lensing sample count")
+        times[arm] = median(workers) / 1e9
+    check(times == result["median_elapsed_s"], "lensing medians")
+    check(times["stock"] / times["grid"] < 100 and not project["qualified_100x_vote"], "vote")
+    check(not result["full_state_proven"], "lensing parity scope")
 
 
 def check_kepler(tracked, edition, project, selected):

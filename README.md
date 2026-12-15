@@ -207,8 +207,16 @@ peak process memory. The complete
 [aperture guide](docs/benchmarks/development266/README.md) also measures
 photometry and four file renders. Its timing was inconclusive.
 
-For cosmology inference, see [repeated FlatLambdaCDM construction](docs/cosmology.md#repeated-model-construction)
-and the [lensing sampler](docs/benchmarks/development264/lensing/README.md).
+For cosmology inference, the [three-lens tutorial](docs/benchmarks/development275/README.md)
+ran with its original sampler and likelihood on compatible releases.
+The two scopes for [density and distance grids](docs/cosmology.md#absorption-distances-and-lensing-grids)
+reduced median time from 659.90 to 145.76 seconds. Variation between stock
+runs made the timing inconclusive. For 1,024 SDSS quasars,
+`accelerate_absorption_distance()` measured 9.00× with a stable control.
+The two larger samples had inconclusive controls.
+
+The [earlier lensing profile](docs/benchmarks/development264/lensing/README.md)
+preserves the dependency failure and an adapted sampler.
 For radio imaging, see [HI4PI moments and Herschel reprojection](docs/benchmarks/development264/radio/README.md).
 Both studies report adaptations and check the application outputs.
 Open the [interactive timing report](docs/benchmarks/development264/results.html)

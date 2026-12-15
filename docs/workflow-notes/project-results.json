@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -278,12 +278,23 @@
       "project": "lenstronomy",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "Pinned releases reproduce the original sampler AttributeError. The separately adapted KDE method alias allows all 100 walkers, both 100-step phases and the corner plot.",
-      "parity": "The failure and partial state match. Four adapted chains matched in captured samples, log probabilities, mock inputs, RNG state, warnings and plot bytes. Full state unresolved.",
-      "native_dispatch": "Python CGS unit reuse during 17,940 model constructions. No new native algorithm.",
-      "end_to_end_speed": "Two adapted pairs including mock generation, sampling, rendering and scope boundaries measured 2.937× and 3.007×.",
+      "scientific_execution": "The 1.14.1 profile retains the AttributeError and a separate adapted run. With lenstronomy 1.14.0 and hierArc 1.1.2 the three-lens notebook completes without a KDE alias, including 100 walkers, both 100-step phases and the corner plot.",
+      "parity": "Both audit traces agree on 17,939 models and grids. All 24 timed workers match the stock mock inputs, posterior, log probabilities, recorded layout, RNG, warning list and plot pixels. Full object state remains unverified.",
+      "native_dispatch": "Each combined worker uses 17,939 Rust distance grids and one Python CGS unit search. This requires two explicit scopes, one on an optional downstream library.",
+      "end_to_end_speed": "Six paired rounds including mock generation, sampling, rendering and scope boundaries. Median ratio 4.527×, control interval 0.881–1.280×. Inconclusive. The sixth round was interrupted and resumed.",
       "qualified_100x_vote": false,
-      "supplement": "docs/benchmarks/development264/lensing/README.md"
+      "supplement": "docs/benchmarks/development264/lensing/README.md",
+      "controlled_replay": {
+        "path": "docs/benchmarks/development275/README.md",
+        "rounds": 6,
+        "full_state_proven": false,
+        "median_elapsed_s": {
+          "stock": 659.8970955595,
+          "repeat": 683.9867208865,
+          "density": 211.1112015845,
+          "grid": 145.7572500035
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance benchmarks</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#182436,#eff3f7));--soft:var(--muted-foreground,light-dark(#516075,#b5c3d3));--rule:var(--border,light-dark(#d3dae1,#46556a));--focus:var(--ring,#477caf);--ok:var(--chart-2,light-dark(#007e70,#50dcb9));--pending:var(--warning,light-dark(#9c570b,#ffbd76))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+header,.line,.stats,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{flex-wrap:wrap;margin:2px 0 12px}
+select{appearance:auto;color:inherit;background:var(--card,Canvas);padding:7px 8px;font:inherit;font-weight:600;border:1px solid var(--rule);border-radius:8px;max-width:100%}
+select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.subtle,.stats,footer{color:var(--soft);font-size:12px}
+.line{font-size:14px;font-weight:600}
+b{font-size:16px}
+.scale,.rail{position:relative;margin:0 14px}
+.scale{height:21px;color:var(--soft);font-size:11px}
+.scale span{position:absolute;transform:translateX(-50%)}
+.rail{height:24px;display:block}
+.rail:before{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid var(--rule)}
+.tick{height:100%;position:absolute;border-left:1px solid var(--rule)}
+.tick:first-child,.tick:last-of-type{border-color:var(--soft);border-left-style:dotted}
+.range{position:absolute;background:currentColor;top:10px;height:3px;min-width:2px}
+.point{width:11px;height:11px;position:absolute;top:6px;transform:translateX(-50%);background:currentColor;border-radius:50%}
+article{padding:10px 0;border-top:1px solid var(--rule)}
+.stable{color:var(--ok)}
+.wait{color:var(--pending)}
+#control{margin:10px 0 8px;font-size:13px;border-radius:var(--radius,10px);padding:16px;background:var(--secondary,light-dark(#f1f5f7,#1d2835))}
+footer{align-items:baseline;flex-wrap:wrap}
+@media(max-width:425px){header{gap:3px}select{width:100%}.stats{font-size:11px}.line{font-size:13px}#control{font-size:12px}.stats,footer{gap:4px}.stats{flex-wrap:wrap}}
+</style>
+<header><select id="workload" aria-label="Choose a workload"></select><span class="subtle" id="caption"></span></header>
+<section id="panel" aria-live="polite"></section>
+<footer><span>Dots show median speed ratios. Lines span paired 95% intervals.</span><span>Log scale · 100× target</span></footer>
+<script type="application/json" id="records">[{"title":"Three-lens notebook","rounds":6,"comparisons":[{"label":"Stock repeat","base":659.8970955595,"test":683.9867208865,"ratio":0.9647805657750519,"low":0.8812241815330798,"high":1.2797877370552908,"decision":"Inconclusive"},{"label":"Density only","base":659.8970955595,"test":211.1112015845,"ratio":3.1258270077884407,"low":3.000096598723505,"high":3.5666077526677102,"decision":"Inconclusive"},{"label":"Both scopes","base":659.8970955595,"test":145.7572500035,"ratio":4.527370649100845,"low":3.587657272076667,"high":5.692021177397656,"decision":"Inconclusive"},{"label":"Grid vs density only","base":211.1112015845,"test":145.7572500035,"ratio":1.448375306061487,"low":1.126065228576635,"high":1.6048631770411317,"decision":"Inconclusive"}]},{"title":"1,024 quasars","rounds":12,"comparisons":[{"label":"Stock repeat","base":0.020413333,"test":0.0203884615,"ratio":1.0012198811568003,"low":0.9717584608817315,"high":1.030230952893352,"decision":"Stable"},{"label":"Astropy scope","base":0.020413333,"test":0.002268045,"ratio":9.000409162957524,"low":8.608976995322095,"high":9.363289727049803,"decision":"Gain"},{"label":"Local class","base":0.020413333,"test":0.0021685605,"ratio":9.41331035034531,"low":9.109045273123266,"high":9.8361429313759,"decision":"Gain"}]},{"title":"16,384 quasars","rounds":12,"comparisons":[{"label":"Stock repeat","base":0.336274494,"test":0.3400295265,"ratio":0.9889567457901336,"low":0.8909530285195199,"high":1.1305994705911653,"decision":"Inconclusive"},{"label":"Astropy scope","base":0.336274494,"test":0.0284049305,"ratio":11.838595908551863,"low":9.313919813767187,"high":13.91557595960321,"decision":"Inconclusive"},{"label":"Local class","base":0.336274494,"test":0.027901265,"ratio":12.052302789855585,"low":11.058225126616545,"high":13.930136064747433,"decision":"Inconclusive"}]},{"title":"105,783 quasars","rounds":12,"comparisons":[{"label":"Stock repeat","base":2.2022888135,"test":2.2603591115,"ratio":0.9743092601062564,"low":0.9360145256531505,"high":1.0517403827730232,"decision":"Inconclusive"},{"label":"Astropy scope","base":2.2022888135,"test":0.1352759695,"ratio":16.279970652880813,"low":14.771683676037835,"high":17.765659158396495,"decision":"Inconclusive"},{"label":"Local class","base":2.2022888135,"test":0.1357684315,"ratio":16.220919614144616,"low":14.5431136725346,"high":17.993250020988036,"decision":"Inconclusive"}]}]</script>
+<script>
+const rows=JSON.parse(document.getElementById('records').textContent);
+const menu=document.getElementById('workload');
+const marks=[1,2,5,10,20,50,100];
+const x=v=>Math.max(0,Math.min(100,50*Math.log10(v)));
+const fmt=v=>v.toFixed(2);
+const ci=r=>fmt(r.low)+'–'+fmt(r.high)+'×';
+const time=v=>v>=1?fmt(v)+' s':fmt(1000*v)+' ms';
+function show(index){
+ const {title,rounds,comparisons:[control,...data]}=rows[index];
+ const ok=control.decision==='Stable';
+ const color=ok?'stable':'wait';
+ document.getElementById('caption').textContent=rounds+' paired rounds · 1 CPU';
+ let html='<div class="scale">'+marks.map(v=>'<span style="left:'+x(v)+'%">'+v+'×</span>').join('')+'</div>';
+ for(const r of data){
+  html+='<article><div class="line"><span>'+r.label+'</span><b class="'+color+'">'+fmt(r.ratio)+'×</b></div>';
+  html+='<div class="rail '+color+'" aria-hidden="true">'+marks.map(v=>'<i class="tick" style="left:'+x(v)+'%"></i>').join('');
+  html+='<span class="range" style="left:'+x(r.low)+'%;width:'+(x(r.high)-x(r.low))+'%"></span><span class="point" style="left:'+x(r.ratio)+'%"></span></div>';
+  html+='<div class="stats"><span>'+time(r.base)+' → '+time(r.test)+'</span><span>'+ci(r)+'</span></div></article>';
+ }
+ html+='<div id="control"><strong class="'+color+'">'+(ok?'Timing control passed':'Timing inconclusive')+'</strong> · Stock repeat '+ci(control)+'. '+(ok?'The interval fits within 0.95–1.05×.':'The interval extends outside 0.95–1.05×. Treat all ratios here as descriptive.')+'</div>';
+ document.getElementById('panel').innerHTML=html;
+}
+menu.innerHTML=rows.map((c,i)=>'<option value="'+i+'">'+c.title+'</option>').join('');
+menu.addEventListener('change',()=>show(Number(menu.value)));
+show(0);
+</script>
+</html>
