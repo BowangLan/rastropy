@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "Ten-project snapshot. Each project has one vote. Only the outcome fields are retained from the local ledger.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -57,11 +57,12 @@
       "project": "spectral-cube",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "unverified",
-      "parity": "unverified",
-      "native_dispatch": "unverified",
-      "end_to_end_speed": "unmeasured",
-      "qualified_100x_vote": false
+      "scientific_execution": "Pinned H I notebook through cell 28 and a separate HHLI map variant. The ESA archive redirected to maintenance. Original downloads and map calibration remain unverified.",
+      "parity": "Both variants matched across 16 observations each, including arrays, masks, WCS headers, warning text and RGBA plots. Full state unresolved.",
+      "native_dispatch": "73 Quantity stack and 53 FITS header calls for H I. With the HHLI map, 151 and 71 respectively.",
+      "end_to_end_speed": "Median of six warm pairs for each variant. H I 1.332× and H I with HHLI 1.003×. Shared host.",
+      "qualified_100x_vote": false,
+      "supplement": "docs/benchmarks/development264/radio/README.md"
     },
     {
       "id": "sunpy_aia_differential_rotation_reprojection",
@@ -112,11 +113,12 @@
       "project": "lenstronomy",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "unverified",
-      "parity": "unverified",
-      "native_dispatch": "unverified",
-      "end_to_end_speed": "unmeasured",
-      "qualified_100x_vote": false
+      "scientific_execution": "Pinned releases reproduce the original sampler AttributeError. The separately adapted KDE method alias allows all 100 walkers, both 100-step phases and the corner plot.",
+      "parity": "The failure and partial state match. Four adapted chains matched in captured samples, log probabilities, mock inputs, RNG state, warnings and plot bytes. Full state unresolved.",
+      "native_dispatch": "Python CGS unit reuse during 17,940 model constructions. No new native algorithm.",
+      "end_to_end_speed": "Two adapted pairs including mock generation, sampling, rendering and scope boundaries measured 2.937× and 3.007×.",
+      "qualified_100x_vote": false,
+      "supplement": "docs/benchmarks/development264/lensing/README.md"
     }
   ]
 }

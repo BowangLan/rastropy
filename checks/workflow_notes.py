@@ -95,6 +95,51 @@ def calls():
     return len(ranking)
 
 
+def replay_observations(tracked):
+    """Verify the new observations separately from the historical selection."""
+    import sys
+
+    root = BENCH / "development264"
+    manifest = root / "observations.json"
+    check(manifest in tracked, "missing observation manifest")
+    edition = next(
+        item for item in load(NOTES / "index.json") if item["file"] == "project-results.json"
+    )
+    supplement = edition["supplement"]
+    check(ROOT / supplement["path"] == manifest, "supplement path")
+    check(supplement["sha256"] == sha(manifest), "supplement digest")
+    sources = {
+        p["project"]: p["supplement"]
+        for p in load(NOTES / "project-results.json")["projects"]
+        if "supplement" in p
+    }
+    check(set(sources) == {"lenstronomy", "spectral-cube"}, "downstream supplements")
+    check(all(ROOT / path in tracked for path in sources.values()), "unpublished supplement")
+    files = load(manifest)["sha256"]
+    expected = {
+        f"raw/{arm}-{label}.json" for arm in ("stock", "reuse") for label in ("original", "a", "b")
+    }
+    expected.update(
+        f"raw/radio-{arm}-{label}.json" for arm in ("stock", "scoped") for label in ("a", "b")
+    )
+    check(set(files) == expected, "observation matrix")
+    for name, digest in files.items():
+        path = root / name
+        check(path in tracked and sha(path) == digest, f"observation digest {name}")
+    for recipe in ("lensing", "radio"):
+        directory = root / recipe
+        for filename in ("compare.py", "replay.py", "uv.lock", "pyproject.toml"):
+            check(directory / filename in tracked, f"missing {recipe} {filename}")
+        # Each profile imports its own replay module. No notebook or remote calls.
+        subprocess.run(
+            [sys.executable, "-B", "-S", "compare.py", "../raw"],
+            cwd=directory,
+            stdout=subprocess.DEVNULL,
+            check=True,
+        )
+    return len(files)
+
+
 def main():
     # Only the index can tell an ignored local artifact from a published one.
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
@@ -104,8 +149,10 @@ def main():
     )
     n = links(tracked)
     count, votes = reports(tracked)
+    workers = replay_observations(tracked)
     print(
-        f"{count} records, {n} local links, {calls()} call targets, {votes}/10 qualified projects"
+        f"{count} records, {n} local links, {calls()} call targets, "
+        f"{workers} replay workers, {votes}/10 qualified projects"
     )
 
 

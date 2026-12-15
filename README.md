@@ -113,6 +113,13 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For cosmology inference, see [repeated FlatLambdaCDM construction](docs/cosmology.md#repeated-model-construction)
+and the [lensing sampler](docs/benchmarks/development264/lensing/README.md).
+For radio imaging, see [HI4PI moments and Herschel reprojection](docs/benchmarks/development264/radio/README.md).
+Both studies report adaptations and check the application outputs.
+The [ten-project results](docs/workflow-notes/project-results.json)
+still have zero qualifying 100× workflows.
+
 For repeated observation times, use `rastropy.coordinates.get_sun` or
 [keep existing imports](docs/coordinates.md#repeated-observation-times)
 with `rastropy.accelerate_observing()`. The [NEOWISE benchmark](docs/benchmarks/development263/REPORT.md)

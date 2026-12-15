@@ -23,6 +23,27 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Lensing and radio observations
+
+The original project list now has execution evidence for each project,
+including partial and adapted cases. The lensing and cube workflows
+each retain one tenth of the engineering denominator. Neither qualifies
+for a speed vote.
+
+* [Cosmographic posterior sampling](benchmarks/development264/lensing/README.md)
+  records both the dependency failure and a separate full chain using
+  the upstream KDE method rename on both sides. One CGS search served
+  17,940 models per adapted candidate run.
+* [FITS-cube analysis](benchmarks/development264/radio/README.md)
+  covers the original H I data and an explicit IRSA map variant. ESA
+  archive access and the original infrared calibration remain open.
+
+The [observations manifest](benchmarks/development264/observations.json)
+ties the 10 process records to the measured build. The automated
+[checks](../checks/workflow_notes.py) compare their contents and file
+digests without fetching any scientific data. A full reproduction needs
+the corresponding uv profile, published inputs and run instructions.
+
 ## Practical workflow families
 
 | Family | Public project and candidate analysis scope | Core capabilities to validate |

@@ -72,3 +72,33 @@ A pair of speed ratios describes these replays and cannot establish a
 confidence bound. Model construction uses the
 [unit conversion scope](../../../cosmology.md#repeated-model-construction).
 No new Rust kernel or sampler algorithm is involved.
+
+## Two complete adapted pairs
+
+The [original failure](../raw/stock-original.json) and the
+[scoped failure](../raw/reuse-original.json) matched on all captured
+observations, including the exception, mock arrays and incomplete
+output state. The adapted runs below matched each other on all
+captured observations including the posterior and log probability
+bytes, NumPy RNG state, empty warning lists and corner plot pixels.
+
+| Execution order | Stock | Scoped | Ratio |
+|---|---:|---:|---:|
+| Stock then scoped | [679.756 s](../raw/stock-a.json) | [231.475 s](../raw/reuse-a.json) | 2.937× |
+| Scoped then stock | [715.150 s](../raw/stock-b.json) | [237.812 s](../raw/reuse-b.json) | 3.007× |
+
+Both scoped workers reported one CGS search and 17,939 hits. Each
+returned a 10,000 × 2 chain and 10,000 log probabilities. KDE, the
+redshift interpolator and emcee still run. These measurements cover
+mock generation through rendered output, excluding imports and the
+installation step. They share a host with other work pinned to separate
+CPUs and lack a formal stability qualification. No project vote follows
+from these adapted timings.
+
+The [build manifest](../observations.json) records the implementation,
+wheel, binary and worker digests. On Python 3.12, verify the published
+records with `python -B -S docs/benchmarks/development264/lensing/compare.py docs/benchmarks/development264/raw`.
+This command checks output consistency without redoing the science.
+The tests do not establish equivalence for different random seeds, BLAS
+implementations, lens populations, acceptance paths, intermediate
+walker states or notebook displays.

@@ -13,6 +13,11 @@ Start with the source studies for [imaging](imaging.md),
 [time-domain astronomy](time-domain.md) and [cosmology](cosmology.md).
 They describe the source selection at the time of the study. Later
 execution results appear in the [guide](../workflow-mix.md).
+The [lensing](../benchmarks/development264/lensing/README.md) and
+[radio](../benchmarks/development264/radio/README.md) entries include
+subsequent observations. The [index](index.json) retains the original
+ledger digest and records the [supplement](../benchmarks/development264/observations.json)
+separately.
 
 ## Reading the evidence
 
@@ -39,8 +44,9 @@ execution results appear in the [guide](../workflow-mix.md).
 ## Check the public files
 
 The first command needs only Git, uv and a Python interpreter. It
-checks tracked file links, edition digests, project selection, vote
-counts and the direct-call references against the recorded source index.
+checks tracked file links, edition digests, project selection, votes,
+the direct-call references against the recorded source index and the
+two replay comparisons. Use Python 3.11 or later.
 The second command uses the [locked Python 3.12 environment](../../README.md#install-with-uv).
 It checks the scanner and the shared call targets against Astropy in both
 backend modes.
