@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rastropy · elapsed time by paired run</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText);--ref:var(--chart-1,#8c80de);--fast:var(--chart-2,#13a991);--line:var(--border,GrayText);--quiet:var(--muted-foreground,GrayText)}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:auto}
+nav,.key,.summary{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius,8px);padding:5px 10px}
+button[aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:var(--foreground,CanvasText)}
+button:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+.summary{justify-content:space-between;align-items:end;margin:17px 0 7px}
+strong{font-size:25px;line-height:1.2;letter-spacing:-.03em;font-weight:600}
+#stat{font-size:12px;color:var(--quiet)}
+#detail{font-weight:550}
+.key{gap:16px;font-size:12px;margin:14px 0 8px}
+.key span:before{display:inline-block;content:"";width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--ref)}
+.key span:last-child:before{background:var(--fast)}
+.head,.row{display:grid;grid-template-columns:43px 1fr 76px 60px;gap:8px;align-items:center}
+.head{font-size:11px;color:var(--quiet);padding-bottom:4px}
+.head span:nth-child(n+3){text-align:right}
+.row{border-top:1px solid var(--line);height:52px;font-size:13px}
+.plot,.times{display:grid;gap:4px}
+.plot{background:linear-gradient(to right,transparent 49.8%,var(--line) 50%,transparent 50.2%)}
+.bar{height:10px;border-radius:0 3px 3px 0;background:var(--ref);min-width:1px}
+.bar+div{background:var(--fast)}
+.times{text-align:right;font-size:12px;line-height:1.15}
+.ratio{text-align:right;font-weight:600}
+#note{border-top:1px solid var(--line);margin:0;padding:10px 0 4px;font-size:13px}
+small{color:var(--quiet);font-size:12px}
+@media(max-width:425px){.head,.row{grid-template-columns:34px 1fr 63px 53px;gap:5px}.row{font-size:12px}button{padding:5px 8px}.times{font-size:11px}.summary{align-items:start;flex-direction:column}}
+</style>
+<main>
+<nav aria-label="Select a paired experiment">
+<button id="lens">Lensing</button>
+<button id="hi">H I cube</button>
+<button id="hhli">Cube + IR</button>
+<button id="large">1,024 models</button>
+<button id="medium">64 models</button>
+</nav>
+<section aria-live="polite">
+<div class="summary"><div><strong id="ratio"></strong><div id="stat"></div></div><div id="detail"></div></div>
+<div class="key"><span>Astropy</span><span>Rastropy scope</span></div>
+<div class="head"><span>Pair</span><span>Elapsed time from zero</span><span>Seconds</span><span>Ratio</span></div>
+<div id="rows"></div>
+<p id="note"></p>
+<small>Stock time divided by scoped time. Below 1× means a slower scoped run. Shared host, one CPU per worker.</small>
+</section>
+</main>
+<script type="application/json" id="samples">{"lens":[["A",679755682296,231474501830],["B",715149601470,237811950286]],"hi":[["A1",1344548080,1165152594],["A2",1605636248,1147190514],["A3",2032507816,1374249461],["B1",1534520248,1746634192],["B2",1402377829,1108651393],["B3",1890640241,1164982738]],"hhli":[["A1",15314810340,15809309248],["A2",11194860698,15871597047],["A3",15031293271,13540301193],["B1",14892774997,15141346409],["B2",15487367374,12968460275],["B3",14811139982,14491015715]],"medium":[["1",1714169530,136602216],["2",1813524288,113513873],["3",1727120755,122080474],["4",2057610926,150132017],["5",2220261106,93071083],["6",2666838924,142980755],["7",1320868525,107947132],["8",1419592896,107813746]],"large":[["1",27826552893,2391034937],["2",28177826067,1898492395],["3",22092609849,1828961745],["4",22807616863,1609543494],["5",24044777743,1730872763],["6",22817539857,1567892552],["7",25418967658,2364649197]]}</script>
+<script>
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("samples").textContent);
+const descriptions = {
+  lens:["10,000 retained samples","Both programs use the same KDE method alias. Four chains and plots matched. The original dependency combination raises AttributeError. The two pairs ran in opposite order."],
+  hi:["10,125,000 survey voxels","Six post-warmup pairs from two worker pairs. Both programs read the HI4PI data and run through the position–velocity plot. Some rounds were slower with the scopes."],
+  hhli:["5,153,387 additional pixels","The IRSA infrared map has a different calibration from the tutorial product. Six post-warmup pairs show no consistent gain for analysis through reprojection and plotting."],
+  large:["Synthetic parameter grid","The grid includes model construction and three distances per model. The ratio of the two stock medians was 0.979. These timings exclude the sampler and do not count as a project."],
+  medium:["Inconclusive timing","The ratio of the two stock medians was 1.186, outside the 5% stability limit. The measurements are retained to show variation in this synthetic grid."]
+};
+function median(a){
+  const sorted = [...a].sort((x,y)=>x-y);
+  const half = Math.floor(sorted.length/2);
+  return sorted.length%2 ? sorted[half] : (sorted[half-1]+sorted[half])/2;
+}
+function view(id){
+  for(const key of Object.keys(data)) el(key).setAttribute("aria-pressed",String(key===id));
+  const runs = data[id];
+  const grid = id==="large" || id==="medium";
+  const scale = Math.max(...runs.flatMap(r=>r.slice(1)));
+  const ratios = runs.map(r=>r[1]/r[2]);
+  const factor = grid ? median(runs.map(r=>r[1]))/median(runs.map(r=>r[2])) : median(ratios);
+  const format = f=>f.toFixed(2)+"×";
+  el("ratio").textContent = id==="lens" ? ratios.map(format).join("  /  ") : format(factor);
+  el("stat").textContent = grid ? "Ratio of median times" : id==="lens" ? "Two adapted runs per backend" : "Median of paired ratios";
+  el("detail").textContent = descriptions[id][0];
+  el("note").textContent = descriptions[id][1];
+  el("rows").innerHTML = runs.map(([label,s,c])=>{
+    const bars = [s,c].map(t=>'<div class="bar" style="width:'+(100*t/scale)+'%"></div>').join("");
+    const values = [s,c].map(t=>'<span>'+(t/1e9).toFixed(3)+'</span>').join("");
+    return '<div class="row"><span>'+label+'</span><div class="plot" aria-hidden="true">'+bars+'</div><div class="times">'+values+'</div><span class="ratio">'+format(s/c)+'</span></div>';
+  }).join("");
+}
+for(const key of Object.keys(data)) el(key).onclick = ()=>view(key);
+view("lens");
+</script>
+</html>

@@ -5,6 +5,10 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 ## Cosmology proposals
 
+See the [paired measurements](benchmarks/development264/grid/README.md) and
+[interactive report](benchmarks/development264/results.html) for the first
+medium and large runs.
+
 Run `uv run --locked --no-sync python -m benchmarks.run --tier medium --cases cosmology_proposals --seed 41 --repeats 8`
 to compare repeated public model construction, present-day density,
 dark energy fraction and angular diameter distances at three lens

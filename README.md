@@ -117,6 +117,8 @@ For cosmology inference, see [repeated FlatLambdaCDM construction](docs/cosmolog
 and the [lensing sampler](docs/benchmarks/development264/lensing/README.md).
 For radio imaging, see [HI4PI moments and Herschel reprojection](docs/benchmarks/development264/radio/README.md).
 Both studies report adaptations and check the application outputs.
+Open the [interactive timing report](docs/benchmarks/development264/results.html)
+from a local checkout to inspect individual runs.
 The [ten-project results](docs/workflow-notes/project-results.json)
 still have zero qualifying 100× workflows.
 
