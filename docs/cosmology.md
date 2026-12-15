@@ -12,6 +12,57 @@ angular-diameter, volume and related calculations can use it as well. The consta
 radiation-aware Lambda-CDM class also accelerates lookback times and a precisely
 bounded subset of realization ages, as described below.
 
+## Absorption distances and lensing grids
+
+The local `FlatLambdaCDM.absorption_distance(z)` batches independent
+QUADPACK integrals in Rust. To keep a library's original Astropy class,
+use a temporary scope.
+
+```python
+import numpy as np
+from astropy.cosmology import FlatLambdaCDM
+import rastropy
+
+cosmo = FlatLambdaCDM(70, 0.3)
+with rastropy.accelerate_absorption_distance() as calls:
+    distances = cosmo.absorption_distance(np.linspace(0, 3, 4096))
+print(calls.snapshot())
+```
+
+Pass one positional, aligned, native-order, C-contiguous 1D ndarray
+of 32 to 4,000,000 float32 or float64 redshifts. Positive zero and
+values in [1e-9, 6] are eligible. A refusal anywhere delegates the
+entire call. At 4,096 elements a call-local table can reuse results
+for identical widened redshifts. The table has 65,536 slots and
+checks the full key before reuse.
+
+For time-delay cosmography the optional scope below replaces
+lenstronomy's private distance loop during interpolator construction.
+Use the [locked Python 3.12 profile](benchmarks/development275/consumer/pyproject.toml)
+with lenstronomy 1.14.0 to reproduce this integration.
+
+```python
+from lenstronomy.Cosmo.cosmo_interp import CosmoInterp
+
+with rastropy.reuse_density_units(), rastropy.accelerate_lensing() as grids:
+    lens = CosmoInterp(cosmo, z_stop=3.0, num_interp=100)
+print(grids.snapshot())
+```
+
+This retains the original constructor and SciPy interpolator. It integrates
+from zero in adjacent steps of [1e-9, 0.25] through redshift 12 at most,
+using 16 to 3,999,999 intervals and a Hubble distance of 1,000 to 300,000 Mpc.
+Scale each interval before addition. There is no cross-model cache.
+
+Both optimizations require ordinary unmodified flat models, no radiation,
+matter density in [0, 1], default error handling and recognized Astropy
+7.2.4 and SciPy wheels. Other environments may delegate every call.
+The scopes temporarily change a class binding visible to other threads.
+Use a fresh instance on the main thread with exclusive access to the
+binding. Pre-bound methods bypass the change. Other threads and unrelated
+contexts delegate. A later competing edit is preserved on exit.
+See the [measurement protocol](benchmarks/development275/METHOD.md).
+
 ## Repeated model construction
 
 `rastropy.cosmology.FlatLambdaCDM` reuses one CGS unit conversion per

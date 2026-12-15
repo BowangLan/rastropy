@@ -16,6 +16,7 @@ from ._table_scope import accelerate_tables as accelerate_tables
 __version__ = "0.13.0"
 __astropy_version__ = _astropy.__version__
 __all__ = list(_astropy.__all__) + [
+    "accelerate_absorption_distance",
     "accelerate_angle_parsing",
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
@@ -35,6 +36,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_frame_copies",
     "accelerate_gaussians",
     "accelerate_geometry",
+    "accelerate_lensing",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
@@ -342,6 +344,24 @@ def reuse_unit_systems():
     from ._unit_system import UnitSystemScope
 
     return UnitSystemScope()
+
+
+def accelerate_absorption_distance():
+    """Batch eligible original FlatLambdaCDM.absorption_distance vectors."""
+    from ._flat_distance import DistanceScope
+
+    return DistanceScope()
+
+
+def accelerate_lensing():
+    """Batch adjacent Astropy distance integrals in lenstronomy's CosmoInterp.
+
+    This optional integration requires lenstronomy. Combine with
+    reuse_density_units() to also reuse the CGS search across models.
+    """
+    from ._flat_distance import DistanceScope
+
+    return DistanceScope(lens=True)
 
 
 def reuse_density_units():

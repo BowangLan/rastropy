@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from copy import deepcopy as _deepcopy
 from functools import cached_property as _cached_property
+from functools import wraps as _wraps
 from struct import pack as _pack
 
 import astropy.cosmology as _reference
@@ -161,6 +162,12 @@ class FlatLambdaCDM(_ReferenceFlatLambdaCDM):
     Radiation-free models retain Astropy's existing analytical optimizations.
     See docs/cosmology.md for supported domains and numerical tolerances.
     """
+
+    @_wraps(_ReferenceFlatLambdaCDM.absorption_distance)
+    def absorption_distance(self, *args, **kwargs):
+        from rastropy._flat_distance import local_absorption
+
+        return local_absorption(self, FlatLambdaCDM, args, kwargs)
 
     @_cached_property
     def critical_density0(self) -> _Quantity:

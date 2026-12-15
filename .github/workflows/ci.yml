@@ -108,6 +108,13 @@ jobs:
       - name: Check masked visit and stable gather formulas
         if: matrix.python == '3.12'
         run: uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python docs/benchmarks/development274/prove.py
+      - name: Check original lenstronomy interpolation and flat distances
+        if: matrix.python == '3.12'
+        run: |
+          consumer=docs/benchmarks/development275/consumer
+          uv sync --locked --project "$consumer" --python 3.12
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

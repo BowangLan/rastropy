@@ -134,6 +134,7 @@ def native_cases():
         (_native.sigma_clip_state_f32, [x.astype("f4"), 3.0, 3.0, 5, True, False, True]),
         (_native.sigma_clipped_stats, [x, 3.0, 3.0, 5, True, False, 0]),
         (_native.wcdm_integrals, [x, 0.3, -0.9, nodes, weights]),
+        (_native.flat_distance_grid, [np.linspace(0, 1, 32), 0.3, 0.7, None]),
         (_native.wcdm_interval_integrals, [x, x, 0.3, -0.9, nodes, weights]),
         (
             _native.flcdm_integrals,
