@@ -386,6 +386,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
     }
     assert covered == exported - {
         "build_info",
+        "UnitNamespace",  # Only accepts dicts, as checked below.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "short_stack_fp_supported",
         "ephemeris_rounding_nearest",
@@ -393,6 +394,23 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EphemerisCache",
         "Pnm06aCache",
     }
+
+
+def test_unit_namespace_takes_no_array_arguments():
+    methods = {
+        name
+        for name, value in vars(_native.UnitNamespace).items()
+        if not name.startswith("_") and callable(value)
+    }
+    assert methods == {"matches"}
+    array = np.arange(8, dtype=np.float64)
+    with pytest.raises(TypeError):
+        _native.UnitNamespace(array)
+    guard = _native.UnitNamespace({"array": array})
+    with pytest.raises(TypeError):
+        guard.matches(array)
+    assert guard.matches({"array": array})
+    assert not guard.matches({"array": array.copy()})
 
 
 @pytest.mark.parametrize("position", range(5))
