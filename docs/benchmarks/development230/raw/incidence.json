@@ -1,0 +1,37 @@
+{
+  "files": 1060,
+  "projects": 10,
+  "counts": {
+    "read": 4
+  },
+  "sites": [
+    {
+      "project": "photutils",
+      "path": "photutils/datasets/examples.py",
+      "line": 51,
+      "method": "read",
+      "format": "ascii.ecsv"
+    },
+    {
+      "project": "specutils",
+      "path": "specutils/io/default_loaders/generic_ecsv_reader.py",
+      "line": 45,
+      "method": "read",
+      "format": "ascii.ecsv"
+    },
+    {
+      "project": "gammapy",
+      "path": "gammapy/catalog/hawc.py",
+      "line": 216,
+      "method": "read",
+      "format": "ascii.ecsv"
+    },
+    {
+      "project": "gammapy",
+      "path": "gammapy/catalog/hawc.py",
+      "line": 336,
+      "method": "read",
+      "format": "ascii.ecsv"
+    }
+  ]
+}

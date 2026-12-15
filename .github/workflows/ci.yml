@@ -27,6 +27,7 @@ jobs:
       - name: Check surveyed Astropy APIs in both backend modes
         if: matrix.python == '3.12'
         run: |
+          uv run --locked --no-sync python -m checks.workflow_notes
           tools=(uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python)
           "${tools[@]}" -m pytest -q --tb=short checks/public_api/test_survey.py
           "${tools[@]}" -m checks.public_api

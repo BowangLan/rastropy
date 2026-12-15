@@ -1,0 +1,151 @@
+{
+  "photutils": {
+    "version": "3.1.1",
+    "sha256": "32ea59ea38ed910374f7d75a5498b90ef1c5e839c2804f44f25fa024587f0506",
+    "files": 123,
+    "calls": [
+      {
+        "file": "photutils-3.1.1/photutils/background/core.py",
+        "line": 760,
+        "name": "mad_std",
+        "callee": "mad_std",
+        "argument": "data",
+        "keywords": [
+          "axis",
+          "ignore_nan"
+        ]
+      },
+      {
+        "file": "photutils-3.1.1/photutils/psf/photometry.py",
+        "line": 340,
+        "name": "group_by",
+        "callee": "sources.group_by",
+        "argument": "'group_id'",
+        "keywords": []
+      },
+      {
+        "file": "photutils-3.1.1/photutils/psf/photometry.py",
+        "line": 1431,
+        "name": "group_by",
+        "callee": "init_params.group_by",
+        "argument": "'group_id'",
+        "keywords": []
+      },
+      {
+        "file": "photutils-3.1.1/photutils/utils/_deprecation.py",
+        "line": 539,
+        "name": "group_by",
+        "callee": "super().group_by",
+        "argument": "keys",
+        "keywords": [
+          null
+        ]
+      }
+    ]
+  },
+  "ccdproc": {
+    "version": "2.5.1",
+    "sha256": "051b42884cd3188e22dbd2d788c37e0d57bead7c906e479da9a2ecabb44ebdfa",
+    "files": 11,
+    "calls": [
+      {
+        "file": "ccdproc-2.5.1/ccdproc/core.py",
+        "line": 1042,
+        "name": "median_absolute_deviation",
+        "callee": "stats.median_absolute_deviation",
+        "argument": "arr",
+        "keywords": [
+          "axis",
+          "ignore_nan"
+        ]
+      }
+    ]
+  },
+  "reproject": {
+    "version": "0.21.0",
+    "sha256": "01ede715a1993c29431f52ff74189ef30f5e7b2e8b4dc88c1b002145a971dc1c",
+    "files": 51,
+    "calls": []
+  },
+  "specutils": {
+    "version": "2.5.0",
+    "sha256": "c682a8a20c7ec9bfc7a48c1a48c5cf346a401dfe016d84f277c3d7a9d01514e9",
+    "files": 68,
+    "calls": [
+      {
+        "file": "specutils-2.5.0/specutils/analysis/flux.py",
+        "line": 259,
+        "name": "mad_std",
+        "callee": "mad_std",
+        "argument": "flux",
+        "keywords": []
+      }
+    ]
+  },
+  "spectral-cube": {
+    "version": "0.7.0",
+    "sha256": "474d1c852bc0965812706d3abc4e2eb8cb5cd3884a2a664ccee9f6cd3b4c7a61",
+    "files": 27,
+    "calls": [
+      {
+        "file": "spectral_cube-0.7.0/spectral_cube/dask_spectral_cube.py",
+        "line": 725,
+        "name": "mad_std",
+        "callee": "stats.mad_std",
+        "argument": "data",
+        "keywords": [
+          "ignore_nan",
+          null
+        ]
+      }
+    ]
+  },
+  "sunpy": {
+    "version": "8.0.1",
+    "sha256": "185d545a4a4b04bc8924170d47c25fb4d736e174cf55ff386a2eae52606b1240",
+    "files": 185,
+    "calls": [
+      {
+        "file": "sunpy-8.0.1/sunpy/net/vso/vso.py",
+        "line": 428,
+        "name": "group_by",
+        "callee": "response.group_by",
+        "argument": "'Provider'",
+        "keywords": []
+      }
+    ]
+  },
+  "lightkurve": {
+    "version": "2.6.0",
+    "sha256": "181d2e68d623685aba030623c48e7480658b9fc03e978074446687fd2892a5d7",
+    "files": 48,
+    "calls": []
+  },
+  "astroplan": {
+    "version": "0.10.1",
+    "sha256": "39d97c3377e1630abff3a94d8c956980f77a3e809e27a0376dd7d30abe3b6959",
+    "files": 18,
+    "calls": []
+  },
+  "gammapy": {
+    "version": "2.2",
+    "sha256": "16862c4c38aefc137d02628b0b1638a63c6ad7a2d8365ad38fd9a47ff2b1512a",
+    "files": 239,
+    "calls": [
+      {
+        "file": "gammapy-2.2/gammapy/data/data_store.py",
+        "line": 524,
+        "name": "group_by",
+        "callee": "obs_table.group_by",
+        "argument": "key",
+        "keywords": []
+      }
+    ]
+  },
+  "lenstronomy": {
+    "version": "1.14.1",
+    "sha256": "02accbc91eed1f6e3a6b2c7ca584c3ecd7d6be9bd8da6928bac4044cdde61b42",
+    "files": 319,
+    "calls": []
+  }
+}

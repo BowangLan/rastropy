@@ -1,0 +1,1042 @@
+{
+  "astropy.units.Quantity": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.WCS": [
+    "distinct",
+    null
+  ],
+  "astropy.units.Unit": [
+    "shared",
+    null
+  ],
+  "astropy.table.Table": [
+    "distinct",
+    null
+  ],
+  "astropy.io.fits.open": [
+    "shared",
+    null
+  ],
+  "astropy.units.UnitsError": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.PrimaryHDU": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.SkyCoord": [
+    "distinct",
+    null
+  ],
+  "astropy.coordinates.Angle": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.HDUList": [
+    "shared",
+    null
+  ],
+  "astropy.time.Time": [
+    "distinct",
+    null
+  ],
+  "astropy.table.Table.read": [
+    "distinct",
+    null
+  ],
+  "astropy.utils.decorators.deprecated": [
+    "shared",
+    null
+  ],
+  "astropy.table.QTable": [
+    "distinct",
+    null
+  ],
+  "astropy.table.vstack": [
+    "distinct",
+    null
+  ],
+  "astropy.units.def_unit": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.proj_plane_pixel_area": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.ImageHDU": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.ICRS": [
+    "shared",
+    null
+  ],
+  "astropy.utils.data.download_file": [
+    "shared",
+    null
+  ],
+  "astropy.utils.minversion": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.Column": [
+    "shared",
+    null
+  ],
+  "astropy.units.spectral": [
+    "shared",
+    null
+  ],
+  "astropy.time.TimeDelta": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.BinTableHDU": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry.register_reader": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.Header": [
+    "shared",
+    null
+  ],
+  "astropy.utils.decorators.deprecated_renamed_argument": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry.register_identifier": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.AltAz": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.BinTableHDU.from_columns": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.block_reduce": [
+    "distinct",
+    null
+  ],
+  "astropy.wcs.utils.pixel_to_pixel": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.getdata": [
+    "shared",
+    null
+  ],
+  "astropy.table.QTable.read": [
+    "distinct",
+    null
+  ],
+  "astropy.io.fits.getheader": [
+    "shared",
+    null
+  ],
+  "astropy.units.add_enabled_units": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Box1DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.celestial_frame_to_wcs": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.wcs_to_celestial_frame": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Gaussian1DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.table.Column": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.Parameter": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.StdDevUncertainty": [
+    "shared",
+    null
+  ],
+  "astropy.units.quantity_input": [
+    "shared",
+    null
+  ],
+  "astropy.log.warning": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.matrix_utilities.rotation_matrix": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.EarthLocation": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.matrix_utilities.matrix_transpose": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.fitting.TRFLSQFitter": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.Longitude": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.ImageNormalize": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.frame_transform_graph.transform": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.convolve": [
+    "distinct",
+    null
+  ],
+  "astropy.io.registry.UnifiedReadWriteMethod": [
+    "shared",
+    null
+  ],
+  "astropy.table.MaskedColumn": [
+    "shared",
+    null
+  ],
+  "astropy.units.deg.to_string": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.SpectralCoord": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry.register_writer": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.SkyOffsetFrame": [
+    "shared",
+    null
+  ],
+  "astropy.io.ascii.read": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.Card": [
+    "shared",
+    null
+  ],
+  "astropy.units.UnitConversionError": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.EarthLocation.from_geodetic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.Galactic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.frame_transform_graph.lookup_name": [
+    "shared",
+    null
+  ],
+  "astropy.log.info": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Gaussian1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Identity": [
+    "shared",
+    null
+  ],
+  "astropy.table.Table.from_pandas": [
+    "distinct",
+    null
+  ],
+  "astropy.time.Time.now": [
+    "distinct",
+    null
+  ],
+  "astropy.units.Quantity.__new__": [
+    "shared",
+    null
+  ],
+  "astropy.units.equivalencies.spectral": [
+    "shared",
+    null
+  ],
+  "astropy.utils.data.get_pkg_data_filename": [
+    "shared",
+    null
+  ],
+  "astropy.utils.deprecated": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.proj_plane_pixel_scales": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.connect.is_fits": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.Cutout2D": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.block_replicate": [
+    "distinct",
+    null
+  ],
+  "astropy.stats.mad_std": [
+    "distinct",
+    null
+  ],
+  "astropy.table.hstack": [
+    "shared",
+    null
+  ],
+  "astropy.table.join": [
+    "distinct",
+    null
+  ],
+  "astropy.utils.introspection.minversion": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.LinearStretch": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.PercentileInterval": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.baseframe.frame_transform_graph.transform": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.ConvertError": [
+    "shared",
+    null
+  ],
+  "astropy.constants.Constant": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.quantity_support": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.baseframe.RepresentationMapping": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.representation.CartesianRepresentation": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.StokesSymbol": [
+    "shared",
+    null
+  ],
+  "astropy.log.debug": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.HCRS": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.mpl_normalize.ImageNormalize": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.baseframe.frame_transform_graph._add_merged_transform": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.get_body_barycentric": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.InverseVariance": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.get_sun": [
+    "shared",
+    null
+  ],
+  "astropy.units.spectral_density": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.angular_separation": [
+    "distinct",
+    null
+  ],
+  "astropy.nddata.CCDData": [
+    "shared",
+    null
+  ],
+  "astropy.table.TableAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.time.Time.strptime": [
+    "distinct",
+    null
+  ],
+  "astropy.units.allclose": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.PowerStretch": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.wcsapi.high_level_wcs_wrapper.HighLevelWCSWrapper": [
+    "shared",
+    null
+  ],
+  "astropy.constants.si.c.to_value": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.HeliocentricMeanEcliptic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.Latitude": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.VarianceUncertainty": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.AsinhStretch": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.get_body": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.representation.SphericalRepresentation": [
+    "shared",
+    null
+  ],
+  "astropy.cosmology.default_cosmology.get": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.reshape_as_blocks": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Tophat2DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.RepresentationMapping": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.SkyCoord.from_pixel": [
+    "distinct",
+    null
+  ],
+  "astropy.io.ascii.convert_numpy": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry.read": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.NDData": [
+    "shared",
+    null
+  ],
+  "astropy.units.arcsecond.to": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.wcsaxes.wcsapi.wcsapi_to_celestial_frame": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.QuantityAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.builtin_frames.utils.get_jd12": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.frame_transform_graph.remove_transform": [
+    "shared",
+    null
+  ],
+  "astropy.cosmology.FlatLambdaCDM": [
+    "distinct",
+    null
+  ],
+  "astropy.io.registry.write": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.CCDData.read": [
+    "distinct",
+    null
+  ],
+  "astropy.timeseries.aggregate_downsample": [
+    "distinct",
+    null
+  ],
+  "astropy.uncertainty.normal": [
+    "shared",
+    null
+  ],
+  "astropy.units.equivalencies.spectral_density": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.LogStretch": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.wcsapi.SlicedLowLevelWCS": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Ring2DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.CoordinateAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.GCRS": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.GeocentricTrueEcliptic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.attributes.Attribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.builtin_frames.intermediate_rotation_transforms.gcrs_precession_mat": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.frame_transform_graph._add_merged_transform": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.ColDefs": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.Header.fromtextfile": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.AffineTransformation2D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Const2D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Gaussian2D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Linear1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Mapping": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Shift": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.polynomial.Chebyshev1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.utils.ellipse_extent": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.NDDataArray": [
+    "shared",
+    null
+  ],
+  "astropy.stats.sigma_clip": [
+    "distinct",
+    null
+  ],
+  "astropy.timeseries.BoxLeastSquares": [
+    "shared",
+    null
+  ],
+  "astropy.timeseries.LombScargle": [
+    "shared",
+    null
+  ],
+  "astropy.timeseries.TimeSeries": [
+    "shared",
+    null
+  ],
+  "astropy.units.arcsec.to_string": [
+    "shared",
+    null
+  ],
+  "astropy.units.set_enabled_equivalencies": [
+    "shared",
+    null
+  ],
+  "astropy.utils.deprecated_renamed_argument": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.skycoord_to_pixel": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.wcsapi.fitswcs.custom_ctype_to_ucd_mapping": [
+    "shared",
+    null
+  ],
+  "astropy.config.get_cache_dir": [
+    "shared",
+    null
+  ],
+  "astropy.config.get_config_dir": [
+    "shared",
+    null
+  ],
+  "astropy.constants.c.to": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.CustomKernel": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Gaussian2DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.Trapezoid1DKernel": [
+    "shared",
+    null
+  ],
+  "astropy.convolution.discretize_model": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.Attribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.BarycentricTrueEcliptic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.CartesianRepresentation": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.Distance": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.EarthLocation.of_site": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.EarthLocationAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.GeocentricMeanEcliptic": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.ITRS": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.SkyCoord.from_name": [
+    "distinct",
+    null
+  ],
+  "astropy.coordinates.SphericalRepresentation": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.StokesCoord": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.TimeAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.attributes.QuantityAttribute": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.builtin_frames.make_transform_graph_docs": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.custom_stokes_symbol_mapping": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.erfa_astrom.ErfaAstromInterpolator": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.erfa_astrom.erfa_astrom.set": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.get_body_barycentric_posvel": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.position_angle": [
+    "distinct",
+    null
+  ],
+  "astropy.coordinates.representation.CartesianDifferential": [
+    "shared",
+    null
+  ],
+  "astropy.coordinates.representation.UnitSphericalRepresentation": [
+    "shared",
+    null
+  ],
+  "astropy.cosmology.LambdaCDM": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.Card._ascii_text_re.match": [
+    "distinct",
+    null
+  ],
+  "astropy.io.fits.card.Undefined": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.column._ColumnFormat": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.hdu.HDUList": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.hdu.hdulist.fitsopen": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.header.Header": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.util.fileobj_closed": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.util.isfile": [
+    "shared",
+    null
+  ],
+  "astropy.io.fits.writeto": [
+    "shared",
+    null
+  ],
+  "astropy.io.misc.yaml.AstropyDumper.add_multi_representer": [
+    "shared",
+    null
+  ],
+  "astropy.io.misc.yaml.AstropyLoader.add_constructor": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry._readers.items": [
+    "distinct",
+    null
+  ],
+  "astropy.io.registry.delay_doc_updates": [
+    "shared",
+    null
+  ],
+  "astropy.io.registry.identify_format": [
+    "shared",
+    null
+  ],
+  "astropy.io.votable.table.parse_single_table": [
+    "shared",
+    null
+  ],
+  "astropy.log.log": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.fitting.LevMarLSQFitter": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.fitting.LinearLSQFitter": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Chebyshev1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Const1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Gaussian1D.evaluate": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Legendre1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Moffat1D": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.Pix2Sky_TAN": [
+    "shared",
+    null
+  ],
+  "astropy.modeling.models.RotateNative2Celestial": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.UnknownUncertainty": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.bitmask.bitfield_to_boolean_mask": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.extract_array": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.nduncertainty.InverseVariance": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.nduncertainty.StdDevUncertainty": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.nduncertainty.VarianceUncertainty": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.overlap_slices": [
+    "shared",
+    null
+  ],
+  "astropy.nddata.utils.overlap_slices": [
+    "shared",
+    null
+  ],
+  "astropy.stats.SigmaClip": [
+    "shared",
+    null
+  ],
+  "astropy.stats.biweight_location": [
+    "distinct",
+    null
+  ],
+  "astropy.stats.biweight_scale": [
+    "distinct",
+    null
+  ],
+  "astropy.stats.calculate_bin_edges": [
+    "distinct",
+    null
+  ],
+  "astropy.stats.funcs.median_absolute_deviation": [
+    "distinct",
+    null
+  ],
+  "astropy.stats.median_absolute_deviation": [
+    "distinct",
+    null
+  ],
+  "astropy.table.QTable._repr_html_": [
+    "shared",
+    null
+  ],
+  "astropy.timeseries.periodograms.lombscargle.implementations.main._is_regular": [
+    "shared",
+    null
+  ],
+  "astropy.units.CompositeUnit": [
+    "shared",
+    null
+  ],
+  "astropy.units.Jy.to": [
+    "shared",
+    null
+  ],
+  "astropy.units.beam_angular_area": [
+    "shared",
+    null
+  ],
+  "astropy.units.brightness_temperature": [
+    "shared",
+    null
+  ],
+  "astropy.units.deg.to": [
+    "shared",
+    null
+  ],
+  "astropy.units.dimensionless_unscaled.is_equivalent": [
+    "shared",
+    null
+  ],
+  "astropy.units.doppler_redshift": [
+    "shared",
+    null
+  ],
+  "astropy.units.doppler_relativistic": [
+    "shared",
+    null
+  ],
+  "astropy.units.s.to_string": [
+    "shared",
+    null
+  ],
+  "astropy.units.set_enabled_aliases": [
+    "shared",
+    null
+  ],
+  "astropy.utils.data.get_pkg_data_path": [
+    "shared",
+    null
+  ],
+  "astropy.utils.decorators.deprecated_attribute": [
+    "shared",
+    null
+  ],
+  "astropy.utils.iers.IERS_Auto": [
+    "shared",
+    null
+  ],
+  "astropy.utils.iers.IERS_Auto.open": [
+    "shared",
+    null
+  ],
+  "astropy.utils.masked.Masked": [
+    "shared",
+    null
+  ],
+  "astropy.utils.metadata.MetaData": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.AsymmetricPercentileInterval": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.HistEqStretch": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.SqrtStretch": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.hist": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.make_lupton_rgb": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.wcsaxes.Quadrangle": [
+    "shared",
+    null
+  ],
+  "astropy.visualization.wcsaxes.WCSAxes": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.FRAME_WCS_MAPPINGS.append": [
+    "distinct",
+    null
+  ],
+  "astropy.wcs.utils.WCS_FRAME_MAPPINGS.append": [
+    "distinct",
+    null
+  ],
+  "astropy.wcs.utils.obsgeo_to_frame": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.utils.pixel_to_skycoord": [
+    "shared",
+    null
+  ],
+  "astropy.wcs.wcsapi.high_level_objects_to_values": [
+    "shared",
+    null
+  ]
+}

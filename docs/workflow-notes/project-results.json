@@ -1,0 +1,122 @@
+{
+  "selection_profile_sha256": "d3e1ab78e4bfd705681e8250cc41086e0e8fd0c9814a748b7384626ab586edb5",
+  "engineering_denominator": 10,
+  "engineering_target": 9,
+  "weights_are_population_estimates": false,
+  "qualified_project_speed_votes": 0,
+  "passing_full_state_project_replays": 0,
+  "overall_100x_for90percent_achieved": false,
+  "scope": "Ten-project snapshot. Each project has one vote. Only the outcome fields are retained from the local ledger.",
+  "projects": [
+    {
+      "id": "photutils_local_background_aperture",
+      "project": "photutils",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "all35 selected source units executed; both reference and candidate; preserved0.6 profile",
+      "parity": "strict captured-observable inequality retained; dates/artifacts vary also inA/A; other captured numerical/table fields agree",
+      "native_dispatch": "none recorded in the externally indexed candidate report",
+      "end_to_end_speed": "unmeasured",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "ccdproc_calibration_and_stack",
+      "project": "ccdproc",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
+      "parity": "selected_observations_passed_full_state_unresolved208",
+      "native_dispatch": "verified_two_rank60_calls_in_selected_original31_208",
+      "end_to_end_speed": "unmeasured",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "reproject_m17_mosaic",
+      "project": "reproject",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
+      "parity": "empirical_declared_numeric_budget_pass; strict_AR_image_and_partial_graph_equality_false; full_state_equivalence_unresolved",
+      "native_dispatch": "96_private_SIN_TAN_transforms_in_controlled_Rust_recipe; no_public_0.9.1_SIN_promotion",
+      "end_to_end_speed": "completed_fixed24call_engineering_matrix_inconclusive_AA_no_qualified_gain",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "specutils_sdss_continuum_equivalent_width",
+      "project": "Specutils",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "four matched fresh processes completed all24 original units, original SDSS input and both PNG100 renders",
+      "parity": "all captured scientific/text/PNG components exact in A/A,A/NumPy,A/R; raw graphs unequal;13 final omissions unknown",
+      "native_dispatch": "five actual C attempts and five accepts in Rust gate; NumPy five assemblies; references no candidate route",
+      "end_to_end_speed": "complete prepared24-unit recipe measured; NumPy/Rust both inconclusive, no demonstrated gain",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "spectral_cube_hi4pi_herschel_smc",
+      "project": "spectral-cube",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "unverified",
+      "parity": "unverified",
+      "native_dispatch": "unverified",
+      "end_to_end_speed": "unmeasured",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "sunpy_aia_differential_rotation_reprojection",
+      "project": "SunPy",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "All 28 statements in the selected example, local 1024 by 1024 AIA sample, both reprojections and both Agg figures.",
+      "parity": "Matched the recorded arrays, metadata, state checkpoints, warnings and renderings. Full-state qualification remains open.",
+      "native_dispatch": "Scoped Rust geometry handled 86 rotations, 51 conversions and 160 wraps.",
+      "end_to_end_speed": "1.216x in 12 rounds, exploratory. See working_tree_spherical_geometry229.",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "lightkurve-kepler69-transits",
+      "project": "Lightkurve",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "all 17 original cells completed offline with original Astropy and both corrected development and wheel candidates",
+      "parity": "selected scientific state, outputs and inline plots matched at all 17 cells, full state remains unproved",
+      "native_dispatch": "two Rust likelihood searches per candidate with scope restoration",
+      "end_to_end_speed": "one randomized offline round with two originals and a scoped wheel including observation costs. Insufficient rounds for a ratio",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "astroplan-apo-scheduling",
+      "project": "Astroplan",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "Complete separately adapted reference: all84units/4plots with exactly two name corrections. Untouched compatible source stops at NameError322 after44units; old3.11 failures preserved.",
+      "parity": "Strict rawA/A and both naturalA/R comparisons unequal. All88graphs/16artifacts compared perpair; captured nonplot arraypayload fields match exactly, while identities/text/artifacts and variable plotpayloads differ.29678 omittedpaths/role remain unknown; no fullstatepass.",
+      "native_dispatch": "Private Rust cache natural replay:1miss/store+20hits;933array-domain reference fallbacks; original ERFA math on misses/fallbacks. Public released-runtime acceleration not established here.",
+      "end_to_end_speed": "Prepared-runtime whole84-unit/4-plot recipe:1.215593773592512x vs original, paired95%[1.145619810950771,1.3611110059927463]; no cold-process/full-state/population claim.",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "gammapy-hess-crab-spectrum",
+      "project": "Gammapy",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "Reference150 and study255 completed 107 statements, 19 checkpoints and four H.E.S.S. observations. Study255 includes a scoped candidate.",
+      "parity": "Selected science, aliases, outputs, rendered plots and FITS data agree. Generated names, creation metadata and checksums differ. Full state remains unresolved.",
+      "native_dispatch": "Candidate gate recorded 160,349 Rust ICRS metadata copies.",
+      "end_to_end_speed": "Prepared spectral analysis with scoped copying, 1.018× median, 95% interval [0.979, 1.059]. Below 100×.",
+      "qualified_100x_vote": false
+    },
+    {
+      "id": "lenstronomy-cosmographic-posteriors",
+      "project": "lenstronomy",
+      "engineering_weight": 0.1,
+      "population_weight": null,
+      "scientific_execution": "unverified",
+      "parity": "unverified",
+      "native_dispatch": "unverified",
+      "end_to_end_speed": "unmeasured",
+      "qualified_100x_vote": false
+    }
+  ]
+}

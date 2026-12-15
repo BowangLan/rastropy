@@ -1,0 +1,58 @@
+# Public workflow records
+
+The [workflow guide](../workflow-mix.md) describes the original ten
+projects and the [results snapshot](project-results.json) records the
+scientific progress, comparisons, native dispatch and speed evidence for
+each. The engineering target is nine qualifying projects out of ten.
+The snapshot has zero qualifying speed votes. A project with several
+input sizes still counts once. The number of people who use each
+workflow is unknown.
+
+Start with the source studies for [imaging](imaging.md),
+[spectroscopy, radio and solar work](spectroscopy-radio.md),
+[time-domain astronomy](time-domain.md) and [cosmology](cosmology.md).
+They describe the source selection at the time of the study. Later
+execution results appear in the [guide](../workflow-mix.md).
+
+## Reading the evidence
+
+* The [project profile](../workflow-evidence/profile.json) fixes the
+  project IDs, repositories, revisions, recipes and weights. Its
+  execution fields reflect the initial selection date.
+* The [original import inventory](../benchmarks/development211/downstream-imports.json)
+  and [direct-call index](../benchmarks/development218/direct_calls.json)
+  cover the same 49 files. The scanner found 563 calls to 117 targets.
+  Twenty-four targets appeared in at least two projects. This small
+  historical source sample differs from the [later API survey](../../checks/public_api/README.md).
+* The [notes index](index.json) records the SHA-256 of each historical
+  document and its public edition. The public copies preserve the
+  historical results, point to published reports where available and
+  identify references to archive files. Local filesystem locations are
+  abbreviated. The results snapshot retains selected project fields and
+  omits host-specific execution logs.
+* Large input arrays, third-party source bundles, host transcripts and
+  intermediate execution archives remain outside Git. An archive
+  filename in a report identifies the supporting artifact at the time
+  of the experiment. Commands in historical reports can depend on that
+  artifact or an older build.
+
+## Check the public files
+
+The first command needs only Git, uv and a Python interpreter. It
+checks tracked file links, edition digests, project selection, vote
+counts and the direct-call references against the recorded source index.
+The second command uses the [locked Python 3.12 environment](../../README.md#install-with-uv).
+It checks the scanner and the shared call targets against Astropy in both
+backend modes.
+
+```sh
+uv run --locked --no-sync python -m checks.workflow_notes
+uv run --locked --no-sync python -m pytest -q \
+  docs/benchmarks/development218/test_direct_calls.py -k 'not test_replay'
+```
+
+The additional `test_replay` regenerates the entire call inventory.
+It needs the original source tarballs named in the
+[archive manifest](../workflow-evidence/source-index.json). The full
+local check with the archives passed all 61 tests. Public verification
+can check the index and the 60 remaining tests without those bundles.

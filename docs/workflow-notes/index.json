@@ -1,0 +1,188 @@
+[
+  {
+    "source": "docs/workflow-evidence/imaging/report.md",
+    "source_sha256": "5be5e6d25883dc0afa1fe0590057116972326b7b61c02bcbf33cf071e5ee66b7",
+    "file": "imaging.md",
+    "sha256": "6079867e929fa2c9912624b3bd10c6f27074673e0648a3ef9bb4f681a9535b21"
+  },
+  {
+    "source": "docs/workflow-evidence/spectroscopy-radio/REPORT.md",
+    "source_sha256": "82ac61d13e8bd906a6fbd6a7c25ca209a235cd142aed5292c23e69d24d43160c",
+    "file": "spectroscopy-radio.md",
+    "sha256": "f57b22ccc7fcc45248150fc0cfeeede8bde2d9e188d13ddae852921736ccea94"
+  },
+  {
+    "source": "docs/workflow-evidence/time-domain/REPORT.md",
+    "source_sha256": "0e26a91dc976d77e76094a73a5b7e094b05b66ec7d0ffa08b37e6660459bd1e8",
+    "file": "time-domain.md",
+    "sha256": "ae9bc32687dd87978cfb8bc2291e3976baf507b5de8222bff1865a185c74e2f6"
+  },
+  {
+    "source": "docs/workflow-evidence/cosmology-public-code-2026-12-08.md",
+    "source_sha256": "7860865874222aec63113a8e901570f8cd1ecc4bd20646a1c04b77af0513b05a",
+    "file": "cosmology.md",
+    "sha256": "936736e86f381272b63bdd81caa9610696c12e36dbc15086b7607454a233fe8a"
+  },
+  {
+    "source": "docs/benchmarks/joins/results.md",
+    "source_sha256": "48ca9a22ffcc0620bb43e02f2877ee4d10e9223151b74c608df5d92344484ce7",
+    "file": "joins.md",
+    "sha256": "ed16035535e7ec130692d36906cdc3da1dbc4f6a1d80087da2610226584251c8"
+  },
+  {
+    "source": "docs/prototypes/deep-imports/README.md",
+    "source_sha256": "7b70534d21693a5eba2f0cc1e386995a63a572f1dd02eb5fb86efc4fa95e1cf3",
+    "file": "deep-imports.md",
+    "sha256": "39888a3cbab3d72eca117eadc2e5a7ef163ec8297a351a508c14cf01de79f2e5"
+  },
+  {
+    "source": "docs/prototypes/sigma-clipping/README.md",
+    "source_sha256": "153462077b3367ca575613314a93f7295b9f9243515b394d208140ac657aef27",
+    "file": "sigma-clipping.md",
+    "sha256": "6606d753795b1f2ef4beba543da3dd71f40f5ed2aceef0120a44259b1cf81999"
+  },
+  {
+    "source": "docs/workflow-replay/time-execution/README.md",
+    "source_sha256": "36144c005523bf618efb0cbb903742dc51c8695ea6e4766fa137150a8c9576eb",
+    "file": "time-execution.md",
+    "sha256": "8008d6712660f6962c794881abfc3fd55a0fcfc4afda42c7fb2e22dce46285e0"
+  },
+  {
+    "source": "docs/workflow-replay/photutils-profile/README.md",
+    "source_sha256": "401e243ae509b24de24623b2a3ade42cb6297dc8bddd2812f6bfcf4a13dad4d9",
+    "file": "photutils-profile.md",
+    "sha256": "bb983a14ca258b05ab2049ba5e7e140cfa2d16a014dc2d52236de361db4c7b4b"
+  },
+  {
+    "source": "docs/workflow-replay/photutils-runtime/README.md",
+    "source_sha256": "5c0a923019e6c549dde31c5cd5d9d14c9a760bbda108f9758dcb8eb79de37da0",
+    "file": "photutils-runtime.md",
+    "sha256": "97af5fa57672cf37fc592d8ba41c811b13b5125fa316d9c441fcf24883e0552e"
+  },
+  {
+    "source": "docs/workflow-replay/photutils-execution/README.md",
+    "source_sha256": "b68c1f7099470add1fd57dc232f7104f4c29654c740d725ccbd360d45dc28478",
+    "file": "photutils-execution.md",
+    "sha256": "bab8f786f2ee36be67dc83da3f3460a4fe0d2e10afe46903b4f5e41bd233f6e3"
+  },
+  {
+    "source": "docs/workflow-replay/matplotlib-license/README.md",
+    "source_sha256": "02503407bfdadf1cbde3198ac0b2dca9eb9bd069fae8eb1cfccfe7db3f4d04f8",
+    "file": "matplotlib-license.md",
+    "sha256": "018f794f7fcb4a5a66629aff60997f39c4c3aff5a796e7a69bb2faf5a0a539f4"
+  },
+  {
+    "source": "docs/workflow-replay/photutils-controlled-execution06/README.md",
+    "source_sha256": "797391702bfe2230139e580fc327b27cd9af25cbc6f20569b7987cd4a87700af",
+    "file": "photutils-controlled-execution06.md",
+    "sha256": "18f340d1eaeeaad544ac489d9c4ad22d104df514296957c72de366222c6c6a9f"
+  },
+  {
+    "source": "docs/workflow-replay/photutils-gaussian09/README.md",
+    "source_sha256": "edab6c24a87b2371602256b7a25b0bd703d5ca013f06a8d49164f1f45024f5d3",
+    "file": "photutils-gaussian09.md",
+    "sha256": "26518522cf298c09f45a9cb8d4b0b70c5547d1a6ebd74a66a7cf2bc8375030fb"
+  },
+  {
+    "source": "docs/benchmarks/photutils-whole09/README.md",
+    "source_sha256": "84bc432f9a3b0ff39357da1a6c2651f9327b1eeea18007a2adf8e909963e87b7",
+    "file": "photutils-whole09.md",
+    "sha256": "e0576cc293791cc9a519f4daf84809a5f2fdb27a8a3415d02d440ea6e8a9de2c"
+  },
+  {
+    "source": "docs/benchmarks/gaussian-scaling09/README.md",
+    "source_sha256": "ff95f5a7430a2ff687b40cee5210934b25625d15ea3033365cad961e2314f96b",
+    "file": "gaussian-scaling09.md",
+    "sha256": "26b4b88757a2bec78fb63dacc7dc70bee9e61f1f9334e3f7bc6f82a2d093b84f"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-preparation09/README.md",
+    "source_sha256": "8ee4065c9dda9b0cf66dc6747604640ea6236c21968cc071a88e65d9e802a637",
+    "file": "reproject-m17-preparation09.md",
+    "sha256": "3a30363e13a9a3b4bcfa31615e8784f8127544bc39624067e76306ea6114ff2f"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-metadata09/README.md",
+    "source_sha256": "ec08184619a45ffbcf8b4e02be5c4062d0844a508af6924ddab245e7ab470c35",
+    "file": "reproject-m17-metadata09.md",
+    "sha256": "05b648b07316fb22254dda0c45ad1bde70374ef3d359dec71961fbcc98c8cb95"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-cache09/README.md",
+    "source_sha256": "f21567b99439fb5526918743831e2878394587b14f3e7cb2d7559c96acbff542",
+    "file": "reproject-m17-cache09.md",
+    "sha256": "6b0d8e9ee13c451704e8a2960bfbce3c457f3bfe42478824d0de9451a7e856dc"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-selection10/README.md",
+    "source_sha256": "b48c8624b01daa2e2238ecdfb3b7bd72cd11e7994b812b32dbe257eb18571f09",
+    "file": "reproject-m17-selection10.md",
+    "sha256": "5d9af51e573ef8b3b97dd807283e7bb56125d28ea83608302935ef0066bc8dc5"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-gzip10/README.md",
+    "source_sha256": "b5564200909bd44178214285c556097f06d6cbfcc4b1a61289065def26432b57",
+    "file": "reproject-m17-gzip10.md",
+    "sha256": "e84869657806d03f65786399346c0b9f96cacfd949398acdaada14d35ae1ff35"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-reference10/README.md",
+    "source_sha256": "0aef70788c1483d68613b427fccd13094995ccaca2469b22e9ff363b344b7c15",
+    "file": "reproject-m17-reference10.md",
+    "sha256": "cc27e662916fc9f90251f0fcd9ae616a52497359ea4b2c7bdee1fbf8e29b6578"
+  },
+  {
+    "source": "docs/workflow-replay/reproject-m17-controlled10/README.md",
+    "source_sha256": "51003f05492acad15fe2ed97dcf00df4adab55ab0c525360482b2e7189456549",
+    "file": "reproject-m17-controlled10.md",
+    "sha256": "4c6b5203a6e3fc4159abae5a3b2a8ab2160a9507519c795c8a3e9bfa8be97a77"
+  },
+  {
+    "source": "docs/benchmarks/reproject-m17-whole-timing10/README.md",
+    "source_sha256": "db8ead3150166424d75315c55b6604525116da95e44f0564995f45009e476082",
+    "file": "reproject-m17-whole-timing10.md",
+    "sha256": "5fa688571ca329193e9c75d09a2833b965423314916375a6ade88820b27e9124"
+  },
+  {
+    "source": "docs/workflow-replay/specutils-exploratory07/README.md",
+    "source_sha256": "52c5f3ca09fa82356932b161e4496b3f028903b4b20dfceb18d9438da4c1b723",
+    "file": "specutils-exploratory07.md",
+    "sha256": "52729a2a2e803e8ec5be7db56db4958fc3c42b1fc12b5d2da51149ab5341a63b"
+  },
+  {
+    "source": "docs/benchmarks/specutils-whole-profile10/README.md",
+    "source_sha256": "39bd3947c19889debdd6c6a9c603f6f6b269a4f01b082aa8bbc08bcb31d4f926",
+    "file": "specutils-whole-profile10.md",
+    "sha256": "13a1b587c162b867aca8ac150b04739eb20219d21b5c03f9211489733658a2f0"
+  },
+  {
+    "source": "docs/prototypes/catalog-joins/README.md",
+    "source_sha256": "de592e7ed5496b481b13ea85351cd274aadf9e4db0e831355ab89c137118ba91",
+    "file": "catalog-joins.md",
+    "sha256": "a62e122f5a312de5ea8b220d08806f44135147ea820bfd967bc2dd0dbc4d36ae"
+  },
+  {
+    "source": "docs/prototypes/alias-joins/README.md",
+    "source_sha256": "e3698f3c3a671359ffbc56cbfbec79a9c16feafefd1eb9cb5409210b8099cebb",
+    "file": "alias-joins.md",
+    "sha256": "141924ec3c5280bc32e43e512b9f447af7bfe329981668871e9fa06ff05919a8"
+  },
+  {
+    "source": "docs/releases/0.7.0/README.md",
+    "source_sha256": "7c0c99881896a950a3e898bd39f111eedec0a8c69ed4782247102a27541d58b0",
+    "file": "0.7.0.md",
+    "sha256": "9be93dae0dd881c58d6a345a09479831fd2c8d33d53ec584bbee2d8e68358190"
+  },
+  {
+    "source": "docs/prototypes/alias-joins-medium/README.md",
+    "source_sha256": "3145309c4473174e29ca845d546c2a4b72e91b0e4bea202dd3b669610f6d3adc",
+    "file": "alias-joins-medium.md",
+    "sha256": "1a81a7d6bfcaa4a3b48a9f6a53d02d51e8377a8cae83155001d94dcc9404db15"
+  },
+  {
+    "source": "docs/workflow-replay/execution-status.json",
+    "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
+    "file": "project-results.json",
+    "sha256": "cd0db6c0ff721d86c4b8f1c3049fe85ace7c81952f5f0222858eb2ffead80357"
+  }
+]

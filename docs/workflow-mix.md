@@ -19,6 +19,10 @@ usage frequency. Its historical review flags are not current version checks.
 The [registry evidence](workflow-replay/ecosystem-registry-evidence.json)
 retains the exact source identity and these limitations.
 
+The [public research notes](workflow-notes/README.md) include the source studies,
+the [project outcomes](workflow-notes/project-results.json) and details on which
+checks can be run from a clean clone.
+
 ## Practical workflow families
 
 | Family | Public project and candidate analysis scope | Core capabilities to validate |
@@ -38,9 +42,9 @@ These are ten project candidates, not ten admitted or passing workflows. The
 [machine-readable profile](workflow-evidence/profile.json) records every
 selected version and recipe. Source, dependency, import-path, paper, data and
 compiled-control evidence is retained in the
-[imaging report](workflow-evidence/imaging/report.md),
-[spectroscopy/radio/solar report](workflow-evidence/spectroscopy-radio/REPORT.md)
-and [time-domain/cosmology report](workflow-evidence/time-domain/REPORT.md), with
+[imaging report](workflow-notes/imaging.md),
+[spectroscopy/radio/solar report](workflow-notes/spectroscopy-radio.md)
+and [time-domain/cosmology report](workflow-notes/time-domain.md), with
 [archive/file hashes](workflow-evidence/source-index.json). Capability surfaces
 include conditional dependency code; actual calls and runtime shares need
 profiling. Adjacent examples do not silently extend a selected recipe. The separately
@@ -367,7 +371,7 @@ performance objective. No project above has yet earned full-state replay
 equivalence or a qualified speed result under this profile. A separately named
 controlled Photutils experiment passes its declared captured subset below.
 
-The [additional cosmology call-site check](workflow-evidence/cosmology-public-code-2026-12-08.md)
+The [additional cosmology call-site check](workflow-notes/cosmology.md)
 finds vector ages in Synference and catalog distances in GraphWeb_DESI, alongside
 a scalar group-finder path that cannot reach the new vector strategy. These
 source observations motivate separately named stress tests; they do not add
@@ -397,7 +401,7 @@ The comparison checks specific observables and records native dispatch.
 The measured speed is below 100×. The three sizes used for the coordinate
 components add no project votes. The previous partial original run and
 the later observations remain separate in the
-[execution ledger](workflow-replay/execution-status.json).
+[execution ledger](workflow-notes/project-results.json).
 
 ## Detector image processing
 
@@ -452,20 +456,20 @@ The current source audit already changes priorities:
   remains unavailable. Measure their end-to-end share rather than assuming it.
 
 Measured 0.6 artifacts and reports retain their archived sources. The
-[completed 0.7 join matrix](benchmarks/joins/results.md) separately measures
+[completed 0.7 join matrix](workflow-notes/joins.md) separately measures
 the integrated join paths, with no qualified project vote. This mix guides
 broader work; it does not
 replace the original goal with the already-fast catalog cases.
 
 The 0.7 tree integrates the earlier
-[deep-import candidate](prototypes/deep-imports/README.md), whose retained
+[deep-import candidate](workflow-notes/deep-imports.md), whose retained
 78-case record identifies its historical prototype. Ten canonical local module
 paths expose the package's existing local functions/classes and refresh bindings
 through parent reloads. Module/file identity, module-global rebinding and other
 introspection gaps remain explicit in the [current contract](parity.md#canonical-deep-imports-in-07).
 No dependent-project replay or acceleration credit follows from these imports.
 
-The [SigmaClip state investigation](prototypes/sigma-clipping/README.md) also
+The [SigmaClip state investigation](workflow-notes/sigma-clipping.md) also
 shows why a function wrapper is insufficient: repeated calls can retain stale
 bounds, fast axis calls update different state, and cached reducers can survive
 public attribute changes. Its small probes are empirical evidence for those
@@ -473,17 +477,17 @@ cases. A future no-axis subclass would also miss original instances and the
 compiled/axis paths used by standard Photutils and CCDProc recipes; it earns no
 downstream acceleration credit without an actual complete-recipe measurement.
 
-The [first complete core Time replay](workflow-replay/time-execution/README.md)
+The [first complete core Time replay](workflow-notes/time-execution.md)
 now executes both variants with pinned offline resources: 32 statements plus
 the original source skip. Numeric/storage state agrees in the declared bounded
 observer; class identity differs, so strict observed parity fails. It records
 no native route or speed result and adds no project vote. The
-[Photutils uv profile](workflow-replay/photutils-profile/README.md) subsequently
+[Photutils uv profile](workflow-notes/photutils-profile.md) subsequently
 passed independent runtime admission with its scientific pins unchanged.
 
-The historical [Photutils preparation](workflow-replay/photutils-runtime/README.md)
+The historical [Photutils preparation](workflow-notes/photutils-runtime.md)
 retains all source units and tested executor/clock/plot/observer components.
-The subsequent [complete replay](workflow-replay/photutils-execution/README.md)
+The subsequent [complete replay](workflow-notes/photutils-execution.md)
 executes all 35 units, including actual rendering, in two fresh references and
 one candidate using the preserved 0.6 wheel. Captured text, warnings and errors
 agree. Strict observed equality fails on 20 raw metadata dates and PDF/SVG
@@ -492,9 +496,9 @@ and table fields agree. Dates and IDs are retained, without adjusted parity.
 Excluded object/figure state remains unverified. No native route or performance
 was recorded, so this adds no scored project or speed vote.
 The retained plotting sources have an accompanying
-[Matplotlib license and provenance](workflow-replay/matplotlib-license/README.md).
+[Matplotlib license and provenance](workflow-notes/matplotlib-license.md).
 
-The subsequent [controlled Photutils replay](workflow-replay/photutils-controlled-execution06/README.md)
+The subsequent [controlled Photutils replay](workflow-notes/photutils-controlled-execution06.md)
 retains all 35 units and explicitly supplies fixed datetime, rendering epoch
 and SVG salt inputs. Fresh reference/reference and reference/candidate runs
 pass strict comparison of the declared captured subset, including raw date
@@ -503,89 +507,89 @@ failure or establish omitted object/registry/figure state. It records empty
 native dispatch and no performance samples, so the project speed vote stays
 unqualified.
 
-The later [private Gaussian Photutils replay](workflow-replay/photutils-gaussian09/README.md)
+The later [private Gaussian Photutils replay](workflow-notes/photutils-gaussian09.md)
 executes all 35 units in fresh A1/A2/Rust workers and passes its declared strict
 captured subset and four raw render comparisons, with 200 actual native accepts.
-The [complete prepared-recipe timing](benchmarks/photutils-whole09/README.md) and
-[four-shape, two-boundary scaling matrix](benchmarks/gaussian-scaling09/README.md)
+The [complete prepared-recipe timing](workflow-notes/photutils-whole09.md) and
+[four-shape, two-boundary scaling matrix](workflow-notes/gaussian-scaling09.md)
 retain every planned result. All their predeclared A/A screens fail, so no speed
 gain is demonstrated. The generated large grids are synthetic and add no project
 votes. Private or excluded state remains unproved; the released runtime and
 zero qualified project votes are unchanged.
 
-The [M17 reference preparation](workflow-replay/reproject-m17-preparation09/README.md)
+The [M17 reference preparation](workflow-notes/reproject-m17-preparation09.md)
 now retains the selected 29-unit source, a separate locked 44-distribution
 `uv` environment identity and a bounded metadata-extraction proposal. Thirteen
 transport/parser tests pass and rejected drafts remain available. The source
 snapshot authorizes no acquisition: metadata queries, FITS processing, full
 recipe parity and performance remain separate gates.
-The [first supervised attempt](workflow-replay/reproject-m17-metadata09/README.md)
+The [first supervised attempt](workflow-notes/reproject-m17-metadata09.md)
 subsequently imported the scientific dependencies and reached the first
 `SkyCoord.from_name` call, then failed because its adapter incorrectly refused
 Astropy's default `cache=True`. It records zero transport requests and no FITS
 acquisition, with clean restoration. This is a retained adapter defect, not a
 service failure or a completed M17 workflow.
-The separately reviewed [cache correction](workflow-replay/reproject-m17-cache09/README.md)
+The separately reviewed [cache correction](workflow-notes/reproject-m17-cache09.md)
 then accepted the default and made one resolver request. It retained an HTTP 302
 and its 362-byte body, then stopped under its frozen no-redirect rule. No
 coordinates, SIA query or FITS result followed. The redirect is a policy refusal,
 not evidence that the service is unavailable; a bounded redirect revision is
 separate work.
 
-The later [M17 selection gate](workflow-replay/reproject-m17-selection10/README.md)
+The later [M17 selection gate](workflow-notes/reproject-m17-selection10.md)
 retains the actual resolver result and IRSA response. The original offline parser
 and both authored selectors yield the same eight ordered string URLs. The
-[image acquisition](workflow-replay/reproject-m17-gzip10/README.md) then retains
+[image acquisition](workflow-notes/reproject-m17-gzip10.md) then retains
 all eight complete compressed responses with validated gzip CRC/EOF and FITS
 headers. These are SIN projections. Input acquisition and header checks do not
 establish decoded-array parity, complete mosaic execution or workflow speed.
-The subsequent [complete M17 reference](workflow-replay/reproject-m17-reference10/README.md)
+The subsequent [complete M17 reference](workflow-notes/reproject-m17-reference10.md)
 accounts for all 29 selected source units: 26 execute and three retain their
 authored skips. Both plot blocks and background matching complete, with 27
 partial state captures, three render files and no expected-text mismatches.
 The fixed offline input adaptations and omitted state remain explicit.
-The [controlled candidate comparison](workflow-replay/reproject-m17-controlled10/README.md)
+The [controlled candidate comparison](workflow-notes/reproject-m17-controlled10.md)
 later executes all 29 selected units with fixed RNG and render inputs. The
 private Rust path accepts 96 coordinate transforms. Three image arrays differ
 in bytes, with maximum absolute difference 0.0001220703125 against the fixed
 0.001 engineering tolerance; footprints, masks and raw renders agree exactly.
 This is empirical validation of the specified observations, with strict image
 equality false and full-state parity unresolved. It awards no workflow speed vote.
-The later [complete timing matrix](benchmarks/reproject-m17-whole-timing10/README.md)
+The later [complete timing matrix](workflow-notes/reproject-m17-whole-timing10.md)
 finishes all 24 calls with the declared output checks. Its independent audit
 hashes all physical arrays and reproduces the fixed statistics. The entire
 Astropy-control interval exceeds the allowed stability band, leaving the result
 inconclusive and the project vote unchanged.
 
-The [first Specutils reference execution](workflow-replay/specutils-exploratory07/README.md)
+The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory
 renders. Rastropy was not imported. Configuration isolation and complete state
 observation remain unresolved; candidate parity and performance have not run.
 The living execution ledger records reference execution without awarding a vote.
 
-The later [complete Specutils diagnostic](benchmarks/specutils-whole-profile10/README.md)
+The later [complete Specutils diagnostic](workflow-notes/specutils-whole-profile10.md)
 passes raw profiler accounting and captured output checks after disabling a
 verified extension-event failure mode. The invalid first profile remains
 rejected. The retained work-context breakdown includes native work and supplies
 no removable-work estimate, speedup or additional workflow vote.
 
-The [catalog-join](prototypes/catalog-joins/README.md) and
-[differently named-key](prototypes/alias-joins/README.md) records retain their
+The [catalog-join](workflow-notes/catalog-joins.md) and
+[differently named-key](workflow-notes/alias-joins.md) records retain their
 345/463-case prototype results and source identities. The current 0.7 tree
 integrates those unique-key extensions, callback/info guards and alias-preparation
 lifetime handling, and adds version-gated linear duplicate matching plus fresh
 Table-cache regressions. It admits up to eight primitive integer/boolean keys,
 with complete-key and reference-version restrictions in the [table contract](table.md).
 Many-to-many duplicates still use reference matching. The
-[0.7 validation record](releases/0.7.0/README.md) supplies source/wheel checks.
+[0.7 validation record](workflow-notes/0.7.0.md) supplies source/wheel checks.
 The completed timing matrix has 22 zero-tolerance benchmark-input parity passes,
 26 skips and no qualifying 100× measurement; eight measured rows fail the A/A
 screen. These case/size rows add no scored dependent-project vote. Measured
 0.6 artifacts remain immutable.
 
 Five of those prepared synthetic join cases now pass
-[medium correctness admission](prototypes/alias-joins-medium/README.md), with
+[medium correctness admission](workflow-notes/alias-joins-medium.md), with
 100,000 rows per input and 150,000 exact output rows each. Explicit dispatch and
 original-matcher checks distinguish Rust candidate matching from reference and
 NumPy-control matching. This is expanded input evidence, not a timing result or

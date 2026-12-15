@@ -1,0 +1,94 @@
+{
+  "repository": "astropy/astropy.github.com",
+  "commit": "1b9ca83e31d9e5597804615c54a5ebeea17a7523",
+  "tree": "e316a6acb36b19cea8fa556c3b7cdb9a17811824",
+  "registry_blob_sha1": "5ea91a3629923e398225a8faaea181c531bd379e",
+  "registry_bytes": 46909,
+  "registry_url": "https://github.com/astropy/astropy.github.com/blob/1b9ca83e31d9e5597804615c54a5ebeea17a7523/affiliated/registry.json",
+  "retrieved_utc": "2026-12-06",
+  "entries": 55,
+  "coordinated_entries": 10,
+  "coordinated_names": [
+    "astropy core package",
+    "specutils",
+    "specreduce",
+    "astroquery",
+    "photutils",
+    "asdf-astropy",
+    "reproject",
+    "ccdproc",
+    "regions",
+    "astropy-healpix"
+  ],
+  "selected_entries": [
+    {
+      "name": "lenstronomy",
+      "repo_url": "https://github.com/lenstronomy/lenstronomy",
+      "home_url": "https://lenstronomy.readthedocs.io",
+      "coordinated": false,
+      "stable": true,
+      "review_date": "2020-07-24"
+    },
+    {
+      "name": "specutils",
+      "repo_url": "https://github.com/astropy/specutils",
+      "home_url": "https://specutils.readthedocs.io",
+      "coordinated": true,
+      "stable": false,
+      "review_date": "2018-12-04"
+    },
+    {
+      "name": "photutils",
+      "repo_url": "https://github.com/astropy/photutils",
+      "home_url": "https://photutils.readthedocs.io/",
+      "coordinated": true,
+      "stable": false,
+      "review_date": "2017-11-08"
+    },
+    {
+      "name": "reproject",
+      "repo_url": "https://github.com/astropy/reproject",
+      "home_url": "https://reproject.readthedocs.io",
+      "coordinated": true,
+      "stable": true,
+      "review_date": "2017-11-08"
+    },
+    {
+      "name": "gammapy",
+      "repo_url": "https://github.com/gammapy/gammapy",
+      "home_url": "https://gammapy.org",
+      "coordinated": false,
+      "stable": false,
+      "review_date": "2017-11-08"
+    },
+    {
+      "name": "ccdproc",
+      "repo_url": "https://github.com/astropy/ccdproc",
+      "home_url": "https://ccdproc.readthedocs.io",
+      "coordinated": true,
+      "stable": true,
+      "review_date": "2017-11-08"
+    },
+    {
+      "name": "spectral-cube",
+      "repo_url": "https://github.com/radio-astro-tools/spectral-cube",
+      "home_url": "https://spectral-cube.readthedocs.io",
+      "coordinated": false,
+      "stable": true,
+      "review_date": "2017-11-08"
+    },
+    {
+      "name": "astroplan",
+      "repo_url": "https://github.com/astropy/astroplan",
+      "home_url": "https://astroplan.readthedocs.io/",
+      "coordinated": false,
+      "stable": false,
+      "review_date": "2017-11-08"
+    }
+  ],
+  "limitations": [
+    "Registry membership is not a verified dependency or usage-frequency measurement.",
+    "Pre-APE22 listing is historically frozen; source dependency declarations must be checked.",
+    "Dynamic current documentation may differ from pinned oracle7.2.4."
+  ]
+}
