@@ -20,7 +20,15 @@ _DESCRIPTOR = vars(Gaussian2D)["evaluate"]
 _EVALUATE = Gaussian2D.evaluate
 _CALL = Gaussian2D.__call__
 _BOX = Gaussian2D._bounding_box
-_FIELDS = ("amplitude", "x_mean", "y_mean", "x_stddev", "y_stddev", "theta")
+_LIMITS = {
+    "amplitude": (-1e20, 1e20),
+    "x_mean": (-1e6, 1e6),
+    "y_mean": (-1e6, 1e6),
+    "x_stddev": (0.01, 1024),
+    "y_stddev": (0.01, 1024),
+    "theta": (-100, 100),
+}
+_FIELDS = tuple(_LIMITS)
 _MAX_PIXELS = 16_777_216
 _MAX_IMAGE = 67_108_864
 _GRID = "modeling.Gaussian2D.evaluate"
@@ -96,7 +104,9 @@ def _ordinary_model(model):
         or not vars(model).keys() <= _MODEL_FIELDS
     ):
         return False
-    for name in _FIELDS:
+    # Photutils reads the template bounding box before applying any table
+    # overrides. An invalid template can emit warnings even if every row is safe.
+    for name, (low, high) in _LIMITS.items():
         p = vars(model).get(name)
         if (
             type(p) is not Parameter
@@ -107,6 +117,8 @@ def _ordinary_model(model):
             or p._tied is not False
             or type(p._value) is not np.ndarray
             or p._value.shape != ()
+            or p._value.dtype != np.float64
+            or not low <= p._value.item() <= high
         ):
             return False
     return True
@@ -182,17 +194,12 @@ def _catalog(opts):
     for name in _FIELDS:
         if name not in columns:
             columns[name] = np.full(n, getattr(model, name).value, dtype=np.float64)
-    amp, x, y, sx, sy, theta = [columns[k].astype(np.float64, copy=False) for k in _FIELDS]
+    params = [columns[k].astype(np.float64, copy=False) for k in _FIELDS]
+    if not all(_bounded(v, *bounds) for v, bounds in zip(params, _LIMITS.values(), strict=True)):
+        return None
+    amp, x, y, sx, sy, theta = params
     sky = columns.get("local_bkg")
-    if not (
-        _bounded(x, -1e6, 1e6)
-        and _bounded(y, -1e6, 1e6)
-        and _bounded(amp, -1e20, 1e20)
-        and _bounded(sx, 0.01, 1024)
-        and _bounded(sy, 0.01, 1024)
-        and _bounded(theta, -100, 100)
-        and (sky is None or _bounded(sky, -1e20, 1e20))
-    ):
+    if sky is not None and not _bounded(sky, -1e20, 1e20):
         return None
 
     if fixed is None:
@@ -236,7 +243,7 @@ class GaussianScope:
             and _CURRENT.get() is self
             and threading.current_thread() is threading.main_thread()
             and astropy.__version__ == "7.2.4"
-            and np.__version__ == "2.5.5"
+            and np.__version__ in ("2.4.6", "2.5.5")
             and acceleration_enabled()
             and vars(Gaussian2D).get("evaluate") is self.binding
             and np.geterr() == dict(divide="warn", over="warn", under="ignore", invalid="warn")
@@ -261,7 +268,7 @@ class GaussianScope:
 
         @wraps(original)
         def make_image(*args, **kwargs):
-            if self._active() and photutils.__version__ == "3.1.1":
+            if self._active() and np.__version__ == "2.5.5" and photutils.__version__ == "3.1.1":
                 try:
                     bound = sig.bind(*args, **kwargs)
                 except TypeError:

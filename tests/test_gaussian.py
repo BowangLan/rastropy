@@ -160,11 +160,14 @@ def test_binding_context_and_environment(monkeypatch):
         with monkeypatch.context() as m:
             m.setattr(astropy, "__version__", "8")
             call()
+        with monkeypatch.context() as m:
+            m.setattr(np, "__version__", "2.4.5")
+            assert call().tobytes() == expected.tobytes()
         with pytest.raises(RuntimeError, match="in use"):
             with r.accelerate_gaussians():
                 pass
     assert audit.restored and vars(G)["evaluate"] is original
-    assert (audit.grids, audit.fallbacks) == (1, 6)
+    assert (audit.grids, audit.fallbacks) == (1, 7)
 
 
 def test_exit_and_replacement():

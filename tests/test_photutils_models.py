@@ -241,7 +241,26 @@ def test_fallback_observations_and_failures(kind, monkeypatch):
     assert audit.images == audit.grids == 0 and audit.fallbacks >= 1 and audit.restored
 
 
-def test_registry_restore_and_disabled_calls():
+@pytest.mark.parametrize(
+    "initial", [dict(theta=np.inf), dict(x_stddev=1e308), dict(y_stddev=np.inf)]
+)
+def test_template_warnings_precede_table_overrides(initial):
+    model = Gaussian2D(**initial)
+    table = catalog(3)
+
+    def render():
+        return datasets.make_model_image((24, 25), model, table, **NAMES)
+
+    expected = record(render)
+    assert expected[0][0] is np.ndarray and expected[1]
+    with r.capture_dispatch() as trace, r.accelerate_gaussians(photutils=True) as audit:
+        assert record(render) == expected
+    # Reference Photutils also evaluates the Gaussian for its unit check and each overlap.
+    assert trace["photutils.datasets.make_model_image", "astropy", "original Photutils"] == 1
+    assert audit.images == audit.grids == 0 and audit.fallbacks >= 2 and audit.restored
+
+
+def test_registry_restore_and_disabled_calls(monkeypatch):
     fn = datasets.make_model_image
     model = Gaussian2D()
     table = catalog(7)
@@ -260,6 +279,9 @@ def test_registry_restore_and_disabled_calls():
             assert record(render) == expected
         assert Context().run(record, render) == expected
         with np.errstate(invalid="ignore"):
+            assert record(render) == expected
+        with monkeypatch.context() as m:
+            m.setattr(np, "__version__", "2.4.6")
             assert record(render) == expected
         raise ValueError("sentinel")
     assert audit.images == 0 and audit.restored
