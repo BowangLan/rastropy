@@ -1,0 +1,15 @@
+[project]
+name = "rastropy-schedule-study"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "astroplan==0.10.1",
+    "astropy==7.2.4",
+    "numpy==2.5.5",
+    "pyerfa==2.0.1.5",
+    "matplotlib==3.10.9",
+    "scipy==1.18.1",
+]
+
+[tool.uv]
+package = false
