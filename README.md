@@ -24,6 +24,20 @@ For an existing project, install from Git with
 The build compiles a local native extension. Keep the uv lockfile to
 reproduce a particular revision.
 
+## Run an existing Astropy script
+
+Keep the script's Astropy imports and select the operations to accelerate.
+For example, run a spectrum analysis with scoped polynomial fitting.
+
+```sh
+uv run python -m rastropy --scope polynomial-fits --audit analysis.py spectrum.fits
+uv run python -m rastropy --help
+```
+
+Pass script arguments after the filename. Omit `--audit` for the script's
+usual output. The [script guide](docs/scripts.md) includes a runnable
+[SDSS example](examples/sdss_trend.py), combined scopes and limitations.
+
 ## Try a catalog calculation
 
 ```python

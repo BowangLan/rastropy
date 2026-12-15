@@ -1,0 +1,91 @@
+# Run existing Astropy scripts
+
+The launcher opens one or more selected Rastropy scopes around the top
+level of a Python source file. The file can use ordinary Astropy imports.
+After [installing with uv](../README.md#install-with-uv) in the project
+containing your script, use its usual environment.
+
+```sh
+uv run python -m rastropy --scope tables-aggregate my_catalog.py visits.fits
+uv run python -m rastropy --scope observing --scope time-scales --audit my_survey.py
+uv run python -m rastropy --help
+```
+
+Give each scope once, before the filename. The command enters scopes
+from left to right. It exits them in reverse order, including on a Python
+exception or `SystemExit`. A failed entry unwinds previously entered
+scopes. Conflicting or unavailable scopes can refuse entry. Only choose
+scopes relevant to your script. Each retains its own requirements for
+dependencies, Python, array layouts, threading, state and supported
+inputs. Selecting a scope can increase startup time on short jobs.
+
+The names in `--help` map to the public Python context managers.
+For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
+`tables` opens `accelerate_tables()` and `reuse-unit-systems` opens
+`reuse_unit_systems()`. The following choices set an extra option.
+
+| Scope | Python call |
+|---|---|
+| `tables-aggregate` | `accelerate_tables(aggregate=True)` |
+| `photutils-gaussians` | `accelerate_gaussians(photutils=True)` |
+
+Use the Python API for other options or to limit acceleration to part
+of a script. Earlier imports, original bindings and nested scopes matter.
+For instance, avoid selecting a scope already entered by the script.
+
+## Try the same file with and without the launcher
+
+From a checkout, download the [SDSS DR20 spectrum](https://dr20.sdss.org/sas/dr20/spectro/sdss/redux/26/spectra/1323/spec-1323-52797-0012.fits)
+used in the [Specutils study](benchmarks/development268/README.md).
+The [example](../examples/sdss_trend.py) is a separate, weighted fit.
+It reads the COADD table, excludes invalid values and nonpositive
+inverse variances, scales log wavelength to [−1, 1] and fits a cubic
+trend. It uses the square root of inverse variance to weight residuals.
+It retains the row order and writes NaNs at excluded positions. This
+simple trend is a diagnostic. It does not mask spectral lines.
+
+```sh
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+curl -fsSL https://dr20.sdss.org/sas/dr20/spectro/sdss/redux/26/spectra/1323/spec-1323-52797-0012.fits -o "$out/spec.fits"
+echo "6956775a6d003ffe13c9dd75d5e961209720b4ca7af057b8c9fb4a391337212c  $out/spec.fits" | sha256sum --check
+uv run --locked --no-sync python examples/sdss_trend.py "$out/spec.fits" --output "$out/reference.npy"
+uv run --locked --no-sync python -m rastropy --scope polynomial-fits --audit \
+  examples/sdss_trend.py "$out/spec.fits" --output "$out/scoped.npy"
+cmp "$out/reference.npy" "$out/scoped.npy"
+```
+
+On the locked Linux profile all 3,827 samples were usable. The audit
+reported nine Rust Jacobians. Both runs printed identical coefficients
+and the same Astropy warning about using a linear fitter. The residual
+files matched byte for byte. Other versions may delegate or give
+different numerical results. See the [supported domain](polynomial-fits.md).
+
+## What the command preserves
+
+* Arguments after the filename belong to the script, including a literal
+  `--`. To run a filename beginning with a dash, put `--` before it.
+  Working directory and environment variables follow the calling process.
+* The launcher compiles the file's bytes, respecting Python source
+  encodings. It creates a fresh `__main__` module, supplies the original
+  script spelling in `sys.argv[0]` and sets `__file__` to an absolute path.
+  The script directory replaces the module search path's initial
+  entry unless safe path mode is enabled.
+* By default the launcher prints no statistics. `--audit` appends one
+  JSON record to standard error with counts from `capture_dispatch()`.
+  An empty list means no dispatch was recorded. Some scopes use their
+  own counters and nested capture contexts can receive calls instead.
+  Compare scientific results separately. To measure speed, include both
+  stock controls, disable auditing and use the [benchmark runner](benchmarks.md).
+* The scopes exit before interpreter shutdown. Registered `atexit`
+  functions can still see the script and its arguments. They execute
+  outside the scopes. Abrupt process termination can bypass cleanup.
+
+Use trusted source files on the main thread in a synchronous process.
+The launcher already imported Rastropy and its dependencies. Import order,
+loaded modules, `sys.orig_argv`, traceback frames, profiling hooks and
+temporary binding identities can differ from direct Python execution.
+Child processes, asynchronous tasks, custom import machinery, stdin,
+packages and interactive shells are outside the supported script contract.
+The [subprocess tests](../tests/test_script.py) compare observed behavior
+on finite examples. They do not prove equivalence for arbitrary programs.

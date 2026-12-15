@@ -1,0 +1,111 @@
+"""Run an ordinary Python file with explicitly selected Astropy accelerators."""
+
+import argparse
+import builtins
+import io
+import json
+import os
+import sys
+import textwrap
+from contextlib import ExitStack
+from importlib.machinery import SourceFileLoader
+from types import ModuleType
+
+import rastropy
+
+# Limit the command to public scope factories. Never resolve a user-provided
+# module path or Python expression. Each entry names a factory and its options.
+SCOPES = {
+    name.removeprefix("accelerate_").replace("_", "-"): (name, {})
+    for name in rastropy.__all__
+    if name.startswith(("accelerate_", "reuse_"))
+}
+SCOPES.update(
+    {
+        "tables-aggregate": ("accelerate_tables", {"aggregate": True}),
+        "photutils-gaussians": ("accelerate_gaussians", {"photutils": True}),
+    }
+)
+
+
+def _arguments(argv):
+    parser = argparse.ArgumentParser(
+        prog="python -m rastropy",
+        usage="%(prog)s --scope NAME [--scope NAME ...] [--audit] script [args ...]",
+        description=__doc__,
+        allow_abbrev=False,
+        epilog="Scopes available\n" + textwrap.fill(", ".join(sorted(SCOPES))),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--scope",
+        action="append",
+        required=True,
+        metavar="NAME",
+        help="enter this scope before running the file (repeat for multiple scopes)",
+    )
+    parser.add_argument(
+        "--audit", action="store_true", help="write recorded dispatch counts as JSON to stderr"
+    )
+    # Two positional arguments would consume a literal -- after the filename.
+    parser.add_argument("script", nargs=argparse.REMAINDER, help="Python file and its arguments")
+    opts = parser.parse_args(argv)
+    seen = set()
+    for name in opts.scope:
+        if name not in SCOPES:
+            parser.error(f"unknown scope {name!r}. Use --help to list scopes")
+        factory, _ = SCOPES[name]
+        if factory in seen:
+            parser.error(f"repeated scope for {factory}")
+        seen.add(factory)
+    if opts.script[:1] == ["--"]:
+        opts.script.pop(0)
+    if not opts.script:
+        parser.error("missing Python file")
+    if not os.path.isfile(opts.script[0]):
+        parser.error(f"expected a regular file at {opts.script[0]!r}")
+    return opts
+
+
+def _script(argv):
+    # This process belongs to the script until interpreter shutdown. In
+    # particular, atexit handlers can still import __main__ and see its argv.
+    path = argv[0] if os.path.isabs(argv[0]) else os.path.join(os.getcwd(), argv[0])
+    with io.open_code(path) as source:
+        code = compile(source.read(), path, "exec", dont_inherit=True)
+    module = ModuleType("__main__")
+    module.__annotations__ = {}
+    module.__builtins__ = builtins
+    module.__file__ = path
+    module.__cached__ = None
+    module.__loader__ = SourceFileLoader("__main__", path)
+    sys.modules["__main__"] = module
+    sys.argv = argv
+    if not sys.flags.safe_path:
+        sys.path[0] = os.path.dirname(os.path.realpath(path))
+    exec(code, vars(module))
+
+
+def main():
+    opts = _arguments(sys.argv[1:])
+    stderr = sys.stderr
+    counts = None
+    try:
+        with ExitStack() as stack:
+            for name in opts.scope:
+                factory, options = SCOPES[name]
+                stack.enter_context(getattr(rastropy, factory)(**options))
+            if opts.audit:
+                counts = stack.enter_context(rastropy.capture_dispatch())
+            _script(opts.script)
+    finally:
+        if counts is not None:
+            calls = [
+                dict(operation=op, backend=backend, reason=reason, calls=count)
+                for (op, backend, reason), count in sorted(counts.items())
+            ]
+            print(json.dumps({"rastropy_dispatch": calls}), file=stderr)
+
+
+if __name__ == "__main__":
+    main()

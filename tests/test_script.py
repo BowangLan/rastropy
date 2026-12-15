@@ -1,0 +1,190 @@
+"""Run the same source with the interpreter and with explicit scopes."""
+
+import json
+import os
+import subprocess
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+
+import astropy
+import numpy as np
+import pytest
+from astropy.io import fits
+
+import rastropy
+from rastropy import __main__ as launcher
+from rastropy.__main__ import SCOPES, _arguments
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ("-m", "rastropy")
+
+
+def python(directory, *args, disable=False):
+    env = os.environ.copy()
+    env.pop("RASTROPY_DISABLE_ACCELERATION", None)
+    env.pop("PYTHONSAFEPATH", None)
+    if disable:
+        env["RASTROPY_DISABLE_ACCELERATION"] = "1"
+    env["PYTHONPATH"] = str(Path(rastropy.__file__).resolve().parents[1])
+    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    return subprocess.run(
+        [sys.executable, "-B", *args], cwd=directory, env=env, capture_output=True, timeout=120
+    )
+
+
+def test_script_identity_arguments_and_exit(tmp_path):
+    folder = tmp_path / "observing run"
+    folder.mkdir()
+    (folder / "catalog.py").write_text("name = 'catalog'\n")
+    script = folder / "stars.py"
+    script.write_bytes(
+        b"""# coding: latin-1
+import atexit, catalog, os, sys
+print('\xe9', catalog.name, os.getcwd(), sys.argv, sys.path[0])
+print(__name__, __loader__.name, __package__, __spec__, __file__, __cached__)
+print(__builtins__.__name__, sorted(k for k in globals() if not k.startswith('_')))
+def done():
+    import __main__
+    print(__main__.__dict__ is globals(), sys.argv)
+atexit.register(done)
+raise SystemExit(19)
+"""
+    )
+    args = ("./observing run/stars.py", "--", "--help", "a b", "--scope", "--audit", "")
+    baseline = python(tmp_path, *args)
+    result = python(tmp_path, *CLI, "--scope", "polynomial-fits", *args)
+    assert result.returncode == baseline.returncode == 19, result.stderr
+    assert result.stdout == baseline.stdout and b"True" in baseline.stdout
+    assert result.stderr == baseline.stderr == b""
+
+
+@pytest.mark.parametrize(
+    "argv,problem",
+    [
+        ([], "required"),
+        (["--scope", "tables"], "missing Python file"),
+        (["--scope", "astropy.io", "stars.py"], "unknown scope"),
+        (["--scope", "tables", "--scope", "tables-aggregate", "stars.py"], "repeated scope"),
+        (["--scope", "quantities", "."], "regular file"),
+        (["--scope", "tables", "absent.py"], "regular file"),
+    ],
+)
+def test_reject_invalid_launch(argv, problem, capsys):
+    with pytest.raises(SystemExit) as error:
+        _arguments(argv)
+    assert error.value.code == 2 and problem in capsys.readouterr().err
+
+
+def test_all_public_scope_names_and_double_dash(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("-source.py").touch()
+    for scope, (factory, _) in SCOPES.items():
+        assert factory in rastropy.__all__ and callable(getattr(rastropy, factory))
+        args = _arguments(["--scope", scope, "--", "-source.py", "--", "-4"])
+        assert args.scope == [scope] and args.script == ["-source.py", "--", "-4"]
+
+
+@pytest.mark.parametrize("entry_error", [False, True])
+def test_scope_composition_and_partial_entry(tmp_path, monkeypatch, entry_error):
+    script = tmp_path / "target.py"
+    script.touch()
+    events = []
+
+    @contextmanager
+    def tables(*, aggregate):
+        assert aggregate is True
+        events.append("enter tables")
+        try:
+            yield
+        finally:
+            events.append("exit tables")
+
+    @contextmanager
+    def fits():
+        events.append("enter fits")
+        if entry_error:
+            raise RuntimeError("unavailable")
+        try:
+            yield
+        finally:
+            events.append("exit fits")
+
+    monkeypatch.setattr(rastropy, "accelerate_tables", tables)
+    monkeypatch.setattr(rastropy, "accelerate_fits", fits)
+    monkeypatch.setattr(launcher, "_script", events.append)
+    argv = ["rastropy", "--scope", "tables-aggregate", "--scope", "fits", str(script)]
+    monkeypatch.setattr(sys, "argv", argv)
+    if entry_error:
+        with pytest.raises(RuntimeError, match="unavailable"):
+            launcher.main()
+        assert events == ["enter tables", "enter fits", "exit tables"]
+    else:
+        launcher.main()
+        assert events == ["enter tables", "enter fits", [str(script)], "exit fits", "exit tables"]
+
+
+def test_safe_path_does_not_insert_script_directory(tmp_path):
+    source = tmp_path / "source.py"
+    source.write_text(
+        "import sys, pathlib\n"
+        "assert sys.flags.safe_path\n"
+        "assert str(pathlib.Path(__file__).parent) not in sys.path\n"
+    )
+    result = python(tmp_path, "-P", *CLI, "--scope", "polynomial-fits", source)
+    assert result.returncode == 0, result.stderr
+
+
+def test_program_error_and_cleanup(tmp_path):
+    source = tmp_path / "bad.py"
+    source.write_text(
+        """import atexit
+from astropy.modeling.fitting import _NonLinearLSQFitter as base
+from astropy.table import Table
+@atexit.register
+def after():
+    print(base._wrap_deriv.__code__.co_filename.endswith('astropy/modeling/fitting.py'))
+    print(Table.group_by.__code__.co_filename.endswith('astropy/table/table.py'))
+raise ValueError("bad observation")
+"""
+    )
+    args = ("--scope", "polynomial-fits", "--scope", "tables", "--audit")
+    result = python(tmp_path, *CLI, *args, source)
+    assert result.returncode == 1
+    assert result.stdout == b"True\nTrue\n", result.stderr
+    assert result.stderr.endswith(b"ValueError: bad observation\n")
+    assert json.loads(result.stderr.splitlines()[0]) == {"rastropy_dispatch": []}
+
+
+def test_weighted_sdss_example(tmp_path):
+    wave = np.linspace(3.58, 3.96, 1024)
+    flux = 1.0 - 0.1 * np.sin(20.0 * wave)
+    ivar = np.linspace(0.8, 1.2, len(flux))
+    flux[12] = np.nan
+    ivar[:2] = [0, -1]
+    ivar[2] = np.inf
+    columns = [
+        fits.Column(name=k, format="E", array=v)
+        for k, v in (("flux", flux), ("ivar", ivar), ("loglam", wave))
+    ]
+    fits.BinTableHDU.from_columns(columns, name="COADD").writeto(tmp_path / "spectrum.fits")
+    args = (ROOT / "examples/sdss_trend.py", "spectrum.fits", "--output")
+    baseline = python(tmp_path, *args, "stock.npy")
+    assert baseline.returncode == 0, baseline.stderr
+    residual = np.load(tmp_path / "stock.npy", allow_pickle=False)
+    assert np.flatnonzero(np.isnan(residual)).tolist() == [0, 1, 2, 12]
+    for disabled in (False, True):
+        output = tmp_path / f"out-{disabled}.npy"
+        run = python(
+            tmp_path, *CLI, "--audit", "--scope", "polynomial-fits", *args, output, disable=disabled
+        )
+        assert run.returncode == 0, run.stderr
+        assert run.stdout == baseline.stdout and run.stderr.startswith(baseline.stderr)
+        assert output.read_bytes() == (tmp_path / "stock.npy").read_bytes()
+        calls = json.loads(run.stderr[len(baseline.stderr) :])["rastropy_dispatch"]
+        native = [c for c in calls if c["backend"] == "rust"]
+        if disabled or astropy.__version__ != "7.2.4" or np.__version__ != "2.5.5":
+            assert not native
+        else:
+            (call,) = native
+            assert call["operation"] == "modeling.polynomial_fit" and call["calls"] > 0
