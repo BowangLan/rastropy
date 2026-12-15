@@ -160,3 +160,24 @@ def test_fits_example_keeps_magnitude_unit_and_three_statistics(tmp_path):
     np.testing.assert_allclose(out["clipped_std"], np.sqrt(1 / 24))
     np.testing.assert_array_equal(out["mean"], 15.25)
     np.testing.assert_array_equal(out["median"], 15.25)
+
+
+def test_full_fits_comparison_requires_every_batch_and_digest():
+    from docs.benchmarks.development273 import verify_fits
+
+    native = verify_fits.read(verify_fits.HERE / "fits.json", "fits_check.py")
+    assert study.digest(verify_fits.HERE / "fits.json") == verify_fits.NATIVE_HASH
+    # Synthetic match for testing the checker independently of the stock run.
+    stock = deepcopy(native)
+    for row in stock["batches"]:
+        for key in ("sampled", "original", "stock_sample"):
+            del row[key]
+    assert verify_fits.check(native, stock)["eligible"] == 195600
+    for key in ("group", "objects", "kept", "masked", "fits"):
+        copy = deepcopy(stock)
+        copy["batches"][-1][key] = None
+        with pytest.raises(ValueError, match="stock batch"):
+            verify_fits.check(native, copy)
+    stock["batches"].pop()
+    with pytest.raises(ValueError, match="batch count"):
+        verify_fits.check(native, stock)
