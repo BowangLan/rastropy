@@ -183,3 +183,51 @@ def test_native_bad_grid_and_malformed_model():
     assert f(z, 0.3, 0.7, np.nan) is None
     with pytest.raises(TypeError):
         f(z.astype("f4"), 0.3, 0.7)
+
+
+def test_adjacent_redshifts_with_different_subdivision_counts():
+    """Find two neighbouring floats on opposite sides of the first split."""
+    model = Original(70, 0.3)
+    method = model._abs_distance_integrand_scalar
+
+    def evaluations(x):
+        return quad(method, 0, x, full_output=True)[2]["neval"]
+
+    lo, hi = 5.51, 5.52
+    if (evaluations(lo), evaluations(hi)) != (21, 63):
+        assert not FAST, "unexpected reference branch in admitted runtime"
+        return
+    while np.nextafter(lo, hi) != hi:
+        mid = (lo + hi) * 0.5
+        if evaluations(mid) == 21:
+            lo = mid
+        else:
+            hi = mid
+    assert evaluations(lo) == 21 and evaluations(hi) == 63
+    # A late uncertain value discards every partial result. The surrounding
+    # two safe redshifts take different paths through the Rust integrator.
+    safe = np.tile([lo - 0.001, hi + 0.001], 2048)
+    for last, native in [(safe[-1], FAST), (lo, False), (hi, False)]:
+        z = safe.copy()
+        z[-1] = last
+        expected = state(model.absorption_distance(z))
+        with rt.accelerate_absorption_distance() as scope:
+            assert state(model.absorption_distance(z)) == expected
+        assert (scope.hits, scope.fallbacks) == (int(native), int(not native))
+        assert state(Local(70, 0.3).absorption_distance(z)) == expected
+        assert z[-1] == last and np.array_equal(z[:-1], safe[:-1])
+
+
+def test_class_signature_and_disabled_vector_entry(monkeypatch):
+    model = Original(70, 0.3)
+    local = Local(70, 0.3)
+    assert inspect.signature(model.absorption_distance) == inspect.signature(
+        local.absorption_distance
+    )
+    z = np.linspace(0.0, 2.0, 32)
+    expected = state(model.absorption_distance(z))
+    monkeypatch.setattr(d, "_SUPPORTED", False)
+    with rt.accelerate_absorption_distance() as scope:
+        assert state(model.absorption_distance(z)) == expected
+    assert scope.fallbacks == 1 and scope.hits == 0
+    assert state(local.absorption_distance(z)) == expected
