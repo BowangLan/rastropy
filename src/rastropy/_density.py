@@ -13,9 +13,10 @@ from astropy.cosmology import units as cu
 from astropy.cosmology._src.flrw import base
 from astropy.units.core import _normalize_equivalencies
 
-from ._config import acceleration_enabled
+from ._config import acceleration_enabled, record_dispatch
 
 _NAME = "critical_density0"
+_OPERATION = "cosmology.original.FlatLambdaCDM.critical_density0"
 _REFERENCE = base.FLRW.critical_density0
 _CGS = u.cgs
 _GRAVITY = base.const.G
@@ -79,7 +80,7 @@ class _Conversion:
             and frozenset(map(id, _CGS.bases)) == self.bases
         )
 
-    def calculate(self, model):
+    def calculate(self, model, *, scoped=False):
         # Keep the order, constants and Quantity arithmetic of FLRW.critical_density0.
         q = 3 * model.H0**2 / (8 * base.pi * base.const.G)
         if self.unit is None:
@@ -87,10 +88,16 @@ class _Conversion:
             self.bases = frozenset(map(id, _CGS.bases))
             self.unit = q.unit.cgs
             self.searches += 1
+            if scoped:
+                record_dispatch(_OPERATION, "astropy", "CGS unit search")
         elif self._unchanged():
             self.hits += 1
+            if scoped:
+                record_dispatch(_OPERATION, "cache", "CGS unit reuse")
         else:
             self.fallbacks += 1
+            if scoped:
+                record_dispatch(_OPERATION, "astropy", "CGS namespace changed")
             return q.cgs
         # As in Quantity.cgs, division constructs a fresh output unit. Nothing
         # returned to a caller aliases the stored composite or its lists.
@@ -139,8 +146,9 @@ class DensityScope:
                 and threading.current_thread() is threading.main_thread()
                 and _eligible(model)
             ):
-                return self.conversion.calculate(model)
+                return self.conversion.calculate(model, scoped=True)
             self.conversion.fallbacks += 1
+            record_dispatch(_OPERATION, "astropy", "outside density scope or domain")
             return super(FlatLambdaCDM, model).critical_density0
 
         density.__set_name__(FlatLambdaCDM, _NAME)

@@ -27,6 +27,11 @@ with rastropy.reuse_density_units() as audit:
 print(audit.snapshot())
 ```
 
+Within `rastropy.capture_dispatch()` the scope labels the first search
+as `astropy` and subsequent reuses as `cache`. Changing the registry can
+cause delegation. For a derived quantity, the unit reuse count describes
+only its conversion step.
+
 This optimization runs in the Python interface of the Rust-backed package.
 The scoped form temporarily shadows the inherited `critical_density0`
 cached property on the original class. It keeps imported class aliases

@@ -216,11 +216,16 @@ def test_one_unit_search_for_many_hubble_values(monkeypatch):
         return original(unit, system)
 
     monkeypatch.setattr(u.UnitBase, "to_system", counted)
-    with r.reuse_density_units() as scope:
+    with r.capture_dispatch() as dispatch, r.reuse_density_units() as scope:
         for h in np.linspace(1, 200, 101):
             Original(h, 0.3)
     assert len(calls) == 1
     assert scope.snapshot()["hits"] == 100
+    operation = "cosmology.original.FlatLambdaCDM.critical_density0"
+    assert dispatch == {
+        (operation, "astropy", "CGS unit search"): 1,
+        (operation, "cache", "CGS unit reuse"): 100,
+    }
 
 
 def test_scoped_hubble_domain_and_seeded_sweep():
