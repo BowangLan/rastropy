@@ -46,7 +46,7 @@ the private derivative wrapper itself bypasses the scope.
   weight vector must be aligned contiguous native float64 ndarrays with
   matching lengths and no dtype metadata. At least 256 samples and at
   most 33,554,432 Jacobian entries are eligible. Coordinates and weights
-  may be either signed zero or finite with absolute value from 10⁻⁸ to
+  may be either signed zero or finite with absolute value from 10⁻¹⁶ to
   10⁶ inclusive. Upstream unit stripping and filtering remain Astropy's
   responsibility. Unsupported calls execute the original wrapper.
 * Enter once on the main thread in a synchronous region. A temporary
@@ -103,3 +103,13 @@ uncertainty estimates, warnings, failure behavior and restoration. They
 cover a finite set of inputs. Timing, allocation failures, pointer
 addresses, traceback locations, sticky floating-point flags, arbitrary
 user hooks and changes to dependency internals are outside that claim.
+
+[Independent finite checks](../tests/test_polynomial_identities.py)
+expand each basis with integer coefficients and rational arithmetic at
+the 17 multiples of ¼ from −2 through 2. They exercise every degree
+and both memory layouts. For this grid ordinary, Chebyshev and Hermite
+results are exact as rational numbers. The Legendre comparisons allow
+relative error at most 2⁻⁵⁰, with exact agreement at zero. This bound
+is specific to the finite check. Comparisons with Astropy still require
+identical bytes. Boundary tests include a real solar atlas coordinate
+near 3.92 × 10⁻¹² and the adjacent representable value below 10⁻¹⁶.

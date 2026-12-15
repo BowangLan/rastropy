@@ -59,10 +59,13 @@ def args(cls, degree, length, weighted):
     m.sync_constraints = False
     x = rng.uniform(-5, 5, length)
     x[:10] = [-0.0, 0.0, -1.0, 1.0, 0.5, -0.5, 1e6, -1e-8, -1e6, 1e-8]
+    # The full solar atlas has a sample very close to the scaled origin.
+    x[10:15] = [1e-16, -1e-16, float.fromhex("0x1.13bcp-38"), 1e-12, -1e-13]
     y = rng.normal(size=length)
     w = rng.uniform(1, 3, length) if weighted else None
     if weighted:
-        w[:6] = [-0.0, 0.0, -1.0, 1.0, 1e-8, 1e6]
+        w[:6] = [-0.0, 0.0, -1.0, 1.0, 1e-16, 1e6]
+        w[10:12] = [1e-16, -1e-16]
         w.flags.writeable = False
     x.flags.writeable = False
     return [m.parameters, m, w, x, y]
@@ -185,7 +188,7 @@ def test_delegation_warnings_and_errors(case):
         a[-1] = a[-1][:10]
     elif case in {"nan", "negative_inf", "too_small", "too_large"}:
         a[3] = a[3].copy()
-        a[3][-1] = {"nan": np.nan, "negative_inf": -np.inf, "too_small": 1e-9, "too_large": 1e220}[
+        a[3][-1] = {"nan": np.nan, "negative_inf": -np.inf, "too_small": 1e-17, "too_large": 1e220}[
             case
         ]
     elif case == "weight_nan":
@@ -295,7 +298,15 @@ def test_private_invalid_shapes_and_values():
     ]:
         with pytest.raises(ValueError):
             _native.polynomial_jacobian(a, family, degree, weights)
-    for v in [1e-9, 1e7, -1e-12, np.nan, np.inf, -np.inf, np.finfo(float).smallest_subnormal]:
+    for v in [
+        np.nextafter(1e-16, 0),
+        1e7,
+        -1e-17,
+        np.nan,
+        np.inf,
+        -np.inf,
+        np.finfo(float).smallest_subnormal,
+    ]:
         a = x.copy()
         a[-1] = v
         assert _native.polynomial_jacobian(a, 0, 3, x) is None

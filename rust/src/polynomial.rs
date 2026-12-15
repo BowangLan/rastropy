@@ -22,7 +22,7 @@ fn bounded(xs: &[f64]) -> bool {
     // Integer comparison also rejects signaling NaNs and flushed subnormals.
     xs.iter().all(|v| {
         let magnitude = v.to_bits() & (u64::MAX >> 1);
-        magnitude == 0 || (1e-8_f64.to_bits()..=1e6_f64.to_bits()).contains(&magnitude)
+        magnitude == 0 || (1e-16_f64.to_bits()..=1e6_f64.to_bits()).contains(&magnitude)
     })
 }
 
@@ -119,10 +119,10 @@ mod tests {
 
     #[test]
     fn bounds_in_bits() {
-        assert!(bounded(&[-1e6, -1e-8, -0.0, 0.0, 1e-8, 1e6]));
+        assert!(bounded(&[-1e6, -1e-16, -0.0, 0.0, 1e-16, 1e6]));
         for bits in [
             1,
-            1e-8_f64.to_bits() - 1,
+            1e-16_f64.to_bits() - 1,
             1e6_f64.to_bits() + 1,
             f64::INFINITY.to_bits(),
             f64::INFINITY.to_bits() + 1,
