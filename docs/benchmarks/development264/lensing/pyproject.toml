@@ -1,0 +1,16 @@
+[project]
+name = "rastropy-lens-validation"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "astropy==7.2.4",
+    "scipy==1.17.1",
+    "numpy==2.4.6",
+    "matplotlib==3.10.9",
+    "corner==2.2.3",
+    "lenstronomy==1.14.1",
+    "hierarc==1.1.2",
+    "emcee==3.1.6",
+    "pandas==3.1.2",
+    "pytest>=8.4,<10",
+]
