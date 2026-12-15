@@ -58,6 +58,8 @@ _FUNCTIONS = (
     (np.ma.sum, "ma.sum"),
     (np.ma.min, "ma.min"),
     (np.ma.max, "ma.max"),
+    (np.ma.std, "ma.std"),
+    (np.ma.var, "ma.var"),
     (np.nanmedian, "nanmedian"),
     (np.nanmean, "nanmean"),
 )
@@ -255,6 +257,29 @@ def _metadata_safe(parent):
     return True
 
 
+def _mask_bytes(column):
+    """Inspect ordinary mask storage without evaluating a subclass or filling data."""
+    from astropy.table.column import BaseColumn
+
+    raw = vars(column)
+    mask = raw.get("_mask")
+    if (
+        astropy.__version__ != "7.2.4"
+        or column.dtype.metadata is not None
+        or raw.get("_baseclass") is not BaseColumn
+        or raw.get("_hardmask") is not False
+        or raw.get("_isfield") is not False
+        or type(raw.get("indices")) is not list
+        or raw["indices"]
+        or type(mask) is not np.ndarray
+        or mask.dtype != np.bool_
+        or mask.dtype.metadata is not None
+        or mask.shape != column.shape
+    ):
+        return None
+    return np.ascontiguousarray(mask.view(np.uint8))
+
+
 def _missing_reduction(column, values, indices, operation):
     """Missing-value callbacks have distinct dtype, warning and mask rules."""
     if np.__version__ != _F32_REFERENCE_NUMPY or np.getbufsize() != _F32_REFERENCE_BUFFER:
@@ -275,23 +300,30 @@ def _missing_reduction(column, values, indices, operation):
         # entire column, including warning order and any warning-as-error.
         return None if result is None else result[0]
     if masked:
-        if operation in ("median", "std", "var"):
+        if operation == "median":
             return None
-        mask = vars(column).get("_mask")
-        if type(mask) is not np.ndarray or mask.dtype != np.bool_ or mask.shape != values.shape:
+        flags = _mask_bytes(column)
+        if flags is None:
             return None
-        flags = np.ascontiguousarray(mask.view(np.uint8))
     else:
+        if operation in ("ma.std", "ma.var"):
+            return None
         flags = np.zeros(values.size, dtype=np.uint8)
     name = operation.removeprefix("ma.")
+    if name in ("mad_std", "median_absolute_deviation"):
+        name = "mad"
     reduced = _native.segmented_masked_reduce(values, indices[:-1], flags, name)
-    if reduced is None or (name == "mean" and masked):
+    if reduced is None or (masked and name in ("mean", "std", "var")):
         return reduced
     return reduced.astype(values.dtype, copy=False)
 
 
 def _sigma_reduce(column, indices):
-    if type(column) is not Column or column.ndim != 1 or column.dtype.metadata is not None:
+    if (
+        type(column) not in (Column, MaskedColumn)
+        or column.ndim != 1
+        or column.dtype.metadata is not None
+    ):
         return None
     kind, size = column.dtype.kind, column.dtype.itemsize
     if kind == "f" and size == 4:
@@ -303,7 +335,13 @@ def _sigma_reduce(column, indices):
     else:
         return None
     values = np.require(np.asarray(column), dtype=dtype, requirements=["C", "A"])
-    result = reduce(values, indices)
+    if type(column) is MaskedColumn:
+        flags = _mask_bytes(column)
+        if flags is None:
+            return None
+        result = reduce(values, indices, mask=flags)
+    else:
+        result = reduce(values, indices)
     return None if result is None else _result_column(column, result[0])
 
 
@@ -322,7 +360,7 @@ def _reduce_column(column, indices, operation):
         or column.dtype.kind != "f"
         or column.dtype.itemsize not in (4, 8)
         or (type(column) is Column and operation in ("mean", "sum"))
-        or (mad and (type(column) is not Column or column.dtype.metadata is not None))
+        or (mad and column.dtype.metadata is not None)
     ):
         return None
     if column.dtype.itemsize == 4:
@@ -349,6 +387,11 @@ def _reduce_column(column, indices, operation):
 
 
 def _result_column(column, reduced):
+    # A MaskedColumn built from the reference list ultimately has a
+    # NumPy-owned data buffer. PyO3 vectors have a capsule owner. This is
+    # observable on direct ColumnGroups results, before any Table copy.
+    if type(column) is MaskedColumn and not reduced.flags.owndata:
+        reduced = reduced.copy()
     out = column.__class__(reduced)
     # Same attribute transfer as Astropy's ColumnGroups.aggregate. The final
     # Table constructor performs the reference's column/table copying behavior.
@@ -362,18 +405,36 @@ def _result_column(column, reduced):
 
 def _aggregate_column(groups, func, reference, allowed_parent_types):
     """Scoped ColumnGroups path for a single default statistical callback."""
-    from astropy.table.column import ColumnInfo
+    from astropy.table.column import ColumnInfo, MaskedColumnInfo
 
     column = groups.parent_column
+    masked = type(column) is MaskedColumn
     if (
         acceleration_enabled()
-        and type(column) is Column
+        and (type(column) is Column or masked)
         and np.geterr() == _DEFAULT_ERRORS
-        and (operation := _sigma_operation(func) or _biweight_operation(func)) is not None
         and (groups.parent_table is None or type(groups.parent_table) in allowed_parent_types)
-        and type(vars(column).get("info")) is ColumnInfo
+        and type(vars(column).get("info")) is (MaskedColumnInfo if masked else ColumnInfo)
         and _plain_metadata(vars(column).get("_meta"), set(), [4096])
     ):
+        operation = _sigma_operation(func)
+        if masked:
+            operation = (
+                operation
+                or _mad_operation(func)
+                or next(
+                    (
+                        name
+                        for f, name in _FUNCTIONS
+                        if f is func and name in ("std", "var", "ma.std", "ma.var")
+                    ),
+                    None,
+                )
+            )
+        else:
+            operation = operation or _biweight_operation(func)
+        if operation is None:
+            return reference(func)
         indices = _checked_partition(groups.indices, len(column))
         if indices is not None:
             out = _reduce_column(column, indices, operation)

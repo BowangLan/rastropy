@@ -332,6 +332,7 @@ class _TableAccelerationScope:
                 "_NAN_STATS",
                 "_mad_operation",
                 "_MAD_CALLBACKS",
+                "_mask_bytes",
                 "_missing_reduction",
                 "_metadata_safe",
                 "_plain_metadata",
@@ -395,6 +396,7 @@ class _TableAccelerationScope:
             "_biweight_operation",
             "_sigma_reduce",
             "_mad_operation",
+            "_mask_bytes",
             "_missing_reduction",
             "_metadata_safe",
             "_plain_metadata",
@@ -651,7 +653,8 @@ def accelerate_tables(*, aggregate=False, columns=False):
     """Temporarily accelerate existing original Astropy Table/QTable objects.
 
     Grouping is enabled. ``aggregate=True`` enables guarded table group reducers.
-    ``columns=True`` enables default sigma_clipped_stats on ColumnGroups.
+    ``columns=True`` enables selected ColumnGroups callbacks, including
+    sigma_clipped_stats and standard and robust scatter on MaskedColumn.
     Requires Astropy7.2.4 and enter/exit on the same main thread and Context.
     Original classes/groups properties stay intact. No global patch is installed
     until entry, and exit restores owned methods even after body errors/drift.

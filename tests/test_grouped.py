@@ -212,7 +212,9 @@ def test_column_domains_keep_reference_numerics_and_warnings(case, func):
         assert_result(actual, expected, func)
     # median is safe for ordinary constant and large-offset finite columns.
     f32_supported = case == "float32" and np.__version__ == "2.5.5" and np.getbufsize() == 8192
-    if not ((func is np.median and case in {"constant", "offset"}) or f32_supported):
+    if case == "masked" and func in (np.std, np.var) and np.__version__ == "2.5.5":
+        assert routes["table.groups.aggregate", "rust", func.__name__] == 2
+    elif not ((func is np.median and case in {"constant", "offset"}) or f32_supported):
         assert any(backend == "astropy" for op, backend, reason in routes)
 
 

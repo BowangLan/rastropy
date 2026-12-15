@@ -164,7 +164,7 @@ def test_callbacks_and_state(cls, fn, dtype):
 )
 def test_edges(dtype, fn, variant):
     cls = QTable if variant == "quantity" else Table
-    ok = variant in ("max", "limit", "adjacent", "ties", "readonly", "extra")
+    ok = variant in ("max", "limit", "adjacent", "ties", "readonly", "extra", "mask")
     _, _, seen = pair(lambda: catalog(cls, dtype, variant=variant), fn, ok)
     if variant == "extra":
         assert len(seen) == 1 and seen[0][0] is AstropyUserWarning

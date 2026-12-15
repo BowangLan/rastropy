@@ -216,7 +216,7 @@ def test_masked_binding_boundaries_readonly_and_rejections(dtype):
     for bad in ([1, 1, 1, 0, 0], [2, 0, 0, 0, 0], [0] * 5):
         assert op(data, starts, np.asarray(bad, dtype="u1"), "sum") is None
     with pytest.raises(ValueError, match="operation"):
-        op(data, starts, flags, "var")
+        op(data, starts, flags, "unknown")
     with pytest.raises(ValueError):
         op(data[::-1], starts, flags, "median")
     assert op(np.ones(4097, dtype=dtype), starts[:1], np.zeros(4097, dtype="u1"), "mean") is None

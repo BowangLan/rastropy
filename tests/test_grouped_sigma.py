@@ -262,6 +262,9 @@ def test_unsupported_inputs_and_warnings(variant):
             t["mag"][-1] = dict(nan=np.nan, inf=np.inf, tiny=2.0**-21, huge=2.0**49)[variant]
         elif variant == "mask":
             t["mag"] = MaskedColumn(t["mag"], mask=np.arange(len(t)) % 6 == 2)
+            # A completely masked singleton requires Astropy's tuple of
+            # masked constants, including any warning during assembly.
+            assert np.logical_and.reduceat(t["mag"].mask, t.groups.indices[:-1]).any()
         elif variant == "integer64":
             t["mag"] = np.arange(len(t), dtype=np.int64)
         elif variant == "strings":

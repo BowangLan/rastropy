@@ -86,14 +86,35 @@ struct Work<T> {
 fn clip<T: Sample>(
     work: &mut Work<T>,
     values: &[T],
+    mask: Option<&[u8]>,
     mut trace: Option<&mut [T]>,
 ) -> Option<[T; 3]> {
-    if values.is_empty() || values.len() > LIMIT || !values.iter().all(|x| x.valid()) {
+    if values.is_empty() || values.len() > LIMIT {
         return None;
     }
     let current = &mut work.current;
     current.clear();
-    current.extend_from_slice(values);
+    if let Some(flags) = mask {
+        // SigmaClip._sigmaclip_noaxis removes masked positions before
+        // isfinite, keeping visit order even for hidden NaNs and infinities.
+        if flags.len() != values.len() {
+            return None;
+        }
+        for (&v, &flag) in values.iter().zip(flags) {
+            match flag {
+                0 => current.push(v),
+                1 => (),
+                _ => return None,
+            }
+        }
+    } else {
+        current.extend_from_slice(values);
+    }
+    // All-masked groups produce a tuple of masked constants. Column
+    // assembly can then change dtype or warn, so defer the entire column.
+    if current.is_empty() || !current.iter().all(|x| x.valid()) {
+        return None;
+    }
     for pass in 0..PASSES {
         let result = T::summarize(current, &mut work.scratch)?;
         let (lo, hi) = T::limits(result[1], result[2]);
@@ -130,9 +151,14 @@ fn run<'py, T: Sample + Default>(
     values: PyReadonlyArray1<'py, T>,
     boundaries: PyReadonlyArray1<'py, isize>,
     audit: bool,
+    mask: Option<PyReadonlyArray1<'py, u8>>,
 ) -> PyResult<Output<'py, T>> {
     let x = checked(&values)?;
     let b = checked(&boundaries)?;
+    let flags = mask.as_ref().map(checked).transpose()?;
+    if flags.is_some_and(|m| m.len() != x.len()) {
+        return Err(PyValueError::new_err("one mask byte per value required"));
+    }
     if b.len() < 2
         || b[0] != 0
         || b.last().copied() != Some(x.len() as isize)
@@ -167,7 +193,8 @@ fn run<'py, T: Sample + Default>(
             let steps = logs
                 .as_deref_mut()
                 .map(|s| &mut s[k * 3 * PASSES..(k + 1) * 3 * PASSES]);
-            let Some(summary) = clip(&mut work, &x[span[0] as usize..span[1] as usize], steps)
+            let rows = span[0] as usize..span[1] as usize;
+            let Some(summary) = clip(&mut work, &x[rows.clone()], flags.map(|m| &m[rows]), steps)
             else {
                 return Ok(None);
             };
@@ -177,24 +204,26 @@ fn run<'py, T: Sample + Default>(
     Ok(Some((out, history)))
 }
 
-#[pyfunction(signature=(values, boundaries, audit=false))]
+#[pyfunction(signature=(values, boundaries, audit=false, *, mask=None))]
 pub fn segmented_sigma_f32<'py>(
     py: Python<'py>,
     values: PyReadonlyArray1<'py, f32>,
     boundaries: PyReadonlyArray1<'py, isize>,
     audit: bool,
+    mask: Option<PyReadonlyArray1<'py, u8>>,
 ) -> PyResult<Output<'py, f32>> {
-    run(py, values, boundaries, audit)
+    run(py, values, boundaries, audit, mask)
 }
 
-#[pyfunction(signature=(values, boundaries, audit=false))]
+#[pyfunction(signature=(values, boundaries, audit=false, *, mask=None))]
 pub fn segmented_sigma_f64<'py>(
     py: Python<'py>,
     values: PyReadonlyArray1<'py, f64>,
     boundaries: PyReadonlyArray1<'py, isize>,
     audit: bool,
+    mask: Option<PyReadonlyArray1<'py, u8>>,
 ) -> PyResult<Output<'py, f64>> {
-    run(py, values, boundaries, audit)
+    run(py, values, boundaries, audit, mask)
 }
 
 #[cfg(test)]
@@ -202,11 +231,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn mask_precedes_finite_check_and_does_not_mutate_samples() {
+        let mut work = Work::default();
+        let data = [f64::NAN, -1., f64::INFINITY, 0., -1., 6.];
+        let flags = [1, 0, 1, 1, 0, 0];
+        let masked = clip(&mut work, &data, Some(&flags), None);
+        assert_eq!(masked, clip(&mut work, &[-1., -1., 6.], None, None));
+        assert!(masked.is_some());
+        for m in [&[1u8; 6][..], &[0; 6], &[1; 5], &[1, 0, 1, 2, 0, 0]] {
+            assert!(clip(&mut work, &data, Some(m), None).is_none());
+        }
+        assert_eq!(masked, clip(&mut work, &data, Some(&flags), None));
+    }
+
+    #[test]
     fn cascade_after_last_pass() {
         let mut x = vec![0.0; 64];
         x.extend([1.0, 10.0, 100.0, 1e3, 1e4, 1e5]);
         let mut steps = [f64::NAN; 15];
-        let result = clip(&mut Work::default(), &x, Some(&mut steps)).unwrap();
+        let result = clip(&mut Work::default(), &x, None, Some(&mut steps)).unwrap();
         assert_eq!(
             steps.chunks(3).map(|p| p[2]).collect::<Vec<_>>(),
             [69., 68., 67., 66., 65.]
@@ -222,12 +265,17 @@ mod tests {
         let mut x = [0.0f32; 18];
         x[0] = -3.;
         x[17] = 3.;
-        assert_eq!(clip(&mut work, &x, None), Some([0., 0., 1.]));
+        assert_eq!(clip(&mut work, &x, None, None), Some([0., 0., 1.]));
         assert_eq!(
-            clip(&mut work, &[-0.], None).unwrap().map(f32::to_bits),
+            clip(&mut work, &[-0.], None, None)
+                .unwrap()
+                .map(f32::to_bits),
             [0, 0, 0]
         );
-        assert_eq!(clip(&mut work, &[2.; LIMIT], None), Some([2., 2., 0.]));
+        assert_eq!(
+            clip(&mut work, &[2.; LIMIT], None, None),
+            Some([2., 2., 0.])
+        );
         for x in [
             &[][..],
             &[f32::NAN],
@@ -235,7 +283,7 @@ mod tests {
             &[1e-9],
             &[1.; LIMIT + 1],
         ] {
-            assert!(clip(&mut work, x, None).is_none());
+            assert!(clip(&mut work, x, None, None).is_none());
         }
     }
 
@@ -243,7 +291,7 @@ mod tests {
     fn analytic_linear_cases() {
         for n in 1..=LIMIT {
             let x: Vec<_> = (0..n).map(|i| i as f64).collect();
-            let r = clip(&mut Work::default(), &x, None).unwrap();
+            let r = clip(&mut Work::default(), &x, None, None).unwrap();
             let last = (n - 1) as f64;
             assert_eq!(r, [last / 2., last / 2., (last * (last + 2.) / 12.).sqrt()]);
         }

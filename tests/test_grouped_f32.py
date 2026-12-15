@@ -486,10 +486,10 @@ def test_mixed_payload_routing_retains_reference_masks_units_and_dtype(cls, func
     # is itself a valid numeric payload. Both must retain reference construction.
     actual, routes, warns = compare(grouped, func)
     backends = routes_for_aggregate(routes)
-    if cls is Table and NATIVE_VERSION and func in (np.min, np.max):
+    if cls is Table and NATIVE_VERSION and func in (np.min, np.max, np.std, np.var):
         assert backends == {"rust"}
     else:
-        # Masked ordinary median/variance/std or a QTable Quantity.
+        # Masked ordinary median or a QTable Quantity.
         assert "astropy" in backends
     if NATIVE_VERSION:
         assert "rust" in backends

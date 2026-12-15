@@ -10,23 +10,33 @@ use pyo3::{
 #[derive(Clone, Copy)]
 enum Reducer {
     Median,
+    Mad,
     Sum,
     Mean,
+    Variance,
+    Std,
     Min,
     Max,
 }
 
 trait Photometry: Kernel + Into<f64> {
     fn sum(group: &[Self]) -> f64;
+    fn deviation(self, center: Self) -> Self;
 }
 
 impl Photometry for f64 {
+    fn deviation(self, center: Self) -> Self {
+        (self - center).abs()
+    }
     fn sum(group: &[Self]) -> f64 {
         0.0 + crate::pairwise_sum(group)
     }
 }
 
 impl Photometry for f32 {
+    fn deviation(self, center: Self) -> Self {
+        (self - center).abs()
+    }
     fn sum(group: &[Self]) -> f64 {
         crate::grouped_f32::numpy_sum_f32(group) as f64
     }
@@ -39,6 +49,11 @@ fn reduce<T: Photometry>(
     op: Reducer,
     output: &mut Vec<f64>,
 ) -> Option<()> {
+    let scatter = matches!(op, Reducer::Variance | Reducer::Std | Reducer::Mad);
+    if scatter && !crate::short_stack_mad::short_stack_fp_supported() {
+        return None;
+    }
+    let mut squares = Vec::new();
     // inputs() already checked strict starts and the resource limits. No
     // Python buffer or Python-owned iterator survives into this loop.
     for (i, &start) in starts.iter().enumerate() {
@@ -51,6 +66,12 @@ fn reduce<T: Photometry>(
         for j in 0..group.len() {
             let flag = mask[start as usize + j];
             if flag == 1 {
+                // Unlike SigmaClip, masked arithmetic can evaluate hidden
+                // slots before restoring the mask. Leave exceptional payloads
+                // to NumPy instead of silently dropping a possible warning.
+                if scatter && (!group[j].supported() || group[j].is_nan()) {
+                    return None;
+                }
                 group[j] = T::zero();
                 continue;
             }
@@ -58,7 +79,10 @@ fn reduce<T: Photometry>(
             if flag != 0 || !value.supported() || value.is_nan() {
                 return None;
             }
-            if !matches!(op, Reducer::Mean | Reducer::Sum) {
+            if matches!(
+                op,
+                Reducer::Median | Reducer::Mad | Reducer::Min | Reducer::Max
+            ) {
                 group[count] = value;
             }
             count += 1;
@@ -69,10 +93,42 @@ fn reduce<T: Photometry>(
         }
         let value = match op {
             Reducer::Median => T::median(&mut group[..count])?.into(),
+            Reducer::Mad => {
+                // Both medians use the sorted multiset of valid values.
+                // The first selection may freely permute the compact prefix.
+                let valid = &mut group[..count];
+                let center = T::median(valid)?;
+                for x in valid.iter_mut() {
+                    *x = x.deviation(center);
+                }
+                T::median(valid)?.into()
+            }
             Reducer::Sum => T::sum(group),
             // MaskedArray.mean divides the dtype-precision sum by an intp
             // scalar. Even for f32 input this division returns f64.
             Reducer::Mean => T::sum(group) / count as f64,
+            Reducer::Variance | Reducer::Std => {
+                // MaskedArray.var subtracts its keepdims mean, promoted to
+                // float64 by the intp count even when the initial sum is f32.
+                // Zeroes stay at the masked indices in BOTH pairwise trees.
+                let mean = T::sum(group) / count as f64;
+                squares.clear();
+                let flags = &mask[start as usize..stop];
+                squares.extend(group.iter().zip(flags).map(|(&x, &flag)| {
+                    if flag == 0 {
+                        let delta = x.into() - mean;
+                        delta * delta
+                    } else {
+                        0.0
+                    }
+                }));
+                let variance = (0.0 + crate::pairwise_sum(&squares)) / count as f64;
+                if matches!(op, Reducer::Std) {
+                    variance.sqrt()
+                } else {
+                    variance
+                }
+            }
             Reducer::Min | Reducer::Max => {
                 let valid = group[..count].iter().copied().map(Into::<f64>::into);
                 let value = if matches!(op, Reducer::Min) {
@@ -136,6 +192,9 @@ pub fn segmented_masked_reduce<'py>(
 ) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
     let operation = match operation {
         "median" => Reducer::Median,
+        "mad" => Reducer::Mad,
+        "var" => Reducer::Variance,
+        "std" => Reducer::Std,
         "mean" => Reducer::Mean,
         "sum" => Reducer::Sum,
         "min" => Reducer::Min,
@@ -194,6 +253,57 @@ mod tests {
             let mut data = input;
             reduce(&mut data, &[0, 1, 0, 0, 0, 0, 0, 0], &[0], op, &mut output).unwrap();
             assert_eq!(output, [expected]);
+        }
+    }
+
+    #[test]
+    fn scatter_exhausts_small_validity_patterns() {
+        let x = [3f32, -6., 1., 4., 8., 3., -2., 0.];
+        for bits in 0..=255 {
+            let flags: [u8; 8] = std::array::from_fn(|i| ((bits >> i) & 1) as u8);
+            let mut data: Vec<f64> = x
+                .iter()
+                .zip(flags)
+                .filter(|(_, flag)| *flag == 0)
+                .map(|(&y, _)| y as f64)
+                .collect();
+            for op in [Std, Variance, Mad] {
+                let mut output = vec![];
+                let mut copy = x;
+                let got = reduce(&mut copy, &flags, &[0], op, &mut output);
+                if data.is_empty() {
+                    assert!(got.is_none());
+                    continue;
+                }
+                got.unwrap();
+                let n = data.len();
+                let mean = data.iter().sum::<f64>() / n as f64;
+                // In this eight-lane case the reference tree has three
+                // levels, even when only a few visits survive. A linear
+                // sum changes the last bit for 35 of the 255 valid masks.
+                let q: [f64; 8] = std::array::from_fn(|i| {
+                    if flags[i] == 0 {
+                        (f64::from(x[i]) - mean).powi(2)
+                    } else {
+                        0.0
+                    }
+                });
+                let var =
+                    (((q[0] + q[1]) + (q[2] + q[3])) + ((q[4] + q[5]) + (q[6] + q[7]))) / n as f64;
+                let expected = match op {
+                    Variance => var,
+                    Std => var.sqrt(),
+                    Mad => {
+                        data.sort_by(f64::total_cmp);
+                        let center = (data[(n - 1) / 2] + data[n / 2]) * 0.5;
+                        let mut dev = data.iter().map(|x| (x - center).abs()).collect::<Vec<_>>();
+                        dev.sort_by(f64::total_cmp);
+                        (dev[(n - 1) / 2] + dev[n / 2]) * 0.5
+                    }
+                    _ => unreachable!(),
+                };
+                assert_eq!(output, [expected]);
+            }
         }
     }
 }
