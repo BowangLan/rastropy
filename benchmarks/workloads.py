@@ -26,6 +26,7 @@ from .sky_match import MATCH_CASES, build_match
 from .sky_search import SEARCH_CASES, build_search
 from .time_input import CASE as TIME_INPUT
 from .time_input import build_time_input
+from .unit_system import SYSTEM_CASES, build_system
 
 TIERS = {
     "smoke": (2_000, 128, 17),
@@ -573,6 +574,7 @@ def build(
         or name in MATCH_CASES
         or name == TIME_INPUT
         or name == MODEL_GRID
+        or name in SYSTEM_CASES
     ):
         if any(
             v is not None
@@ -589,6 +591,8 @@ def build(
                 ztf_row_groups,
             )
         ):
+            if name in SYSTEM_CASES:
+                raise ValueError("unit system cases use fixed shapes")
             if name == MODEL_GRID:
                 raise ValueError("cosmology proposals use fixed, generated shapes")
             if name == TIME_INPUT:
@@ -602,6 +606,8 @@ def build(
             if name in QUANTITY_CASES:
                 raise ValueError("Quantity cases use predefined shapes and separate SDSS inputs")
             raise ValueError("fixed-width cases use predefined shapes and separate SDSS inputs")
+        if name in SYSTEM_CASES:
+            return build_system(name, tier, seed, sdss_dr7)
         if name == MODEL_GRID:
             if sdss_dr7 is not None:
                 raise ValueError("cosmology proposals use generated parameters")

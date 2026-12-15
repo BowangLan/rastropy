@@ -48,6 +48,8 @@ from .sky_search import SEARCH_CASES
 from .sky_search import estimate as estimate_search
 from .time_input import CASE as TIME_INPUT
 from .time_input import estimate as estimate_time_input
+from .unit_system import SYSTEM_CASES
+from .unit_system import estimate as estimate_system
 from .workloads import CASES, EVENT_ROWS, GROUP_EPOCHS, TIERS, TRANSIT_GRIDS, build, catalog_layout
 
 
@@ -1195,6 +1197,8 @@ def _estimate(
             raise ValueError("image FITS primary HDU must contain a 2D image")
         image_shape = (header["NAXIS2"], header["NAXIS1"])
         observed_bytes = math.prod(image_shape) * abs(header["BITPIX"]) // 8
+    if case in SYSTEM_CASES:
+        return estimate_system(case, tier)
     if case == MODEL_GRID:
         return estimate_grid(tier)
     if catalog_fits and case.startswith("cosmology"):
@@ -1345,6 +1349,7 @@ def main():
         | KEPLER_CASES
         | {TIME_INPUT: "Read NumPy timestamps"}
         | {MODEL_GRID: GRID_DESCRIPTION}
+        | SYSTEM_CASES
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1426,6 +1431,7 @@ def main():
         | KEPLER_CASES
         | {TIME_INPUT: "Read NumPy timestamps"}
         | {MODEL_GRID: GRID_DESCRIPTION}
+        | SYSTEM_CASES
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
