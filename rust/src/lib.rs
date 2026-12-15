@@ -49,6 +49,7 @@ mod index_dense;
 mod index_lookup;
 mod index_order;
 mod lomb_scargle;
+mod metadata_copy;
 mod nan_segmented;
 mod parquet;
 mod polynomial;
@@ -542,6 +543,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
+    module.add_function(wrap_pyfunction!(metadata_copy::metadata_copy, module)?)?;
     module.add_function(wrap_pyfunction!(
         default_mean::default_nanmean_prepare,
         module

@@ -77,6 +77,11 @@ some scopes. Use `rastropy.use_backend("astropy")` as a context manager
 to compare against delegated behavior, or set
 `RASTROPY_DISABLE_ACCELERATION=1` before running a program.
 
+For tables with long lists of exposure or event identifiers in `meta`,
+use [metadata copying](docs/metadata-copies.md). The local `Table.copy()`
+and `QTable.copy()` can batch these copies in Rust. Existing scripts
+can keep Astropy imports and opt in with `--scope metadata-copies`.
+
 For batches of integer catalog IDs, add an index with
 `catalog.add_index("objectid")` and use `catalog.loc[ids]` or
 `catalog.loc_indices[ids]` inside `with rastropy.accelerate_index_lookup():`.

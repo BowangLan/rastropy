@@ -1,0 +1,24 @@
+[project]
+name = "rastropy-crab-metadata"
+version = "0.0.0"
+requires-python = "==3.12.16"
+dependencies = [
+  "gammapy==2.2",
+  "astropy==7.2.4",
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "matplotlib==3.11.2",
+  "astropy-iers-data==0.2026.11.30.0.36.9",
+  "pyerfa==2.0.1.5",
+  "regions>=0.9.0,!=0.12",
+  "iminuit>=2.26.0",
+  "pydantic==2.14.4",
+  "PyYAML==6.0.4",
+  "click==8.5.1",
+  "requests==2.34.2",
+  "tqdm",
+  "ipython==9.19.1",
+]
+
+[tool.uv]
+package = false

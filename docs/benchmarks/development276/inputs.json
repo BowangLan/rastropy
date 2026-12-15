@@ -1,0 +1,30 @@
+{
+  "hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023523.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023523.fits.gz",
+    "a661f489cd2241ebdafbda8f40c59f1ae76fe2b9331ccf6b25dede3751dbc08c"
+  ],
+  "hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023526.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023526.fits.gz",
+    "fee41e52877cf4faf907ff1bb80c8db1f70d85e12e97fb65b8d6968b18b164cd"
+  ],
+  "hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023559.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023559.fits.gz",
+    "27dc9e51e3592adbc15817137b41e806a0a32ab00cc4826c4df01d22ebdd5c28"
+  ],
+  "hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023592.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/data/hess_dl3_dr1_obs_id_023592.fits.gz",
+    "79df8ee6bece9b2ee01760091e2cbe70b7d20026094308aace0b10f471dfa230"
+  ],
+  "hess-dl3-dr1/hdu-index.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/hdu-index.fits.gz",
+    "8fa116b78658319ce744e22794d1054cd18476c363c67ec707dd28d1c02c46c7"
+  ],
+  "hess-dl3-dr1/obs-index.fits.gz": [
+    "https://raw.githubusercontent.com/gammapy/gammapy-data/ee0df6ec99ae854b4f6ced884574782103e0d7b5/hess-dl3-dr1/obs-index.fits.gz",
+    "f44f788d37147439ff03bca3fd1144f8b1d3ecd7caae292ff7592ff7e6b1a8b9"
+  ],
+  "spectral_analysis.py": [
+    "https://raw.githubusercontent.com/gammapy/gammapy/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py",
+    "c581020b916a7e0c0c3c7cc953a5f5a20c0819c3d79bfb52e8833a918903c85a"
+  ]
+}

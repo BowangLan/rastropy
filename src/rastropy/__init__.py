@@ -40,6 +40,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
+    "accelerate_metadata_copies",
     "accelerate_observing",
     "accelerate_polynomial_fits",
     "accelerate_quantities",
@@ -344,6 +345,13 @@ def reuse_unit_systems():
     from ._unit_system import UnitSystemScope
 
     return UnitSystemScope()
+
+
+def accelerate_metadata_copies():
+    """Batch nested metadata copies in Astropy tables, columns and NDData."""
+    from ._metadata_copy import MetadataScope
+
+    return MetadataScope()
 
 
 def accelerate_absorption_distance():

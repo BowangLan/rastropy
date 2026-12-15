@@ -410,6 +410,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "build_info",
         "UnitNamespace",  # Only accepts dicts, as checked below.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
+        "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
         "ephemeris_rounding_nearest",
         "ephemeris_cache_info",
@@ -435,6 +436,16 @@ def test_unit_namespace_takes_no_array_arguments():
         guard.matches(array)
     assert guard.matches({"array": array})
     assert not guard.matches({"array": array.copy()})
+
+
+@pytest.mark.parametrize("position", range(3))
+def test_metadata_copy_takes_no_array_arguments(position):
+    import copy
+
+    args = [{}, {}, copy]
+    args[position] = np.arange(10)[::2]
+    with pytest.raises(TypeError):
+        _native.metadata_copy(*args)
 
 
 @pytest.mark.parametrize("position", range(5))

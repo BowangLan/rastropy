@@ -63,6 +63,8 @@ _MIN_GROUP_ROWS = 4096
 _MIN_JOIN_ROWS = 8192
 _MAX_RANKED_SIDE_ROWS = (1 << 31) - 1
 _REFERENCE_TABLE = _astropy.Table
+_TABLE_COPY = _REFERENCE_TABLE.copy
+_TABLE_INIT = _REFERENCE_TABLE.__init__
 _REFERENCE_QTABLE = _astropy.QTable
 _REFERENCE_GROUP_BY = _astropy.Table.group_by
 _REFERENCE_UNIQUE = _astropy.unique
@@ -354,6 +356,25 @@ class Table(_REFERENCE_TABLE):
 
     read = _read
     write = _write
+
+    def copy(self, copy_data=True):
+        """Preserve Astropy construction order and accelerate large metadata trees."""
+        if (
+            copy_data is True
+            and type(self) in (Table, QTable)
+            and _REFERENCE_TABLE.copy is _TABLE_COPY
+            and _REFERENCE_TABLE.__init__ is _TABLE_INIT
+            and "_groups" not in vars(self)
+            and type(meta := vars(self).get("_meta")) is dict
+            and meta
+            and acceleration_enabled()
+        ):
+            from rastropy._metadata_copy import local_request
+
+            request = local_request(meta)
+            if request is not None:
+                return type(self)(self, copy=True, meta=request)
+        return super().copy(copy_data=copy_data)
 
     @property
     def loc(self):
