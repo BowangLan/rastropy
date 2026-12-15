@@ -140,6 +140,15 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+The [Fermi LAT study](docs/benchmarks/development276/README.md) checked
+624 table copies across three sizes up to 3,776,789 events. All passed
+the state and isolation checks. **All 12 speed comparisons were
+inconclusive** because repeated stock timings varied too much.
+The same Rust scope preserved selected science at all 19 checkpoints of
+a Gammapy Crab analysis. Generated names, timestamps and related
+checksums differed. See the [copy contract](docs/metadata-copies.md)
+for the assumptions and the limits of the solver and graph tests.
+
 On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
 the same PyArrow loader and Astropy calls took 159.21 seconds with stock
 Astropy and 1.26 seconds inside `accelerate_tables(aggregate=True)`.

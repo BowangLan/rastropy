@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fermi LAT copy times</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#102a40,#f1f5f9));
+  --quiet:var(--muted-foreground,light-dark(#52667b,#b7c3d3));
+  --line:var(--border,light-dark(#d4dee6,#425467));
+  --first:var(--chart-1,light-dark(#275bb0,#92bbff));
+  --second:var(--chart-2,light-dark(#057866,#70dac9));
+  --caution:var(--warning-foreground,light-dark(#8f4915,#ffbc75))
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+header,.row,.key,.stat{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header{margin:3px 0 14px}
+select{border:1px solid var(--line);border-radius:var(--radius,8px);background:var(--card,Canvas);color:inherit;font:inherit;font-weight:600;padding:6px}
+select:focus-visible{outline:2px solid var(--ring,var(--first));outline-offset:2px}
+.key,.stat,footer{color:var(--quiet);font-size:12px}
+.key{margin-bottom:12px}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.dot{display:inline-block;background:var(--first);height:10px;width:10px;border-radius:50%}
+.dot.test{background:var(--second);border-radius:1px}
+.axis,.plot{position:relative;margin:0 25px 0 18px;height:22px}
+.axis span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--quiet)}
+article{padding:10px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.plot{height:30px}
+.plot:before,.segment{position:absolute;content:"";top:15px;left:0;right:0;height:1px;background:var(--line)}
+.segment{height:2px;background:var(--quiet);top:14px}
+.tick{position:absolute;top:3px;height:23px;border-left:1px dotted var(--line)}
+.plot .dot{position:absolute;transform:translateX(-50%);top:6px}
+.plot .test{top:14px}
+.stat{align-items:baseline;gap:2px 6px}
+.wait{color:var(--caution)}
+footer{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:420px){body,select{font-size:13px}.stat{font-size:12px}.stat strong{flex-basis:100%}.key{gap:4px}.key span{gap:3px}}
+</style>
+<header>
+<select id="size" aria-label="Photons in file order">
+<option value="medium">100,000 events</option>
+<option value="large">1,000,000 events</option>
+<option selected value="super">3,776,789 events</option>
+</select>
+<select id="arm" aria-label="Compare with stock Astropy">
+<option value="scope">Scoped Astropy</option>
+<option value="local">Local Table</option>
+<option value="repeat">Stock control</option>
+</select>
+</header>
+<div class="key">
+<span><i class="dot"></i>Stock Astropy</span>
+<span><i class="dot test"></i><span id="label"></span></span>
+<span>Median ms · log scale</span>
+</div>
+<div class="axis" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer>Each pair times the same Fermi LAT table copy in memory. The first includes all 23 event columns.
+The other three copy a 128-bin spectrum with contributing event IDs in metadata.
+Intervals use 12 paired rounds. An unstable stock control makes the speedup inconclusive.</footer>
+<script id="records" type="application/json">[{"size":"medium","kind":"events","title":"Original events","n":100000,"ms":[32.570314,33.7066585,32.913517,34.412368],"cpu_ms":[31.9553165,31.6132535,32.924814,34.4339285],"mib":673.83984375,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":0.966287239656224,"low":0.5759117074698676,"high":1.1991246991850049,"decision":"Inconclusive"},"scope":{"ratio":0.9895725819881236,"low":0.7256403261727351,"high":1.133446638823082,"decision":"Inconclusive"},"local":{"ratio":0.9464711640884463,"low":0.7911426962178347,"high":1.0816305192076983,"decision":"Inconclusive"}}},{"size":"medium","kind":"list","title":"List","n":100000,"ms":[38.7678375,45.853073,2.3673285,2.318188],"cpu_ms":[38.7796265,40.769127,2.379662,2.3219835],"mib":83.28515625,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":0.8454795930471225,"low":0.6793019925090555,"high":1.062811207832769,"decision":"Inconclusive"},"scope":{"ratio":16.37619683960211,"low":14.073094098980414,"high":17.70710540443182,"decision":"Inconclusive"},"local":{"ratio":16.72333628678951,"low":15.405759552277296,"high":17.73366275034205,"decision":"Inconclusive"}}},{"size":"medium","kind":"tuple","title":"Tuple","n":100000,"ms":[41.9492625,42.954849,1.371541,1.3622885],"cpu_ms":[41.948348,42.9500765,1.382858,1.371787],"mib":82.61328125,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":0.9765896860678057,"low":0.8945967063702183,"high":1.1193575181478648,"decision":"Inconclusive"},"scope":{"ratio":30.58549653273216,"low":28.863553307896805,"high":33.76901448838466,"decision":"Inconclusive"},"local":{"ratio":30.793229554532687,"low":28.685198928744672,"high":34.63215710195378,"decision":"Inconclusive"}}},{"size":"medium","kind":"array","title":"NumPy array","n":100000,"ms":[0.696774,0.722937,0.85658,0.91845],"cpu_ms":[0.705448,0.7318325,0.8661245,0.9335205],"mib":77.19921875,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":0.9638101245336731,"low":0.8634895598859175,"high":1.1141247457511723,"decision":"Inconclusive"},"scope":{"ratio":0.8134371570664737,"low":0.634324446830408,"high":0.9474046602824483,"decision":"Inconclusive"},"local":{"ratio":0.7586411889596603,"low":0.6004695542034199,"high":0.9882307949336424,"decision":"Inconclusive"}}},{"size":"large","kind":"events","title":"Original events","n":1000000,"ms":[275.920871,321.8073005,314.3522735,280.0710635],"cpu_ms":[275.836287,321.6578585,313.342082,268.163772],"mib":805.99609375,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":0.8574102283301059,"low":0.7516351903745173,"high":0.9853314511852994,"decision":"Inconclusive"},"scope":{"ratio":0.8777441560320065,"low":0.7670949191897997,"high":1.0125887791615966,"decision":"Inconclusive"},"local":{"ratio":0.9851816448006596,"low":0.8851707309960967,"high":1.0921978245003303,"decision":"Inconclusive"}}},{"size":"large","kind":"list","title":"List","n":1000000,"ms":[435.2141945,416.101609,21.6060085,24.1123295],"cpu_ms":[435.087494,411.688662,21.6060465,24.125836],"mib":238.5703125,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":1.0459324960216627,"low":0.9393666118219358,"high":1.158961152967157,"decision":"Inconclusive"},"scope":{"ratio":20.143202040302818,"low":17.899950769847866,"high":22.087899242799196,"decision":"Inconclusive"},"local":{"ratio":18.049446217960817,"low":11.7650124271363,"high":22.707013479465022,"decision":"Inconclusive"}}},{"size":"large","kind":"tuple","title":"Tuple","n":1000000,"ms":[450.4691595,468.902454,7.743678,8.7339515],"cpu_ms":[450.2703515,468.6238095,7.7417465,8.7462545],"mib":245.23828125,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":0.9606884239083125,"low":0.8996640978002202,"high":1.059269968389883,"decision":"Inconclusive"},"scope":{"ratio":58.17250659182884,"low":51.936348922717535,"high":62.48762664207479,"decision":"Inconclusive"},"local":{"ratio":51.57678737968719,"low":41.94075906683387,"high":60.08201514370068,"decision":"Inconclusive"}}},{"size":"large","kind":"array","title":"NumPy array","n":1000000,"ms":[1.585483,1.6024345,1.781196,1.6364075],"cpu_ms":[1.6255735,1.5714215,1.796719,1.648436],"mib":192.59765625,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":0.9894214084881473,"low":0.9166769253006086,"high":1.1185898706000152,"decision":"Inconclusive"},"scope":{"ratio":0.890122704070748,"low":0.7094569864095325,"high":1.0404576719816254,"decision":"Inconclusive"},"local":{"ratio":0.9688803064028978,"low":0.7939588041206489,"high":1.0889768254209935,"decision":"Inconclusive"}}},{"size":"super","kind":"events","title":"Original events","n":3776789,"ms":[1479.929649,1403.8512,1784.2118405,1731.7016675],"cpu_ms":[1470.665314,1399.711015,1775.5231175,1720.0364435],"mib":1213.80859375,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":1.0541926729841453,"low":0.850737969078589,"high":1.1795007832426407,"decision":"Inconclusive"},"scope":{"ratio":0.829458484360955,"low":0.7728415788904128,"high":0.8901394391664978,"decision":"Inconclusive"},"local":{"ratio":0.8546100502036965,"low":0.7486029481735812,"high":1.0218558253881804,"decision":"Inconclusive"}}},{"size":"super","kind":"list","title":"List","n":3776789,"ms":[1969.425593,1654.7706815,80.2883255,75.125969],"cpu_ms":[1924.83956,1647.2810645,80.2050195,67.2946585],"mib":733.7109375,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":1.1901501609967944,"low":0.99266281610241,"high":1.3069259569194918,"decision":"Inconclusive"},"scope":{"ratio":24.529414217263753,"low":20.854420854342425,"high":32.337708745204516,"decision":"Inconclusive"},"local":{"ratio":26.214977579856573,"low":20.87640754958683,"high":31.593208156744133,"decision":"Inconclusive"}}},{"size":"super","kind":"tuple","title":"Tuple","n":3776789,"ms":[1620.4568285,1776.3188795,19.5250665,20.8254645],"cpu_ms":[1617.593461,1714.5509215,19.5376835,20.838983],"mib":758.94921875,"hits":{"stock":0,"repeat":0,"scope":1,"local":1},"pairs":{"repeat":{"ratio":0.9122555905931303,"low":0.8653542324017505,"high":1.0084903909982434,"decision":"Inconclusive"},"scope":{"ratio":82.99366501517422,"low":79.65715069184235,"high":90.81964134982002,"decision":"Inconclusive"},"local":{"ratio":77.81131741383247,"low":65.63378599353206,"high":88.22127573396688,"decision":"Inconclusive"}}},{"size":"super","kind":"array","title":"NumPy array","n":3776789,"ms":[3.9788305,3.9428435,4.435052,4.184898],"cpu_ms":[3.973405,3.964133,4.4487965,4.143885],"mib":560.33203125,"hits":{"stock":0,"repeat":0,"scope":1,"local":0},"pairs":{"repeat":{"ratio":1.009127169262488,"low":0.7877510389313683,"high":1.1958223335217006,"decision":"Inconclusive"},"scope":{"ratio":0.8971327731895815,"low":0.6661724746730197,"high":1.1143431702829991,"decision":"Inconclusive"},"local":{"ratio":0.9507592538695089,"low":0.8899956337132808,"high":1.11492019725312,"decision":"Inconclusive"}}}]</script>
+<script>
+const get = key => document.getElementById(key)
+const records = JSON.parse(get('records').textContent)
+const ticks = [0.01, 0.1, 1, 10, 100, 1000, 10000]
+const pct = value => 100 * (Math.log10(value) + 2) / 6
+const fmt = x => x.toFixed(x < 1 ? 3 : x < 10 ? 2 : 1)
+const bars = ticks.map(x => `<span style="left:${pct(x)}%" class="tick"></span>`).join('')
+get('axis').innerHTML = ticks.map(x => `<span style="left:${pct(x)}%">${x}</span>`).join('')
+function draw(){
+  const arm = get('arm').value
+  const index = {repeat:1, scope:2, local:3}[arm]
+  get('label').textContent = {scope:'Scoped Astropy', local:'Local Table', repeat:'Stock control'}[arm]
+  get('cases').innerHTML = records.filter(r => r.size === get('size').value).map(r => {
+    const p = r.pairs[arm], wait = p.decision === 'Inconclusive'
+    const a = r.ms[0], b = r.ms[index], x = pct(a), y = pct(b)
+    const path = arm === 'repeat' ? 'Two stock calls' : r.hits[arm] ? 'Rust metadata' : 'Delegated'
+    return `<article>
+<div class="row"><b>${r.title}</b><span>${fmt(a)} → ${fmt(b)} ms</span></div>
+<div class="plot" aria-hidden="true">${bars}
+<div class="segment" style="left:${Math.min(x,y)}%;width:${Math.abs(x-y)}%"></div>
+<i class="dot" style="left:${x}%"></i><i class="dot test" style="left:${y}%"></i></div>
+<div class="stat"><span>${path} · ${p.ratio.toFixed(2)}×</span>
+<span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${wait?'wait':''}">${p.decision}</strong></div></article>`
+  }).join('')
+}
+get('arm').onchange = get('size').onchange = draw
+draw()
+</script>
+</html>

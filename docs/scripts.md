@@ -81,6 +81,20 @@ use at least 128 groups with a valid measurement in each. The example
 reads with `memmap=False` so Astropy can construct the FITS column mask.
 Smaller tables and unsupported inputs still run through Astropy.
 
+## Copying tables with long provenance lists
+
+Use the [metadata scope](metadata-copies.md) if your script makes independent
+copies of spectra or catalogs with large lists or tuples of event IDs.
+
+```sh
+uv run python -m rastropy --scope metadata-copies --audit spectra.py
+```
+
+The audit counts nonempty dictionaries handled at Astropy copy sites.
+A single call can include an entire sequence or delegate expensive objects
+such as WCS to Python. Check [copy timings](benchmarks/development276/REPORT.md)
+for your representation and include scope setup when timing short jobs.
+
 ## What the command preserves
 
 * Arguments after the filename belong to the script, including a literal

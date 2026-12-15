@@ -1,0 +1,46 @@
+{
+  "driver_exit": 143,
+  "first_log": [
+    "Tue Dec 15 22:52:52 UTC 2026",
+    "medium-events",
+    "events 12 checked",
+    "Tue Dec 15 22:53:12 UTC 2026",
+    "medium-list",
+    "list 12 checked",
+    "Tue Dec 15 22:53:20 UTC 2026",
+    "medium-tuple",
+    "tuple 12 checked",
+    "Tue Dec 15 22:53:28 UTC 2026",
+    "medium-array",
+    "array 12 checked",
+    "Tue Dec 15 22:53:34 UTC 2026",
+    "large-events",
+    "events 12 checked",
+    "Tue Dec 15 22:54:37 UTC 2026",
+    "large-list",
+    "list 12 checked",
+    "Tue Dec 15 22:55:06 UTC 2026",
+    "large-tuple",
+    "tuple 12 checked",
+    "Tue Dec 15 22:55:36 UTC 2026",
+    "large-array",
+    "array 12 checked",
+    "Tue Dec 15 22:55:43 UTC 2026",
+    "super-events",
+    "events 12 checked",
+    "Tue Dec 15 22:59:26 UTC 2026",
+    "super-list"
+  ],
+  "partial_worker": [
+    "list 0 checked"
+  ],
+  "completed_workers": 9,
+  "partial_result_saved": false,
+  "cause": null,
+  "resume_cases": [
+    "super-list",
+    "super-tuple",
+    "super-array"
+  ],
+  "resume_utc": "2026-12-15T22:59:56Z"
+}

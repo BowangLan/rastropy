@@ -80,7 +80,41 @@ It addresses graph structure and observable values up to fresh allocations.
    the finite traversal gives the same ordered graph and alias relations.
    Errors propagate immediately with the same preceding memo writes.
 
+## Machine-checked obligations
+
+The [solver model](benchmarks/development276/prove.py) covers the private
+atomic sequence branch under the assumptions above. A single arbitrary
+64-bit atomic identity is absent from an empty memo. Writing a distinct
+mutable container, changed tuple or keep-alive key preserves that fact.
+Composing those steps covers any finite sequence of these writes. For
+an all-atomic list, writing the output mapping twice gives the same
+final mapping as writing it once. The key order argument also relies
+on Python retaining insertion order when replacing an existing value
+and on there being no intervening child writes.
+
+The other induction uses an arbitrary integer position in an output
+prefix. Starting with an empty prefix, appending an unchanged identity
+preserves agreement at that position. At the end all positions agree
+with the source, including repeats. The tuple change flag stays false.
+This assumes the standard handlers for the six atom types and the usual
+indexing, slicing and allocation semantics. Z3 verifies formulas about
+the model. It does not execute PyO3 or verify the compiler. A separate
+bit-vector proof checks both halves of the packed photon ID for every
+pair of unsigned 32-bit inputs. The measurement worker checks those
+bounds and round trips on the actual source.
+
 ## Evidence and gaps
+
+The [finite graph test](../tests/test_metadata_graphs.py) enumerates
+12,728 constructions. An ordered root dictionary points to two labeled
+vertices, each a list, dictionary or tuple, with at most one tuple.
+Each has zero to two ordered edges to either vertex, the root, a fixed
+atom, an atomic list or an atomic tuple. A tuple cannot point directly
+to itself. This gives 43 choices per mutable vertex and 31 per tuple.
+The test compares an identity-preserving correspondence of the resulting
+graphs, original-object reuse, dictionary order, final memo mappings,
+memo key order and keep-alive order against Python. This finite comparison
+is empirical and covers only those constructions.
 
 [Tests](../tests/test_metadata_copy.py) exercise seeded memos, a tuple
 cycle, shared descendants, depth boundaries, custom reducers, exceptions,
@@ -90,5 +124,6 @@ separates a downstream analysis from constructed provenance workloads.
 These checks are empirical. No exhaustive equivalence proof covers
 CPython internals, PyO3, arbitrary copy hooks, recursion limits, stack
 inspection, exact tracebacks, allocation counts, warning locations,
-or callback-driven changes to interpreter registries. The two entry
+container capacity as reported by `__sizeof__`, or callback-driven
+changes to interpreter registries. The two entry
 points differ in class identity and temporarily visible module bindings.

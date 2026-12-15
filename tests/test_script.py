@@ -188,3 +188,39 @@ def test_weighted_sdss_example(tmp_path):
         else:
             (call,) = native
             assert call["operation"] == "modeling.polynomial_fit" and call["calls"] > 0
+
+
+def test_metadata_copy_script_keeps_original_classes_and_restores(tmp_path):
+    from rastropy import _metadata_copy
+
+    source = tmp_path / "spectrum.py"
+    source.write_text(
+        """import atexit
+import copy
+from astropy.table import Table, table
+@atexit.register
+def after():
+    print(table.deepcopy is copy.deepcopy)
+t = Table({"counts": [1, 2]})
+ids = list(range(4096))
+t.meta = {"events": ids, "same": ids}
+u = t.copy()
+assert type(u) is Table and type(u) is type(t)
+assert u.meta["events"] is u.meta["same"]
+u.meta["events"].clear()
+u["counts"][0] = 0
+print(len(ids), t["counts"][0])
+"""
+    )
+    reference = python(tmp_path, source)
+    assert reference.returncode == 0 and not reference.stderr
+    assert reference.stdout == b"4096 1\nTrue\n"
+    for disabled in (False, True):
+        run = python(
+            tmp_path, *CLI, "--scope", "metadata-copies", "--audit", source, disable=disabled
+        )
+        assert run.returncode == 0 and run.stdout == reference.stdout, run.stderr
+        (call,) = json.loads(run.stderr)["rastropy_dispatch"]
+        assert call["operation"] == "metadata.deepcopy" and call["calls"] == 1
+        native = _metadata_copy._SUPPORTED and not disabled
+        assert call["backend"] == ("rust" if native else "astropy")
