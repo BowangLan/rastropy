@@ -130,13 +130,14 @@ def replay_observations(tracked):
         directory = root / recipe
         for filename in ("compare.py", "replay.py", "uv.lock", "pyproject.toml"):
             check(directory / filename in tracked, f"missing {recipe} {filename}")
-        # Each profile imports its own replay module. No notebook or remote calls.
-        subprocess.run(
-            [sys.executable, "-B", "-S", "compare.py", "../raw"],
-            cwd=directory,
-            stdout=subprocess.DEVNULL,
-            check=True,
-        )
+    # report.py runs both comparisons, checks the model grids, and re-derives
+    # all five plot series without importing the notebook dependencies.
+    subprocess.run(
+        [sys.executable, "-B", "-S", "report.py"],
+        cwd=root,
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
     return len(files)
 
 

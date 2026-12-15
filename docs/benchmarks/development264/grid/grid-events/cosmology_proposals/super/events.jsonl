@@ -1,0 +1,4 @@
+{"schema_version": 1, "sequence": 0, "event": "case_started", "monotonic_ns": 903733342598650, "case": "cosmology_proposals", "tier": "super", "source_sha256": "610a59a7bb8edc318d371a26fa3ef1e13a1903e4e7b13ab82be0fd5834543fda", "runtime_sha256": "81bd3c924f2f59c6bf3f3e02066e06f7ef87066060a234b1f77c11d501075261", "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"}
+{"schema_version": 1, "sequence": 1, "event": "worker_launch_started", "monotonic_ns": 903733342723370, "backend": "paired", "events_path": "grid-events/cosmology_proposals/super/timing/events.jsonl"}
+{"schema_version": 1, "sequence": 2, "event": "worker_accepted", "monotonic_ns": 904263871621907, "backend": "paired"}
+{"schema_version": 1, "sequence": 3, "event": "case_completed", "monotonic_ns": 904263871814721, "status": "validated"}

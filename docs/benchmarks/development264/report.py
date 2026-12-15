@@ -14,7 +14,38 @@ def load(name):
     return json.loads((ROOT / name).read_bytes())
 
 
+def verify_dispatch():
+    small = load("grid/audited-medium.json")["results"][0]
+    large = load("grid/super-verified.json")["results"][0]
+    if small["source_sha256"] != large["source_sha256"]:
+        raise ValueError("Audited sources differ")
+    for size, row in ((64, small), (17940, large)):
+        counts = [(d["backend"], d["calls"]) for d in row["dispatch"]]
+        if row["elements"] != size or counts != [("astropy", 1), ("cache", size - 1)]:
+            raise ValueError("Unexpected CGS conversion counts")
+        for parity in (row["parity"], row["algorithm_controls"]["local_import"]["parity"]):
+            if parity != {
+                "status": "passed_on_benchmark_input",
+                "rtol": 0,
+                "atol": 0,
+                "warnings": [],
+            }:
+                raise ValueError("Incomplete byte comparison")
+    if small["aa_screen"] != "failed" or small["performance_verdict"] != "inconclusive":
+        raise ValueError("Medium run failed the stock repeat screen")
+    if large["status"] != "validated" or large["performance_measured"] is not False:
+        raise ValueError("Super run is validation only")
+    for name, last in (("timing", "worker_completed"), ("coordinator", "case_completed")):
+        path = ROOT / "grid" / large["event_journals"][name]
+        events = [json.loads(line) for line in path.read_bytes().splitlines()]
+        if [event["sequence"] for event in events] != list(range(len(events))):
+            raise ValueError("Nonconsecutive event sequence")
+        if events[-1]["event"] != last:
+            raise ValueError("Incomplete event journal")
+
+
 def pairs():
+    verify_dispatch()
     for profile in ("lensing", "radio"):
         subprocess.run(
             [sys.executable, "-B", "-S", "compare.py", "../raw"],
