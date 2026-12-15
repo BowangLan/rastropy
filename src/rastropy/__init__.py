@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "reuse_density_units",
     "reuse_ephemerides",
     "reuse_precession_nutation",
+    "reuse_unit_systems",
     "use_backend",
 ]
 _install_aliases()
@@ -287,6 +288,18 @@ def accelerate_transit_search(*, workers=None):
     from ._bls_scope import _TransitSearch
 
     return _TransitSearch(workers)
+
+
+def reuse_unit_systems():
+    """Reuse Astropy's SI and CGS searches for repeated composite units.
+
+    Use on the main thread with stable built-in units and definitions. This
+    temporarily shadows two inherited cached properties on CompositeUnit.
+    Quantity arithmetic and the instance caches remain Astropy's own.
+    """
+    from ._unit_system import UnitSystemScope
+
+    return UnitSystemScope()
 
 
 def reuse_density_units():

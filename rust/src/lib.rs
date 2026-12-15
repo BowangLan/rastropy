@@ -70,6 +70,7 @@ mod time_objects;
 mod time_scale;
 mod time_text;
 mod timefmt;
+mod unit_system;
 mod vincenty;
 mod wcs;
 
@@ -529,6 +530,7 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
 
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
     module.add_function(wrap_pyfunction!(
         default_mean::default_nanmean_prepare,
