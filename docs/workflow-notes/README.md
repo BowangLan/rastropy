@@ -24,6 +24,12 @@ The Photutils entry retains the original uncontrolled result and adds a
 timing remains inconclusive. The index also pins the [paired samples and
 output hashes](../benchmarks/development266/measurements.json).
 
+The CCDProc entry retains the previous dispatch and adds two series
+of the [31-statement reduction guide](../benchmarks/development267/README.md).
+The index pins [all paired samples](../benchmarks/development267/measurements.json),
+including the original series that failed the stock stability screen.
+The new observed detector comparison is a separate pipeline.
+
 ## Reading the evidence
 
 * The [project profile](../workflow-evidence/profile.json) fixes the

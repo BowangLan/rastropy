@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCDProc measurements</title>
+<style>
+:root {color-scheme:light dark; font:14px/1.45 var(--font-sans,system-ui,sans-serif);
+  --line:var(--border,light-dark(#d5dce4,#39475a));--label:var(--muted-foreground,light-dark(#405064,#bdcad8));
+  --stock:var(--chart-1,light-dark(#316bb0,#86bbff));--native:var(--chart-2,light-dark(#047257,#6cd5be));
+  --alt:var(--chart-3,light-dark(#8460bd,#c2a2fb));--warn:var(--warning-foreground,light-dark(#995002,#ffd48b))}
+body {margin:0;color:var(--foreground,CanvasText)}
+main {font-variant-numeric:tabular-nums;max-width:850px;margin:auto}
+header, .line {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+header {margin-top:6px}
+select {background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:6px;padding:4px;border:1px solid var(--line)}
+header strong {font-size:16px}
+section {border-bottom:1px solid var(--line);padding:0 0 12px;margin:0 0 10px}
+small,.line,footer {font-size:12px;color:var(--label)}
+.line {margin:5px 0 9px}
+.bar {display:grid;grid-template-columns:94px 1fr 106px;align-items:center;gap:10px;font-size:13px;margin:5px 0}
+.ms {text-align:right}
+.range {position:relative;background:color-mix(in srgb,var(--label) 12%,transparent);border-radius:2px}
+.fill {height:10px;border-radius:2px;min-width:1px}
+.dot {position:absolute;top:1px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;
+  background:var(--foreground,CanvasText);border:1px solid var(--background,Canvas)}
+.status {font-weight:650;color:var(--native);font-size:14px}
+.uncertain {color:var(--warn)}
+small {display:block;margin-top:6px}
+@media(max-width:460px){.bar {grid-template-columns:80px 1fr 88px;font-size:12px;gap:6px}
+header strong{font-size:14px} select{font-size:12px}}
+</style></head>
+<body><main>
+<section>
+<header><strong>CCDProc reduction guide</strong>
+<select id="series" aria-label="Guide series"><option value="31">31 rounds</option><option value="7">7 rounds</option></select>
+</header>
+<div id="guide" aria-live="polite"></div></section>
+<section>
+<header><strong>Palomar LFC exposure</strong>
+<select id="size" aria-label="Exposure size"><option value="medium">Medium</option><option value="large">Large</option><option value="super" selected>Full detector</option></select>
+</header>
+<div id="observed" aria-live="polite"></div></section>
+<footer>Bars show median time from zero on separate scales. Dots show individual rounds.
+Repeat runs stock CCDProc again. Stock drift above 5% rules out a timing verdict.
+Single filter reuses one SciPy median in the detector pipeline.</footer>
+</main>
+<script type="application/json" id="samples">[{"tier":"medium","guide":true,"rounds":7,"dims":[100,232],"flags":0,"ratio":3.594646389095141,"interval":[2.8249960052207395,4.704990904444811],"verdict":"inconclusive","aa":1.0888745154053752,"times":[[252.34745200000003,166.12233400000002,141.063133,131.378011,141.790886,204.361437,205.085251],[144.868834,152.56334099999998,151.522784,155.952687,141.86961100000002,170.581457,249.72126599999999],[115.019554,46.213817999999996,49.933923,43.849063,41.622648,52.321922,43.588873]],"rss":[131.75,133.2421875]},{"tier":"medium","guide":true,"rounds":31,"dims":[100,232],"flags":0,"ratio":3.412075382233284,"interval":[3.0809154505947327,3.7184919422469265],"verdict":"faster","aa":1.0338863888182181,"times":[[139.963321,169.564355,161.07874999999999,145.261827,185.039162,246.90213,138.636553,221.701371,184.007813,143.347556,160.474086,190.10766,182.77011000000002,1204.900378,134.63691,157.91561000000002,137.844089,153.112519,217.00672300000002,152.556434,138.298209,150.365679,161.60459999999998,143.593194,150.631006,148.883138,219.919753,156.325636,129.301986,180.83147,147.99991500000002],[134.713264,195.307211,142.845561,172.429534,158.301434,185.647213,135.726809,153.513568,151.56941099999997,183.134328,158.160192,151.20194800000002,144.51605,167.24011099999998,136.22885100000002,134.55969000000002,136.260413,205.145937,139.232453,134.846631,140.342454,142.660912,154.662008,160.861628,146.15402699999999,156.316127,157.970617,148.47792900000002,147.092229,148.175264,168.939648],[51.734378,41.36633,50.208078,41.035044,55.427477,40.624269999999996,42.86148,126.94275999999999,50.037870999999996,48.891639,60.676652,49.396437,44.929298,43.877531,47.591634,43.320281,43.077694,89.460248,43.030016999999994,41.040456000000006,44.185167,45.815411,47.765579,64.59685900000001,60.687605999999995,44.892548,134.321859,56.081341,41.652908000000004,42.049778,42.542756000000004]],"rss":[131.625,132.77734375]},{"tier":"medium","guide":false,"rounds":7,"dims":[512,544],"flags":1247,"ratio":23.82891334317158,"interval":[15.451286640712633,25.80058551876245],"verdict":"faster","aa":0.9913926571586389,"times":[[1447.186501,1295.503794,1452.180512,1539.9927200000002,1455.272226,1436.343559,1319.785261],[1432.138447,1492.008256,1279.8745199999998,1680.243697,1792.147222,1459.751079,1381.084813],[85.415881,57.587283000000006,56.284789,65.468259,56.099553,60.732375,98.600216],[789.415255,688.473044,608.6724879999999,833.356153,601.414857,712.673986,651.32736]],"rss":[167.8515625,167.95703125]},{"tier":"large","guide":false,"rounds":7,"dims":[1536,1568],"flags":9204,"ratio":11.057596070468104,"interval":[10.563382854544903,14.731835122811733],"verdict":"faster","aa":1.001484725308442,"times":[[13183.880577,14730.065961999999,15214.720491,13764.850592,12465.64225,12628.975333,13219.828339],[13114.022861000001,13200.229624,12375.615597,13515.763132,15058.177857,14239.174094999998,12595.757272],[1231.015354,999.879909,1503.599431,1286.461096,1085.889991,1195.542707,928.640271],[6748.171248000001,7189.5448799999995,6639.518735000001,7380.504179,6298.724846,6865.262591,6949.562463]],"rss":[412.27734375,413.09765625]},{"tier":"super","guide":false,"rounds":7,"dims":[4128,2080],"flags":70196,"ratio":9.616038430940451,"interval":[6.270398994582885,10.753986376140507],"verdict":"faster","aa":1.0180747680680844,"times":[[49705.980436,56884.351158,46990.382512,49546.353013,52369.47403,55588.113573,47923.972167],[47690.230571,51412.405290999995,50750.885513999994,47855.723086,46422.613784,48823.506873,50699.322738],[5130.709257,5559.454901,7642.890382,5022.2494830000005,8411.959995,5169.070485,4978.166633],[25326.768512000002,29652.58326,27143.851367,24355.087,33355.831944000005,29198.613305,26430.705901]],"rss":[1137.88671875,1138.70703125]}]</script>
+<script>
+const node = id => document.getElementById(id);
+const data = JSON.parse(node("samples").textContent);
+const arms = ["CCDProc","Repeat","Rastropy","Single filter"];
+const colors = ["stock","label","native","alt"];
+function draw(row) {
+  const top = Math.max(...row.times.flat());
+  const lines = row.times.map((times,i)=>{
+    const mid = [...times].sort((a,b)=>a-b)[Math.floor(times.length/2)];
+    const dots = times.map((v,j)=>`<i class="dot" style="left:${100*v/top}%" title="Round ${j+1} · ${v.toFixed(2)} ms"></i>`).join("");
+    return `<div class="bar"><span>${arms[i]}</span><div class="range"><div class="fill" style="width:${100*mid/top}%;background:var(--${colors[i]})"></div>${dots}</div><span class="ms">${mid.toFixed(2)} ms</span></div>`;
+  }).join("");
+  const detail = row.guide ? "31 steps · fixed random inputs" : row.flags.toLocaleString("en-US")+" flagged pixels · 7 rounds";
+  const sample = row.dims.join(" × ")+" · "+detail;
+  const mark = row.verdict==="faster" ? "" : "uncertain";
+  return `<div class="line"><span>${sample}</span><span class="status ${mark}">${row.ratio.toFixed(2)}× · ${row.verdict}</span></div>
+    ${lines}<small>Paired 95% interval ${row.interval.map(x=>x.toFixed(2)).join("–")}× &nbsp; · &nbsp; Stock ratio ${row.aa.toFixed(3)}<br>
+    Peak RSS in MiB &nbsp; CCDProc ${row.rss[0].toFixed(1)} &nbsp; · &nbsp; Rastropy ${row.rss[1].toFixed(1)}</small>`;
+}
+function update(){
+  node("guide").innerHTML=draw(data.find(d=>d.guide && d.rounds===Number(node("series").value)));
+  node("observed").innerHTML=draw(data.find(d=>!d.guide && d.tier===node("size").value));
+}
+node("series").onchange=node("size").onchange=update;
+update();
+</script></body></html>

@@ -1,0 +1,1703 @@
+{
+  "records": [
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "ccdproc_reduction",
+      "tier": "medium",
+      "description": "Controlled CCDProc reduction guide, including both cosmic-ray methods",
+      "category": "ccd-reduction",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+      "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+      "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6",
+      "status": "passed",
+      "elements": 23200,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "ccdproc.cosmicray_median",
+          "backend": "rust",
+          "reason": "reflected spatial median",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.252347452,
+            0.166122334,
+            0.141063133,
+            0.131378011,
+            0.141790886,
+            0.204361437,
+            0.205085251
+          ],
+          "median_seconds": 0.166122334,
+          "min_seconds": 0.131378011,
+          "p95_seconds": 0.2381687917,
+          "mad_seconds": 0.03474432300000002
+        },
+        "astropy_control": {
+          "seconds": [
+            0.144868834,
+            0.152563341,
+            0.151522784,
+            0.155952687,
+            0.141869611,
+            0.170581457,
+            0.249721266
+          ],
+          "median_seconds": 0.152563341,
+          "min_seconds": 0.141869611,
+          "p95_seconds": 0.22597932329999995,
+          "mad_seconds": 0.007694506999999989
+        },
+        "rastropy": {
+          "seconds": [
+            0.115019554,
+            0.046213818,
+            0.049933923,
+            0.043849063,
+            0.041622648,
+            0.052321922,
+            0.043588873
+          ],
+          "median_seconds": 0.046213818,
+          "min_seconds": 0.041622648,
+          "p95_seconds": 0.09621026439999995,
+          "mad_seconds": 0.0037201050000000013
+        }
+      },
+      "speedup": 3.594646389095141,
+      "speedup_bootstrap_95_interval": [
+        2.8249960052207395,
+        4.704990904444811
+      ],
+      "aa_ratio": 1.0888745154053752,
+      "aa_bootstrap_95_interval": [
+        0.9045251846157675,
+        1.4106652987902146
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "ccdproc": "2.5.1",
+        "scipy": "1.18.1",
+        "observations": false,
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "mbox": 11,
+        "gbox": 5,
+        "rbox": 11,
+        "guide_sha256": "76abd091dbedbbeed0a494f37c260ae3890946bbc430f5ed76b138c969d4bb0e",
+        "slice_sha256": "e88a90730f98a933ffdf46bec10eda008085ba2fd1d2061920f3b36ad5935e00",
+        "code_sha256": "154c387390195e90e5aa3fd6958006865e963b2c02879e2868bc61c4c2a3b023",
+        "blocks": 31,
+        "root_seed": 20261209143,
+        "legacy_seed": 20261210,
+        "shape": [
+          100,
+          232
+        ]
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 131.75,
+          "setup_peak_rss_mib": 118.75,
+          "peak_growth_mib": 13.0,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 133.2421875,
+          "setup_peak_rss_mib": 118.7421875,
+          "peak_growth_mib": 14.5,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6"
+        }
+      },
+      "confirmation": false,
+      "original_sha256": "4acc7d1394a9ebc9a3ec4ff2023f4ba17c671542dd2bfa21cecb238daedfd2ce",
+      "repeats": 7,
+      "seed": 20261206,
+      "warmups": 1,
+      "gate": {
+        "manifest_sha256": "41dd3d63f4a0383618df141223ca372eae808ee50c79ba26f259d1d84e09eaad",
+        "arrays": {
+          "astropy": {
+            "mt_before": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "04.img": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "05.data.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "07.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "07.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "08.gain_corrected.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "08.gain_corrected.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "09.cr_cleaned.data": "b48defba6bdd568909d2f265b7e2637781eb4635abc5f20ef84d75554f7f590d",
+            "09.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "09.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "10.cr_cleaned.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "10.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "10.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "11.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "11.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "11.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "12.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "12.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "12.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "14.poly_model": "5cbe52b39a056bb32b83aa22b8d115cd8f030098f98b8f3c2bed4f8965872ea2",
+            "15.oscan_subtracted.data": "9e11eaac83bf5ab192a23d76087ded18b4154102368f88848b17fc107232f172",
+            "15.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "15.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "16.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "16.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "16.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "17.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "17.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "17.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "18.fake_bias_data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.data": "c39421b2b52c5d2d826f0ab0fbc0c6bca1ed8883569f73a82684bda75902f7c0",
+            "20.bias_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "21.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "21.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "22.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "22.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.data": "3ec1150f61d78ad8055e7e6757e43d795f4d50e179e46cd27d1144aa5078b9dc",
+            "23.dark_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "24.fake_flat_data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "25.master_flat.data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "26.reduced_image.data": "1e806720dee724820924cf16adedcfd36f4dc10c550915c09587100e1febbd0c",
+            "26.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "26.reduced_image.sigma": "1d2492d51645a6720d4efc2de38a32720136278f6cda766cede7cfac8ffb3df9",
+            "27.reduced_image.data": "c2331fcb9607f25f9bfd4bffef831f4a335c2607621d1a14bc8af1938afc3514",
+            "27.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "27.reduced_image.sigma": "d41e45cb8eab95446c0c44d349c19fa096fe912b64e0731a82e5628c119c6916",
+            "28.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "29.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "30.nccd.data": "e88a8e86d4681aaf3757b6a4476aa34f064762342a9fa56fcc669477b456d062",
+            "30.nccd.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "30.nccd.sigma": "c650507d8ab6e5c9a7149b16b42e97ad5811640e780e2d387492cdb1c79e5983",
+            "mt_after": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "log": "7dfcbb5035c2f32517f59c3cf97fcc429fa66ec1a6c613d2669657a4f81643ee",
+            "state": "709b5e84cc8a83049e460a53aad97667af9d1f70c5c926c1fb86487e1f5ab826"
+          },
+          "rastropy": {
+            "mt_before": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "04.img": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "05.data.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "07.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "07.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "08.gain_corrected.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "08.gain_corrected.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "09.cr_cleaned.data": "b48defba6bdd568909d2f265b7e2637781eb4635abc5f20ef84d75554f7f590d",
+            "09.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "09.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "10.cr_cleaned.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "10.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "10.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "11.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "11.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "11.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "12.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "12.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "12.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "14.poly_model": "5cbe52b39a056bb32b83aa22b8d115cd8f030098f98b8f3c2bed4f8965872ea2",
+            "15.oscan_subtracted.data": "9e11eaac83bf5ab192a23d76087ded18b4154102368f88848b17fc107232f172",
+            "15.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "15.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "16.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "16.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "16.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "17.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "17.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "17.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "18.fake_bias_data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.data": "c39421b2b52c5d2d826f0ab0fbc0c6bca1ed8883569f73a82684bda75902f7c0",
+            "20.bias_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "21.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "21.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "22.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "22.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.data": "3ec1150f61d78ad8055e7e6757e43d795f4d50e179e46cd27d1144aa5078b9dc",
+            "23.dark_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "24.fake_flat_data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "25.master_flat.data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "26.reduced_image.data": "1e806720dee724820924cf16adedcfd36f4dc10c550915c09587100e1febbd0c",
+            "26.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "26.reduced_image.sigma": "1d2492d51645a6720d4efc2de38a32720136278f6cda766cede7cfac8ffb3df9",
+            "27.reduced_image.data": "c2331fcb9607f25f9bfd4bffef831f4a335c2607621d1a14bc8af1938afc3514",
+            "27.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "27.reduced_image.sigma": "d41e45cb8eab95446c0c44d349c19fa096fe912b64e0731a82e5628c119c6916",
+            "28.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "29.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "30.nccd.data": "e88a8e86d4681aaf3757b6a4476aa34f064762342a9fa56fcc669477b456d062",
+            "30.nccd.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "30.nccd.sigma": "c650507d8ab6e5c9a7149b16b42e97ad5811640e780e2d387492cdb1c79e5983",
+            "mt_after": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "log": "7dfcbb5035c2f32517f59c3cf97fcc429fa66ec1a6c613d2669657a4f81643ee",
+            "state": "709b5e84cc8a83049e460a53aad97667af9d1f70c5c926c1fb86487e1f5ab826"
+          }
+        },
+        "flagged": 0
+      },
+      "journal": {
+        "sha256": "3cc17bcba1fda05a1f02a914a7aafc6d4e1135ce36242027c20f581343125b84",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "ccdproc_reduction",
+      "tier": "medium",
+      "description": "Controlled CCDProc reduction guide, including both cosmic-ray methods",
+      "category": "ccd-reduction",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+      "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+      "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6",
+      "status": "passed",
+      "elements": 23200,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "ccdproc.cosmicray_median",
+          "backend": "rust",
+          "reason": "reflected spatial median",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.139963321,
+            0.169564355,
+            0.16107875,
+            0.145261827,
+            0.185039162,
+            0.24690213,
+            0.138636553,
+            0.221701371,
+            0.184007813,
+            0.143347556,
+            0.160474086,
+            0.19010766,
+            0.18277011,
+            1.204900378,
+            0.13463691,
+            0.15791561,
+            0.137844089,
+            0.153112519,
+            0.217006723,
+            0.152556434,
+            0.138298209,
+            0.150365679,
+            0.1616046,
+            0.143593194,
+            0.150631006,
+            0.148883138,
+            0.219919753,
+            0.156325636,
+            0.129301986,
+            0.18083147,
+            0.147999915
+          ],
+          "median_seconds": 0.156325636,
+          "min_seconds": 0.129301986,
+          "p95_seconds": 0.23430175050000002,
+          "mad_seconds": 0.01636231499999999
+        },
+        "astropy_control": {
+          "seconds": [
+            0.134713264,
+            0.195307211,
+            0.142845561,
+            0.172429534,
+            0.158301434,
+            0.185647213,
+            0.135726809,
+            0.153513568,
+            0.151569411,
+            0.183134328,
+            0.158160192,
+            0.151201948,
+            0.14451605,
+            0.167240111,
+            0.136228851,
+            0.13455969,
+            0.136260413,
+            0.205145937,
+            0.139232453,
+            0.134846631,
+            0.140342454,
+            0.142660912,
+            0.154662008,
+            0.160861628,
+            0.146154027,
+            0.156316127,
+            0.157970617,
+            0.148477929,
+            0.147092229,
+            0.148175264,
+            0.168939648
+          ],
+          "median_seconds": 0.151201948,
+          "min_seconds": 0.13455969,
+          "p95_seconds": 0.190477212,
+          "mad_seconds": 0.009659680000000004
+        },
+        "rastropy": {
+          "seconds": [
+            0.051734378,
+            0.04136633,
+            0.050208078,
+            0.041035044,
+            0.055427477,
+            0.04062427,
+            0.04286148,
+            0.12694276,
+            0.050037871,
+            0.048891639,
+            0.060676652,
+            0.049396437,
+            0.044929298,
+            0.043877531,
+            0.047591634,
+            0.043320281,
+            0.043077694,
+            0.089460248,
+            0.043030017,
+            0.041040456,
+            0.044185167,
+            0.045815411,
+            0.047765579,
+            0.064596859,
+            0.060687606,
+            0.044892548,
+            0.134321859,
+            0.056081341,
+            0.041652908,
+            0.042049778,
+            0.042542756
+          ],
+          "median_seconds": 0.045815411,
+          "min_seconds": 0.04062427,
+          "p95_seconds": 0.108201504,
+          "mad_seconds": 0.004162502999999998
+        }
+      },
+      "speedup": 3.412075382233284,
+      "speedup_bootstrap_95_interval": [
+        3.0809154505947327,
+        3.7184919422469265
+      ],
+      "aa_ratio": 1.0338863888182181,
+      "aa_bootstrap_95_interval": [
+        0.9657266452279539,
+        1.1187241137989248
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "ccdproc": "2.5.1",
+        "scipy": "1.18.1",
+        "observations": false,
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "mbox": 11,
+        "gbox": 5,
+        "rbox": 11,
+        "guide_sha256": "76abd091dbedbbeed0a494f37c260ae3890946bbc430f5ed76b138c969d4bb0e",
+        "slice_sha256": "e88a90730f98a933ffdf46bec10eda008085ba2fd1d2061920f3b36ad5935e00",
+        "code_sha256": "154c387390195e90e5aa3fd6958006865e963b2c02879e2868bc61c4c2a3b023",
+        "blocks": 31,
+        "root_seed": 20261209143,
+        "legacy_seed": 20261210,
+        "shape": [
+          100,
+          232
+        ]
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 131.625,
+          "setup_peak_rss_mib": 118.625,
+          "peak_growth_mib": 13.0,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 132.77734375,
+          "setup_peak_rss_mib": 118.40234375,
+          "peak_growth_mib": 14.375,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "dcb3a5a34098f2635814d09b2655a0eee047f3a2500af75f7349a990ef181de6"
+        }
+      },
+      "confirmation": true,
+      "original_sha256": "aebb2b229e85379aad6d9c4a10ce6bb76d59305eb1149d301e88c97fbda4e937",
+      "repeats": 31,
+      "seed": 20261215,
+      "warmups": 2,
+      "gate": {
+        "manifest_sha256": "7962073c816fdd655f567368a3295d4d0e2fe81fb67df53f54ab560719b53401",
+        "arrays": {
+          "astropy": {
+            "mt_before": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "04.img": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "05.data.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "07.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "07.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "08.gain_corrected.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "08.gain_corrected.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "09.cr_cleaned.data": "b48defba6bdd568909d2f265b7e2637781eb4635abc5f20ef84d75554f7f590d",
+            "09.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "09.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "10.cr_cleaned.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "10.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "10.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "11.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "11.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "11.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "12.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "12.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "12.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "14.poly_model": "5cbe52b39a056bb32b83aa22b8d115cd8f030098f98b8f3c2bed4f8965872ea2",
+            "15.oscan_subtracted.data": "9e11eaac83bf5ab192a23d76087ded18b4154102368f88848b17fc107232f172",
+            "15.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "15.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "16.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "16.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "16.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "17.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "17.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "17.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "18.fake_bias_data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.data": "c39421b2b52c5d2d826f0ab0fbc0c6bca1ed8883569f73a82684bda75902f7c0",
+            "20.bias_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "21.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "21.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "22.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "22.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.data": "3ec1150f61d78ad8055e7e6757e43d795f4d50e179e46cd27d1144aa5078b9dc",
+            "23.dark_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "24.fake_flat_data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "25.master_flat.data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "26.reduced_image.data": "1e806720dee724820924cf16adedcfd36f4dc10c550915c09587100e1febbd0c",
+            "26.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "26.reduced_image.sigma": "1d2492d51645a6720d4efc2de38a32720136278f6cda766cede7cfac8ffb3df9",
+            "27.reduced_image.data": "c2331fcb9607f25f9bfd4bffef831f4a335c2607621d1a14bc8af1938afc3514",
+            "27.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "27.reduced_image.sigma": "d41e45cb8eab95446c0c44d349c19fa096fe912b64e0731a82e5628c119c6916",
+            "28.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "29.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "30.nccd.data": "e88a8e86d4681aaf3757b6a4476aa34f064762342a9fa56fcc669477b456d062",
+            "30.nccd.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "30.nccd.sigma": "c650507d8ab6e5c9a7149b16b42e97ad5811640e780e2d387492cdb1c79e5983",
+            "mt_after": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "log": "7dfcbb5035c2f32517f59c3cf97fcc429fa66ec1a6c613d2669657a4f81643ee",
+            "state": "709b5e84cc8a83049e460a53aad97667af9d1f70c5c926c1fb86487e1f5ab826"
+          },
+          "rastropy": {
+            "mt_before": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "04.img": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "05.data.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "06.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "07.data_with_deviation.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "07.data_with_deviation.sigma": "db1869198e9bae7c329522a108ca5e9f297b2c986a35381b247083fe16a70ae9",
+            "08.gain_corrected.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "08.gain_corrected.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "09.cr_cleaned.data": "b48defba6bdd568909d2f265b7e2637781eb4635abc5f20ef84d75554f7f590d",
+            "09.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "09.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "10.cr_cleaned.data": "24f8d6e4acfc04afa135dc2f4fdc768b828a8d0cf1e6eee710a56b19c59a97cd",
+            "10.cr_cleaned.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "10.cr_cleaned.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "11.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "11.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "11.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "12.oscan_subtracted.data": "d2d5ab605c51f051d9cd8dda19ee0aa5c7276acd89743fc1ccb7602a61105278",
+            "12.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "12.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "14.poly_model": "5cbe52b39a056bb32b83aa22b8d115cd8f030098f98b8f3c2bed4f8965872ea2",
+            "15.oscan_subtracted.data": "9e11eaac83bf5ab192a23d76087ded18b4154102368f88848b17fc107232f172",
+            "15.oscan_subtracted.mask": "d220e65f62c300cfb85a579faeb0016d98c25ab365d995c90bb86b95f3efe8c1",
+            "15.oscan_subtracted.sigma": "71235d5dea309a2339c4413aa59bb2c1ea857bafd0512f57c6812d957537836c",
+            "16.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "16.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "16.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "17.trimmed.data": "b9705f241b588748a33b6889c60b736557085bf25276abd643a29f343e006b44",
+            "17.trimmed.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "17.trimmed.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "18.fake_bias_data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.data": "8f56c58c8295dbad2f015a5384ea8f8a6aedac9f57b5d0b58f91d3bf269bcff4",
+            "19.master_bias.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.data": "c39421b2b52c5d2d826f0ab0fbc0c6bca1ed8883569f73a82684bda75902f7c0",
+            "20.bias_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "20.bias_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "21.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "21.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "22.master_dark.data": "999ac5dbdad0b46f6716b19a62be77dab33fdb5880ea3ca4c3725868055fb72a",
+            "22.master_dark.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.data": "3ec1150f61d78ad8055e7e6757e43d795f4d50e179e46cd27d1144aa5078b9dc",
+            "23.dark_subtracted.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "23.dark_subtracted.sigma": "7386b8777620d9d4ef65d3390d876ac9d6b337bf15eedd5643822a15d6a5c10a",
+            "24.fake_flat_data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "25.master_flat.data": "dcffcc668a80091867ac7d8850c0db6922134aa1a86ad69e01eb1d19ef89bfd3",
+            "26.reduced_image.data": "1e806720dee724820924cf16adedcfd36f4dc10c550915c09587100e1febbd0c",
+            "26.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "26.reduced_image.sigma": "1d2492d51645a6720d4efc2de38a32720136278f6cda766cede7cfac8ffb3df9",
+            "27.reduced_image.data": "c2331fcb9607f25f9bfd4bffef831f4a335c2607621d1a14bc8af1938afc3514",
+            "27.reduced_image.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "27.reduced_image.sigma": "d41e45cb8eab95446c0c44d349c19fa096fe912b64e0731a82e5628c119c6916",
+            "28.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "29.ccd.data": "d958e594a3be62f889efbb8d182ab701bd262c2ee41558139357f296fd2a84a7",
+            "30.nccd.data": "e88a8e86d4681aaf3757b6a4476aa34f064762342a9fa56fcc669477b456d062",
+            "30.nccd.mask": "ca5aec7fa2bae4e0f1e9e02c09f30fc3eb29da754f954cff1de146b30e08d787",
+            "30.nccd.sigma": "c650507d8ab6e5c9a7149b16b42e97ad5811640e780e2d387492cdb1c79e5983",
+            "mt_after": "1bdc35b9c8b08f90f29136d134cb64e5a1bde9cfde254b63e5211726043e1317",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "log": "7dfcbb5035c2f32517f59c3cf97fcc429fa66ec1a6c613d2669657a4f81643ee",
+            "state": "709b5e84cc8a83049e460a53aad97667af9d1f70c5c926c1fb86487e1f5ab826"
+          }
+        },
+        "flagged": 0
+      },
+      "journal": {
+        "sha256": "431c13dfd11b51a0fd20b00d382db81f588bd9f613777f77ffd7ce4d49350bc6",
+        "orders": [
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "lfc_cosmicray",
+      "tier": "medium",
+      "description": "LFC deviation, gain, cosmic rays, row overscan and trimming",
+      "category": "ccd-reduction",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+      "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+      "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e",
+      "status": "passed",
+      "elements": 278528,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "ccdproc.cosmicray_median",
+          "backend": "rust",
+          "reason": "reflected spatial median",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.447186501,
+            1.295503794,
+            1.452180512,
+            1.53999272,
+            1.455272226,
+            1.436343559,
+            1.319785261
+          ],
+          "median_seconds": 1.447186501,
+          "min_seconds": 1.295503794,
+          "p95_seconds": 1.5145765718,
+          "mad_seconds": 0.010842942000000022
+        },
+        "astropy_control": {
+          "seconds": [
+            1.432138447,
+            1.492008256,
+            1.27987452,
+            1.680243697,
+            1.792147222,
+            1.459751079,
+            1.381084813
+          ],
+          "median_seconds": 1.459751079,
+          "min_seconds": 1.27987452,
+          "p95_seconds": 1.7585761645,
+          "mad_seconds": 0.07866626599999993
+        },
+        "rastropy": {
+          "seconds": [
+            0.085415881,
+            0.057587283,
+            0.056284789,
+            0.065468259,
+            0.056099553,
+            0.060732375,
+            0.098600216
+          ],
+          "median_seconds": 0.060732375,
+          "min_seconds": 0.056099553,
+          "p95_seconds": 0.0946449155,
+          "mad_seconds": 0.004632821999999995
+        },
+        "control:single_scipy": {
+          "seconds": [
+            0.789415255,
+            0.688473044,
+            0.608672488,
+            0.833356153,
+            0.601414857,
+            0.712673986,
+            0.65132736
+          ],
+          "median_seconds": 0.688473044,
+          "min_seconds": 0.601414857,
+          "p95_seconds": 0.8201738836,
+          "mad_seconds": 0.07980055600000002
+        }
+      },
+      "speedup": 23.82891334317158,
+      "speedup_bootstrap_95_interval": [
+        15.451286640712633,
+        25.80058551876245
+      ],
+      "aa_ratio": 0.9913926571586389,
+      "aa_bootstrap_95_interval": [
+        0.8661078322140552,
+        1.0514781556721093
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "ccdproc": "2.5.1",
+        "scipy": "1.18.1",
+        "observations": true,
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "mbox": 11,
+        "gbox": 5,
+        "rbox": 11,
+        "frame_sha256": "d0322c84eeecb7f35485d0ef36b0cb87f2c2db5423bcec67f44f6d43048a41ab",
+        "gain": 1.1,
+        "readnoise": 5.0,
+        "overscan_columns": 32,
+        "selection": "first rows and rightmost columns",
+        "shape": [
+          512,
+          544
+        ]
+      },
+      "algorithm_controls": {
+        "single_scipy": {
+          "timing_key": "control:single_scipy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 2.1020234758820857,
+          "rastropy_speedup_vs_control": 11.336178504463229,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            7.6253660604402125,
+            12.057984541791464
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 167.8515625,
+          "setup_peak_rss_mib": 167.8515625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 167.95703125,
+          "setup_peak_rss_mib": 167.95703125,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        }
+      },
+      "confirmation": false,
+      "original_sha256": "c40cad28c8ea89bbb4319af40c4f654ff05f60188f6c65de9c4219da9da51d0e",
+      "repeats": 7,
+      "seed": 20261206,
+      "warmups": 1,
+      "gate": {
+        "manifest_sha256": "2155120fdbb38d1e973b69427f4d6cf5d1b4a25c867793fd5c276431cc5f7a23",
+        "arrays": {
+          "astropy": {
+            "clean.data": "6b105c5de52bf7344c8b8df6ca839fea250b4c55cf46d144b3ef7a719c77731c",
+            "clean.mask": "919293aa157e22a942c6bcf2610a6e99001d22eb84758e1e62fa3a04659517a7",
+            "clean.sigma": "9434940e9e87db164ca428f596fefca730ebf647338bdd7ff61eb0b501c73c16",
+            "trim.data": "cd66a8c0fc6dd5cf596b070dd3753c437506894c9a739d1c9c0a1ccc39decc34",
+            "trim.mask": "c5e338247e9dad99e17eafb49b51756f436aba12c162463968459d84cf531fbd",
+            "trim.sigma": "73e54a42d378626358f4c9753ae7afa115b1adb7fa2fba9bfb3bd20f4ef6045f",
+            "state": "4e2b1f60bf20dd69319b6fecdb925d26ea0c72ad206d3785419f185637dfa543",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "rastropy": {
+            "clean.data": "6b105c5de52bf7344c8b8df6ca839fea250b4c55cf46d144b3ef7a719c77731c",
+            "clean.mask": "919293aa157e22a942c6bcf2610a6e99001d22eb84758e1e62fa3a04659517a7",
+            "clean.sigma": "9434940e9e87db164ca428f596fefca730ebf647338bdd7ff61eb0b501c73c16",
+            "trim.data": "cd66a8c0fc6dd5cf596b070dd3753c437506894c9a739d1c9c0a1ccc39decc34",
+            "trim.mask": "c5e338247e9dad99e17eafb49b51756f436aba12c162463968459d84cf531fbd",
+            "trim.sigma": "73e54a42d378626358f4c9753ae7afa115b1adb7fa2fba9bfb3bd20f4ef6045f",
+            "state": "4e2b1f60bf20dd69319b6fecdb925d26ea0c72ad206d3785419f185637dfa543",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 1247
+      },
+      "control_gate": {
+        "manifest_sha256": "f25b3c614c761f68eb9c398eb80c4f1e51b71136acf5ddf876070b79b432809c",
+        "arrays": {
+          "astropy": {
+            "clean.data": "6b105c5de52bf7344c8b8df6ca839fea250b4c55cf46d144b3ef7a719c77731c",
+            "clean.mask": "919293aa157e22a942c6bcf2610a6e99001d22eb84758e1e62fa3a04659517a7",
+            "clean.sigma": "9434940e9e87db164ca428f596fefca730ebf647338bdd7ff61eb0b501c73c16",
+            "trim.data": "cd66a8c0fc6dd5cf596b070dd3753c437506894c9a739d1c9c0a1ccc39decc34",
+            "trim.mask": "c5e338247e9dad99e17eafb49b51756f436aba12c162463968459d84cf531fbd",
+            "trim.sigma": "73e54a42d378626358f4c9753ae7afa115b1adb7fa2fba9bfb3bd20f4ef6045f",
+            "state": "4e2b1f60bf20dd69319b6fecdb925d26ea0c72ad206d3785419f185637dfa543",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "control": {
+            "clean.data": "6b105c5de52bf7344c8b8df6ca839fea250b4c55cf46d144b3ef7a719c77731c",
+            "clean.mask": "919293aa157e22a942c6bcf2610a6e99001d22eb84758e1e62fa3a04659517a7",
+            "clean.sigma": "9434940e9e87db164ca428f596fefca730ebf647338bdd7ff61eb0b501c73c16",
+            "trim.data": "cd66a8c0fc6dd5cf596b070dd3753c437506894c9a739d1c9c0a1ccc39decc34",
+            "trim.mask": "c5e338247e9dad99e17eafb49b51756f436aba12c162463968459d84cf531fbd",
+            "trim.sigma": "73e54a42d378626358f4c9753ae7afa115b1adb7fa2fba9bfb3bd20f4ef6045f",
+            "state": "4e2b1f60bf20dd69319b6fecdb925d26ea0c72ad206d3785419f185637dfa543",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 1247
+      },
+      "journal": {
+        "sha256": "ab867149e15219df7750cdadc88ac6a0ca722c3f107fb257f05d52410e9a77ce",
+        "orders": [
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "control:single_scipy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy",
+            "control:single_scipy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy",
+            "control:single_scipy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "lfc_cosmicray",
+      "tier": "large",
+      "description": "LFC deviation, gain, cosmic rays, row overscan and trimming",
+      "category": "ccd-reduction",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+      "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+      "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e",
+      "status": "passed",
+      "elements": 2408448,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "ccdproc.cosmicray_median",
+          "backend": "rust",
+          "reason": "reflected spatial median",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            13.183880577,
+            14.730065962,
+            15.214720491,
+            13.764850592,
+            12.46564225,
+            12.628975333,
+            13.219828339
+          ],
+          "median_seconds": 13.219828339,
+          "min_seconds": 12.46564225,
+          "p95_seconds": 15.069324132299998,
+          "mad_seconds": 0.5908530059999997
+        },
+        "astropy_control": {
+          "seconds": [
+            13.114022861,
+            13.200229624,
+            12.375615597,
+            13.515763132,
+            15.058177857,
+            14.239174095,
+            12.595757272
+          ],
+          "median_seconds": 13.200229624,
+          "min_seconds": 12.375615597,
+          "p95_seconds": 14.8124767284,
+          "mad_seconds": 0.6044723520000002
+        },
+        "rastropy": {
+          "seconds": [
+            1.231015354,
+            0.999879909,
+            1.503599431,
+            1.286461096,
+            1.085889991,
+            1.195542707,
+            0.928640271
+          ],
+          "median_seconds": 1.195542707,
+          "min_seconds": 0.928640271,
+          "p95_seconds": 1.4384579304999998,
+          "mad_seconds": 0.10965271600000004
+        },
+        "control:single_scipy": {
+          "seconds": [
+            6.748171248,
+            7.18954488,
+            6.639518735,
+            7.380504179,
+            6.298724846,
+            6.865262591,
+            6.949562463
+          ],
+          "median_seconds": 6.865262591,
+          "min_seconds": 6.298724846,
+          "p95_seconds": 7.3232163893,
+          "mad_seconds": 0.22574385599999935
+        }
+      },
+      "speedup": 11.057596070468104,
+      "speedup_bootstrap_95_interval": [
+        10.563382854544903,
+        14.731835122811733
+      ],
+      "aa_ratio": 1.001484725308442,
+      "aa_bootstrap_95_interval": [
+        0.8869176855864547,
+        1.1232301573764962
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "ccdproc": "2.5.1",
+        "scipy": "1.18.1",
+        "observations": true,
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "mbox": 11,
+        "gbox": 5,
+        "rbox": 11,
+        "frame_sha256": "d0322c84eeecb7f35485d0ef36b0cb87f2c2db5423bcec67f44f6d43048a41ab",
+        "gain": 1.1,
+        "readnoise": 5.0,
+        "overscan_columns": 32,
+        "selection": "first rows and rightmost columns",
+        "shape": [
+          1536,
+          1568
+        ]
+      },
+      "algorithm_controls": {
+        "single_scipy": {
+          "timing_key": "control:single_scipy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 1.925611462601664,
+          "rastropy_speedup_vs_control": 5.7423817240516195,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            5.161072305757468,
+            7.190408383333162
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 412.27734375,
+          "setup_peak_rss_mib": 169.5546875,
+          "peak_growth_mib": 242.72265625,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 413.09765625,
+          "setup_peak_rss_mib": 169.6484375,
+          "peak_growth_mib": 243.44921875,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        }
+      },
+      "confirmation": false,
+      "original_sha256": "1e65fef38996cdbca3a922a07902cb36b76421af297081ca249aeb699c0de455",
+      "repeats": 7,
+      "seed": 20261206,
+      "warmups": 1,
+      "gate": {
+        "manifest_sha256": "1e4263f9ef0fc65829eb0a6261a18d53921d632788e929c35915c87ca5345643",
+        "arrays": {
+          "astropy": {
+            "clean.data": "4655a71ac3a5d1d4c9d20320b56e6050b3e4b830e3476c6f59f831487ee9e614",
+            "clean.mask": "5ec065649fc320c212c11cb2da29266975e324382e8c38bcde0777d28eb8a464",
+            "clean.sigma": "334a39ccfb6c7df69d26bf155f089d0832c432a6481b6ac6a9f9fa223a3a0bc6",
+            "trim.data": "9de6ae533f14ed4b6590d36a4465afd3bd2acb59290211761bb8bdf0762dcfb0",
+            "trim.mask": "d08cd7a42b77906337f4fc81e13023fef1b81211a4dd834218d624f4b870f855",
+            "trim.sigma": "f2371cad2239bf2910128163f3f52df8da1740e1ad855176c821ed43afec3bd6",
+            "state": "9d5eb6d2f3ddc92601214590761d405e713725d8e3cce48f30cb09259ed8ec57",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "rastropy": {
+            "clean.data": "4655a71ac3a5d1d4c9d20320b56e6050b3e4b830e3476c6f59f831487ee9e614",
+            "clean.mask": "5ec065649fc320c212c11cb2da29266975e324382e8c38bcde0777d28eb8a464",
+            "clean.sigma": "334a39ccfb6c7df69d26bf155f089d0832c432a6481b6ac6a9f9fa223a3a0bc6",
+            "trim.data": "9de6ae533f14ed4b6590d36a4465afd3bd2acb59290211761bb8bdf0762dcfb0",
+            "trim.mask": "d08cd7a42b77906337f4fc81e13023fef1b81211a4dd834218d624f4b870f855",
+            "trim.sigma": "f2371cad2239bf2910128163f3f52df8da1740e1ad855176c821ed43afec3bd6",
+            "state": "9d5eb6d2f3ddc92601214590761d405e713725d8e3cce48f30cb09259ed8ec57",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 9204
+      },
+      "control_gate": {
+        "manifest_sha256": "8e658f55f11c4cff453a37bad4ea8cefe9e5dee82b827fe10937c2d8ed224a70",
+        "arrays": {
+          "astropy": {
+            "clean.data": "4655a71ac3a5d1d4c9d20320b56e6050b3e4b830e3476c6f59f831487ee9e614",
+            "clean.mask": "5ec065649fc320c212c11cb2da29266975e324382e8c38bcde0777d28eb8a464",
+            "clean.sigma": "334a39ccfb6c7df69d26bf155f089d0832c432a6481b6ac6a9f9fa223a3a0bc6",
+            "trim.data": "9de6ae533f14ed4b6590d36a4465afd3bd2acb59290211761bb8bdf0762dcfb0",
+            "trim.mask": "d08cd7a42b77906337f4fc81e13023fef1b81211a4dd834218d624f4b870f855",
+            "trim.sigma": "f2371cad2239bf2910128163f3f52df8da1740e1ad855176c821ed43afec3bd6",
+            "state": "9d5eb6d2f3ddc92601214590761d405e713725d8e3cce48f30cb09259ed8ec57",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "control": {
+            "clean.data": "4655a71ac3a5d1d4c9d20320b56e6050b3e4b830e3476c6f59f831487ee9e614",
+            "clean.mask": "5ec065649fc320c212c11cb2da29266975e324382e8c38bcde0777d28eb8a464",
+            "clean.sigma": "334a39ccfb6c7df69d26bf155f089d0832c432a6481b6ac6a9f9fa223a3a0bc6",
+            "trim.data": "9de6ae533f14ed4b6590d36a4465afd3bd2acb59290211761bb8bdf0762dcfb0",
+            "trim.mask": "d08cd7a42b77906337f4fc81e13023fef1b81211a4dd834218d624f4b870f855",
+            "trim.sigma": "f2371cad2239bf2910128163f3f52df8da1740e1ad855176c821ed43afec3bd6",
+            "state": "9d5eb6d2f3ddc92601214590761d405e713725d8e3cce48f30cb09259ed8ec57",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 9204
+      },
+      "journal": {
+        "sha256": "c69cad482a67f201079f08dd0824a83c0c8e5097f772e9fbcfa99a8d76aaba00",
+        "orders": [
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "control:single_scipy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy",
+            "control:single_scipy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy",
+            "control:single_scipy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "lfc_cosmicray",
+      "tier": "super",
+      "description": "LFC deviation, gain, cosmic rays, row overscan and trimming",
+      "category": "ccd-reduction",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+      "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+      "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e",
+      "status": "passed",
+      "elements": 8586240,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "ccdproc.cosmicray_median",
+          "backend": "rust",
+          "reason": "reflected spatial median",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            49.705980436,
+            56.884351158,
+            46.990382512,
+            49.546353013,
+            52.36947403,
+            55.588113573,
+            47.923972167
+          ],
+          "median_seconds": 49.705980436,
+          "min_seconds": 46.990382512,
+          "p95_seconds": 56.4954798825,
+          "mad_seconds": 2.663493594000002
+        },
+        "astropy_control": {
+          "seconds": [
+            47.690230571,
+            51.412405291,
+            50.750885514,
+            47.855723086,
+            46.422613784,
+            48.823506873,
+            50.699322738
+          ],
+          "median_seconds": 48.823506873,
+          "min_seconds": 46.422613784,
+          "p95_seconds": 51.2139493579,
+          "mad_seconds": 1.8758158649999999
+        },
+        "rastropy": {
+          "seconds": [
+            5.130709257,
+            5.559454901,
+            7.642890382,
+            5.022249483,
+            8.411959995,
+            5.169070485,
+            4.978166633
+          ],
+          "median_seconds": 5.169070485,
+          "min_seconds": 4.978166633,
+          "p95_seconds": 8.1812391111,
+          "mad_seconds": 0.19090385199999993
+        },
+        "control:single_scipy": {
+          "seconds": [
+            25.326768512,
+            29.65258326,
+            27.143851367,
+            24.355087,
+            33.355831944,
+            29.198613305,
+            26.430705901
+          ],
+          "median_seconds": 27.143851367,
+          "min_seconds": 24.355087,
+          "p95_seconds": 32.244857338799996,
+          "mad_seconds": 2.0547619379999986
+        }
+      },
+      "speedup": 9.616038430940451,
+      "speedup_bootstrap_95_interval": [
+        6.270398994582885,
+        10.753986376140507
+      ],
+      "aa_ratio": 1.0180747680680844,
+      "aa_bootstrap_95_interval": [
+        0.9452586263263864,
+        1.13855224938258
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "ccdproc": "2.5.1",
+        "scipy": "1.18.1",
+        "observations": true,
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "mbox": 11,
+        "gbox": 5,
+        "rbox": 11,
+        "frame_sha256": "d0322c84eeecb7f35485d0ef36b0cb87f2c2db5423bcec67f44f6d43048a41ab",
+        "gain": 1.1,
+        "readnoise": 5.0,
+        "overscan_columns": 32,
+        "selection": "first rows and rightmost columns",
+        "shape": [
+          4128,
+          2080
+        ]
+      },
+      "algorithm_controls": {
+        "single_scipy": {
+          "timing_key": "control:single_scipy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 1.8312058876224835,
+          "rastropy_speedup_vs_control": 5.251205501214983,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            3.5515165088494918,
+            5.648716416177869
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 1137.88671875,
+          "setup_peak_rss_mib": 216.06640625,
+          "peak_growth_mib": 921.8203125,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 1138.70703125,
+          "setup_peak_rss_mib": 216.12890625,
+          "peak_growth_mib": 922.578125,
+          "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+          "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+          "inputs_sha256": "a1d85821dcf77e3b9ad0a9e42ca3243e5d36607f4a9d0d3757d50eabe86a010e"
+        }
+      },
+      "confirmation": false,
+      "original_sha256": "ac3a8c7565cafd177d3756657798f99aaf3d1f5c8a897be22fb6f0dccd24a7ec",
+      "repeats": 7,
+      "seed": 20261206,
+      "warmups": 1,
+      "gate": {
+        "manifest_sha256": "c48ce08b27899ec230f149a1222bb13c90491c0887dea5bcfcce742746337dbb",
+        "arrays": {
+          "astropy": {
+            "clean.data": "1a81a057834e570c00afd5188763f968327b4a9e87a2888be8170c7cac6e1c24",
+            "clean.mask": "24ac198fa700c537b0515b87ed51673a1998bdd11a7d590e3db0d12ab7cb7729",
+            "clean.sigma": "e76b0f1936a329102aec1626a740af27b306f063b560c7253ecf6ac40803b7b6",
+            "trim.data": "51d2a4af938ea7df4260774b51b2141930701bfbe9caa245a2e641f9110f3273",
+            "trim.mask": "c977607c7334184a7a9a3b0c5febe50f035f8108549daed0f15348c4d2e7b2f6",
+            "trim.sigma": "5f6f21e3858eb0a405709e47dadb9dfdf2f8e203da325aac961a28838e7424c2",
+            "state": "32413b4918bad64e85f7e9598a59b43f8e8ad430d54b896838dd98285b6c9dd9",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "rastropy": {
+            "clean.data": "1a81a057834e570c00afd5188763f968327b4a9e87a2888be8170c7cac6e1c24",
+            "clean.mask": "24ac198fa700c537b0515b87ed51673a1998bdd11a7d590e3db0d12ab7cb7729",
+            "clean.sigma": "e76b0f1936a329102aec1626a740af27b306f063b560c7253ecf6ac40803b7b6",
+            "trim.data": "51d2a4af938ea7df4260774b51b2141930701bfbe9caa245a2e641f9110f3273",
+            "trim.mask": "c977607c7334184a7a9a3b0c5febe50f035f8108549daed0f15348c4d2e7b2f6",
+            "trim.sigma": "5f6f21e3858eb0a405709e47dadb9dfdf2f8e203da325aac961a28838e7424c2",
+            "state": "32413b4918bad64e85f7e9598a59b43f8e8ad430d54b896838dd98285b6c9dd9",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 70196
+      },
+      "control_gate": {
+        "manifest_sha256": "d9c81a5f3bba7cb62bfa8a0582a296f86b679b3f7cc41e5acbef12a4c9d940d2",
+        "arrays": {
+          "astropy": {
+            "clean.data": "1a81a057834e570c00afd5188763f968327b4a9e87a2888be8170c7cac6e1c24",
+            "clean.mask": "24ac198fa700c537b0515b87ed51673a1998bdd11a7d590e3db0d12ab7cb7729",
+            "clean.sigma": "e76b0f1936a329102aec1626a740af27b306f063b560c7253ecf6ac40803b7b6",
+            "trim.data": "51d2a4af938ea7df4260774b51b2141930701bfbe9caa245a2e641f9110f3273",
+            "trim.mask": "c977607c7334184a7a9a3b0c5febe50f035f8108549daed0f15348c4d2e7b2f6",
+            "trim.sigma": "5f6f21e3858eb0a405709e47dadb9dfdf2f8e203da325aac961a28838e7424c2",
+            "state": "32413b4918bad64e85f7e9598a59b43f8e8ad430d54b896838dd98285b6c9dd9",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          },
+          "control": {
+            "clean.data": "1a81a057834e570c00afd5188763f968327b4a9e87a2888be8170c7cac6e1c24",
+            "clean.mask": "24ac198fa700c537b0515b87ed51673a1998bdd11a7d590e3db0d12ab7cb7729",
+            "clean.sigma": "e76b0f1936a329102aec1626a740af27b306f063b560c7253ecf6ac40803b7b6",
+            "trim.data": "51d2a4af938ea7df4260774b51b2141930701bfbe9caa245a2e641f9110f3273",
+            "trim.mask": "c977607c7334184a7a9a3b0c5febe50f035f8108549daed0f15348c4d2e7b2f6",
+            "trim.sigma": "5f6f21e3858eb0a405709e47dadb9dfdf2f8e203da325aac961a28838e7424c2",
+            "state": "32413b4918bad64e85f7e9598a59b43f8e8ad430d54b896838dd98285b6c9dd9",
+            "log": "4b16457b479674f9e9f3201c19f2532ec52aa8cc77fcc29205f136e8163b4268"
+          }
+        },
+        "flagged": 70196
+      },
+      "journal": {
+        "sha256": "f1a936e6c6c63d84b3fce964088f1b979e51b9a7e541febb7f09087d2a4e5436",
+        "orders": [
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "control:single_scipy",
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "control:single_scipy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy",
+            "control:single_scipy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy",
+            "control:single_scipy"
+          ]
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "git_commit": "73ae498a2ffd2fdbcf7291efa322c2e98b683ce4",
+    "source_sha256": "4960eaefb140243b74da31d5c565b77998bad0556df7c9b2eb1c954dd40d1029",
+    "runtime_sha256": "bc81079a999dcc328a34b4f292a788fd2ac58ab71d777c7cc716df20e287537f",
+    "native_binary_sha256": "83094528be0bb362f7587f7fc287a059fb793416051a1fd672ec90bbaaad3632",
+    "native_build": {
+      "crate_version": "0.13.0",
+      "debug_assertions": false,
+      "profile": "release",
+      "opt_level": "3",
+      "target": "x86_64-unknown-linux-gnu",
+      "kernel_threads": 1,
+      "threading": "single-threaded kernels; GIL released on owned snapshots",
+      "fast_math": false
+    },
+    "lock_sha256": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8",
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "versions": {
+      "rastropy": "0.13.0",
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "uv": "uv 0.13.13 (x86_64-unknown-linux-gnu)",
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RASTROPY_DISABLE_ACCELERATION": null
+    },
+    "affinity": [
+      2
+    ],
+    "total_memory_mib": 7941.51953125
+  },
+  "guard": {
+    "case": "lfc_cosmicray",
+    "tier": "extreme",
+    "status": "skipped",
+    "reason": "tier exceeds one observed LFC frame, no synthetic expansion",
+    "original_sha256": "ce64824e037fd8bed8f83cf3903475a1b64cf6e6005d3c9df9b72f6047ca3aca"
+  }
+}

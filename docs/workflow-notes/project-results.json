@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -41,11 +41,42 @@
       "project": "ccdproc",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
-      "parity": "selected_observations_passed_full_state_unresolved208",
-      "native_dispatch": "verified_two_rank60_calls_in_selected_original31_208",
-      "end_to_end_speed": "unmeasured",
-      "qualified_100x_vote": false
+      "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
+      "parity": "All 62 captured observations agree in both series, including overwritten assignments. Full object state remains unverified.",
+      "native_dispatch": "One native spatial median in cosmicray_median per candidate invocation.",
+      "end_to_end_speed": "The first seven rounds failed the stock stability screen. The separate 31-round series measured 3.41×.",
+      "qualified_100x_vote": false,
+      "historical_208": {
+        "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
+        "parity": "selected_observations_passed_full_state_unresolved208",
+        "native_dispatch": "verified_two_rank60_calls_in_selected_original31_208",
+        "end_to_end_speed": "unmeasured"
+      },
+      "controlled_replay": {
+        "measurements": "docs/benchmarks/development267/measurements.json",
+        "timed_commit": "73ae498a2ffd2fdbcf7291efa322c2e98b683ce4",
+        "upstream_commit": "f078a443076ad87ba4bf9250d525f0c9ff68c3cf",
+        "blocks": 31,
+        "source_sha256": "76abd091dbedbbeed0a494f37c260ae3890946bbc430f5ed76b138c969d4bb0e",
+        "slice_sha256": "e88a90730f98a933ffdf46bec10eda008085ba2fd1d2061920f3b36ad5935e00",
+        "code_sha256": "154c387390195e90e5aa3fd6958006865e963b2c02879e2868bc61c4c2a3b023",
+        "observations": 62,
+        "filters": 1,
+        "series": [
+          {
+            "rounds": 7,
+            "aa_ratio": 1.0888745154053752,
+            "speedup": 3.594646389095141,
+            "verdict": "inconclusive"
+          },
+          {
+            "rounds": 31,
+            "aa_ratio": 1.0338863888182181,
+            "speedup": 3.412075382233284,
+            "verdict": "faster"
+          }
+        ]
+      }
     },
     {
       "id": "reproject_m17_mosaic",

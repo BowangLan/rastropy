@@ -3,6 +3,18 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Spatial medians and cosmic rays
+
+The [CCDProc study](benchmarks/development267/README.md) times every
+statement from the selected reduction guide and a separate pipeline on
+three sizes of an observed Palomar exposure. The
+[table](benchmarks/development267/REPORT.md) and
+[interactive chart](benchmarks/development267/results.html) retain both
+guide series, two stock arms, a single-filter control on the detector
+data and peak RSS. The [API guide](ccdproc-spatial.md) covers use and
+the [correctness note](benchmarks/development267/PROOF.md) explains
+the rank algorithm and limits of the differential tests.
+
 ## Gaussian models and aperture photometry
 
 The [Photutils study](benchmarks/development266/README.md) runs the

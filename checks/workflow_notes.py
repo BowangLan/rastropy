@@ -36,6 +36,10 @@ def links(tracked):
         DOCS / "gaussians.md",
         BENCH / "development266/README.md",
         BENCH / "development266/REPORT.md",
+        DOCS / "ccdproc-spatial.md",
+        BENCH / "development267/README.md",
+        BENCH / "development267/REPORT.md",
+        BENCH / "development267/PROOF.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -72,7 +76,59 @@ def reports(tracked):
     edition = next(item for item in editions if item["file"] == "project-results.json")
     photo = next(p for p in projects if p["project"] == "photutils")
     check_aperture(tracked, edition["aperture"], photo)
+    ccd = next(p for p in projects if p["project"] == "ccdproc")
+    selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
+    check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
     return len(editions), votes
+
+
+def check_ccdproc(tracked, edition, ccd, selected):
+    """Retain the original guide series, its follow-up and a single project weight."""
+    from statistics import median
+
+    path = BENCH / "development267/measurements.json"
+    check(path in tracked and ROOT / edition["path"] == path, "CCD measurement path")
+    check(sha(path) == edition["sha256"], "CCD measurement digest")
+    data = load(path)
+    result = ccd["controlled_replay"]
+    check(result["measurements"] == edition["path"], "CCD ledger link")
+    check(result["timed_commit"] == data["environment"]["git_commit"], "CCD revision")
+    check(result["upstream_commit"] == selected["commit"], "CCD source revision")
+    recipe = selected["recipe"]
+    check(recipe["source_sha256"] == result["source_sha256"], "CCD source")
+    check(recipe["line_slice_sha256"] == result["slice_sha256"], "CCD excerpt")
+    rows = [r for r in data["records"] if r["case"] == "ccdproc_reduction"]
+    check([r["repeats"] for r in rows] == [7, 31], "CCD series")
+    for row, summary in zip(rows, result["series"], strict=True):
+        f = row["fixture"]
+        check(f["blocks"] == result["blocks"] == 31, "CCD statements")
+        check(f["guide_sha256"] == result["source_sha256"], "CCD guide")
+        check(f["slice_sha256"] == result["slice_sha256"], "CCD lines")
+        check(f["code_sha256"] == result["code_sha256"], "CCD code")
+        check(row["status"] == "passed" and f["scope_inside_clock"], "CCD scope")
+        arrays = row["gate"]["arrays"]
+        check(arrays["astropy"] == arrays["rastropy"], "CCD outputs")
+        check(len(arrays["astropy"]) == result["observations"] == 62, "CCD observations")
+        check(arrays == rows[0]["gate"]["arrays"], "CCD repeatability")
+        (dispatch,) = row["dispatch"]
+        check(dispatch["operation"] == "ccdproc.cosmicray_median", "CCD call")
+        check(
+            dispatch["backend"] == "rust" and dispatch["calls"] == result["filters"] == 1,
+            "CCD dispatch",
+        )
+        times = row["timings"]
+        check(
+            all(len(t["seconds"]) == summary["rounds"] == row["repeats"] for t in times.values()),
+            "CCD samples",
+        )
+        a, b, c = (median(times[k]["seconds"]) for k in ("astropy", "astropy_control", "rastropy"))
+        check(a / b == summary["aa_ratio"] == row["aa_ratio"], "CCD A/A")
+        check(a / c == summary["speedup"] == row["speedup"] < 100, "CCD speed")
+        check(row["performance_verdict"] == summary["verdict"], "CCD verdict")
+    check(abs(rows[0]["aa_ratio"] - 1) > 0.05, "CCD initial stability")
+    check(rows[0]["performance_verdict"] == "inconclusive", "CCD initial verdict")
+    check(all(r["fixture"]["project_votes"] == 0 for r in data["records"]), "CCD weights")
+    check(not ccd["qualified_100x_vote"], "CCD vote")
 
 
 def check_aperture(tracked, edition, photo):

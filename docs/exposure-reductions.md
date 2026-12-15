@@ -43,6 +43,10 @@ calls. A bound method saved before entry keeps its original implementation.
 
 ## Original CCDProc calls
 
+The same scope also accelerates [spatial median filtering and cosmic-ray
+cleaning](ccdproc-spatial.md) on individual CCDs. The `spatial_medians`
+counter tracks those filters separately from stack reductions.
+
 Install CCDProc separately in the environment that runs your analysis.
 For the tested profile use the [consumer lock](benchmarks/development243/consumer.lock.txt)
 with [its pyproject](benchmarks/development243/consumer.toml.txt).

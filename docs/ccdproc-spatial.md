@@ -1,0 +1,91 @@
+# CCDProc spatial medians and cosmic-ray cleaning
+
+The [CCDProc reduction guide](https://ccdproc.readthedocs.io/en/latest/reduction_toolbox.html)
+uses two different approaches to reject cosmic rays. Rastropy accelerates the
+median method. L.A.Cosmic still uses Astro-SCRAPPY. Both run in the
+[guide benchmark](benchmarks/development267/README.md).
+
+## Apply the scope to existing code
+
+Use Python 3.12 on Linux x86-64 for the tested profile. From the repository
+root with a Rust toolchain and uv installed, run the following in a fresh
+checkout. The example uses the optional [consumer lock](benchmarks/development267/consumer/uv.lock).
+
+```sh
+uv sync --locked --python 3.12
+profile=docs/benchmarks/development267/consumer
+uv sync --locked --project "$profile" --python 3.12
+PYTHONPATH="$PWD/src" uv run --no-sync --locked --project "$profile" python
+```
+
+```python
+import ccdproc
+import numpy as np
+from astropy.nddata import CCDData, StdDevUncertainty
+import rastropy
+
+pixels = np.random.default_rng(17).normal(1000, 5, (256, 256))
+pixels[120, 55] = 32000
+image = CCDData(
+    pixels, unit="adu",
+    uncertainty=StdDevUncertainty(np.full_like(pixels, 5.0)),
+)
+with rastropy.accelerate_ccdproc() as run:
+    clean = ccdproc.cosmicray_median(image, mbox=11, gbox=5, rbox=11)
+    background = ccdproc.median_filter(clean, size=11)
+assert clean.mask[120, 55]
+print(run.spatial_medians, run.restored)
+```
+
+The scope accelerates the CCDProc calls above in addition to
+[stack combination](exposure-reductions.md). Use the module names after
+entering the scope. Functions copied before entry keep their original
+bindings. An earlier alias of `cosmicray_median` called on CCDData may
+still reach the accelerated recursive ndarray operation. Direct SciPy
+calls are unchanged. The counter reports how many spatial medians ran
+in Rust. A matching detection and replacement pair uses one median.
+
+The result is an ordinary CCDData object for a CCDData input. The cosmic-ray
+method retains the original CCDProc copy, uncertainty and mask-combination
+steps. On raw arrays it returns the cleaned array and the detection mask.
+CCDProc's standalone `median_filter` copies metadata and unit but does
+not propagate the mask or uncertainty. Inspect masks and variance models
+for the observation in hand. A flagged pixel may be a bright source.
+
+## Input contract
+
+* The measured combination is CCDProc 2.5.1, Astropy 7.2.4, NumPy 2.5.5
+  and SciPy 1.18.1. The scope checks the installed CCDProc core source
+  digest and original descriptors. Replaced functions, other versions
+  and a disabled backend can lead to ordinary execution.
+* The filter accepts a 2D, aligned, C-contiguous, native-endian ndarray
+  of 256 through 16,777,216 elements. Supported dtypes are float32,
+  float64 and signed or unsigned 8-, 16- and 32-bit integers. The
+  kernel accepts finite normal values and positive zero. It declines
+  negative zero, subnormals and nonfinite values. Conversion to float64
+  is exact for these types. Output pixels retain their original dtype.
+* `median_filter` supports one odd square size from 3 through 15,
+  including a pair of identical built-in integers. It uses SciPy's
+  default reflected padding and origin. Explicit output arrays,
+  footprints, other modes and custom axes keep SciPy's own behavior.
+  A plain CCDData wrapper with ordinary dict or OrderedDict metadata
+  can take this route.
+* `cosmicray_median` accepts a supported `mbox`, `rbox=0` or `rbox=mbox`,
+  and integral `gbox` between 0 and 127. The threshold is a built-in
+  float or integer within ±10²⁰. At the array boundary the error
+  can be `None`, a built-in float or a matching numeric ndarray.
+  For CCDData, CCDProc checks the error image dimensions first. Missing
+  uncertainty or an invalid error input can raise the original exception.
+* Enter the scope once on the main thread, with ordinary NumPy error
+  settings and no concurrent mutations. It temporarily wraps bindings
+  in CCDProc and Astropy. The accelerated path checks the current context.
+  The original functions are restored on normal or exceptional exit.
+  Replacing an owned binding during use raises a restoration error and
+  leaves the external replacement intact. As with any module patch,
+  other threads may see the wrappers. Use `rastropy.use_backend("astropy")`
+  to force ordinary calls within the scope.
+
+See [the rank argument and open obligations](benchmarks/development267/PROOF.md),
+[direct tests](../tests/test_spatial_median.py) and
+[CCDProc tests](../tests/test_ccdproc_median.py). An image entering the
+Rust path does not guarantee a speedup for the entire workflow.

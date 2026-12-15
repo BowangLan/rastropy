@@ -49,10 +49,12 @@ def _plane(a, size):
         or not a.flags.c_contiguous
     ):
         return None
-    # Float32 subnormals could disappear during promotion with DAZ enabled.
+    # Promotion can flush subnormals or emit an extra invalid-cast warning for
+    # signaling NaNs. Classify float32 bits before any floating-point operation.
     if a.dtype == np.float32:
         bits = a.view(np.uint32)
-        if np.any((bits != 0) & ((bits & 0x7F800000) == 0)):
+        exponent = bits & 0x7F800000
+        if np.any((exponent == 0x7F800000) | ((bits != 0) & (exponent == 0))):
             return None
     filtered = _native.reflected_median(a.astype(np.float64, copy=False), size)
     if filtered is None:

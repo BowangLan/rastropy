@@ -237,6 +237,61 @@ def test_fallback_and_failures(kind):
     assert ctx.spatial_medians == 0 and ctx.restored
 
 
+@pytest.mark.parametrize("dtype", ["u1", "i1", "u2", "i2", "u4", "i4", "f4", "f8"])
+@pytest.mark.parametrize("box", [3, 7, 9, 13, 15])
+def test_dtype_limits_and_ties_survive_filter_and_replacement(dtype, box):
+    # Repeated extremes force the rank to use both endpoints and force
+    # subtraction to wrap for integers or overflow for floating-point data.
+    if dtype[0] == "f":
+        limit = np.finfo(dtype)
+        values = [limit.min, -limit.tiny, 0, limit.tiny, limit.max]
+    else:
+        limit = np.iinfo(dtype)
+        values = [limit.min, limit.min + 1, 1, limit.max - 1, limit.max]
+    a = np.broadcast_to(np.array(values, dtype=dtype)[:, None, None], (5, 11, 24))
+    data = a.reshape(55, 24).copy()
+    data[5, 4], data[-6, -4] = limit.max, limit.min
+    before = state(data)
+
+    def filtered():
+        return cp.median_filter(data, (box, box))
+
+    def cleaned():
+        return cp.cosmicray_median(data, error_image=1.0, mbox=box, rbox=box)
+
+    median = filtered()
+    assert median.min() == limit.min and median.max() == limit.max
+    expected = observe(cleaned)
+    assert expected[0][0] != "failure"
+    with r.accelerate_ccdproc() as ctx:
+        assert state(filtered()) == state(median)
+        assert observe(cleaned) == expected
+    assert ctx.spatial_medians == 2 and ctx.restored
+    assert state(data) == before
+
+
+@pytest.mark.parametrize("bits", [0x7F800001, 0xFFA00001, 0x7FC00002, 0xFF800000])
+@pytest.mark.parametrize("clean", [False, True])
+@pytest.mark.parametrize("strict", [False, True])
+def test_nonfinite_float32_delegates_before_any_cast(bits, clean, strict):
+    data = pixels("f4")
+    data.view("u4")[2, 9] = bits
+    before = state(data)
+
+    def call():
+        if strict:
+            warnings.simplefilter("error", RuntimeWarning)
+        if clean:
+            return cp.cosmicray_median(data, error_image=1.0, rbox=11)
+        return cp.median_filter(data, 3)
+
+    expected = observe(call)
+    with r.accelerate_ccdproc() as ctx:
+        assert observe(call) == expected
+    assert state(data) == before
+    assert ctx.spatial_medians == 0 and ctx.restored
+
+
 def test_scope_restoration_context_and_patches(monkeypatch):
     original = cp.cosmicray_median
     old_filter = cp.median_filter

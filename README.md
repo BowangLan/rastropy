@@ -95,7 +95,7 @@ Astropy 7.2.4 can retain a reference to the earlier table's column.
 | Area | Interfaces and limits |
 |---|---|
 | Catalogs | [Reads and joins](docs/table.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
-| Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [WCS](docs/wcs.md) |
+| Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md) |
 | Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
@@ -112,6 +112,14 @@ all 260 recorded names against Astropy in both backend modes. Of the
 small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
+
+For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
+accelerates spatial medians and median-based cosmic-ray rejection.
+The [Palomar calibration benchmark](docs/benchmarks/development267/REPORT.md)
+went from 49.71 s to 5.17 s for the full 8.6-million-pixel detector.
+The [CCDProc guide replay](docs/benchmarks/development267/README.md)
+ran 3.41× faster in a 31-round follow-up. The original seven rounds
+were inconclusive.
 
 For images of crowded fields, [`rastropy.accelerate_gaussians(photutils=True)`](docs/gaussians.md)
 batches Gaussian sources while preserving catalog order. An [SDSS density

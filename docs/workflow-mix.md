@@ -125,6 +125,14 @@ releases used for selection. A separate leave-one-project-out
 calculation finds only 61.7% mean coverage for a list selected
 from the other nine. This limits extrapolation to new projects.
 
+The [CCDProc reduction study](benchmarks/development267/README.md)
+replays all 31 selected guide statements with fixed random inputs. The
+excerpt covers both cosmic-ray algorithms and ends with `ccd_process`.
+Stacking is covered by separate studies. The two guide series agree on
+62 recorded observations and neither qualifies for 100×. The Palomar
+detector and two overlapping crops measure an adapted calibration
+pipeline. Their timings add no projects or votes.
+
 The [Palomar FITS and calibration comparisons](benchmarks/development251/REPORT.md)
 separate unchanged FITS reads from image preparation. The [Astropy CCD
 guide](https://www.astropy.org/ccd-reduction-and-photometry-guide/v/dev/notebooks/02-02-Calibrating-bias-images.html)
@@ -389,8 +397,8 @@ project workflows meeting the declared conditions. This is an operational test
 denominator for the user's requested broad scope. It does **not** establish a
 population-weighted 90% claim, which remains unverified alongside the full
 performance objective. No project above has yet earned full-state replay
-equivalence or a qualified speed result under this profile. A separately named
-controlled Photutils experiment passes its declared captured subset below.
+equivalence or a qualified speed result under this profile. Controlled
+Photutils and CCDProc experiments agree on their declared observations.
 
 The [additional cosmology call-site check](workflow-notes/cosmology.md)
 finds vector ages in Synference and catalog distances in GraphWeb_DESI, alongside
