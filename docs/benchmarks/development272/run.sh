@@ -27,6 +27,7 @@ tiers=()
 for part in "$@"; do
     case "$part" in
         notebook)
+            .venv/bin/python "$study/kepler_inputs.py"
             uv sync --locked --project "$notebook" --python "$root/.venv/bin/python"
             taskset -c "$cpu" uv run --no-sync --locked --project "$notebook" python -B \
                 "$notebook/measure.py" --wheel "$out"/wheel-current/*.whl \
