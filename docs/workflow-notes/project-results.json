@@ -190,11 +190,60 @@
       "project": "Astroplan",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "Complete separately adapted reference: all84units/4plots with exactly two name corrections. Untouched compatible source stops at NameError322 after44units; old3.11 failures preserved.",
-      "parity": "Strict rawA/A and both naturalA/R comparisons unequal. All88graphs/16artifacts compared perpair; captured nonplot arraypayload fields match exactly, while identities/text/artifacts and variable plotpayloads differ.29678 omittedpaths/role remain unknown; no fullstatepass.",
-      "native_dispatch": "Private Rust cache natural replay:1miss/store+20hits;933array-domain reference fallbacks; original ERFA math on misses/fallbacks. Public released-runtime acceleration not established here.",
-      "end_to_end_speed": "Prepared-runtime whole84-unit/4-plot recipe:1.215593773592512x vs original, paired95%[1.145619810950771,1.3611110059927463]; no cold-process/full-state/population claim.",
-      "qualified_100x_vote": false
+      "scientific_execution": "The unmodified scheduling tutorial fails at line 322 on the 45th step. Two name corrections let the separate adaptation complete 84 steps.",
+      "parity": "Both versions match on the declared schedule, table, constraint, cache, warning, display and plot-curve observations. Target order can change plot colors. Pixel comparisons require the same target order. Full state remains unproved.",
+      "native_dispatch": "The persistent Rust index in the observing scope reuses exact Earth positions and precession-nutation matrices across mixed time grids.",
+      "end_to_end_speed": "Adapted workflow only. Stock divided by scope was 1.631× with paired 95% interval 1.556–1.706×. The timing verdict was faster. The original failure earns no timing credit.",
+      "qualified_100x_vote": false,
+      "historical_replay": {
+        "scientific_execution": "Complete separately adapted reference: all84units/4plots with exactly two name corrections. Untouched compatible source stops at NameError322 after44units; old3.11 failures preserved.",
+        "parity": "Strict rawA/A and both naturalA/R comparisons unequal. All88graphs/16artifacts compared perpair; captured nonplot arraypayload fields match exactly, while identities/text/artifacts and variable plotpayloads differ.29678 omittedpaths/role remain unknown; no fullstatepass.",
+        "native_dispatch": "Private Rust cache natural replay:1miss/store+20hits;933array-domain reference fallbacks; original ERFA math on misses/fallbacks. Public released-runtime acceleration not established here.",
+        "end_to_end_speed": "Prepared-runtime whole84-unit/4-plot recipe:1.215593773592512x vs original, paired95%[1.145619810950771,1.3611110059927463]; no cold-process/full-state/population claim."
+      },
+      "controlled_replay": {
+        "measurements": "docs/benchmarks/development271/measurements.json",
+        "timed_commit": "bf3e281cdfff4c505957daaa86cd996dadc1661f",
+        "upstream_commit": "17d4909e8e37377b2f1e46153a204230b96367b7",
+        "source_sha256": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a",
+        "failure": [
+          322,
+          "NameError",
+          "name 'prior_schedule' is not defined"
+        ],
+        "steps": 84,
+        "schedules": 10,
+        "constraints": 1808,
+        "scores": 9,
+        "rows_evaluated": {
+          "previous": {
+            "pnm06a": 31669,
+            "epv00": 32081
+          },
+          "scope": {
+            "pnm06a": 5160,
+            "epv00": 5572
+          }
+        },
+        "stock_median_s": 23.050277341,
+        "scoped_median_s": 14.131800751,
+        "control_ratio": [
+          1.009319800207172,
+          0.9897203878702312,
+          1.0308442120774106
+        ],
+        "scope_ratio": [
+          1.6310927211005934,
+          1.5559436051017153,
+          1.705793329113385
+        ],
+        "prior_over_new": [
+          1.2690194337923268,
+          1.2091759020517352,
+          1.3289848553565453
+        ],
+        "verdict": "faster"
+      }
     },
     {
       "id": "gammapy-hess-crab-spectrum",

@@ -408,6 +408,16 @@ projects to this denominator, establish typical row counts or qualify speed.
 
 ## Observing schedules
 
+The [interleaved-grid study](benchmarks/development271/README.md)
+reproduced the original line 322 failure in all four checks. With two
+variable names corrected, the 84-step scheduler took 23.05 s with
+stock Astropy and 14.13 s with the new observing scope over eight
+paired rounds. The 1.63× ratio passed the timing screen. The earlier
+scope took 17.93 s. These measurements describe the corrected example.
+The [original project](workflow-notes/project-results.json) remains
+unqualified. All three additional SDSS sample sizes failed the stock
+timing screen.
+
 The [lunar illumination study](benchmarks/development270/README.md)
 calls Astroplan at recorded NEOWISE timestamps, including all costs
 from opening the local file through returning the fraction for every

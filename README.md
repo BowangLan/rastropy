@@ -128,6 +128,12 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For observing plans, `uv run python -m rastropy --scope observing plan.py`
+reuses exact dates across a full night and short exposure checks.
+The [Astroplan study](docs/benchmarks/development271/README.md) records
+the original tutorial failure, the corrected scheduler and visibility
+windows for up to 1,024 SDSS targets.
+
 For repeated observations, [`rastropy.coordinates.get_body`](docs/bodies.md)
 shares the Sun or Moon light-time calculation across identical instants.
 Existing Astropy and Astroplan scripts can use `--scope observing --scope time-scales`.

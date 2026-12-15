@@ -72,6 +72,15 @@ jobs:
           uv run --locked --no-sync python "$consumer/../check_consumers.py"
           uv run --locked --no-sync python "$consumer/../report.py"
           node "$consumer/../check_chart.mjs"
+      - name: Check the Astroplan schedule and SDSS exposure windows
+        if: matrix.python == '3.12'
+        run: |
+          consumer=docs/benchmarks/development271/consumer
+          uv sync --locked --project "$consumer" --python 3.12
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_schedule_grids.py
+          uv run --locked --no-sync python "$consumer/../report.py"
+          node "$consumer/../check_chart.mjs"
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

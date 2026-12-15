@@ -51,6 +51,9 @@ def links(tracked):
         BENCH / "development270/README.md",
         BENCH / "development270/REPORT.md",
         BENCH / "development270/METHOD.md",
+        BENCH / "development271/README.md",
+        BENCH / "development271/REPORT.md",
+        BENCH / "development271/METHOD.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -96,7 +99,54 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "reproject_m17_mosaic")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_m17(tracked, edition["m17"], project, selected)
+    project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
+    selected = next(p for p in original["projects"] if p["id"] == project["id"])
+    check_astroplan(tracked, edition["astroplan"], project, selected)
     return len(editions), votes
+
+
+def check_astroplan(tracked, edition, project, selected):
+    """Keep the upstream failure separate from the timed, corrected workflow."""
+    from statistics import median
+
+    path = BENCH / "development271/measurements.json"
+    check(path in tracked and ROOT / edition["path"] == path, "Astroplan archive")
+    check(sha(path) == edition["sha256"], "Astroplan digest")
+    data = load(path)
+    source = selected["recipe"]["source"]
+    result = project["controlled_replay"]
+    check(result["measurements"] == edition["path"], "Astroplan ledger")
+    check(result["timed_commit"] == data["revision"], "Astroplan build")
+    check(result["upstream_commit"] == source["ref"] == selected["commit"], "Astroplan commit")
+    original, adapted = (data["cases"][k] for k in ("original", "adapted"))
+    check(
+        original["input"] == adapted["input"] == source["sha256"] == result["source_sha256"],
+        "tutorial",
+    )
+    failure = [322, "NameError", "name 'prior_schedule' is not defined"]
+    check(original["output"]["failure"] == result["failure"] == failure, "original failure")
+    check(original["output"]["steps"] == 45 and len(original["samples"]) == 4, "original prefix")
+    check(all(x["job"][1] == 0 for x in original["samples"]), "timed a failed schedule")
+    out = adapted["output"]
+    check(out["failure"] is None and out["steps"] == result["steps"] == 84, "adapted steps")
+    check(len(out["schedules"]) == len(out["tables"]) == result["schedules"] == 10, "schedules")
+    check(out["constraints"][0] == result["constraints"] == 1808, "constraints")
+    check(out["scores"][0] == result["scores"] == 9, "scores")
+    times = {}
+    for arm in ("stock", "control", "previous", "scope"):
+        samples = [s for s in adapted["samples"] if s["job"][2] == arm]
+        check([s["job"][1] for s in samples] == list(range(9)), "Astroplan rounds")
+        if arm in ("previous", "scope"):
+            for name in ("epv00", "pnm06a"):
+                n = samples[0]["trace"][name]["evaluated"]
+                check(n == result["rows_evaluated"][arm][name] > 0, "Astroplan row counts")
+        times[arm] = median(s["elapsed_ns"] for s in samples[1:])
+    check(times["stock"] / 1e9 == result["stock_median_s"], "stock schedule")
+    check(times["scope"] / 1e9 == result["scoped_median_s"], "scoped schedule")
+    check(times["stock"] / times["control"] == result["control_ratio"][0], "schedule control")
+    check(times["stock"] / times["scope"] == result["scope_ratio"][0], "adapted ratio")
+    check(times["previous"] / times["scope"] == result["prior_over_new"][0], "cache ratio")
+    check(not project["qualified_100x_vote"], "no original Astroplan vote")
 
 
 def check_m17(tracked, edition, project, selected):

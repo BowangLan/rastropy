@@ -77,6 +77,9 @@ The latter remains an assumption across builds. [Finite-history tests](../tests/
 and Rust unit tests cover invalid suffixes, signed zero, turnover,
 storage edits and failures. They cannot prove all floating-point
 side effects, resource errors or behavior with arbitrary callbacks.
+The [Astroplan and SDSS benchmark](benchmarks/development271/README.md)
+measures both the number of rows evaluated and the wall time of
+complete applications.
 
 ### The Moon and Sun
 

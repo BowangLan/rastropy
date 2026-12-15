@@ -3,6 +3,14 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Observing schedules
+
+The [Astroplan experiment](benchmarks/development271/README.md) compares
+the corrected Apache Point scheduler and SDSS follow-up windows with
+the prior observing scope and two stock runs. Its [timing table](benchmarks/development271/REPORT.md)
+reports Earth-position and rotation evaluations separately. The SDSS
+workloads include stock Astropy with larger groups of targets.
+
 ## Lunar illumination
 
 The [NEOWISE time series](benchmarks/development270/README.md)

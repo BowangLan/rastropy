@@ -45,3 +45,4 @@ for name in "$@"; do
         -m benchmarks.schedule_grids "$data" --case "$name" --output "$out" \
         --previous "$out/previous" --current "$out/current"
 done
+PYTHONPATH="$root" .venv/bin/python -B "$study/report.py" --fresh "$out" | tee "$out/REPORT.md"

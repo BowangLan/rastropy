@@ -1,0 +1,4532 @@
+{
+  "cases": {
+    "original": {
+      "samples": [
+        {
+          "job": [
+            "original",
+            0,
+            "stock"
+          ],
+          "elapsed_ns": 12466154012,
+          "peak_kib": 180272,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1
+          ],
+          "sha256": "083b2d239aeee3223e9cf460325e15f80d19da2d0da46eb0861eb890b35a05d4"
+        },
+        {
+          "job": [
+            "original",
+            0,
+            "control"
+          ],
+          "elapsed_ns": 11118752525,
+          "peak_kib": 180320,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            2
+          ],
+          "sha256": "e29edeb01f5d43da7f66506e3d2a94dfa9a18248de3514b1041333e847a2f8ff"
+        },
+        {
+          "job": [
+            "original",
+            0,
+            "previous"
+          ],
+          "elapsed_ns": 8055405916,
+          "peak_kib": 181948,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {
+            "pnm06a": {
+              "calls": 412,
+              "requested": 18892,
+              "evaluated": 9558
+            },
+            "epv00": {
+              "calls": 820,
+              "requested": 37384,
+              "evaluated": 9966
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              112
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              614
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              94
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              112
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              206
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              94
+            ]
+          ],
+          "plots": [
+            3,
+            1
+          ],
+          "sha256": "2933cef85809bea44ee987d2c737e22c6f860a13376a37ca679c7833bc63d1ed"
+        },
+        {
+          "job": [
+            "original",
+            0,
+            "scope"
+          ],
+          "elapsed_ns": 9630596342,
+          "peak_kib": 182004,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {
+            "pnm06a": {
+              "calls": 412,
+              "requested": 18892,
+              "evaluated": 5139
+            },
+            "epv00": {
+              "calls": 820,
+              "requested": 37384,
+              "evaluated": 5547
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              616
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              208
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ]
+          ],
+          "plots": [
+            3,
+            1
+          ],
+          "sha256": "6414751de039935ea44bdd6219e73c0893bd2f71a7124e9a6b5b4a0570738acb"
+        }
+      ],
+      "figures": [
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ]
+      ],
+      "input": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a",
+      "output": {
+        "steps": 45,
+        "failure": [
+          322,
+          "NameError",
+          "name 'prior_schedule' is not defined"
+        ],
+        "schedules": [
+          [
+            "SequentialScheduler",
+            13,
+            6,
+            "a48075498edf63eb278d38c1750cb90cffab2cc882c25e87621eed99c211bbcd"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ]
+        ],
+        "tables": [
+          "220bd1459d3a3766533c89b022ded28f47e365fcf0205f94bc842d0f1d04948a",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850"
+        ],
+        "caches": [
+          [
+            413,
+            "96b34ea7e8b9ccceb6d7a29b821d5a403ef7fcfc9c3b94dfa05b64f2d3aa6f01"
+          ],
+          [
+            6,
+            "24e4b84ad7e383d132bce066955b3ad86e24518f72b63a6aee4c80155e3f1adc"
+          ]
+        ],
+        "constraints": [
+          1755,
+          "b666c8f7a4bab7c6f37be5305ab51bfc399273c647860bbe3cd09dbcef3167fe"
+        ],
+        "scores": [
+          2,
+          "f798bf106dbcbe4f9e49310d8b3b936c4d49d645db0990b544883173f99928c1"
+        ],
+        "displays": [
+          7,
+          "47c2716bae2cb1f58cc9667ecea4f6cf5352146ba760d84d20b8d937c561d1b8"
+        ],
+        "names": [
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13"
+        ],
+        "warnings": [
+          68,
+          "87b640da316aef36f26ef23a6ea14510b4ce502e3b0c51f43713bc236797abee"
+        ],
+        "stdout": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      }
+    },
+    "adapted": {
+      "samples": [
+        {
+          "job": [
+            "adapted",
+            0,
+            "stock"
+          ],
+          "elapsed_ns": 21043067452,
+          "peak_kib": 180532,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            1,
+            4,
+            5
+          ],
+          "sha256": "ad4b65f841725254bc337bb22229244afb2af4af65445d2109e1db91560d7106"
+        },
+        {
+          "job": [
+            "adapted",
+            0,
+            "control"
+          ],
+          "elapsed_ns": 22157924963,
+          "peak_kib": 180288,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            8,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "11d5f1a24e988e6bada488477b960123a216a8ccf4e3b8773aad105b01057244"
+        },
+        {
+          "job": [
+            "adapted",
+            0,
+            "previous"
+          ],
+          "elapsed_ns": 16870177388,
+          "peak_kib": 181936,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {
+            "pnm06a": {
+              "calls": 433,
+              "requested": 58972,
+              "evaluated": 31669
+            },
+            "epv00": {
+              "calls": 845,
+              "requested": 94744,
+              "evaluated": 32081
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              122
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              629
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              94
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              122
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              217
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              94
+            ]
+          ],
+          "plots": [
+            6,
+            9,
+            7,
+            3,
+            7,
+            1,
+            11,
+            5
+          ],
+          "sha256": "e3f551c9b99fd3bb40b416b260d38da32efd90726ef65bd22cbda7ec8d17dfa9"
+        },
+        {
+          "job": [
+            "adapted",
+            0,
+            "scope"
+          ],
+          "elapsed_ns": 14130509814,
+          "peak_kib": 181940,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {
+            "pnm06a": {
+              "calls": 433,
+              "requested": 58972,
+              "evaluated": 5160
+            },
+            "epv00": {
+              "calls": 845,
+              "requested": 94744,
+              "evaluated": 5572
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              641
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              229
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ]
+          ],
+          "plots": [
+            0,
+            1,
+            2,
+            8,
+            2,
+            9,
+            11,
+            5
+          ],
+          "sha256": "61a8ccf250eb5997cc6e3a8bd2e78d4bafda6fa4cadd0699d38133f6b8aec02e"
+        },
+        {
+          "job": [
+            "adapted",
+            1,
+            "scope"
+          ],
+          "elapsed_ns": 14610971862,
+          "peak_kib": 181936,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            9,
+            4,
+            10
+          ],
+          "sha256": "60e4381f48e5bdd5ee7fa164f5d2dbe5310793761a866a5a3e25d66c60481db6"
+        },
+        {
+          "job": [
+            "adapted",
+            1,
+            "stock"
+          ],
+          "elapsed_ns": 22390562835,
+          "peak_kib": 180444,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            9,
+            4,
+            10
+          ],
+          "sha256": "4659f0e93360c55fc6be29cfcf87804e8b32d0a50d24de09c2e9cfe4fa3396f2"
+        },
+        {
+          "job": [
+            "adapted",
+            1,
+            "previous"
+          ],
+          "elapsed_ns": 18271883997,
+          "peak_kib": 181952,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            9,
+            11,
+            10
+          ],
+          "sha256": "1a102fcd163699e8dfa643abb14b02803ad0d0418eb6ead7cb233877fec59777"
+        },
+        {
+          "job": [
+            "adapted",
+            1,
+            "control"
+          ],
+          "elapsed_ns": 22623119731,
+          "peak_kib": 180316,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            9,
+            4,
+            5
+          ],
+          "sha256": "cad254c1631f4b27431299086e9f5db8a325344b40720c714c9b29e1a23b1418"
+        },
+        {
+          "job": [
+            "adapted",
+            2,
+            "control"
+          ],
+          "elapsed_ns": 24268423817,
+          "peak_kib": 180316,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            3,
+            2,
+            9,
+            11,
+            5
+          ],
+          "sha256": "2592bbeebbfdf32f5c596dffd616b9abc19caa77b4674a1016ccf20926109512"
+        },
+        {
+          "job": [
+            "adapted",
+            2,
+            "previous"
+          ],
+          "elapsed_ns": 17918011471,
+          "peak_kib": 181940,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            1,
+            11,
+            5
+          ],
+          "sha256": "303a9eb9fb665509e82d8f8744f510e0eb0e8cc27e112eea6035d00456725ecd"
+        },
+        {
+          "job": [
+            "adapted",
+            2,
+            "stock"
+          ],
+          "elapsed_ns": 23326067271,
+          "peak_kib": 180312,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            8,
+            7,
+            1,
+            11,
+            10
+          ],
+          "sha256": "45de5e1ce3558c8bd06897a36289da8c105ad4839cc2c732edfe0dca399be430"
+        },
+        {
+          "job": [
+            "adapted",
+            2,
+            "scope"
+          ],
+          "elapsed_ns": 14803576113,
+          "peak_kib": 181808,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            8,
+            7,
+            1,
+            11,
+            10
+          ],
+          "sha256": "be998b41a638c41956632b4409cf750f91683e68e98e844cd42efcd8499074ae"
+        },
+        {
+          "job": [
+            "adapted",
+            3,
+            "control"
+          ],
+          "elapsed_ns": 22744320264,
+          "peak_kib": 180316,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            3,
+            2,
+            9,
+            11,
+            10
+          ],
+          "sha256": "0add7e0753c1820ce404e6ba35bafc48c8bfdb701331b4289a0ea2aa43046523"
+        },
+        {
+          "job": [
+            "adapted",
+            3,
+            "previous"
+          ],
+          "elapsed_ns": 16960027317,
+          "peak_kib": 181940,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            8,
+            7,
+            9,
+            11,
+            5
+          ],
+          "sha256": "21774765b2e7fe414023a04661a8f0d0a882d1bb1ba3215030f41af40ff0aec8"
+        },
+        {
+          "job": [
+            "adapted",
+            3,
+            "stock"
+          ],
+          "elapsed_ns": 22901253705,
+          "peak_kib": 180448,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            8,
+            2,
+            1,
+            4,
+            10
+          ],
+          "sha256": "1deeeb648b6d765f86cda1bd7c24aa2e95da5bb637e0769b54b77486091020cc"
+        },
+        {
+          "job": [
+            "adapted",
+            3,
+            "scope"
+          ],
+          "elapsed_ns": 14348662492,
+          "peak_kib": 181972,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            8,
+            7,
+            9,
+            4,
+            5
+          ],
+          "sha256": "2cc2aba5199b38442fa5cd8f35bc669a8ae47e2fc7a901f9cc208995903ee5c5"
+        },
+        {
+          "job": [
+            "adapted",
+            4,
+            "scope"
+          ],
+          "elapsed_ns": 13903671330,
+          "peak_kib": 181944,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            3,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "1f37e6b870fb1e0c7f7b3749c13104db295f70cb935d0eea4ad8e0f1c6750e27"
+        },
+        {
+          "job": [
+            "adapted",
+            4,
+            "stock"
+          ],
+          "elapsed_ns": 24319797809,
+          "peak_kib": 180444,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            3,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "1c4cf9a80356d7f48bc8034161ecc0c526a59110986ca34e43ad650a4b4342c8"
+        },
+        {
+          "job": [
+            "adapted",
+            4,
+            "previous"
+          ],
+          "elapsed_ns": 17949048104,
+          "peak_kib": 181940,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            8,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "ab5996e957c4dbba7402584e6a1d4bef66a8b735ef560144620c9092badea2a1"
+        },
+        {
+          "job": [
+            "adapted",
+            4,
+            "control"
+          ],
+          "elapsed_ns": 23249857141,
+          "peak_kib": 180324,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            3,
+            2,
+            9,
+            4,
+            5
+          ],
+          "sha256": "b80ddb5b7a9bbe1499184281ea9889ef34648fc11282cefc43f747694f12351d"
+        },
+        {
+          "job": [
+            "adapted",
+            5,
+            "previous"
+          ],
+          "elapsed_ns": 19315713875,
+          "peak_kib": 182092,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            1,
+            11,
+            5
+          ],
+          "sha256": "92c1af06f9e1d088d72a611ad0df693e259802a56de0660551bcf04f4fdb8705"
+        },
+        {
+          "job": [
+            "adapted",
+            5,
+            "scope"
+          ],
+          "elapsed_ns": 13914939010,
+          "peak_kib": 181820,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            8,
+            7,
+            1,
+            4,
+            5
+          ],
+          "sha256": "09335e80a8870c121f57e0d21381d3b238d7f41c68ec043b44465fb70976e5c0"
+        },
+        {
+          "job": [
+            "adapted",
+            5,
+            "control"
+          ],
+          "elapsed_ns": 22956315887,
+          "peak_kib": 180196,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            3,
+            7,
+            1,
+            11,
+            10
+          ],
+          "sha256": "e6b0089860b4af5fe6133c70948a296a95d78bfda8afc0cc9a7af7de3ba15ad5"
+        },
+        {
+          "job": [
+            "adapted",
+            5,
+            "stock"
+          ],
+          "elapsed_ns": 23192172756,
+          "peak_kib": 180448,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            1,
+            4,
+            10
+          ],
+          "sha256": "9f73802daea73c430bb5be81d1ea80fc10183d5ddcd3e96621d321bd64926975"
+        },
+        {
+          "job": [
+            "adapted",
+            6,
+            "previous"
+          ],
+          "elapsed_ns": 16991368941,
+          "peak_kib": 182084,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            1,
+            4,
+            5
+          ],
+          "sha256": "c2305963327430b99792b4cffee88f2776669bd1ce0323d531cf291747339fef"
+        },
+        {
+          "job": [
+            "adapted",
+            6,
+            "scope"
+          ],
+          "elapsed_ns": 13512936736,
+          "peak_kib": 182068,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            3,
+            7,
+            1,
+            11,
+            5
+          ],
+          "sha256": "23cb0983338eb67f5a00a5de3c279b12bb31246cabd73fb167734090a592e4b1"
+        },
+        {
+          "job": [
+            "adapted",
+            6,
+            "control"
+          ],
+          "elapsed_ns": 22150151265,
+          "peak_kib": 180316,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            1,
+            4,
+            10
+          ],
+          "sha256": "eb02bb3b2a3006d110f2f795b480140457222119164ba88499c1e48094d14d84"
+        },
+        {
+          "job": [
+            "adapted",
+            6,
+            "stock"
+          ],
+          "elapsed_ns": 21995250165,
+          "peak_kib": 180396,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            1,
+            2,
+            3,
+            2,
+            9,
+            11,
+            5
+          ],
+          "sha256": "cd4bbdbfb90a418c7d1835918d1d54ceaa87ef1957605090d3457b6ada1b7cc3"
+        },
+        {
+          "job": [
+            "adapted",
+            7,
+            "stock"
+          ],
+          "elapsed_ns": 23023421051,
+          "peak_kib": 180452,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            3,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "c62e15bf28dd48b5cbb86232b6e2eff091c31630eecfb63e77b5df6495cc6cc6"
+        },
+        {
+          "job": [
+            "adapted",
+            7,
+            "control"
+          ],
+          "elapsed_ns": 22930553718,
+          "peak_kib": 180288,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            3,
+            7,
+            1,
+            4,
+            5
+          ],
+          "sha256": "a54b44d3eca7fc030dbd353a3c9efa9e68571fe7ff17827e9f80e794fd6131a9"
+        },
+        {
+          "job": [
+            "adapted",
+            7,
+            "scope"
+          ],
+          "elapsed_ns": 14630934878,
+          "peak_kib": 181880,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            9,
+            7,
+            8,
+            7,
+            9,
+            4,
+            10
+          ],
+          "sha256": "f3d657c677a995bbcb9ee9bbc8e30eeb362883dab3e40e2eceabe98291eeca06"
+        },
+        {
+          "job": [
+            "adapted",
+            7,
+            "previous"
+          ],
+          "elapsed_ns": 18713602418,
+          "peak_kib": 181940,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            6,
+            1,
+            7,
+            8,
+            7,
+            1,
+            4,
+            10
+          ],
+          "sha256": "3b261e9f529e29fd908408d7d4a75ef7a20088fee805017fb1160d4083287960"
+        },
+        {
+          "job": [
+            "adapted",
+            8,
+            "stock"
+          ],
+          "elapsed_ns": 23077133631,
+          "peak_kib": 180448,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            1,
+            4,
+            10
+          ],
+          "sha256": "4241e8e9cf2b7741573966cd10beb89b0877216616dcfa9bd4faf42cdcca3355"
+        },
+        {
+          "job": [
+            "adapted",
+            8,
+            "control"
+          ],
+          "elapsed_ns": 21753370408,
+          "peak_kib": 180412,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            9,
+            11,
+            10
+          ],
+          "sha256": "67e37f499a0f319d838fe24496d0c7859f0b1798690b0aeb387e2a540f5f90c5"
+        },
+        {
+          "job": [
+            "adapted",
+            8,
+            "scope"
+          ],
+          "elapsed_ns": 12929503212,
+          "peak_kib": 181868,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            3,
+            2,
+            9,
+            11,
+            10
+          ],
+          "sha256": "1bdb311146e77de840e23358b229813f036698d473b32c701fe09796189125d0"
+        },
+        {
+          "job": [
+            "adapted",
+            8,
+            "previous"
+          ],
+          "elapsed_ns": 17708744883,
+          "peak_kib": 181944,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "plots": [
+            0,
+            9,
+            2,
+            8,
+            2,
+            1,
+            11,
+            5
+          ],
+          "sha256": "ef9b50cb082c36ef3a9e403250fd30164b165146827581115ee63c9b56569e5b"
+        }
+      ],
+      "figures": [
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "2e2e0b9723fd28bce7a510e0934861ff129fee33a91b77c8a443864921debe9a",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "8629fee16818db3fe484f559850d740882f55a5fd8583575ba3bc627f412d439",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "8e76eac794d62ad5e520e8c501c6cc2ae0ab490605073ab16b39c0707ed28692",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "fd0d6508064c4e77a383d2228efaf1d9461654160d565c2d0327cb95ff99730f",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "2e80440d8dbb294f04331d0ccf5dfccea87b58468c7519241deec5d111d16f47",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "M13",
+            "Deneb",
+            "Transitions"
+          ],
+          "5b51853f9831badc0371ae4a9100f3654f01d6805b265d38797a0d97a95c1065",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "b39623409f0fc599006e84a9edcc3199370ecb149a7a4fd3beb8640def663685",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ],
+        [
+          [
+            "Deneb",
+            "M13",
+            "Transitions"
+          ],
+          "908ae5b5b64807c7c6c225f33c0cd232fa67e3ab27aaf28c6980ea8a59956dc7",
+          "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+        ]
+      ],
+      "input": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a",
+      "output": {
+        "steps": 84,
+        "failure": null,
+        "schedules": [
+          [
+            "SequentialScheduler",
+            13,
+            6,
+            "a48075498edf63eb278d38c1750cb90cffab2cc882c25e87621eed99c211bbcd"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            31,
+            11,
+            "10429ecacb80f536a2396e15d426a8a5ff4a1fd0555077f9bdf1808ed8352047"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            31,
+            11,
+            "10429ecacb80f536a2396e15d426a8a5ff4a1fd0555077f9bdf1808ed8352047"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "2b5336ed5fbf502b43075acc16fb1205bf88a47ebc00df38d5bb5f37b1ffa3e5"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "SimpleScheduler",
+            6,
+            2,
+            "54a2ff394e058df5281346d6812c13e109eb7696460e4db3108e333de6112e76"
+          ],
+          [
+            "SimpleScheduler",
+            6,
+            2,
+            "54a2ff394e058df5281346d6812c13e109eb7696460e4db3108e333de6112e76"
+          ]
+        ],
+        "tables": [
+          "220bd1459d3a3766533c89b022ded28f47e365fcf0205f94bc842d0f1d04948a",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "e91ceee1515b6d8d44e9e626a23bcbd2a7989112bbaffa5fb7429809965748b0",
+          "e91ceee1515b6d8d44e9e626a23bcbd2a7989112bbaffa5fb7429809965748b0"
+        ],
+        "caches": [
+          [
+            425,
+            "95d7807d2e2868a7239f895b12f381d1c06cdfb97e5858d9066002c217a88493"
+          ],
+          [
+            6,
+            "24e4b84ad7e383d132bce066955b3ad86e24518f72b63a6aee4c80155e3f1adc"
+          ],
+          [
+            17,
+            "f02873e653958bfa72d6ecce21b444b46e94c93b1c776b16311f899fcf60f6f4"
+          ],
+          [
+            6,
+            "9251741787e87ee4ccc9c5e8f4010f4ae2902e01c9522b88a0b470976a7cb065"
+          ],
+          [
+            36,
+            "cf3ab747b40e0de55455b8dcb461c342b6da3091d748b179b2f5a0004c519a2b"
+          ],
+          [
+            36,
+            "cf3ab747b40e0de55455b8dcb461c342b6da3091d748b179b2f5a0004c519a2b"
+          ]
+        ],
+        "constraints": [
+          1808,
+          "e9547930620117c46bf77875b5fe35067228f6ac239b3dfc274970cd93613fed"
+        ],
+        "scores": [
+          9,
+          "7d8b44d9df6f9a1876c5f55bfc7a20484f2111a23719cbd75cf7159702274f6e"
+        ],
+        "displays": [
+          15,
+          "d8a62cbd33f231043249eeb0884798c7099ec2e024bf4086e6f6b6b6a92b9eed"
+        ],
+        "names": [
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13",
+          "Alpha Centauri A",
+          "Deneb",
+          "M13",
+          "Alpha Centauri A",
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13"
+        ],
+        "warnings": [
+          272,
+          "a44810890013c7dccdc7e77ff16f0472115aaf5db46544b4f2d9fb53ac2f6d9a"
+        ],
+        "stdout": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      }
+    },
+    "medium": {
+      "samples": [
+        {
+          "job": [
+            "medium",
+            0,
+            "stock"
+          ],
+          "elapsed_ns": 2075207219,
+          "peak_kib": 194168,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "795f7e16f634f45a82b19bff8573410f5f7f4c576799e24ebdfa97d42f91035f"
+        },
+        {
+          "job": [
+            "medium",
+            0,
+            "control"
+          ],
+          "elapsed_ns": 2078868640,
+          "peak_kib": 194056,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "be71f8788d781690ca6c9bfe25419fea2cc9a5ba9449773823b715d59af8f1e9"
+        },
+        {
+          "job": [
+            "medium",
+            0,
+            "previous"
+          ],
+          "elapsed_ns": 2148729155,
+          "peak_kib": 198520,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {
+            "pnm06a": {
+              "calls": 4,
+              "requested": 8832,
+              "evaluated": 8644
+            },
+            "epv00": {
+              "calls": 4,
+              "requested": 8832,
+              "evaluated": 8644
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              3
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              3
+            ]
+          ],
+          "sha256": "24bb0d6a147e57e52012a3c24c0a43fff0f18b35a64ccd28ff273d2bed06eced"
+        },
+        {
+          "job": [
+            "medium",
+            0,
+            "scope"
+          ],
+          "elapsed_ns": 1624460187,
+          "peak_kib": 199472,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {
+            "pnm06a": {
+              "calls": 4,
+              "requested": 8832,
+              "evaluated": 4323
+            },
+            "epv00": {
+              "calls": 4,
+              "requested": 8832,
+              "evaluated": 4323
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              2
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              2
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              1
+            ]
+          ],
+          "sha256": "ef721e99c02b459ea652f16860bb3f0d395ea34e59c1977103e6639e280cd67b"
+        },
+        {
+          "job": [
+            "medium",
+            0,
+            "batched"
+          ],
+          "elapsed_ns": 1714086898,
+          "peak_kib": 207996,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "e9b639917e8e49d46bc986046c96753065999388c82a56548abb1f88b2d37bbc"
+        },
+        {
+          "job": [
+            "medium",
+            1,
+            "previous"
+          ],
+          "elapsed_ns": 2242089263,
+          "peak_kib": 198388,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "fac1279bf900b869c13217d053e8e978fb13db00a3fa8272b2f4848534ffe864"
+        },
+        {
+          "job": [
+            "medium",
+            1,
+            "scope"
+          ],
+          "elapsed_ns": 1704567348,
+          "peak_kib": 198716,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "8ce3541875fac0ca0779b8ef0ea5a9d1c335d2f8b37e07c051d703dfb1da1230"
+        },
+        {
+          "job": [
+            "medium",
+            1,
+            "control"
+          ],
+          "elapsed_ns": 2015616440,
+          "peak_kib": 194380,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "135f59c1d998e904140f3668ca70d99f618cf12934e87e8b80cd9a654dc40739"
+        },
+        {
+          "job": [
+            "medium",
+            1,
+            "batched"
+          ],
+          "elapsed_ns": 1477373735,
+          "peak_kib": 207860,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "48a007ae6cdd74f42a5168adc973e737cae4a38c61a3571b55e807135780fc32"
+        },
+        {
+          "job": [
+            "medium",
+            1,
+            "stock"
+          ],
+          "elapsed_ns": 2288237804,
+          "peak_kib": 194056,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ad705450399fed738b4960603c0782436fd67c84a9bb29db4828453e248a22c0"
+        },
+        {
+          "job": [
+            "medium",
+            2,
+            "scope"
+          ],
+          "elapsed_ns": 1905738262,
+          "peak_kib": 199100,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "fc006fc5acf2abb3c3f7a18de27cfdb5e6e5f7942b01d35f2223e7661d68e6fb"
+        },
+        {
+          "job": [
+            "medium",
+            2,
+            "batched"
+          ],
+          "elapsed_ns": 1555108474,
+          "peak_kib": 207512,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "00fbd221ca87fd6bbf937f9b688e9d9dc9edbb5e3785be1d728cd94d68bb9732"
+        },
+        {
+          "job": [
+            "medium",
+            2,
+            "previous"
+          ],
+          "elapsed_ns": 2176249492,
+          "peak_kib": 198516,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "1060c3557f91126029c2c12163733545e7b26248ccc6b699e9ee64f87cfa2bd1"
+        },
+        {
+          "job": [
+            "medium",
+            2,
+            "stock"
+          ],
+          "elapsed_ns": 2061576304,
+          "peak_kib": 193676,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "cfa6b3b418c66074c7012295d96bf6ec161df051179489d9468a75d3c02aa9ad"
+        },
+        {
+          "job": [
+            "medium",
+            2,
+            "control"
+          ],
+          "elapsed_ns": 2332291905,
+          "peak_kib": 194520,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "0e75d75c71c3f2d7250c1189d9e72f60ec8febfdead8a359f781038f7a37dd3d"
+        },
+        {
+          "job": [
+            "medium",
+            3,
+            "stock"
+          ],
+          "elapsed_ns": 2305253303,
+          "peak_kib": 193672,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "00ba392b0b6612943a81d1439e3f78f84f426b8b399683f5f802c4b7ad8fb88b"
+        },
+        {
+          "job": [
+            "medium",
+            3,
+            "control"
+          ],
+          "elapsed_ns": 2353315141,
+          "peak_kib": 194300,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "b6e58129b0d81afe5f1f5876358132ba7fc8beb202e7103dd1856a517a2f6625"
+        },
+        {
+          "job": [
+            "medium",
+            3,
+            "batched"
+          ],
+          "elapsed_ns": 1662948178,
+          "peak_kib": 207960,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ecb93927c59b66f6f0e218873748890a6483c2b8ca515b7f97e7d14dda5b43b7"
+        },
+        {
+          "job": [
+            "medium",
+            3,
+            "previous"
+          ],
+          "elapsed_ns": 2137432293,
+          "peak_kib": 198520,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "90dc63ef187ca82bbeedb3409bf9d0c7dda287e9becc16a7e56d3e487d0c5e06"
+        },
+        {
+          "job": [
+            "medium",
+            3,
+            "scope"
+          ],
+          "elapsed_ns": 1695770718,
+          "peak_kib": 199340,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "e8e7fa4add757a4a46d4bb85d941bbc73e611c7a812a9e9bff6a58dd4ca39004"
+        },
+        {
+          "job": [
+            "medium",
+            4,
+            "stock"
+          ],
+          "elapsed_ns": 2663347701,
+          "peak_kib": 193672,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "bcdb2164c447c0f71f924ece4a21ecb47974246f34968e0e5de6dfff7ae7b596"
+        },
+        {
+          "job": [
+            "medium",
+            4,
+            "batched"
+          ],
+          "elapsed_ns": 1814166802,
+          "peak_kib": 207920,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "58113638338ea9d1a2998390004ee45342d1f2f9f465104bfac54881c76abea5"
+        },
+        {
+          "job": [
+            "medium",
+            4,
+            "control"
+          ],
+          "elapsed_ns": 2109244998,
+          "peak_kib": 193940,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "86f8d5854ecc2b4d6c40933b108934e6e8a06fbb9298d424eb31b73a03503407"
+        },
+        {
+          "job": [
+            "medium",
+            4,
+            "scope"
+          ],
+          "elapsed_ns": 2125635198,
+          "peak_kib": 199336,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "c22198aaf8632b623dbfcabbc275a9e5af789a0b627beacc6d6397ce5dd544ad"
+        },
+        {
+          "job": [
+            "medium",
+            4,
+            "previous"
+          ],
+          "elapsed_ns": 2444747180,
+          "peak_kib": 198520,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "8a5643aa88310ed04ea8fd88b3306a82c92dbd59e9ac9b9938ebfd773e2addd3"
+        },
+        {
+          "job": [
+            "medium",
+            5,
+            "batched"
+          ],
+          "elapsed_ns": 1822889236,
+          "peak_kib": 207828,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "e97d6dffda690e4feeda49cb8bea7ea443d7647c67ef25fb5f4872bac0b503f2"
+        },
+        {
+          "job": [
+            "medium",
+            5,
+            "scope"
+          ],
+          "elapsed_ns": 1859260463,
+          "peak_kib": 199208,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "68cc2ec75a16b7792b7f3716591638e365fd34a0e2e3cfef60ef581a822e85e1"
+        },
+        {
+          "job": [
+            "medium",
+            5,
+            "stock"
+          ],
+          "elapsed_ns": 2279910166,
+          "peak_kib": 193796,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "510cb4fa911ce98fcbea99cb1fdfed27a9b9ce936c2f5758e990a8724c84c9ad"
+        },
+        {
+          "job": [
+            "medium",
+            5,
+            "previous"
+          ],
+          "elapsed_ns": 2261669375,
+          "peak_kib": 198516,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "205da189fe65451625e145987cd76f3f91f5237e171e47aca9bff894eb17ed01"
+        },
+        {
+          "job": [
+            "medium",
+            5,
+            "control"
+          ],
+          "elapsed_ns": 2450142095,
+          "peak_kib": 194384,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "bf599ec9138d3d3cda84959c4c95d500439dacc6faec57244349bf290fcef5ba"
+        },
+        {
+          "job": [
+            "medium",
+            6,
+            "control"
+          ],
+          "elapsed_ns": 2250375435,
+          "peak_kib": 194180,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "be5c44f1ae900004cd9f36bcfc9f1d3f20481f03cd4703b75fbfe0ad804a4e09"
+        },
+        {
+          "job": [
+            "medium",
+            6,
+            "previous"
+          ],
+          "elapsed_ns": 2994124253,
+          "peak_kib": 198480,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "82e40957d0097692669c88c77da5564feea1dae141a1c82b35dbe6ea87ce0f60"
+        },
+        {
+          "job": [
+            "medium",
+            6,
+            "stock"
+          ],
+          "elapsed_ns": 2036047706,
+          "peak_kib": 194052,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "8cff7eea37d60a0e12a2deb4e567ad4c26b7533701a1ceebabf90630f2543486"
+        },
+        {
+          "job": [
+            "medium",
+            6,
+            "scope"
+          ],
+          "elapsed_ns": 1841043151,
+          "peak_kib": 199336,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "ad57622c2b2b40165a252f0ea0e671adb3f242787ec472b7d7f215825490f8bf"
+        },
+        {
+          "job": [
+            "medium",
+            6,
+            "batched"
+          ],
+          "elapsed_ns": 1709987527,
+          "peak_kib": 208088,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "94490c4a0bef2697b4bf015aed9632672e973aa5db721dab13b0d7f22241595c"
+        },
+        {
+          "job": [
+            "medium",
+            7,
+            "batched"
+          ],
+          "elapsed_ns": 1670775276,
+          "peak_kib": 207960,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a0cb52e425d9dba3e4c064b69772a037df452ddcd1bbe8564d130eb2d188f79c"
+        },
+        {
+          "job": [
+            "medium",
+            7,
+            "stock"
+          ],
+          "elapsed_ns": 2149150549,
+          "peak_kib": 194052,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "1130757a4d31dc74915fa03163d6609393318772c340a87c4fabf8b4b57c06b1"
+        },
+        {
+          "job": [
+            "medium",
+            7,
+            "scope"
+          ],
+          "elapsed_ns": 1609574396,
+          "peak_kib": 199468,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "cfc8abf9878e5f4a3cea3eb00f78f5b5c021a68993ee0ae4ba8c585afe849df5"
+        },
+        {
+          "job": [
+            "medium",
+            7,
+            "control"
+          ],
+          "elapsed_ns": 2029718800,
+          "peak_kib": 194388,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ccaf6472a8a602bfdb7c8f9b22536af60076a9ea6badcba57694b299f54bf94c"
+        },
+        {
+          "job": [
+            "medium",
+            7,
+            "previous"
+          ],
+          "elapsed_ns": 2142728469,
+          "peak_kib": 198348,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "9ad23f0b8096c59376cf634a8a2f3ceb741b890f0b99d28c12be81a4bde05eae"
+        },
+        {
+          "job": [
+            "medium",
+            8,
+            "control"
+          ],
+          "elapsed_ns": 2292348167,
+          "peak_kib": 193944,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "02929aa831a1a31d48a0d00c0963ed53a5a3a92bfb93a7e1087d2afbb6eb314c"
+        },
+        {
+          "job": [
+            "medium",
+            8,
+            "stock"
+          ],
+          "elapsed_ns": 2415457945,
+          "peak_kib": 194092,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ff513883a012e49eb0f9df460d63f9add9eea61da9fe2911e4ccd4a15f7c7d96"
+        },
+        {
+          "job": [
+            "medium",
+            8,
+            "previous"
+          ],
+          "elapsed_ns": 2276819451,
+          "peak_kib": 198484,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "a2264f7e280d257869dd619d2f6c4626a9b8dbb9826906dac436e67dc2ad8256"
+        },
+        {
+          "job": [
+            "medium",
+            8,
+            "batched"
+          ],
+          "elapsed_ns": 1566761895,
+          "peak_kib": 207508,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "d6434f44d8a101835296e8a4c85fa25a3dd2afad37f406b4641179772082254b"
+        },
+        {
+          "job": [
+            "medium",
+            8,
+            "scope"
+          ],
+          "elapsed_ns": 1612896286,
+          "peak_kib": 199100,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "e7b50b3b4f9b588e633965deec7d0422ae2049663e865f076f75f7fda04a5763"
+        },
+        {
+          "job": [
+            "medium",
+            9,
+            "scope"
+          ],
+          "elapsed_ns": 1641399633,
+          "peak_kib": 198716,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "b318ee0ad55e607aa6ba587d08d3438a46eb5612e7e1cffd03a03e5442ef2f96"
+        },
+        {
+          "job": [
+            "medium",
+            9,
+            "previous"
+          ],
+          "elapsed_ns": 2219914530,
+          "peak_kib": 198220,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "50e4e5d62f91b3e4fed4640935b0c162f95f51b91e29e8f7ea13f94411c21b71"
+        },
+        {
+          "job": [
+            "medium",
+            9,
+            "batched"
+          ],
+          "elapsed_ns": 1697012895,
+          "peak_kib": 207384,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "2052dbddcbac2d389cb17eaafc9a95dcf251a173fab0ca55a6bb9e286881e8ac"
+        },
+        {
+          "job": [
+            "medium",
+            9,
+            "control"
+          ],
+          "elapsed_ns": 2152041242,
+          "peak_kib": 194056,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "8e8d6e4213fa4194aeef804dc3435a6af41e1aebba90bee10b02b11d843885bd"
+        },
+        {
+          "job": [
+            "medium",
+            9,
+            "stock"
+          ],
+          "elapsed_ns": 2187021423,
+          "peak_kib": 194172,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "01a8ab04db9c48327d341305230c2b2b065bd02cba9828151b236e008e16a23f"
+        },
+        {
+          "job": [
+            "medium",
+            10,
+            "previous"
+          ],
+          "elapsed_ns": 2186321241,
+          "peak_kib": 198356,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "cad23da73039e6fa909236a31a269f1c8b454d1195fff061f828e04fb1f5a98a"
+        },
+        {
+          "job": [
+            "medium",
+            10,
+            "control"
+          ],
+          "elapsed_ns": 2648000538,
+          "peak_kib": 193948,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "4e744a56c5e7f5814489605316c671f1981fa4e3f63096d59c7ec3efa7f2e4d3"
+        },
+        {
+          "job": [
+            "medium",
+            10,
+            "scope"
+          ],
+          "elapsed_ns": 1932209618,
+          "peak_kib": 199336,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "359b91daa34e302052f121ae6a72614f97dcbec00ea30778225838869a3e47a1"
+        },
+        {
+          "job": [
+            "medium",
+            10,
+            "stock"
+          ],
+          "elapsed_ns": 2249106200,
+          "peak_kib": 193664,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "52e7d83455a5a52127244afb9fcfe454285228645519cd47e28ed02af60478af"
+        },
+        {
+          "job": [
+            "medium",
+            10,
+            "batched"
+          ],
+          "elapsed_ns": 1566788397,
+          "peak_kib": 207824,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f7bfac5d428a5aa163a8692a9dcc1344b70fd1940c2df6f1fd636786069d12b5"
+        }
+      ],
+      "figures": [],
+      "input": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+      "output": {
+        "ra": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64
+          ],
+          [
+            16
+          ],
+          1280,
+          "5912429b90124a9d11c88f7f1388ce8419e57125b85e4a8725e8ade2fb495660"
+        ],
+        "dec": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64
+          ],
+          [
+            16
+          ],
+          1280,
+          "0e8d88fdb55257636d8c6ec887c739060a7cc0b502d61cf19f0151be68757e0c"
+        ],
+        "altitude": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "5104dbef6bd7e2f0c00381584183258686fcb4841e4bbee40a1bda7a8d426f74"
+        ],
+        "azimuth": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "1c88e633784bfa20058a7d2a500113717c6096c88470ba01fbe3e27b60c19c16"
+        ],
+        "center": [
+          "ndarray",
+          "",
+          "<i8",
+          [
+            64
+          ],
+          [
+            8
+          ],
+          1287,
+          "2190416ee9e9e4483ab5ebbf180a50c2e564cb74c060a0b84278e3b326a67a85"
+        ],
+        "alt": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "d539e8d0f4eda27665d93aaaff53f71dee4ebaac1891142401ecc020ad3edd31"
+        ],
+        "az": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            64,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "f775e534c5d8344bcc9f47d548a3d6ba6f36aaa2678160c30fe14bc4126779ad"
+        ],
+        "usable": [
+          "ndarray",
+          "",
+          "|b1",
+          [
+            64
+          ],
+          [
+            1
+          ],
+          1287,
+          "beace381487f51d78bce808c665a3efb8ca2c662e486ecf1a392cbb7d7f1657d"
+        ],
+        "accepted": 14,
+        "time": [
+          "isot",
+          "utc",
+          3,
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "ec209072492915aeff46f828fd03a0465e1f84c6d0f9f0a2b218da64d930006a"
+          ],
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "93d90786d6fac2016f7c61a1ea5ffe76462948dc19caa49a75a35e33635d6dd8"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    "large": {
+      "samples": [
+        {
+          "job": [
+            "large",
+            0,
+            "stock"
+          ],
+          "elapsed_ns": 6048896544,
+          "peak_kib": 207272,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "190d972ef3775055542c28bb3f6f05ad46298dde69adf139ac9d04d101a8c2ff"
+        },
+        {
+          "job": [
+            "large",
+            0,
+            "control"
+          ],
+          "elapsed_ns": 6489363356,
+          "peak_kib": 207216,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "147227f2134495b9649081a0693880e8cb1c4c0f3bbe16fa5c2c8084d7161f21"
+        },
+        {
+          "job": [
+            "large",
+            0,
+            "previous"
+          ],
+          "elapsed_ns": 6420933695,
+          "peak_kib": 211008,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {
+            "pnm06a": {
+              "calls": 16,
+              "requested": 35328,
+              "evaluated": 34570
+            },
+            "epv00": {
+              "calls": 16,
+              "requested": 35328,
+              "evaluated": 34570
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              15
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              15
+            ]
+          ],
+          "sha256": "2d977dda0de9e2375346a8da156afcefded3d83b243d13416b1611312a586c33"
+        },
+        {
+          "job": [
+            "large",
+            0,
+            "scope"
+          ],
+          "elapsed_ns": 2265283799,
+          "peak_kib": 212492,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {
+            "pnm06a": {
+              "calls": 16,
+              "requested": 35328,
+              "evaluated": 4335
+            },
+            "epv00": {
+              "calls": 16,
+              "requested": 35328,
+              "evaluated": 4335
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              14
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              14
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              1
+            ]
+          ],
+          "sha256": "e7f35e2453507612aba30c28a8ec0402452eef7783db3c8576d3d1547b850b0a"
+        },
+        {
+          "job": [
+            "large",
+            0,
+            "batched"
+          ],
+          "elapsed_ns": 3440847654,
+          "peak_kib": 238036,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "929037f83817783fb7b52732c9ff69de933bb9617402f47d19c6d9b24faa7ea7"
+        },
+        {
+          "job": [
+            "large",
+            1,
+            "scope"
+          ],
+          "elapsed_ns": 2291227256,
+          "peak_kib": 212376,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "9895f6a24f6a39df6d177749876bad76a9275fa2af6e896092664214315588bc"
+        },
+        {
+          "job": [
+            "large",
+            1,
+            "previous"
+          ],
+          "elapsed_ns": 7237927905,
+          "peak_kib": 211012,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "b6fedbb200f3aa157f76f97d486d8968bd007be214f37d8d96b7866b3499af4b"
+        },
+        {
+          "job": [
+            "large",
+            1,
+            "batched"
+          ],
+          "elapsed_ns": 2869432861,
+          "peak_kib": 238152,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f5d2df5540d5d305e98a0a845b0d7055863049decdc9586b462dd9f0c9a0d34b"
+        },
+        {
+          "job": [
+            "large",
+            1,
+            "control"
+          ],
+          "elapsed_ns": 7074303429,
+          "peak_kib": 207216,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "6fd89657c62402577dd0b4d3b9069e8fa9312b4865c20a8d2408fb7c1a9db3e5"
+        },
+        {
+          "job": [
+            "large",
+            1,
+            "stock"
+          ],
+          "elapsed_ns": 6212836402,
+          "peak_kib": 206816,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "2d3887fc316904caf8b0e45c6e92248e4f92953bffbe870b393675e915abfab7"
+        },
+        {
+          "job": [
+            "large",
+            2,
+            "stock"
+          ],
+          "elapsed_ns": 6315810007,
+          "peak_kib": 207272,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "5da3c4da7cfb157f9e1a527eb45128f13a930a3f6e79ed0766aedf041593c828"
+        },
+        {
+          "job": [
+            "large",
+            2,
+            "batched"
+          ],
+          "elapsed_ns": 2896513715,
+          "peak_kib": 238132,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "29ddbad3d48a66a23d3655e7147d39e0f02116275f54fa5d0ebd7627b3b745b9"
+        },
+        {
+          "job": [
+            "large",
+            2,
+            "control"
+          ],
+          "elapsed_ns": 5936000142,
+          "peak_kib": 207120,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "382d2e262c138a4db5b96d1c437aac408205275769b9f7ebaa8e3fa17a81959e"
+        },
+        {
+          "job": [
+            "large",
+            2,
+            "scope"
+          ],
+          "elapsed_ns": 2419929000,
+          "peak_kib": 211980,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "39e823924a6334c606376a780d39ca893a0faaa2de569a0312986bc019568eee"
+        },
+        {
+          "job": [
+            "large",
+            2,
+            "previous"
+          ],
+          "elapsed_ns": 6325768443,
+          "peak_kib": 211324,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "be3df315a224018368f1f9afbf871e6d144be0985e5b5f6602c3a4f452f7751c"
+        },
+        {
+          "job": [
+            "large",
+            3,
+            "stock"
+          ],
+          "elapsed_ns": 6115405546,
+          "peak_kib": 206824,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "af0c0964397529d8c0f42b36c0dc4528453c26c5f3a3aa00aa17e5388fe7ac33"
+        },
+        {
+          "job": [
+            "large",
+            3,
+            "control"
+          ],
+          "elapsed_ns": 5945573891,
+          "peak_kib": 207332,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "018479d3e55769a10c71575d78cfbf5ab735bd93fd7420d257b3d76c9bff427a"
+        },
+        {
+          "job": [
+            "large",
+            3,
+            "batched"
+          ],
+          "elapsed_ns": 3100894626,
+          "peak_kib": 238040,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f8266781f2f4fe08932030aee18fb5bdaea9f022dff561d616e183e929684706"
+        },
+        {
+          "job": [
+            "large",
+            3,
+            "previous"
+          ],
+          "elapsed_ns": 6161411274,
+          "peak_kib": 211324,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "1f92ee7c779ea7e2c6b2e09bc086319120a77167e79a7e03e749745a0215155f"
+        },
+        {
+          "job": [
+            "large",
+            3,
+            "scope"
+          ],
+          "elapsed_ns": 2205613443,
+          "peak_kib": 211980,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "232bbcb5e267afc29718559db9dbff97fc99985ae22817bbd91a8b383abec2ff"
+        },
+        {
+          "job": [
+            "large",
+            4,
+            "batched"
+          ],
+          "elapsed_ns": 3689893857,
+          "peak_kib": 238032,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "6f7fa800921ba76eb26804416eed47a0e15daa48c9e3e61be7ca474ab4086544"
+        },
+        {
+          "job": [
+            "large",
+            4,
+            "scope"
+          ],
+          "elapsed_ns": 2335302430,
+          "peak_kib": 211980,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "29687d4fb91dca78341ebcc5299dd13c59714eff60bf1ee2540970521c18fd53"
+        },
+        {
+          "job": [
+            "large",
+            4,
+            "stock"
+          ],
+          "elapsed_ns": 6204936501,
+          "peak_kib": 206820,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "403a90ef6bb9c8f1c8a6be01140f7fdff5468c79f42af5df9e6e9459fc9a4aeb"
+        },
+        {
+          "job": [
+            "large",
+            4,
+            "previous"
+          ],
+          "elapsed_ns": 6014864065,
+          "peak_kib": 211012,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "6e7886f0cfa90e822db9d243378642dfc767c2694c4354d2089c97ae38ac49de"
+        },
+        {
+          "job": [
+            "large",
+            4,
+            "control"
+          ],
+          "elapsed_ns": 6066289350,
+          "peak_kib": 207460,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "c24482a008fabe5f1a41fb719c2581ec7a25ff578842556cc623447b71ad033f"
+        },
+        {
+          "job": [
+            "large",
+            5,
+            "batched"
+          ],
+          "elapsed_ns": 3005281967,
+          "peak_kib": 238036,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a3b2fe879ccdf033eed574db7e9031ab39e32a6d96fa45740b913a86cfa7904a"
+        },
+        {
+          "job": [
+            "large",
+            5,
+            "stock"
+          ],
+          "elapsed_ns": 5921722559,
+          "peak_kib": 207396,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "7c16d8df6780fbd5b4a6050c95bb471c86bcc8323f03f151157a030772dbfb38"
+        },
+        {
+          "job": [
+            "large",
+            5,
+            "scope"
+          ],
+          "elapsed_ns": 2543894723,
+          "peak_kib": 211976,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "4540a2f63ac3e7190ba1eceaaf531ed15e0dfad72ac505b1bb2da185f58c5293"
+        },
+        {
+          "job": [
+            "large",
+            5,
+            "control"
+          ],
+          "elapsed_ns": 6281674326,
+          "peak_kib": 207248,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "5c57e4c42f946bff3e4c39896a4457bfb71c078d8b1219f24a3d79ee21943902"
+        },
+        {
+          "job": [
+            "large",
+            5,
+            "previous"
+          ],
+          "elapsed_ns": 6203699784,
+          "peak_kib": 211008,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "de95eddd23ef3ae4170610c45e4a5046a31d83c689fb85096f6543a6fce1a8aa"
+        },
+        {
+          "job": [
+            "large",
+            6,
+            "scope"
+          ],
+          "elapsed_ns": 2377379467,
+          "peak_kib": 212372,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "1470d338acb18dc0d9ea60360596f3b5bd165b85439609b1ab1ef943729bc944"
+        },
+        {
+          "job": [
+            "large",
+            6,
+            "batched"
+          ],
+          "elapsed_ns": 3042808027,
+          "peak_kib": 237964,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "584664759b9bd12e6467082dedfd77ad0ba1061beb7c8ab3c98bfd677a33748d"
+        },
+        {
+          "job": [
+            "large",
+            6,
+            "previous"
+          ],
+          "elapsed_ns": 6066151849,
+          "peak_kib": 211320,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "a542f0a7af98fbb268bc7d6a4146b00d5483da84cbd55bc6c27ebd5dd502128b"
+        },
+        {
+          "job": [
+            "large",
+            6,
+            "stock"
+          ],
+          "elapsed_ns": 6336353486,
+          "peak_kib": 206828,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f4b1148c1791282a7ccdd68825b42cf7f3dce0ace74067fe922f2f8ab820715e"
+        },
+        {
+          "job": [
+            "large",
+            6,
+            "control"
+          ],
+          "elapsed_ns": 5812687213,
+          "peak_kib": 207216,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "44d133534c60099f0c61f1addcd0975d157d559194096851f2e66292dcb53338"
+        },
+        {
+          "job": [
+            "large",
+            7,
+            "previous"
+          ],
+          "elapsed_ns": 5976642966,
+          "peak_kib": 211320,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "1e21d51b3c9a325219cf8539cbcd39ad961bcae16820423c7e626efc303a6640"
+        },
+        {
+          "job": [
+            "large",
+            7,
+            "scope"
+          ],
+          "elapsed_ns": 2810686962,
+          "peak_kib": 212492,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "8e96bafa5e1ab7877160e2e1498a76eed322d16b3d94602d12a6da1bb4a32089"
+        },
+        {
+          "job": [
+            "large",
+            7,
+            "control"
+          ],
+          "elapsed_ns": 6043184049,
+          "peak_kib": 207212,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "0233751a3697b1546b5924b907de21f09c967bdbeec7f2eebb1f4e95bb594be1"
+        },
+        {
+          "job": [
+            "large",
+            7,
+            "batched"
+          ],
+          "elapsed_ns": 2814817634,
+          "peak_kib": 238028,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f39ac18a1d5e7baf82e87241743c6f55ab826ec7cfc9e0680b3f422a245ed374"
+        },
+        {
+          "job": [
+            "large",
+            7,
+            "stock"
+          ],
+          "elapsed_ns": 6395824506,
+          "peak_kib": 206828,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "8070ba451a95ccf5e7c3c68712f62935d0e5bc0c08277a0b6b51a774df991a19"
+        },
+        {
+          "job": [
+            "large",
+            8,
+            "control"
+          ],
+          "elapsed_ns": 6821453407,
+          "peak_kib": 207336,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a4f8cb496e74fcbdb0e5ba0d9a4121a8a625ed0922d93397e8568f002ea24069"
+        },
+        {
+          "job": [
+            "large",
+            8,
+            "stock"
+          ],
+          "elapsed_ns": 6105479601,
+          "peak_kib": 206828,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ff68c8e0416ec45edfc019e4f6dafc3245fb5b15606d71382c051aebf9c575d7"
+        },
+        {
+          "job": [
+            "large",
+            8,
+            "previous"
+          ],
+          "elapsed_ns": 6207956589,
+          "peak_kib": 211324,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "3138219c812f6a9f53dd897b5f58c155b6b45969c9912f2af0e0b5c419bfd6d7"
+        },
+        {
+          "job": [
+            "large",
+            8,
+            "batched"
+          ],
+          "elapsed_ns": 2786737032,
+          "peak_kib": 238156,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "90b7eefd91894817e12f13d3d198305566ec382c1231f03678dacbbc549fce6f"
+        },
+        {
+          "job": [
+            "large",
+            8,
+            "scope"
+          ],
+          "elapsed_ns": 2502227045,
+          "peak_kib": 212232,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "9514172198c6300af4c101eb91f8e6f9d97b0bca91f8d21e4c738580511bf29f"
+        },
+        {
+          "job": [
+            "large",
+            9,
+            "control"
+          ],
+          "elapsed_ns": 6601254022,
+          "peak_kib": 207220,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "427738be1f90d61ec58e7c5020cf699e5c02976327a678eecbd1b047eacf7698"
+        },
+        {
+          "job": [
+            "large",
+            9,
+            "previous"
+          ],
+          "elapsed_ns": 6338713763,
+          "peak_kib": 211460,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "72dbc56f39849479a455a9fe1cc1b06d63bb57dc46e707e10ac7561dfac6cea2"
+        },
+        {
+          "job": [
+            "large",
+            9,
+            "stock"
+          ],
+          "elapsed_ns": 6762162809,
+          "peak_kib": 207276,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ce86b4b320e3ea6df2009e2a3ff0689a4e783ce744ec87a6d543fbab7d879720"
+        },
+        {
+          "job": [
+            "large",
+            9,
+            "scope"
+          ],
+          "elapsed_ns": 2398042824,
+          "peak_kib": 211976,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "69140791ab7830bc6ce4793646f77efb05813b6848506d6750ff283995b2d689"
+        },
+        {
+          "job": [
+            "large",
+            9,
+            "batched"
+          ],
+          "elapsed_ns": 2852681088,
+          "peak_kib": 238160,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "ecbc1daa5bbe2a64b36cac552a93a49fe606f447981619eaf2e55ec9e72ad8d4"
+        },
+        {
+          "job": [
+            "large",
+            10,
+            "previous"
+          ],
+          "elapsed_ns": 6478198324,
+          "peak_kib": 211460,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "02490472aeb24122d7194d230433daea37e79ea7fce6611ba306a4bf97f0f822"
+        },
+        {
+          "job": [
+            "large",
+            10,
+            "control"
+          ],
+          "elapsed_ns": 7398809954,
+          "peak_kib": 207332,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "256e55ca128e31692d5f454e8a6c51aa8d5b5841611864dffc81f984d0b71303"
+        },
+        {
+          "job": [
+            "large",
+            10,
+            "scope"
+          ],
+          "elapsed_ns": 2464508660,
+          "peak_kib": 212500,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "39f0cb51c702d0004143cb76ba23a107f978e9e1ac4254a0c1c4288b48878556"
+        },
+        {
+          "job": [
+            "large",
+            10,
+            "stock"
+          ],
+          "elapsed_ns": 6069981070,
+          "peak_kib": 206828,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "69d4af31a4aca4e03e7f75d5d456f0eec81a0614c55f143c9cae0c819a8a8620"
+        },
+        {
+          "job": [
+            "large",
+            10,
+            "batched"
+          ],
+          "elapsed_ns": 2926885938,
+          "peak_kib": 238168,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "489399eccc3d2913c49bd02f162b0acdbd89e979e67e6241fa3981d9fad5ff57"
+        }
+      ],
+      "figures": [],
+      "input": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+      "output": {
+        "ra": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256
+          ],
+          [
+            16
+          ],
+          1280,
+          "0f361ecaa7202a87656b7d7df4c217fc124b0e9aa52aff03c1b3cb81a810e648"
+        ],
+        "dec": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256
+          ],
+          [
+            16
+          ],
+          1280,
+          "f7624e2dddee758b7b50c20f293b4306e5c97ea1ad0c6126dbca41f3ddef31f9"
+        ],
+        "altitude": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "c1bed13ebb6a2b23c12a1b655f34897c7b61f904bac03d96d72b2d2986d5389c"
+        ],
+        "azimuth": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "144b94f908f5ef5c8c681a6692e32445c2cd25a3ff0b80bd8b02476b8a575d8e"
+        ],
+        "center": [
+          "ndarray",
+          "",
+          "<i8",
+          [
+            256
+          ],
+          [
+            8
+          ],
+          1287,
+          "56b51388047c786241ec882a28a025abcf1780c8f090fbab04b828381459ce03"
+        ],
+        "alt": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "de96bea98f38f0a618d804da8834376714f12c7941a83b084217b0b7374e9e8a"
+        ],
+        "az": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            256,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "904ebaf0fb27f6d37e99cd68a78cb26085fd82d5dc2394dc40bc9ce9b38e7d79"
+        ],
+        "usable": [
+          "ndarray",
+          "",
+          "|b1",
+          [
+            256
+          ],
+          [
+            1
+          ],
+          1287,
+          "9afe6e388cc1c60a6f29be4797860af159b5a9215c0761e791831690db324db6"
+        ],
+        "accepted": 39,
+        "time": [
+          "isot",
+          "utc",
+          3,
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "ec209072492915aeff46f828fd03a0465e1f84c6d0f9f0a2b218da64d930006a"
+          ],
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "93d90786d6fac2016f7c61a1ea5ffe76462948dc19caa49a75a35e33635d6dd8"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    "super": {
+      "samples": [
+        {
+          "job": [
+            "super",
+            0,
+            "stock"
+          ],
+          "elapsed_ns": 22589594810,
+          "peak_kib": 293340,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "1ba1d906593778a2ace62b1877e10c786f42ffe4892a3cde7da277f9edef77e7"
+        },
+        {
+          "job": [
+            "super",
+            0,
+            "control"
+          ],
+          "elapsed_ns": 22853736033,
+          "peak_kib": 293756,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a73572b6cc078c566bdbfd269ccb30a7316ea4ebae2e2665d0835de4cb1e4394"
+        },
+        {
+          "job": [
+            "super",
+            0,
+            "previous"
+          ],
+          "elapsed_ns": 22348284480,
+          "peak_kib": 297816,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {
+            "pnm06a": {
+              "calls": 64,
+              "requested": 141312,
+              "evaluated": 138274
+            },
+            "epv00": {
+              "calls": 64,
+              "requested": 141312,
+              "evaluated": 138274
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              63
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              63
+            ]
+          ],
+          "sha256": "715408db6a033ddeb8fad7715904179420dd00ad8971159d45c7fd98c38f485a"
+        },
+        {
+          "job": [
+            "super",
+            0,
+            "scope"
+          ],
+          "elapsed_ns": 5205215878,
+          "peak_kib": 299008,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {
+            "pnm06a": {
+              "calls": 64,
+              "requested": 141312,
+              "evaluated": 4383
+            },
+            "epv00": {
+              "calls": 64,
+              "requested": 141312,
+              "evaluated": 4383
+            }
+          },
+          "routes": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              62
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              1
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              62
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              1
+            ]
+          ],
+          "sha256": "f622ec07baf4acde7ac7e9096aaeced02a150eabc84f2ac66cae832148626d38"
+        },
+        {
+          "job": [
+            "super",
+            0,
+            "batched"
+          ],
+          "elapsed_ns": 8877587517,
+          "peak_kib": 289948,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "185a7bb27f7526284da8cbf82bbfb615e51445d082bcfbae92b50bb9a8a45c75"
+        },
+        {
+          "job": [
+            "super",
+            1,
+            "scope"
+          ],
+          "elapsed_ns": 5518213062,
+          "peak_kib": 298496,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "2580059fcee8fa1d37110eb2bda23f6d559d6f172e58f1de16ecab6e72429cc5"
+        },
+        {
+          "job": [
+            "super",
+            1,
+            "batched"
+          ],
+          "elapsed_ns": 9102955735,
+          "peak_kib": 289964,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f3a02d724b7ce8d1fa8fa85743afc81f52fa44bea94b312dad0c1ed3a2861b75"
+        },
+        {
+          "job": [
+            "super",
+            1,
+            "previous"
+          ],
+          "elapsed_ns": 23032922546,
+          "peak_kib": 297492,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "8e7f26c691fa5130542c0e573c527bd427e355e5dea03898ced5631df81a0d16"
+        },
+        {
+          "job": [
+            "super",
+            1,
+            "stock"
+          ],
+          "elapsed_ns": 23006237449,
+          "peak_kib": 293688,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a4a20531affcc104551e19f424ffc35ac3e3a553c5bacec3a1c5c64d56c909f7"
+        },
+        {
+          "job": [
+            "super",
+            1,
+            "control"
+          ],
+          "elapsed_ns": 24431579153,
+          "peak_kib": 293872,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "5c9df9e6a9578b30ce3185af6db830fbc020d73e9cb92f49fa5a0b3e434507a5"
+        },
+        {
+          "job": [
+            "super",
+            2,
+            "previous"
+          ],
+          "elapsed_ns": 23256769420,
+          "peak_kib": 297812,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "9a1a64298cb7381f02ca8164fb9da4d36923f70be5b488e8dbedbe23ab7677bf"
+        },
+        {
+          "job": [
+            "super",
+            2,
+            "scope"
+          ],
+          "elapsed_ns": 5429763957,
+          "peak_kib": 298756,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "8159499a897e99e1269f840d5e35653abf9094a96e019b9fc1d4874bd1784c57"
+        },
+        {
+          "job": [
+            "super",
+            2,
+            "control"
+          ],
+          "elapsed_ns": 22663676162,
+          "peak_kib": 293880,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "dd616cef43bb11df76a8c320f816637c01888575243e8f22c0e065d3ab8d3468"
+        },
+        {
+          "job": [
+            "super",
+            2,
+            "batched"
+          ],
+          "elapsed_ns": 9009145245,
+          "peak_kib": 290088,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "f78f696f424b09130bb4486c0ecde692992f564c0cf91f16d2b8dc3acab22d49"
+        },
+        {
+          "job": [
+            "super",
+            2,
+            "stock"
+          ],
+          "elapsed_ns": 24541193557,
+          "peak_kib": 293368,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "8404a15bb539acedf59a73d2788b01dbbf4d8c1404c3da0a17126ac3455dba9e"
+        },
+        {
+          "job": [
+            "super",
+            3,
+            "scope"
+          ],
+          "elapsed_ns": 5903171661,
+          "peak_kib": 298888,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "a91b3a1c376eee4c46e6ed85ceeac85bdf2ca206e7a3a5d56cedb3cd95f8fdf4"
+        },
+        {
+          "job": [
+            "super",
+            3,
+            "previous"
+          ],
+          "elapsed_ns": 24013352102,
+          "peak_kib": 297684,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "141a2326d65aa2aee3f4e088903a3288635e84fcd531865acfaca3ec66b72a33"
+        },
+        {
+          "job": [
+            "super",
+            3,
+            "batched"
+          ],
+          "elapsed_ns": 9734297975,
+          "peak_kib": 289948,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "3a1e777be2d9eea6576d5a538899ffffbcf03c369edeb9cd56e5fcc56322149d"
+        },
+        {
+          "job": [
+            "super",
+            3,
+            "control"
+          ],
+          "elapsed_ns": 23184103078,
+          "peak_kib": 293752,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "59bc932ca6bdecd3523cea979b8e7873cb4ae4eb4b649b4223195da35de273b1"
+        },
+        {
+          "job": [
+            "super",
+            3,
+            "stock"
+          ],
+          "elapsed_ns": 22145659527,
+          "peak_kib": 293364,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "9979f2d378692457551fdc6b19ae83c43a3b77637430e3b4aa9177ab4a9161db"
+        },
+        {
+          "job": [
+            "super",
+            4,
+            "batched"
+          ],
+          "elapsed_ns": 10505325592,
+          "peak_kib": 290088,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "be2450f194d51dc1d5c966b202184bcdda4e2896d6d01d7ba1119fd09e90d607"
+        },
+        {
+          "job": [
+            "super",
+            4,
+            "scope"
+          ],
+          "elapsed_ns": 5450383820,
+          "peak_kib": 298760,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "40f2a3934e7d293145cbddb778f715729f2bf8dea1400204913bbd3501572c2e"
+        },
+        {
+          "job": [
+            "super",
+            4,
+            "stock"
+          ],
+          "elapsed_ns": 24301706294,
+          "peak_kib": 293804,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "fc89942d2960257e3b5599ad49d46344a9bebec4289eedb0816047d8e1a67496"
+        },
+        {
+          "job": [
+            "super",
+            4,
+            "previous"
+          ],
+          "elapsed_ns": 24925302232,
+          "peak_kib": 297688,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "c7be247feefa5d652f563909c1ff29e1c403b512fa34427a128b639dd5e393a2"
+        },
+        {
+          "job": [
+            "super",
+            4,
+            "control"
+          ],
+          "elapsed_ns": 23985501554,
+          "peak_kib": 293860,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "4a260aa3b8348efe931cdb337ea730ee03e57e2edcda689d535049b81fa5dc1e"
+        },
+        {
+          "job": [
+            "super",
+            5,
+            "control"
+          ],
+          "elapsed_ns": 25222093286,
+          "peak_kib": 293612,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "1e3647ec42df4934ad8fbbc8ea40c1d3d996096aa2e80be66abf2257b0197c2f"
+        },
+        {
+          "job": [
+            "super",
+            5,
+            "stock"
+          ],
+          "elapsed_ns": 22766236108,
+          "peak_kib": 293360,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "2b411724ec07415e44c922e2fdb54b275f461571c2b41eefe9d7dd42609d9d3d"
+        },
+        {
+          "job": [
+            "super",
+            5,
+            "previous"
+          ],
+          "elapsed_ns": 23120555960,
+          "peak_kib": 297364,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "f1939c2a9ceb873f190e112214ad038350d810bf845adecad23f282c5421e489"
+        },
+        {
+          "job": [
+            "super",
+            5,
+            "batched"
+          ],
+          "elapsed_ns": 10178038281,
+          "peak_kib": 290088,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "d0d7c7211d7f58cfdd1b511a2ae2cabc84455890805d6e97c3aa66b17eb71a16"
+        },
+        {
+          "job": [
+            "super",
+            5,
+            "scope"
+          ],
+          "elapsed_ns": 5520043043,
+          "peak_kib": 298880,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "83a18bcf6714a71509d3535288e741371f4b63ba8ad5a6e8c14278720f4b6eb4"
+        },
+        {
+          "job": [
+            "super",
+            6,
+            "previous"
+          ],
+          "elapsed_ns": 24074397970,
+          "peak_kib": 297500,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "64ca5846a6b869e0cff425f83bdbaa88d2ce2efbc3451f03b4d14c18d7f23ff9"
+        },
+        {
+          "job": [
+            "super",
+            6,
+            "control"
+          ],
+          "elapsed_ns": 23293784876,
+          "peak_kib": 293752,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "2379626d2819a5622c24c1b653785672264b7c62108b8b458266b8bdbfb2a06a"
+        },
+        {
+          "job": [
+            "super",
+            6,
+            "scope"
+          ],
+          "elapsed_ns": 5496595122,
+          "peak_kib": 298880,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "e1bbde302159f582c22551da318b2c01ef80bab43c4f806f0c842ecb789f80c2"
+        },
+        {
+          "job": [
+            "super",
+            6,
+            "stock"
+          ],
+          "elapsed_ns": 26001599266,
+          "peak_kib": 293356,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "2645d89a9fea762e6d7116add5f5436845523034aaab3e194e66059f2727550a"
+        },
+        {
+          "job": [
+            "super",
+            6,
+            "batched"
+          ],
+          "elapsed_ns": 9620001070,
+          "peak_kib": 289968,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "1f49fe6cb42b025136244bd47164cf8ce624d301401fe2a4e453ab8c156078f8"
+        },
+        {
+          "job": [
+            "super",
+            7,
+            "batched"
+          ],
+          "elapsed_ns": 9794653635,
+          "peak_kib": 290088,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "300a5c257d48c9e3ce17362f7a3586404ee0492ee39f62327f3098e2e773fd77"
+        },
+        {
+          "job": [
+            "super",
+            7,
+            "stock"
+          ],
+          "elapsed_ns": 24329535229,
+          "peak_kib": 293352,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "082e396aad54975b01cf281a03d24e38226af6204f2ec3ff30e0430fe96249a4"
+        },
+        {
+          "job": [
+            "super",
+            7,
+            "scope"
+          ],
+          "elapsed_ns": 5139402554,
+          "peak_kib": 298888,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "89e4f29c5be3956f0244a9931c20ed02a6b7ce3881ea3e941505546638f82924"
+        },
+        {
+          "job": [
+            "super",
+            7,
+            "control"
+          ],
+          "elapsed_ns": 21661393642,
+          "peak_kib": 293736,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "60d07523a49fb890e4fcc7cb84845ca9829f35507408fcd3dd1338bf16ecd3fe"
+        },
+        {
+          "job": [
+            "super",
+            7,
+            "previous"
+          ],
+          "elapsed_ns": 22195997308,
+          "peak_kib": 297372,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "d51c5fb4095f9cc7dfe8b0561c0b74030d1eb48b5c005998139c4a8a7aa00228"
+        },
+        {
+          "job": [
+            "super",
+            8,
+            "stock"
+          ],
+          "elapsed_ns": 22629008469,
+          "peak_kib": 293348,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "e1f033be8a99f7167e6be3e67ab4b011571ada07dcb60be0b2bcbbe1b62178ca"
+        },
+        {
+          "job": [
+            "super",
+            8,
+            "batched"
+          ],
+          "elapsed_ns": 10545121158,
+          "peak_kib": 289944,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "702c07058a36fd5516cf28cf645c9751b38c7ee6666730b641174704a60daaa2"
+        },
+        {
+          "job": [
+            "super",
+            8,
+            "control"
+          ],
+          "elapsed_ns": 21280017640,
+          "peak_kib": 293872,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "d0bb60afe4ed6bbcf639cc32263a03124a07f11451116cfff534f52a7d4691c3"
+        },
+        {
+          "job": [
+            "super",
+            8,
+            "scope"
+          ],
+          "elapsed_ns": 4808926507,
+          "peak_kib": 298368,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "64fcac50674fedf92fb72ac4f8a33b2e848d91ec4f1e61046aecf1e69f172471"
+        },
+        {
+          "job": [
+            "super",
+            8,
+            "previous"
+          ],
+          "elapsed_ns": 23777971726,
+          "peak_kib": 297812,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "9d2c74d222365ca0963c8d9cd762a7b86f88f1df26108cda9ebbe6073d90d1c1"
+        },
+        {
+          "job": [
+            "super",
+            9,
+            "control"
+          ],
+          "elapsed_ns": 21738708989,
+          "peak_kib": 293628,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "52f3c9b6fb9eaefe6b0157dfd6312958ac5e528b8ef5e74bfe168ed0d02a1725"
+        },
+        {
+          "job": [
+            "super",
+            9,
+            "previous"
+          ],
+          "elapsed_ns": 22495409360,
+          "peak_kib": 297372,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "dad9352b2c9cdc1a28d2a209c61e4901f4d05c7db6321d2351d656d8cf8a82b7"
+        },
+        {
+          "job": [
+            "super",
+            9,
+            "stock"
+          ],
+          "elapsed_ns": 22870106788,
+          "peak_kib": 293228,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "a6028844515afd1f98204a17f7ec76d73596f6fc8a82c2711686095ead4ed82a"
+        },
+        {
+          "job": [
+            "super",
+            9,
+            "scope"
+          ],
+          "elapsed_ns": 4721869358,
+          "peak_kib": 298880,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "51c693f83dbd2bb03000b5aef85130015869e051bc2e3799714a698aefd27acb"
+        },
+        {
+          "job": [
+            "super",
+            9,
+            "batched"
+          ],
+          "elapsed_ns": 9450372678,
+          "peak_kib": 289832,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "3f86d5ad0095c02cbe9c7aa3d802be2db0bbc209a59bbb50851a7e2758125df2"
+        },
+        {
+          "job": [
+            "super",
+            10,
+            "stock"
+          ],
+          "elapsed_ns": 22091845467,
+          "peak_kib": 293240,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "882129791f1e004248b15120f14c098c5c736e333bbf79e5099b194a815b1f0e"
+        },
+        {
+          "job": [
+            "super",
+            10,
+            "control"
+          ],
+          "elapsed_ns": 20422635330,
+          "peak_kib": 293876,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "5763ead66d1812b4214a4daa8e4c3f1517b03e22dcd06d9b268537b3beaccb4d"
+        },
+        {
+          "job": [
+            "super",
+            10,
+            "batched"
+          ],
+          "elapsed_ns": 9327103487,
+          "peak_kib": 289960,
+          "native": null,
+          "adapter": null,
+          "trace": {},
+          "routes": [],
+          "sha256": "7c2dc66136ae60ddba4977153cbf04c0a684e8017c7ff074d237dc9f1300978f"
+        },
+        {
+          "job": [
+            "super",
+            10,
+            "previous"
+          ],
+          "elapsed_ns": 20739624145,
+          "peak_kib": 297372,
+          "native": "e360c96a3a09232ae42ea1004f5bc945a0d0c1c31e4d4a5eaa750a6b50194514",
+          "adapter": "fbafbc590fcb2560969334456cbba74c45f929b4135b5fe92a3a6bdc00356502",
+          "trace": {},
+          "routes": [],
+          "sha256": "73fc767a020d1f24b8d2ddd7ac15b51b386d3d4fbcbaa70365176ffecb4daf1c"
+        },
+        {
+          "job": [
+            "super",
+            10,
+            "scope"
+          ],
+          "elapsed_ns": 4972638363,
+          "peak_kib": 298880,
+          "native": "01c8496fd9fb160bdca7ed406018ddd5357bc3e7f554c59513d35175b936858c",
+          "adapter": "5b7b91ecf09cd3e44335cdb3bba73a87ac7bcd9bacac89b1b76a213b1cd4c380",
+          "trace": {},
+          "routes": [],
+          "sha256": "7c544ede4d9c6d3637211f6a6ce510b38f5618e06e03245ba7548a071beecf2e"
+        }
+      ],
+      "figures": [],
+      "input": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+      "output": {
+        "ra": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024
+          ],
+          [
+            16
+          ],
+          1280,
+          "13bef5359d6779da2084878b1bbe28a8af9d1b00d3219f2aab566c923a2a7160"
+        ],
+        "dec": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024
+          ],
+          [
+            16
+          ],
+          1280,
+          "0d4eca82f427f464903407516aa3cb8fc2f606d1d796b7385e0940098fe6fc30"
+        ],
+        "altitude": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "2018640dc54a735be3f926c7bb201ea289f520254500af8137419af9acc4fd15"
+        ],
+        "azimuth": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024,
+            4320
+          ],
+          [
+            34560,
+            8
+          ],
+          1285,
+          "8d550a32cdb6d9c9deacccce155f2c8fc98a3226d84e552245132fcabd363fae"
+        ],
+        "center": [
+          "ndarray",
+          "",
+          "<i8",
+          [
+            1024
+          ],
+          [
+            8
+          ],
+          1287,
+          "dda65a60b1433151e784113f91a6cc651eaa396f348cb37cc51e7409a723389a"
+        ],
+        "alt": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "d471880dcb0c1d7c5a0581e1b7499e74da1512baf8a46bc26ada0f177cf2e82b"
+        ],
+        "az": [
+          "ndarray",
+          "",
+          "<f8",
+          [
+            1024,
+            3
+          ],
+          [
+            24,
+            8
+          ],
+          1285,
+          "0f5d3e1e1a540e3a3cc46ee0af396248df080145c621cb95ea4179b51a8f1de8"
+        ],
+        "usable": [
+          "ndarray",
+          "",
+          "|b1",
+          [
+            1024
+          ],
+          [
+            1
+          ],
+          1287,
+          "b96c8b255004dace890eb6780d98f018a796603c6d5fb4798a0c8e484b1d832b"
+        ],
+        "accepted": 45,
+        "time": [
+          "isot",
+          "utc",
+          3,
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "ec209072492915aeff46f828fd03a0465e1f84c6d0f9f0a2b218da64d930006a"
+          ],
+          [
+            "ndarray",
+            "",
+            "<f8",
+            [
+              4320
+            ],
+            [
+              8
+            ],
+            263,
+            "93d90786d6fac2016f7c61a1ea5ffe76462948dc19caa49a75a35e33635d6dd8"
+          ]
+        ],
+        "warnings": []
+      }
+    }
+  },
+  "revision": "bf3e281cdfff4c505957daaa86cd996dadc1661f",
+  "environment": {
+    "source": "360d91f1cfb07845f9b18aeabb7158f12673b126d97f3658280d0ca00ec4e911",
+    "lock": "30284e14198aab96de921ad464482e71ac7344334e8aadf17e291b770743df1c",
+    "replay": "7d8bea8a54e6035e6a32e4385b956917fe220f58d0232c80eb491e8d904c1610",
+    "runtime": [
+      "3.12.16",
+      "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+      "7.2.4",
+      "0.10.1",
+      "2.0.1.5",
+      "2.5.5",
+      "3.10.9",
+      [
+        1
+      ]
+    ]
+  }
+}

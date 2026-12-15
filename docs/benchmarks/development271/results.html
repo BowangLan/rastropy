@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astroplan scheduling with mixed time grids</title>
+<style>
+:root{font:14px/1.45 var(--font-sans,system-ui,sans-serif);color-scheme:light dark;
+--fg:var(--foreground,light-dark(#1c2f43,#eef4fa));--weak:var(--muted-foreground,light-dark(#4d6075,#b8c7d4));
+--rule:var(--border,light-dark(#d8dfe6,#3c4c5b));--pad:var(--secondary,light-dark(#f4f7fa,#213043));
+--stock:var(--chart-1,light-dark(#476998,#a4c6f5));--prior:var(--chart-4,light-dark(#ba7416,#f7bb67));
+--scope:var(--chart-2,light-dark(#067564,#57d2b7));--other:var(--chart-3,light-dark(#8051aa,#cdacf2))}
+*{box-sizing:border-box}body{margin:0 auto;color:var(--fg);max-width:840px;font-variant-numeric:tabular-nums}
+header,.key,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:17px;letter-spacing:-.02em;margin:0}
+select,button{font:inherit;color:inherit;background:transparent}
+select{padding:7px;border:1px solid var(--rule);border-radius:7px;min-width:134px;cursor:pointer;font-size:13px}
+option{background:var(--popover,Canvas);color:var(--popover-foreground,CanvasText)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ring,var(--scope));outline-offset:1px}
+#caption, .key, #note,footer{font-size:12px;color:var(--weak)}
+#caption{margin:7px 0 16px}
+.key{margin:0 0 6px}.key b{font-size:12px;color:var(--fg);font-weight:600}
+.grid{display:grid;align-items:center;gap:10px;grid-template-columns:108px 1fr 86px}
+.row{cursor:pointer;border:none;border-bottom:1px solid var(--rule);padding:0;text-align:left;width:100%;height:46px}
+.row:hover .name{text-decoration:underline}.row:is([aria-pressed=true]) .name{font-weight:700}
+.row[aria-pressed=true] .name:before{content:"";width:3px;border-radius:2px;background:var(--c);margin-right:5px;height:15px}
+.name{font-size:13px;display:flex;align-items:center;white-space:nowrap}
+.track{height:30px;position:relative;display:block;isolation:isolate}
+.fill{background:color-mix(in srgb,var(--c) 30%,transparent);border-right:3px solid var(--c);border-radius:0 2px 2px 0;position:absolute;left:0;top:4px;height:22px}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--rule);opacity:.65;z-index:-1}
+.dot{position:absolute;transform:translate(-50%,-50%);height:5px;width:5px;border-radius:50%;background:var(--c)}
+.val{font-size:14px;text-align:right;font-weight:600}.unit{color:var(--weak);font-size:11px;font-weight:400}
+.axis{position:relative;height:21px;margin:4px 0 0;font-size:11px;color:var(--weak)}.label{position:absolute;transform:translateX(-50%)}
+section{padding:16px;border-radius:var(--radius,10px);background:var(--pad);margin:10px 0}
+.metrics{display:grid;grid-template-columns:1fr 1.1fr 1.25fr;gap:12px}
+.metric{display:grid;align-content:start;gap:4px}
+.metric small{font-size:12px;color:var(--weak)}.metric strong{font-size:20px;font-weight:650;letter-spacing:-.025em;line-height:1.3}
+#verdict{font-size:13px;margin:12px 0 0;border-top:1px solid var(--rule);padding-top:10px}
+#note{margin:10px 0 5px}footer{margin:0 0 6px}
+@media(max-width:540px){
+ h1{width:100%;font-size:16px}.actions{width:100%}.actions select:first-child{flex:1}
+ select{font-size:12px;min-width:0;padding:6px}
+ .grid{grid-template-columns:96px 1fr 62px;gap:5px}.val,.name{font-size:12px}
+ .row{height:40px}.unit{font-size:10px}.metric strong{font-size:16px}.metrics{grid-template-columns:1fr 1fr;gap:10px}
+ .metric:last-child{grid-column:span 2;display:flex;align-items:center;gap:8px}.key{font-size:11px}
+}
+</style></head>
+<body>
+<header><h1>Astroplan observing grids</h1>
+<div class="actions">
+<select id="case" aria-label="Workload"><option value="adapted">Corrected schedule</option><option value="medium">64 SDSS targets</option><option value="large">256 SDSS targets</option><option value="super">1,024 SDSS targets</option></select>
+<select id="metric" aria-label="Measurement"><option value="seconds">Median time</option><option value="mib">Peak memory</option></select>
+</div></header>
+<p id="caption"></p>
+<div class="key"><b id="title"></b><span id="legend"></span></div>
+<div id="rows"></div>
+<div class="grid"><span></span><div class="axis" id="axis"></div></div>
+<section aria-live="polite"><div class="metrics">
+<div class="metric"><small id="comparison"></small><strong id="speed"></strong></div>
+<div class="metric"><small>95% paired interval</small><strong id="interval"></strong></div>
+<div class="metric"><small>Prior / new scope</small><strong id="update"></strong></div>
+</div><p id="verdict"></p></section>
+<p id="note"></p>
+<footer id="details"></footer>
+<script type="application/json" id="data">{"original":{"trace":{"previous":{"pnm06a":{"calls":412,"requested":18892,"evaluated":9558},"epv00":{"calls":820,"requested":37384,"evaluated":9966}},"scope":{"pnm06a":{"calls":412,"requested":18892,"evaluated":5139},"epv00":{"calls":820,"requested":37384,"evaluated":5547}}},"plots":[1,2]},"adapted":{"trace":{"previous":{"pnm06a":{"calls":433,"requested":58972,"evaluated":31669},"epv00":{"calls":845,"requested":94744,"evaluated":32081}},"scope":{"pnm06a":{"calls":433,"requested":58972,"evaluated":5160},"epv00":{"calls":845,"requested":94744,"evaluated":5572}}},"plots":[72,72],"rows":[{"arm":"stock","label":"Stock","samples":[22390562835,23326067271,22901253705,24319797809,23192172756,21995250165,23023421051,23077133631],"seconds":23.050277341,"ratio":[1.0,1.0,1.0],"mib":176.22265625,"verdict":"reference"},{"arm":"control","label":"Control","samples":[22623119731,24268423817,22744320264,23249857141,22956315887,22150151265,22930553718,21753370408],"seconds":22.837436991,"ratio":[1.009319800207172,0.9897203878702312,1.0308442120774106],"mib":176.18359375,"verdict":"control"},{"arm":"previous","label":"Prior scope","samples":[18271883997,17918011471,16960027317,17949048104,19315713875,16991368941,18713602418,17708744883],"seconds":17.9335297875,"ratio":[1.2853173699840434,1.2317391823408994,1.327253256103926],"mib":177.82421875,"verdict":"faster"},{"arm":"scope","label":"New scope","samples":[14610971862,14803576113,14348662492,13903671330,13914939010,13512936736,14630934878,12929503212],"seconds":14.131800751,"ratio":[1.6310927211005934,1.5559436051017153,1.705793329113385],"mib":177.80078125,"verdict":"faster"}],"previous":[1.2690194337923268,1.2091759020517352,1.3289848553565453],"verdict":"faster"},"medium":{"trace":{"previous":{"pnm06a":{"calls":4,"requested":8832,"evaluated":8644},"epv00":{"calls":4,"requested":8832,"evaluated":8644}},"scope":{"pnm06a":{"calls":4,"requested":8832,"evaluated":4323},"epv00":{"calls":4,"requested":8832,"evaluated":4323}}},"accepted":14,"rows":[{"arm":"stock","label":"Stock","samples":[2288237804,2061576304,2305253303,2663347701,2279910166,2036047706,2149150549,2415457945,2187021423,2249106200],"seconds":2.264508183,"ratio":[1.0,1.0,1.0],"mib":189.62109375,"verdict":"reference"},{"arm":"control","label":"Control","samples":[2015616440,2332291905,2353315141,2109244998,2450142095,2250375435,2029718800,2292348167,2152041242,2648000538],"seconds":2.271361801,"ratio":[0.9969825952003848,0.9294347302883467,1.0909103458064675],"mib":189.9609375,"verdict":"control"},{"arm":"previous","label":"Prior scope","samples":[2242089263,2176249492,2137432293,2444747180,2261669375,2994124253,2142728469,2276819451,2219914530,2186321241],"seconds":2.2310018965,"ratio":[1.0150184930602546,0.9448185605267184,1.049645922261744],"mib":193.8671875,"verdict":"inconclusive"},{"arm":"scope","label":"New scope","samples":[1704567348,1905738262,1695770718,2125635198,1859260463,1841043151,1609574396,1612896286,1641399633,1932209618],"seconds":1.7728052495,"ratio":[1.2773586854160541,1.1449359797591963,1.3815616588522184],"mib":194.79296875,"verdict":"inconclusive"},{"arm":"batched","label":"Larger batches","samples":[1477373735,1555108474,1662948178,1814166802,1822889236,1709987527,1670775276,1566761895,1697012895,1566788397],"seconds":1.666861727,"ratio":[1.3585459107490805,1.267518721368686,1.4658938998384732],"mib":203.2109375,"verdict":"inconclusive"}],"previous":[1.2584585346468424,1.1538485259471527,1.3592070155531708],"verdict":"inconclusive"},"large":{"trace":{"previous":{"pnm06a":{"calls":16,"requested":35328,"evaluated":34570},"epv00":{"calls":16,"requested":35328,"evaluated":34570}},"scope":{"pnm06a":{"calls":16,"requested":35328,"evaluated":4335},"epv00":{"calls":16,"requested":35328,"evaluated":4335}}},"accepted":39,"rows":[{"arm":"stock","label":"Stock","samples":[6212836402,6315810007,6115405546,6204936501,5921722559,6336353486,6395824506,6105479601,6762162809,6069981070],"seconds":6.2088864515,"ratio":[1.0,1.0,1.0],"mib":202.53515625,"verdict":"reference"},{"arm":"control","label":"Control","samples":[7074303429,5936000142,5945573891,6066289350,6281674326,5812687213,6043184049,6821453407,6601254022,7398809954],"seconds":6.173981838,"ratio":[1.0056535011627612,0.8950408713097291,1.0583534200085059],"mib":202.59765625,"verdict":"control"},{"arm":"previous","label":"Prior scope","samples":[7237927905,6325768443,6161411274,6014864065,6203699784,6066151849,5976642966,6207956589,6338713763,6478198324],"seconds":6.2058281865,"ratio":[1.0004928052965845,0.9685824234305013,1.0411559361213742],"mib":206.50390625,"verdict":"inconclusive"},{"arm":"scope","label":"New scope","samples":[2291227256,2419929000,2205613443,2335302430,2543894723,2377379467,2810686962,2502227045,2398042824,2464508660],"seconds":2.408985912,"ratio":[2.577385953388672,2.4420016503738173,2.6652680289174886],"mib":207.51953125,"verdict":"inconclusive"},{"arm":"batched","label":"Larger batches","samples":[2869432861,2896513715,3100894626,3689893857,3005281967,3042808027,2814817634,2786737032,2852681088,2926885938],"seconds":2.9116998265,"ratio":[2.1323923554865107,2.0199338579545674,2.221515090573087],"mib":232.5859375,"verdict":"inconclusive"}],"previous":[2.576116429567563,2.458799081441429,2.684575378088198],"verdict":"inconclusive"},"super":{"trace":{"previous":{"pnm06a":{"calls":64,"requested":141312,"evaluated":138274},"epv00":{"calls":64,"requested":141312,"evaluated":138274}},"scope":{"pnm06a":{"calls":64,"requested":141312,"evaluated":4383},"epv00":{"calls":64,"requested":141312,"evaluated":4383}}},"accepted":45,"rows":[{"arm":"stock","label":"Stock","samples":[23006237449,24541193557,22145659527,24301706294,22766236108,26001599266,24329535229,22629008469,22870106788,22091845467],"seconds":22.9381721185,"ratio":[1.0,1.0,1.0],"mib":286.91796875,"verdict":"reference"},{"arm":"control","label":"Control","samples":[24431579153,22663676162,23184103078,23985501554,25222093286,23293784876,21661393642,21280017640,21738708989,20422635330],"seconds":22.92388962,"ratio":[1.0006230399263283,0.9540518577989787,1.09523939665896],"mib":286.9921875,"verdict":"control"},{"arm":"previous","label":"Prior scope","samples":[23032922546,23256769420,24013352102,24925302232,23120555960,24074397970,22195997308,23777971726,22495409360,20739624145],"seconds":23.18866269,"ratio":[0.989197713777258,0.9516795094956031,1.0556897724523786],"mib":290.83203125,"verdict":"inconclusive"},{"arm":"scope","label":"New scope","samples":[5518213062,5429763957,5903171661,5450383820,5520043043,5496595122,5139402554,4808926507,4721869358,4972638363],"seconds":5.4400738885,"ratio":[4.216518486447392,4.124285975789627,4.665546208865453],"mib":291.8828125,"verdict":"inconclusive"},{"arm":"batched","label":"Larger batches","samples":[9102955735,9009145245,9734297975,10505325592,10178038281,9620001070,9794653635,10545121158,9450372678,9327103487],"seconds":9.6771495225,"ratio":[2.370343877106297,2.236800007964128,2.5666846022144956],"mib":283.2890625,"verdict":"inconclusive"}],"previous":[4.262563921975303,4.18916824180716,4.663462945474491],"verdict":"inconclusive"}}</script>
+<script>
+const data=JSON.parse(document.getElementById("data").textContent);
+const el=id=>document.getElementById(id);
+const num=x=>x.toLocaleString("en-US");
+const ratio=x=>x.toFixed(2)+"×";
+const bounds=r=>r[1].toFixed(2)+"–"+r[2].toFixed(2)+"×";
+const names={stock:"Stock",control:"Control",previous:"Prior scope",scope:"New scope",batched:"Larger batches"};
+let selected="scope";
+function render(){
+ const key=el("case").value,item=data[key],rows=item.rows,helper=key==="adapted";
+ const field=el("metric").value, time=field==="seconds";
+ const value=r=>r[field], values=rows.flatMap(r=>time?r.samples.map(x=>x/1e9):[r.mib]);
+ const maximum=Math.max(...values)*1.04,step=10**Math.floor(Math.log10(maximum/4));
+ const end=4*Math.ceil(maximum/step/4)*step, pct=x=>(100*x/end).toFixed(4)+"%";
+ const pos=[0,1,2,3,4].map(i=>end*i/4);
+ const ticks=pos.map(x=>'<span class="tick" style="left:'+pct(x)+'"></span>').join("");
+ const n={medium:64,large:256,super:1024}[key];
+ el("caption").textContent=helper?"84 steps · 10 schedules · 1,808 constraints · 8 plots per run":
+ num(n*4323)+" target-time pairs · "+num(item.accepted)+" of "+num(n)+" windows passed the altitude check";
+ el("title").textContent=(time?"Wall time in seconds":"Peak RSS in MiB")+" · lower is better";
+ el("legend").textContent=time?"Each dot is one timed process":"Maximum across timed processes";
+ el("rows").innerHTML=rows.map(r=>{
+  const color=r.arm==="previous"?"prior":r.arm==="batched"?"other":r.arm==="scope"?"scope":"stock";
+  const dots=time?r.samples.map((v,i)=>'<i class="dot" title="Round '+(i+1)+' · '+(v/1e9).toFixed(4)+' s" style="left:'+pct(v/1e9)+';top:'+(5+20*i/(r.samples.length-1))+'px"></i>').join(""):"";
+  return '<button type="button" class="grid row" style="--c:var(--'+color+')" aria-pressed="'+(r.arm===selected)+'" data-arm="'+r.arm+'"><span class="name">'+r.label+'</span><span class="track">'+ticks+'<span class="fill" style="width:'+pct(value(r))+'"></span>'+dots+'</span><span class="val">'+value(r).toFixed(time?2:0)+'<span class="unit">'+(time?" s":" MiB")+'</span></span></button>';
+ }).join("");
+ el("axis").innerHTML=pos.map(x=>'<span class="label" style="left:'+pct(x)+'">'+num(x)+'</span>').join("");
+ el("rows").querySelectorAll("button").forEach(btn=>btn.onclick=()=>{selected=btn.dataset.arm;detail();});
+ function detail(){
+  el("rows").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(selected===b.dataset.arm)));
+  const row=rows.find(r=>r.arm===selected),aa=rows[1].ratio;
+  el("comparison").textContent="Stock / "+names[selected].toLowerCase();
+  el("speed").textContent=ratio(row.ratio[0]);el("interval").textContent=bounds(row.ratio);
+  el("update").textContent=ratio(item.previous[0]);
+  const pass=aa[1]>=.95&&aa[2]<=1.05;
+  el("verdict").textContent=(pass?"Control passed":"Control outside the 5% band")+" ("+bounds(aa)+"). "+
+    (pass?(selected==="stock"||selected==="control"?"Select a scope to inspect its timing.":row.verdict==="faster"?"The selected method was faster than stock.":"No gain established."):"Timing is inconclusive.")+
+    " Ratios compare median times.";
+ }
+ detail();
+ const trace=item.trace;
+ const count=k=>num(Object.values(trace[k]).reduce((a,b)=>a+b.evaluated,0));
+ el("note").textContent="The prior scope evaluated "+count("previous")+" ERFA rows across both routines. The new scope evaluated "+count("scope")+". Counts come from separate checks.";
+ el("details").textContent=rows[0].samples.length+" paired rounds on one CPU. "+(helper?"The original tutorial stops at an undefined name. Two name corrections let it finish.":"Larger batches use stock Astropy with up to 128 targets per group instead of 32.");
+}
+el("case").onchange=()=>{selected="scope";render()};
+el("metric").onchange=render;
+render();
+</script></body></html>
