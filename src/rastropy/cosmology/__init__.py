@@ -8,6 +8,7 @@ There is no interpolation table or persistent result cache.
 from __future__ import annotations
 
 from copy import deepcopy as _deepcopy
+from functools import cached_property as _cached_property
 from struct import pack as _pack
 
 import astropy.cosmology as _reference
@@ -16,10 +17,12 @@ from astropy.cosmology import *  # noqa: F403
 from astropy.cosmology import FlatLambdaCDM as _ReferenceFlatLambdaCDM
 from astropy.cosmology import FlatwCDM as _ReferenceFlatwCDM
 from astropy.cosmology._src.utils import aszarr as _aszarr
+from astropy.units import Quantity as _Quantity
 from scipy.special import roots_legendre as _roots_legendre
 
 from rastropy._compat import cache_loaded_aliases
 from rastropy._config import acceleration_enabled, record_dispatch
+from rastropy._density import local_density as _local_density
 
 cache_loaded_aliases(_reference)
 __all__ = list(_reference.__all__)
@@ -158,6 +161,11 @@ class FlatLambdaCDM(_ReferenceFlatLambdaCDM):
     Radiation-free models retain Astropy's existing analytical optimizations.
     See docs/cosmology.md for supported domains and numerical tolerances.
     """
+
+    @_cached_property
+    def critical_density0(self) -> _Quantity:
+        """Critical mass density at z=0, with a reusable CGS unit conversion."""
+        return _local_density(self, FlatLambdaCDM)
 
     @classmethod
     def _register_cls(cls):

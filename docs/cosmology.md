@@ -12,6 +12,65 @@ angular-diameter, volume and related calculations can use it as well. The consta
 radiation-aware Lambda-CDM class also accelerates lookback times and a precisely
 bounded subset of realization ages, as described below.
 
+## Repeated model construction
+
+`rastropy.cosmology.FlatLambdaCDM` reuses one CGS unit conversion per
+thread when constructing eligible models. Samplers that already hold
+Astropy's original class can opt in for a bounded calculation.
+
+```python
+from astropy.cosmology import FlatLambdaCDM
+import rastropy
+
+with rastropy.reuse_density_units() as audit:
+    models = [FlatLambdaCDM(h0, 0.3) for h0 in range(60, 81)]
+print(audit.snapshot())
+```
+
+This optimization runs in the Python interface of the Rust-backed package.
+The scoped form temporarily shadows the inherited `critical_density0`
+cached property on the original class. It keeps imported class aliases
+and model identity intact. Enter once on the main thread. Only the entering
+context and its same-thread copies can reuse the unit while the scope is
+active. Overlapping scopes are rejected. Exit restores inheritance even
+during an exception. A competing class edit is retained and recorded as
+failed restoration. Plain imports leave Astropy untouched.
+
+### Domain and reasoning
+
+The guarded route is specific to Astropy 7.2.4. It requires the exact model
+class, a scalar float64 `Quantity` in the standard Hubble parameter unit,
+`1 ≤ H0 ≤ 200` after validation, and just the ordinary dimensionless
+redshift equivalency. The original constructor and parameter validation
+run in full. Other inputs, subclasses, disabled acceleration, other
+equivalencies and changed conversion descriptors use the original path.
+
+For fixed unit definitions, constants and equivalencies, the unit of
+`3 * H0**2 / (8 * pi * G)` depends only on the units of H0 and G.
+This follows from multiplication, integer power and division of units.
+Every eligible H0 has the same unit object. Thus the input to
+[Astropy's CGS unit search](https://github.com/astropy/astropy/blob/v7.2.4/astropy/units/core.py)
+has the same bases, powers and scale. Assuming deterministic selection,
+the first search supplies the scaled unit for subsequent calls. Module
+bindings and CGS base identities are compared before reuse.
+
+The [density expression](https://github.com/astropy/astropy/blob/v7.2.4/astropy/cosmology/_src/flrw/base.py)
+and [Quantity conversion](https://github.com/astropy/astropy/blob/v7.2.4/astropy/units/quantity.py)
+retain their arithmetic order. Each model gets a fresh quantity and
+normalized unit. The instance cache remains independently mutable.
+Only the unit argument above follows algebraically. Exact output bytes,
+warning and failure behavior, cache transitions, isolation and cleanup
+have [differential tests](../tests/test_density.py). These tests give
+empirical evidence within their cases.
+
+Assume a stock installation at import and fixed unit internals. Editing
+private unit fields, altering methods in place, concurrent registry edits,
+reflection on the temporary descriptor, timing of finalizers, allocation
+failures, tracing and the full floating-point environment remain outside
+the claim. The scoped count tracks conversion work. It cannot establish
+the speed of a full inference calculation. See the
+[sampler replay](benchmarks/development264/lensing/README.md) for that test.
+
 ## Multidimensional layout correction in 0.12.1
 
 The active 0.12.1 guards accelerate one-dimensional broadcast results. Every

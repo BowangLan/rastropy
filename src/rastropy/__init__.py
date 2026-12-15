@@ -48,6 +48,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_time_strings",
     "accelerate_transit_search",
     "capture_dispatch",
+    "reuse_density_units",
     "reuse_ephemerides",
     "reuse_precession_nutation",
     "use_backend",
@@ -286,6 +287,18 @@ def accelerate_transit_search(*, workers=None):
     from ._bls_scope import _TransitSearch
 
     return _TransitSearch(workers)
+
+
+def reuse_density_units():
+    """Reuse Astropy's CGS unit search across original FlatLambdaCDM models.
+
+    An explicit main-thread scope for samplers that construct many models.
+    Shadows one inherited cached property, retaining per-model arithmetic
+    and the original constructor. See docs/cosmology.md for eligibility.
+    """
+    from ._density import DensityScope
+
+    return DensityScope()
 
 
 def accelerate_cosmology():
