@@ -122,6 +122,38 @@ def test_subclasses_and_mutation_during_copy():
     assert expected[0][0] is RuntimeError and data["late"] == 42
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_reduction_protocol_rejoins_the_native_graph(fail):
+    events = []
+
+    class Record:
+        def __reduce_ex__(self, protocol):
+            events.append(("reduce", protocol))
+            return type(self), (), (self.parent, self.ids)
+
+        def __setstate__(self, state):
+            self.parent, self.ids = state
+            # Registration precedes copying this field in both traversals.
+            events.append(("restore", list(self.parent), self.parent["ids"] is self.ids))
+            if fail:
+                raise ValueError("invalid run")
+
+    leaf = Record()
+    leaf.ids = [1, 2]
+    leaf.parent = {"ids": leaf.ids, "record": leaf, "alias": leaf}
+    for native in (False, True):
+        events.clear()
+        out, _, _, log = observe(leaf.parent, native=native)
+        assert events == [("reduce", 4), ("restore", ["ids"], True)]
+        assert not log
+        if fail:
+            assert out == (ValueError, "invalid run")
+        else:
+            assert out["record"] is out["alias"] and out["record"] is not leaf
+            assert out["record"].parent is out
+            assert out["ids"] is out["record"].ids and out["ids"] is not leaf.ids
+
+
 def test_original_astropy_leaves_and_sharing():
     wcs = WCS(naxis=2)
     wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]

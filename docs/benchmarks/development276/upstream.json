@@ -1,0 +1,35 @@
+{
+  "common": {
+    "passed": {
+      "count": 3122,
+      "sha256": "078944c68edb9c4ea3e7cde51cafe05aa85fe6279cd3ab18f265f6f49471a192"
+    },
+    "pytest.skip": {
+      "count": 154,
+      "sha256": "73670fdde6c1b1aec362b0cc440e9e3367fac1a8741a97e5e0e211ed33ff2470"
+    },
+    "pytest.xfail": {
+      "count": 14,
+      "sha256": "8e80d37b2ca7bcaead43f624ae703b41747ab995ef150f257c6f65d542db93fa"
+    }
+  },
+  "driver": "66b01d004ce87b917768d1456b0a09bc6097ebbf841f0ec540ce8693233b0f76",
+  "scope": {
+    "audit": {
+      "fallbacks": 0,
+      "hits": 4595,
+      "restored": true
+    },
+    "mode": "scope",
+    "status": 0,
+    "version": "7.2.4",
+    "xml": "adb654a8dd5ddbd1850335ee0065cd6239306fc97dece9f202877190d1b6cf80"
+  },
+  "stock": {
+    "audit": null,
+    "mode": "stock",
+    "status": 0,
+    "version": "7.2.4",
+    "xml": "65a4ce4d2d11a4a62f496e200e514bb23ec0adee622ca34bf9ea2222feae5269"
+  }
+}
