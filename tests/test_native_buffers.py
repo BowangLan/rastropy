@@ -100,6 +100,7 @@ def native_cases():
         (_native.gaussian_stamps, [stamp, 2, 2]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
+        (_native.polynomial_jacobian, [np.ones(64), 0, 3, np.ones(64)]),
         (
             _native.downsample_gap_keep,
             [

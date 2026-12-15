@@ -39,6 +39,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
     "accelerate_observing",
+    "accelerate_polynomial_fits",
     "accelerate_quantities",
     "accelerate_sigma_clip",
     "accelerate_spectral",
@@ -291,6 +292,17 @@ def accelerate_transit_search(*, workers=None):
     from ._bls_scope import _TransitSearch
 
     return _TransitSearch(workers)
+
+
+def accelerate_polynomial_fits():
+    """Build 1D polynomial Jacobians in Rust for compatible Astropy fitters.
+
+    This temporary scope preserves existing imports and fitter instances.
+    Enter on the main thread. See docs/polynomial-fits.md for exact limits.
+    """
+    from ._polynomial import PolynomialFitScope
+
+    return PolynomialFitScope()
 
 
 def accelerate_gaussians(*, photutils=False):

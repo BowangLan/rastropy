@@ -50,6 +50,7 @@ mod index_order;
 mod lomb_scargle;
 mod nan_segmented;
 mod parquet;
+mod polynomial;
 mod quantity;
 mod robust;
 mod segmented_biweight;
@@ -536,6 +537,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
+    module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
     module.add_function(wrap_pyfunction!(
