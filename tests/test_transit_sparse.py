@@ -224,3 +224,86 @@ def test_sparse_interleaved_workers():
     assert 1 <= workers <= 3
     for a, b in zip(serial, parallel, strict=True):
         assert a.tobytes() == b.tobytes()
+
+
+def mixed_grid(case):
+    rng = np.random.default_rng([20261221, case])
+    n = int(rng.integers(32, 113))
+    pad = (1, 2, 7, 10, 31, 64)[case % 6]
+    step = 2.0 ** int(rng.integers(-19, 1))
+    transition = 32 * n
+    # At the exact lower endpoint ceil(g-1) is still dense. Its next
+    # float is sparse. Repeat periods after switching representations.
+    periods = step * np.array(
+        [
+            transition - 1,
+            np.nextafter(transition - 1, np.inf),
+            transition,
+            transition - 2,
+            transition + 1,
+            transition,
+            transition * 2,
+            transition - 1,
+        ]
+    )
+    # Probe half-bin rounding from both sides, with and without reordering.
+    width = np.sort(rng.integers(pad, transition - 3, size=1 + case % 32)) + 0.5
+    width[0] = pad
+    if len(width) > 2:
+        width[1] = np.nextafter(pad + 0.5, -np.inf)
+        width[2] = np.nextafter(pad + 0.5, np.inf)
+    if (case // 32) % 2:
+        rng.shuffle(width)
+    t = rng.uniform(0, transition * 64.0, n)
+    if (case // 17) % 2:
+        t = np.rint(t) % transition
+    t[:7] = [0, 0, transition - 1, transition, transition + 1, pad, pad]
+    rng.shuffle(t)
+    scale = (-1074, -540, -178, -168, 0, 98)[(case // 6) % 6]
+    y = np.ldexp(rng.uniform(-1, 1, n), scale)
+    w = 2.0 ** rng.uniform(-66, 99, n)
+    if case % 7 == 0:
+        y[:] = rng.choice([-1.0, 0.0, 1.0], n)
+    if case % 5 == 0:
+        w.fill(1.0)
+    if case % 11 == 0:
+        w[:] = rng.choice([1e-20, np.finfo(float).eps, 1e30], n)
+    args = (t * step, y, w, periods, width * step, pad)
+    for i, arr in enumerate(args[:5]):
+        if (case >> (i + 2)) & 1:
+            arr.flags.writeable = False
+    return args
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+def test_read_only_inputs_across_sparse_cutoff(likelihood):
+    # Astropy initializes the objective to -inf. When a period has no
+    # valid window, other output slots can be unspecified. Inspect the
+    # objective alone in that case and require whole-call delegation.
+    original = methods.bls_impl
+    with r.accelerate_transit_search(workers=1) as scope:
+        for case in range(1024):
+            args = mixed_grid(case)
+            before = [(v.flags.num, v.tobytes()) for v in args[:5]]
+            accepted, declined = scope.accepted, scope.declined
+            ref = original(*args, likelihood)
+            got = methods.bls_impl(*args, likelihood)
+            assert before == [(v.flags.num, v.tobytes()) for v in args[:5]], case
+            assert len(ref) == len(got) == 7
+            if np.isneginf(ref[0]).any():
+                assert (scope.accepted, scope.declined) == (accepted, declined + 1), case
+                assert ref[0].tobytes() == got[0].tobytes()
+            else:
+                assert (scope.accepted, scope.declined) == (accepted + 1, declined), case
+                for i, (a, b) in enumerate(zip(ref, got, strict=True)):
+                    assert type(a) is type(b) is np.ndarray
+                    assert a.base is b.base is None
+                    assert (a.shape, a.strides, a.flags.num, a.dtype) == (
+                        b.shape,
+                        b.strides,
+                        b.flags.num,
+                        b.dtype,
+                    )
+                    assert a.tobytes() == b.tobytes(), (case, i)
+    assert scope.accepted and scope.declined
+    assert scope.restored and methods.bls_impl is original

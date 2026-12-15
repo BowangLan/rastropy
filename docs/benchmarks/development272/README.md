@@ -93,9 +93,18 @@ BLS tests on both Python 3.11 with NumPy 2.4.6 and Python 3.12 with
 NumPy 2.5.5. Both modes passed on each profile. For each profile
 the differential tests compared 64,472 period trials, including all
 seven returned arrays, and recorded 42 native declines. The same
-output digest on both profiles is empirical evidence. The [finite
-tests](../../../tests/test_transit_sparse.py) and [proof](PROOF.md)
-state the remaining assumptions.
+output digest on both profiles is empirical evidence.
+
+The [grid boundary test](../../../tests/test_transit_sparse.py) separately
+checks 1,024 grids for each objective. It crosses the sparse cutoff by
+one binary64 step, reuses scratch across repeated periods and varies
+which input buffers are read-only. It also tests half-bin rounding and
+subnormal fluxes. On the local Python 3.12 build, 2,046 calls matched all
+seven arrays byte for byte. The other two had a period without a valid
+model. Both delegated the entire call and matched the defined objective,
+including negative infinity at the fifth period. Astropy leaves other
+fields unspecified there. The [proof](PROOF.md) states the arithmetic
+assumptions and remaining gaps.
 
 The [runner](run.sh) uses a full clone, Linux, Rust, a linker and uv.
 The first run fetches 17 FITS products from MAST and a ZTF tile of
