@@ -38,10 +38,45 @@ apparent body position helper and the function on Astropy's standard
 ICRS to GCRS transform. It uses
 Rust to find identical two-part dates, computes new rows with ERFA, and
 returns independent arrays in input order. Each function keeps at most
-65,536 dates until exit. Date grids with little repetition may cost more.
+65,536 dates until exit. Short requests no longer displace a larger grid
+just because of its size. Date grids with little repetition may cost more.
 Bindings are visible to other callers. Keep this scope separate from the
 older `reuse_ephemerides` and `reuse_precession_nutation` scopes.
 See the [input limits, ownership assumptions and parity evidence](benchmarks/development262/PROOF.md).
+
+### Interleaved observing grids
+
+Keep one scope around a series of observations. This lets a scheduler
+alternate a night of samples with the start, midpoint and end of an
+individual exposure. The [Rust index](../rust/src/epoch_rows.rs) now
+persists for each of `epv00`, `pnm06a`, `c2i06a` and `moon98`. This
+supersedes the older small-request eviction policy in the linked study.
+There is no interpolation. A completely warm request still evaluates one
+row with the original ERFA function.
+
+The invariant at a call boundary is a one-to-one mapping between the
+retained pairs of binary64 words and the filled prefix of each private
+answer array. Each hit reuses the exact label. Each miss appends one
+label and records the first input row for that pair. A late invalid
+word or excess miss removes exactly the keys added by this request.
+The original ERFA function handles the rejected request in full.
+
+On success the [scope](../src/rastropy/_observing.py) stores one answer
+per new key, in first-occurrence order. Storage grows to a power of two
+between 16 and 65,536 entries. Only the initialized prefix can be read.
+If the union exceeds 65,536 entries, current labels still address the
+temporary union. For the next request the new keys alone are numbered
+from zero and the stored answers follow the same order. A complete
+cold result goes directly to the caller after a private copy. An expanded
+result is a fresh gather. A failed calculation discards the detached
+entry, so the next request cannot read a partially filled table.
+
+This proves label alignment by induction given ordinary library bindings,
+unchanged inputs during calls and deterministic per-row ERFA behavior.
+The latter remains an assumption across builds. [Finite-history tests](../tests/test_epoch_index.py)
+and Rust unit tests cover invalid suffixes, signed zero, turnover,
+storage edits and failures. They cannot prove all floating-point
+side effects, resource errors or behavior with arbitrary callbacks.
 
 ### The Moon and Sun
 

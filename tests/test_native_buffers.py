@@ -165,6 +165,7 @@ def native_cases():
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
         (_native.epoch_rows, [jd1, jd2, jd1[:1], jd2[:1]]),
+        (_native.EpochIndex().extend, [jd1, jd2]),
         (
             _native.apparent_directions,
             [
@@ -372,7 +373,12 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
 
 def test_native_buffer_inventory_covers_all_exported_array_bindings():
     cases = native_cases()
-    cache_types = (_native.EphemerisCache, _native.Pnm06aCache, _native.WcsGridCache)
+    cache_types = (
+        _native.EphemerisCache,
+        _native.Pnm06aCache,
+        _native.WcsGridCache,
+        _native.EpochIndex,
+    )
     covered = {
         function.__name__
         for function, arguments in cases
@@ -404,6 +410,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "ephemeris_cache_info",
         "EphemerisCache",
         "WcsGridCache",
+        "EpochIndex",
         "Pnm06aCache",
     }
 

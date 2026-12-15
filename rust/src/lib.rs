@@ -617,6 +617,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_scale::time_scale, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_index, module)?)?;
     module.add_function(wrap_pyfunction!(epoch_rows::epoch_rows, module)?)?;
+    module.add_class::<epoch_rows::EpochIndex>()?;
     module.add_function(wrap_pyfunction!(apparent::apparent_directions, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_subset, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::exposure_values, module)?)?;

@@ -10,6 +10,7 @@ use std::collections::HashMap;
 const LIMIT: usize = 65536;
 const ROWS: usize = 4194304;
 type Plan<'py> = (Bound<'py, PyArray1<isize>>, Bound<'py, PyArray1<i32>>);
+type Labels = HashMap<(u64, u64), i32>;
 
 fn valid((day, part): (u64, u64)) -> bool {
     // Integral Julian noon, comfortably inside EPV00's 1900-2100 range.
@@ -41,7 +42,17 @@ fn index(
             return None;
         }
     }
-    let mut first = Vec::new();
+    append(&mut keys, day, part)
+}
+
+// Labels describe the union even if only new dates fit in the next table.
+// Never retain a partially indexed request after a late rejection.
+fn append(keys: &mut Labels, day: &[f64], part: &[f64]) -> Option<(Vec<isize>, Vec<i32>)> {
+    if day.len() != part.len() || !(1..=ROWS).contains(&day.len()) {
+        return None;
+    }
+    let offset = keys.len();
+    let mut first: Vec<isize> = Vec::new();
     let mut labels = Vec::with_capacity(day.len());
     // An ordinary survey table can be sorted by sky position rather than
     // by exposure. A small direct-mapped front end saves repeated hashing.
@@ -61,9 +72,13 @@ fn index(
             std::collections::hash_map::Entry::Occupied(entry) => *entry.get(),
             std::collections::hash_map::Entry::Vacant(entry) => {
                 if first.len() == LIMIT || !valid(key) {
+                    for &i in &first {
+                        let i = i as usize;
+                        keys.remove(&(day[i].to_bits(), part[i].to_bits()));
+                    }
                     return None;
                 }
-                let label = (prev_day.len() + first.len()) as i32;
+                let label = (offset + first.len()) as i32;
                 first.push(row as isize);
                 entry.insert(label);
                 label
@@ -72,7 +87,58 @@ fn index(
         *slot = (key, label);
         labels.push(label);
     }
+    if keys.len() > LIMIT {
+        keys.clear();
+        for (label, &i) in first.iter().enumerate() {
+            let i = i as usize;
+            keys.insert((day[i].to_bits(), part[i].to_bits()), label as i32);
+        }
+    }
     Some((first, labels))
+}
+
+fn check_array(a: &PyReadonlyArray1<'_, f64>) -> PyResult<()> {
+    if !a.is_c_contiguous()
+        || a.dtype().is_native_byteorder() != Some(true)
+        || a.data().align_offset(std::mem::align_of::<f64>()) != 0
+    {
+        return Err(PyValueError::new_err(
+            "expected aligned native contiguous f64 dates",
+        ));
+    }
+    Ok(())
+}
+
+/// One owned exact-key map per ERFA routine in a synchronous observing scope.
+#[pyclass(module = "rastropy._native")]
+#[derive(Default)]
+pub struct EpochIndex {
+    keys: Labels,
+}
+
+#[pymethods]
+impl EpochIndex {
+    #[new]
+    fn new() -> Self {
+        Self::default()
+    }
+
+    #[getter]
+    fn size(&self) -> usize {
+        self.keys.len()
+    }
+
+    fn extend<'py>(
+        &mut self,
+        py: Python<'py>,
+        day: PyReadonlyArray1<'py, f64>,
+        part: PyReadonlyArray1<'py, f64>,
+    ) -> PyResult<Option<Plan<'py>>> {
+        check_array(&day)?;
+        check_array(&part)?;
+        Ok(append(&mut self.keys, day.as_slice()?, part.as_slice()?)
+            .map(|(first, labels)| (first.into_pyarray(py), labels.into_pyarray(py))))
+    }
 }
 
 #[pyfunction]
@@ -84,14 +150,7 @@ pub fn epoch_rows<'py>(
     prev_part: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Option<Plan<'py>>> {
     for a in [&day, &part, &prev_day, &prev_part] {
-        if !a.is_c_contiguous()
-            || a.dtype().is_native_byteorder() != Some(true)
-            || a.data().align_offset(std::mem::align_of::<f64>()) != 0
-        {
-            return Err(PyValueError::new_err(
-                "expected aligned native contiguous f64 dates",
-            ));
-        }
+        check_array(a)?;
     }
     Ok(index(
         day.as_slice()?,
@@ -194,4 +253,60 @@ fn full_label_range_and_collisions() {
     assert_eq!(labels[LIMIT - 1], (2 * LIMIT - 1) as i32);
     v.push(-0.125);
     assert!(index(&day, &v, &[], &[]).is_none());
+}
+
+#[test]
+fn persistent_small_histories() {
+    let options = [0.0f64, -0.0, 0.125, 0.25, f64::NAN];
+    let noon = 2451545.0f64;
+    // Include rejected prefixes and suffixes, mixed hits and late bad keys.
+    for mut code in 0..5usize.pow(6) {
+        let mut keys = Labels::new();
+        let mut expected = Vec::new();
+        for _ in 0..3 {
+            let pair = [options[code % 5], options[code / 5 % 5]];
+            code /= 25;
+            let output = append(&mut keys, &[noon; 2], &pair);
+            if pair.iter().any(|x| x.is_nan()) {
+                assert!(output.is_none());
+            } else {
+                let (first, labels) = output.unwrap();
+                let mut added = Vec::new();
+                for (i, value) in pair.into_iter().enumerate() {
+                    let bits = value.to_bits();
+                    let label = expected.iter().position(|x| *x == bits).unwrap_or_else(|| {
+                        added.push(i as isize);
+                        expected.push(bits);
+                        expected.len() - 1
+                    });
+                    assert_eq!(labels[i], label as i32);
+                }
+                assert_eq!(first, added);
+            }
+            assert_eq!(keys.len(), expected.len());
+            for (i, &bits) in expected.iter().enumerate() {
+                assert_eq!(keys[&(noon.to_bits(), bits)], i as i32);
+            }
+        }
+    }
+}
+
+#[test]
+fn overflow_labels_and_failed_extension() {
+    let d = vec![2451545.; LIMIT + 1];
+    let parts: Vec<_> = (0..=LIMIT).map(|i| (i as f64) / 262144.).collect();
+    let mut keys = Labels::new();
+    append(&mut keys, &d[..LIMIT], &parts[..LIMIT]).unwrap();
+    let before = keys.clone();
+    let negative: Vec<_> = parts.iter().map(|p| -p).collect();
+    assert!(append(&mut keys, &d, &negative).is_none());
+    assert_eq!(keys, before);
+    let requested = [parts[LIMIT - 1], -0., parts[0], -0., parts[LIMIT]];
+    let (first, labels) = append(&mut keys, &d[..5], &requested).unwrap();
+    assert_eq!(first, [1, 4]);
+    assert_eq!(labels, [65535, 65536, 0, 65536, 65537]);
+    assert_eq!(keys.len(), 2);
+    let (first, labels) = append(&mut keys, &d[..5], &requested).unwrap();
+    assert_eq!(first, [0, 2]);
+    assert_eq!(labels, [2, 0, 3, 0, 1]);
 }

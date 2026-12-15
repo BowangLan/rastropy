@@ -15,6 +15,9 @@ from ._config import acceleration_enabled, record_dispatch
 
 _ACTIVE = ContextVar("rastropy_observing", default=None)
 _INDEX = getattr(_native, "epoch_rows", None)
+_TABLE = getattr(_native, "EpochIndex", None)
+_EXTEND = getattr(_TABLE, "extend", None)
+_SIZE = getattr(_TABLE, "size", None)
 _FP = _native.short_stack_fp_supported
 _NAMES = ("epv00", "pnm06a", "c2i06a", "moon98")
 _CORE = erfa.core
@@ -25,6 +28,7 @@ _CHECK = _CORE.check_errwarn
 _CODE = {k: getattr(f, "__code__", None) for k, f in _ORIGINAL.items()}
 _CHECK_CODE = getattr(_CHECK, "__code__", None)
 _TAKE = np.take
+_ALLOC = np.empty
 _CAT = np.concatenate
 _ANY = np.any
 _EMPTY = np.empty(0, dtype=np.float64)
@@ -43,10 +47,15 @@ def _ready():
         and _INDEX.__self__ is _native
         and _INDEX.__name__ == "epoch_rows"
         and getattr(_native, "epoch_rows", None) is _INDEX
+        and _TABLE is not None
+        and getattr(_native, "EpochIndex", None) is _TABLE
+        and getattr(_TABLE, "extend", None) is _EXTEND
+        and getattr(_TABLE, "size", None) is _SIZE
         and getattr(_native, "short_stack_fp_supported", None) is _FP
         and _FP()
         and np.geterr() == _ERRORS
         and np.take is _TAKE
+        and np.empty is _ALLOC
         and np.concatenate is _CAT
         and np.any is _ANY
         and erfa.core is _CORE
@@ -85,57 +94,74 @@ def _array(a):
     )
 
 
+def _append(old, count, rows):
+    # The table owns independent private storage. Grow geometrically so adding
+    # a handful of dates does not keep copying the whole observing grid.
+    needed = count + len(rows[0])
+    if not old or needed > len(old[0]):
+        capacity = max(16, 1 << (needed - 1).bit_length())
+        buffers = tuple(_ALLOC((capacity, *row.shape[1:]), dtype=row.dtype) for row in rows)
+        if old:
+            for dest, src in zip(buffers, old, strict=True):
+                dest[:count] = src[:count]
+    else:
+        buffers = old
+    for dest, src in zip(buffers, rows, strict=True):
+        dest[count:needed] = src
+    return buffers
+
+
 def _evaluate(name, fn, a, b, cache, *, projected=False):
     # The first part and the fraction must match independently in the SAME
     # scale. Never reuse a position as a matrix, or a matrix of a different kind.
     shape = a.shape
     day, part = a.ravel(), b.ravel()
-    old_day, old_part, old = cache.get(name, (_EMPTY, _EMPTY, ()))
-    # Avoid scanning a large previous table on behalf of tiny grid requests.
-    if old_day.size > max(1024, day.size * 8):
-        old_day, old_part, old = _EMPTY, _EMPTY, ()
-    plan = _INDEX(day, part, old_day, old_part)
+    # Detach before appending keys. A failed evaluation or a reentrant call
+    # must never find a label whose answer has not been stored yet.
+    previous = cache.pop(name, None)
+    table, old = previous if previous is not None else (_TABLE(), ())
+    count = table.size
+    plan = table.extend(day, part)
     if plan is None:
+        if previous is not None:
+            cache[name] = previous
         record_dispatch("observing." + name, "astropy", "date or capacity")
         return fn(a, b)
 
     first, labels = plan
+    result = None
     if first.size == day.size:
         # All cold. The real full result goes to the caller. Retain only
         # private copies, so even changes through a field view cannot leak in.
         result = fn(a, b)
         rows = result if name == "epv00" else (result,)
-        packed = tuple(row.reshape((a.size, *row.shape[a.ndim :])).copy() for row in rows)
-        new_day, new_part = day.copy(), part.copy()
+        rows = tuple(row.reshape((a.size, *row.shape[a.ndim :])) for row in rows)
         if projected:
             record_dispatch("observing." + name, "rust", "subset")
         else:
             record_dispatch("observing." + name, "astropy", "cold")
     elif first.size:
-        new_day, new_part = day[first], part[first]
-        compact = fn(new_day, new_part)
-        packed = compact if name == "epv00" else (compact,)
-        result = None
+        compact = fn(day[first], part[first])
+        rows = compact if name == "epv00" else (compact,)
     else:
         # Keep a genuine ERFA call even for a completely warm batch. No
         # cached floating-point or errno state is loaded into a different invocation.
         fn(day[:1], part[:1])
         packed = old
-        result = None
 
-    if first.size:
-        next_batch = (new_day, new_part, packed)
-        if old:
-            packed = tuple(_CAT((x, y)) for x, y in zip(old, packed, strict=True))
-            if old_day.size + first.size <= _LIMIT:
-                next_batch = (_CAT((old_day, new_day)), _CAT((old_part, new_part)), packed)
-        # The union may exceed the retained budget. Expand against the
-        # full temporary union this time, retaining just new keys next time.
-        cache[name] = next_batch
+    if count + first.size > _LIMIT:
+        # This call still indexes the old and new rows. The next one starts
+        # at label zero with just the new dates, as in EpochIndex.extend.
+        packed = tuple(_CAT((x[:count], y)) for x, y in zip(old, rows, strict=True))
+        cache[name] = table, _append((), 0, rows)
+    else:
+        if first.size:
+            packed = _append(old, count, rows)
+        cache[name] = table, packed
     if result is not None:
         return result
     indices = labels.reshape(shape)
-    gathered = tuple(_TAKE(row, indices, axis=0) for row in packed)
+    gathered = tuple(_TAKE(row[: count + first.size], indices, axis=0) for row in packed)
     record_dispatch("observing." + name, "rust", "subset" if first.size else "reuse")
     return gathered if name == "epv00" else gathered[0]
 
