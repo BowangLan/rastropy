@@ -1,0 +1,158 @@
+{
+  "tile": "d062798eacd410cc29b60b172b1f714f78f19d4aa6ccf249f6a52329a577eb30",
+  "scripts": {
+    "fits_reference.py": "a02b8f676906036f30b420959312ff4de52a3417878b056183e904a19ff29033",
+    "visit_scatter.py": "4bb656054ae0f5dad4e401ff82f6b6d15d508901004dff4f4d6ffa226cacd3ba",
+    "ztf.py": "20f336edf2948b942f9ca79591bde6f2b2f7fc47036509b32607adfa9749c5ca",
+    "masked_visits.py": "adcfb20b29682e2ca01385cf2d11c409cafdc04d42e11ba3cb2e1fbd5accee54"
+  },
+  "versions": [
+    "3.12.16",
+    "7.2.4",
+    "2.5.5",
+    "23.0.0"
+  ],
+  "workers": 3,
+  "batches": [
+    {
+      "group": 0,
+      "start": 1,
+      "objects": 65536,
+      "raw": 1138548,
+      "kept": 920160,
+      "masked": 169981,
+      "eligible": 13768,
+      "fits": "5350dc01cb7656e17e7bd76dc672eea9162abbb646bf9a8cbbbdd0d91a697b0d"
+    },
+    {
+      "group": 0,
+      "start": 65537,
+      "objects": 65536,
+      "raw": 1345335,
+      "kept": 1145546,
+      "masked": 218137,
+      "eligible": 14809,
+      "fits": "6200da8f4d4af241f48e616c2c47c39c20e18735996cd16af4d36755ce7aa0ee"
+    },
+    {
+      "group": 1,
+      "start": 131073,
+      "objects": 65536,
+      "raw": 1666580,
+      "kept": 1467464,
+      "masked": 149012,
+      "eligible": 14144,
+      "fits": "a4ad582bf046dac2a80120a970360bc50966dfaaee98e40a967141c343a48944"
+    },
+    {
+      "group": 1,
+      "start": 196609,
+      "objects": 65536,
+      "raw": 1280097,
+      "kept": 1071430,
+      "masked": 124607,
+      "eligible": 13604,
+      "fits": "5740785a401ece5aa059b29cbd9495581080f8ed03f5e90778a7c3030c815f00"
+    },
+    {
+      "group": 2,
+      "start": 262145,
+      "objects": 65536,
+      "raw": 1192231,
+      "kept": 988005,
+      "masked": 163047,
+      "eligible": 15241,
+      "fits": "30c5229b6bf7c650b6dba8d47da42df02d7535b20847491156c6c5bd6e27d6af"
+    },
+    {
+      "group": 2,
+      "start": 327681,
+      "objects": 65536,
+      "raw": 1578733,
+      "kept": 1392633,
+      "masked": 135277,
+      "eligible": 14307,
+      "fits": "82ee926958cf688f0fd6a223030eaf75a6092aaa8dff88d724e64b79b53508f7"
+    },
+    {
+      "group": 3,
+      "start": 393217,
+      "objects": 65536,
+      "raw": 1272792,
+      "kept": 1084905,
+      "masked": 112240,
+      "eligible": 14351,
+      "fits": "cb87c669d8b92b0f8809d3317a055af300115ed0464786bb2a66ba644df66fcd"
+    },
+    {
+      "group": 3,
+      "start": 458753,
+      "objects": 65536,
+      "raw": 1173233,
+      "kept": 966175,
+      "masked": 136454,
+      "eligible": 14710,
+      "fits": "793f6278854d3436c30ed206298fba8401779b66999ae9a01d24ba4f3c4015bf"
+    },
+    {
+      "group": 4,
+      "start": 524289,
+      "objects": 65536,
+      "raw": 1388184,
+      "kept": 1161354,
+      "masked": 122155,
+      "eligible": 13489,
+      "fits": "52da4cf73ff2b343235618d5e16466f8dea13a6d20ec353ae78fe27f81772fbd"
+    },
+    {
+      "group": 4,
+      "start": 589825,
+      "objects": 65536,
+      "raw": 1424695,
+      "kept": 1232415,
+      "masked": 145057,
+      "eligible": 14267,
+      "fits": "241a34b5c6e86dc60a07e209e692382e1959443859898ff0f4a9f0fd71724387"
+    },
+    {
+      "group": 5,
+      "start": 655361,
+      "objects": 65536,
+      "raw": 1521822,
+      "kept": 1332734,
+      "masked": 156994,
+      "eligible": 14707,
+      "fits": "9890b728bf3d1b06a4ab102f9f3dc857d7f104bda605c1e61dae233077b8c79f"
+    },
+    {
+      "group": 5,
+      "start": 720897,
+      "objects": 47291,
+      "raw": 1076054,
+      "kept": 937735,
+      "masked": 86253,
+      "eligible": 10337,
+      "fits": "ee065a319e8f59c1094c9efc30f153ab5a7a0e9bf67be4c88ecdf5d3072be890"
+    },
+    {
+      "group": 6,
+      "start": 768188,
+      "objects": 65536,
+      "raw": 1624635,
+      "kept": 1440372,
+      "masked": 161729,
+      "eligible": 14194,
+      "fits": "20bcc6567e0631c25e3bfb7e148ba0764994cb0831e476873bc905121179d6de"
+    },
+    {
+      "group": 6,
+      "start": 833724,
+      "objects": 65536,
+      "raw": 1017820,
+      "kept": 803731,
+      "masked": 113132,
+      "eligible": 13672,
+      "fits": "00a3d18bb8aee89043be9c836c6c571d6e9ca574de1d302a6a5cc7cb1c937f1a"
+    }
+  ]
+}

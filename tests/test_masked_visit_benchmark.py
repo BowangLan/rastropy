@@ -168,11 +168,8 @@ def test_full_fits_comparison_requires_every_batch_and_digest():
 
     native = verify_fits.read(verify_fits.HERE / "fits.json", "fits_check.py")
     assert study.digest(verify_fits.HERE / "fits.json") == verify_fits.NATIVE_HASH
-    # Synthetic match for testing the checker independently of the stock run.
-    stock = deepcopy(native)
-    for row in stock["batches"]:
-        for key in ("sampled", "original", "stock_sample"):
-            del row[key]
+    stock = verify_fits.read(verify_fits.HERE / "stock.json", "fits_reference.py")
+    assert study.digest(verify_fits.HERE / "stock.json") == verify_fits.STOCK_HASH
     assert verify_fits.check(native, stock)["eligible"] == 195600
     for key in ("group", "objects", "kept", "masked", "fits"):
         copy = deepcopy(stock)

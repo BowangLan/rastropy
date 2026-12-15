@@ -9,8 +9,9 @@ of 100× faster execution for 90% of astronomy workflows remains unproven.**
 
 ## Install with uv
 
-Use a Rust toolchain, a C compiler, uv and Python 3.12 for the main test profile.
-Some native paths require the exact locked versions and CPU features.
+Rastropy supports Python 3.11–3.13. Use Python 3.12 for the main test
+profile, with a Rust toolchain, a C compiler and uv. Some native paths
+require the exact locked versions and CPU features.
 
 ```sh
 git clone https://github.com/BowangLan/rastropy.git
@@ -19,8 +20,14 @@ uv sync --python 3.12 --locked --extra parquet
 uv run --locked --no-sync python -m pytest -q
 ```
 
-For an existing project, install from Git with
-`uv add "rastropy @ git+https://github.com/BowangLan/rastropy.git"`.
+For an existing project that supports Python 3.12, select the interpreter
+explicitly when installing from Git. An unpinned project can pick a newer
+Python that the native extension cannot build against.
+
+```sh
+uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
+```
+
 The build compiles a local native extension. Keep the uv lockfile to
 reproduce a particular revision.
 
@@ -135,6 +142,8 @@ grouped standard deviation, MAD, sigma clipping and source selection.
 All 90 runs matched within size. On 2,065,706 visits the observed median
 fell from 159.91 to 2.63 seconds including file preparation. Variation
 between independent Astropy controls made the speed comparison inconclusive.
+In a separate [full-tile FITS check](docs/benchmarks/development273/FITS.md),
+all five statistics matched stock Astropy for all 195,600 eligible objects.
 
 For transits, `uv run python -m rastropy --scope transit-search --audit search.py`
 accelerates eligible Astropy box least squares searches. The
