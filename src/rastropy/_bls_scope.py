@@ -91,7 +91,7 @@ class _TransitSearch:
                 not kwargs
                 and acceleration_enabled()
                 and astropy.__version__ == "7.2.4"
-                and np.__version__ == "2.5.5"
+                and np.__version__ in ("2.4.6", "2.5.5")
                 and type(kernel) is BuiltinFunctionType
                 and kernel.__self__ is _native
                 and kernel.__name__ == "bls_likelihood"

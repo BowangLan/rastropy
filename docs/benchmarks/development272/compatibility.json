@@ -1,0 +1,148 @@
+{
+  "profiles": {
+    "3.11.18": {
+      "differential": {
+        "seed": 20261214,
+        "astropy": "7.2.4",
+        "numpy": "2.4.6",
+        "native": "b251b17cf7c3c53daf3a2c3d40c2bcf10657c61b9c04c9eeafb98e282d15f1df",
+        "accepted": {
+          "likelihood": 1995,
+          "snr": 1995
+        },
+        "trials": {
+          "likelihood": 32236,
+          "snr": 32236
+        },
+        "raw_declines": {
+          "likelihood": 21,
+          "snr": 21
+        },
+        "output_bytes_sha256": "fc2184cb3ecd911e56505bf5f7269c7e5f2a93a1e1f94b273bb81345b1c518e6",
+        "restored": true
+      },
+      "upstream_test_sha256": "51d5819660a5784c5b0c97f772f062483b32c3361b2217b153791617a10e323d",
+      "dispatch": [
+        [
+          "BoxLeastSquares.power",
+          "astropy",
+          "reference BLS",
+          28
+        ],
+        [
+          "BoxLeastSquares.power",
+          "rust",
+          "fast likelihood grid",
+          14
+        ],
+        [
+          "BoxLeastSquares.power",
+          "rust",
+          "fast snr grid",
+          3
+        ]
+      ]
+    },
+    "3.12.16": {
+      "differential": {
+        "seed": 20261214,
+        "astropy": "7.2.4",
+        "numpy": "2.5.5",
+        "native": "98ebff31e550cb2ac295daf094e69e3e2e4a2a63a51ce40107ce079a3c98fa25",
+        "accepted": {
+          "likelihood": 1995,
+          "snr": 1995
+        },
+        "trials": {
+          "likelihood": 32236,
+          "snr": 32236
+        },
+        "raw_declines": {
+          "likelihood": 21,
+          "snr": 21
+        },
+        "output_bytes_sha256": "fc2184cb3ecd911e56505bf5f7269c7e5f2a93a1e1f94b273bb81345b1c518e6",
+        "restored": true
+      },
+      "upstream_test_sha256": "51d5819660a5784c5b0c97f772f062483b32c3361b2217b153791617a10e323d",
+      "dispatch": [
+        [
+          "BoxLeastSquares.power",
+          "astropy",
+          "reference BLS",
+          28
+        ],
+        [
+          "BoxLeastSquares.power",
+          "rust",
+          "fast likelihood grid",
+          14
+        ],
+        [
+          "BoxLeastSquares.power",
+          "rust",
+          "fast snr grid",
+          3
+        ]
+      ]
+    }
+  },
+  "common_upstream_outcomes": {
+    "test_32bit_bug": "passed",
+    "test_correct_model[likelihood]": "passed",
+    "test_correct_model[snr]": "passed",
+    "test_fast_method[False-likelihood]": "passed",
+    "test_fast_method[False-snr]": "passed",
+    "test_fast_method[True-likelihood]": "passed",
+    "test_fast_method[True-snr]": "passed",
+    "test_input_units": "passed",
+    "test_period_units": "passed",
+    "test_results_units[likelihood-None-None-True-fast]": "passed",
+    "test_results_units[likelihood-None-None-True-slow]": "passed",
+    "test_results_units[likelihood-None-None-False-fast]": "passed",
+    "test_results_units[likelihood-None-None-False-slow]": "passed",
+    "test_results_units[likelihood-None-t_unit1-True-fast]": "passed",
+    "test_results_units[likelihood-None-t_unit1-True-slow]": "passed",
+    "test_results_units[likelihood-None-t_unit1-False-fast]": "passed",
+    "test_results_units[likelihood-None-t_unit1-False-slow]": "passed",
+    "test_results_units[likelihood-y_unit1-None-True-fast]": "passed",
+    "test_results_units[likelihood-y_unit1-None-True-slow]": "passed",
+    "test_results_units[likelihood-y_unit1-None-False-fast]": "passed",
+    "test_results_units[likelihood-y_unit1-None-False-slow]": "passed",
+    "test_results_units[likelihood-y_unit1-t_unit1-True-fast]": "passed",
+    "test_results_units[likelihood-y_unit1-t_unit1-True-slow]": "passed",
+    "test_results_units[likelihood-y_unit1-t_unit1-False-fast]": "passed",
+    "test_results_units[likelihood-y_unit1-t_unit1-False-slow]": "passed",
+    "test_results_units[snr-None-None-True-fast]": "passed",
+    "test_results_units[snr-None-None-True-slow]": "passed",
+    "test_results_units[snr-None-None-False-fast]": "passed",
+    "test_results_units[snr-None-None-False-slow]": "passed",
+    "test_results_units[snr-None-t_unit1-True-fast]": "passed",
+    "test_results_units[snr-None-t_unit1-True-slow]": "passed",
+    "test_results_units[snr-None-t_unit1-False-fast]": "passed",
+    "test_results_units[snr-None-t_unit1-False-slow]": "passed",
+    "test_results_units[snr-y_unit1-None-True-fast]": "passed",
+    "test_results_units[snr-y_unit1-None-True-slow]": "passed",
+    "test_results_units[snr-y_unit1-None-False-fast]": "passed",
+    "test_results_units[snr-y_unit1-None-False-slow]": "passed",
+    "test_results_units[snr-y_unit1-t_unit1-True-fast]": "passed",
+    "test_results_units[snr-y_unit1-t_unit1-True-slow]": "passed",
+    "test_results_units[snr-y_unit1-t_unit1-False-fast]": "passed",
+    "test_results_units[snr-y_unit1-t_unit1-False-slow]": "passed",
+    "test_autopower": "passed",
+    "test_model[True]": "passed",
+    "test_model[False]": "passed",
+    "test_shapes[shape0]": "passed",
+    "test_shapes[shape1]": "passed",
+    "test_shapes[shape2]": "passed",
+    "test_shapes[shape3]": "passed",
+    "test_compute_stats[True-True]": "passed",
+    "test_compute_stats[True-False]": "passed",
+    "test_compute_stats[False-True]": "passed",
+    "test_compute_stats[False-False]": "passed",
+    "test_negative_times": "passed",
+    "test_absolute_times[False]": "passed",
+    "test_absolute_times[True]": "passed",
+    "test_transit_time_in_range": "passed"
+  }
+}

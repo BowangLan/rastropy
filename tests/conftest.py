@@ -30,8 +30,7 @@ NUMPY_255 = frozenset(
     quantity_clip quantity_collection sigma_axis sigma_mask_storage_ownership
     sigma_scope sky_batch sky_batch_benchmarks sky_degree_columns sky_match
     sky_match_benchmarks sky_search sky_search_alignment sky_search_benchmarks
-    sky_table_columns table_sort transit_extremes transit_finite transit_objectives
-    transit_search vincenty
+    sky_table_columns table_sort vincenty
     """.split()
 )
 

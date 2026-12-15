@@ -188,3 +188,39 @@ def test_sparse_sorted_tie_prefers_earlier_duration():
     result = _native.bls_likelihood(*args, True)
     np.testing.assert_array_equal(result[3], np.full_like(p, 1 / 32))
     np.testing.assert_array_equal(result[4], np.full_like(p, 1 - 3 / 256))
+
+
+def test_absolute_durations_and_unsupported_numpy(monkeypatch):
+    t = np.linspace(0.0, 1100.0, 88)
+    model = BoxLeastSquares(t, np.sin(t))
+    p = np.linspace(1.0, 10.0, 32)
+    d = np.array([5.0, 15.0, 80.0]) / 1440
+    expected = model.power(p, d)
+    original = methods.bls_impl
+    with r.accelerate_transit_search() as scope:
+        actual = model.power(p, -d)
+        monkeypatch.setattr(np, "__version__", "0.0")
+        delegated = model.power(p, -d)
+    for answer in actual, delegated:
+        assert tuple(answer) == tuple(expected)
+        for key in expected:
+            if key == "objective":
+                assert expected[key] == answer[key]
+            else:
+                assert np.asarray(expected[key]).tobytes() == np.asarray(answer[key]).tobytes()
+    assert methods.bls_impl is original
+    assert (scope.accepted, scope.declined, scope.restored) == (1, 1, True)
+
+
+def test_sparse_interleaved_workers():
+    # Above the million-pair worker threshold. The actual count is also
+    # limited by affinity and memory. Compare the serial and threaded results.
+    t = np.arange(256) * 1.125
+    p = np.resize(np.array([11.0, 21.0, 10.0, 11.0, 15.0, 18.0, 27.0]), 4000)
+    d = np.array([1.0, 4.0, 8.0]) / 100.0
+    args = (t, np.sin(t), np.linspace(0.25, 1.0, len(t)), p, d, 10, False)
+    serial = _native.bls_likelihood(*args, 1)
+    parallel, workers = _native.bls_likelihood(*args, 3, True)
+    assert 1 <= workers <= 3
+    for a, b in zip(serial, parallel, strict=True):
+        assert a.tobytes() == b.tobytes()

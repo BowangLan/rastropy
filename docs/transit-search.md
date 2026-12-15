@@ -50,7 +50,7 @@ of the private binding.
 
 ## Numerical domain
 
-The native route targets Astropy 7.2.4 and NumPy 2.5.5. The checks apply to
+The native route targets Astropy 7.2.4 and NumPy 2.4.6 or 2.5.5. The checks apply to
 the **prepared** arrays passed by Astropy after its public input handling.
 
 - The five vectors must be plain, aligned, contiguous, native float64 arrays.
