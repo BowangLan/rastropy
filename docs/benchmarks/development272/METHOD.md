@@ -114,3 +114,16 @@ for mode in stock accelerated; do
 done
 uv run --locked --no-sync python docs/benchmarks/development215/differential.py "$D/differential.json"
 ```
+
+## Separate memory check
+
+During the medium runs the Linux resource counter stayed close to the
+launcher's 163 MiB resident size even for workers with far smaller resident
+sets. The original timing rows keep these raw values for inspection. We
+added an independent [memory measurement](memory.py) after seeing that
+floor. A small launcher starts one process per tier and arm. Capture the
+Linux per-executable VmHWM after the search and result checks, including
+interpreter, imports, inputs and outputs. Compare every output, warning
+and route to the corresponding timing case. These twelve additional
+workers contribute no timing samples. The individual memory observations
+do not estimate a distribution or memory used by the kernel alone.

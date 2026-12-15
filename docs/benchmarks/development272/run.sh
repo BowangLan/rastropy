@@ -45,5 +45,7 @@ if (( ${#tiers[@]} )); then
     taskset -c "$cpu" uv run --no-sync --locked python -B -m benchmarks.transit_survey run \
         --catalog "$catalog" --output "$out/survey" --previous "$out/previous" \
         --current "$out/current" --tiers "${tiers[@]}"
+    taskset -c "$cpu" .venv/bin/python -B "$study/memory.py" measure \
+        "$out/survey" "$out/previous" "$out/current"
 fi
 PYTHONPATH="$root" .venv/bin/python -B "$study/report.py" --fresh "$out" | tee "$out/REPORT.md"

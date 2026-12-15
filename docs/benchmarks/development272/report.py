@@ -130,7 +130,7 @@ def collect(root):
         for tier in plan["tiers"]:
             lines = (folder / f"{tier}.jsonl").read_text().splitlines()
             series[tier] = [json.loads(line) for line in lines]
-        data["survey"] = dict(plan=plan, series=series)
+        data["survey"] = dict(plan=plan, series=series, memory=read(folder / "memory.json"))
     return data
 
 
@@ -250,6 +250,7 @@ def audit(data, published=False):
         "native builds",
     )
     stars = plan["stars"]
+    validate(list(experiment["memory"]) == plan["tiers"], "missing memory runs")
     validate(
         len(stars) == len(set(key for key, _ in stars)) == 32 and min(n for _, n in stars) >= 64,
         "object selection",
@@ -265,6 +266,14 @@ def audit(data, published=False):
         )
         for row in rows:
             survey.check_row(row, ref, tier, row["arm"], native)
+        memory = experiment["memory"][tier]
+        validate(list(memory) == list(survey.ARMS), "missing memory arm")
+        for arm, sample in memory.items():
+            expected = next(row for row in rows if row["arm"] == arm)
+            for key in ("input", "output", "warnings", "versions", "native", "calls"):
+                validate(sample[key] == expected[key], "memory worker drift")
+            validate(sample["peak_kib"] >= sample["resident_kib"] > 0, "worker memory")
+            validate("elapsed_ns" not in sample and "cpu_ns" not in sample, "extra timing")
         for (key, k, n), (source, total) in zip(
             ref["output"]["peaks"], stars[: survey.TIERS[tier]], strict=True
         ):
@@ -349,7 +358,7 @@ def comparisons(data):
                 [[r["elapsed_ns"] for r in g] for g in groups],
                 survey.SEED,
                 False,
-                [max(r["rss_kib"] for r in g) / 1024 for g in groups],
+                [data["survey"]["memory"][tier][a]["peak_kib"] / 1024 for a in survey.ARMS],
             )
     return rows
 
@@ -360,7 +369,7 @@ def report(data):
         "",
         "Wall times are medians in seconds. The last timing column gives the paired",
         "95% bootstrap interval for the ratio. The three notebook clocks overlap.",
-        "Memory is the maximum process RSS of the second arm in MiB.",
+        "Memory is peak RSS in MiB from a separate run of the second arm.",
         "",
         "| Case | Baseline | Arm | Baseline s | Arm s | Ratio | 95% interval | MiB | Status |",
         "|---|---|---|---:|---:|---:|---:|---:|---|",
