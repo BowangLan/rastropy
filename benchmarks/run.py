@@ -52,6 +52,11 @@ from .sky_match import MATCH_CASES
 from .sky_match import estimate as estimate_match
 from .sky_search import SEARCH_CASES
 from .sky_search import estimate as estimate_search
+from .spectroscopy import FIT as SOLAR_FIT
+from .spectroscopy import JAC as SOLAR_JAC
+from .spectroscopy import SIZES as SOLAR_SIZES
+from .spectroscopy import SPECTRA
+from .spectroscopy import estimate as spectroscopy_estimate
 from .time_input import CASE as TIME_INPUT
 from .time_input import estimate as estimate_time_input
 from .unit_system import SYSTEM_CASES
@@ -332,6 +337,9 @@ def _input_files(args):
         "sdss_dr7",
         "photutils_guide",
         "ccdproc_guide",
+        "specutils_guide",
+        "sdss_spectrum",
+        "solar_atlas",
     ):
         source = getattr(args, kind, None)
         if source is None:
@@ -518,7 +526,13 @@ def _worker(args, journal=None):
         getattr(args, "sdss_dr7", None),
         **{
             name: getattr(args, name)
-            for name in ("photutils_guide", "ccdproc_guide")
+            for name in (
+                "photutils_guide",
+                "ccdproc_guide",
+                "specutils_guide",
+                "sdss_spectrum",
+                "solar_atlas",
+            )
             if getattr(args, name, None) is not None
         },
     )
@@ -977,6 +991,9 @@ def _worker_cmd(args, case, tier, memory_backend=None, events_dir=None, parity_a
         "sdss_dr7",
         "photutils_guide",
         "ccdproc_guide",
+        "specutils_guide",
+        "sdss_spectrum",
+        "solar_atlas",
     ):
         if getattr(args, flag, None):
             cmd += ["--" + flag.replace("_", "-"), str(Path(getattr(args, flag)).resolve())]
@@ -1220,6 +1237,8 @@ def _estimate(
         observed_bytes = math.prod(image_shape) * abs(header["BITPIX"]) // 8
     if case in CCD_CASES:
         return ccd_estimate(case, tier)
+    if case in SPECTRA:
+        return spectroscopy_estimate(case, tier)
     if case in GAUSSIANS:
         return gaussian_estimate(case, tier)
     if case in SYSTEM_CASES:
@@ -1377,6 +1396,7 @@ def main():
         | SYSTEM_CASES
         | GAUSSIANS
         | CCD_CASES
+        | SPECTRA
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1431,6 +1451,9 @@ def main():
     parser.add_argument("--sdss-dr7", type=Path, help="Pinned SDSS DR7 quasar catalogue (.dat.gz)")
     parser.add_argument("--photutils-guide", type=Path, help="Pinned Photutils aperture.rst")
     parser.add_argument("--ccdproc-guide", type=Path, help="Pinned CCDProc reduction_toolbox.rst")
+    parser.add_argument("--specutils-guide", type=Path, help="Specutils 2.5.0 docs/index.rst")
+    parser.add_argument("--sdss-spectrum", type=Path, help="SDSS spec-1323-52797-0012.fits")
+    parser.add_argument("--solar-atlas", type=Path, help="IAG solar_atlas_V1_405-1065 text")
     parser.add_argument("--catalog-fits", type=Path, help="HDU1 table with column 'z'")
     parser.add_argument(
         "--photometry-archive",
@@ -1463,6 +1486,7 @@ def main():
         | SYSTEM_CASES
         | GAUSSIANS
         | CCD_CASES
+        | SPECTRA
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1564,6 +1588,8 @@ def main():
             unavailable = None if missing_ztf else _unavailable_runtime(case)
             if case == LFC_FRAME and args.tier not in LFC_SHAPES:
                 unavailable = "tier exceeds one observed LFC frame, no synthetic expansion"
+            if case in (SOLAR_FIT, SOLAR_JAC) and args.tier not in SOLAR_SIZES:
+                unavailable = "tier exceeds the observed solar atlas, no synthetic expansion"
             if missing_ztf or unavailable:
                 memory, expensive = 0, False
             else:

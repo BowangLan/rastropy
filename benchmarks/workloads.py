@@ -27,6 +27,8 @@ from .quantity_collection import QUANTITY_CASES, build_quantities
 from .sky_batch import BATCH_CASES, build_batch
 from .sky_match import MATCH_CASES, build_match
 from .sky_search import SEARCH_CASES, build_search
+from .spectroscopy import GUIDE as SPEC_GUIDE
+from .spectroscopy import SPECTRA, build_spectroscopy
 from .time_input import CASE as TIME_INPUT
 from .time_input import build_time_input
 from .unit_system import SYSTEM_CASES, build_system
@@ -529,6 +531,9 @@ def build(
     sdss_dr7=None,
     photutils_guide=None,
     ccdproc_guide=None,
+    specutils_guide=None,
+    sdss_spectrum=None,
+    solar_atlas=None,
 ):
     import astropy as a
     import astropy.coordinates
@@ -558,6 +563,29 @@ def build(
         raise ValueError("the guide is specific to photutils_aperture")
     if ccdproc_guide is not None and name != CCD_GUIDE:
         raise ValueError("the guide is specific to ccdproc_reduction")
+    if (specutils_guide is not None or sdss_spectrum is not None) and name != SPEC_GUIDE:
+        raise ValueError("the guide and SDSS spectrum are specific to specutils_quickstart")
+    if solar_atlas is not None and (name not in SPECTRA or name == SPEC_GUIDE):
+        raise ValueError("the IAG atlas is specific to the solar cases")
+    if name in SPECTRA:
+        if any(
+            v is not None
+            for v in (
+                image_fits,
+                catalog_fits,
+                rows,
+                image_side,
+                kernel_width,
+                epochs_per_source,
+                photometry_archive,
+                ztf_parquet,
+                ztf_row_groups,
+                kepler_dir,
+                sdss_dr7,
+            )
+        ):
+            raise ValueError("spectroscopy workloads have fixed shapes and sources")
+        return build_spectroscopy(name, tier, specutils_guide, sdss_spectrum, solar_atlas)
     if name in CCD_CASES:
         if any(
             v is not None

@@ -41,6 +41,13 @@ jobs:
           uv sync --locked --project "$consumer" --python 3.12
           export PYTHONPATH="$PWD/src:$PWD"
           uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_ccdproc_*.py
+      - name: Check the locked Specutils continuum profile
+        if: matrix.python == '3.12'
+        run: |
+          consumer=docs/benchmarks/development268/consumer
+          uv sync --locked --project "$consumer" --python 3.12
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_spectroscopy_benchmarks.py
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

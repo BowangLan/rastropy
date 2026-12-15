@@ -1,0 +1,24 @@
+[project]
+name = "rastropy-specutils-fits"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "specutils==2.5.0",
+  "astropy==7.2.4",
+  "astropy-iers-data==0.2026.12.7.0.34.41",
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "pyerfa==2.0.1.5",
+  "matplotlib==3.11.2",
+  "pillow==13.0.0",
+  "pyparsing==3.3.3",
+  "ndcube==2.4.3",
+  "gwcs==1.0.4",
+  "psutil>=6",
+]
+
+[tool.uv]
+package = false
+prerelease = "disallow"
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]
