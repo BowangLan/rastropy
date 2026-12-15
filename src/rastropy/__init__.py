@@ -33,6 +33,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits",
     "accelerate_fits_text",
     "accelerate_frame_copies",
+    "accelerate_gaussians",
     "accelerate_geometry",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
@@ -288,6 +289,17 @@ def accelerate_transit_search(*, workers=None):
     from ._bls_scope import _TransitSearch
 
     return _TransitSearch(workers)
+
+
+def accelerate_gaussians(*, photutils=False):
+    """Accelerate Gaussian2D.evaluate on dense float64 coordinate grids.
+
+    Set photutils=True to also batch ordinary unitless Gaussian catalogs
+    passed to photutils.datasets.make_model_image. Use on the main thread.
+    """
+    from ._gaussian import GaussianScope
+
+    return GaussianScope(photutils)
 
 
 def reuse_unit_systems():

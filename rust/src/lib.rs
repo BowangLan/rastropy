@@ -38,6 +38,7 @@ mod flat_mask;
 mod frame_copy;
 mod fused_stack;
 mod gap_mask;
+mod gaussian;
 mod geometry;
 mod grouped;
 mod grouped_clip;
@@ -530,6 +531,9 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
 
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(gaussian::gaussian_xy, module)?)?;
+    module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
+    module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
     module.add_function(wrap_pyfunction!(

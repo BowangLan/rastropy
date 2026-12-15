@@ -1,0 +1,17 @@
+[project]
+name = "rastropy-photutils-render"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "astropy==7.2.4",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "photutils==3.1.1",
+    "matplotlib==3.11.2",
+]
+
+[tool.uv]
+prerelease = "disallow"
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]

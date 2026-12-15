@@ -94,7 +94,11 @@ def native_cases():
     precession_state = _native._pnm_capture_state()
     jd1, jd2 = np.full(256, 2461383.0), np.zeros(256)
     pv = np.zeros(256 * 48, dtype=np.uint8)
+    stamp = np.array([[0.0, 2.0, 0.0, 2.0, 0.0, 0.0, 0.5, 0.0, 0.5, 1.0, 0.0]])
     return [
+        (_native.gaussian_xy, [np.zeros((2, 2)), np.ones((2, 2)), [0.0, 0.0, 0.5, 0.0, 0.5]]),
+        (_native.gaussian_stamps, [stamp, 2, 2]),
+        (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (
             _native.downsample_gap_keep,
             [
