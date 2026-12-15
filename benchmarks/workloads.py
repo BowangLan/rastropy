@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from .ccd_reduction import CCD_CASES, build_ccd
+from .ccd_reduction import GUIDE as CCD_GUIDE
 from .clipping import CLASS_CASES, PHOTO_CASES, clipping_workload
 from .coordinate_text import TEXT_CASES, build_text
 from .cosmology_inverse import INVERSE_CASES
@@ -526,6 +528,7 @@ def build(
     kepler_dir=None,
     sdss_dr7=None,
     photutils_guide=None,
+    ccdproc_guide=None,
 ):
     import astropy as a
     import astropy.coordinates
@@ -553,6 +556,26 @@ def build(
     fixture_metadata = None
     if photutils_guide is not None and name != GUIDE:
         raise ValueError("the guide is specific to photutils_aperture")
+    if ccdproc_guide is not None and name != CCD_GUIDE:
+        raise ValueError("the guide is specific to ccdproc_reduction")
+    if name in CCD_CASES:
+        if any(
+            v is not None
+            for v in (
+                catalog_fits,
+                rows,
+                image_side,
+                kernel_width,
+                epochs_per_source,
+                photometry_archive,
+                ztf_parquet,
+                ztf_row_groups,
+                kepler_dir,
+                sdss_dr7,
+            )
+        ):
+            raise ValueError("CCDProc workloads use fixed shapes and sources")
+        return build_ccd(name, tier, ccdproc_guide, image_fits)
     if name in GAUSSIANS:
         if any(
             v is not None

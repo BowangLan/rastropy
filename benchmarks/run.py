@@ -18,6 +18,10 @@ import time
 import warnings
 from pathlib import Path
 
+from .ccd_reduction import CCD_CASES
+from .ccd_reduction import FRAME as LFC_FRAME
+from .ccd_reduction import SHAPES as LFC_SHAPES
+from .ccd_reduction import estimate as ccd_estimate
 from .clipping import CLASS_CASES, PHOTO_CASES
 from .coordinate_text import TEXT_CASES
 from .coordinate_text import estimate as estimate_text
@@ -327,6 +331,7 @@ def _input_files(args):
         "ztf_parquet",
         "sdss_dr7",
         "photutils_guide",
+        "ccdproc_guide",
     ):
         source = getattr(args, kind, None)
         if source is None:
@@ -511,11 +516,11 @@ def _worker(args, journal=None):
         getattr(args, "ztf_batch_objects", 65536),
         getattr(args, "kepler_dir", None),
         getattr(args, "sdss_dr7", None),
-        **(
-            {"photutils_guide": args.photutils_guide}
-            if getattr(args, "photutils_guide", None)
-            else {}
-        ),
+        **{
+            name: getattr(args, name)
+            for name in ("photutils_guide", "ccdproc_guide")
+            if getattr(args, name, None) is not None
+        },
     )
     _event(
         journal,
@@ -971,6 +976,7 @@ def _worker_cmd(args, case, tier, memory_backend=None, events_dir=None, parity_a
         "kepler_dir",
         "sdss_dr7",
         "photutils_guide",
+        "ccdproc_guide",
     ):
         if getattr(args, flag, None):
             cmd += ["--" + flag.replace("_", "-"), str(Path(getattr(args, flag)).resolve())]
@@ -1212,6 +1218,8 @@ def _estimate(
             raise ValueError("image FITS primary HDU must contain a 2D image")
         image_shape = (header["NAXIS2"], header["NAXIS1"])
         observed_bytes = math.prod(image_shape) * abs(header["BITPIX"]) // 8
+    if case in CCD_CASES:
+        return ccd_estimate(case, tier)
     if case in GAUSSIANS:
         return gaussian_estimate(case, tier)
     if case in SYSTEM_CASES:
@@ -1368,6 +1376,7 @@ def main():
         | {MODEL_GRID: GRID_DESCRIPTION}
         | SYSTEM_CASES
         | GAUSSIANS
+        | CCD_CASES
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1421,6 +1430,7 @@ def main():
     )
     parser.add_argument("--sdss-dr7", type=Path, help="Pinned SDSS DR7 quasar catalogue (.dat.gz)")
     parser.add_argument("--photutils-guide", type=Path, help="Pinned Photutils aperture.rst")
+    parser.add_argument("--ccdproc-guide", type=Path, help="Pinned CCDProc reduction_toolbox.rst")
     parser.add_argument("--catalog-fits", type=Path, help="HDU1 table with column 'z'")
     parser.add_argument(
         "--photometry-archive",
@@ -1452,6 +1462,7 @@ def main():
         | {MODEL_GRID: GRID_DESCRIPTION}
         | SYSTEM_CASES
         | GAUSSIANS
+        | CCD_CASES
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1551,6 +1562,8 @@ def main():
                 )
             missing_ztf = case.startswith("ztf_") and args.ztf_parquet is None
             unavailable = None if missing_ztf else _unavailable_runtime(case)
+            if case == LFC_FRAME and args.tier not in LFC_SHAPES:
+                unavailable = "tier exceeds one observed LFC frame, no synthetic expansion"
             if missing_ztf or unavailable:
                 memory, expensive = 0, False
             else:
