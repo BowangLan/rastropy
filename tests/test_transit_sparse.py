@@ -1,0 +1,190 @@
+"""Differential BLS tests for sparse windows and the dense rejection rule."""
+
+import warnings
+
+import numpy as np
+import pytest
+from astropy import units as u
+from astropy.time import Time
+from astropy.timeseries import BoxLeastSquares
+from astropy.timeseries.periodograms.bls import methods
+
+import rastropy as r
+from rastropy import _native
+
+
+def compare(args, likelihood):
+    original = methods.bls_impl
+    inputs = [a.tobytes() for a in args[:5]]
+    expected = original(*args, likelihood)
+    with r.accelerate_transit_search(workers=1) as scope:
+        actual = methods.bls_impl(*args, likelihood)
+    assert scope.restored and (scope.accepted, scope.declined) == (1, 0)
+    assert original is methods.bls_impl
+    assert inputs == [a.tobytes() for a in args[:5]]
+    for a, b in zip(actual, expected, strict=True):
+        assert type(a) is type(b) is np.ndarray
+        assert (a.shape, a.strides, a.dtype, a.flags.num) == (
+            b.shape,
+            b.strides,
+            b.dtype,
+            b.flags.num,
+        )
+        assert a.tobytes() == b.tobytes()
+        assert all(a is c or not np.shares_memory(a, c) for c in actual)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("pad", [1, 2, 7, 32, 64])
+@pytest.mark.parametrize("kind", ["zero", "repeated", "clustered", "irregular"])
+def test_mixed_grids_and_ties(likelihood, pad, kind):
+    # A single period call alternates between both sides of 32 bins per
+    # sample. Reused scratch must not carry state between these periods.
+    n = 64
+    rng = np.random.default_rng(517)
+    t = rng.uniform(0, 110, n)
+    y = rng.standard_normal(n)
+    w = rng.uniform(0.5, 3, n)
+    period = 32 * n / 64
+    if kind == "zero":
+        y.fill(-0.0)
+    elif kind == "repeated":
+        t = np.resize([0.0, period, period - 1 / 64, 1 / 64, 6.0, 6.0, 4.0], n)
+        y = np.resize([-1.0, 1.0, 1.0, -1.0], n)
+        w.fill(1)
+    elif kind == "clustered":
+        t = np.resize([0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 5.0, 17.0], n)
+        y = np.resize([1e25, -1e25, 0.1, -0.1, 0.2], n)
+    t[-1] = 0.0
+    periods = np.array(
+        [
+            period,
+            8.0,
+            np.nextafter(period, 0.0),
+            period - 1 / 64,
+            period * 3,
+            np.nextafter(period, 50.0),
+            5.0,
+            period,
+            200.0,
+        ]
+    )
+    durations = np.array([pad, pad + 1, pad * 3, pad]) / 64
+    compare((t, y, w, periods, durations, pad), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("amp", [1e-178, 1e-53, 1e-49, 1e-8, 1.0, 1e27])
+@pytest.mark.parametrize("constant", [-50.0, 0.0, 50.0])
+def test_cancellation_and_thresholds(likelihood, amp, constant):
+    rng = np.random.default_rng(41)
+    t = np.arange(123) / 16.0
+    y = (constant + rng.normal(size=len(t))) * amp
+    w = rng.uniform(0.125, 4000.0, len(t))
+    periods = np.r_[np.linspace(0.75, 2.25, 32), 48.0, 55.0]
+    widths = np.array([0.0625, 0.25, 0.125, 0.5])
+    compare((t, y, w, periods, widths, 8), likelihood)
+
+
+def test_sparse_last_bin_limit_and_whole_request_decline():
+    t = np.arange(32) / 1024.0
+    y = np.sin(t)
+    w = np.ones_like(y)
+    d = np.array([1 / 1024.0])
+    periods = np.full(8, 1e6 * d[0])
+    values = _native.bls_likelihood(t, y, w, periods, d, 1)
+    assert values is not None
+    periods[-1] = np.nextafter(periods[-1], np.inf)
+    assert _native.bls_likelihood(t, y, w, periods, d, 1) is None
+    periods.fill(5.0)
+    periods[0] = 0.5
+    # No valid window in the first period. Its C output has unspecified
+    # slots, so assert delegation and restoration without reading those.
+    assert _native.bls_likelihood(np.zeros_like(t), y, w, periods, d, 1) is None
+    with r.accelerate_transit_search() as scope:
+        methods.bls_impl(np.zeros_like(t), y, w, periods, d, 1, True)
+    assert (scope.accepted, scope.declined, scope.restored) == (0, 1, True)
+
+
+def test_original_times_results_mutation_and_failure():
+    t = Time(55425 + np.arange(43) ** 1.31, format="mjd", scale="tdb")
+    y = np.cos(np.arange(43)) * u.mJy
+    model = BoxLeastSquares(t, y, 0.5 * u.mJy)
+    p = np.linspace(2, 17, 80) * u.day
+    d = [5, 15, 90] * u.minute
+    search = model.power
+
+    def state():
+        result = search(p, d, objective="snr")
+        k = result.power.argmax()
+        args = (result.period[k], result.duration[k], result.transit_time[k])
+        products = model.model(t, *args), model.transit_mask(t, *args)
+        when = result.transit_time
+        fields = [
+            when.jd1,
+            when.jd2,
+            *(v for k, v in result.items() if k not in ("transit_time", "objective")),
+            *products,
+        ]
+        saved = [
+            (
+                type(a),
+                a.shape,
+                a.strides,
+                a.dtype,
+                getattr(a, "unit", None),
+                np.asarray(a).tobytes(),
+            )
+            for a in fields
+        ]
+        result.power[0] = -1
+        return (tuple(result), result.objective, when.scale, when.format, saved)
+
+    with warnings.catch_warnings(record=True) as stock:
+        expected = state()
+    with pytest.raises(ValueError) as ref:
+        search(p, [3] * u.day)
+    with r.accelerate_transit_search() as scope, warnings.catch_warnings(record=True) as trial:
+        for _ in range(2):
+            assert state() == expected
+        with pytest.raises(ValueError) as err:
+            search(p, [3] * u.day)
+    assert ref.value.args == err.value.args
+    assert not stock and not trial
+    assert (scope.accepted, scope.declined, scope.restored) == (2, 0, True)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("seed", range(16))
+def test_sorted_durations_and_repeated_prefix_pairs(likelihood, seed):
+    rng = np.random.default_rng(seed)
+    n = 48 + seed
+    t = rng.choice(400, n) / 32
+    t[:3] = [0.0, 1 / 256, 3 / 256]
+    y = rng.choice([-1.0, 0.0, 1.0], n)
+    w = rng.choice([0.5, 1.0, 2.0], n)
+    if seed % 4 == 0:
+        # Equal scores from windows at different starts and durations.
+        y.fill(0.0)
+        y[0] = y[n // 2] = -1.0
+        w.fill(1.0)
+    if seed % 4 == 1:
+        # Trigger the work budget for a dense cluster on a sparse grid.
+        t = np.arange(n) / 256
+    periods = np.r_[10.0, 7.5, 2.0, 10.0, np.nextafter(8.0, 7.0), 20.0, 14.0, 9.0]
+    ds = np.array([1.0, 3.0, 3.0, 7.0, 12.0, 21.0, 24.0, 32.0]) / 32
+    compare((t, y, w, periods, ds, 8), likelihood)
+
+
+def test_sparse_sorted_tie_prefers_earlier_duration():
+    # One wide dip earlier in phase and an equally deep compact dip later.
+    # The first equal-width match must beat the earlier phase.
+    t = np.r_[0.0, 0.125, 0.375, 1.0, 1.0, np.arange(27) / 16 + 3]
+    y = np.zeros_like(t)
+    y[1:5] = -1.0
+    p = np.arange(10.0, 18.0)
+    args = (t, y, np.ones_like(t), p, np.array([1 / 32, 1 / 2]), 8)
+    compare(args, True)
+    result = _native.bls_likelihood(*args, True)
+    np.testing.assert_array_equal(result[3], np.full_like(p, 1 / 32))
+    np.testing.assert_array_equal(result[4], np.full_like(p, 1 - 3 / 256))

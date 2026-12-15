@@ -80,14 +80,24 @@ remainder restores the input order, including duplicate periods. A worker
 decline discards the entire native result. No sample reduction spans workers.
 The seven returned arrays are independent even when two fields are equal.
 
+### Sparse and dense phase grids
+
+Rust chooses a representation for each trial period. With at least 32 phase
+bins per input sample and nonoverlapping padding, it records occupied
+bins in sorted order. It can skip long stretches of identical windows.
+For nondecreasing widths, the same sample interval can also be shared
+across durations. Ties select the same duration and phase as the original
+loop. Unsorted widths and clusters with too many candidate intervals
+use two moving cursors instead. The public API and grid stay unchanged.
+
 On Linux x86-64 the workers check the floating-point environment.
-AVX2 groups four phase indices or four windows. It skips a window only
-when its conservative upper bound cannot beat the current score.
-Survivors are examined in increasing order, using the original divisions,
-square root and strict comparison. The scalar path also handles tails.
-See [the inequalities and finite-domain argument](benchmarks/development215/PRUNING.md)
-for the exact assumptions, the underflow counterexample and its regression
-tests. Compiler transformations, other hardware, floating-point status
+AVX2 groups four phase indices. On dense grids with AVX2 and FMA a
+quadratic bound can reject windows before division. The scalar path
+computes each surviving score and handles tails. See the
+[proof and assumptions](benchmarks/development272/PROOF.md) for both
+representations and the [previous filter](benchmarks/development215/PRUNING.md)
+for the underflow counterexample that motivates the cutoff.
+Compiler transformations, other hardware, floating-point status
 flags, allocation failure timing, tracing, concurrent mutation and arbitrary
 hidden state remain open. Reference equivalence for all admissible arrays
 has not been established.

@@ -42,6 +42,166 @@ impl Bin {
     }
 }
 
+// For sparse light curves keep only the positions where a prefix changes.
+// A zero at position zero and a sentinel at count bound the two cursors.
+#[derive(Clone, Copy)]
+struct Change {
+    position: usize,
+    bin: Bin,
+}
+
+#[derive(Default)]
+struct Sparse {
+    keys: Vec<u64>,
+    changes: Vec<Change>,
+}
+
+impl Sparse {
+    fn new(samples: usize, pad: usize) -> Self {
+        Self {
+            keys: Vec::with_capacity(samples),
+            changes: Vec::with_capacity(samples + pad + 2),
+        }
+    }
+
+    fn build(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, pad: usize) -> Option<()> {
+        debug_assert!(wrap > pad);
+        let last = wrap + pad;
+        self.keys.clear();
+        for (row, &id) in ids.iter().enumerate() {
+            let position = (id as u32 as usize).checked_add(1)?;
+            if position > last {
+                return None;
+            }
+            // Padding overwrites [wrap, last), but leaves last untouched.
+            if position < wrap || position == last {
+                // Both fields fit in 32 bits. Sort equal-bin samples in input
+                // order even when the times are duplicated or out of order.
+                self.keys.push(((position as u64) << 32) | row as u64);
+            }
+        }
+        self.keys.sort_unstable();
+        let changes = &mut self.changes;
+        changes.clear();
+        changes.push(Change {
+            position: 0,
+            bin: Bin::default(),
+        });
+        for &key in &self.keys {
+            let position = (key >> 32) as usize;
+            if changes.last()?.position != position {
+                changes.push(Change {
+                    position,
+                    bin: Bin::default(),
+                });
+            }
+            changes.last_mut()?.bin.add(&weighted[key as u32 as usize]);
+        }
+        let tail = if changes.last()?.position == last {
+            changes.pop()
+        } else {
+            None
+        };
+        // The padding copies raw bins 1..=pad, before cumulative addition.
+        for i in 1..changes.len() {
+            let original = changes[i];
+            if original.position > pad {
+                break;
+            }
+            changes.push(Change {
+                position: wrap + original.position - 1,
+                bin: original.bin,
+            });
+        }
+        if let Some(tail) = tail {
+            changes.push(tail);
+        }
+        let mut sum = Bin::default();
+        for item in &mut changes[1..] {
+            sum.add(&item.bin);
+            item.bin = sum;
+        }
+        changes.push(Change {
+            position: last + 1,
+            bin: sum,
+        });
+        Some(())
+    }
+
+    // For nondecreasing widths a given pair of prefix sums only needs
+    // scoring at the first width that can realize it. Dense clusters of
+    // samples may have quadratically many pairs. Abandon this traversal at
+    // a linear budget and use the ordered two-cursor scan in that case.
+    fn pairs<const LIKELIHOOD: bool>(&self, grid: &Grid, widths: &[usize]) -> Option<Peak> {
+        let changes = &self.changes;
+        let mut peak = Peak::default();
+        let mut budget = changes.len() * widths.len();
+        for right in 1..changes.len() - 1 {
+            let end = changes[right];
+            let after = changes[right + 1].position;
+            let mut k = 0;
+            for left in (0..right).rev() {
+                // A window (i, i+width] must include [first, end] and
+                // exclude both neighbors. Feasible widths are exactly
+                // end - first < width < after - before.
+                let span = end.position - changes[left + 1].position;
+                while widths[k] <= span {
+                    k += 1;
+                    if k == widths.len() {
+                        break;
+                    }
+                }
+                if k == widths.len() {
+                    break;
+                }
+                budget = budget.checked_sub(1)?;
+                let width = widths[k];
+                let before = changes[left];
+                if width < after - before.position {
+                    let i = before.position.max(end.position.saturating_sub(width));
+                    grid.score::<LIKELIHOOD, true>(i, width, before.bin, end.bin, &mut peak);
+                }
+            }
+        }
+        Some(peak)
+    }
+
+    fn scan<const LIKELIHOOD: bool>(&self, grid: &Grid, width: usize, peak: &mut Peak) {
+        let changes = &self.changes;
+        let mut left = 0;
+        let mut right = 0;
+        while changes[right + 1].position <= width {
+            right += 1;
+        }
+        let mut i = 0;
+        loop {
+            // The reference tests every start i, reading prefixes at i and
+            // i+width. Only their first occurrence can win a strict tie.
+            if right != left {
+                grid.score::<LIKELIHOOD, false>(
+                    i,
+                    width,
+                    changes[left].bin,
+                    changes[right].bin,
+                    peak,
+                );
+            }
+            let exit = changes[left + 1].position;
+            let enter = changes[right + 1].position - width;
+            i = exit.min(enter);
+            if i == exit {
+                left += 1;
+            }
+            if i == enter {
+                right += 1;
+                if right + 1 == changes.len() {
+                    break;
+                }
+            }
+        }
+    }
+}
+
 struct Grid {
     bins: Vec<Bin>,
     total_flux: f64,
@@ -51,12 +211,24 @@ struct Grid {
 impl Grid {
     #[inline]
     fn consider<const LIKELIHOOD: bool>(&self, i: usize, width: usize, peak: &mut Peak) {
-        let w = self.bins[i + width].weight - self.bins[i].weight;
+        self.score::<LIKELIHOOD, false>(i, width, self.bins[i], self.bins[i + width], peak);
+    }
+
+    #[inline]
+    fn score<const LIKELIHOOD: bool, const REORDERED: bool>(
+        &self,
+        i: usize,
+        width: usize,
+        start: Bin,
+        end: Bin,
+        peak: &mut Peak,
+    ) {
+        let w = end.weight - start.weight;
         let rest = self.total_weight - w;
         if w < f64::EPSILON || rest < f64::EPSILON {
             return;
         }
-        let y = self.bins[i + width].flux - self.bins[i].flux;
+        let y = end.flux - start.flux;
         let inside = y / w;
         let outside = (self.total_flux - y) / rest;
         let depth = outside - inside;
@@ -70,7 +242,10 @@ impl Grid {
         } else {
             depth / error()
         };
-        if !peak.found || score > peak.score {
+        if !peak.found
+            || score > peak.score
+            || (REORDERED && score == peak.score && (width, i) < (peak.width, peak.start))
+        {
             *peak = Peak {
                 score,
                 log_like,
@@ -84,30 +259,31 @@ impl Grid {
     }
 
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2")]
+    #[target_feature(enable = "avx2,fma")]
     unsafe fn scan<const LIKELIHOOD: bool>(&self, count: usize, width: usize, peak: &mut Peak) {
         use std::arch::x86_64::*;
         let n = count - width;
-        let total = _mm256_set1_pd(self.total_flux);
-        let weight = _mm256_set1_pd(self.total_weight);
-        let eps = _mm256_set1_pd(f64::EPSILON);
-        let zero = _mm256_setzero_pd();
-        // The right side can amplify a rounded subnormal score squared
-        // by up to 2e111. Do not prune anywhere near that regime, even
-        // when the final products on both sides would be normal.
-        let tiny = _mm256_set1_pd(1e-170);
-        // A positive depth times w*rest is bounded by
-        // w*max(0, total-y) + rest*max(0, -y). Never rank by this bound.
-        // Use a relative safety margin, floor the left side far above
-        // subnormals, and cap the right side to prevent overflow. See
-        // docs/transit-search.md for the two inequalities and error bounds.
+        // Upper bound the score using a quadratic in the window weight.
+        // For m = total_flux / total_weight, admissible scores obey
+        // (m*w-y)^2 >= B*w*(1 - 2*w/total_weight) in real arithmetic.
+        // The small discounts and mean² term also cover rounding and
+        // cancellation. See docs/transit-search.md for the error budget.
+        // Only the scalar path can accept a winner, in original tie order.
+        let mean = self.total_flux / self.total_weight;
+        let center = _mm256_set1_pd(mean);
+        let slope = 2.000001 / self.total_weight;
+        let correction = 1e-12 * mean * mean;
         let threshold = |score: f64| {
             let base = if LIKELIHOOD {
                 2.0 * score
             } else {
                 score * score
             };
-            _mm256_set1_pd((1.0 - 1e-10) * base.min(1e148))
+            let b = if base >= 1e-100 { base.min(1e140) } else { 0.0 };
+            (
+                _mm256_set1_pd((1.0 - 1e-7) * b),
+                _mm256_set1_pd(slope * b + correction),
+            )
         };
         let mut target = threshold(peak.score);
         let mut i = 0;
@@ -125,24 +301,14 @@ impl Grid {
             );
             let y = _mm256_unpacklo_pd(a, b);
             let w = _mm256_unpackhi_pd(a, b);
-            let rest = _mm256_sub_pd(weight, w);
-            let valid = _mm256_and_pd(
-                _mm256_cmp_pd::<_CMP_GE_OQ>(w, eps),
-                _mm256_cmp_pd::<_CMP_GE_OQ>(rest, eps),
-            );
-            let upper = _mm256_sub_pd(
-                _mm256_mul_pd(w, _mm256_max_pd(zero, _mm256_sub_pd(total, y))),
-                _mm256_mul_pd(rest, _mm256_min_pd(zero, y)),
-            );
-            let left = _mm256_max_pd(tiny, _mm256_mul_pd(upper, upper));
-            let factor = if LIKELIHOOD {
-                rest
-            } else {
-                _mm256_add_pd(w, rest)
-            };
-            let right = _mm256_mul_pd(_mm256_mul_pd(w, target), _mm256_mul_pd(rest, factor));
-            let maybe = _mm256_cmp_pd::<_CMP_GE_OQ>(left, right);
-            let bits = _mm256_movemask_pd(_mm256_and_pd(maybe, valid));
+            let diff = _mm256_fmsub_pd(w, center, y);
+            let left = _mm256_mul_pd(diff, diff);
+            let right = _mm256_mul_pd(w, _mm256_fnmadd_pd(w, target.1, target.0));
+            let valid = _mm256_cmp_pd::<_CMP_GE_OQ>(w, _mm256_set1_pd(f64::EPSILON));
+            let bits = _mm256_movemask_pd(_mm256_and_pd(
+                valid,
+                _mm256_cmp_pd::<_CMP_GE_OQ>(left, right),
+            ));
             if bits != 0 {
                 // Unpack interleaves 128-bit lanes as [0,2,1,3]. Undo
                 // this order before testing possible winners or equal scores.
@@ -188,13 +354,12 @@ fn fold_scalar(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
 
 // No parallel reduction. Each worker gets an interleaved set of complete
 // periods so a sorted list distributes both short and long periods.
-fn worker_count(requested: usize, samples: usize, trials: usize, size: usize) -> usize {
+fn worker_count(requested: usize, samples: usize, trials: usize, scratch: usize) -> usize {
     if requested == 1 || samples.saturating_mul(trials) < 1_000_000 {
         return 1;
     }
     let cpu = std::thread::available_parallelism().map_or(1, usize::from);
     let cap = if requested == 0 { 8 } else { requested.min(8) };
-    let scratch = size * std::mem::size_of::<Bin>() + samples * std::mem::size_of::<i32>();
     cpu.min(cap).min(trials).min((64 << 20) / scratch).max(1)
 }
 
@@ -231,8 +396,24 @@ fn search<const LIKELIHOOD: bool>(
     {
         return None;
     }
-    let max = periods.iter().copied().fold(0.0, f64::max);
-    let size = (max / step).ceil() as usize + oversample + 1;
+    // Small grids are cheaper to fill linearly. Decisions are independent
+    // for each period, including in interleaved and parallel searches.
+    let sparse = |wrap: usize| wrap > oversample && wrap >= 32 * t.len();
+    let mut size = 0;
+    let mut any_sparse = false;
+    for &p in periods {
+        let wrap = (p / step).ceil() as usize;
+        if sparse(wrap) {
+            any_sparse = true;
+        } else {
+            size = size.max(wrap + oversample + 1);
+        }
+    }
+    let mut scratch = size * std::mem::size_of::<Bin>() + t.len() * std::mem::size_of::<i32>();
+    if any_sparse {
+        scratch += t.len() * std::mem::size_of::<u64>()
+            + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
+    }
     let weighted: Vec<_> = y
         .iter()
         .zip(ivar)
@@ -244,11 +425,12 @@ fn search<const LIKELIHOOD: bool>(
     let total_flux = weighted.iter().fold(0., |a, v| a + v.flux);
     let total_weight = ivar.iter().fold(0., |a, v| a + v);
     let zero_flux = weighted.iter().all(|x| x.flux == 0.0);
-    let workers = worker_count(workers, t.len(), periods.len(), size);
+    let workers = worker_count(workers, t.len(), periods.len(), scratch);
     let widths: Vec<_> = durations
         .iter()
         .map(|d| (d / step).round() as usize)
         .collect();
+    let ordered = widths.len() > 1 && widths.windows(2).all(|w| w[0] <= w[1]);
     let run = |start: usize| -> Option<Vec<[f64; 7]>> {
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         if !crate::short_stack_mad::short_stack_fp_supported() {
@@ -263,13 +445,16 @@ fn search<const LIKELIHOOD: bool>(
             total_flux,
             total_weight,
         };
+        let mut events = if any_sparse {
+            Sparse::new(t.len(), oversample)
+        } else {
+            Sparse::default()
+        };
         let mut ids = vec![0i32; t.len()];
         let mut out = Vec::with_capacity(periods.len().div_ceil(workers));
         for &p in periods.iter().skip(start).step_by(workers) {
             let wrap = (p / step).ceil() as usize;
             let count = wrap + oversample + 1;
-            let bins = &mut grid.bins[..count];
-            bins.fill(Bin::default());
             #[cfg(target_arch = "x86_64")]
             if vector {
                 // SAFETY: AVX2 is present and ids has exactly one slot per sample.
@@ -281,47 +466,71 @@ fn search<const LIKELIHOOD: bool>(
             }
             #[cfg(not(target_arch = "x86_64"))]
             fold_scalar(t, p, step, &mut ids);
-            // Retain sample order even when multiple lanes land in one bin.
-            for (&id, v) in ids.iter().zip(&weighted) {
-                let a = bins.get_mut((id as u32 as usize).checked_add(1)?)?;
-                a.add(v);
-            }
-            // The reference starts at ceil(p/step), overwriting that bin.
-            // If wrap == oversample, the last read needs the first padded value.
-            for j in 0..oversample {
-                bins[wrap + j] = bins[j + 1];
-            }
-            let mut sum = bins[0];
-            for bin in &mut bins[1..] {
-                sum.flux += bin.flux;
-                sum.weight += bin.weight;
-                *bin = sum;
-            }
             let mut peak = Peak::default();
-            'widths: for &width in &widths {
-                if width == 0 || width >= count {
+            if sparse(wrap) {
+                events.build(&ids, &weighted, wrap, oversample)?;
+                if widths.iter().any(|&width| width == 0 || width >= count) {
                     return None;
                 }
-                if zero_flux {
-                    // Every eligible score is zero. Strict ties retain the first.
-                    for i in 0..count - width {
-                        grid.consider::<LIKELIHOOD>(i, width, &mut peak);
-                        if peak.found {
-                            break 'widths;
+                let pairs = if ordered && !zero_flux {
+                    events.pairs::<LIKELIHOOD>(&grid, &widths)
+                } else {
+                    None
+                };
+                if let Some(best) = pairs {
+                    peak = best;
+                } else {
+                    for &width in &widths {
+                        events.scan::<LIKELIHOOD>(&grid, width, &mut peak);
+                        if zero_flux && peak.found {
+                            break;
                         }
                     }
-                    continue;
                 }
-                #[cfg(target_arch = "x86_64")]
-                if vector {
-                    // SAFETY: runtime feature check and width < count <= the grid length.
-                    unsafe {
-                        grid.scan::<LIKELIHOOD>(count, width, &mut peak);
+            } else {
+                let bins = &mut grid.bins[..count];
+                bins.fill(Bin::default());
+                // Retain sample order even when multiple lanes land in one bin.
+                for (&id, v) in ids.iter().zip(&weighted) {
+                    let a = bins.get_mut((id as u32 as usize).checked_add(1)?)?;
+                    a.add(v);
+                }
+                // The reference starts at ceil(p/step), overwriting that bin.
+                // If wrap == oversample, the last read needs the first padded value.
+                for j in 0..oversample {
+                    bins[wrap + j] = bins[j + 1];
+                }
+                let mut sum = bins[0];
+                for bin in &mut bins[1..] {
+                    sum.flux += bin.flux;
+                    sum.weight += bin.weight;
+                    *bin = sum;
+                }
+                'widths: for &width in &widths {
+                    if width == 0 || width >= count {
+                        return None;
                     }
-                    continue;
-                }
-                for i in 0..count - width {
-                    grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                    if zero_flux {
+                        // Every eligible score is zero. Strict ties retain the first.
+                        for i in 0..count - width {
+                            grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                            if peak.found {
+                                break 'widths;
+                            }
+                        }
+                        continue;
+                    }
+                    #[cfg(target_arch = "x86_64")]
+                    if vector && is_x86_feature_detected!("fma") {
+                        // SAFETY: AVX2 and FMA detected and width < count <= the grid length.
+                        unsafe {
+                            grid.scan::<LIKELIHOOD>(count, width, &mut peak);
+                        }
+                        continue;
+                    }
+                    for i in 0..count - width {
+                        grid.consider::<LIKELIHOOD>(i, width, &mut peak);
+                    }
                 }
             }
             // Astropy leaves some result slots unspecified if there was no valid model.
@@ -460,6 +669,142 @@ mod tests {
                     run(false).map(|x| x.into_iter().map(f64::to_bits).collect::<Vec<_>>())
                 );
             }
+        }
+    }
+
+    fn compare_changes<const LIKELIHOOD: bool>(
+        ids: &[i32],
+        weighted: &[Bin],
+        wrap: usize,
+        pad: usize,
+    ) {
+        let count = wrap + pad + 1;
+        let mut bins = vec![Bin::default(); count];
+        let mut total = Bin::default();
+        for (&id, point) in ids.iter().zip(weighted) {
+            bins[id as usize + 1].add(point);
+            total.add(point);
+        }
+        for j in 0..pad {
+            bins[wrap + j] = bins[j + 1];
+        }
+        for i in 1..count {
+            let previous = bins[i - 1];
+            bins[i].add(&previous);
+        }
+        let mut events = Sparse::new(ids.len(), pad);
+        events.build(ids, weighted, wrap, pad).unwrap();
+        for (i, bin) in bins.iter().enumerate() {
+            let prefix = events
+                .changes
+                .iter()
+                .rev()
+                .find(|c| c.position <= i)
+                .unwrap()
+                .bin;
+            assert_eq!(prefix.flux.to_bits(), bin.flux.to_bits());
+            assert_eq!(prefix.weight.to_bits(), bin.weight.to_bits());
+        }
+        let grid = Grid {
+            bins,
+            total_flux: total.flux,
+            total_weight: total.weight,
+        };
+        let state = |p: Peak| {
+            (
+                p.found,
+                p.start,
+                p.width,
+                [p.score, p.depth, p.error, p.log_like].map(f64::to_bits),
+            )
+        };
+        for width in 1..count {
+            let mut reference = Peak::default();
+            let mut actual = Peak::default();
+            for i in 0..count - width {
+                grid.consider::<LIKELIHOOD>(i, width, &mut reference);
+            }
+            events.scan::<LIKELIHOOD>(&grid, width, &mut actual);
+            assert_eq!(state(reference), state(actual));
+        }
+        for start in 1..count {
+            let mut widths: Vec<_> = (start..count).step_by(2).collect();
+            widths.push(count - 1);
+            let mut reference = Peak::default();
+            for &width in &widths {
+                for i in 0..count - width {
+                    grid.consider::<LIKELIHOOD>(i, width, &mut reference);
+                }
+            }
+            if let Some(best) = events.pairs::<LIKELIHOOD>(&grid, &widths) {
+                assert_eq!(state(reference), state(best));
+            }
+        }
+    }
+
+    #[test]
+    fn dense_cluster_exhausts_pair_budget() {
+        let mut events = Sparse::new(100, 2);
+        let ids: Vec<_> = (0..100).collect();
+        let samples = [Bin {
+            flux: 1.0,
+            weight: 1.0,
+        }; 100];
+        events.build(&ids, &samples, 10000, 2).unwrap();
+        let grid = Grid {
+            bins: vec![],
+            total_flux: 100.,
+            total_weight: 100.,
+        };
+        assert!(events.pairs::<true>(&grid, &[20, 30]).is_none());
+    }
+
+    #[test]
+    fn all_four_sample_placements_match_literal_scan() {
+        let points = [
+            Bin {
+                flux: 1e20,
+                weight: 4.0,
+            },
+            Bin {
+                flux: -1e20,
+                weight: 2.0,
+            },
+            Bin {
+                flux: -3.0,
+                weight: 1.0,
+            },
+            Bin {
+                flux: 3.0,
+                weight: 1.0,
+            },
+        ];
+        // Include positions overwritten by padding and the final unpadded slot.
+        for pad in 1usize..=3 {
+            let base = 4 + pad;
+            for mut code in 0..base.pow(4u32) {
+                let ids: [i32; 4] = std::array::from_fn(|_| {
+                    let id = code % base;
+                    code /= base;
+                    id as i32
+                });
+                compare_changes::<true>(&ids, &points, 4, pad);
+                compare_changes::<false>(&ids, &points, 4, pad);
+            }
+        }
+    }
+
+    #[test]
+    fn reject_invalid_sparse_indices_and_reset_scratch() {
+        let mut events = Sparse::new(3, 1);
+        let weighted = [Bin {
+            flux: -1.0,
+            weight: 2.0,
+        }; 3];
+        for id in [-1, 101, i32::MAX] {
+            assert!(events.build(&[0, 1, id], &weighted, 100, 1).is_none());
+            events.build(&[99, 99, 99], &weighted, 100, 1).unwrap();
+            assert_eq!(events.changes.len(), 2);
         }
     }
 }
