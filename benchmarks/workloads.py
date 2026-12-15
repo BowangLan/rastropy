@@ -18,6 +18,8 @@ from .image_blocks import BLOCK_CASES, build_blocks
 from .join_workloads import JOIN_CASES
 from .kepler_clipping import FLUX_CASES, KEPLER_CASES, flux_case, kepler_case
 from .linear_join_workloads import LINEAR_JOIN_CASES
+from .model_grid import CASE as MODEL_GRID
+from .model_grid import build_model_grid
 from .quantity_collection import QUANTITY_CASES, build_quantities
 from .sky_batch import BATCH_CASES, build_batch
 from .sky_match import MATCH_CASES, build_match
@@ -570,6 +572,7 @@ def build(
         or name in BATCH_CASES
         or name in MATCH_CASES
         or name == TIME_INPUT
+        or name == MODEL_GRID
     ):
         if any(
             v is not None
@@ -586,6 +589,8 @@ def build(
                 ztf_row_groups,
             )
         ):
+            if name == MODEL_GRID:
+                raise ValueError("cosmology proposals use fixed, generated shapes")
             if name == TIME_INPUT:
                 raise ValueError("timestamp input uses fixed, generated shapes")
             if name in BATCH_CASES:
@@ -597,6 +602,10 @@ def build(
             if name in QUANTITY_CASES:
                 raise ValueError("Quantity cases use predefined shapes and separate SDSS inputs")
             raise ValueError("fixed-width cases use predefined shapes and separate SDSS inputs")
+        if name == MODEL_GRID:
+            if sdss_dr7 is not None:
+                raise ValueError("cosmology proposals use generated parameters")
+            return build_model_grid(tier, seed)
         if name == TIME_INPUT:
             if sdss_dr7 is not None:
                 raise ValueError("datetime64 inputs use generated timestamps")

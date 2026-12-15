@@ -3,6 +3,42 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Cosmology proposals
+
+Run `uv run --locked --no-sync python -m benchmarks.run --tier medium --cases cosmology_proposals --seed 41 --repeats 8`
+to compare repeated public model construction, present-day density,
+dark energy fraction and angular diameter distances at three lens
+redshifts. The benchmark uses the [CGS conversion scope](cosmology.md#repeated-model-construction)
+on the original Astropy class and includes a direct Rastropy import as
+an additional control. It requires the audited Astropy 7.2.4 setup.
+
+| Tier | Independent proposals |
+|---|---:|
+| Smoke | 4 |
+| Medium | 64 |
+| Large | 1,024 |
+| Super | 17,940 |
+| Huge | 50,000 |
+| Extreme | 100,000 |
+
+The runner samples uniform, synthetic H0 and matter fractions within
+the [lensing example's](benchmarks/development264/lensing/README.md)
+prior bounds. Its redshifts are 0.8, 0.3 and 0.5. Super has the number of
+models constructed during one adapted notebook replay. A grid sample
+excludes KDE evaluation and chain updates. It has zero project votes.
+Each case prepares its rows outside timing and compares the entire
+five-column float64 result as bytes. The scoped call has to perform
+one unit search, reuse the result for every subsequent proposal, and
+restore the class. Timings include this assertion. The separate
+`local_import` control can keep its thread's conversion across samples.
+
+The two stock samples in a round act as a stability control. A failed
+control makes a speed result inconclusive. Large and above require
+`--allow-expensive`. Review `--max-memory-mib` before increasing the
+default budget. Bound methods can keep cosmology models alive while
+cyclic garbage collection is suspended during each sample. The estimate
+reserves 400 MiB plus 128 KiB per proposal. It is a planning heuristic.
+
 ## Adaptive photon tables
 
 The [Fermi study](benchmarks/development261/REPORT.md) compares

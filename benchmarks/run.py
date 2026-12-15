@@ -34,6 +34,9 @@ from .linear_join_workloads import (
     estimate_linear_join,
     linear_join_runtime_unavailable_reason,
 )
+from .model_grid import CASE as MODEL_GRID
+from .model_grid import DESCRIPTION as GRID_DESCRIPTION
+from .model_grid import estimate as estimate_grid
 from .quantity_collection import QUANTITY_CASES
 from .quantity_collection import estimate as estimate_quantities
 from .sky_batch import BATCH_CASES
@@ -1192,6 +1195,8 @@ def _estimate(
             raise ValueError("image FITS primary HDU must contain a 2D image")
         image_shape = (header["NAXIS2"], header["NAXIS1"])
         observed_bytes = math.prod(image_shape) * abs(header["BITPIX"]) // 8
+    if case == MODEL_GRID:
+        return estimate_grid(tier)
     if catalog_fits and case.startswith("cosmology"):
         n, observed_bytes = catalog_layout(catalog_fits)
     if case == "image_psf_broad" and kernel_width is None:
@@ -1339,6 +1344,7 @@ def main():
         | PHOTO_CASES
         | KEPLER_CASES
         | {TIME_INPUT: "Read NumPy timestamps"}
+        | {MODEL_GRID: GRID_DESCRIPTION}
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
@@ -1419,6 +1425,7 @@ def main():
         | PHOTO_CASES
         | KEPLER_CASES
         | {TIME_INPUT: "Read NumPy timestamps"}
+        | {MODEL_GRID: GRID_DESCRIPTION}
         | BLOCK_CASES
         | BATCH_CASES
         | MATCH_CASES
