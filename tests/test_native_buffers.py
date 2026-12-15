@@ -165,6 +165,7 @@ def native_cases():
         (_native.finite_sky_catalog, [x, x]),
         (_native.datetime64_parts, [ids, 86400, 0, np.array([86400.0])]),
         (_native.day_parts, [jd1, jd2, 0]),
+        (_native.shift_epochs, [jd1, jd2, jd1.view("u8"), 86400, False, False]),
         (_native.epoch_rows, [jd1, jd2, jd1[:1], jd2[:1]]),
         (_native.EpochIndex().extend, [jd1, jd2]),
         (

@@ -175,6 +175,12 @@ compares a complete Lightkurve notebook and searches on 32 observed
 light curves. The two stock timings varied too much to establish a
 speedup for the notebook or survey batches.
 
+For time arithmetic, use [UTC exposure windows](docs/time-offsets.md).
+A column of photon times plus a row of offsets produces an array of
+start, midpoint and end times. The same Rust path supports single dates
+and paired durations. The UTC calculation advances in atomic time so
+a window can cross a leap second.
+
 For observing plans, `uv run python -m rastropy --scope observing plan.py`
 reuses exact dates across a full night and short exposure checks.
 The [Astroplan study](docs/benchmarks/development271/README.md) records

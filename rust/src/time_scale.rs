@@ -422,7 +422,7 @@ pub fn day_parts<'py>(
             "expected aligned native contiguous time arrays",
         ));
     }
-    if !shape(&a) || !(b.shape() == a.shape() || b.ndim() == 0) {
+    if (a.ndim() != 0 && !shape(&a)) || !(b.shape() == a.shape() || b.ndim() == 0) {
         return Err(PyValueError::new_err("invalid day-part dimensions"));
     }
     if !crate::short_stack_mad::short_stack_fp_supported() {
@@ -522,6 +522,185 @@ pub fn epoch_offsets<'py>(
     Ok(Some(out))
 }
 
+// A scalar, a matching array or a column of epochs by a row of offsets.
+// No general strides are accepted. NumPy owns both independent outputs.
+fn grid_shape(epochs: &[usize], offsets: &[usize]) -> Option<Vec<usize>> {
+    let shape = if epochs.is_empty() || epochs == offsets {
+        offsets.to_vec()
+    } else if offsets.is_empty() {
+        epochs.to_vec()
+    } else if let ([n, 1], [k]) = (epochs, offsets) {
+        vec![*n, *k]
+    } else {
+        return None;
+    };
+    let size = shape.iter().try_fold(1_usize, |s, &n| s.checked_mul(n))?;
+    (shape.len() <= 6 && (1..=MAX).contains(&size)).then_some(shape)
+}
+
+struct Shifts<'a> {
+    epochs: (&'a [f64], &'a [f64]),
+    raw: &'a [u64],
+    swapped: bool,
+    subtract: bool,
+}
+
+impl Shifts<'_> {
+    #[inline]
+    fn duration(&self, i: usize) -> f64 {
+        let v = self.raw[i];
+        f64::from_bits(if self.swapped { v.swap_bytes() } else { v })
+    }
+
+    fn apply<const D: u32>(&self, days: &mut [f64], parts: &mut [f64]) {
+        let (a, b) = self.epochs;
+        if a.len() == 1 {
+            return offsets::<D>(
+                (a[0], b[0]),
+                self.raw,
+                self.swapped,
+                self.subtract,
+                days,
+                parts,
+            );
+        }
+        if self.raw.len() == 1 {
+            // Reuse only the duration. Each epoch still gets its own
+            // two-word addition and final nearest-even normalization.
+            let (d, f) = split_day::<D>(self.duration(0), 0.0);
+            let (d, f) = split_day::<1>(d, f);
+            for i in 0..a.len() {
+                (days[i], parts[i]) = if self.subtract {
+                    split_day::<0>(a[i] - d, b[i] - f)
+                } else {
+                    split_day::<0>(a[i] + d, b[i] + f)
+                };
+            }
+        } else if self.raw.len() == days.len() {
+            for i in 0..a.len() {
+                (days[i], parts[i]) =
+                    offset_day::<D>((a[i], b[i]), self.duration(i), self.subtract);
+            }
+        } else {
+            let width = self.raw.len();
+            for i in 0..a.len() {
+                let start = i * width;
+                offsets::<D>(
+                    (a[i], b[i]),
+                    self.raw,
+                    self.swapped,
+                    self.subtract,
+                    &mut days[start..start + width],
+                    &mut parts[start..start + width],
+                );
+            }
+        }
+    }
+}
+
+/// Apply a duration to normalized Julian dates on a continuous scale.
+/// UTC conversion and all warning decisions are owned by the caller.
+#[pyfunction]
+pub fn shift_epochs<'py>(
+    py: Python<'py>,
+    jd1: PyReadonlyArrayDyn<'py, f64>,
+    jd2: PyReadonlyArrayDyn<'py, f64>,
+    raw: PyReadonlyArrayDyn<'py, u64>,
+    divisor: u32,
+    swapped: bool,
+    subtract: bool,
+) -> PyResult<Option<Pair<'py>>> {
+    if !checked(&jd1) || !checked(&jd2) || !checked(&raw) {
+        return Err(PyValueError::new_err(
+            "expected aligned native contiguous Julian date and duration buffers",
+        ));
+    }
+    if jd1.shape() != jd2.shape() {
+        return Err(PyValueError::new_err("different Julian part dimensions"));
+    }
+    let Some(shape) = grid_shape(jd1.shape(), raw.shape()) else {
+        return Err(PyValueError::new_err("unsupported epoch grid dimensions"));
+    };
+    if !matches!(divisor, 0 | 24 | 1440 | 86400 | 86400000) {
+        return Err(PyValueError::new_err("unsupported epoch divisor"));
+    }
+    let (a, b) = (jd1.as_slice()?, jd2.as_slice()?);
+    let shifts = Shifts {
+        epochs: (a, b),
+        raw: raw.as_slice()?,
+        swapped,
+        subtract,
+    };
+    if !crate::short_stack_mad::short_stack_fp_supported()
+        || a.iter().zip(b).any(|(&d, &f)| {
+            !finite_part(d) || !finite_part(f) || d.abs() >= 2147483648.0 || f.abs() > 0.5
+        })
+        || (0..shifts.raw.len()).any(|k| !finite_part(shifts.duration(k)))
+    {
+        return Ok(None);
+    }
+    let out = arrays(py, &shape);
+    {
+        let (mut x, mut y) = (out.0.readwrite(), out.1.readwrite());
+        let (x, y) = (x.as_slice_mut()?, y.as_slice_mut()?);
+        match divisor {
+            0 => shifts.apply::<0>(x, y),
+            24 => shifts.apply::<24>(x, y),
+            1440 => shifts.apply::<1440>(x, y),
+            86400 => shifts.apply::<86400>(x, y),
+            86400000 => shifts.apply::<86400000>(x, y),
+            _ => unreachable!(),
+        }
+    }
+    Ok(Some(out))
+}
+
+#[test]
+fn shift_grid_dimensions_and_stages() {
+    assert_eq!(grid_shape(&[], &[]), Some(vec![]));
+    assert_eq!(grid_shape(&[3, 1], &[2]), Some(vec![3, 2]));
+    assert_eq!(grid_shape(&[2], &[2]), Some(vec![2]));
+    for (a, b) in [
+        (&[2][..], &[3][..]),
+        (&[0, 1], &[2]),
+        (&[MAX, 1], &[2]),
+        (&[usize::MAX, 1], &[2]),
+        (&[2; 7], &[]),
+    ] {
+        assert!(grid_shape(a, b).is_none());
+    }
+    let a = [2457754., 2457755., 2457756.];
+    let b = [0.5, -0.5, -0.0];
+    for subtract in [false, true] {
+        for swapped in [false, true] {
+            for n in 1..=3 {
+                let seconds = [1.0_f64, -86400.0, -0.0];
+                let raw = seconds.map(|v| {
+                    if swapped {
+                        v.to_bits().swap_bytes()
+                    } else {
+                        v.to_bits()
+                    }
+                });
+                let shifts = Shifts {
+                    epochs: (&a, &b),
+                    raw: &raw[..n],
+                    swapped,
+                    subtract,
+                };
+                let mut day = vec![0.; if n == 2 { 6 } else { 3 }];
+                let mut frac = day.clone();
+                shifts.apply::<86400>(&mut day, &mut frac);
+                for i in 0..day.len() {
+                    let row = if n == 2 { i / n } else { i };
+                    let expected = offset_day::<86400>((a[row], b[row]), seconds[i % n], subtract);
+                    assert_eq!(day[i].to_bits(), expected.0.to_bits());
+                    assert_eq!(frac[i].to_bits(), expected.1.to_bits());
+                }
+            }
+        }
+    }
+}
 #[derive(Clone, Copy)]
 struct Midnight {
     offset: f64,

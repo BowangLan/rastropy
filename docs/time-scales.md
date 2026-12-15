@@ -212,16 +212,20 @@ instruments may specify these differently. Always check the header.
   have magnitude from 2⁻²⁰⁰ inclusive to 2⁴³ exclusive.
   A nonnative first array with a Python float as the second argument
   can also use this split after byte swapping.
-* For `epoch + durations` and `epoch - durations` the epoch must be
-  an unmasked, location-free scalar with two ordinary float64 parts
-  in TAI, TT, TCG, TDB, TCB or UT1. The first part has magnitude
-  below 2³¹ days, the second at most 0.5 day. The same 2⁻²⁰⁰
-  lower bound applies to nonzero parts. Durations must be an ordinary
-  `Quantity` using `u.s`, `u.ms`, `u.min`, `u.h` or `u.d`. Either byte
-  order is accepted with the shape, size, alignment and magnitude
-  limits above. A single out-of-range element delegates the operation.
-  UTC keeps Astropy's leap-second handling. Reading the dispatch trace
-  distinguishes fused arithmetic from acceleration of intermediate splits.
+* For `epoch + durations` and `epoch - durations`, the epoch can be
+  an unmasked, location-free scalar or array in UTC, TAI, TT, TCG, TDB,
+  TCB or UT1. Durations are ordinary float64 quantities in `u.s`, `u.ms`,
+  `u.min`, `u.h` or `u.d` in either byte order. Native float64 Julian parts
+  and durations must use aligned, contiguous C storage without dtype
+  metadata. The continuous-scale first part has magnitude below 2³¹
+  days and the second at most 0.5 day. The 2⁻²⁰⁰ through 2⁴³ magnitude
+  test above applies to nonzero durations. Either operand may be a scalar.
+  Otherwise use matching shapes or an (N, 1) column of epochs with a (K,)
+  duration array. The result can have zero to six dimensions and one to
+  67,108,864 elements. Unrecognized shapes use Astropy broadcasting.
+  UTC shifts convert to TAI, apply the duration and return to UTC.
+  Both conversions check live ERFA data. See [UTC exposure arithmetic](time-offsets.md)
+  for the exact boundaries, dispatch labels and checks.
   In `rastropy.time.Time`, the local ISO, ISOT, YDAY and datetime64
   [format classes](benchmarks/development240/PROOF.md#format-identity)
   delegate these operators. The original `astropy.time.Time` inside the

@@ -91,6 +91,7 @@ _FORMATS = {
 _ERR = dict(divide="warn", over="warn", under="ignore", invalid="warn")
 _DAY = getattr(_native, "day_parts", None)
 _OFFSETS = getattr(_native, "epoch_offsets", None)
+_SHIFT = getattr(_native, "shift_epochs", None)
 _SCALE = getattr(_native, "time_scale", None)
 _EMPTY = np.empty(0, dtype=np.float64)
 _ZERO = np.asarray(0.0)
@@ -504,8 +505,62 @@ def _parts(val1, val2, divisor):
     return result
 
 
+def _utc_hop(first, second, to_tai):
+    """Translate one endpoint. Decline any leap-table diagnostic."""
+    if first.size >= _MIN:
+        calendar = _calendar(first)
+        if calendar is None:
+            return None
+        return _SCALE(first, second, *calendar, "utctai" if to_tai else "taiutc")
+
+    # ERFA scalar and short-array calls use the live leap-second table.
+    # Check before calling ERFA, in particular before it converts to int.
+    if first.ndim == 0:
+        if not (2441319 <= first.item() <= 2500000 and abs(second.item()) <= 0.5):
+            return None
+    elif not (2441319 <= first.min() <= first.max() <= 2500000 and np.max(np.abs(second)) <= 0.5):
+        return None
+    fn = erfa.ufunc.utctai if to_tai else erfa.ufunc.taiutc
+    a, b, status = fn(first, second)
+    if status.any():
+        return None
+    return _DAY(np.asarray(a), np.asarray(b), 0)
+
+
+def _utc_standard(obj):
+    if (
+        core.erfa is not erfa
+        or core.MULTI_HOPS.get(("tai", "utc"), ())
+        or any(x is not y for x, y in zip(_ERFA, _dependencies(), strict=True))
+        or Time.replicate is not _REPLICATE
+        or "replicate" in vars(obj)
+        or "_set_scale" in vars(obj)
+        or "utc" in TimeDelta.SCALES
+        or "tai" not in obj.SCALES
+        or "utc" not in obj.SCALES
+    ):
+        return False
+    for key in ("_get_delta_utc_tai", "_get_delta_tai_utc"):
+        if key in vars(obj) or any(key in vars(cls) for cls in type(obj).__mro__):
+            return False
+    return True
+
+
+def _grid_ok(first, other):
+    if first.ndim > 6 or not 1 <= first.size <= 1 << 26:
+        return False
+    if first.ndim == 0 or other.ndim == 0 or first.shape == other.shape:
+        return True
+    return (
+        first.ndim == 2
+        and first.shape[1] == 1
+        and other.ndim == 1
+        and first.size * other.size <= 1 << 26
+    )
+
+
 def offset(obj, other, subtract):
-    """Fuse a scalar epoch and a duration array without materializing a TimeDelta."""
+    """Shift epochs on a continuous scale without materializing a TimeDelta."""
     if type(other) is not u.Quantity or _OFFSETS is None:
         return None
     unit = vars(other).get("_unit")
@@ -517,8 +572,10 @@ def offset(obj, other, subtract):
         or other.dtype.metadata is not None
         or not other.flags.c_contiguous
         or not other.flags.aligned
-        or not 1 <= other.ndim <= 6
-        or not _MIN <= other.size <= 1 << 26
+        or other.ndim > 6
+        or not 1 <= other.size <= 1 << 26
+        or _SHIFT is None
+        or getattr(_native, "shift_epochs", None) is not _SHIFT
         or not _enabled()
         or getattr(_native, "epoch_offsets", None) is not _OFFSETS
     ):
@@ -532,12 +589,12 @@ def offset(obj, other, subtract):
     ops = _OPERATORS if owner is None else owner[2:4]
     if (
         not _array(first)
-        or first.ndim
         or not _array(second)
-        or second.ndim
+        or first.shape != second.shape
+        or not _grid_ok(first, other)
         or type(scale) is not str
-        or scale not in ("tai", "tt", "tcg", "tdb", "tcb", "ut1")
-        or scale not in TimeDelta.SCALES
+        or scale not in ("utc", "tai", "tt", "tcg", "tdb", "tcb", "ut1")
+        or (scale != "utc" and scale not in TimeDelta.SCALES)
         or vars(obj).get("_location") is not None
         or Time.FORMATS.get(source.name) is not type(source)
         or Time._set_scale is not (_ORIGINAL if owner is None else owner[0])
@@ -552,23 +609,45 @@ def offset(obj, other, subtract):
     ):
         return None
 
-    # A native uint64 view keeps the original FITS bytes. The kernel
-    # checks the entire array before it performs floating point arithmetic.
+    # The native integer view keeps the original byte order of a FITS column.
     values = np.asarray(other).view(np.uint64)
-    result = _OFFSETS(
-        values, (first.item(), second.item()), divisor, not other.dtype.isnative, subtract
-    )
+    args = (divisor, not other.dtype.isnative, subtract)
+    utc = scale == "utc"
+    if utc:
+        if not _utc_standard(obj):
+            return None
+        atomic = _utc_hop(first, second, True)
+        if atomic is None:
+            return None
+        first, second = atomic
+    if not utc and not first.ndim and other.size >= _MIN:
+        operation = "time.offset"
+        result = _OFFSETS(values, (first.item(), second.item()), *args)
+    else:
+        operation = "time.utc_offset" if utc else "time.grid_offset"
+        result = _SHIFT(first, second, values, *args)
     if result is None:
         return None
-    # Use the original replica, including its formatting and cache links.
-    # Time.__add__ and __sub__ discard both time-dependent corrections.
+    if utc:
+        result = _utc_hop(*result, False)
+        if result is None:
+            return None
+
+    # Use the original replica, including formatting, info and cache links.
+    # The reference drops both time-dependent corrections. Returning from
+    # TAI recreates the format object, while a continuous scale keeps it.
     out = obj.replicate()
     for attr in ("_delta_ut1_utc", "_delta_tdb_tt"):
         if hasattr(out, attr):
             delattr(out, attr)
-    out._time.jd1, out._time.jd2 = result
-    out._set_scale(obj.scale)
-    record_dispatch("time.offset", "rust", "subtract" if subtract else "add")
+    if utc:
+        out._time = out.FORMATS[out.format](
+            *result, scale, out.precision, out.in_subfmt, out.out_subfmt, from_jd=True
+        )
+    else:
+        out._time.jd1, out._time.jd2 = result
+        out._set_scale(obj.scale)
+    record_dispatch(operation, "rust", "subtract" if subtract else "add")
     return out
 
 

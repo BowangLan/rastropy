@@ -632,6 +632,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_scale::mjd_values, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::day_parts, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::epoch_offsets, module)?)?;
+    module.add_function(wrap_pyfunction!(time_scale::shift_epochs, module)?)?;
     module.add_function(wrap_pyfunction!(timefmt::format_calendar, module)?)?;
     module.add_function(wrap_pyfunction!(time_text::time_text_groups, module)?)?;
     module.add_function(wrap_pyfunction!(time_text::time_text_parse, module)?)?;
