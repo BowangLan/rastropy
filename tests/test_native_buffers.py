@@ -91,6 +91,7 @@ def native_cases():
     )
     ephemerides = _native.EphemerisCache()
     precession = _native.Pnm06aCache()
+    grids = _native.WcsGridCache(65536, 4)
     precession_state = _native._pnm_capture_state()
     jd1, jd2 = np.full(256, 2461383.0), np.zeros(256)
     pv = np.zeros(256 * 48, dtype=np.uint8)
@@ -324,6 +325,8 @@ def native_cases():
         (ephemerides.probe, [jd1, jd2]),
         (ephemerides.store, [jd1, jd2, pv, pv.copy()]),
         (precession.probe, [jd1, jd2]),
+        (grids.lookup, [b"model", False, np.ones((64, 2))]),
+        (grids.store, [b"model", False, np.ones((64, 2)), np.ones((64, 2))]),
         (precession.store, [jd1, jd2, np.zeros(256 * 72, dtype=np.uint8)]),
         (precession.probe_state, [jd1, jd2, precession_state]),
         (
@@ -369,7 +372,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
 
 def test_native_buffer_inventory_covers_all_exported_array_bindings():
     cases = native_cases()
-    cache_types = (_native.EphemerisCache, _native.Pnm06aCache)
+    cache_types = (_native.EphemerisCache, _native.Pnm06aCache, _native.WcsGridCache)
     covered = {
         function.__name__
         for function, arguments in cases
@@ -400,6 +403,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "ephemeris_rounding_nearest",
         "ephemeris_cache_info",
         "EphemerisCache",
+        "WcsGridCache",
         "Pnm06aCache",
     }
 

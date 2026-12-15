@@ -1,5 +1,10 @@
 # WCS compatibility and numerical obligations
 
+For repeated reprojections with the original Astropy class see
+[reuse of SIN and TAN grids](wcs-reuse.md). That scope retains original
+WCSLIB results. The subclass discussed below also has an independent
+numerical TAN implementation.
+
 `rastropy.wcs.WCS` subclasses Astropy's WCS. The header parser, original WCSLIB
 parameter object, metadata, FITS generation, distortion machinery and public
 argument conversion remain Astropy's implementations. Other public exports,

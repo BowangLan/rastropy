@@ -54,6 +54,7 @@ __all__ = list(_astropy.__all__) + [
     "reuse_ephemerides",
     "reuse_precession_nutation",
     "reuse_unit_systems",
+    "reuse_wcs_transforms",
     "use_backend",
 ]
 _install_aliases()
@@ -314,6 +315,19 @@ def accelerate_gaussians(*, photutils=False):
     from ._gaussian import GaussianScope
 
     return GaussianScope(photutils)
+
+
+def reuse_wcs_transforms(*, max_bytes=640 * 2**20, max_entries=64):
+    """Reuse repeated 2D SIN and TAN grids on original Astropy WCS objects.
+
+    Each scope retains at most max_bytes of coordinate and model payloads.
+    Matching checks every input bit and returns a new writable output.
+    WCSLIB computes misses. Use on the main thread with stable inputs and
+    WCS state during each call. Closing the scope releases all entries.
+    """
+    from .wcs._reuse import GridScope
+
+    return GridScope(max_bytes, max_entries)
 
 
 def reuse_unit_systems():

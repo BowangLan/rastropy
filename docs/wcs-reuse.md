@@ -1,0 +1,103 @@
+# Reusing WCS transforms for repeated image grids
+
+When processing multiple images with the same geometry, Astropy can
+compute the same pixel-to-sky or sky-to-pixel arrays repeatedly. Use a
+single scope across those operations to retain WCSLIB's answers.
+
+```python
+from astropy.wcs import WCS
+import numpy as np
+import rastropy
+
+w = WCS(naxis=2)
+w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+w.wcs.crval = [275.19583333, -16.17166667]
+w.wcs.crpix = [256.5, 512.5]
+w.wcs.cdelt = [-1 / 3600, 1 / 3600]
+y, x = np.indices((1024, 512), dtype=float)
+with rastropy.reuse_wcs_transforms(max_bytes=32 * 2**20) as scope:
+    ra, dec = w.all_pix2world(x, y, 0)
+    again = w.deepcopy().all_pix2world(x, y, 0)
+    print(scope.hits, scope.stores, scope.retained_bytes)
+assert ra.tobytes() == again[0].tobytes()
+assert scope.restored and scope.retained_bytes == 0
+```
+
+For an existing script use `uv run python -m rastropy --scope reuse-wcs-transforms --audit script.py`.
+The [launcher](scripts.md) reports a Rust dispatch only for an actual
+hit. Astropy retains the high-level handling of axis order, broadcasting,
+coordinate objects and frame conversions. Each miss runs the original
+transform. Values must be equal across calls, including signed zero bits.
+There is no benefit from changed grids and there can be a cost for storing
+them. Inputs and returned arrays can be modified between calls.
+
+## Resource limits
+
+The scope starts empty. The default maximum is 640 MiB across 64 entries.
+These are upper limits on the stored input, output and model bytes.
+Each entry uses `32 × rows` bytes for two pairs of binary64 coordinates
+plus the model key. The cache allocates on demand. Peak process memory
+also includes allocator overhead, originals, intermediate arrays and
+returned copies. `max_bytes` accepts integers from 0 to 1 GiB and
+`max_entries` accepts 1 to 256. A single entry that is too large
+delegates. Inserting an admissible entry evicts least recently used
+entries until both limits are met. Exit clears every retained payload,
+including when the program raises an exception.
+
+Inspect `hits`, `misses`, `stores`, `evictions`, `fallbacks`, `peak_bytes`
+and `retained_bytes`. A miss can yield an invalid sky position, for
+example outside a SIN projection. A nonfinite output is never stored.
+Fallbacks include calls that do not reach the cache.
+
+## Supported domain and argument for equality
+
+* Use ordinary two-dimensional Astropy 7.2.4 WCS objects, NumPy 2.5.5
+  and Linux x86-64 with default floating-point controls and NumPy error
+  settings. The relevant hooks are `_all_pix2world` and `_all_world2pix`.
+  The inverse uses the original default solver options. The private
+  matrix must be a writable, aligned, native, C-contiguous binary64
+  ndarray with two columns, 8,192 through 16,777,216 rows and no dtype
+  metadata. Public API conversions occur before this check.
+* The [model guard](../src/rastropy/wcs/_reuse.py) requires ordinary
+  RA/DEC TAN or SIN in degrees with the standard pole and projection
+  conventions. It excludes unit preservation, SIP, lookup corrections,
+  tabular axes, PV/PS parameters and nondefault projection bounds.
+  It also checks serialization safety and inspects WCSLIB keyword slots
+  for hidden distortions such as DSS and TPD. The same checksum-aware
+  initialization as the reference runs before snapshotting. Its errors
+  propagate. The key includes the projection and linear conventions,
+  serialized header, direction, origin and exact binary values of
+  reference coordinates, linear, celestial and projection parameters.
+  Header text alone loses distinctions between adjacent doubles.
+* For an admissible ordinary WCS assume the WCSLIB initialization detects
+  relevant edits, the active linear and celestial state is determined
+  by these fields, and the same library with the same controls computes
+  a deterministic function of that state and the input coordinate bits.
+  Astropy's [pixel transform](https://github.com/astropy/astropy/blob/v7.2.4/astropy/wcs/src/astropy_wcs.c)
+  can modify its argument for origin zero. The [offset operations](https://github.com/astropy/astropy/blob/v7.2.4/astropy/wcs/src/pyutil.c)
+  add one and then subtract one. Rust admits such a matrix only if
+  each round trip produces the original bits. The uncorrected
+  [inverse](https://github.com/astropy/astropy/blob/v7.2.4/astropy/wcs/wcs.py)
+  returns the direct WCSLIB inverse before any distortion iteration.
+* Under those assumptions, equality of the keys and every coordinate bit
+  gives equality of the reference function arguments. The [Rust store](../rust/src/wcs_cache.rs)
+  copies both matrices on insertion. Lookup checks the full bytes
+  without a hash and copies the stored answer to a fresh C-order owner.
+  Hence a changed caller result cannot affect a later hit. The original
+  array converter constructs the views or reshapes from that owner.
+
+This is a conditional argument. The [differential tests](../tests/test_wcs_reuse.py)
+provide finite evidence for the guards, output bits, warnings, failure
+behavior, mutation, layout, lifetime and restoration. Completeness of
+the WCSLIB state description, checksum behavior for arbitrary combined
+edits, hidden C caches, floating exception flags, memory failures and
+the compiled binary remain unproved.
+
+Enter once on the main thread in a synchronous region. Temporary
+class bindings are visible process-wide. Other threads and inactive
+contexts normally delegate. Copied active contexts can inherit reuse
+on the main thread. Do not mutate arguments, WCS objects, methods or
+numeric controls during a call. Private aliases held before entry may
+bypass the scope. An externally replaced binding is left intact and
+restoration failure is reported. Private introspection, timing, tracing
+and arbitrary callbacks are outside the contract.
