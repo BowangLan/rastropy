@@ -81,8 +81,10 @@ def accelerate_observing():
     new dates. A bounded per-function table reuses exact date pairs on
     later calls. The standard ICRS to GCRS transform can also reuse
     astrometric parameters across sources with the same observation time.
-    The scope temporarily wraps the registered transform's function and
-    three top-level ERFA functions. Existing Astropy imports remain usable.
+    Repeated solar and lunar observations can share light-time iterations.
+    The scope temporarily wraps the registered transform's function,
+    the apparent body position helper and four top-level ERFA functions.
+    Existing Astropy imports remain usable.
     """
     from ._observing import scope
 

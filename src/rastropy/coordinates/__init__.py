@@ -48,6 +48,7 @@ from rastropy._config import record_dispatch as _record
 
 from . import _batch, _format, _separation
 from ._batch import concatenate as concatenate
+from ._solar import get_body as get_body
 from ._solar import get_sun as get_sun
 from .matching import match_coordinates_sky, search_around_3d, search_around_sky
 
@@ -399,3 +400,4 @@ class SkyCoord(_SkyCoord):
 _bind_exports(__name__, "sky_coordinate", ("SkyCoord",))
 
 _bind_exports(__name__, "funcs", ("concatenate", "get_sun"))
+_bind_exports(__name__, "solar_system", ("get_body",))

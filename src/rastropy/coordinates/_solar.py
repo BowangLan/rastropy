@@ -1,6 +1,7 @@
 """Direct solar coordinates at exact repeated instants."""
 
 import threading
+from functools import wraps
 
 import erfa
 import numpy as np
@@ -25,6 +26,13 @@ _CALLBACKS = tuple(
     )
     for name in names.split()
 )
+
+
+@wraps(coord.get_body, assigned=("__doc__",))
+def get_body(body, time, location=None, ephemeris=None):
+    from rastropy._bodies import direct
+
+    return direct(body, time, location, ephemeris)
 
 
 def get_sun(time):

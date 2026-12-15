@@ -16,7 +16,7 @@ from ._config import acceleration_enabled, record_dispatch
 _ACTIVE = ContextVar("rastropy_observing", default=None)
 _INDEX = getattr(_native, "epoch_rows", None)
 _FP = _native.short_stack_fp_supported
-_NAMES = ("epv00", "pnm06a", "c2i06a")
+_NAMES = ("epv00", "pnm06a", "c2i06a", "moon98")
 _CORE = erfa.core
 _UFUNCS = erfa.ufunc
 _ORIGINAL = {name: getattr(_CORE, name) for name in _NAMES}
@@ -187,7 +187,7 @@ def scope():
     # These lazy guards capture original ERFA references at first import.
     # Load them before installing any wrappers, even if their public API is
     # first requested from within this scope.
-    from . import _apparent, _ephemeris, _precession_nutation  # noqa: F401
+    from . import _apparent, _bodies, _ephemeris, _precession_nutation  # noqa: F401
     from .time import _observer  # noqa: F401
 
     owner = {}
@@ -197,7 +197,7 @@ def scope():
         for name, fn in _ORIGINAL.items():
             owner[name] = _wrapper(name, fn, owner, cache)
             setattr(erfa, name, owner[name])
-        with _apparent.attach(owner, cache):
+        with _apparent.attach(owner, cache), _bodies.attach(owner):
             yield
     finally:
         try:

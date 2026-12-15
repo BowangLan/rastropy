@@ -69,13 +69,14 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
     assert (data["literal_sites"], data["distinct_targets"]) == (256, 141)
     assert data["resolution_counts"].get("replacement_unavailable", 0) == 0
     # Include each accelerated public replacement explicitly in the
-    # inventory, including the get_sun import used by Astroplan.
+    # inventory, including the two solar-system imports used by Astroplan.
     local = {
         ("astropy", "nddata"),
         ("astropy.nddata", None),
         ("astropy.nddata", "block_replicate"),
         ("astropy.table", "vstack"),
         ("astropy.coordinates", "get_sun"),
+        ("astropy.coordinates", "get_body"),
     }
     assert data["resolution_counts"]["shared"] + len(local) >= 116
     assert {
@@ -83,7 +84,7 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
         for row in data["targets"]
         if (
             row["module"].startswith("astropy.nddata")
-            or row["member"] in {"nddata", "vstack", "get_sun"}
+            or row["member"] in {"nddata", "vstack", "get_sun", "get_body"}
         )
         and row["resolution"] != "shared"
     } == local

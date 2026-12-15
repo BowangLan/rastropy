@@ -33,14 +33,22 @@ with rastropy.accelerate_observing():
 assert np.array_equal(first.cartesian.xyz, second.cartesian.xyz[:, ::-1])
 ```
 
-The scope temporarily wraps three top-level PyERFA functions and the
-function on Astropy's standard ICRS to GCRS transform. It uses
+The scope temporarily wraps four top-level PyERFA functions, Astropy's
+apparent body position helper and the function on Astropy's standard
+ICRS to GCRS transform. It uses
 Rust to find identical two-part dates, computes new rows with ERFA, and
 returns independent arrays in input order. Each function keeps at most
 65,536 dates until exit. Date grids with little repetition may cost more.
 Bindings are visible to other callers. Keep this scope separate from the
 older `reuse_ephemerides` and `reuse_precession_nutation` scopes.
 See the [input limits, ownership assumptions and parity evidence](benchmarks/development262/PROOF.md).
+
+### The Moon and Sun
+
+Use the [repeated-date body calculation](bodies.md) for the built-in
+lunar or solar ephemeris. The scope also accelerates earlier imports of
+Astropy's `get_body`. The local `rastropy.coordinates.get_body` can
+return a geocentric GCRS coordinate without changing global bindings.
 
 ### Apparent catalog directions
 
