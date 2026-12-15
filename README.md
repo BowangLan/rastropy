@@ -128,6 +128,14 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For masked photometry, try the [FITS example](docs/scripts.md#variability-in-a-fits-catalog)
+with `uv run python -m rastropy --scope tables-aggregate --audit examples/visit_scatter.py visits.fits`.
+The [ZTF DR24 study](docs/benchmarks/development273/README.md) compared
+grouped standard deviation, MAD, sigma clipping and source selection.
+All 90 runs matched within size. On 2,065,706 visits the observed median
+fell from 159.91 to 2.63 seconds including file preparation. Variation
+between independent Astropy controls made the speed comparison inconclusive.
+
 For transits, `uv run python -m rastropy --scope transit-search --audit search.py`
 accelerates eligible Astropy box least squares searches. The
 [Kepler-69 and ZTF study](docs/benchmarks/development272/README.md)

@@ -1,0 +1,20 @@
+{
+  "tiers": [
+    "medium",
+    "large",
+    "super"
+  ],
+  "seed": 20261223,
+  "cpu": 1,
+  "native": "cf98473a037c2a717ecf68df67b041d7424235e1e3b97d853721442cf9129e03",
+  "python_sources": {
+    "_table_scope.py": "8cfa32d4a055293851cc27b6e80dde06e35862ed766bb8295f66faebabf67fbb",
+    "table/grouped.py": "27d9b7a26c9ecbed8b66fd8898be7499448f6754aed4af40d6a00ab01aa225cd",
+    "table/__init__.py": "5ed03912aab0f2310f260f3201001a7751b7518b11372228111a8601ba607f02",
+    "stats/__init__.py": "6d50650839e8b1eaab89b3a4a2976412a705fc119f39e7e0d7f1abcf88c2674a"
+  },
+  "source": "0cca65223734c444aef3a16bd7525cab6d3a47a5",
+  "data": "d062798eacd410cc29b60b172b1f714f78f19d4aa6ccf249f6a52329a577eb30",
+  "driver": "adcfb20b29682e2ca01385cf2d11c409cafdc04d42e11ba3cb2e1fbd5accee54",
+  "reader": "20f336edf2948b942f9ca79591bde6f2b2f7fc47036509b32607adfa9749c5ca"
+}

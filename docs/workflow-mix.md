@@ -684,3 +684,14 @@ rounds after a warmup. All recorded observations matched. The control
 interval extended beyond ±5%, and the observed fresh-process ratio was
 1.57×. The numerical grid timings are separate diagnostics. This adds
 no qualifying project vote and leaves the ten-project denominator unchanged.
+
+## Quality masks in survey photometry
+
+The [DR24 variability study](benchmarks/development273/README.md)
+combines public survey flags with grouped scatter estimates. It tests a
+composed analysis on three overlapping prefixes from one ZTF sky pixel.
+A separate full-tile FITS check examines storage and representation.
+These cases add empirical coverage of masked columns. They do not
+represent additional independent projects. All three timing controls
+missed the predeclared bounds. Zero of the ten projects currently has
+a qualified 100× gain.

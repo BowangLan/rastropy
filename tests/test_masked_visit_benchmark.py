@@ -1,5 +1,6 @@
 """Selection, hidden values and measurement controls for ZTF variability."""
 
+import shutil
 from copy import deepcopy
 
 import numpy as np
@@ -181,3 +182,16 @@ def test_full_fits_comparison_requires_every_batch_and_digest():
     stock["batches"].pop()
     with pytest.raises(ValueError, match="batch count"):
         verify_fits.check(native, stock)
+
+
+def test_published_job_checksums_and_chart(tmp_path):
+    plan, results = report.summarize()
+    report.chart(results)
+    assert len(results) == len(study.TIERS)
+    assert all(x["clocks"]["elapsed_ns"]["decision"] == "inconclusive" for x in results.values())
+    assert "\n".join(report.report(plan, results)) + "\n" == (report.HERE / "REPORT.md").read_text()
+    changed = shutil.copytree(report.ARCHIVE, tmp_path / "jobs")
+    path = changed / "large.jsonl"
+    path.write_bytes(path.read_bytes().replace(b'"elapsed_ns":', b'"elapsed_ns":1', 1))
+    with pytest.raises(ValueError, match="checksum"):
+        report.load_plan(changed, archived=True)

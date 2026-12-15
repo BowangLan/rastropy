@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZTF DR24 · Masked photometry</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--sub:var(--muted-foreground,GrayText);--tick:var(--border,light-dark(#d9dee4,#424753));--point:var(--chart-2,light-dark(#007968,#63dec6));--guide:var(--chart-1,light-dark(#7356b4,#c9b1ff))}
+html,body,main{margin:0;padding:0}
+body{font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+nav,.line,.heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.heading{margin-bottom:10px;font-size:13px}
+.heading span{color:var(--sub)}
+nav{justify-content:start;gap:4px}
+button{margin:0;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+nav button{padding:5px 12px;border-radius:18px;white-space:nowrap;font-weight:550;font-size:13px;border:1px solid var(--tick);background:transparent}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--background,Canvas);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ring,var(--guide));outline-offset:2px}
+#definition{margin:10px 0 18px;color:var(--sub);font-size:13px}
+#plot{padding-top:25px;position:relative}
+.axis{position:absolute;top:0;bottom:0;left:21%;right:15%;pointer-events:none}
+.axis span{position:absolute;top:0;bottom:0;border-left:1px solid var(--tick)}
+.axis em{position:relative;display:block;transform:translate(-50%,-3px);font:500 12px/1.4 var(--font-mono,monospace);background:var(--background,Canvas);color:var(--sub)}
+.axis span:nth-child(3){border-left:1.5px dashed var(--guide)}
+.axis span:nth-child(3) em{font-weight:700;color:var(--guide)}
+.row{position:relative;width:100%;display:grid;grid-template-columns:21% 64% 15%;align-items:center;text-align:left;border:0;outline-offset:1px;border-radius:var(--radius,8px);background:transparent;height:55px;padding:0}
+.row:hover,.row[aria-pressed=true]{background:color-mix(in srgb,var(--point) 8%,transparent)}
+.row strong{display:block;font-size:14px;font-weight:600}
+.row small{display:block;font-size:12px;color:var(--sub)}
+.row output{text-align:right;font-weight:600;color:var(--point)}
+.row[aria-pressed=true] strong{color:var(--point)}
+.track{position:relative;display:block;height:2px;background:var(--tick)}
+.band{position:absolute;height:6px;top:-2px;border-radius:5px;background:color-mix(in srgb,var(--point) 60%,transparent)}
+.mark{position:absolute;width:12px;height:12px;top:-5px;transform:translateX(-50%);border-radius:50%;background:var(--point);border:2px solid var(--background,Canvas)}
+.row[aria-pressed=true] .mark{box-shadow:0 0 0 1px var(--point)}
+#legend{display:flex;flex-wrap:wrap;gap:5px 16px;color:var(--sub);font-size:12px;margin:10px 0 15px}
+#legend i{display:inline-block;width:17px;vertical-align:middle;border-top:4px solid var(--point);margin-right:5px;border-radius:3px}
+#legend span+span i{border-top:2px dashed var(--guide);border-radius:0}
+#detail{padding:16px;border-radius:var(--radius,10px);background:var(--card,light-dark(#f5f7f9,#24272b));border:1px solid var(--tick)}
+#title{font-size:14px;font-weight:620}
+#decision{font-size:13px;font-weight:600}
+#count{margin:2px 0 13px;color:var(--sub);font-size:12px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+dt{font-size:12px;color:var(--sub)}
+dd{margin:0;font-size:17px;font-weight:550}
+#ratios{font-size:13px;line-height:1.65}
+#ratios div{display:flex;gap:10px;justify-content:space-between}
+#ratios span{white-space:nowrap}
+footer{margin-top:10px;color:var(--sub);font-size:12px}
+@media(max-width:485px){
+ nav button{padding:6px 9px;font-size:12px}
+ .heading{flex-wrap:wrap;line-height:1.3;gap:4px}
+ .row small{font-size:10px}.row strong,.row output{font-size:12px}
+ .axis{left:24%;right:18%}.row{grid-template-columns:24% 58% 18%}
+ .axis em{font-size:10px}
+ #detail .line{align-items:flex-start;flex-wrap:wrap}
+ #count{font-size:12px}
+ #title,#decision,#ratios{font-size:12px}
+ dd{font-size:14px}dt{font-size:11px}
+ #legend{gap:4px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+ <div class="heading"><b>ZTF DR24 · Variability screening</b><span>Speedup over Astropy</span></div>
+ <nav aria-label="Measured interval">
+   <button type="button" data-clock="elapsed_ns">Local file</button>
+   <button type="button" data-clock="catalog_ns">Loaded table</button>
+   <button type="button" data-clock="callbacks_ns">Callbacks</button>
+ </nav>
+ <p id="definition"></p>
+ <div id="plot" role="group" aria-label="Speedup on a logarithmic scale. Select a size for details.">
+  <div class="axis" aria-hidden="true">
+    <span style="left:0"><em>1×</em></span><span style="left:25%"><em>10×</em></span>
+    <span style="left:50%"><em>100×</em></span><span style="left:75%"><em>1k×</em></span><span style="left:100%"><em>10k×</em></span>
+  </div>
+ </div>
+ <div id="legend"><span><i></i>Paired 95% interval</span><span><i></i>100× goal</span><span>Log scale</span></div>
+ <section id="detail" aria-live="polite">
+   <div class="line"><span id="title"></span><span id="decision"></span></div>
+   <div id="count"></div>
+   <dl><div><dt>Astropy A</dt><dd id="stock"></dd></div>
+       <div><dt>Astropy B</dt><dd id="control"></dd></div>
+       <div><dt>Rastropy</dt><dd id="rust"></dd></div></dl>
+   <div id="ratios"><div>Speedup<span id="speed"></span></div>
+      <div>Control A/B<span id="interval"></span></div></div>
+ </section>
+ <footer>Nine paired rounds per size. The Astropy control interval must stay within 0.95–1.05.
+ Only the local file includes the entire task. The three samples overlap.</footer>
+</main>
+<script id="records" type="application/json">{"medium":{"counts":{"raw":91990,"visits":79349,"masked":8991,"sources":930,"selected":517},"clocks":{"elapsed_ns":{"seconds":[5.806161193,5.540162524,1.03282496],"control":[0.975226416,1.048012792,1.139084308],"speed":[5.040727186,5.621631368,6.236112581],"decision":"inconclusive"},"catalog_ns":{"seconds":[5.090503088,4.796655662,0.01770839],"control":[0.986033014,1.061260896,1.122881312],"speed":[249.49922353,287.462783912,320.022331865],"decision":"inconclusive"},"callbacks_ns":{"seconds":[5.050820056,4.750887235,0.010677794],"control":[0.983607047,1.06313196,1.120297674],"speed":[419.634784075,473.020930728,519.255190242],"decision":"inconclusive"}}},"large":{"counts":{"raw":437407,"visits":359256,"masked":51119,"sources":5549,"selected":2679},"clocks":{"elapsed_ns":{"seconds":[33.395050107,33.853774113,1.310310323],"control":[0.93466277,0.986449841,1.066957832],"speed":[19.720245058,25.486367253,29.013104386],"decision":"inconclusive"},"catalog_ns":{"seconds":[32.613011269,32.720376833,0.04102917],"control":[0.950163576,0.996718694,1.066865091],"speed":[522.823866267,794.873775633,868.615720739],"decision":"inconclusive"},"callbacks_ns":{"seconds":[32.35828719,32.458673847,0.024856875],"control":[0.950493692,0.996907247,1.065518186],"speed":[707.433104883,1301.784202157,1385.300808226],"decision":"inconclusive"}}},"super":{"counts":{"raw":2483883,"visits":2065706,"masked":388118,"sources":28577,"selected":14367},"clocks":{"elapsed_ns":{"seconds":[159.910002022,167.315558502,2.630180216],"control":[0.922907787,0.955738985,1.049540351],"speed":[45.267416445,60.798116057,68.279937275],"decision":"inconclusive"},"catalog_ns":{"seconds":[158.16320384,165.725765044,0.42743725],"control":[0.926041445,0.954367016,1.05163804],"speed":[255.62394283,370.026720507,505.412912942],"decision":"inconclusive"},"callbacks_ns":{"seconds":[156.023824848,163.134217421,0.123463152],"control":[0.92624578,0.956413849,1.052035321],"speed":[1239.902869779,1263.727859856,1366.710657325],"decision":"inconclusive"}}}}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("records").textContent);
+const definitions = {
+ elapsed_ns:"Read and filter visits, build the table, group, calculate scatter and select sources.",
+ catalog_ns:"Start with a loaded table. Group visits, calculate scatter and select sources.",
+ callbacks_ns:"On existing groups, compute standard deviation, MAD and sigma-clipped statistics."
+};
+const n = x => x.toLocaleString("en-US");
+const clockButtons = [...document.querySelectorAll("[data-clock]")];
+const sizes = {medium:"Medium", large:"Large", super:"Super"};
+const rows = {};
+let clock = "elapsed_ns", tier = "super";
+for(const key of Object.keys(sizes)){
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "row";
+  button.onclick = () => {tier=key; draw()};
+  el("plot").appendChild(button);
+  rows[key] = button;
+}
+for (const b of clockButtons) b.onclick = () => {clock=b.dataset.clock; draw()};
+function seconds(t){return t<1 ? (t*1e3).toFixed(1)+" ms" : t.toFixed(2)+" s"}
+function draw(){
+  el("definition").textContent = definitions[clock];
+  for (const b of clockButtons) b.setAttribute("aria-pressed",String(b.dataset.clock===clock));
+  for (const [key,r] of Object.entries(rows)){
+    const a=data[key], [lo,mid,hi]=a.clocks[clock].speed;
+    const [left,dot,right]=[lo,mid,hi].map(v=>Math.log10(v)*25);
+    const label=mid.toFixed(mid<100?1:0)+"×";
+    r.innerHTML='<span><strong>'+sizes[key]+'</strong><small>'+n(a.counts.visits)+'</small></span>'+
+      '<span class="track"><span class="band" style="left:'+left+'%;width:'+(right-left)+'%"></span>'+
+      '<span class="mark" style="left:'+dot+'%"></span></span><output>'+label+'</output>';
+    r.setAttribute("aria-label",sizes[key]+", "+n(a.counts.visits)+" visits, "+label+", "+a.clocks[clock].decision);
+    r.setAttribute("aria-pressed",String(key===tier));
+  }
+  const pick=data[tier], c=pick.counts, m=pick.clocks[clock];
+  el("title").textContent = n(c.selected)+" of "+n(c.sources)+" objects selected";
+  el("count").textContent = n(c.visits)+" visits including "+n(c.masked)+" masked";
+  el("decision").textContent = {inconclusive:"Inconclusive",gain:"Gain supported","100×":"100× supported"}[m.decision] || "Gain unconfirmed";
+  ["stock","control","rust"].forEach((k,i)=>{el(k).textContent=seconds(m.seconds[i])});
+  const band=([lo,x,hi],digits,unit)=>x.toFixed(digits)+unit+"  ["+lo.toFixed(digits)+", "+hi.toFixed(digits)+"]";
+  el("speed").textContent=band(m.speed,2,"×");
+  el("interval").textContent=band(m.control,3,"");
+}
+draw();
+</script>
+</body>
+</html>

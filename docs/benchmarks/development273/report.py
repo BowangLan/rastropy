@@ -11,6 +11,7 @@ from benchmarks import masked_visits as study
 HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE / "jobs"
 PLAN_HASH = "29d59bdf730e3c39fa59372d95515b4d41542ba5b9d25c97dea28500dc167c47"
+CHECKSUM_HASH = "fcfaf6cf0350a956f1c1973fdadf6917d60502e0aa239b83e55c0dea9f0d5897"
 CLOCKS = {
     "elapsed_ns": "Local file to selection",
     "catalog_ns": "Loaded table to selection",
@@ -45,6 +46,7 @@ def load_plan(folder, archived):
         # This binds the measured revision, native image, CPU and Python sources.
         # Later library revisions may change without rewriting the old experiment.
         require(study.digest(path) == PLAN_HASH and tiers == list(study.TIERS), "archived plan")
+        require(study.digest(folder / "SHA256SUMS") == CHECKSUM_HASH, "archive membership")
         require(
             (folder / "SHA256SUMS").read_text() == archive_checksums(folder, tiers),
             "raw archive checksum",
@@ -119,6 +121,9 @@ def summarize(folder=ARCHIVE):
             "versions": rows[0]["versions"],
             "counts": {k: s[k] for k in ("raw", "visits", "masked", "sources", "selected")},
             "clocks": {k: compare(samples(k)) for k in CLOCKS},
+            "setup": float(
+                np.median([(r["elapsed_ns"] - r["catalog_ns"]) / 1e9 for r in batches[2]])
+            ),
             "cpu": (np.median(samples("cpu_ns"), axis=1) / 1e9).tolist(),
             "mib": (np.max(samples("rss_kib"), axis=1) / 1024).tolist(),
         }
@@ -162,6 +167,16 @@ def report(plan, results):
                 record["decision"],
             ]
             yield "| " + " | ".join(fields) + " |"
+    yield "\n## Time before grouping\n"
+    yield "The first column of times is the median of the within-run differences"
+    yield "between elapsed and catalog time in C. It includes scope entry, local"
+    yield "reading, filtering and building the table. The budget divides the observed"
+    yield "A median by 100, without any adjustment for measurement uncertainty.\n"
+    yield "| Size | C before grouping (s) | Entire budget at 100× (s) |"
+    yield "|---|---:|---:|"
+    for t, data in results.items():
+        budget = data["clocks"]["elapsed_ns"]["seconds"][0] / 100
+        yield f"| {t} | {data['setup']:.5f} | {budget:.5f} |"
     yield "\n## Resource use\n"
     yield "Median process CPU seconds for the primary interval and maximum worker"
     yield "RSS in MiB through scope exit, excluding round zero. RSS includes imports"
@@ -173,8 +188,43 @@ def report(plan, results):
         yield f"| {t} | " + " | ".join(f"{v:.3f}" for v in items) + " |"
 
 
+def chart_records(results):
+    # Keep enough precision for the page and stable encoding across supported NumPy versions.
+    rows = {}
+    for name, row in results.items():
+        clocks = {}
+        for k, record in row["clocks"].items():
+            clocks[k] = {
+                f: [round(float(x), 9) for x in record[f]] for f in ("seconds", "control", "speed")
+            }
+            clocks[k]["decision"] = record["decision"]
+        rows[name] = {"counts": row["counts"], "clocks": clocks}
+    return json.dumps(rows, separators=(",", ":"))
+
+
+def chart(results, refresh=False):
+    path = HERE / "results.html"
+    prefix = '<script id="records" type="application/json">'
+    page = path.read_text()
+    require(page.count(prefix) == 1, "chart records")
+    start, rest = page.split(prefix)
+    block, tail = rest.split("</script>", maxsplit=1)
+    payload = chart_records(results)
+    if refresh:
+        path.write_text(start + prefix + payload + "</script>" + tail)
+    else:
+        require(payload == block, "chart drift")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=Path, default=ARCHIVE)
+    parser.add_argument("--refresh-chart", action="store_true")
     args = parser.parse_args()
-    print("\n".join(report(*summarize(args.jobs.resolve()))))
+    folder = args.jobs.resolve()
+    plan, results = summarize(folder)
+    if folder == ARCHIVE:
+        chart(results, args.refresh_chart)
+    elif args.refresh_chart:
+        parser.error("Only the archived measurements can populate the public chart")
+    print("\n".join(report(plan, results)))
