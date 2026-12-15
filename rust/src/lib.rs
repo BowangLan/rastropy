@@ -600,6 +600,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(table_runs::table_group_runs, module)?)?;
     module.add_function(wrap_pyfunction!(parquet::parquet_leaf, module)?)?;
     module.add_function(wrap_pyfunction!(parquet::visits::parquet_visits, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        parquet::visits::parquet_masked_visits,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(parquet::select_visits, module)?)?;
     module.add_function(wrap_pyfunction!(table_runs::table_gather_runs, module)?)?;
     module.add_function(wrap_pyfunction!(table::table_group_indices_multi, module)?)?;

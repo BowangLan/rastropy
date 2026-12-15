@@ -113,6 +113,41 @@ Astropy path for unrecognized callbacks. For eligible distinct IDs,
 the library computes each summary in visit order and sorts the much
 smaller result. No data are cached across reads.
 
+### Keeping rejected visits in place
+
+For grouped population variance or standard deviation the position of
+each missing observation can affect rounding. Use `masked=True` to keep
+every original slot of a qualifying record, including the hidden bits.
+The eligibility threshold still counts only good visits. The resulting
+`counts` are the original lengths of qualifying records. The concatenated
+`values` is a writable float32 NumPy masked array.
+
+```python
+import numpy as np
+from astropy.stats import mad_std, sigma_clipped_stats
+from rastropy import accelerate_tables
+from rastropy.table.lightcurve import read_lightcurves
+
+curves = read_lightcurves("part0.snappy.parquet", minimum=20, masked=True)
+visits = curves.to_table(unit="mag", description="PSF magnitude")
+with accelerate_tables(aggregate=True):
+    groups = visits.group_by("objectid").groups
+    raw = groups.aggregate(np.std)
+    robust = groups.aggregate(mad_std)
+    clipped = groups.aggregate(sigma_clipped_stats)
+```
+
+The reader and `to_table()` are extensions. The latter returns an
+independent original Astropy Table. The grouping and callbacks work
+with that table or with an existing table, including one read from FITS.
+With eligible integer keys and ordinary one-dimensional numeric
+MaskedColumn payloads, grouping gathers values and masks with the same
+stable permutation. Hard masks, masked keys and non-contiguous masks
+retain the original slicing and copying path. The [scatter guide](grouped-statistics.md#missing-visits)
+describes the callback limits. Without positional buffered reads, or
+if the compressed columns exceed the 96 MiB limit, the masked reader
+uses PyArrow. The default compact reader remains unchanged.
+
 The [measurements and validation](benchmarks/development248/REPORT.md)
 distinguish these two APIs.
 
@@ -151,10 +186,11 @@ and `QTable` provide native grouping without a scope.
 
 The direct copy implementation requires the ordinary grouping guards
 below plus Astropy 7.2.4 and NumPy 2.5.5, 4,096 through 32 million
-rows, unmasked C-contiguous ordinary numeric Columns, simple metadata,
+rows, C-contiguous ordinary numeric Columns, simple metadata,
 and at most 4,096 bytes per row per column. Integer key widths of 1,
-2, 4 and 8 bytes and either byte order are eligible. Other layouts,
-Quantity, masked and text payloads retain the previous construction
+2, 4 and 8 bytes and either byte order are eligible. The table must
+use unmasked keys and may include the soft-masked payloads described
+above. Other layouts, Quantity and text payloads retain the previous construction
 or use Astropy. See the [contract and checks](benchmarks/development247/PROOF.md).
 
 ## Sorting catalogs

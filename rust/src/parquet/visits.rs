@@ -2,7 +2,7 @@
 //! Every physical page is validated even when only a prefix is requested.
 
 use super::{
-    aligned, packed_indices, repetition, runs, take, Chunk, Page, Run, Visits, MAX_VALUES,
+    aligned, packed_indices, repetition, runs, take, Chunk, Page, Run, Vector, Visits, MAX_VALUES,
 };
 use numpy::{IntoPyArray, PyReadonlyArray1};
 use pyo3::prelude::*;
@@ -94,13 +94,15 @@ struct Selected {
     rows: Vec<i64>,
     counts: Vec<i64>,
     values: Vec<f32>,
+    missing: Vec<u8>,
     good: usize,
 }
 
 // A record may straddle several data pages. At each page end, row
-// identifies the next unfinished record. Its good magnitudes form a
-// provisional tail in values. Commit or discard only at the record end.
-fn gather(
+// identifies the next unfinished record. The provisional tail holds
+// either good magnitudes or all slots and their mask. Only the number
+// of good measurements determines whether the record can be committed.
+fn gather<const MASKED: bool>(
     chunk: Chunk<'_>,
     reps: &[u8],
     scratch: &mut Vec<u8>,
@@ -112,6 +114,7 @@ fn gather(
     let mut row = 0;
     let mut record_start = 0;
     let mut committed = 0;
+    let mut visible = 0;
     let mut decoded = Vec::new();
     let mut limit = 0;
     let mut candidates = 0;
@@ -124,6 +127,9 @@ fn gather(
     // Avoid resizing a partially filled magnitude vector at page boundaries.
     // Keep the reservation bounded for very sparse quality masks.
     out.values.reserve_exact(candidates.min(2_000_000));
+    if MASKED {
+        out.missing.reserve_exact(candidates.min(2_000_000));
+    }
     chunk.visit::<4>(mask.len(), Some(reps), scratch, |range, page| {
         let data = match page {
             Page::Plain(bytes) => bytes,
@@ -154,10 +160,20 @@ fn gather(
                 let lo = record_start.saturating_sub(range.start);
                 let hi = record_end.min(end) - range.start;
                 let vals = data[4 * lo..4 * hi].chunks_exact(4);
-                for (&flag, bytes) in valid[lo..hi].iter().zip(vals) {
-                    if flag != 0 {
-                        out.values
-                            .push(f32::from_le_bytes(bytes.try_into().unwrap()));
+                if MASKED {
+                    // Decode hidden payloads bit for bit, including signaling
+                    // NaNs. Validity is always 0 or 1, in Astropy True hides.
+                    let flags = &valid[lo..hi];
+                    visible += flags.iter().map(|&x| x as usize).sum::<usize>();
+                    out.missing.extend(flags.iter().map(|&x| x ^ 1));
+                    out.values
+                        .extend(vals.map(|bytes| f32::from_le_bytes(bytes.try_into().unwrap())));
+                } else {
+                    for (&flag, bytes) in valid[lo..hi].iter().zip(vals) {
+                        if flag != 0 {
+                            out.values
+                                .push(f32::from_le_bytes(bytes.try_into().unwrap()));
+                        }
                     }
                 }
             }
@@ -165,13 +181,18 @@ fn gather(
                 break;
             }
             let count = out.values.len() - committed;
-            if count >= minimum {
+            let accepted = if MASKED { visible } else { count };
+            if accepted >= minimum {
                 out.rows.push(row as i64);
                 out.counts.push(count as i64);
                 committed = out.values.len();
             } else {
                 out.values.truncate(committed);
+                if MASKED {
+                    out.missing.truncate(committed);
+                }
             }
+            visible = 0;
             row += 1;
             record_start = record_end;
         }
@@ -180,7 +201,7 @@ fn gather(
     (row == lengths.len() && record_start == limit).then_some(out)
 }
 
-fn select(
+fn select<const MASKED: bool>(
     lengths: &[i64],
     prefix: usize,
     minimum: usize,
@@ -208,7 +229,7 @@ fn select(
     filter::<4>(flags, &reps, &mut scratch, &mut mask, |bytes| {
         u32::from_le_bytes(bytes) == 0
     })?;
-    gather(
+    gather::<MASKED>(
         values,
         &reps,
         &mut scratch,
@@ -220,14 +241,12 @@ fn select(
 
 type Input<'py> = (PyReadonlyArray1<'py, u8>, bool, u8, usize);
 
-#[pyfunction]
-pub fn parquet_visits<'py>(
-    py: Python<'py>,
-    lengths: PyReadonlyArray1<'py, i64>,
+fn decode<const MASKED: bool>(
+    lengths: PyReadonlyArray1<'_, i64>,
     prefix: usize,
     minimum: usize,
-    columns: [Input<'py>; 4],
-) -> PyResult<Option<Visits<'py>>> {
+    columns: [Input<'_>; 4],
+) -> PyResult<Option<Selected>> {
     fn field<'a>(input: &'a Input<'_>) -> PyResult<Chunk<'a>> {
         Ok(Chunk {
             data: aligned(&input.0)?,
@@ -238,12 +257,57 @@ pub fn parquet_visits<'py>(
     }
     let [t, v, e, f] = &columns;
     let fields = [field(t)?, field(v)?, field(e)?, field(f)?];
+    Ok(select::<MASKED>(
+        aligned(&lengths)?,
+        prefix,
+        minimum,
+        fields,
+    ))
+}
+
+#[pyfunction]
+pub fn parquet_visits<'py>(
+    py: Python<'py>,
+    lengths: PyReadonlyArray1<'py, i64>,
+    prefix: usize,
+    minimum: usize,
+    columns: [Input<'py>; 4],
+) -> PyResult<Option<Visits<'py>>> {
     Ok(
-        select(aligned(&lengths)?, prefix, minimum, fields).map(|out| {
+        decode::<false>(lengths, prefix, minimum, columns)?.map(|out| {
             (
                 out.rows.into_pyarray(py),
                 out.counts.into_pyarray(py),
                 out.values.into_pyarray(py),
+                out.good,
+            )
+        }),
+    )
+}
+
+type MaskedVisits<'py> = (
+    Vector<'py, i64>,
+    Vector<'py, i64>,
+    Vector<'py, f32>,
+    Vector<'py, u8>,
+    usize,
+);
+
+#[pyfunction]
+pub fn parquet_masked_visits<'py>(
+    py: Python<'py>,
+    lengths: PyReadonlyArray1<'py, i64>,
+    prefix: usize,
+    minimum: usize,
+    columns: [Input<'py>; 4],
+) -> PyResult<Option<MaskedVisits<'py>>> {
+    Ok(
+        decode::<true>(lengths, prefix, minimum, columns)?.map(|out| {
+            (
+                out.rows.into_pyarray(py),
+                out.counts.into_pyarray(py),
+                out.values.into_pyarray(py),
+                out.missing.into_pyarray(py),
                 out.good,
             )
         }),

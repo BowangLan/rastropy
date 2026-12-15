@@ -181,7 +181,7 @@ def _encoded_group_keys(table, names):
 
 def _direct_plan(table, keys):
     """Describe stable runs or individual rows for a single output copy."""
-    from .grouped import _metadata_safe
+    from .grouped import _mask_bytes, _metadata_safe
 
     if (
         table.masked
@@ -191,10 +191,19 @@ def _direct_plan(table, keys):
         or not _metadata_safe(table)
     ):
         return None
-    for col in table.columns.values():
+    for name, col in table.columns.items():
+        if type(col) is _astropy.MaskedColumn:
+            if (
+                name in keys
+                or col.ndim != 1
+                or _mask_bytes(col) is None
+                or not vars(col)["_mask"].flags.c_contiguous
+            ):
+                return None
+        elif type(col) is not _astropy.Column:
+            return None
         if (
-            type(col) is not _astropy.Column
-            or col.dtype.kind not in "iufc"
+            col.dtype.kind not in "iufc"
             or col.dtype.metadata is not None
             or col.dtype.itemsize > (16 if col.dtype.kind == "c" else 8)
             or not col.flags.c_contiguous
@@ -218,6 +227,19 @@ def _direct_plan(table, keys):
 
 def _direct_group(table, keys, plan):
     starts, offsets, groups = plan
+
+    def gather(array):
+        if offsets is None:
+            return array[starts]
+        data = np.zeros(array.shape, dtype=array.dtype)
+        _native.table_gather_runs(
+            array.reshape(-1).view(np.uint8),
+            starts,
+            offsets,
+            data.reshape(-1).view(np.uint8),
+        )
+        return data
+
     with table.index_mode("discard_on_copy"):
         key_table = table.__class__([table[key] for key in keys], copy=False)
         # Preserve Astropy's normal slice and constructor metadata behavior
@@ -225,17 +247,28 @@ def _direct_group(table, keys, plan):
         out = table.__class__(table[np.empty(0, dtype=np.intp)])
         columns = []
         for col, template in zip(table.columns.values(), out.columns.values(), strict=True):
-            if offsets is None:
-                data = np.asarray(col)[starts]
-            else:
-                data = np.zeros(col.shape, dtype=col.dtype)
-                _native.table_gather_runs(
-                    np.asarray(col).reshape(-1).view(np.uint8),
-                    starts,
-                    offsets,
-                    data.reshape(-1).view(np.uint8),
+            data = gather(np.asarray(col))
+            if type(col) is _astropy.MaskedColumn:
+                # Gather raw values (including hidden bits) and the real mask
+                # with exactly the same spans. The Astropy constructor retains
+                # BaseColumn in the ownership chain and copies the mask.
+                rebuilt = _astropy.MaskedColumn(
+                    data,
+                    mask=gather(vars(col)["_mask"]),
+                    name=template.name,
+                    unit=template.unit,
+                    description=template.description,
+                    format=template.format,
+                    meta=template.meta,
+                    copy=False,
                 )
-            columns.append(template.copy(data=data))
+                # Assigning the default through fill_value narrows 1e20 to
+                # float32. Preserve Astropy's exact scalar dtype and lazy None.
+                rebuilt._fill_value = template._fill_value
+                rebuilt.info = template.info
+                columns.append(rebuilt)
+            else:
+                columns.append(template.copy(data=data))
         # Column.copy consults its parent length and can seed this lazy
         # cache on the temporary empty table. A fresh grouped result has none.
         vars(out).pop("_first_colname", None)

@@ -180,7 +180,7 @@ def test_threshold_sizes(n):
         "shuffled",
     ],
 )
-def test_ineligible_columns_use_existing_grouping(kind):
+def test_grouping_routes_with_mixed_columns(kind):
     def make():
         t = catalog(at.QTable if kind == "quantity" else at.Table)
         n = len(t)
@@ -213,8 +213,8 @@ def test_ineligible_columns_use_existing_grouping(kind):
     old = a.group_by(key)
     with rastropy.accelerate_tables(), calls() as c:
         new = b.group_by(key)
-    assert c["table_gather_runs"] == 0
     assert table_state(new, True) == table_state(old, True)
+    assert c["table_gather_runs"] == (5 if kind == "masked" and PINNED else 0)
 
 
 def test_singletons_merged_runs_and_disabled_context():
@@ -348,3 +348,105 @@ def test_original_unique_alias_remains_compatible():
         # Unchanged aliases invoke Astropy's own unique algorithm, which
         # in turn calls the scoped group_by. The direct shortcut is local.
         assert hits["table_gather_runs"] == 4
+
+
+def masked_catalog(cls, kind, dense):
+    t = catalog(cls)
+    n = len(t)
+    if dense:
+        t["id"] = np.arange(n) % 137
+    a = np.arange(n, dtype="f4")
+    a.view("u4")[::41] = 0x7FC0FA57
+    a.view("u4")[1::41] = 0x80000000
+    mask = np.arange(n) % 41 < 2
+    if kind == "none":
+        mask.fill(False)
+    if kind == "all":
+        mask.fill(True)
+    x = MaskedColumn(
+        a,
+        mask=mask,
+        name="mag",
+        description="measurement",
+        format=".4f",
+        meta={"source": ["g"]},
+    )
+    if cls in (at.Table, rt.Table):
+        x.unit = "mag"
+    if kind == "fill":
+        x.fill_value = -71.25
+    t["mag"] = x
+    t["flags"] = MaskedColumn(np.arange(n, dtype=">i4"), mask=~mask, fill_value=-1)
+    t["mag"].info.serialize_method["ecsv"] = "data_mask"
+    for key in ("mag", "flags"):
+        t[key].flags.writeable = False
+        t[key]._mask.flags.writeable = False
+    vars(t).pop("_first_colname", None)
+    return t
+
+
+@pytest.mark.parametrize("cls", [at.Table, at.QTable, rt.Table, rt.QTable])
+@pytest.mark.parametrize("kind", ["ordinary", "all", "none", "fill"])
+@pytest.mark.parametrize("dense", [True, False])
+def test_direct_masked_payload_gather(cls, kind, dense):
+    def observe(t, x):
+        state = check_output(t, x, True)
+        for key in ("mag", "flags"):
+            assert not np.shares_memory(x[key].mask, t[key].mask)
+            x[key].mask[1::3] = True
+            x[key][0] = 42
+        info = x["mag"].info.serialize_method.copy()
+        x["mag"].info.serialize_method["ecsv"] = "null_value"
+        x["mag"].fill_value = 77
+        return (
+            state,
+            info,
+            t["mag"].info.serialize_method.copy(),
+            input_state(t),
+            table_state(x, True),
+            pickle.dumps(x, protocol=5),
+        )
+
+    a, b = (masked_catalog(cls, kind, dense) for _ in range(2))
+    with rastropy.use_backend("astropy"):
+        expected = observe(a, a.group_by("id"))
+    ctx = rastropy.accelerate_tables() if cls in (at.Table, at.QTable) else nullcontext()
+    with ctx, calls() as hits:
+        out = b.group_by("id")
+    actual = observe(b, out)
+    assert actual == expected
+    if PINNED and not dense:
+        assert hits["table_gather_runs"] == 7
+        assert hits["table_group_indices"] == 0
+
+
+@pytest.mark.parametrize("mode", ["first", "last", "none"])
+def test_direct_unique_with_masked_payload(mode):
+    a, b = (masked_catalog(at.Table, "fill", False) for _ in range(2))
+    ref = at.unique(a, keys="id", keep=mode)
+    with calls() as hits:
+        got = rt.unique(b, keys="id", keep=mode)
+    assert check_output(a, ref, False) == check_output(b, got, False)
+    if PINNED:
+        assert hits["table_group_runs"] == 1
+
+
+@pytest.mark.parametrize("kind", ["hard", "strided", "vector", "masked_key"])
+def test_direct_masked_declines(kind):
+    def make():
+        t = masked_catalog(at.Table, "ordinary", False)
+        if kind == "hard":
+            t["mag"].harden_mask()
+        if kind == "strided":
+            t["mag"]._mask = np.repeat(t["mag"].mask, 2)[::2]
+        if kind == "vector":
+            t["vector"] = MaskedColumn(np.ones((len(t), 2)), mask=False)
+        if kind == "masked_key":
+            t["id"] = MaskedColumn(t["id"], mask=False)
+        return t
+
+    ref = make().group_by("id")
+    with rastropy.accelerate_tables(), calls() as hits:
+        got = make().group_by("id")
+    assert hits["table_gather_runs"] == 0
+    assert table_state(got, True) == table_state(ref, True)

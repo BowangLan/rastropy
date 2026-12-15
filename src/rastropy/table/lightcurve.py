@@ -17,6 +17,7 @@ from ._parquet import Unsupported, _chunk, _column, _footer, _local, _require
 
 _SELECT = _native.select_visits
 _VISITS = _native.parquet_visits
+_MASKED_VISITS = _native.parquet_masked_visits
 _MAX_BATCH = 96 << 20
 
 
@@ -28,6 +29,67 @@ class LightCurves(NamedTuple):
     values: np.ndarray
     raw_visits: int
     good_visits: int
+
+    def _validate(self, identifier, value):
+        if (
+            type(identifier) is not str
+            or type(value) is not str
+            or not identifier
+            or not value
+            or identifier == value
+        ):
+            raise ValueError("expected two distinct nonempty column names")
+        if (
+            any(type(x) is not np.ndarray or x.ndim != 1 for x in self[:2])
+            or type(self.values) not in (np.ndarray, np.ma.MaskedArray)
+            or self.values.ndim != 1
+            or self.ids.dtype != np.int64
+            or self.counts.dtype != np.int64
+            or self.values.dtype != np.float32
+            or len(self.ids) != len(self.counts)
+            or np.any(self.counts <= 0)
+            or np.any(self.counts > len(self.values))
+            or int(self.counts.sum()) != len(self.values)
+        ):
+            raise ValueError("inconsistent packed light curves")
+        if type(self.values) is np.ma.MaskedArray:
+            mask = self.values._mask
+            if (
+                type(mask) is not np.ndarray
+                or mask.dtype != np.bool_
+                or mask.shape != self.values.shape
+                or self.values.hardmask
+            ):
+                raise ValueError("expected a soft boolean mask with one entry per visit")
+
+    def to_table(
+        self,
+        *,
+        identifier="objectid",
+        value="mag",
+        meta=None,
+        column_meta=None,
+        unit=None,
+        description=None,
+        format=None,
+    ):
+        """Expand to an independent Astropy Table in file and measurement order."""
+        from astropy.table import Column, MaskedColumn, Table
+
+        self._validate(identifier, value)
+        cls = MaskedColumn if type(self.values) is np.ma.MaskedArray else Column
+        column = cls(
+            self.values,
+            name=value,
+            copy=True,
+            meta=column_meta,
+            unit=unit,
+            description=description,
+            format=format,
+        )
+        return Table(
+            {identifier: np.repeat(self.ids, self.counts), value: column}, meta=meta, copy=False
+        )
 
     def aggregate(
         self,
@@ -46,29 +108,12 @@ class LightCurves(NamedTuple):
         sorting. Repeated IDs, unknown callbacks and unsupported samples
         use ordinary Astropy grouping on the expanded visits.
         """
-        from astropy.table import Column, Table
+        from astropy.table import Column, MaskedColumn, Table
 
         from . import grouped
 
-        if (
-            type(identifier) is not str
-            or type(value) is not str
-            or not identifier
-            or not value
-            or identifier == value
-        ):
-            raise ValueError("expected two distinct nonempty column names")
-        if (
-            any(type(x) is not np.ndarray or x.ndim != 1 for x in self[:3])
-            or self.ids.dtype != np.int64
-            or self.counts.dtype != np.int64
-            or self.values.dtype != np.float32
-            or len(self.ids) != len(self.counts)
-            or np.any(self.counts <= 0)
-            or np.any(self.counts > len(self.values))
-            or int(self.counts.sum()) != len(self.values)
-        ):
-            raise ValueError("inconsistent packed light curves")
+        self._validate(identifier, value)
+        masked = type(self.values) is np.ma.MaskedArray
 
         def ordinary():
             record_dispatch("table.lightcurves.aggregate", "astropy")
@@ -112,7 +157,8 @@ class LightCurves(NamedTuple):
         keys = self.ids[order]
         if np.any(keys[1:] == keys[:-1]):
             return ordinary()
-        values = Column(self.values, name=value, copy=False)
+        cls = MaskedColumn if masked else Column
+        values = cls(self.values, name=value, copy=False)
         scores = grouped._reduce_column(values, indices, operation)
         if scores is None:
             return ordinary()
@@ -164,7 +210,7 @@ class _ReadBuffer:
         return columns
 
 
-def _native_block(reader, stream, end, group_index, indices, num, minimum, buffer):
+def _native_block(reader, stream, end, group_index, indices, num, minimum, buffer, masked):
     group = reader.metadata.row_group(group_index)
     args = (stream.fileno(), end, reader, group)
     ids = _column(*args, indices[0], "int64")
@@ -184,10 +230,17 @@ def _native_block(reader, stream, end, group_index, indices, num, minimum, buffe
         size = sum(spec.nbytes for spec in specs)
         if size <= _MAX_BATCH:
             columns = buffer.read(stream.fileno(), specs, size)
-            result = _VISITS(lengths, num, minimum, columns)
+            decode = _MASKED_VISITS if masked else _VISITS
+            result = decode(lengths, num, minimum, columns)
             _require(result is not None)
-            which, counts, values, good = result
+            if masked:
+                which, counts, data, missing, good = result
+                values = np.ma.MaskedArray(data, mask=missing.view(bool), copy=False)
+            else:
+                which, counts, values, good = result
             return LightCurves(ids[which], counts, values, raw, good)
+    # The individual leaf selector loses the hidden payloads.
+    _require(not masked)
     # Preserve leaf-at-a-time reads when a compressed batch is too large
     # or the platform lacks positional reads into a caller's buffer.
     arrays = []
@@ -199,7 +252,7 @@ def _native_block(reader, stream, end, group_index, indices, num, minimum, buffe
     return LightCurves(ids[which], counts, values, raw, good)
 
 
-def _arrow_block(reader, i, paths, names, num, minimum):
+def _arrow_block(reader, i, paths, names, num, minimum, masked):
     batch = reader.read_row_group(i, columns=paths, use_threads=False).slice(0, num)
     identifier, count, root, *fields = names
     ids = batch[identifier]
@@ -226,9 +279,11 @@ def _arrow_block(reader, i, paths, names, num, minimum):
     np.cumsum(valid, out=prefix[1:])
     sizes = np.diff(prefix[np.r_[0, lengths.cumsum()]])
     keep = sizes >= minimum
-    return LightCurves(
-        ids[keep], sizes[keep], v[valid & np.repeat(keep, lengths)], len(t), int(prefix[-1])
-    )
+    selected = np.repeat(keep, lengths)
+    if masked:
+        values = np.ma.MaskedArray(v[selected], mask=~valid[selected], copy=False)
+        return LightCurves(ids[keep], lengths[keep], values, len(t), int(prefix[-1]))
+    return LightCurves(ids[keep], sizes[keep], v[valid & selected], len(t), int(prefix[-1]))
 
 
 def read_lightcurves(
@@ -236,6 +291,7 @@ def read_lightcurves(
     *,
     minimum=1,
     limit=None,
+    masked=False,
     identifier="objectid",
     count="nepochs",
     group="lightcurve",
@@ -256,7 +312,10 @@ def read_lightcurves(
 
     The optional PyArrow dependency handles the footer and serves as
     reference for unsupported encodings. This function does not require
-    pandas. It returns `LightCurves` with ordinary, writable NumPy arrays.
+    pandas. By default only good visits are returned. With `masked=True`,
+    `counts` gives the original length of each qualifying record, and
+    `values` is a writable float32 MaskedArray with every rejected slot
+    hidden in place. Both modes use the same eligibility test and totals.
     """
     import pyarrow as pa
     import pyarrow.parquet as pq
@@ -265,6 +324,8 @@ def read_lightcurves(
         raise ValueError("minimum must be a positive int32")
     if limit is not None and (type(limit) is not int or limit < 0):
         raise ValueError("limit must be a nonnegative integer or None")
+    if type(masked) is not bool:
+        raise TypeError("masked must be a bool")
     names = (identifier, count, group, time, value, error, flags)
     if (
         any(type(x) is not str or not x or "." in x for x in names)
@@ -278,6 +339,7 @@ def read_lightcurves(
         and _local(path)
         and _native.select_visits is _SELECT
         and _native.parquet_visits is _VISITS
+        and (not masked or _native.parquet_masked_visits is _MASKED_VISITS)
         and _native.short_stack_fp_supported()
     )
     parts = []
@@ -303,14 +365,16 @@ def read_lightcurves(
             block = None
             if native:
                 try:
-                    block = _native_block(reader, stream, end, i, indices, num, minimum, buffer)
+                    block = _native_block(
+                        reader, stream, end, i, indices, num, minimum, buffer, masked
+                    )
                 except (Unsupported, OSError):
                     pass
             if block is None:
-                block = _arrow_block(reader, i, paths, names, num, minimum)
-                record_dispatch("table.read_lightcurves", "pyarrow")
+                block = _arrow_block(reader, i, paths, names, num, minimum, masked)
+                record_dispatch("table.read_lightcurves", "pyarrow", "masked" if masked else "")
             else:
-                record_dispatch("table.read_lightcurves", "rust")
+                record_dispatch("table.read_lightcurves", "rust", "masked" if masked else "")
             parts.append(block)
             remaining -= num
 
@@ -321,10 +385,18 @@ def read_lightcurves(
             else np.empty(0, dtype=dtype)
         )
 
+    if masked:
+        # np.concatenate on MaskedArray silently discards the mask. Join
+        # both buffers explicitly, including the empty result case.
+        data = np.concatenate([p.values.data for p in parts]) if parts else np.empty(0, "f4")
+        flags = np.concatenate([p.values.mask for p in parts]) if parts else np.empty(0, bool)
+        values = np.ma.MaskedArray(data, mask=flags, copy=False)
+    else:
+        values = join("values", "f4")
     return LightCurves(
         join("ids", "i8"),
         join("counts", "i8"),
-        join("values", "f4"),
+        values,
         sum(p.raw_visits for p in parts),
         sum(p.good_visits for p in parts),
     )

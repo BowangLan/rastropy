@@ -92,14 +92,19 @@ def write(
     return ids, t, mag, err, flags
 
 
-def check(path, arrays, lengths, minimum, limit, *, require_stream=True):
+def check(path, arrays, lengths, minimum, limit, *, require_stream=True, masked=False):
     ids, t, mag, err, flags = arrays
     n = int(lengths[:limit].sum())
     good = (np.isfinite(t) & np.isfinite(mag) & np.isfinite(err) & (err > 0) & (flags == 0))[:n]
     sums = np.zeros(len(lengths[:limit]), dtype="i8")
     np.add.at(sums, np.repeat(np.arange(len(sums)), lengths[:limit]), good)
     keep = sums >= minimum
-    expected = (ids[:limit][keep], sums[keep], mag[:n][good & np.repeat(keep, lengths[:limit])])
+    retained = np.repeat(keep, lengths[:limit])
+    expected = (
+        ids[:limit][keep],
+        lengths[:limit][keep] if masked else sums[keep],
+        mag[:n][retained if masked else good & retained],
+    )
     for backend in ("astropy", "auto"):
         with (
             use_backend(backend),
@@ -107,15 +112,18 @@ def check(path, arrays, lengths, minimum, limit, *, require_stream=True):
             warnings.catch_warnings(record=True) as w,
         ):
             warnings.simplefilter("always")
-            values = lc.read_lightcurves(path, limit=limit, minimum=minimum)
+            values = lc.read_lightcurves(path, limit=limit, minimum=minimum, masked=masked)
         assert not w
         if require_stream and _native.short_stack_fp_supported() and n:
             assert {k[1] for k in calls} == ({"rust"} if backend == "auto" else {"pyarrow"})
         assert values[3:] == (n, int(good.sum()))
+        if masked:
+            assert type(values.values) is np.ma.MaskedArray
+            assert values.values.mask.tobytes() == (~good[retained]).tobytes()
         for x, y in zip(values[:3], expected, strict=True):
             assert x.dtype == y.dtype and x.shape == y.shape
             assert x.flags.writeable and x.flags.c_contiguous
-            assert x.tobytes() == y.tobytes()
+            assert np.asarray(x).tobytes() == y.tobytes()
         assert all(not np.shares_memory(x, y) for x in values[:3] for y in values[:3] if x is not y)
     return values
 
@@ -127,7 +135,8 @@ def check(path, arrays, lengths, minimum, limit, *, require_stream=True):
 )
 @pytest.mark.parametrize("limit", [1, 4, 6, 12, None])
 @pytest.mark.parametrize("minimum", [1, 17, 1024, 20000])
-def test_cross_page_and_group_boundaries(tmp_path, codec, dictionary, limit, minimum):
+@pytest.mark.parametrize("masked", [False, True])
+def test_cross_page_and_group_boundaries(tmp_path, codec, dictionary, limit, minimum, masked):
     path = tmp_path / "mixed.parquet"
     lengths = np.array(
         [1, 23, 75, 8129, 1, 12004, 9, 21, 121, 547, 8111, 1, 1, 99, 100], dtype="i8"
@@ -138,6 +147,7 @@ def test_cross_page_and_group_boundaries(tmp_path, codec, dictionary, limit, min
         lengths,
         minimum,
         limit,
+        masked=masked,
     )
 
 
@@ -158,6 +168,7 @@ def test_generated_streams(tmp_path, sizes, seed, minimum, limit, dictionary, ba
     lengths = np.asarray(sizes, dtype="i8")
     data = write(path, lengths, dictionary=dictionary, group=7, batch_size=batch, seed=seed)
     check(path, data, lengths, minimum, limit)
+    check(path, data, lengths, minimum, limit, masked=True)
 
 
 def inputs(path, lengths):
@@ -179,6 +190,7 @@ def test_failed_admission_cannot_leak_a_prefix(tmp_path, bad, field):
     write(path, lengths)
     batch = inputs(path, lengths)
     assert _native.parquet_visits(lengths, 2, 5, batch) is not None
+    assert _native.parquet_masked_visits(lengths, 2, 5, batch) is not None
     parts = list(batch[field])
     if bad == "truncated":
         parts[0] = parts[0][:-1]
@@ -196,8 +208,11 @@ def test_failed_admission_cannot_leak_a_prefix(tmp_path, bad, field):
     if bad == "strided":
         with pytest.raises(ValueError, match="contiguous"):
             _native.parquet_visits(lengths, 2, 5, batch)
+        with pytest.raises(ValueError, match="contiguous"):
+            _native.parquet_masked_visits(lengths, 2, 5, batch)
     else:
         assert _native.parquet_visits(lengths, 2, 5, batch) is None
+        assert _native.parquet_masked_visits(lengths, 2, 5, batch) is None
 
 
 @pytest.mark.parametrize("issue", ["null", "offset"])
@@ -278,6 +293,7 @@ def test_reject_invalid_lengths_and_bounds(tmp_path, case):
     if case == "high":
         lengths[-1] += 1
     assert _native.parquet_visits(lengths, prefix, minimum, columns) is None
+    assert _native.parquet_masked_visits(lengths, prefix, minimum, columns) is None
 
 
 def test_cross_group_reuse_is_private(tmp_path, monkeypatch):
