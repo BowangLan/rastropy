@@ -1,0 +1,16 @@
+[project]
+name = "rastropy-m17-replay"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "reproject==0.21.0",
+  "astropy==7.2.4",
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "matplotlib==3.11.2",
+  "pyvo==1.10.0",
+  "shapely==2.2.0",
+]
+
+[tool.uv]
+package = false
