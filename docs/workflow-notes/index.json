@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "60406ddb5f7ef7ba721ebd15b59700228f62a2bf67cb86ff8d4d56c66ff7a4bd",
+    "sha256": "3ecd3ea761bb5e2f1c25f238a50b91e434fbd18d6c1531065a8d57e04c4bf37c",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -215,6 +215,11 @@
     "astroplan": {
       "path": "docs/benchmarks/development271/measurements.json",
       "sha256": "d1273533e3fb2eaffd0b095693f55659d2f94b407f7304135fe73e7296ed4fda"
+    },
+    "kepler": {
+      "path": "docs/benchmarks/development272/measurements.json",
+      "sha256": "d9cb9cf5888516d62937eac18cfbc211e705189812d2c61bb385350747768b36",
+      "individual_sha256": "b4c6b8b694b79785c3d38f9773016177dbdafcce9414c00ceefdb1ec8be96f4f"
     }
   }
 ]

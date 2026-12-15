@@ -128,6 +128,13 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For transits, `uv run python -m rastropy --scope transit-search --audit search.py`
+accelerates eligible Astropy box least squares searches. The
+[Kepler-69 and ZTF study](docs/benchmarks/development272/README.md)
+compares a complete Lightkurve notebook and searches on 32 observed
+light curves. The two stock timings varied too much to establish a
+speedup for the notebook or survey batches.
+
 For observing plans, `uv run python -m rastropy --scope observing plan.py`
 reuses exact dates across a full night and short exposure checks.
 The [Astroplan study](docs/benchmarks/development271/README.md) records

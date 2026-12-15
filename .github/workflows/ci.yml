@@ -81,6 +81,14 @@ jobs:
           uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_schedule_grids.py
           uv run --locked --no-sync python "$consumer/../report.py"
           node "$consumer/../check_chart.mjs"
+      - name: Check Astropy transit searches and recorded Kepler and ZTF outputs
+        run: |
+          study=docs/benchmarks/development272
+          upstream=docs/benchmarks/development215/upstream.py
+          uv run --no-sync --locked python "$upstream" "$RUNNER_TEMP/bls-stock.json"
+          uv run --no-sync --locked python "$upstream" "$RUNNER_TEMP/bls-scoped.json" --candidate
+          PYTHONPATH="$PWD" uv run --no-sync --locked python "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

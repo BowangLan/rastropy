@@ -363,7 +363,16 @@ def comparisons(data):
     return rows
 
 
-def report(data):
+def search_limits(note):
+    """Hold all work outside the two search cells fixed in each stock run."""
+    samples = [r["samples"][role] for r in note["rounds"][1:] for role in ROLES[:2]]
+    return [
+        float(np.median([s[key] / (s[key] - s["search_cell_ns"]) for s in samples]))
+        for key in ("elapsed_ns", "summed_cell_ns")
+    ]
+
+
+def report(data, stars=None):
     lines = [
         "# Kepler-69 and ZTF transit searches",
         "",
@@ -381,6 +390,17 @@ def report(data):
             f"| {np.median(r['b']) / 1e9:.5f} | {r['ratio']:.3f} "
             f"| {r['lo']:.3f}–{r['hi']:.3f} | {rss} | {r['status']} |"
         )
+    if "notebook" in data:
+        process, cells = search_limits(data["notebook"])
+        lines += [
+            "",
+            "## What if both search cells took zero time?",
+            "",
+            "For each timed stock process, divide its elapsed time by the time left",
+            "after removing both search cells, including their plots. The median of",
+            f"the ten ratios is {process:.2f}×. Restricting the same calculation to the",
+            f"17 cells gives {cells:.2f}×. These estimates assume all other costs stay fixed.",
+        ]
     if "survey" in data:
         lines += [
             "",
@@ -395,6 +415,24 @@ def report(data):
                 f"| {tier} | {v['targets']} | {v['observations']:,} | {v['trials']:,} "
                 f"| {v['sparse_periods']:,} | {v['reference_windows']:,} |"
             )
+    if stars is not None:
+        control, lo, hi = stars["stock_over_control"]
+        ratio, start, end = stars["stock_over_rust"]
+        status = "inconclusive"
+        if stars["stable"]:
+            status = "faster" if stars["faster"] else "no gain established"
+        lines += [
+            "",
+            "## Separate per-star experiment",
+            "",
+            "Each of 32 stars received three calls per arm in one warm process.",
+            "Intervals resample stars and describe this sample only.",
+            "",
+            f"* Median stock/control ratio of {control:.3f}× with 95% interval {lo:.3f}–{hi:.3f}×.",
+            f"* Median stock/Rastropy ratio of {ratio:.3f}× with 95% interval "
+            f"{start:.3f}–{end:.3f}× ({status}).",
+            f"* {stars['at_least_100']} of 32 point estimates reached 100×.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -409,7 +447,14 @@ def main():
         with args.save.open("x") as f:
             json.dump(data, f, indent=1, allow_nan=False)
             f.write("\n")
-    text = report(data)
+    stars = None
+    if "survey" in data and "super" in data["survey"]["series"]:
+        folder = args.fresh / "survey" if args.fresh else HERE
+        summarize = runpy.run_path(str(HERE / "individual.py"))["summarize"]
+        stars = summarize(read(folder / "individual.json"), data["survey"])
+        if not args.fresh:
+            validate(stars == read(folder / "individual-summary.json"), "per-star summary")
+    text = report(data, stars)
     if not args.fresh:
         validate(text == (HERE / "REPORT.md").read_text(), "archived report differs")
     print(text, end="")

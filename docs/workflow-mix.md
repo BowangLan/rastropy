@@ -669,7 +669,16 @@ a new workflow vote.
 
 ## Kepler-69 timing update
 
-The [offline Lightkurve timing study](benchmarks/development215/REPORT.md)
+The [new Lightkurve replay](benchmarks/development272/README.md)
+checks all 17 code cells and nine plots in 18 fresh processes. Every
+recorded scientific comparison matched. The median process took
+97.94 s with Astropy and 62.36 s with Rastropy. The two Astropy runs
+failed the control stability check, so the speed comparison remains
+inconclusive. The 32 ZTF searches in that study test sparse sampling
+and receive no additional weight. The project count stays at zero of ten
+with a qualified 100× gain.
+
+The [previous Lightkurve timing study](benchmarks/development215/REPORT.md)
 compares all 17 cells against two fresh Astropy controls in five measured
 rounds after a warmup. All recorded observations matched. The control
 interval extended beyond ±5%, and the observed fresh-process ratio was

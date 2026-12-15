@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transit searches on Kepler-69 and ZTF</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#192838,#e5eef5));
+ --quiet:var(--muted-foreground,light-dark(#526272,#afc0d0));
+ --line:var(--border,light-dark(#cfd9e2,#3f4e5c));
+ --shade:var(--secondary,light-dark(#eff4f8,#202e39));
+ --stock:var(--chart-1,light-dark(#426390,#abccff));
+ --previous:var(--chart-4,light-dark(#b06618,#e7b16e));
+ --rust:var(--chart-2,light-dark(#007465,#52d4bc));
+ font:14px/1.36 var(--font-sans,system-ui,sans-serif);
+}
+*{box-sizing:border-box}
+body{max-width:860px;margin:0 auto;color:var(--ink);font-variant-numeric:tabular-nums}
+header,.legend,summary,.insight{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header{flex-wrap:wrap;margin-bottom:6px}
+h1,h2,p{margin:0}
+h1{font-size:18px;letter-spacing:-.03em;font-weight:640}
+h2{font-size:15px;font-weight:620;letter-spacing:-.015em}
+.legend,.hint,.note,footer{font-size:12px;color:var(--quiet)}
+.legend{justify-content:start;flex-wrap:wrap;gap:5px 13px}
+.legend i{display:inline-block;background:var(--rust);height:9px;width:16px;margin-right:5px;border-radius:2px}
+.legend .scatter{border-radius:50%;height:6px;width:6px;background:var(--ink);vertical-align:2px}
+section{border-top:1px solid var(--line);padding:13px 0 12px}
+select{background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit;font-size:12px;padding:5px 22px 5px 8px}
+option{background:var(--popover,Canvas);color:var(--popover-foreground,CanvasText)}
+:focus-visible{outline:2px solid var(--ring,var(--rust));outline-offset:2px}
+.hint{margin:0 0 9px}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 79px;align-items:center;gap:9px;height:29px;font-size:13px}
+.bar{display:block;position:relative;height:21px;background:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:25% 100%;border-right:1px solid var(--line)}
+.bar span{position:absolute;left:0;top:3px;height:15px;border-right:2px solid var(--c);background:color-mix(in srgb,var(--c) 31%,transparent)}
+.bar i{position:absolute;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:var(--c)}
+.bar b{position:absolute;top:-1px;height:23px;border-left:1px solid var(--c)}
+.val{text-align:right;font-weight:570}
+.latest{font-weight:650}
+.insight{margin:9px 0 3px;justify-content:start;flex-wrap:wrap;font-size:13px;gap:4px 12px}
+.insight strong{font-size:18px;letter-spacing:-.02em}
+
+.note{margin:0}
+footer{border-top:1px solid var(--line);padding:10px 0 4px}
+@media(max-width:510px){
+ .row{grid-template-columns:84px minmax(0,1fr) 65px;gap:5px;font-size:12px}
+ h1{font-size:16px} h2{font-size:14px}
+ .insight{font-size:12px;gap:3px 9px}.insight strong{font-size:16px}
+ select{padding:5px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Transit search timings</h1>
+<div class="legend"><span><i></i>Median seconds</span><span><i class="scatter"></i>One run</span></div>
+</header>
+<section>
+<header><h2>Kepler-69 · Lightkurve</h2>
+<select id="clock" aria-label="Kepler clock">
+<option value="Notebook">Full process</option>
+<option value="All cells">17 code cells</option>
+<option value="Search cells">2 search cells</option>
+</select></header>
+<div id="kepler" aria-live="polite"></div>
+</section>
+<section>
+<header><h2>ZTF · Eclipse search</h2>
+<select id="tier" aria-label="ZTF sample size">
+<option value="medium">1 star</option><option value="large">8 stars</option><option value="super" selected>32 stars</option>
+</select></header>
+<div id="survey" aria-live="polite"></div>
+</section>
+<footer>Both controls run stock Astropy. A stock interval extending outside the 0.95–1.05 control range makes a timing result inconclusive. The survey has no weight in the ten-project target.</footer>
+<script type="application/json" id="records">[{"name":"Notebook","base":"reference","arm":"control","a":[101661569318,89843533218,87910709230,103857531754,97938738854],"b":[92445896057,88336016693,90953776970,96290363742,92659092524],"rss":null,"ratio":1.0594168376453752,"lo":0.9665427006840659,"hi":1.0996872079136735,"status":"unstable"},{"name":"Notebook","base":"reference","arm":"candidate","a":[101661569318,89843533218,87910709230,103857531754,97938738854],"b":[62355629947,54307883208,62058634712,64627628022,69226903516],"rss":null,"ratio":1.5706478939791697,"lo":1.4147496692722072,"hi":1.6543368643903489,"status":"inconclusive"},{"name":"All cells","base":"reference","arm":"control","a":[69992807385,65016858942,62775115467,69677398170,70146954252],"b":[63215424801,62508977561,64116989320,66758331094,66433234652],"rss":null,"ratio":1.086722862520083,"lo":0.9790714775096055,"hi":1.1072108999557462,"status":"unstable"},{"name":"All cells","base":"reference","arm":"candidate","a":[69992807385,65016858942,62775115467,69677398170,70146954252],"b":[30679245770,30274256939,34278495935,35963856825,40889344086],"rss":null,"ratio":2.0326853985111994,"lo":1.7155314133791018,"hi":2.281438334883811,"status":"inconclusive"},{"name":"Search cells","base":"reference","arm":"control","a":[42921767272,38983665429,37741152933,42300276398,41834286415],"b":[37164453239,37480258091,39115302935,40878992184,40587373294],"rss":null,"ratio":1.0695120138662426,"lo":0.9648692481230812,"hi":1.1549145361018882,"status":"unstable"},{"name":"Search cells","base":"reference","arm":"candidate","a":[42921767272,38983665429,37741152933,42300276398,41834286415],"b":[7542917617,7401884916,9854844443,8438109697,9832725634],"rss":null,"ratio":4.957779398136212,"lo":3.829705598225646,"hi":5.690340190812136,"status":"inconclusive"},{"name":"medium","base":"stock","arm":"control","a":[982137504,1025052688,630410412,729768513,1424523505,825716392,654413014,1027523828],"b":[910234365,767066338,696031172,977139561,849058031,707614099,734474429,726639116],"rss":59.41015625,"ratio":1.2039992091669929,"lo":0.8741099800379211,"hi":1.4106764491880175,"status":"unstable"},{"name":"medium","base":"stock","arm":"previous","a":[982137504,1025052688,630410412,729768513,1424523505,825716392,654413014,1027523828],"b":[254569513,237194296,262280735,691780081,300679254,456414497,257381241,241581899],"rss":63.0234375,"ratio":3.4789035555682064,"lo":1.809137083566388,"hi":4.243085646081456,"status":"inconclusive"},{"name":"medium","base":"stock","arm":"current","a":[982137504,1025052688,630410412,729768513,1424523505,825716392,654413014,1027523828],"b":[16821044,17311837,18008353,16711520,36671253,16504585,36146275,19243991],"rss":62.91796875,"ratio":51.18471605050822,"lo":25.007471668934073,"hi":59.211087072966315,"status":"inconclusive"},{"name":"medium","base":"previous","arm":"current","a":[254569513,237194296,262280735,691780081,300679254,456414497,257381241,241581899],"b":[16821044,17311837,18008353,16711520,36671253,16504585,36146275,19243991],"rss":62.91796875,"ratio":14.71288733158004,"lo":8.25843068992949,"hi":27.311369462502512,"status":"inconclusive"},{"name":"large","base":"stock","arm":"control","a":[8518997648,7695047171,9138258492,7443946947,8069505805,7620111402,7685017562,7599928284],"b":[9468292112,8736985634,7786353704,7398929778,8451582966,8167973495,7943123841,7663120711],"rss":60.30859375,"ratio":0.9546255237769237,"lo":0.8953680030110245,"hi":1.055154376572629,"status":"unstable"},{"name":"large","base":"stock","arm":"previous","a":[8518997648,7695047171,9138258492,7443946947,8069505805,7620111402,7685017562,7599928284],"b":[2235082996,2639369308,2170549512,1980342237,2522873114,1955189569,2532171941,2137711723],"rss":63.1484375,"ratio":3.4910003739694577,"lo":3.0389117920488005,"hi":3.8673210407498653,"status":"inconclusive"},{"name":"large","base":"stock","arm":"current","a":[8518997648,7695047171,9138258492,7443946947,8069505805,7620111402,7685017562,7599928284],"b":[295486332,337560827,278382876,276607791,327053058,313473125,277916304,310131850],"rss":62.93359375,"ratio":25.395645623136197,"lo":24.011609737739636,"hi":29.12184300265653,"status":"inconclusive"},{"name":"large","base":"previous","arm":"current","a":[2235082996,2639369308,2170549512,1980342237,2522873114,1955189569,2532171941,2137711723],"b":[295486332,337560827,278382876,276607791,327053058,313473125,277916304,310131850],"rss":62.93359375,"ratio":7.274604097008435,"lo":6.6036258931385206,"hi":8.799656491289657,"status":"inconclusive"},{"name":"super","base":"stock","arm":"control","a":[31104057863,29102542659,29560301852,28021056675,26011341742,25202987366,30994080203,27606009208],"b":[29640466554,27648449626,30031056649,27563613716,26921864603,28795005761,25869963134,27319170054],"rss":63.69140625,"ratio":1.0346217090304952,"lo":0.942234003495866,"hi":1.1161303971364454,"status":"unstable"},{"name":"super","base":"stock","arm":"previous","a":[31104057863,29102542659,29560301852,28021056675,26011341742,25202987366,30994080203,27606009208],"b":[9991279205,9431496042,8060056109,7637431185,9995076487,8220455696,8592338925,9824089870],"rss":66.2265625,"ratio":3.169336572299297,"lo":2.7288711554712193,"hi":3.6071761686239583,"status":"inconclusive"},{"name":"super","base":"stock","arm":"current","a":[31104057863,29102542659,29560301852,28021056675,26011341742,25202987366,30994080203,27606009208],"b":[974079199,877612050,917279337,956951253,1046184264,964237705,979590271,941090717],"rss":66.09765625,"ratio":29.73346223760672,"lo":26.97606783796118,"hi":31.87530240341371,"status":"inconclusive"},{"name":"super","base":"previous","arm":"current","a":[9991279205,9431496042,8060056109,7637431185,9995076487,8220455696,8592338925,9824089870],"b":[974079199,877612050,917279337,956951253,1046184264,964237705,979590271,941090717],"rss":66.09765625,"ratio":9.381604496500547,"lo":8.474185601164589,"hi":10.371673934996547,"status":"inconclusive"}]</script>
+<script>
+const records=JSON.parse(document.getElementById('records').textContent);
+const fixed=(n)=>n.toFixed(n>=10?2:3);
+const ns=(n)=>fixed(n/1e9)+' s';
+const fmt=(n)=>n.toFixed(2);
+function median(x) {
+ const a=[...x].sort((v,w)=>v-w);
+ return (a[(a.length-1)>>1]+a[a.length>>1])/2;
+}
+function render(id,key){
+ const rows=records.filter(r=>r.name===key);
+ const control=rows[0],rust=rows.find(r=>r.arm==='candidate'||(r.base==='stock'&&r.arm==='current'));
+ const data=[['Astropy',control.a,'stock'],['Control',control.b,'stock']];
+ if (id==='survey') data.push(['Prior Rust',rows[1].b,'previous']);
+ data.push(['Rastropy',rust.b,'rust']);
+ const xmax=Math.max(...data.flatMap(([,times])=>times))*1.04;
+ const details={'Notebook':'Launch through shutdown, with 17 cells, 9 plots and state capture.',
+ 'All cells':'Total cell execution time, excluding startup and observer snapshots.',
+ 'Search cells':'Two 10,000-period searches including their plots.',
+ medium:'77 visits',large:'1,253 visits',super:'4,144 visits'};
+ const hint=details[key]+(id==='survey'?' · 2,048 trial periods per star · 5 durations':'');
+ const bars=data.map(([name,times,color])=>{
+    const len=median(times)/xmax*100;
+    const dots=times.map((t,i)=>'<i style="left:'+t/xmax*100+'%;top:'+(22+(i%4)*19)+'%" title="Round '+(i+1)+' · '+ns(t)+'"></i>').join('');
+    return '<div class="row '+(color==='rust'?'latest':'')+'" style="--c:var(--'+color+')"><span>'+name+'</span><span class="bar" aria-hidden="true"><span style="width:'+len+'%"></span>'+dots+'</span><span class="val">'+ns(median(times))+'</span></div>';
+ }).join('');
+ const outcome=control.status==='unstable'?'Inconclusive':id==='kepler'?'Replay only':rust.status==='faster'?'Faster':'No gain established';
+ const interval=(r)=>fmt(r.lo)+'–'+fmt(r.hi);
+ const summary='<div class="insight"><strong>'+fmt(rust.ratio)+'×</strong><span>Astropy / Rastropy</span><span>95% interval '+interval(rust)+'×</span></div>';
+ const status='<p class="note">'+outcome+' · Control interval '+control.lo.toFixed(3)+'–'+control.hi.toFixed(3)+' · '+control.a.length+' paired rounds</p>';
+ document.getElementById(id).innerHTML='<p class="hint">'+hint+'</p>'+bars+summary+status;
+}
+function setup(selector,id) {
+ const menu=document.getElementById(selector);
+ const update=()=>render(id,menu.value);
+ menu.addEventListener('change',update);
+ update();
+}
+setup('clock','kepler');
+setup('tier','survey');
+</script>
+</body>
+</html>

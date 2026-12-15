@@ -54,6 +54,10 @@ def links(tracked):
         BENCH / "development271/README.md",
         BENCH / "development271/REPORT.md",
         BENCH / "development271/METHOD.md",
+        BENCH / "development272/README.md",
+        BENCH / "development272/REPORT.md",
+        BENCH / "development272/METHOD.md",
+        BENCH / "development272/PROOF.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -102,7 +106,49 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
+    project = next(p for p in projects if p["id"] == "lightkurve-kepler69-transits")
+    selected = next(p for p in original["projects"] if p["id"] == project["id"])
+    check_kepler(tracked, edition["kepler"], project, selected)
     return len(editions), votes
+
+
+def check_kepler(tracked, edition, project, selected):
+    """Verify Kepler-69 process medians without counting survey cases or nested clocks."""
+    from statistics import median
+
+    path = BENCH / "development272/measurements.json"
+    check(path in tracked and ROOT / edition["path"] == path, "transit archive")
+    check(sha(path) == edition["sha256"], "transit digest")
+    individual = path.with_name("individual.json")
+    check(individual in tracked and sha(individual) == edition["individual_sha256"], "ZTF stars")
+    source = selected["recipe"]["source"]
+    result = project["controlled_replay"]
+    check(result["measurements"] == edition["path"], "Kepler ledger")
+    original = BENCH / "development215/notebook" / Path(source["path"]).name
+    check(original in tracked and sha(original) == source["sha256"], "Kepler source")
+    check(result["upstream_commit"] == source["ref"], "Kepler revision")
+    data = load(path)
+    rounds = data["notebook"]["rounds"]
+    check(len(rounds) == 6 and rounds[0]["warmup"], "Kepler warmup")
+    check(data["survey"]["plan"]["source"] == result["survey_commit"], "survey revision")
+    times = {}
+    for role in ("reference", "control", "candidate"):
+        samples = [r["samples"][role] for r in rounds if not r["warmup"]]
+        check(len(samples) == result["rounds"] == 5, "Kepler rounds")
+        check(all(len(r["cell_wall_ns"]) == 17 for r in samples), "Kepler cells")
+        times[role] = median(r["elapsed_ns"] for r in samples) / 1e9
+    for group in rounds:
+        check(len({r["observation"] for r in group["samples"].values()}) == 1, "Kepler state")
+        check(set(group["checks"]) == {"reference", "control"}, "Kepler checks")
+        for item in group["checks"].values():
+            check(item["selected_observations_match"], "Kepler mismatch")
+            check(item["inline_pngs_reference"] == 9, "Kepler plots")
+            check(not item["speed_qualified"] and not item["full_state_proven"], "scope")
+        trial = group["samples"]["candidate"]
+        check(trial["transit"] == dict(accepted=2, declined=0, restored=True), "Kepler route")
+        check(trial["native"] == data["survey"]["plan"]["native"]["current"], "Kepler native")
+    check(times == result["median_process_s"], "Kepler process times")
+    check(not project["qualified_100x_vote"], "Kepler vote")
 
 
 def check_astroplan(tracked, edition, project, selected):
