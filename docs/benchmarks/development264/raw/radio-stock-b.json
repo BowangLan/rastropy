@@ -1,0 +1,3642 @@
+{
+  "affinity": [
+    0
+  ],
+  "backend": "stock",
+  "lock": "20b2e924451445226827986d5b62538fb98b91a9174fd9ef3160043c5633b827",
+  "python": "3.12.16",
+  "rss_kib": 751788,
+  "runner": "7bfae5b4431edc41d96e72c4cb8a66ae61472e3d158d5390da2c23f3c1440239",
+  "runs": [
+    {
+      "dispatch": [],
+      "hhli": false,
+      "iteration": 0,
+      "ns": {
+        "hi": 749377844,
+        "map": 541,
+        "render_exit": 698303106,
+        "total": 1447681491
+      },
+      "observed": {
+        "closed": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "stdout": "e63c3540e55f1522e0e884b7564bd50c287146bd2c49c6b8e030eadb16f1d471",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": true,
+      "iteration": 0,
+      "ns": {
+        "hi": 510403558,
+        "map": 3888148903,
+        "render_exit": 12073421108,
+        "total": 16471973569
+      },
+      "observed": {
+        "_": {
+          "c_order": "1602a286615c3b67859d7e93a0da2fdea555eeb49cd366fc9dd789f4f79e8f54",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "alias": true,
+        "closed": true,
+        "closed_hhli": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "herschel_data_nonans": {
+          "c_order": "03333d3135b5b30b6a39cbb1f6613e4c2b61cd79d236fbf53ab33825a60647fc",
+          "dtype": ">f8",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            19256,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "himage_nan_locs": {
+          "c_order": "067983ef9da258bef617eb6a46b5f1a50dd55ebc8e3fb7f8ad20f145d4291f59",
+          "dtype": "|b1",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            2407,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "image_nan_locs": {
+          "c_order": "b5acab2b64945936344877a71495f651ecf698341c1b498444520737ed023d06",
+          "dtype": "|b1",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            57,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "input_unit": "Jy/beam",
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "out_header": "a7ff13b154137e6b03fea4b23b37526ec94305ee2d6f5e01fb9c890ac3a7cdce",
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "6d38b019180cbfe7d52e7a28180af43bc8d21c9530bd7cf0203e6fa42395a309",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "642d9bc01f7137b09a1b1f036be82e6770bfd3f30dc6f43c894aea1bd29f24c5",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "0b48e8a4843f6b5b41f4206b3d322c313bc3e08d929f3baef71ba440b8c04182",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "rescaled_herschel_data_nonans": {
+          "c_order": "ead1f9db7b0ab9e34eacc04accc49b14413f4b455531a0316c46a5bf79b2151a",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "stdout": "23cc68a343dc6c8ad4d3e07a23f24a1caeabc328149d0366e7810fb026b3132f",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": true,
+      "iteration": 1,
+      "ns": {
+        "hi": 482479866,
+        "map": 3206230158,
+        "render_exit": 11204064973,
+        "total": 14892774997
+      },
+      "observed": {
+        "_": {
+          "c_order": "1602a286615c3b67859d7e93a0da2fdea555eeb49cd366fc9dd789f4f79e8f54",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "alias": true,
+        "closed": true,
+        "closed_hhli": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "herschel_data_nonans": {
+          "c_order": "03333d3135b5b30b6a39cbb1f6613e4c2b61cd79d236fbf53ab33825a60647fc",
+          "dtype": ">f8",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            19256,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "himage_nan_locs": {
+          "c_order": "067983ef9da258bef617eb6a46b5f1a50dd55ebc8e3fb7f8ad20f145d4291f59",
+          "dtype": "|b1",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            2407,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "image_nan_locs": {
+          "c_order": "b5acab2b64945936344877a71495f651ecf698341c1b498444520737ed023d06",
+          "dtype": "|b1",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            57,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "input_unit": "Jy/beam",
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "out_header": "a7ff13b154137e6b03fea4b23b37526ec94305ee2d6f5e01fb9c890ac3a7cdce",
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "6d38b019180cbfe7d52e7a28180af43bc8d21c9530bd7cf0203e6fa42395a309",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "642d9bc01f7137b09a1b1f036be82e6770bfd3f30dc6f43c894aea1bd29f24c5",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "0b48e8a4843f6b5b41f4206b3d322c313bc3e08d929f3baef71ba440b8c04182",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "rescaled_herschel_data_nonans": {
+          "c_order": "ead1f9db7b0ab9e34eacc04accc49b14413f4b455531a0316c46a5bf79b2151a",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "stdout": "23cc68a343dc6c8ad4d3e07a23f24a1caeabc328149d0366e7810fb026b3132f",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": false,
+      "iteration": 1,
+      "ns": {
+        "hi": 700403690,
+        "map": 531,
+        "render_exit": 834116027,
+        "total": 1534520248
+      },
+      "observed": {
+        "closed": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "stdout": "e63c3540e55f1522e0e884b7564bd50c287146bd2c49c6b8e030eadb16f1d471",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": false,
+      "iteration": 2,
+      "ns": {
+        "hi": 763759849,
+        "map": 591,
+        "render_exit": 638617389,
+        "total": 1402377829
+      },
+      "observed": {
+        "closed": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "stdout": "e63c3540e55f1522e0e884b7564bd50c287146bd2c49c6b8e030eadb16f1d471",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": true,
+      "iteration": 2,
+      "ns": {
+        "hi": 953877395,
+        "map": 3739110320,
+        "render_exit": 10794379659,
+        "total": 15487367374
+      },
+      "observed": {
+        "_": {
+          "c_order": "1602a286615c3b67859d7e93a0da2fdea555eeb49cd366fc9dd789f4f79e8f54",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "alias": true,
+        "closed": true,
+        "closed_hhli": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "herschel_data_nonans": {
+          "c_order": "03333d3135b5b30b6a39cbb1f6613e4c2b61cd79d236fbf53ab33825a60647fc",
+          "dtype": ">f8",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            19256,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "himage_nan_locs": {
+          "c_order": "067983ef9da258bef617eb6a46b5f1a50dd55ebc8e3fb7f8ad20f145d4291f59",
+          "dtype": "|b1",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            2407,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "image_nan_locs": {
+          "c_order": "b5acab2b64945936344877a71495f651ecf698341c1b498444520737ed023d06",
+          "dtype": "|b1",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            57,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "input_unit": "Jy/beam",
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "out_header": "a7ff13b154137e6b03fea4b23b37526ec94305ee2d6f5e01fb9c890ac3a7cdce",
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "6d38b019180cbfe7d52e7a28180af43bc8d21c9530bd7cf0203e6fa42395a309",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "642d9bc01f7137b09a1b1f036be82e6770bfd3f30dc6f43c894aea1bd29f24c5",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "0b48e8a4843f6b5b41f4206b3d322c313bc3e08d929f3baef71ba440b8c04182",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "rescaled_herschel_data_nonans": {
+          "c_order": "ead1f9db7b0ab9e34eacc04accc49b14413f4b455531a0316c46a5bf79b2151a",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "stdout": "23cc68a343dc6c8ad4d3e07a23f24a1caeabc328149d0366e7810fb026b3132f",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": true,
+      "iteration": 3,
+      "ns": {
+        "hi": 420140565,
+        "map": 2378484881,
+        "render_exit": 12012514536,
+        "total": 14811139982
+      },
+      "observed": {
+        "_": {
+          "c_order": "1602a286615c3b67859d7e93a0da2fdea555eeb49cd366fc9dd789f4f79e8f54",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "alias": true,
+        "closed": true,
+        "closed_hhli": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "herschel_data_nonans": {
+          "c_order": "03333d3135b5b30b6a39cbb1f6613e4c2b61cd79d236fbf53ab33825a60647fc",
+          "dtype": ">f8",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            19256,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "himage_nan_locs": {
+          "c_order": "067983ef9da258bef617eb6a46b5f1a50dd55ebc8e3fb7f8ad20f145d4291f59",
+          "dtype": "|b1",
+          "finite": 5153387,
+          "shape": [
+            2141,
+            2407
+          ],
+          "strides": [
+            2407,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "image_nan_locs": {
+          "c_order": "b5acab2b64945936344877a71495f651ecf698341c1b498444520737ed023d06",
+          "dtype": "|b1",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            57,
+            1
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "input_unit": "Jy/beam",
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "out_header": "a7ff13b154137e6b03fea4b23b37526ec94305ee2d6f5e01fb9c890ac3a7cdce",
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "6d38b019180cbfe7d52e7a28180af43bc8d21c9530bd7cf0203e6fa42395a309",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "642d9bc01f7137b09a1b1f036be82e6770bfd3f30dc6f43c894aea1bd29f24c5",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "0b48e8a4843f6b5b41f4206b3d322c313bc3e08d929f3baef71ba440b8c04182",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "rescaled_herschel_data_nonans": {
+          "c_order": "ead1f9db7b0ab9e34eacc04accc49b14413f4b455531a0316c46a5bf79b2151a",
+          "dtype": "<f8",
+          "finite": 2166,
+          "shape": [
+            38,
+            57
+          ],
+          "strides": [
+            456,
+            8
+          ],
+          "type": "ndarray",
+          "unit": "",
+          "writable": true
+        },
+        "stdout": "23cc68a343dc6c8ad4d3e07a23f24a1caeabc328149d0366e7810fb026b3132f",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    },
+    {
+      "dispatch": [],
+      "hhli": false,
+      "iteration": 3,
+      "ns": {
+        "hi": 483305753,
+        "map": 701,
+        "render_exit": 1407333787,
+        "total": 1890640241
+      },
+      "observed": {
+        "closed": true,
+        "cube": {
+          "mask": {
+            "c_order": "9a10dba64c5bd61586ba4695ae1a4eb6b53aee07e80d16d86fe98478e020f8fb",
+            "dtype": "|b1",
+            "finite": 10125000,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              22500,
+              150,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8634d6f89a26eed5a402fc490de94df19a6628a69ca93c4b83c8b0c260c0ab17",
+            "dtype": ">f4",
+            "finite": 8572500,
+            "shape": [
+              450,
+              150,
+              150
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "d6840a9e1070fe95a7418cbe2b3666cb9b48fb3ef2ff0d77eac1125c90c4dcdf"
+        },
+        "hi_column_density": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "83e3d15eb1bc2e5dcd2c753f695e9255939744b64fa8cb1d42b977174a212e9b",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "1 / cm2",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "lat": {
+          "c_order": "5a1a6072b3c378f02ed4a0a1a365dce32ad99ff09a2da52f426a2cc27fc5b610",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "lon": {
+          "c_order": "3339254daca29dc33f27172fd2a0672d38e63dd67cb77414e374cb355ec8d9d7",
+          "dtype": "<f8",
+          "finite": 150,
+          "shape": [
+            150
+          ],
+          "strides": [
+            8
+          ],
+          "type": "Quantity",
+          "unit": "deg",
+          "writable": true
+        },
+        "moment_0": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "8bd1cc83b23df163ca72be5b76a7b172600675ce37d9d36f73f909e8e9db6ef9",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "K km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "moment_1": {
+          "mask": {
+            "c_order": "ffb06529b57d0ac924292e2705b332a5377e643efc973e0cacfc2758191a89f1",
+            "dtype": "|b1",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "7eabb5c033e1ed6a8e00c60a6ea0e387e7c037da70aa22488edb08bd39e4a170",
+            "dtype": "<f8",
+            "finite": 2166,
+            "shape": [
+              38,
+              57
+            ],
+            "strides": [
+              456,
+              8
+            ],
+            "type": "Projection",
+            "unit": "km / s",
+            "writable": true
+          },
+          "wcs": "8a53b4ed2776795e49505349d6196a574f89398791dd2000d67c31578322ba3b"
+        },
+        "plots": [
+          {
+            "c_order": "89d3ecfa20123fe0fb3e8778727a6707a34ce0296c17632833039d2eb444f258",
+            "dtype": "|u1",
+            "finite": 1228800,
+            "shape": [
+              480,
+              640,
+              4
+            ],
+            "strides": [
+              2560,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "22241eabe64b655b517c5ed5a87d1b5216516f54b9ddd46191d5f4d66517aad2",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          {
+            "c_order": "62555e11b3fc2468e8f7a09637959173df8f8d293506e8ac0d0dcb70d72603e6",
+            "dtype": "|u1",
+            "finite": 8640000,
+            "shape": [
+              1200,
+              1800,
+              4
+            ],
+            "strides": [
+              7200,
+              4,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          }
+        ],
+        "stdout": "e63c3540e55f1522e0e884b7564bd50c287146bd2c49c6b8e030eadb16f1d471",
+        "sub_cube": {
+          "mask": {
+            "c_order": "fe9c13676531c6dd49637b47ce989a20c43dba2d0c4ac96e0f16ecfa28437f03",
+            "dtype": "|b1",
+            "finite": 974700,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "a3f33799ea38d308d1c713aa3464e90b46c657a5a4602e881a3ad2bdc894949b",
+            "dtype": ">f4",
+            "finite": 825246,
+            "shape": [
+              450,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "8e3663da55e3af530b92b3d804be7efedc6a0890b388d231d68260e05eb7c539"
+        },
+        "sub_cube_slab": {
+          "mask": {
+            "c_order": "b9c1f9fb576dd60fedcaec95820372d34f260ce871ba7903000142da1019744a",
+            "dtype": "|b1",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              2166,
+              57,
+              1
+            ],
+            "type": "ndarray",
+            "unit": "",
+            "writable": true
+          },
+          "values": {
+            "c_order": "f12d1069843018864bd799c10105b652543e16ac5972b3279ff23ef7e6c1f771",
+            "dtype": ">f4",
+            "finite": 489516,
+            "shape": [
+              226,
+              38,
+              57
+            ],
+            "strides": [
+              90000,
+              600,
+              4
+            ],
+            "type": "Quantity",
+            "unit": "K",
+            "writable": true
+          },
+          "wcs": "56b824c0fbeeb6bb3b3ec84905e54bee0c347fcc7a6630c1e836dcad94a2bd62"
+        },
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The WCS indices being kept were [0 2]."
+          ],
+          [
+            "WCSWarning",
+            "Slicing across a celestial axis results in an invalid WCS, so the celestial projection (TAN) is being removed.  The view used was (slice(None, None, None), 18, slice(None, None, None))."
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      }
+    }
+  ],
+  "sources": {
+    "cube-original.ipynb": "46c8b18162a6d27a87b001e2d14926e60d3c927b08dd692e10db3aaa62ef33a1",
+    "hhli.fits": "e22ed20571506ab160984f8ca37595ac06afb201396736eec3d3ccdcb9f400fb",
+    "hi4pi.fits": "010d3ef026fa9c363f1b7c5cb4fe13b91587128f40066af57eac2ec6fbf946a7"
+  },
+  "versions": {
+    "astropy": "7.2.4",
+    "astroquery": "0.4.12",
+    "matplotlib": "3.10.9",
+    "numpy": "2.5.5",
+    "reproject": "0.21.0",
+    "scipy": "1.18.1",
+    "spectral-cube": "0.7.0"
+  }
+}

@@ -1,0 +1,13 @@
+[project]
+name = "rastropy-radio-validation"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "astropy==7.2.4",
+    "scipy==1.18.1",
+    "numpy==2.5.5",
+    "matplotlib==3.10.9",
+    "spectral-cube==0.7.0",
+    "reproject==0.21.0",
+    "astroquery>=0.4.9,<0.5",
+]
