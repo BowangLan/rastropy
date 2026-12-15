@@ -86,7 +86,7 @@ assert scores.tobytes() == catalog["mag"].tobytes()
 Pass the unmodified default function from Astropy or Rastropy. The native
 path requires Astropy 7.2.4, NumPy 2.5.5, its default 8,192-element buffer
 and error settings, NumPy's own NaN reducers and supported Linux x86-64
-floating-point controls. It accepts a plain one-dimensional Column with
+floating-point controls. It accepts a plain one-dimensional Column or MaskedColumn with
 an ordinary dtype, a complete partition of 128–4,000,000 nonempty groups,
 1–4,096 rows per group and up to 32,000,000 rows total.
 
@@ -97,9 +97,12 @@ an ordinary dtype, a complete partition of 128–4,000,000 nonempty groups,
 | Signed or unsigned 8-, 16- or 32-bit integer | Entire range | float64 |
 
 Endpoints and both signs of zero are included. Either byte order works.
-A single inadmissible value delegates the whole column to Astropy. Masked
-columns, Quantity, partial functions, NaNs and infinities also follow
-Astropy, including warnings. The [ZTF comparison](benchmarks/development246/REPORT.md)
+A masked column keeps its original group lengths for the size checks.
+Clipping then removes masked positions in visit order before testing for
+finite values. An empty effective group or an inadmissible visible value
+delegates the whole column to Astropy. Quantity, partial functions, visible
+NaNs and infinities follow Astropy, including warnings.
+The [ZTF comparison](benchmarks/development246/REPORT.md)
 includes a [real boundary case](benchmarks/development246/test_observed.py)
 where reshaping the data and passing `axis=1` changes which sample is kept.
 
@@ -129,16 +132,18 @@ print(calls)
 
 With `from rastropy.table import Table` the same expression can run
 without a context. Use a table with the group key and the desired
-payload columns. Direct column aggregation still follows Astropy.
+payload columns. Direct column aggregation on a MaskedColumn can also
+use the native path under `accelerate_tables(columns=True)`.
 
 This path requires Astropy 7.2.4, NumPy 2.5.5, its default buffer and
 error settings and the supported x86-64 Linux floating-point controls.
 It accepts ordinary float32 or float64 columns and the partition limits
-below. For float32 MAD the magnitude of a nonzero value must be between
+below. For unmasked float32 MAD the magnitude of a nonzero value must be between
 2⁻⁶³ and 2⁵⁰ inclusive. Float64 uses the bounds below. Dtype metadata,
-masks, NaNs, Quantity columns, partials and nondefault callbacks use the
+visible NaNs, Quantity columns, partials and nondefault callbacks use the
 reference implementation. Rust selects both medians in the original
 precision. NumPy applies the same scale as Astropy for `mad_std`.
+MaskedColumn uses the bounds under [Missing visits](#missing-visits).
 
 [The ZTF study](benchmarks/development241/REPORT.md) follows the full file
 through quality filtering and candidate selection. Its [proof notes](benchmarks/development241/PROOF.md)
@@ -266,20 +271,32 @@ print(routes)
 | `np.mean`, `np.sum` | Astropy's compiled reduceat path | Rust, same rules as masked mean or sum |
 | `np.min`, `np.max` | Existing Rust extrema | Rust, same rules as masked extrema |
 | `np.nanmean`, `np.nanmedian` | Rust, skip quiet NaNs | Astropy |
-| `np.median`, `np.std`, `np.var` | Existing Rust paths | Astropy, including partition warnings |
+| `np.median` | Rust | Astropy, including partition warnings |
+| `np.std`, `np.var` | Rust, input precision | Rust, float64 result |
+| `np.ma.std`, `np.ma.var` | Astropy | Rust, float64 result |
+| `median_absolute_deviation`, `mad_std` | Rust | Rust, input precision |
+| `sigma_clipped_stats` | Rust | Rust, [separate limits](#sigma-clipped-statistics) |
 
-These new routes require the default NumPy error policy, NumPy 2.5.5 and
+The masked and NaN-aware routes require the default NumPy error policy, NumPy 2.5.5 and
 the default 8192 buffer size for both precisions. Their additional limits
-are 10 million input rows and 1 million groups per column. They accept
+are 10 million input rows and 1 million groups per column for the masked
+reducers other than clipping and for the NaN-aware functions. They accept
 zeros and finite absolute magnitudes in [1e-100, 1e100] for float64 or
 [1e-30, 1e30] for float32, with bounds evaluated in that precision.
-Only NaN-aware callbacks admit unmasked quiet NaNs. A true mask slot
-excludes its stored payload, even an infinity or NaN. The mask must be
-an ordinary boolean vector aligned by row. Every group must contain a usable
+Only NaN-aware callbacks admit unmasked quiet NaNs. Masked sums, means,
+medians and extrema ignore hidden values. Masked standard deviation,
+variance and MAD admit hidden quiet NaNs such as FITS nulls. Other hidden
+values must satisfy the same bounds as visible data because NumPy may
+evaluate them during arithmetic. Use a soft mask stored as an ordinary
+boolean vector aligned by row. Every group must contain a usable
 measurement. Empty effective groups, invalid masks and selected zero
 extrema delegate the whole column. In particular an all-masked group can
 emit a conversion warning and promote other results from float32 to float64.
 The failover preserves warning order and warning-as-error behavior.
+
+The [FITS example](scripts.md#variability-in-a-fits-catalog) runs directly
+under Astropy and through the launcher. The [masked scatter analysis](benchmarks/development273/PROOF.md)
+describes how position, precision and clipping order affect the result.
 
 ### Equivalence argument and open obligations
 

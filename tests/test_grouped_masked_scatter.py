@@ -1,6 +1,7 @@
 """Masked visit statistics on the original Astropy classes and the local facade."""
 
 import functools
+import io
 import pickle
 import warnings
 from itertools import product
@@ -232,3 +233,54 @@ def test_mutation_and_independent_fallback():
     assert scope.restored
     for name in ("std", "sigma_clipped_stats"):
         assert calls["table.groups.aggregate", "rust", name] == 2 * int(ADMITTED)
+
+
+@pytest.mark.parametrize("fn,label", CALLS)
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+def test_fits_round_trip_preserves_hidden_nan_state(fn, label, dtype):
+    n = 128 * 17
+    rng = np.random.default_rng(274)
+    mag = MaskedColumn(rng.normal(17, 0.2, n).astype(dtype), mask=np.arange(n) % 3 == 0, unit="mag")
+    f = io.BytesIO()
+    Table(dict(source=np.arange(n) % 128, mag=mag)).write(f, format="fits")
+    data = f.getvalue()
+
+    def read():
+        t = Table.read(io.BytesIO(data), format="fits", memmap=False)
+        x = t["mag"]
+        x.meta["bands"] = ["r"]
+        assert x.dtype.str == ">" + dtype
+        assert x.mask.any() and np.isnan(np.asarray(x)[x.mask]).all()
+        return t.group_by("source")
+
+    assert not paired(read, fn, label)
+
+
+@pytest.mark.parametrize("kind,word", [("f4", 0x7FC00001), ("f8", 0x7FF8000000000001)])
+@pytest.mark.parametrize("name", ["std", "var", "mad"])
+def test_quiet_nan_sign_and_payload_and_signaling_rejection(kind, word, name):
+    starts = np.arange(128, dtype=np.intp) * 3
+    v = np.tile(np.array([1, 0, 3], dtype=kind), len(starts))
+    bits = v.view("u" + kind[1])
+    flags = np.tile(np.array([0, 1, 0], dtype="u1"), len(starts))
+    sign = 1 << (8 * v.itemsize - 1)
+    for signed in (word, word | sign):
+        bits[1::3] = signed
+        before = v.tobytes()
+        got = _native.segmented_masked_reduce(v, starts, flags, name)
+        assert got.tobytes() == np.ones(len(starts), dtype="f8").tobytes()
+        assert before == v.tobytes()
+        assert _native.segmented_masked_reduce(v, starts, flags * 0, name) is None
+        bits[-2] = signed & ~(1 << (22 if v.itemsize == 4 else 51))
+        assert _native.segmented_masked_reduce(v, starts, flags, name) is None
+
+
+@pytest.mark.parametrize("dtype", ["i1", "u1", ">i2", ">u2", ">i4", ">u4"])
+def test_masked_integer_clip_exact_widening(dtype):
+    def counts():
+        info = np.iinfo(dtype)
+        data = np.tile(np.array([info.min, 1, 2, 3, info.max], dtype=dtype), 128)
+        x = MaskedColumn(data, mask=np.arange(len(data)) % 7 == 1, meta={"bands": ["r"]})
+        return Table(dict(source=np.arange(len(x)) // 5, mag=x)).group_by("source")
+
+    assert not paired(counts, sigma_clipped_stats, "sigma_clipped_stats")

@@ -61,6 +61,26 @@ and the same Astropy warning about using a linear fitter. The residual
 files matched byte for byte. Other versions may delegate or give
 different numerical results. See the [supported domain](polynomial-fits.md).
 
+## Variability in a FITS catalog
+
+The [visit example](../examples/visit_scatter.py) reads a single binary
+table with an integer `objectid` and a floating `mag` column. Each ID
+should refer to observations in one band. It computes five statistics per
+object and explicitly transfers the magnitude unit to each output column.
+Use different output paths for the two runs. Existing files are protected.
+
+```sh
+uv run python examples/visit_scatter.py visits.fits --output reference.ecsv
+uv run python -m rastropy --scope tables-aggregate --audit \
+    examples/visit_scatter.py visits.fits --output candidate.ecsv
+cmp reference.ecsv candidate.ecsv
+```
+
+For the [masked statistics](grouped-statistics.md#missing-visits),
+use at least 128 groups with a valid measurement in each. The example
+reads with `memmap=False` so Astropy can construct the FITS column mask.
+Smaller tables and unsupported inputs still run through Astropy.
+
 ## What the command preserves
 
 * Arguments after the filename belong to the script, including a literal

@@ -66,10 +66,11 @@ fn reduce<T: Photometry>(
         for j in 0..group.len() {
             let flag = mask[start as usize + j];
             if flag == 1 {
-                // Unlike SigmaClip, masked arithmetic can evaluate hidden
-                // slots before restoring the mask. Leave exceptional payloads
-                // to NumPy instead of silently dropping a possible warning.
-                if scatter && (!group[j].supported() || group[j].is_nan()) {
+                // FITS floating columns use quiet NaNs for missing data.
+                // NumPy can evaluate masked slots before restoring the mask.
+                // Quiet NaNs propagate silently in subtraction and squaring.
+                // The bit test rejects signaling NaNs, infinity and outliers.
+                if scatter && !group[j].supported() {
                     return None;
                 }
                 group[j] = T::zero();
@@ -253,6 +254,24 @@ mod tests {
             let mut data = input;
             reduce(&mut data, &[0, 1, 0, 0, 0, 0, 0, 0], &[0], op, &mut output).unwrap();
             assert_eq!(output, [expected]);
+        }
+    }
+
+    #[test]
+    fn fits_nulls_are_accepted_only_behind_the_mask() {
+        for op in [Variance, Std, Mad] {
+            for bits in [0x7fc0_0000, 0xffcf_0023, 0x7f80_0001, 0xff80_0000] {
+                let quiet = bits & 0x0040_0000 != 0;
+                for hidden in [0u8, 1] {
+                    let mut x = [2f32, f32::from_bits(bits), 4.];
+                    let mut out = vec![];
+                    let ok = reduce(&mut x, &[0, hidden, 0], &[0], op, &mut out);
+                    assert_eq!(ok.is_some(), quiet && hidden == 1);
+                    if ok.is_some() {
+                        assert_eq!(out, [1.]);
+                    }
+                }
+            }
         }
     }
 

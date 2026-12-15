@@ -34,6 +34,8 @@ within their partition, dtype and numeric guards. For example,
 column mask. For [sigma-clipped statistics](grouped-statistics.md#sigma-clipped-statistics),
 use `aggregate=True` with table groups. The independent `columns=True` option
 enables `column.groups.aggregate(sigma_clipped_stats)` on eligible columns.
+On masked floating columns it also supports `np.std`, `np.var`, their
+`np.ma` counterparts, `median_absolute_deviation` and `mad_std`.
 It temporarily wraps `ColumnGroups.aggregate` and restores it on exit.
 The two options can be combined.
 Other operations retain reference
