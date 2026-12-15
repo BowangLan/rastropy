@@ -97,6 +97,14 @@ jobs:
           uv run --no-sync --locked python "$study/report.py" | cmp - "$study/REPORT.md"
           uv run --no-sync --locked python "$study/verify_fits.py" "$study/fits.json" "$study/stock.json"
           node "$study/check_chart.mjs"
+      - name: Verify matched ZTF timings and complete catalog comparisons
+        run: |
+          study=docs/benchmarks/development274
+          export PYTHONPATH="$PWD"
+          uv run --no-sync --locked ruff check "$study"/*.py examples/ztf_catalog.py
+          uv run --no-sync --locked python "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --no-sync --locked python "$study/verify_catalog.py"
+          node "$study/check_chart.mjs"
       - name: Check masked visit and stable gather formulas
         if: matrix.python == '3.12'
         run: uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python docs/benchmarks/development274/prove.py

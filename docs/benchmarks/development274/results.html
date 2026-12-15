@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masked ZTF photometry · file to selection</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--soft:var(--muted-foreground,light-dark(#52606a,#acb7c3));--line:var(--border,light-dark(#d5dbe2,#464d55));--mark:var(--chart-2,light-dark(#00736c,#66e6ce));--aim:var(--chart-4,light-dark(#995214,#ffbf76));--active:var(--secondary,light-dark(#edf2f5,#292f33))}
+*{box-sizing:border-box}
+html,body,main{margin:0;padding:0}
+body{color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+p{margin:0}
+nav,.context,.detail{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.context{font-size:13px;margin-bottom:12px}
+.context span,.detail span,small,#method,#control,#foot{color:var(--soft)}
+nav{justify-content:start;gap:4px}
+button{border:0;font:inherit;color:inherit;cursor:pointer;background:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--ring,var(--mark));outline-offset:2px}
+nav button{font-size:13px;font-weight:570;border:1px solid var(--line);border-radius:20px;padding:6px 13px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--background,Canvas);border-color:var(--ink)}
+#method,#control,#foot{font-size:13px}
+#method{margin:9px 0 12px}
+.axis,.row{display:grid;grid-template-columns:92px 1fr 137px;gap:14px;padding:0 9px;align-items:center}
+.axis{font-size:12px;color:var(--soft);height:22px}
+.track{position:relative;height:20px}
+.track span{position:absolute;top:0;transform:translateX(-50%)}
+.track .goal,.goal{color:var(--aim)}
+.axis :last-child{text-align:right}
+.row{width:100%;height:56px;border-radius:var(--radius,8px);text-align:left}
+.row:hover{box-shadow:inset 0 0 0 1px var(--line)}
+.row[aria-pressed=true]{background:var(--active)}
+.row[aria-pressed=true] .size{color:var(--mark)}
+.row b{font-weight:620}
+small{display:block;font-size:12px}
+.lane{position:relative;height:56px;display:block}
+.rule,.range,.dot{position:absolute}
+.rule{height:100%;width:0;border-left:1px dotted var(--line)}
+.rule.goal{border-left:1px dashed currentColor}
+.range{top:27px;height:2px;border-radius:4px;background:var(--mark)}
+.range::before,.range::after{position:absolute;content:"";background:inherit;top:-3px;width:1px;height:8px}
+.range::after{right:0}
+.dot{top:24px;height:8px;width:8px;border-radius:50%;background:var(--mark);transform:translateX(-50%)}
+.inconclusive .dot{border:2px solid var(--soft);background:var(--background,Canvas)}
+.inconclusive .range{background:var(--soft)}
+.ratio{text-align:right}
+#foot{margin:9px 0 13px}
+section{border-top:1px solid var(--line);padding-top:12px}
+.detail{font-size:14px}
+#control{margin:4px 0 12px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+td,th{text-align:right;padding:5px 0 5px 6px;vertical-align:top}
+th{font-weight:560}
+:is(td,th):first-child{text-align:left;padding-left:0}
+thead{color:var(--soft);border-bottom:1px solid var(--line)}
+tbody tr:first-child{font-weight:620}
+tbody tr:last-child{border-top:1px solid var(--line)}
+abbr{text-decoration:none}
+@media(max-width:500px){
+  nav{gap:3px}
+  nav button{font-size:12px;padding:6px 6px}
+  .axis,.row{grid-template-columns:59px 1fr 98px;gap:5px;padding:0 4px}
+  .row,.detail{font-size:13px}
+  .axis,small{font-size:11px}
+  #method,#control,#foot,.context,table{font-size:12px}
+  th,td{padding:4px 0 4px 3px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="context"><strong>ZTF DR24 · Masked photometry</strong><span>File through selection</span></div>
+<nav aria-label="Speed comparison">
+<button data-key="A/C">Same loader</button>
+<button data-key="A/D">Rust loader</button>
+<button data-key="C/D">Compare loaders</button>
+</nav>
+<p id="method"></p>
+<div class="axis" aria-hidden="true"><span>Size</span><div class="track" id="ticks"></div><span>Speedup</span></div>
+<div id="plot" role="group" aria-label="Choose a size to inspect"></div>
+<p id="foot">Paired 95% intervals · log scale · dashed goal at 100×. Open dots mark inconclusive controls.</p>
+<section aria-live="polite">
+<div class="detail"><strong id="status"></strong><span id="counts"></span></div>
+<p id="control"></p>
+<table aria-label="Time per stage in seconds and peak memory in mebibytes">
+<thead><tr><th>Seconds</th><th>A · Stock</th><th>B · Repeat</th><th>C · Scope</th><th>D · Rust</th></tr></thead>
+<tbody id="times"></tbody>
+</table>
+</section>
+</main>
+<script id="records" type="application/json">{"medium":{"counts":{"raw":91990,"visits":79349,"masked":8991,"sources":930,"selected":517},"times":{"elapsed":[5.50854911,5.48560362,0.50480243,0.4860324],"setup":[1.292e-05,1.325e-05,0.30069169,0.29989215],"read":[0.13659463,0.12540832,0.1703022,0.15784767],"group":[0.04102602,0.03781483,0.00426912,0.00295246],"callbacks":[5.31561958,5.29784299,0.01080964,0.01017014],"select":[0.00266944,0.00258268,0.0029364,0.00292162],"cpu":[5.5011412,5.37610051,0.50475774,0.48572244],"mib":[140.48828125,140.41796875,144.8671875,130.55078125]},"ratios":{"A/B":[0.94525773,1.00418286,1.09155736],"A/C":[9.24551775,10.91228724,12.489103],"A/D":[10.21728601,11.33370761,12.79858339],"C/D":[0.85127082,1.03861889,1.35140276]},"decisions":{"A/C":"inconclusive","A/D":"inconclusive","C/D":"inconclusive"}},"large":{"counts":{"raw":437407,"visits":359256,"masked":51119,"sources":5549,"selected":2679},"times":{"elapsed":[31.40615561,32.26709318,0.6484774,0.42993216],"setup":[1.388e-05,1.267e-05,0.30834064,0.31056505],"read":[0.23277032,0.18197536,0.28526093,0.07924072],"group":[0.21699555,0.2381979,0.01640969,0.00893762],"callbacks":[30.98313387,31.75374926,0.0290129,0.03017734],"select":[0.00417747,0.00490554,0.00349903,0.00333785],"cpu":[31.20822023,31.87140583,0.64757215,0.42637708],"mib":[172.93359375,172.93359375,169.92578125,133.2265625]},"ratios":{"A/B":[0.9391257,0.9733184,1.01431707],"A/C":[43.99859082,48.43060931,52.23856013],"A/D":[59.49304222,73.04909671,80.16807126],"C/D":[1.18496811,1.50832496,1.74767944]},"decisions":{"A/C":"inconclusive","A/D":"inconclusive","C/D":"inconclusive"}},"super":{"counts":{"raw":2483883,"visits":2065706,"masked":388118,"sources":28577,"selected":14367},"times":{"elapsed":[159.20664368,161.21759693,1.26179934,0.70717929],"setup":[1.403e-05,1.35e-05,0.341297,0.31384261],"read":[0.7370284,0.63238965,0.74760136,0.18207202],"group":[1.83310143,1.73309319,0.04009213,0.03809388],"callbacks":[156.92207625,158.72895909,0.13218637,0.13362131],"select":[0.00834373,0.00813379,0.00630753,0.00564115],"cpu":[159.07391467,161.00435054,1.26091221,0.70631026],"mib":[363.5859375,363.53515625,314.7734375,161.01953125]},"ratios":{"A/B":[0.96938769,0.98752647,1.02828274],"A/C":[119.37812192,126.17429586,133.14405542],"A/D":[203.09320313,225.12911027,252.31926245],"C/D":[1.60754419,1.78427079,2.03222826]},"decisions":{"A/C":"100\u00d7","A/D":"100\u00d7","C/D":"gain"}}}</script>
+<script>
+const byId=id=>document.getElementById(id);
+const records=JSON.parse(byId("records").textContent);
+const settings={
+  "A/C":"Stock vs scoped Astropy. Both read the same six fields with PyArrow.",
+  "A/D":"Stock vs scoped Astropy with a Rust reader. This requires changing the program.",
+  "C/D":"PyArrow vs Rust input. Both use the same accelerated grouping and statistics."
+};
+const modes=[...document.querySelectorAll("[data-key]")];
+const stages={elapsed:"Elapsed",setup:"Enter",read:"Load",group:"Group",callbacks:"Statistics",select:"Select + exit",mib:"Peak MiB"};
+const names={medium:"Medium",large:"Large",super:"Super"};
+const format=x=>x.toLocaleString("en-US");
+const pos=x=>(100*Math.log(x/0.5)/Math.log(600));
+const pct=x=>pos(x)+"%";
+function add(parent,tag,cls="",value=""){
+  const el=document.createElement(tag);
+  el.className=cls;
+  el.textContent=value;
+  parent.appendChild(el);
+  return el;
+}
+let tier="super",key="A/C";
+const rows={};
+for(const value of [1,10,100]){
+  add(byId("ticks"),"span",value===100?"goal":"",value+"×").style.left=pct(value);
+}
+for(const [size,title] of Object.entries(names)){
+  const button=add(byId("plot"),"button","row");
+  const label=add(button,"span","size");
+  add(label,"b","",title);
+  const verdict=add(label,"small");
+  const lane=add(button,"span","lane");
+  lane.setAttribute("aria-hidden","true");
+  for(const x of [1,10,100]){
+    add(lane,"span",x===100?"rule goal":"rule").style.left=pct(x);
+  }
+  const range=add(lane,"span","range");
+  const dot=add(lane,"span","dot");
+  const result=add(button,"span","ratio");
+  const point=add(result,"b");
+  const ci=add(result,"small");
+  rows[size]={button,verdict,range,dot,point,ci};
+  button.onclick=()=>{tier=size;draw()};
+}
+function draw(){
+  byId("method").textContent=settings[key];
+  modes.forEach(b=>b.setAttribute("aria-pressed",String(key===b.dataset.key)));
+  for(const [size,r] of Object.entries(rows)){
+    const [lo,x,hi]=records[size].ratios[key];
+    const decision=records[size].decisions[key];
+    const open=decision==="inconclusive";
+    r.button.className=open?"row inconclusive":"row";
+    r.button.setAttribute("aria-pressed",String(tier===size));
+    r.verdict.textContent=open?"Uncertain":decision==="gain unconfirmed"?"Unclear":decision==="100×"?"≥100×":"Gain";
+    r.range.style.left=pct(lo);
+    r.range.style.width=(pos(hi)-pos(lo))+"%";
+    r.dot.style.left=pct(x);
+    r.point.textContent=x.toFixed(2)+"×";
+    r.ci.textContent=lo.toFixed(2)+" – "+hi.toFixed(2);
+  }
+  const d=records[tier],c=d.counts;
+  const [a,b,h]=d.ratios["A/B"];
+  const label=d.decisions[key]==="100×"?"100× threshold met":d.decisions[key];
+  byId("status").textContent=names[tier]+" · "+key+" · "+label;
+  byId("counts").textContent=format(c.visits)+" retained · "+format(c.masked)+" masked";
+  byId("control").textContent="Stock repeat A/B "+b.toFixed(3)+"× ["+a.toFixed(3)+", "+h.toFixed(3)+"]. The full interval must fit within 0.95–1.05.";
+  const body=byId("times");
+  body.replaceChildren();
+  for(const [k,label] of Object.entries(stages)){
+    const line=add(body,"tr");
+    add(line,"td","",label);
+    for(const x of d.times[k]){
+      add(line,"td","",k==="mib"?format(Math.round(x)):x<0.0005?"<0.001":x.toFixed(3));
+    }
+  }
+}
+modes.forEach(b=>b.onclick=()=>{key=b.dataset.key;draw()});
+draw();
+</script>
+</body>
+</html>

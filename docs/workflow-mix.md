@@ -687,6 +687,14 @@ no qualifying project vote and leaves the ten-project denominator unchanged.
 
 ## Quality masks in survey photometry
 
+The [matched-reader study](benchmarks/development274/README.md) ran
+the same three scatter callbacks on masked ZTF DR24 magnitudes. On
+2,483,883 visits, the scoped Astropy program with an unchanged projected
+PyArrow read cleared 100× at the lower confidence bound. Using a
+different reader as well cleared the same threshold. The medium and
+large controls failed. These are configurations of one composed task
+on overlapping samples. The ten-project score remains **0 of 10**.
+
 The [DR24 variability study](benchmarks/development273/README.md)
 combines public survey flags with grouped scatter estimates. It tests a
 composed analysis on three overlapping prefixes from one ZTF sky pixel.

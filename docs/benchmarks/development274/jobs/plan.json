@@ -1,0 +1,29 @@
+{
+  "source": "441f58024d1ed2c64caf64148c6748b6a87c786c",
+  "native": "5872bf3305d69e9f5b111a143743a30e2153d744d1df3f84d409abdc3c61107d",
+  "python_sources": {
+    "_table_scope.py": "8cfa32d4a055293851cc27b6e80dde06e35862ed766bb8295f66faebabf67fbb",
+    "table/__init__.py": "000c96b91eb1d9979b6e31046aec346ee68fe3ce7f391727ee3ff4d885f85226",
+    "table/grouped.py": "27d9b7a26c9ecbed8b66fd8898be7499448f6754aed4af40d6a00ab01aa225cd",
+    "table/_parquet.py": "14b271bc195314a4b4b3265e406c30a66effeeaf651a8b306451687c11b67ded",
+    "table/lightcurve.py": "53a3a0bd85ae80d3b4690498423dd99a296949caa0d7b4cf26ef56e7027609af",
+    "stats/__init__.py": "6d50650839e8b1eaab89b3a4a2976412a705fc119f39e7e0d7f1abcf88c2674a"
+  },
+  "driver": "daf798bc0da4ce1ea54381cd9e85fda4a534835280eb50730fedb2eb566279b4",
+  "pipeline": "adcfb20b29682e2ca01385cf2d11c409cafdc04d42e11ba3cb2e1fbd5accee54",
+  "tile": "d062798eacd410cc29b60b172b1f714f78f19d4aa6ccf249f6a52329a577eb30",
+  "tiers": [
+    "medium",
+    "large",
+    "super"
+  ],
+  "cpu": 1,
+  "seed": 2742026,
+  "rounds": 12,
+  "versions": [
+    "3.12.16",
+    "7.2.4",
+    "2.5.5",
+    "23.0.0"
+  ]
+}

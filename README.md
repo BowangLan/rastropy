@@ -135,9 +135,18 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
+the same PyArrow loader and Astropy calls took 159.21 seconds with stock
+Astropy and 1.26 seconds inside `accelerate_tables(aggregate=True)`.
+The median speedup was **126.17×** with a paired 95% interval of
+119.38–133.14×. Switching to the [Rust reader](docs/table.md#keeping-rejected-visits-in-place)
+as well gave 225.13×. Both smaller sizes had inconclusive controls.
+This is one survey analysis on one machine. The broader workflow target
+remains open.
+
 For masked photometry, try the [FITS example](docs/scripts.md#variability-in-a-fits-catalog)
 with `uv run python -m rastropy --scope tables-aggregate --audit examples/visit_scatter.py visits.fits`.
-The [ZTF DR24 study](docs/benchmarks/development273/README.md) compared
+The [earlier ZTF DR24 study](docs/benchmarks/development273/README.md) compared
 grouped standard deviation, MAD, sigma clipping and source selection.
 All 90 runs matched within size. On 2,065,706 visits the observed median
 fell from 159.91 to 2.63 seconds including file preparation. Variation

@@ -1,0 +1,86 @@
+{
+  "script": "730df35633bb2a6351f645473c6bed573201baafb2281851bb312630cc84266e",
+  "pipeline": "adcfb20b29682e2ca01385cf2d11c409cafdc04d42e11ba3cb2e1fbd5accee54",
+  "manifest": "4261ab5e728985384a4aa14a3a7384191388c8d8ce613698416ba4e78462d119",
+  "native": "5872bf3305d69e9f5b111a143743a30e2153d744d1df3f84d409abdc3c61107d",
+  "versions": [
+    "3.12.16",
+    "7.2.4",
+    "2.5.5",
+    "23.0.0"
+  ],
+  "minimum": 20,
+  "batch": 32768,
+  "files": [
+    {
+      "file": "ztf-dr24-npix385.parquet",
+      "sha256": "b4e73cfc52c2b870b23c53ec2e6c20cad47ab792e06b6cfe24217af58c8366a1",
+      "objects": 835427,
+      "raw": 33926880,
+      "good": 28199776,
+      "eligible": 355685,
+      "visits": 31695096,
+      "masked": 5320346,
+      "row_groups": 7,
+      "batches": 26,
+      "rust_groups": 26,
+      "paired_state": "286d7d24ffd8861723385db7d4d73b237e39f10b613afbcc4dd9e1f3e3678baf"
+    },
+    {
+      "file": "ztf-dr24-npix386.parquet",
+      "sha256": "7a31e348a0335c56e3e2815e148f13ec40b2c7314cdeeaa6d4e62f401b1d420a",
+      "objects": 788558,
+      "raw": 33723829,
+      "good": 27144315,
+      "eligible": 337558,
+      "visits": 31557814,
+      "masked": 6166557,
+      "row_groups": 6,
+      "batches": 25,
+      "rust_groups": 25,
+      "paired_state": "8db815cf2be430e5c6969e2568420170991fcaf35fcf734db68622384cd62b47"
+    },
+    {
+      "file": "ztf-dr24-npix557.parquet",
+      "sha256": "4fda1736d9280c670274305687174ed0055e08ac1411a9ae7708058272f44ec5",
+      "objects": 1008991,
+      "raw": 19864205,
+      "good": 17363881,
+      "eligible": 220831,
+      "visits": 16619756,
+      "masked": 2020307,
+      "row_groups": 8,
+      "batches": 31,
+      "rust_groups": 31,
+      "paired_state": "ca8753270fe7a9da680cb5d771a2c244ec33b0aee58c69f79c568a23847b3f83"
+    },
+    {
+      "file": "ztf-dr24-npix558.parquet",
+      "sha256": "d062798eacd410cc29b60b172b1f714f78f19d4aa6ccf249f6a52329a577eb30",
+      "objects": 899259,
+      "raw": 18700759,
+      "good": 16417450,
+      "eligible": 195600,
+      "visits": 15944659,
+      "masked": 1994075,
+      "row_groups": 7,
+      "batches": 28,
+      "rust_groups": 28,
+      "paired_state": "3f2cd12fc80003c0e9cfa896ddae2d5dceecf2619a1fea9418e3041250600fca"
+    },
+    {
+      "file": "ztf-dr24-npix605.parquet",
+      "sha256": "6e7c0c2fcdcef02ad1b6930ee9fe888835db0a6d1346430cc23b947bd9f4d8b3",
+      "objects": 807604,
+      "raw": 35187114,
+      "good": 27929376,
+      "eligible": 337725,
+      "visits": 32251598,
+      "masked": 6279633,
+      "row_groups": 7,
+      "batches": 25,
+      "rust_groups": 25,
+      "paired_state": "e87437329b4fe4e998ed96e4d7a97d73053af2a4c601962c980787c91220b55b"
+    }
+  ]
+}
