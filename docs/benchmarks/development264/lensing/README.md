@@ -45,3 +45,30 @@ array contents in C order, captures layout and RNG state and reports
 percentiles. The caught failure is a first-class outcome. Terminal diagnostics,
 machine-dependent traceback paths and notebook display infrastructure are
 outside this comparison. Only use the alias run for timing the complete chain.
+
+For the candidate build a release wheel in the project environment. Install
+its files into a separate target directory. Only scoped workers receive that
+directory on their import path. Continue in the same shell.
+
+```bash
+uv sync --locked --python 3.12
+uv run --locked --no-sync maturin build --release --locked \
+    --out "$out/wheels" --interpreter "$PWD/.venv/bin/python"
+uv pip install --no-deps --target "$out/package" "$out"/wheels/*.whl
+export PYTHONPATH="$out/package"
+run_lens "$out/reuse-original.json" --backend reuse
+run_lens "$out/reuse-a.json" --backend reuse --alias
+run_lens "$out/reuse-b.json" --backend reuse --alias
+unset PYTHONPATH
+run_lens "$out/stock-b.json" --backend stock --alias
+uv run --locked --no-sync python -B "$project/compare.py" "$out"
+```
+
+The two adapted pairs run in opposite order. Compare stock against stock
+and every adapted output against the first stock output. A changed source,
+lock, runtime, mock, warning, output layout, hash, RNG state, error or
+restoration outcome rejects the comparison. The runs share one host.
+A pair of speed ratios describes these replays and cannot establish a
+confidence bound. Model construction uses the
+[unit conversion scope](../../../cosmology.md#repeated-model-construction).
+No new Rust kernel or sampler algorithm is involved.
