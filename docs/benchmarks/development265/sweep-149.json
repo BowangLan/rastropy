@@ -1,0 +1,12 @@
+{
+  "hash_seed": "149",
+  "counts": {
+    "comparisons": 3840,
+    "searches": 2078,
+    "hits": 1762,
+    "fallbacks": 0,
+    "converted": 1800,
+    "UnitConversionError": 120
+  },
+  "cases_and_status_sha256": "318cfe13e0b99200e556bba71d6502585e344bf38c7116b845086fef812347ac"
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SI and CGS conversion timings</title>
+<style>
+:root { color-scheme: light dark; font: 14px/1.45 var(--font-sans,system-ui,sans-serif);
+  color:var(--foreground,CanvasText);--line:var(--border,light-dark(#d1d8e1,#384355));
+  --subtle:var(--muted-foreground,light-dark(#425064,#b7c4d7));
+  --base:var(--chart-1,light-dark(#2863b0,#83baff));
+  --fast:var(--chart-2,light-dark(#047761,#69d5c3));
+  --warn:var(--warning-foreground,light-dark(#965100,#ffd284)); }
+body {margin:0} main {max-width:840px;margin:auto;font-variant-numeric:tabular-nums}
+nav,header,.key,.values,.pair {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+button, select {font:inherit;color:inherit;background:transparent;cursor:pointer;border-radius:6px;
+  padding:5px 9px;border:1px solid var(--line)}
+select {max-width:100%}
+button[aria-pressed=true] {background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+header,.values {justify-content:space-between}
+header {padding:6px 0 8px}
+section {padding:11px 0;border-top:1px solid var(--line)}
+.key,small,footer {font-size:12px;color:var(--subtle)}
+.key {gap:14px;margin:3px 0 10px}
+i {display:inline-block;border-radius:3px;width:10px;height:10px;margin-right:5px}
+.stock {background:var(--base)}.scope {background:var(--fast)}
+.control {background:var(--subtle)}
+strong {font-size:15px} .result {color:var(--fast);font-weight:650}
+.uncertain {color:var(--warn)}
+.pair {display:grid;grid-template-columns:78px 1fr 92px;gap:8px;font-size:12px;margin:5px 0}
+.plot {position:relative;border-radius:3px;background:color-mix(in srgb,var(--subtle) 10%,transparent)}
+.fill {border-radius:3px;height:10px;min-width:1px}
+.dot {position:absolute;top:1px;width:6px;height:6px;transform:translateX(-50%);border-radius:50%;
+      background:var(--foreground,CanvasText);border:1px solid var(--background,Canvas)}
+.pair :last-child {text-align:right}
+footer {border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:480px){strong{font-size:14px}.pair{grid-template-columns:63px 1fr 79px}}
+</style></head><body><main>
+<header>
+<nav aria-label="Measurement">
+<button id="apps" aria-pressed="true">Calculations</button>
+<button id="ops" aria-pressed="false">Unit lookups</button>
+</nav>
+<select aria-label="Data size" id="tier">
+<option value="medium">Medium</option><option value="large">Large</option>
+<option value="super">Super</option></select>
+</header>
+<div class="key"><span>Median time in milliseconds</span><span>Dots show all seven rounds</span></div>
+<div id="rows" aria-live="polite"></div>
+<footer>Each plot starts at zero and uses its own scale. The stock repeat checks timing drift.
+A difference above 5% makes the ratio inconclusive. Intervals use paired bootstrap resampling.
+<span id="hint"></span></footer>
+</main>
+<script type="application/json" id="samples">[{"case":"unit_search_si","tier":"medium","n":64,"ci":[21.064651351837707,41.23212713077681],"aa":0.983249178098813,"ratio":28.80459920554418,"verdict":"faster","samples":[[294.90733400000005,411.58317500000004,276.957067,414.80307500000004,274.65221299999996,347.811875,260.093973],[284.391234,299.931432,289.229217,302.693527,271.90139,353.912511,369.21981],[10.238203,9.982099,10.451962,13.147954,17.390385000000002,9.601327,9.141089],[4.674441,5.3379270000000005,4.4526829999999995,4.737024,4.317338,4.334719,6.5076600000000004]]},{"case":"unit_search_cgs","tier":"medium","n":64,"ci":[39.97680992210138,60.44116283360912],"aa":1.005173015617335,"ratio":56.11096760568706,"verdict":"faster","samples":[[1109.683754,1216.88641,1033.532134,1045.743375,1287.435134,1306.269894,1226.2536850000001],[1982.774303,1210.623834,1393.177094,1195.09024,1203.1688279999998,1254.660339,1161.627104],[18.345357999999997,20.133405,21.68714,20.250023,57.186876999999996,32.204549,22.340232],[15.593726,15.909706,17.401453,16.12195,20.726757,17.595267,15.23267]]},{"case":"critical_density_grid","tier":"medium","n":100000,"ci":[6.601617901508768,10.46280440168331],"aa":0.9755902323247578,"ratio":9.159884420769359,"verdict":"faster","samples":[[687.350534,600.160561,601.5117359999999,654.328643,655.645401,703.444839,781.4463000000001],[672.049985,561.729352,604.1559709999999,759.1916180000001,782.375003,688.733032,656.203619],[85.71601399999999,67.232915,91.11580599999999,125.532439,69.26933000000001,71.577912,56.883994]]},{"case":"gammapy_pwn","tier":"medium","n":100000,"ci":[1.6666676271015604,2.819292402092821],"aa":0.9719478225646309,"ratio":1.7794251966638532,"verdict":"faster","samples":[[690.795656,573.171385,765.12037,499.353481,792.9333809999999,558.4601620000001,538.529497],[596.951649,589.714151,521.1422279999999,572.144275,764.4817539999999,612.622791,582.3847],[329.95278,292.65184500000004,252.53331699999998,322.110413,377.63482999999997,271.38737699999996,323.117512]]},{"case":"unit_search_si","tier":"large","n":256,"ci":[17.7529540547497,58.411610766507444],"aa":1.0775564029949949,"ratio":32.65273470449011,"verdict":"inconclusive","samples":[[1579.34166,2895.103853,2190.107152,2308.42053,1368.767431,1421.1234749999999,1378.54926],[3240.923154,3193.5504109999997,2755.887901,1314.871144,1465.6695980000002,1416.585975,1290.143762],[25.898951999999998,66.06510899999999,48.367822,80.049972,124.135722,32.424197,27.038145999999998],[5.462385,4.65802,4.943683,7.9969410000000005,8.201326,8.458210000000001,13.925735999999999]]},{"case":"unit_search_cgs","tier":"large","n":256,"ci":[127.44436006696402,232.92083159712718],"aa":1.0421732319274006,"ratio":170.29785884830747,"verdict":"faster","samples":[[7262.819280000001,7574.0435560000005,5408.600619000001,5469.666064,5069.775175,5491.38678,6167.1066200000005],[8510.995994,5042.553315,4987.3394610000005,5269.168898,4552.65707,6661.5400420000005,5583.912558999999],[29.309207,93.886392,42.438917,38.865239,32.245777000000004,31.181493,28.732481],[15.616753000000001,14.167064,20.037594,21.07177,26.72076,19.501217,25.863867]]},{"case":"critical_density_grid","tier":"large","n":1000000,"ci":[6.938969194075871,11.94321325034391],"aa":1.1581281396547183,"ratio":9.302643381327977,"verdict":"inconclusive","samples":[[1248.209931,1573.5118850000001,1783.793682,1739.130441,1403.313232,1567.357619,1336.295527],[1353.3542320000001,1514.089083,1244.976588,1306.650324,2233.7243510000003,1748.95522,1328.332276],[188.64788299999998,202.236556,145.616628,168.485188,273.570039,141.028848,141.979673]]},{"case":"gammapy_pwn","tier":"large","n":1000000,"ci":[1.1343680773433331,2.383746098282384],"aa":0.9438120164589274,"ratio":1.3598413819442072,"verdict":"inconclusive","samples":[[1218.267345,2915.451489,1313.9802009999999,1279.3188129999999,1614.62298,1425.844007,1244.4876060000001],[1395.208671,1360.417412,1236.717368,1379.071541,1392.205416,1837.1199869999998,1457.575354],[705.803239,1053.812833,677.3468790000001,966.27461,654.017611,1097.0756589999999,1645.643309]]},{"case":"unit_search_si","tier":"super","n":1024,"ci":[40.53685470114936,68.64052405798336],"aa":0.983168347343694,"ratio":58.809987722017375,"verdict":"faster","samples":[[7924.494845,5789.742936,7309.8321940000005,7343.304319999999,6335.230827,5813.264182,6309.671455],[8639.175643,5646.867816,5839.364528,6512.427864,7527.908530000001,6443.688758,6043.685698],[106.982055,106.552374,140.258246,107.72372299999999,104.251995,143.406888,333.589411],[6.263953,6.160586,4.8886199999999995,4.996072,11.825690999999999,5.441282,8.425552]]},{"case":"unit_search_cgs","tier":"super","n":1024,"ci":[210.5668806656037,341.38319149979225],"aa":1.0149443359880617,"ratio":319.37253019488764,"verdict":"faster","samples":[[25410.46561,22118.117318,28207.984725,26088.332309999998,22556.547956,23542.443128,26598.400589],[25120.408274999998,22511.603378,22116.96698,37094.589052,25073.107821,22925.061042999998,25036.314514],[74.43385099999999,186.520992,79.56371700000001,107.122962,76.90685,59.893091000000005,83.28325000000001],[23.309019,19.059216,16.538968,16.756578,15.852899,14.773005000000001,20.440825999999998]]},{"case":"critical_density_grid","tier":"super","n":10155168,"ci":[2.7658824379662614,3.720658463916395],"aa":1.1097931585148213,"ratio":3.5475436900391992,"verdict":"inconclusive","samples":[[2660.99017,3998.06897,3375.887505,3733.552854,3735.070907,3631.2749270000004,2961.280894],[3442.501544,2803.762843,3272.0285750000003,2671.48333,3506.92129,3273.657307,2994.678927],[1034.1343279999999,985.596086,1023.6025950000001,1070.645973,1003.8736269999999,1004.3725029999999,1785.366429]]},{"case":"gammapy_pwn","tier":"super","n":10000000,"ci":[0.9234243081542853,1.8308988342684969],"aa":1.2348608127936274,"ratio":1.5160323645394014,"verdict":"inconclusive","samples":[[5623.780754,6435.797464,4546.322534,4637.223981,6101.443749,5655.905,4368.4113480000005],[6157.752646,4554.181893,5816.8245,4114.748815999999,4716.7329039999995,4543.431654,4350.796257],[3709.5387180000002,5021.769451,2772.3507449999997,5442.419314000001,3089.141188,4923.652996999999,3362.998977]]}]</script>
+<script>
+const get = id => document.getElementById(id);
+const data = JSON.parse(get("samples").textContent);
+const names = {
+  critical_density_grid: "SDSS critical densities", gammapy_pwn: "Gammapy nebula tracks",
+  unit_search_si: "SI density unit", unit_search_cgs: "CGS density unit"
+};
+const labels = ["Astropy", "Repeat", "Scoped", "Hoisted"];
+const colors = ["stock", "control", "scope", "control"];
+function plot(row) {
+  const max = Math.max(...row.samples.flat());
+  const pass = row.verdict === "faster";
+  const status = pass ? "faster" : row.verdict;
+  const kind = row.case.startsWith("unit") ? "lookups" :
+    row.case === "gammapy_pwn" ? "model-age pairs" : "model-redshift pairs";
+  const lines = row.samples.map((times,i) => {
+    const ms = [...times].sort((a,b)=>a-b)[3];
+    const dots = times.map((v,j)=>`<span class="dot" style="left:${100*v/max}%" title="Round ${j+1} · ${v.toFixed(2)} ms"></span>`).join("");
+    return `<div class="pair"><span>${labels[i]}</span><div class="plot"><div class="fill ${colors[i]}" style="width:${100*ms/max}%"></div>${dots}</div><span>${ms.toFixed(2)} ms</span></div>`;
+  }).join("");
+  return `<section><div class="values"><strong>${names[row.case]}</strong>
+  <span class="result ${pass ? "" : "uncertain"}">${row.ratio.toFixed(2)}× · ${status}</span></div>
+  <small>${row.n.toLocaleString("en-US")} ${kind}</small>${lines}
+  <small>95% interval ${row.ci.map(v=>v.toFixed(2)).join("–")}× &nbsp; · &nbsp; Stock ratio ${row.aa.toFixed(3)}</small></section>`;
+}
+function show(ops) {
+  get("apps").setAttribute("aria-pressed",String(!ops));
+  get("ops").setAttribute("aria-pressed",String(ops));
+  get("rows").innerHTML = data.filter(x=>x.tier===get("tier").value && x.case.startsWith("unit")===ops).map(plot).join("");
+  get("hint").textContent = ops ? "Hoisted means Astropy reuses one unit per batch." :
+    "The models are simulated. The SDSS redshifts are observed.";
+}
+get("apps").onclick=()=>show(false);
+get("ops").onclick=()=>show(true);
+get("tier").onchange=()=>show(get("ops").getAttribute("aria-pressed")==="true");
+show(false);
+</script></body></html>

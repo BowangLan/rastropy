@@ -1,0 +1,12 @@
+{
+  "direct": {
+    "same": 256
+  },
+  "yield": {
+    "ip_cleared_changes_limited_to_bytes_12_through_25": 126,
+    "same": 130
+  },
+  "sleep": {
+    "ip_cleared_changes_limited_to_bytes_12_through_25": 256
+  }
+}

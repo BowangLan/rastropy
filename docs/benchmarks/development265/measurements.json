@@ -1,0 +1,1689 @@
+{
+  "files": {
+    "search-medium.json": {
+      "sha256": "9b4e2bb617a16caea9dc6d82d9f292cb2544423fac1b8465f3ebba294424922d",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "grid-medium.json": {
+      "sha256": "b3a535916541ef2d158730caa529603a27b6dbf4352ce55031b3d66c93b8a5b2",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "nebula-medium.json": {
+      "sha256": "903f794c01c696eb9b26c896bc7e962c73cc7de4d5eb1c75bec93a17ff0a5135",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "search-large.json": {
+      "sha256": "b3a662c1bfe30b945d5a93b9b6834f38096d43282a5c665cd5652f2a4d0f8a03",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "grid-large.json": {
+      "sha256": "f3d38c40795214c323e981a2203365767ef6a31432af6bf2f70791e0620e316d",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "nebula-large.json": {
+      "sha256": "0cd5a2cc43ff2449bfffb6c022193b08dad5d57b5a8616f56b76277971d91f20",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "search-super.json": {
+      "sha256": "66b4552a6afa1342da0745dcd0cd7c63c4ec470c4ee9c2cf6049fee7b71c4c87",
+      "commit": "dcf75db592b7ce96e47eb6df4997a5f246a702bb"
+    },
+    "grid-super.json": {
+      "sha256": "8c224f7a7077d2aa9a6866a6aafab329ef32474af53739a07f6a9272cf993e57",
+      "commit": "37fdeeeab7eab3e20c87c81d8e076927be74195c"
+    },
+    "nebula-super.json": {
+      "sha256": "f83b05cf5cf3e23071209842db2566385309a5412fce953dd6950d04629bf750",
+      "commit": "dcf75db592b7ce96e47eb6df4997a5f246a702bb"
+    },
+    "guards.json": {
+      "sha256": "4bd04fe9b043b4ec406783d3079c2f456db3e41cea0d9ab3ebf195cfcd2ced06",
+      "commit": "dcf75db592b7ce96e47eb6df4997a5f246a702bb"
+    }
+  },
+  "records": [
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_si",
+      "tier": "medium",
+      "description": "Fresh solar-mass density units expressed in SI",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 64,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 63
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.294907334,
+            0.411583175,
+            0.276957067,
+            0.414803075,
+            0.274652213,
+            0.347811875,
+            0.260093973
+          ],
+          "median_seconds": 0.294907334,
+          "min_seconds": 0.260093973,
+          "p95_seconds": 0.41383710500000004,
+          "mad_seconds": 0.03481336100000004
+        },
+        "astropy_control": {
+          "seconds": [
+            0.284391234,
+            0.299931432,
+            0.289229217,
+            0.302693527,
+            0.27190139,
+            0.353912511,
+            0.36921981
+          ],
+          "median_seconds": 0.299931432,
+          "min_seconds": 0.27190139,
+          "p95_seconds": 0.36462762029999995,
+          "mad_seconds": 0.015540198000000005
+        },
+        "rastropy": {
+          "seconds": [
+            0.010238203,
+            0.009982099,
+            0.010451962,
+            0.013147954,
+            0.017390385,
+            0.009601327,
+            0.009141089
+          ],
+          "median_seconds": 0.010238203,
+          "min_seconds": 0.009141089,
+          "p95_seconds": 0.016117655699999997,
+          "mad_seconds": 0.0006368759999999998
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.004674441,
+            0.005337927,
+            0.004452683,
+            0.004737024,
+            0.004317338,
+            0.004334719,
+            0.00650766
+          ],
+          "median_seconds": 0.004674441,
+          "min_seconds": 0.004317338,
+          "p95_seconds": 0.0061567400999999996,
+          "mad_seconds": 0.00033972199999999977
+        }
+      },
+      "speedup": 28.80459920554418,
+      "speedup_bootstrap_95_interval": [
+        21.064651351837707,
+        41.23212713077681
+      ],
+      "aa_ratio": 0.983249178098813,
+      "aa_bootstrap_95_interval": [
+        0.7760455040822222,
+        1.372257559854547
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "si",
+        "calls": 64,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 63.08932640287898,
+          "rastropy_speedup_vs_control": 0.4565685013278209,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.33865976409713633,
+            0.555957212997745
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_cgs",
+      "tier": "medium",
+      "description": "Fresh solar-mass density units expressed in CGS",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 64,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 63
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.109683754,
+            1.21688641,
+            1.033532134,
+            1.045743375,
+            1.287435134,
+            1.306269894,
+            1.226253685
+          ],
+          "median_seconds": 1.21688641,
+          "min_seconds": 1.033532134,
+          "p95_seconds": 1.300619466,
+          "mad_seconds": 0.08938348399999985
+        },
+        "astropy_control": {
+          "seconds": [
+            1.982774303,
+            1.210623834,
+            1.393177094,
+            1.19509024,
+            1.203168828,
+            1.254660339,
+            1.161627104
+          ],
+          "median_seconds": 1.210623834,
+          "min_seconds": 1.161627104,
+          "p95_seconds": 1.8058951402999996,
+          "mad_seconds": 0.044036505000000004
+        },
+        "rastropy": {
+          "seconds": [
+            0.018345358,
+            0.020133405,
+            0.02168714,
+            0.020250023,
+            0.057186877,
+            0.032204549,
+            0.022340232
+          ],
+          "median_seconds": 0.02168714,
+          "min_seconds": 0.018345358,
+          "p95_seconds": 0.049692178599999984,
+          "mad_seconds": 0.0015537350000000005
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.015593726,
+            0.015909706,
+            0.017401453,
+            0.01612195,
+            0.020726757,
+            0.017595267,
+            0.01523267
+          ],
+          "median_seconds": 0.01612195,
+          "min_seconds": 0.01523267,
+          "p95_seconds": 0.019787309999999995,
+          "mad_seconds": 0.0008892799999999992
+        }
+      },
+      "speedup": 56.11096760568706,
+      "speedup_bootstrap_95_interval": [
+        39.97680992210138,
+        60.44116283360912
+      ],
+      "aa_ratio": 1.005173015617335,
+      "aa_bootstrap_95_interval": [
+        0.7506176921108639,
+        1.070036975725239
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "cgs",
+        "calls": 64,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 75.48010073223153,
+          "rastropy_speedup_vs_control": 0.7433875559432916,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.5463596773238465,
+            0.8023857917641515
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "critical_density_grid",
+      "tier": "medium",
+      "description": "Critical densities for an ensemble of evolving dark-energy models",
+      "category": "cosmology",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 100000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 31
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.687350534,
+            0.600160561,
+            0.601511736,
+            0.654328643,
+            0.655645401,
+            0.703444839,
+            0.7814463
+          ],
+          "median_seconds": 0.655645401,
+          "min_seconds": 0.600160561,
+          "p95_seconds": 0.7580458617,
+          "mad_seconds": 0.04779943799999997
+        },
+        "astropy_control": {
+          "seconds": [
+            0.672049985,
+            0.561729352,
+            0.604155971,
+            0.759191618,
+            0.782375003,
+            0.688733032,
+            0.656203619
+          ],
+          "median_seconds": 0.672049985,
+          "min_seconds": 0.561729352,
+          "p95_seconds": 0.7754199875,
+          "mad_seconds": 0.06789401400000006
+        },
+        "rastropy": {
+          "seconds": [
+            0.085716014,
+            0.067232915,
+            0.091115806,
+            0.125532439,
+            0.06926933,
+            0.071577912,
+            0.056883994
+          ],
+          "median_seconds": 0.071577912,
+          "min_seconds": 0.056883994,
+          "p95_seconds": 0.11520744909999997,
+          "mad_seconds": 0.014138102
+        }
+      },
+      "speedup": 9.159884420769359,
+      "speedup_bootstrap_95_interval": [
+        6.601617901508768,
+        10.46280440168331
+      ],
+      "aa_ratio": 0.9755902323247578,
+      "aa_bootstrap_95_interval": [
+        0.8618754837201061,
+        1.0719917090246953
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "source_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+        "selection": "file-order prefix",
+        "models": 32,
+        "redshifts": 3125,
+        "unit": "g / cm3",
+        "parameter_columns": [
+          "H0",
+          "Om0",
+          "Ode0",
+          "w0",
+          "wa"
+        ],
+        "parameters_sha256": "2130b69c0ea08a9ba59b8c43d50720ed4fd5dbaf748d11939adac832ddce74d2",
+        "redshifts_sha256": "76f890ec0c2e31ce3bfae59c129c8c174e7a8fcf94e9144ed71ca5b760bec060",
+        "comparison": "every float64 as eight bytes",
+        "generated_models": true
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gammapy_pwn",
+      "tier": "medium",
+      "description": "Gammapy PWN collision solver, radius and magnetic field tracks",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 100000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 134
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.690795656,
+            0.573171385,
+            0.76512037,
+            0.499353481,
+            0.792933381,
+            0.558460162,
+            0.538529497
+          ],
+          "median_seconds": 0.573171385,
+          "min_seconds": 0.499353481,
+          "p95_seconds": 0.7845894777,
+          "mad_seconds": 0.07381790399999999
+        },
+        "astropy_control": {
+          "seconds": [
+            0.596951649,
+            0.589714151,
+            0.521142228,
+            0.572144275,
+            0.764481754,
+            0.612622791,
+            0.5823847
+          ],
+          "median_seconds": 0.589714151,
+          "min_seconds": 0.521142228,
+          "p95_seconds": 0.7189240650999998,
+          "mad_seconds": 0.01756987600000004
+        },
+        "rastropy": {
+          "seconds": [
+            0.32995278,
+            0.292651845,
+            0.252533317,
+            0.322110413,
+            0.37763483,
+            0.271387377,
+            0.323117512
+          ],
+          "median_seconds": 0.322110413,
+          "min_seconds": 0.252533317,
+          "p95_seconds": 0.36333021499999996,
+          "mad_seconds": 0.029458567999999963
+        }
+      },
+      "speedup": 1.7794251966638532,
+      "speedup_bootstrap_95_interval": [
+        1.6666676271015604,
+        2.819292402092821
+      ],
+      "aa_ratio": 0.9719478225646309,
+      "aa_bootstrap_95_interval": [
+        0.9115889421750226,
+        1.3372857222070431
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "gammapy": "2.2",
+        "models": 8,
+        "ages_per_model": 12500,
+        "energies_erg_sha256": "b5ea1db3c159ad0f862f24af4b190a4a6911dc9deeb2cfc8c5d7a2cc8d3a1cf8",
+        "ages_yr_sha256": "d5d703cf40321c76a7e6e452e0781c44a03d8ab30ee2bacf5a5cdeba5541cbc4",
+        "columns": [
+          "collision_yr",
+          "radius_cm[age]",
+          "field_G[age]"
+        ],
+        "comparison": "every float64 as eight bytes",
+        "fresh_solvers": true
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_si",
+      "tier": "large",
+      "description": "Fresh solar-mass density units expressed in SI",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 256,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 255
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.57934166,
+            2.895103853,
+            2.190107152,
+            2.30842053,
+            1.368767431,
+            1.421123475,
+            1.37854926
+          ],
+          "median_seconds": 1.57934166,
+          "min_seconds": 1.368767431,
+          "p95_seconds": 2.7190988560999996,
+          "mad_seconds": 0.2105742290000001
+        },
+        "astropy_control": {
+          "seconds": [
+            3.240923154,
+            3.193550411,
+            2.755887901,
+            1.314871144,
+            1.465669598,
+            1.416585975,
+            1.290143762
+          ],
+          "median_seconds": 1.465669598,
+          "min_seconds": 1.290143762,
+          "p95_seconds": 3.2267113310999997,
+          "mad_seconds": 0.17552583600000005
+        },
+        "rastropy": {
+          "seconds": [
+            0.025898952,
+            0.066065109,
+            0.048367822,
+            0.080049972,
+            0.124135722,
+            0.032424197,
+            0.027038146
+          ],
+          "median_seconds": 0.048367822,
+          "min_seconds": 0.025898952,
+          "p95_seconds": 0.11090999699999997,
+          "mad_seconds": 0.021329676
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.005462385,
+            0.00465802,
+            0.004943683,
+            0.007996941,
+            0.008201326,
+            0.00845821,
+            0.013925736
+          ],
+          "median_seconds": 0.007996941,
+          "min_seconds": 0.00465802,
+          "p95_seconds": 0.012285478199999996,
+          "mad_seconds": 0.0025345560000000003
+        }
+      },
+      "speedup": 32.65273470449011,
+      "speedup_bootstrap_95_interval": [
+        17.7529540547497,
+        58.411610766507444
+      ],
+      "aa_ratio": 1.0775564029949949,
+      "aa_bootstrap_95_interval": [
+        0.49454101446466886,
+        1.6656439393273352
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "si",
+        "calls": 256,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 197.4932239715161,
+          "rastropy_speedup_vs_control": 0.16533597481399928,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.0748304676224783,
+            0.3128250731392604
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_cgs",
+      "tier": "large",
+      "description": "Fresh solar-mass density units expressed in CGS",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 256,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 255
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            7.26281928,
+            7.574043556,
+            5.408600619,
+            5.469666064,
+            5.069775175,
+            5.49138678,
+            6.16710662
+          ],
+          "median_seconds": 5.49138678,
+          "min_seconds": 5.069775175,
+          "p95_seconds": 7.4806762732,
+          "mad_seconds": 0.42161160499999983
+        },
+        "astropy_control": {
+          "seconds": [
+            8.510995994,
+            5.042553315,
+            4.987339461,
+            5.269168898,
+            4.55265707,
+            6.661540042,
+            5.583912559
+          ],
+          "median_seconds": 5.269168898,
+          "min_seconds": 4.55265707,
+          "p95_seconds": 7.956159208399999,
+          "mad_seconds": 0.3147436609999996
+        },
+        "rastropy": {
+          "seconds": [
+            0.029309207,
+            0.093886392,
+            0.042438917,
+            0.038865239,
+            0.032245777,
+            0.031181493,
+            0.028732481
+          ],
+          "median_seconds": 0.032245777,
+          "min_seconds": 0.028732481,
+          "p95_seconds": 0.07845214949999996,
+          "mad_seconds": 0.0035132960000000026
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.015616753,
+            0.014167064,
+            0.020037594,
+            0.02107177,
+            0.02672076,
+            0.019501217,
+            0.025863867
+          ],
+          "median_seconds": 0.020037594,
+          "min_seconds": 0.014167064,
+          "p95_seconds": 0.0264636921,
+          "mad_seconds": 0.004420840999999998
+        }
+      },
+      "speedup": 170.29785884830747,
+      "speedup_bootstrap_95_interval": [
+        127.44436006696402,
+        232.92083159712718
+      ],
+      "aa_ratio": 1.0421732319274006,
+      "aa_bootstrap_95_interval": [
+        0.8243419307513936,
+        1.4403058978861785
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "cgs",
+        "calls": 256,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 274.05419932153535,
+          "rastropy_speedup_vs_control": 0.6214021141435047,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.40181801017613705,
+            0.8824485425347741
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "critical_density_grid",
+      "tier": "large",
+      "description": "Critical densities for an ensemble of evolving dark-energy models",
+      "category": "cosmology",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 1000000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 63
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.248209931,
+            1.573511885,
+            1.783793682,
+            1.739130441,
+            1.403313232,
+            1.567357619,
+            1.336295527
+          ],
+          "median_seconds": 1.567357619,
+          "min_seconds": 1.248209931,
+          "p95_seconds": 1.7703947097,
+          "mad_seconds": 0.17177282199999988
+        },
+        "astropy_control": {
+          "seconds": [
+            1.353354232,
+            1.514089083,
+            1.244976588,
+            1.306650324,
+            2.233724351,
+            1.74895522,
+            1.328332276
+          ],
+          "median_seconds": 1.353354232,
+          "min_seconds": 1.244976588,
+          "p95_seconds": 2.0882936116999997,
+          "mad_seconds": 0.10837764399999994
+        },
+        "rastropy": {
+          "seconds": [
+            0.188647883,
+            0.202236556,
+            0.145616628,
+            0.168485188,
+            0.273570039,
+            0.141028848,
+            0.141979673
+          ],
+          "median_seconds": 0.168485188,
+          "min_seconds": 0.141028848,
+          "p95_seconds": 0.25216999409999996,
+          "mad_seconds": 0.026505515000000007
+        }
+      },
+      "speedup": 9.302643381327977,
+      "speedup_bootstrap_95_interval": [
+        6.938969194075871,
+        11.94321325034391
+      ],
+      "aa_ratio": 1.1581281396547183,
+      "aa_bootstrap_95_interval": [
+        0.8023723054498787,
+        1.330983821039484
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "source_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+        "selection": "file-order prefix",
+        "models": 64,
+        "redshifts": 15625,
+        "unit": "g / cm3",
+        "parameter_columns": [
+          "H0",
+          "Om0",
+          "Ode0",
+          "w0",
+          "wa"
+        ],
+        "parameters_sha256": "12014796db6ee7abceab4084f954e8f0a15f167489d2a12ae65fedcc2a319b97",
+        "redshifts_sha256": "5213c0e65bcad7869ac8e76c788da7ab4dff4e8d4abbb9b8834f3779085065b9",
+        "comparison": "every float64 as eight bytes",
+        "generated_models": true
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gammapy_pwn",
+      "tier": "large",
+      "description": "Gammapy PWN collision solver, radius and magnetic field tracks",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 1000000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 269
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.218267345,
+            2.915451489,
+            1.313980201,
+            1.279318813,
+            1.61462298,
+            1.425844007,
+            1.244487606
+          ],
+          "median_seconds": 1.313980201,
+          "min_seconds": 1.218267345,
+          "p95_seconds": 2.525202936299999,
+          "mad_seconds": 0.09571285600000001
+        },
+        "astropy_control": {
+          "seconds": [
+            1.395208671,
+            1.360417412,
+            1.236717368,
+            1.379071541,
+            1.392205416,
+            1.837119987,
+            1.457575354
+          ],
+          "median_seconds": 1.392205416,
+          "min_seconds": 1.236717368,
+          "p95_seconds": 1.7232565970999998,
+          "mad_seconds": 0.031788003999999814
+        },
+        "rastropy": {
+          "seconds": [
+            0.705803239,
+            1.053812833,
+            0.677346879,
+            0.96627461,
+            0.654017611,
+            1.097075659,
+            1.645643309
+          ],
+          "median_seconds": 0.96627461,
+          "min_seconds": 0.654017611,
+          "p95_seconds": 1.4810730139999997,
+          "mad_seconds": 0.26047137100000006
+        }
+      },
+      "speedup": 1.3598413819442072,
+      "speedup_bootstrap_95_interval": [
+        1.1343680773433331,
+        2.383746098282384
+      ],
+      "aa_ratio": 0.9438120164589274,
+      "aa_bootstrap_95_interval": [
+        0.8538067020581634,
+        1.171205718683501
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "gammapy": "2.2",
+        "models": 16,
+        "ages_per_model": 62500,
+        "energies_erg_sha256": "a059a1fb06a390c8683176bc9f9cc952358386095f29c2a37edb2b60cf89de19",
+        "ages_yr_sha256": "4995ad3dd480f024fd04ab9b217ec1a24e1bc23cfac2952bd82b6782309d95c9",
+        "columns": [
+          "collision_yr",
+          "radius_cm[age]",
+          "field_G[age]"
+        ],
+        "comparison": "every float64 as eight bytes",
+        "fresh_solvers": true
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_si",
+      "tier": "super",
+      "description": "Fresh solar-mass density units expressed in SI",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 1024,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.si",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 1023
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            7.924494845,
+            5.789742936,
+            7.309832194,
+            7.34330432,
+            6.335230827,
+            5.813264182,
+            6.309671455
+          ],
+          "median_seconds": 6.335230827,
+          "min_seconds": 5.789742936,
+          "p95_seconds": 7.7501376875,
+          "mad_seconds": 0.5454878910000005
+        },
+        "astropy_control": {
+          "seconds": [
+            8.639175643,
+            5.646867816,
+            5.839364528,
+            6.512427864,
+            7.52790853,
+            6.443688758,
+            6.043685698
+          ],
+          "median_seconds": 6.443688758,
+          "min_seconds": 5.646867816,
+          "p95_seconds": 8.3057955091,
+          "mad_seconds": 0.6043242300000005
+        },
+        "rastropy": {
+          "seconds": [
+            0.106982055,
+            0.106552374,
+            0.140258246,
+            0.107723723,
+            0.104251995,
+            0.143406888,
+            0.333589411
+          ],
+          "median_seconds": 0.107723723,
+          "min_seconds": 0.104251995,
+          "p95_seconds": 0.2765346540999999,
+          "mad_seconds": 0.0034717279999999934
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.006263953,
+            0.006160586,
+            0.00488862,
+            0.004996072,
+            0.011825691,
+            0.005441282,
+            0.008425552
+          ],
+          "median_seconds": 0.006160586,
+          "min_seconds": 0.00488862,
+          "p95_seconds": 0.010805649299999998,
+          "mad_seconds": 0.0011645140000000002
+        }
+      },
+      "speedup": 58.809987722017375,
+      "speedup_bootstrap_95_interval": [
+        40.53685470114936,
+        68.64052405798336
+      ],
+      "aa_ratio": 0.983168347343694,
+      "aa_bootstrap_95_interval": [
+        0.8415658614544829,
+        1.251819810006559
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "si",
+        "calls": 1024,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 1028.348736142958,
+          "rastropy_speedup_vs_control": 0.05718875869152796,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.03562052244685849,
+            0.07875668494122681
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "unit_search_cgs",
+      "tier": "super",
+      "description": "Fresh solar-mass density units expressed in CGS",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 1024,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 1023
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            25.41046561,
+            22.118117318,
+            28.207984725,
+            26.08833231,
+            22.556547956,
+            23.542443128,
+            26.598400589
+          ],
+          "median_seconds": 25.41046561,
+          "min_seconds": 22.118117318,
+          "p95_seconds": 27.725109484199997,
+          "mad_seconds": 1.8680224820000007
+        },
+        "astropy_control": {
+          "seconds": [
+            25.120408275,
+            22.511603378,
+            22.11696698,
+            37.094589052,
+            25.073107821,
+            22.925061043,
+            25.036314514
+          ],
+          "median_seconds": 25.036314514,
+          "min_seconds": 22.11696698,
+          "p95_seconds": 33.502334818899996,
+          "mad_seconds": 2.1112534710000013
+        },
+        "rastropy": {
+          "seconds": [
+            0.074433851,
+            0.186520992,
+            0.079563717,
+            0.107122962,
+            0.07690685,
+            0.059893091,
+            0.08328325
+          ],
+          "median_seconds": 0.079563717,
+          "min_seconds": 0.059893091,
+          "p95_seconds": 0.16270158299999993,
+          "mad_seconds": 0.005129866000000011
+        },
+        "control:hoist_unit": {
+          "seconds": [
+            0.023309019,
+            0.019059216,
+            0.016538968,
+            0.016756578,
+            0.015852899,
+            0.014773005,
+            0.020440826
+          ],
+          "median_seconds": 0.016756578,
+          "min_seconds": 0.014773005,
+          "p95_seconds": 0.022448561099999997,
+          "mad_seconds": 0.0019835730000000006
+        }
+      },
+      "speedup": 319.37253019488764,
+      "speedup_bootstrap_95_interval": [
+        210.5668806656037,
+        341.38319149979225
+      ],
+      "aa_ratio": 1.0149443359880617,
+      "aa_bootstrap_95_interval": [
+        0.8996311154179198,
+        1.160232487019773
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "system": "cgs",
+        "calls": 1024,
+        "input": "solMass / kpc3",
+        "operation_only": true
+      },
+      "algorithm_controls": {
+        "hoist_unit": {
+          "timing_key": "control:hoist_unit",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 1516.4471892769513,
+          "rastropy_speedup_vs_control": 0.2106057714724414,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.15642377401774982,
+            0.265786805726668
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "critical_density_grid",
+      "tier": "super",
+      "description": "Critical densities for an ensemble of evolving dark-energy models",
+      "category": "cosmology",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 10155168,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 95
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            2.66099017,
+            3.99806897,
+            3.375887505,
+            3.733552854,
+            3.735070907,
+            3.631274927,
+            2.961280894
+          ],
+          "median_seconds": 3.631274927,
+          "min_seconds": 2.66099017,
+          "p95_seconds": 3.9191695510999995,
+          "mad_seconds": 0.2553874220000001
+        },
+        "astropy_control": {
+          "seconds": [
+            3.442501544,
+            2.803762843,
+            3.272028575,
+            2.67148333,
+            3.50692129,
+            3.273657307,
+            2.994678927
+          ],
+          "median_seconds": 3.272028575,
+          "min_seconds": 2.67148333,
+          "p95_seconds": 3.4875953662000003,
+          "mad_seconds": 0.23489271499999997
+        },
+        "rastropy": {
+          "seconds": [
+            1.034134328,
+            0.985596086,
+            1.023602595,
+            1.070645973,
+            1.003873627,
+            1.004372503,
+            1.785366429
+          ],
+          "median_seconds": 1.023602595,
+          "min_seconds": 0.985596086,
+          "p95_seconds": 1.5709502921999994,
+          "mad_seconds": 0.019728968000000124
+        }
+      },
+      "speedup": 3.5475436900391992,
+      "speedup_bootstrap_95_interval": [
+        2.7658824379662614,
+        3.720658463916395
+      ],
+      "aa_ratio": 1.1097931585148213,
+      "aa_bootstrap_95_interval": [
+        0.9045787681159994,
+        1.332163637279503
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "source_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+        "selection": "file-order prefix",
+        "models": 96,
+        "redshifts": 105783,
+        "unit": "g / cm3",
+        "parameter_columns": [
+          "H0",
+          "Om0",
+          "Ode0",
+          "w0",
+          "wa"
+        ],
+        "parameters_sha256": "d3d5c1bd42945f3b47cbd46cdbb1627970234fda586161373f4cec54265fb89e",
+        "redshifts_sha256": "b699471479c3828f3e01c269e1e4606c605614d8617b0271dabd8feed2364d98",
+        "comparison": "every float64 as eight bytes",
+        "generated_models": true
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gammapy_pwn",
+      "tier": "super",
+      "description": "Gammapy PWN collision solver, radius and magnetic field tracks",
+      "category": "units",
+      "backend": "mixed",
+      "backends": [
+        "astropy",
+        "cache"
+      ],
+      "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+      "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "ztf_batch_objects": 65536,
+      "status": "passed",
+      "elements": 10000000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "astropy",
+          "reason": "unit search",
+          "calls": 1
+        },
+        {
+          "operation": "units.CompositeUnit.cgs",
+          "backend": "cache",
+          "reason": "unit search reuse",
+          "calls": 539
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            5.623780754,
+            6.435797464,
+            4.546322534,
+            4.637223981,
+            6.101443749,
+            5.655905,
+            4.368411348
+          ],
+          "median_seconds": 5.623780754,
+          "min_seconds": 4.368411348,
+          "p95_seconds": 6.3354913495,
+          "mad_seconds": 0.81201671
+        },
+        "astropy_control": {
+          "seconds": [
+            6.157752646,
+            4.554181893,
+            5.8168245,
+            4.114748816,
+            4.716732904,
+            4.543431654,
+            4.350796257
+          ],
+          "median_seconds": 4.554181893,
+          "min_seconds": 4.114748816,
+          "p95_seconds": 6.055474202199999,
+          "mad_seconds": 0.20338563600000015
+        },
+        "rastropy": {
+          "seconds": [
+            3.709538718,
+            5.021769451,
+            2.772350745,
+            5.442419314,
+            3.089141188,
+            4.923652997,
+            3.362998977
+          ],
+          "median_seconds": 3.709538718,
+          "min_seconds": 2.772350745,
+          "p95_seconds": 5.3162243551,
+          "mad_seconds": 0.9371879730000003
+        }
+      },
+      "speedup": 1.5160323645394014,
+      "speedup_bootstrap_95_interval": [
+        0.9234243081542853,
+        1.8308988342684969
+      ],
+      "aa_ratio": 1.2348608127936274,
+      "aa_bootstrap_95_interval": [
+        0.7972088518400374,
+        1.3397452917675987
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "gammapy": "2.2",
+        "models": 32,
+        "ages_per_model": 312500,
+        "energies_erg_sha256": "f72e84a27a517fefc105ea642d3f964ab2814c0fd55b88e94ba88d70adc01409",
+        "ages_yr_sha256": "76bc8df25144839705db4f34d52390d8ba46d7551afd4fce775a112f1fba3115",
+        "columns": [
+          "collision_yr",
+          "radius_cm[age]",
+          "field_G[age]"
+        ],
+        "comparison": "every float64 as eight bytes",
+        "fresh_solvers": true
+      }
+    }
+  ],
+  "environment": {
+    "source_sha256": "6e20590385abb6a42ab6f57d8bdfea365c40858f366c0f3e9129d193020225a1",
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "versions": {
+      "rastropy": "0.13.0",
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "uv": "uv 0.13.13 (x86_64-unknown-linux-gnu)",
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RASTROPY_DISABLE_ACCELERATION": null
+    },
+    "native_build": {
+      "crate_version": "0.13.0",
+      "debug_assertions": false,
+      "profile": "release",
+      "opt_level": "3",
+      "target": "x86_64-unknown-linux-gnu",
+      "kernel_threads": 1,
+      "threading": "single-threaded kernels; GIL released on owned snapshots",
+      "fast_math": false
+    },
+    "native_binary_sha256": "a36c659087a4f5f15e7fa3ebd0fb9dd8820c030924728568aed10e4cf5197ae8",
+    "runtime_sha256": "7a46a012777d12e43c3cf639fec44f3cde07b64d2cb29ef6ace71ef7349b19d6",
+    "affinity": [
+      2
+    ],
+    "seed": 20261206,
+    "repeats": 7,
+    "warmups": 1,
+    "total_memory_mib": 7941.51953125
+  },
+  "guards": [
+    {
+      "case": "unit_search_si",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "requires --allow-expensive for full Astropy baseline"
+    },
+    {
+      "case": "unit_search_cgs",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "requires --allow-expensive for full Astropy baseline"
+    },
+    {
+      "case": "critical_density_grid",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "estimated 93453 MiB exceeds memory budget"
+    },
+    {
+      "case": "gammapy_pwn",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "estimated 122630 MiB exceeds memory budget"
+    }
+  ]
+}

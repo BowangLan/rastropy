@@ -122,6 +122,12 @@ from a local checkout to inspect individual runs.
 The [ten-project results](docs/workflow-notes/project-results.json)
 still have zero qualifying 100× workflows.
 
+When a solver keeps constructing equivalent units, wrap its loop in
+[`rastropy.reuse_unit_systems()`](docs/unit-systems.md). This reuses Astropy's
+SI and CGS searches and keeps its quantity arithmetic. See the
+[SDSS and Gammapy results](docs/benchmarks/development265/REPORT.md)
+for full calculations, lookup timings and a control that builds the unit once.
+
 For repeated observation times, use `rastropy.coordinates.get_sun` or
 [keep existing imports](docs/coordinates.md#repeated-observation-times)
 with `rastropy.accelerate_observing()`. The [NEOWISE benchmark](docs/benchmarks/development263/REPORT.md)

@@ -1,0 +1,34 @@
+{
+  "astropy": {
+    "tests": 3849,
+    "outcomes": {
+      "passed": 3823,
+      "xfail": 3,
+      "skipped": 23
+    },
+    "matching_outcomes_sha256": "3811b0cf58766e65e26303a3d84c95248648a633847c2111ffa00c3fd0afd1ae",
+    "scope": {
+      "searches": 13,
+      "hits": 3,
+      "fallbacks": 4,
+      "active": false,
+      "restored": true,
+      "entries": 0
+    }
+  },
+  "gammapy": {
+    "tests": 13,
+    "outcomes": {
+      "passed": 13
+    },
+    "matching_outcomes_sha256": "2960a17b9a4e8afef6f814a113ad14c96252b43b8adec9a669eda9f1fa87cfd5",
+    "scope": {
+      "searches": 2,
+      "hits": 16,
+      "fallbacks": 0,
+      "active": false,
+      "restored": true,
+      "entries": 0
+    }
+  }
+}

@@ -3,6 +3,17 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## SI and CGS conversion
+
+Use `--cases unit_search_si unit_search_cgs` to compare fresh units, the
+[reuse scope](unit-systems.md) and a fixed unit constructed outside the loop.
+Use `--cases critical_density_grid --sdss-dr7 PATH` for the pinned survey
+and `--cases gammapy_pwn` for the optional Gammapy 2.2 consumer. The
+[experiment guide](benchmarks/development265/README.md) includes the uv
+environment, input hash, [results](benchmarks/development265/REPORT.md) and
+commands. The two application cases range from 100,000 to over ten million
+model-data pairs across the medium, large and super tiers.
+
 ## Cosmology proposals
 
 See the [paired measurements](benchmarks/development264/grid/README.md) and
