@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaussian model and aperture timings</title>
+<style>
+:root { color-scheme: light dark; font: 14px/1.45 var(--font-sans,system-ui,sans-serif);
+  color:var(--foreground,CanvasText);--line:var(--border,light-dark(#d1d8e1,#384355));
+  --subtle:var(--muted-foreground,light-dark(#425064,#b7c4d7));
+  --base:var(--chart-1,light-dark(#2863b0,#83baff));
+  --fast:var(--chart-2,light-dark(#047761,#69d5c3));
+  --warn:var(--warning-foreground,light-dark(#965100,#ffd284)); }
+body {margin:0} main {max-width:840px;margin:auto;font-variant-numeric:tabular-nums}
+nav,header,.key,.values,.pair {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+button, select {font:inherit;color:inherit;background:transparent;cursor:pointer;border-radius:6px;
+  padding:5px 9px;border:1px solid var(--line)}
+select {max-width:100%}
+button[aria-pressed=true] {background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+header,.values {justify-content:space-between}
+header {padding:6px 0 8px}
+section {padding:11px 0;border-top:1px solid var(--line)}
+.key,small,footer {font-size:12px;color:var(--subtle)}
+.key {gap:14px;margin:3px 0 10px}
+i {display:inline-block;border-radius:3px;width:10px;height:10px;margin-right:5px}
+.stock {background:var(--base)}.scope {background:var(--fast)}
+.control {background:var(--subtle)}
+strong {font-size:15px} .result {color:var(--fast);font-weight:650}
+.uncertain {color:var(--warn)}
+.pair {display:grid;grid-template-columns:78px 1fr 101px;gap:8px;font-size:12px;margin:5px 0}
+.plot {position:relative;border-radius:3px;background:color-mix(in srgb,var(--subtle) 10%,transparent)}
+.fill {border-radius:3px;height:10px;min-width:1px}
+.dot {position:absolute;top:1px;width:6px;height:6px;transform:translateX(-50%);border-radius:50%;
+      background:var(--foreground,CanvasText);border:1px solid var(--background,Canvas)}
+.pair :last-child {text-align:right}
+footer {border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:480px){strong{font-size:14px}.pair{grid-template-columns:63px 1fr 88px}}
+nav {font-size:13px}
+#guide section {border-top:0;padding-top:2px}
+header {border-top:1px solid var(--line);padding:10px 0}
+#rows section {border-top:0;padding-top:3px}
+small {display:block;line-height:1.5}
+</style></head><body><main>
+<div class="key">Median runtime in milliseconds · Dots show seven individual rounds</div>
+<div id="guide"></div>
+<header>
+<nav aria-label="Modeling task">
+<button id="map" aria-pressed="true">SDSS map</button>
+<button id="grid" aria-pressed="false">Model grid</button>
+</nav>
+<select aria-label="Data size" id="tier">
+<option value="medium">Medium</option><option value="large" selected>Large</option>
+<option value="super">Super</option></select>
+</header>
+<div id="rows" aria-live="polite"></div>
+<footer>Each scale starts at zero. The repeat uses stock Astropy again.
+More than 5% drift makes a result inconclusive. Intervals resample paired rounds.
+Neither component counts as a full workflow.</footer>
+</main>
+<script type="application/json" id="samples">[{"case":"photutils_aperture","tier":"medium","n":150000,"peak":[196.23828125,196.4765625],"ci":[1.0213479088560686,1.2392578578087414],"aa":0.9086784192445528,"ratio":1.1616647190127878,"verdict":"inconclusive","samples":[[839.822252,956.959157,1016.5336679999999,1155.458126,985.959484,855.753883,922.0230230000001],[1089.178924,1024.471312,878.467216,1053.13292,1072.788012,843.482887,1248.861551],[808.104029,823.782578,863.134161,981.630294,768.102613,837.867171,795.604787]]},{"case":"gaussian_grid","tier":"medium","n":131072,"peak":[121.73828125,118.4921875],"ci":[1.0221973394026225,1.384808042054834],"aa":1.025144376609642,"ratio":1.1537110102363872,"verdict":"faster","samples":[[3.008158,3.301955,4.3914599999999995,3.906916,3.595695,3.776754,3.652491],[3.401672,3.430196,4.091209999999999,3.562904,3.312776,5.378362999999999,3.6045920000000002],[3.1658630000000003,3.2302519999999997,2.821269,2.804167,3.0036300000000002,3.171733,3.362119]]},{"case":"gaussian_catalog","tier":"medium","n":1024,"peak":[128.8671875,128.8671875],"ci":[163.8199227896927,281.65160648979247],"aa":1.0579476095722007,"ratio":194.64827677782242,"verdict":"inconclusive","samples":[[531.4068619999999,497.207718,1119.088438,754.5032510000001,533.5871800000001,590.194219,455.395164],[493.963599,730.528811,575.102557,543.069008,504.360684,485.337179,492.395328],[2.595747,2.576232,2.678853,2.741289,3.0350870000000003,2.7650040000000002,3.3942989999999997]]},{"case":"gaussian_grid","tier":"large","n":1179648,"peak":[177.73046875,150.56640625],"ci":[2.830381842064058,4.138040085514639],"aa":0.9750762777722307,"ratio":3.3718551568717885,"verdict":"faster","samples":[[164.863395,149.09502799999999,164.587419,220.480793,199.997163,174.196652,128.659045],[231.08077799999998,165.854163,153.265816,169.077434,179.435555,158.116545,222.903367],[48.893973,56.02476,52.665517,52.676648,48.331374000000004,43.858571,44.962211]]},{"case":"gaussian_catalog","tier":"large","n":8192,"peak":[128.8671875,128.87109375],"ci":[192.90662503518791,292.7642802358155],"aa":1.0044236194761746,"ratio":245.27576081572332,"verdict":"faster","samples":[[5552.744766,4702.544864,4477.829415,4531.35624,4969.068806,4997.693472,4402.284794],[4173.465904000001,4656.203126,4681.834211,4629.003539,5431.061851,4816.566903,4912.676256],[25.907319,17.657501999999997,16.489301,19.172481,16.972934,29.752067,20.770145]]},{"case":"gaussian_grid","tier":"super","n":10616832,"peak":[682.2265625,438.796875],"ci":[3.611111027683924,6.127481345953699],"aa":1.058448434759092,"ratio":5.0937019866285045,"verdict":"inconclusive","samples":[[2494.8557220000002,1827.571295,2537.2502329999998,1738.977362,2260.121807,2552.7018460000004,1808.344507],[2407.484668,3428.615389,1620.237502,2353.534362,1922.776876,2135.3159330000003,1863.242469],[585.313679,506.096678,414.077186,429.919058,443.709077,467.03938,400.148263]]},{"case":"gaussian_catalog","tier":"super","n":105783,"peak":[162.49609375,247.87890625],"ci":[103.74988567418984,148.7208152443647],"aa":1.0143937948613693,"ratio":110.7014857140835,"verdict":"faster","samples":[[64407.352297000005,69809.560115,63566.922108,59018.920502,60429.670547999995,64292.634574,62859.057944],[62664.935876,70230.153878,61850.578942,59116.96338,59276.377599,70295.793823,67830.440267],[587.625042,519.268026,582.323936,618.737344,400.359059,574.219232,422.664829]]}]</script>
+<script>
+const get = id => document.getElementById(id);
+const data = JSON.parse(get("samples").textContent);
+const names = {
+  photutils_aperture: "Photutils aperture guide",
+  gaussian_catalog: "SDSS DR7 quasar density map",
+  gaussian_grid: "Elliptical Gaussian on a grid"
+};
+const labels = ["Astropy", "Repeat", "Rastropy"];
+const colors = ["stock", "control", "scope"];
+function plot(row) {
+  const max = Math.max(...row.samples.flat());
+  const pass = row.verdict === "faster";
+  const status = row.verdict;
+  const n = row.n.toLocaleString("en-US");
+  const detail = row.case === "photutils_aperture" ? "35 blocks · 4 file renders · fixed timestamps" :
+    row.case === "gaussian_catalog" ? n+" observed positions · unit peak weights" : n+" pixels · synthetic coordinates";
+  const lines = row.samples.map((times,i) => {
+    const ms = [...times].sort((a,b)=>a-b)[3];
+    const dots = times.map((v,j)=>`<span class="dot" style="left:${100*v/max}%" title="Round ${j+1} · ${v.toFixed(2)} ms"></span>`).join("");
+    return `<div class="pair"><span>${labels[i]}</span><div class="plot"><div class="fill ${colors[i]}" style="width:${100*ms/max}%"></div>${dots}</div><span>${ms.toFixed(2)} ms</span></div>`;
+  }).join("");
+  return `<section><div class="values"><strong>${names[row.case]}</strong>
+  <span class="result ${pass ? "" : "uncertain"}">${row.ratio.toFixed(2)}× · ${status}</span></div>
+  <small>${detail}</small>${lines}
+  <small>95% interval ${row.ci.map(v=>v.toFixed(2)).join("–")}× &nbsp; · &nbsp; Stock ratio ${row.aa.toFixed(3)}</small>
+  <small>Peak memory in MiB &nbsp; Astropy ${row.peak[0].toFixed(1)} &nbsp; · &nbsp; Rastropy ${row.peak[1].toFixed(1)}</small></section>`;
+}
+function show(grid) {
+  get("map").setAttribute("aria-pressed",String(!grid));
+  get("grid").setAttribute("aria-pressed",String(grid));
+  const name = grid ? "gaussian_grid" : "gaussian_catalog";
+  get("rows").innerHTML = plot(data.find(x => x.case===name && x.tier===get("tier").value));
+}
+get("guide").innerHTML = plot(data.find(x => x.case==="photutils_aperture"));
+get("map").onclick=()=>show(false);
+get("grid").onclick=()=>show(true);
+get("tier").onchange=()=>show(get("grid").getAttribute("aria-pressed")==="true");
+show(false);
+</script></body></html>

@@ -538,6 +538,16 @@ gain is demonstrated. The generated large grids are synthetic and add no project
 votes. Private or excluded state remains unproved; the released runtime and
 zero qualified project votes are unchanged.
 
+The [public Gaussian scope](gaussians.md) now batches both source catalogs in
+the [controlled aperture guide](benchmarks/development266/README.md).
+It executes all 35 selected blocks. The 28 observations include the four
+rendered files, numerical results, the transcript and selected state.
+All compared bytes match. The stock timing ratio was 0.909, outside the
+permitted 5% drift, so the measured 1.16× ratio is inconclusive. Fixed
+timestamps and deterministic rendering leave the natural replay and full
+object-state questions open. Larger SDSS map renders measure one component
+and contribute no project votes.
+
 The [M17 reference preparation](workflow-notes/reproject-m17-preparation09.md)
 now retains the selected 29-unit source, a separate locked 44-distribution
 `uv` environment identity and a bounded metadata-extraction proposal. Thirteen

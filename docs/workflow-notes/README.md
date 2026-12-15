@@ -19,6 +19,11 @@ subsequent observations. The [index](index.json) retains the original
 ledger digest and records the [supplement](../benchmarks/development264/observations.json)
 separately.
 
+The Photutils entry retains the original uncontrolled result and adds a
+[controlled 35-block replay](../benchmarks/development266/README.md). Its
+timing remains inconclusive. The index also pins the [paired samples and
+output hashes](../benchmarks/development266/measurements.json).
+
 ## Reading the evidence
 
 * The [project profile](../workflow-evidence/profile.json) fixes the

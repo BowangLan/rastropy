@@ -6,18 +6,35 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
       "project": "photutils",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "all35 selected source units executed; both reference and candidate; preserved0.6 profile",
-      "parity": "strict captured-observable inequality retained; dates/artifacts vary also inA/A; other captured numerical/table fields agree",
-      "native_dispatch": "none recorded in the externally indexed candidate report",
-      "end_to_end_speed": "unmeasured",
-      "qualified_100x_vote": false
+      "scientific_execution": "All 35 original units executed, including the independent plot with four file renders, with fixed datetime and rendering inputs.",
+      "parity": "All 28 controlled observations agree. Natural date and artifact differences remain in the earlier experiment. Full object state remains unverified.",
+      "native_dispatch": "Two ordered Gaussian catalog renders per candidate call.",
+      "end_to_end_speed": "Inconclusive. The two stock medians failed the 5% stability screen.",
+      "qualified_100x_vote": false,
+      "historical_uncontrolled": {
+        "scientific_execution": "all35 selected source units executed; both reference and candidate; preserved0.6 profile",
+        "parity": "strict captured-observable inequality retained; dates/artifacts vary also inA/A; other captured numerical/table fields agree",
+        "native_dispatch": "none recorded in the externally indexed candidate report",
+        "end_to_end_speed": "unmeasured"
+      },
+      "controlled_replay": {
+        "measurements": "docs/benchmarks/development266/measurements.json",
+        "timed_commit": "bd45c69d64041765328a21935d785e9f53e5347f",
+        "blocks": 35,
+        "code_sha256": "030db5e455c5868392df67c426959089a1481b9734e98eaf10b310624506131e",
+        "observations": 28,
+        "images": 2,
+        "aa_ratio": 0.9086784192445528,
+        "speedup": 1.1616647190127878,
+        "verdict": "inconclusive"
+      }
     },
     {
       "id": "ccdproc_calibration_and_stack",

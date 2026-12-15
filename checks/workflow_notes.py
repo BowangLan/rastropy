@@ -29,7 +29,14 @@ def load(path):
 
 def links(tracked):
     n = 0
-    paths = [DOCS / "workflow-mix.md", ROOT / "README.md", DOCS / "coordinates.md"]
+    paths = [
+        DOCS / "workflow-mix.md",
+        ROOT / "README.md",
+        DOCS / "coordinates.md",
+        DOCS / "gaussians.md",
+        BENCH / "development266/README.md",
+        BENCH / "development266/REPORT.md",
+    ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
         for href in re.findall(r"\]\(([^)]+)\)", path.read_text()):
@@ -62,7 +69,48 @@ def reports(tracked):
     check(record["engineering_target"] == 9, "project target")
     check(record["qualified_project_speed_votes"] == votes, "project votes")
     check(record["overall_100x_for90percent_achieved"] is (votes >= 9), "outcome")
+    edition = next(item for item in editions if item["file"] == "project-results.json")
+    photo = next(p for p in projects if p["project"] == "photutils")
+    check_aperture(tracked, edition["aperture"], photo)
     return len(editions), votes
+
+
+def check_aperture(tracked, edition, photo):
+    """Tie the controlled replay to the selected source and the original project."""
+    from statistics import median
+
+    path = BENCH / "development266/measurements.json"
+    check(path in tracked and ROOT / edition["path"] == path, "aperture measurement path")
+    check(sha(path) == edition["sha256"], "aperture measurement digest")
+    data = load(path)
+    (item,) = [r for r in data["records"] if r["case"] == "photutils_aperture"]
+    recipe = item["fixture"]
+    sources = load(EVIDENCE / "source-index.json")["artifacts"]
+    check(
+        any(
+            name.endswith("/aperture.rst") and meta["sha256"] == recipe["guide_sha256"]
+            for source in sources
+            for name, meta in source["files"].items()
+        ),
+        "aperture selection",
+    )
+    result = photo["controlled_replay"]
+    check(result["measurements"] == edition["path"], "aperture ledger link")
+    check(result["timed_commit"] == data["environment"]["git_commit"], "aperture revision")
+    check(result["blocks"] == recipe["blocks"] == 35, "aperture blocks")
+    check(result["code_sha256"] == recipe["selected_code_sha256"], "aperture code")
+    outputs = item["comparison"]["arrays"]
+    check(outputs["astropy"] == outputs["rastropy"], "aperture outputs")
+    check(len(outputs["astropy"]) == result["observations"] == 28, "aperture observations")
+    (dispatch,) = item["dispatch"]
+    check(dispatch["backend"] == "rust" and dispatch["calls"] == result["images"] == 2, "images")
+    timings = item["timings"]
+    a, b, c = (median(timings[k]["seconds"]) for k in ("astropy", "astropy_control", "rastropy"))
+    check(a / b == result["aa_ratio"] == item["aa_ratio"], "aperture control")
+    check(a / c == result["speedup"] == item["speedup"], "aperture timing")
+    check(abs(a / b - 1) > 0.05 and item["aa_screen"] == "failed", "aperture stability")
+    check(item["performance_verdict"] == result["verdict"] == "inconclusive", "aperture verdict")
+    check(recipe["project_votes"] == 0 and not photo["qualified_100x_vote"], "aperture vote")
 
 
 def calls():

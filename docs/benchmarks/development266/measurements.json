@@ -1,0 +1,1437 @@
+{
+  "files": {
+    "photutils_aperture-medium.json": "1d2fc5bb3fdafed710ef73f7211c46ad8196956f0a43e1c86c0e39410ef0e78d",
+    "gaussian_grid-medium.json": "69c30fcd83a5db8a75c4094a4a8a594822441c5242a26c2161fe86265633a5f3",
+    "gaussian_catalog-medium.json": "e804d3e4508f1a650750a723e6d964bc3855836adcb72b52d0c1b88c208d6984",
+    "gaussian_grid-large.json": "0817aff8b371c897f6bbd70b450f1838998e5403be90f81c6eebda334b6031fe",
+    "gaussian_catalog-large.json": "c4331959049df6e890e9fbaeff6c452d4d948650ca87f2e75089b526b1d3fd27",
+    "gaussian_grid-super.json": "994bbe8c0edf23b2e1e145e514cf3628579f67dd76a86405d1bae4401a0a65b9",
+    "gaussian_catalog-super.json": "725e95f6bef1dbb7b67762e87ed3ce2e7717fd2046b2fc63c6553aec50c08018",
+    "guards.json": "b102c8b0eed83c851c72d24aa7df20bd7ae11ef22fe10635b780750303762588"
+  },
+  "records": [
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "photutils_aperture",
+      "tier": "medium",
+      "description": "Photutils local background and aperture photometry with four renders",
+      "category": "photometry",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "115b63afe95036ff4e98d1311197bcfc5abcf48faab17df3d27f2e1072c5e5ba",
+      "status": "passed",
+      "elements": 150000,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "photutils.datasets.make_model_image",
+          "backend": "rust",
+          "reason": "ordered Gaussian stamps",
+          "calls": 2
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.839822252,
+            0.956959157,
+            1.016533668,
+            1.155458126,
+            0.985959484,
+            0.855753883,
+            0.922023023
+          ],
+          "median_seconds": 0.956959157,
+          "min_seconds": 0.839822252,
+          "p95_seconds": 1.1137807886,
+          "mad_seconds": 0.059574510999999886
+        },
+        "astropy_control": {
+          "seconds": [
+            1.089178924,
+            1.024471312,
+            0.878467216,
+            1.05313292,
+            1.072788012,
+            0.843482887,
+            1.248861551
+          ],
+          "median_seconds": 1.05313292,
+          "min_seconds": 0.843482887,
+          "p95_seconds": 1.2009567629,
+          "mad_seconds": 0.03604600400000013
+        },
+        "rastropy": {
+          "seconds": [
+            0.808104029,
+            0.823782578,
+            0.863134161,
+            0.981630294,
+            0.768102613,
+            0.837867171,
+            0.795604787
+          ],
+          "median_seconds": 0.823782578,
+          "min_seconds": 0.768102613,
+          "p95_seconds": 0.9460814540999999,
+          "mad_seconds": 0.028177790999999952
+        }
+      },
+      "speedup": 1.1616647190127878,
+      "speedup_bootstrap_95_interval": [
+        1.0213479088560686,
+        1.2392578578087414
+      ],
+      "aa_ratio": 0.9086784192445528,
+      "aa_bootstrap_95_interval": [
+        0.7856871484964576,
+        1.157167449718465
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "guide_sha256": "4a5627d896b641b515ea8ca28a7d8d0e474f49d15a0faa16d91dd11289fa8029",
+        "selected_code_sha256": "030db5e455c5868392df67c426959089a1481b9734e98eaf10b310624506131e",
+        "blocks": 35,
+        "renders": [
+          [
+            "png",
+            80
+          ],
+          [
+            "png",
+            200
+          ],
+          [
+            "pdf",
+            200
+          ],
+          [
+            "svg",
+            80
+          ]
+        ],
+        "image_shape": [
+          300,
+          500
+        ],
+        "observations": false,
+        "photutils": "3.1.1",
+        "matplotlib": "3.11.2",
+        "clock": "fixed UTC 2000-01-01",
+        "scope_inside_clock": true,
+        "project_votes": 0
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 196.23828125,
+          "setup_peak_rss_mib": 140.875,
+          "peak_growth_mib": 55.36328125,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "115b63afe95036ff4e98d1311197bcfc5abcf48faab17df3d27f2e1072c5e5ba"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 196.4765625,
+          "setup_peak_rss_mib": 140.875,
+          "peak_growth_mib": 55.6015625,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "115b63afe95036ff4e98d1311197bcfc5abcf48faab17df3d27f2e1072c5e5ba"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "ec4e24395526e4c716cc72c43e6fc49a0a718270f2ac7a992636509cbf897d4b",
+        "arrays": {
+          "astropy": {
+            "png_80": "2b273bc9ac3e6656b8a52cb24f31914958c8a3b7a5c5f3a5849e1ef610138f09",
+            "png_200": "0352a01ddb665178b3081eafd8c9ec48c5fb4c16c8046395b08ee46b0223a2bf",
+            "pdf_200": "a09b6f9c5576d6966609a44965fdbc62f051cbaaef7160fe80cd4cd7dfd252bd",
+            "svg_80": "48e075188c2b5585edae65436de1275d4628d92e4763c8875f2d84363c18a2a3",
+            "stdout": "9baf5f4689db672f7436b751dc148ad700abedd583b361a4e8ef82bd5809dbea",
+            "data": "04cf4a8fecd12b99e148f14d87df65b245ecba679f0f6037ea648840a1e1eef8",
+            "error": "8eec1b9fc315d25b9b5fbaa1f547eeb6c00dde881a0b87967b90cc4ffd2fa3a5",
+            "bkg_mean": "6259f4bcfc655c7daac27fbff9fb717db0271342a1db9bf793931693f69280cb",
+            "aperture_area": "20282573d68ddce91beb0cb503fdfba94d851fdd26c08e501f3d8d330cded27e",
+            "total_bkg": "0a1fefbfae2124977aeb828f887cde12dc051fc4e50ed8cc75ac5d85c66b00f8",
+            "phot_bkgsub": "ddbaa8472d01c045514c285c34f459f29cd2ad1cae61a322fa971b2d747bf770",
+            "apersum_bkgsub": "d090cf965c932c89804e198bfb2714a3531e220fef0dfe5cf9f03b02427e6553",
+            "plot_data": "04cf4a8fecd12b99e148f14d87df65b245ecba679f0f6037ea648840a1e1eef8",
+            "background_median": "d7dedeabbdcbf564060f51c1b426d0743b04e29671f23addea44e6a05d9431e6",
+            "aperture_sum": "509b6e6e683141233cfde91cccd334446998a50d9c8fc87e2f3104dd1d1c8389",
+            "local_sum": "477491e1b0afc94e831e3654e79458dd82722baca163a4673776645652c5d1bb",
+            "clip_min": "80ed08e78c3e5e49ab91fe84670398a01e2287f651c17a10f1e18cdf6b482c42",
+            "clip_max": "80ed08e78c3e5e49ab91fe84670398a01e2287f651c17a10f1e18cdf6b482c42",
+            "table_id": "3490d8c1ee3abd869be27888f776275fb215769ce45b5ab17c8d43c1f0224053",
+            "table_x_center": "355a78176352075972a2a066d5885223eb4d89dee82a0d2816ee7ed02b0c5fb1",
+            "table_y_center": "0b38a4413d9063271a9b93199d470d7a8d3fcaa6b2870faa1950c9ef578b45a2",
+            "table_flux": "509b6e6e683141233cfde91cccd334446998a50d9c8fc87e2f3104dd1d1c8389",
+            "table_flux_err": "e781a6e91b0b0ac422a127fdb1fa03aed34cc79475c60fbddbf446105bb3debc",
+            "table_area": "20282573d68ddce91beb0cb503fdfba94d851fdd26c08e501f3d8d330cded27e",
+            "table_flags": "14d49285f98185f03e9d0b94b5e8f442d036e039017487b433eb628afdd47167",
+            "table_total_bkg": "99aa2dc2db8f3cff7a9cd920b3735fc1f3e82007b2a344a150465d9dfe6ce326",
+            "table_flux_bkgsub": "ddbaa8472d01c045514c285c34f459f29cd2ad1cae61a322fa971b2d747bf770",
+            "state": "d10f3116be25a40e1fd66694af56d7818f403c3d7a2fe073e2cd9e1ba549a708"
+          },
+          "rastropy": {
+            "png_80": "2b273bc9ac3e6656b8a52cb24f31914958c8a3b7a5c5f3a5849e1ef610138f09",
+            "png_200": "0352a01ddb665178b3081eafd8c9ec48c5fb4c16c8046395b08ee46b0223a2bf",
+            "pdf_200": "a09b6f9c5576d6966609a44965fdbc62f051cbaaef7160fe80cd4cd7dfd252bd",
+            "svg_80": "48e075188c2b5585edae65436de1275d4628d92e4763c8875f2d84363c18a2a3",
+            "stdout": "9baf5f4689db672f7436b751dc148ad700abedd583b361a4e8ef82bd5809dbea",
+            "data": "04cf4a8fecd12b99e148f14d87df65b245ecba679f0f6037ea648840a1e1eef8",
+            "error": "8eec1b9fc315d25b9b5fbaa1f547eeb6c00dde881a0b87967b90cc4ffd2fa3a5",
+            "bkg_mean": "6259f4bcfc655c7daac27fbff9fb717db0271342a1db9bf793931693f69280cb",
+            "aperture_area": "20282573d68ddce91beb0cb503fdfba94d851fdd26c08e501f3d8d330cded27e",
+            "total_bkg": "0a1fefbfae2124977aeb828f887cde12dc051fc4e50ed8cc75ac5d85c66b00f8",
+            "phot_bkgsub": "ddbaa8472d01c045514c285c34f459f29cd2ad1cae61a322fa971b2d747bf770",
+            "apersum_bkgsub": "d090cf965c932c89804e198bfb2714a3531e220fef0dfe5cf9f03b02427e6553",
+            "plot_data": "04cf4a8fecd12b99e148f14d87df65b245ecba679f0f6037ea648840a1e1eef8",
+            "background_median": "d7dedeabbdcbf564060f51c1b426d0743b04e29671f23addea44e6a05d9431e6",
+            "aperture_sum": "509b6e6e683141233cfde91cccd334446998a50d9c8fc87e2f3104dd1d1c8389",
+            "local_sum": "477491e1b0afc94e831e3654e79458dd82722baca163a4673776645652c5d1bb",
+            "clip_min": "80ed08e78c3e5e49ab91fe84670398a01e2287f651c17a10f1e18cdf6b482c42",
+            "clip_max": "80ed08e78c3e5e49ab91fe84670398a01e2287f651c17a10f1e18cdf6b482c42",
+            "table_id": "3490d8c1ee3abd869be27888f776275fb215769ce45b5ab17c8d43c1f0224053",
+            "table_x_center": "355a78176352075972a2a066d5885223eb4d89dee82a0d2816ee7ed02b0c5fb1",
+            "table_y_center": "0b38a4413d9063271a9b93199d470d7a8d3fcaa6b2870faa1950c9ef578b45a2",
+            "table_flux": "509b6e6e683141233cfde91cccd334446998a50d9c8fc87e2f3104dd1d1c8389",
+            "table_flux_err": "e781a6e91b0b0ac422a127fdb1fa03aed34cc79475c60fbddbf446105bb3debc",
+            "table_area": "20282573d68ddce91beb0cb503fdfba94d851fdd26c08e501f3d8d330cded27e",
+            "table_flags": "14d49285f98185f03e9d0b94b5e8f442d036e039017487b433eb628afdd47167",
+            "table_total_bkg": "99aa2dc2db8f3cff7a9cd920b3735fc1f3e82007b2a344a150465d9dfe6ce326",
+            "table_flux_bkgsub": "ddbaa8472d01c045514c285c34f459f29cd2ad1cae61a322fa971b2d747bf770",
+            "state": "d10f3116be25a40e1fd66694af56d7818f403c3d7a2fe073e2cd9e1ba549a708"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "31642592203b4a308a6057024a815d613078f239e01b79a77e988cb4bc9bc9ad",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_grid",
+      "tier": "medium",
+      "description": "Evaluate an elliptical Gaussian2D model at every pixel",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "status": "passed",
+      "elements": 131072,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.Gaussian2D.evaluate",
+          "backend": "rust",
+          "reason": "Gaussian polynomial",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.003008158,
+            0.003301955,
+            0.00439146,
+            0.003906916,
+            0.003595695,
+            0.003776754,
+            0.003652491
+          ],
+          "median_seconds": 0.003652491,
+          "min_seconds": 0.003008158,
+          "p95_seconds": 0.0042460968,
+          "mad_seconds": 0.00025442499999999996
+        },
+        "astropy_control": {
+          "seconds": [
+            0.003401672,
+            0.003430196,
+            0.00409121,
+            0.003562904,
+            0.003312776,
+            0.005378363,
+            0.003604592
+          ],
+          "median_seconds": 0.003562904,
+          "min_seconds": 0.003312776,
+          "p95_seconds": 0.004992217099999999,
+          "mad_seconds": 0.00016123199999999987
+        },
+        "rastropy": {
+          "seconds": [
+            0.003165863,
+            0.003230252,
+            0.002821269,
+            0.002804167,
+            0.00300363,
+            0.003171733,
+            0.003362119
+          ],
+          "median_seconds": 0.003165863,
+          "min_seconds": 0.002804167,
+          "p95_seconds": 0.0033225588999999996,
+          "mad_seconds": 0.0001622329999999999
+        }
+      },
+      "speedup": 1.1537110102363872,
+      "speedup_bootstrap_95_interval": [
+        1.0221973394026225,
+        1.384808042054834
+      ],
+      "aa_ratio": 1.025144376609642,
+      "aa_bootstrap_95_interval": [
+        0.923138631358449,
+        1.0965538223875804
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "image_shape": [
+          256,
+          512
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "comparison": "all output pixel bytes"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 121.73828125,
+          "setup_peak_rss_mib": 116.23828125,
+          "peak_growth_mib": 5.5,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 118.4921875,
+          "setup_peak_rss_mib": 116.2421875,
+          "peak_growth_mib": 2.25,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "5b220dc384a5d8e065f88643ff349bb3168f41a3b614a0bc9b81f55050a90bef",
+        "arrays": {
+          "astropy": {
+            "image": "9141a54ef9cd5bdfb5636f28207b2c1cd7d31b8c56fb0d0d7358ac0bc50fa61c"
+          },
+          "rastropy": {
+            "image": "9141a54ef9cd5bdfb5636f28207b2c1cd7d31b8c56fb0d0d7358ac0bc50fa61c"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "aef1260bfadcd978662c4a4e88c8e3ca160729253ae1ace6cc2666c4eceeecec",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_catalog",
+      "tier": "medium",
+      "description": "Photutils Gaussian source-density image including model placement",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "status": "passed",
+      "elements": 131072,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "photutils.datasets.make_model_image",
+          "backend": "rust",
+          "reason": "ordered Gaussian stamps",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.531406862,
+            0.497207718,
+            1.119088438,
+            0.754503251,
+            0.53358718,
+            0.590194219,
+            0.455395164
+          ],
+          "median_seconds": 0.53358718,
+          "min_seconds": 0.455395164,
+          "p95_seconds": 1.0097128818999996,
+          "mad_seconds": 0.05660703899999997
+        },
+        "astropy_control": {
+          "seconds": [
+            0.493963599,
+            0.730528811,
+            0.575102557,
+            0.543069008,
+            0.504360684,
+            0.485337179,
+            0.492395328
+          ],
+          "median_seconds": 0.504360684,
+          "min_seconds": 0.485337179,
+          "p95_seconds": 0.6839009347999999,
+          "mad_seconds": 0.019023504999999996
+        },
+        "rastropy": {
+          "seconds": [
+            0.002595747,
+            0.002576232,
+            0.002678853,
+            0.002741289,
+            0.003035087,
+            0.002765004,
+            0.003394299
+          ],
+          "median_seconds": 0.002741289,
+          "min_seconds": 0.002576232,
+          "p95_seconds": 0.0032865354,
+          "mad_seconds": 0.00014554200000000024
+        }
+      },
+      "speedup": 194.64827677782242,
+      "speedup_bootstrap_95_interval": [
+        163.8199227896927,
+        281.65160648979247
+      ],
+      "aa_ratio": 1.0579476095722007,
+      "aa_bootstrap_95_interval": [
+        0.8645548727755005,
+        1.3893321840969426
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "image_shape": [
+          256,
+          512
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "comparison": "all output pixel bytes",
+        "photutils": "3.1.1",
+        "sources": 1024,
+        "weight": "unit peak",
+        "sigma_pixels": 1.1,
+        "bbox_factor": 4.0,
+        "selection": "file-order prefix",
+        "ra_dec_sha256": "dc3c8437e958c05d96b05e431c177901d710949ba7ab5632f2ca936f3d56ad72",
+        "archive_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 128.8671875,
+          "setup_peak_rss_mib": 128.8671875,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 128.8671875,
+          "setup_peak_rss_mib": 128.8671875,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "38f1d5d03f84d37871bb99ce4637b7e0d5f304cccfc7034d42305c6158ba745e",
+        "arrays": {
+          "astropy": {
+            "image": "f5b52c61bd6df76c08efc3729bc908e8e65aa6fc42de8a86d4ca54bd446cd57b"
+          },
+          "rastropy": {
+            "image": "f5b52c61bd6df76c08efc3729bc908e8e65aa6fc42de8a86d4ca54bd446cd57b"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "6d6bc2f4f01663bc51b428f73965a063f29a42f8f0e6f0f7184c6734f9de3d48",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_grid",
+      "tier": "large",
+      "description": "Evaluate an elliptical Gaussian2D model at every pixel",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "status": "passed",
+      "elements": 1179648,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.Gaussian2D.evaluate",
+          "backend": "rust",
+          "reason": "Gaussian polynomial",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.164863395,
+            0.149095028,
+            0.164587419,
+            0.220480793,
+            0.199997163,
+            0.174196652,
+            0.128659045
+          ],
+          "median_seconds": 0.164863395,
+          "min_seconds": 0.128659045,
+          "p95_seconds": 0.214335704,
+          "mad_seconds": 0.015768367000000005
+        },
+        "astropy_control": {
+          "seconds": [
+            0.231080778,
+            0.165854163,
+            0.153265816,
+            0.169077434,
+            0.179435555,
+            0.158116545,
+            0.222903367
+          ],
+          "median_seconds": 0.169077434,
+          "min_seconds": 0.153265816,
+          "p95_seconds": 0.22862755469999999,
+          "mad_seconds": 0.010960889000000001
+        },
+        "rastropy": {
+          "seconds": [
+            0.048893973,
+            0.05602476,
+            0.052665517,
+            0.052676648,
+            0.048331374,
+            0.043858571,
+            0.044962211
+          ],
+          "median_seconds": 0.048893973,
+          "min_seconds": 0.043858571,
+          "p95_seconds": 0.0550203264,
+          "mad_seconds": 0.0037826749999999992
+        }
+      },
+      "speedup": 3.3718551568717885,
+      "speedup_bootstrap_95_interval": [
+        2.830381842064058,
+        4.138040085514639
+      ],
+      "aa_ratio": 0.9750762777722307,
+      "aa_bootstrap_95_interval": [
+        0.6688774153869107,
+        1.1828731857853958
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "image_shape": [
+          768,
+          1536
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "comparison": "all output pixel bytes"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 177.73046875,
+          "setup_peak_rss_mib": 132.39453125,
+          "peak_growth_mib": 45.3359375,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 150.56640625,
+          "setup_peak_rss_mib": 132.44140625,
+          "peak_growth_mib": 18.125,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "5a0c961e491f74e451deb21ff969a64c34b4fb3ec1156adc9518470be7952dd7",
+        "arrays": {
+          "astropy": {
+            "image": "dac12f510bdbef95cb0ba94789fd4652fc4f98da39a84fe19c69139e42835802"
+          },
+          "rastropy": {
+            "image": "dac12f510bdbef95cb0ba94789fd4652fc4f98da39a84fe19c69139e42835802"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "25ed60aba3233c96fb2900b3b502283392c53860e5827a8e1bf63c0ac1d3e925",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_catalog",
+      "tier": "large",
+      "description": "Photutils Gaussian source-density image including model placement",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "status": "passed",
+      "elements": 1179648,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "photutils.datasets.make_model_image",
+          "backend": "rust",
+          "reason": "ordered Gaussian stamps",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            5.552744766,
+            4.702544864,
+            4.477829415,
+            4.53135624,
+            4.969068806,
+            4.997693472,
+            4.402284794
+          ],
+          "median_seconds": 4.702544864,
+          "min_seconds": 4.402284794,
+          "p95_seconds": 5.386229377799999,
+          "mad_seconds": 0.26652394200000007
+        },
+        "astropy_control": {
+          "seconds": [
+            4.173465904,
+            4.656203126,
+            4.681834211,
+            4.629003539,
+            5.431061851,
+            4.816566903,
+            4.912676256
+          ],
+          "median_seconds": 4.681834211,
+          "min_seconds": 4.173465904,
+          "p95_seconds": 5.2755461724999995,
+          "mad_seconds": 0.13473269200000004
+        },
+        "rastropy": {
+          "seconds": [
+            0.025907319,
+            0.017657502,
+            0.016489301,
+            0.019172481,
+            0.016972934,
+            0.029752067,
+            0.020770145
+          ],
+          "median_seconds": 0.019172481,
+          "min_seconds": 0.016489301,
+          "p95_seconds": 0.028598642599999998,
+          "mad_seconds": 0.002199547000000003
+        }
+      },
+      "speedup": 245.27576081572332,
+      "speedup_bootstrap_95_interval": [
+        192.90662503518791,
+        292.7642802358155
+      ],
+      "aa_ratio": 1.0044236194761746,
+      "aa_bootstrap_95_interval": [
+        0.9114847349305976,
+        1.073464032622767
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "image_shape": [
+          768,
+          1536
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "comparison": "all output pixel bytes",
+        "photutils": "3.1.1",
+        "sources": 8192,
+        "weight": "unit peak",
+        "sigma_pixels": 1.1,
+        "bbox_factor": 4.0,
+        "selection": "file-order prefix",
+        "ra_dec_sha256": "c6cb5b7f284313064c0a6545b1728f221c359181210723b5ae05bcf7c8e31487",
+        "archive_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 128.8671875,
+          "setup_peak_rss_mib": 128.8671875,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 128.87109375,
+          "setup_peak_rss_mib": 128.87109375,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "c2f7f5952827bf4b2ca45f1b68ee12a4dfcfa17efabd18339dbb5dae6c0e5452",
+        "arrays": {
+          "astropy": {
+            "image": "7ae8089106bb1266c82b97deec2ee182592ae0c51d4e84357dc9d88d43cc8bbe"
+          },
+          "rastropy": {
+            "image": "7ae8089106bb1266c82b97deec2ee182592ae0c51d4e84357dc9d88d43cc8bbe"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "4884cfda8c553aa1857838a1523f1fbd29c3494514b8829e4242ee3895e95995",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_grid",
+      "tier": "super",
+      "description": "Evaluate an elliptical Gaussian2D model at every pixel",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "status": "passed",
+      "elements": 10616832,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.Gaussian2D.evaluate",
+          "backend": "rust",
+          "reason": "Gaussian polynomial",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            2.494855722,
+            1.827571295,
+            2.537250233,
+            1.738977362,
+            2.260121807,
+            2.552701846,
+            1.808344507
+          ],
+          "median_seconds": 2.260121807,
+          "min_seconds": 1.738977362,
+          "p95_seconds": 2.5480663621,
+          "mad_seconds": 0.2925800390000002
+        },
+        "astropy_control": {
+          "seconds": [
+            2.407484668,
+            3.428615389,
+            1.620237502,
+            2.353534362,
+            1.922776876,
+            2.135315933,
+            1.863242469
+          ],
+          "median_seconds": 2.135315933,
+          "min_seconds": 1.620237502,
+          "p95_seconds": 3.1222761726999995,
+          "mad_seconds": 0.2720734640000002
+        },
+        "rastropy": {
+          "seconds": [
+            0.585313679,
+            0.506096678,
+            0.414077186,
+            0.429919058,
+            0.443709077,
+            0.46703938,
+            0.400148263
+          ],
+          "median_seconds": 0.443709077,
+          "min_seconds": 0.400148263,
+          "p95_seconds": 0.5615485787,
+          "mad_seconds": 0.02963189100000002
+        }
+      },
+      "speedup": 5.0937019866285045,
+      "speedup_bootstrap_95_interval": [
+        3.611111027683924,
+        6.127481345953699
+      ],
+      "aa_ratio": 1.058448434759092,
+      "aa_bootstrap_95_interval": [
+        0.7591206371080408,
+        1.3617391591346344
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "image_shape": [
+          2304,
+          4608
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": false,
+        "comparison": "all output pixel bytes"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 682.2265625,
+          "setup_peak_rss_mib": 276.51171875,
+          "peak_growth_mib": 405.71484375,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 438.796875,
+          "setup_peak_rss_mib": 276.546875,
+          "peak_growth_mib": 162.25,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "35d1aff1f1c08e0f0de2e42a5d8cd3cc5ab19d59bd3af138bf42201c42c728f1",
+        "arrays": {
+          "astropy": {
+            "image": "83575736f526d3c2cebf0f809ccd47426960f1473dc88aadedc7aa551bc19498"
+          },
+          "rastropy": {
+            "image": "83575736f526d3c2cebf0f809ccd47426960f1473dc88aadedc7aa551bc19498"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "cb77080e1b302727cd5878a650d6acee786c17a8fe358ddbde02770b282b2f15",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "gaussian_catalog",
+      "tier": "super",
+      "description": "Photutils Gaussian source-density image including model placement",
+      "category": "modeling",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+      "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+      "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca",
+      "status": "passed",
+      "elements": 10616832,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "photutils.datasets.make_model_image",
+          "backend": "rust",
+          "reason": "ordered Gaussian stamps",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            64.407352297,
+            69.809560115,
+            63.566922108,
+            59.018920502,
+            60.429670548,
+            64.292634574,
+            62.859057944
+          ],
+          "median_seconds": 63.566922108,
+          "min_seconds": 59.018920502,
+          "p95_seconds": 68.18889776959999,
+          "mad_seconds": 0.8404301890000028
+        },
+        "astropy_control": {
+          "seconds": [
+            62.664935876,
+            70.230153878,
+            61.850578942,
+            59.11696338,
+            59.276377599,
+            70.295793823,
+            67.830440267
+          ],
+          "median_seconds": 62.664935876,
+          "min_seconds": 59.11696338,
+          "p95_seconds": 70.2761018395,
+          "mad_seconds": 3.547972496
+        },
+        "rastropy": {
+          "seconds": [
+            0.587625042,
+            0.519268026,
+            0.582323936,
+            0.618737344,
+            0.400359059,
+            0.574219232,
+            0.422664829
+          ],
+          "median_seconds": 0.574219232,
+          "min_seconds": 0.400359059,
+          "p95_seconds": 0.6094036534,
+          "mad_seconds": 0.044518112
+        }
+      },
+      "speedup": 110.7014857140835,
+      "speedup_bootstrap_95_interval": [
+        103.74988567418984,
+        148.7208152443647
+      ],
+      "aa_ratio": 1.0143937948613693,
+      "aa_bootstrap_95_interval": [
+        0.9154562680538287,
+        1.027805285310558
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "image_shape": [
+          2304,
+          4608
+        ],
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "observations": true,
+        "comparison": "all output pixel bytes",
+        "photutils": "3.1.1",
+        "sources": 105783,
+        "weight": "unit peak",
+        "sigma_pixels": 1.1,
+        "bbox_factor": 4.0,
+        "selection": "file-order prefix",
+        "ra_dec_sha256": "9416d09ff99140b041103a2d051e0085c6e63c8659e7a34ece71beddb643a137",
+        "archive_sha256": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db"
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 162.49609375,
+          "setup_peak_rss_mib": 129.0,
+          "peak_growth_mib": 33.49609375,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 247.87890625,
+          "setup_peak_rss_mib": 128.99609375,
+          "peak_growth_mib": 118.8828125,
+          "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+          "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+          "inputs_sha256": "8f7399774585d1dab3e8fe14689aa76f36d85d4d89acad1273cd128506c941ca"
+        }
+      },
+      "comparison": {
+        "manifest_sha256": "03793dfde3f9dae034a5c127797843cb74ed94d02f04bc14ae71ff4758926784",
+        "arrays": {
+          "astropy": {
+            "image": "08476dde19bd191bb508cceacb34e6a71d0b3b63c0218701998a7afb25397320"
+          },
+          "rastropy": {
+            "image": "08476dde19bd191bb508cceacb34e6a71d0b3b63c0218701998a7afb25397320"
+          }
+        },
+        "storage_scope": "Array strides and flags are producer observations only. NPY files preserve numerical values, dtype and shape; loading them does not reconstruct live ownership, aliasing, strides, writeability, or process state and is not a storage-equivalence proof."
+      },
+      "journal": {
+        "sha256": "c4e5db835b503a28857d83fb5417b4719ce88e43f12cd9926da817b30ce2ee55",
+        "orders": [
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "astropy"
+          ]
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "git_commit": "bd45c69d64041765328a21935d785e9f53e5347f",
+    "source_sha256": "4c5e1645a4b8034d554c621c54d8c272333ee093c6b9c2fbd7458ed46d9e7393",
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "versions": {
+      "rastropy": "0.13.0",
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "uv": "uv 0.13.13 (x86_64-unknown-linux-gnu)",
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RASTROPY_DISABLE_ACCELERATION": null
+    },
+    "native_build": {
+      "crate_version": "0.13.0",
+      "debug_assertions": false,
+      "profile": "release",
+      "opt_level": "3",
+      "target": "x86_64-unknown-linux-gnu",
+      "kernel_threads": 1,
+      "threading": "single-threaded kernels; GIL released on owned snapshots",
+      "fast_math": false
+    },
+    "native_binary_sha256": "301317fc8f15db216bec56f38ac352d4d6ba3a37f19f9e70b78a16fb47cb5eb5",
+    "runtime_sha256": "357ade8d7618b2ad0e472779594533f3b7246a8fc5ca6ddb1c55da6d7de98de7",
+    "affinity": [
+      2
+    ],
+    "seed": 20261206,
+    "repeats": 7,
+    "warmups": 1,
+    "total_memory_mib": 7941.51953125,
+    "lock_sha256": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  },
+  "guards": [
+    {
+      "case": "gaussian_grid",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "estimated 111002 MiB exceeds memory budget"
+    },
+    {
+      "case": "gaussian_catalog",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "estimated 112337 MiB exceeds memory budget"
+    }
+  ]
+}

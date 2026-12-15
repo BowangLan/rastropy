@@ -95,7 +95,7 @@ Astropy 7.2.4 can retain a reference to the earlier table's column.
 | Area | Interfaces and limits |
 |---|---|
 | Catalogs | [Reads and joins](docs/table.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
-| Images | [FITS](docs/fits-images.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [WCS](docs/wcs.md) |
+| Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [WCS](docs/wcs.md) |
 | Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
@@ -112,6 +112,15 @@ all 260 recorded names against Astropy in both backend modes. Of the
 small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
+
+For images of crowded fields, [`rastropy.accelerate_gaussians(photutils=True)`](docs/gaussians.md)
+batches Gaussian sources while preserving catalog order. An [SDSS density
+map](docs/benchmarks/development266/REPORT.md) with 8,192 sources took
+4.70 s with stock Photutils and 19.17 ms with the scope. The full
+105,783-source map ran 110.70× faster and used an extra 85.4 MiB of
+peak process memory. The complete
+[aperture guide](docs/benchmarks/development266/README.md) also measures
+photometry and four file renders. Its timing was inconclusive.
 
 For cosmology inference, see [repeated FlatLambdaCDM construction](docs/cosmology.md#repeated-model-construction)
 and the [lensing sampler](docs/benchmarks/development264/lensing/README.md).

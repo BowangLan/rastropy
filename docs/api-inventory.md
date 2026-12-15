@@ -33,7 +33,7 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 29 P rows and 32 R rows in this deliberately selected list.
+There are 42 G rows, 30 P rows and 31 R rows in this deliberately selected list.
 Those are inventory counts, not accelerated-workflow coverage percentages.
 Native paths are numerical implementations with empirical differential evidence;
 none acquires a formal proof of full Astropy equivalence from this inventory.
@@ -330,7 +330,7 @@ these entries. Their inclusion is a candidate list, not measured prevalence.
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
 | 87 | `modeling.models.Gaussian1D` | R | Reference model construction/evaluation; benchmark complete spectral fits before considering a kernel. |
-| 88 | `modeling.models.Gaussian2D` | R | Reference model; add PSF parameter/covariance workloads. |
+| 88 | `modeling.models.Gaussian2D` | P | [Guarded evaluation](gaussians.md) on dense grids, with construction and fitting still performed by Astropy. |
 | 89 | `modeling.models.Polynomial1D` | R | Reference model; no local evaluation/fitting kernel. |
 | 90 | `modeling.fitting.LevMarLSQFitter` | R | Reference optimizer, diagnostics and constraint behavior. |
 | 91 | `modeling.fitting.LinearLSQFitter` | R | Reference linear solver; underlying numerical libraries already optimized. |

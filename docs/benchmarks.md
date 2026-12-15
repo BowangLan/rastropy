@@ -3,6 +3,16 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Gaussian models and aperture photometry
+
+The [Photutils study](benchmarks/development266/README.md) runs the
+local-background example, including four plot files, then measures
+Gaussian grid evaluation and ordered rendering of real SDSS positions at
+three scales. The [table](benchmarks/development266/REPORT.md) and
+[interactive report](benchmarks/development266/results.html) include
+memory, individual timing rounds and the stability check. The
+[API guide](gaussians.md) describes the supported inputs and proof obligations.
+
 ## SI and CGS conversion
 
 Use `--cases unit_search_si unit_search_cgs` to compare fresh units, the
