@@ -99,6 +99,7 @@ def native_cases():
         (_native.gaussian_xy, [np.zeros((2, 2)), np.ones((2, 2)), [0.0, 0.0, 0.5, 0.0, 0.5]]),
         (_native.gaussian_stamps, [stamp, 2, 2]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
+        (_native.reflected_median, [np.ones((3, 3)), 3]),
         (
             _native.downsample_gap_keep,
             [
@@ -350,6 +351,8 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 continue
             if function is _native.block_sum:
                 message = "incompatible block buffers"
+            elif function is _native.reflected_median:
+                message = "unsupported spatial median layout"
             elif function in (
                 _native.cartesian_rows,
                 _native.wrap_longitudes,

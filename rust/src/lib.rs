@@ -58,6 +58,7 @@ mod sigma_axis;
 mod sigma_state;
 mod sky_batch;
 mod sky_search;
+mod spatial_median;
 mod spectral;
 mod stack;
 mod table;
@@ -534,6 +535,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_xy, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
+    module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
     module.add_function(wrap_pyfunction!(

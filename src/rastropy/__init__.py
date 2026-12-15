@@ -138,12 +138,14 @@ def accelerate_blocks():
 
 
 def accelerate_ccdproc():
-    """Accelerate clipping and unweighted CCDProc averages, medians and sums.
+    """Accelerate CCDProc image stacks, spatial medians and cosmic-ray cleaning.
 
     Enter on the main thread with CCDProc installed. The scope includes
     accelerate_sigma_clip and tracks accepted reductions in `combinations`.
     Use `ccdproc.combine` inside the scope for whole-list acceleration.
     `fused` counts whole-list calls. Earlier aliases use the Combiner hooks.
+    `spatial_medians` counts supported median_filter and cosmicray_median
+    calls, including the inner array operation for CCDData inputs.
     """
     from ._sigma_scope import _SigmaScope
 

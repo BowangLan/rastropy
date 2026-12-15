@@ -271,6 +271,7 @@ class _SigmaScope:
         self.stacks = 0
         self.reductions = self.combinations = 0
         self.fused = 0
+        self.spatial_medians = 0
 
     def _active(self):
         return (
@@ -367,11 +368,14 @@ class _SigmaScope:
         reducers = list(_exposure.stats_methods(sources))
         whole = ()
         if self._ccdproc:
+            from . import _ccd_median
+
+            whole = _ccd_median.bindings(self, self._active)
             methods = list(_exposure.ccd_methods())
             if methods:
                 from . import _ccd_stack
 
-                whole = _ccd_stack.bindings(self, self._active)
+                whole += _ccd_stack.bindings(self, self._active)
                 reducers.extend(methods)
         self._bindings = (
             (_CLASS, "_sigmaclip_noaxis", wrapper, _ORIGINAL),

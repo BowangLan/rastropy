@@ -1,0 +1,274 @@
+"""Differential tests at the optional CCDProc public boundaries."""
+
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import Context, copy_context
+
+import numpy as np
+import pytest
+import scipy
+from astropy.nddata import CCDData, StdDevUncertainty
+
+import rastropy as r
+
+cp = pytest.importorskip("ccdproc")
+pytestmark = pytest.mark.skipif(
+    (cp.__version__, np.__version__, scipy.__version__) != ("2.5.1", "2.5.5", "1.18.1"),
+    reason="requires the CCDProc median profile",
+)
+
+
+def state(x):
+    if isinstance(x, CCDData):
+        unc = x.uncertainty
+        return (
+            type(x),
+            x.unit,
+            repr(x.meta),
+            state(x.data),
+            state(x.mask),
+            None
+            if unc is None
+            else (type(unc), unc.unit, unc.parent_nddata is x, state(unc.array)),
+        )
+    if type(x) is tuple:
+        return tuple(map(state, x))
+    if x is None:
+        return None
+    return (
+        type(x),
+        x.dtype.str,
+        x.shape,
+        x.strides,
+        x.flags.owndata,
+        x.flags.writeable,
+        x.tobytes(),
+    )
+
+
+def observe(fn):
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        try:
+            value = fn()
+        except Exception as e:
+            result = ("failure", type(e), e.args)
+        else:
+            result = state(value)
+    return result, [(w.category, str(w.message)) for w in seen]
+
+
+def pixels(dtype=float, shape=(39, 47)):
+    rng = np.random.default_rng(287)
+    a = rng.uniform(31.0, 52.0, shape).astype(dtype)
+    a.flat[::701] = 123
+    return a
+
+
+def frame(a, mask=True):
+    return CCDData(
+        a,
+        unit="adu",
+        mask=(a < 32) if mask else None,
+        uncertainty=StdDevUncertainty(np.full(a.shape, 3.5)),
+        meta={"frame": 14, "nested": ["band"]},
+    )
+
+
+@pytest.mark.parametrize("dtype", ["u1", "i1", "u2", "i2", "u4", "i4", "f4", "f8"])
+@pytest.mark.parametrize("kind", ["raw", "ccd", "no_mask"])
+@pytest.mark.parametrize(
+    "side,replace,grow", [(3, True, 0), (5, False, 2), (11, True, 5), (15, True, 8)]
+)
+def test_cleaner(dtype, kind, side, replace, grow):
+    a = pixels(dtype)
+    data = a if kind == "raw" else frame(a, kind == "ccd")
+    a.flags.writeable = False
+
+    def call():
+        return cp.cosmicray_median(
+            data, mbox=side, rbox=side if replace else 0, gbox=grow, thresh=4
+        )
+
+    before = state(data)
+    expected = observe(call)
+    assert expected[0][0] != "failure"
+    with r.capture_dispatch() as trace, r.accelerate_ccdproc() as ctx:
+        assert observe(call) == expected
+        x, y = call(), call()
+        assert state(x) == state(y)
+        for attr in ("data", "mask"):
+            lhs, rhs = (
+                (x[0], y[0])
+                if kind == "raw" and attr == "data"
+                else ((x[1], y[1]) if kind == "raw" else (getattr(x, attr), getattr(y, attr)))
+            )
+            assert not np.shares_memory(lhs, rhs) and not np.shares_memory(lhs, a)
+        assert state(data) == before
+    assert trace["ccdproc.cosmicray_median", "rust", "reflected spatial median"] == 3
+    assert ctx.restored and ctx.spatial_medians == 3
+
+
+@pytest.mark.parametrize("n", [255, 256, 257, 8192])
+@pytest.mark.parametrize("ccd", [True, False])
+def test_filter_threshold_alias_and_new_pixels(n, ccd):
+    a = pixels("f8", (1, n))
+    data = frame(a) if ccd else a
+    saved = cp.median_filter
+    reference = state(saved(data, size=(11, 11)))
+    with r.accelerate_ccdproc() as ctx:
+        assert state(cp.median_filter(data, 11)) == reference
+        a[...] = 3.5
+        actual = state(cp.core.median_filter(data=data, size=(11, 11)))
+        assert actual == state(saved(data, 11)) and actual != reference
+    assert ctx.spatial_medians == (2 if n >= 256 else 0)
+
+
+@pytest.mark.parametrize("sigma", [0.0, 1.0, None, "array"])
+def test_threshold_equality_errors_and_masked_replacement(sigma):
+    a = np.ones((17, 17))
+    a[0, 0], a[-1, -1] = 6.0, np.nextafter(6.0, np.inf)
+    a[6:11, 5:12] = 10000
+    error = np.ones_like(a) if sigma == "array" else sigma
+
+    def call():
+        return cp.cosmicray_median(a, error, 5, 11, 1, 11)
+
+    expected = observe(call)
+    with r.accelerate_ccdproc() as ctx:
+        assert observe(call) == expected
+        if sigma == 1.0:
+            fixed, mask = call()
+            assert not mask[0, 0] and mask[-1, -1] and fixed[-1, -1] == 1
+    assert ctx.spatial_medians >= 1
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "negative_zero",
+        "nan",
+        "inf",
+        "subnormal",
+        "subnormal32",
+        "transposed",
+        "byteorder",
+        "masked",
+        "missing_error",
+        "wrong_shape",
+        "foreign_error",
+        "other_rbox",
+        "bad_size",
+        "bad_grow",
+        "error_str",
+        "bad_keyword",
+        "bad_data",
+        "one_dimension",
+        "empty",
+        "origin",
+        "footprint",
+        "output",
+        "even",
+        "invalid_axis",
+        "mode",
+        "misaligned",
+    ],
+)
+def test_fallback_and_failures(kind):
+    data = pixels()
+    kw = dict(mbox=11, rbox=11)
+    name = "cosmicray_median"
+    if kind in ("negative_zero", "nan", "inf", "subnormal"):
+        data[0, 0] = dict(negative_zero=-0.0, nan=np.nan, inf=np.inf, subnormal=1e-320)[kind]
+    elif kind == "subnormal32":
+        data = data.astype("f4")
+        data[0, 0] = np.finfo("f4").smallest_subnormal
+    elif kind == "transposed":
+        data = data.T
+    elif kind == "byteorder":
+        data = data.astype(">f8")
+    elif kind == "misaligned":
+        data = np.ndarray(data.shape, dtype=float, buffer=bytearray(data.nbytes + 1), offset=1)
+        data.fill(1)
+    elif kind == "masked":
+        data = np.ma.masked_less(data, 40)
+    elif kind == "missing_error":
+        data = CCDData(data, unit="adu")
+    elif kind == "wrong_shape":
+        data = frame(data)
+        kw["error_image"] = np.ones((2, 3))
+    elif kind == "foreign_error":
+        kw["error_image"] = 3
+    elif kind == "other_rbox":
+        kw["rbox"] = 3
+    elif kind == "bad_size":
+        kw["mbox"] = 1.2
+    elif kind == "bad_grow":
+        kw["gbox"] = "b"
+    elif kind == "error_str":
+        kw["error_image"] = "1"
+    elif kind == "bad_keyword":
+        kw["sigma"] = 5
+    elif kind == "bad_data":
+        data = 4.5
+    elif kind == "one_dimension":
+        data = data.ravel()
+    elif kind == "empty":
+        data = data[:0]
+    else:
+        name = "median_filter"
+        kw = {
+            "origin": dict(origin=1, size=3),
+            "footprint": dict(footprint=np.ones((3, 3))),
+            "output": dict(output=np.empty_like(data), size=5),
+            "even": dict(size=6),
+            "invalid_axis": dict(size=5, axes=(3,)),
+            "mode": dict(mode="nearest", size=3),
+        }[kind]
+
+    def call():
+        return getattr(cp, name)(data, **kw)
+
+    expected = observe(call)
+    with r.accelerate_ccdproc() as ctx:
+        assert observe(call) == expected
+        if kind == "output":
+            assert call() is kw["output"]
+    assert ctx.spatial_medians == 0 and ctx.restored
+
+
+def test_scope_restoration_context_and_patches(monkeypatch):
+    original = cp.cosmicray_median
+    old_filter = cp.median_filter
+    data = frame(pixels())
+    expected = state(original(data, rbox=11))
+
+    def call():
+        return state(cp.cosmicray_median(data, rbox=11))
+
+    with pytest.raises(ValueError, match="sentinel"), r.accelerate_ccdproc() as ctx:
+        assert cp.core.cosmicray_median is cp.cosmicray_median is not original
+        with ThreadPoolExecutor(1) as pool:
+            assert pool.submit(copy_context().run, call).result() == expected
+        assert Context().run(call) == expected
+        with r.use_backend("astropy"):
+            assert call() == expected
+        with np.errstate(under="raise"):
+            assert call() == expected
+        with monkeypatch.context() as m:
+            m.setenv("RASTROPY_DISABLE_ACCELERATION", "1")
+            assert call() == expected
+        with monkeypatch.context() as m:
+            m.setattr(scipy, "__version__", "other")
+            assert call() == expected
+        with monkeypatch.context() as m:
+            ref = scipy.ndimage.median_filter
+            m.setattr(scipy.ndimage, "median_filter", lambda *a, **k: ref(*a, **k))
+            assert call() == expected
+        assert ctx.spatial_medians == 0
+        assert state(original(data, rbox=11)) == expected
+        assert ctx.spatial_medians == 1
+        raise ValueError("sentinel")
+    assert ctx.restored
+    assert original is cp.cosmicray_median is cp.core.cosmicray_median
+    assert old_filter is cp.median_filter is cp.core.median_filter
