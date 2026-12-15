@@ -96,6 +96,7 @@ Astropy 7.2.4 can retain a reference to the earlier table's column.
 |---|---|
 | Catalogs | [Reads and joins](docs/table.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
 | Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md) |
+| Spectra | [Polynomial continuum fits](docs/polynomial-fits.md), [spectral conversions](docs/spectral-units.md) |
 | Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
@@ -112,6 +113,14 @@ all 260 recorded names against Astropy in both backend modes. Of the
 small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
+
+For spectra, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
+constructs polynomial derivatives during Astropy least-squares fits.
+The [Specutils guide](docs/benchmarks/development268/README.md) took
+339 ms with stock Astropy and 284 ms with the scope, including both
+plots and the H-alpha equivalent width. A vectorized NumPy control took
+286 ms. The [solar measurements](docs/benchmarks/development268/REPORT.md)
+separate whole fits from individual derivative matrices.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
 accelerates spatial medians and median-based cosmic-ray rejection.

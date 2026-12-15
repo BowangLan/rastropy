@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "8afd7022cd8c9ad8e3a60b28b99d9dfb9635de64c6bed8519eb02a48f4b1c5cb",
+    "sha256": "4d80ed502f4b489cf03925d44fe5e7c9886cc302a4f317fa0f331f7e3ef7ac5e",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -195,6 +195,18 @@
     "ccdproc": {
       "path": "docs/benchmarks/development267/measurements.json",
       "sha256": "f417012712d2856a6f5176ecce2964505ffce799d0988997deae1d9411b297f0"
+    },
+    "specutils": {
+      "path": "docs/benchmarks/development268/measurements.json",
+      "sha256": "3a206fba7bc276ad3a2058fb749d7d12f83e85b1a0c31b2225ac61321f695af3",
+      "initial": {
+        "path": "docs/benchmarks/development268/first-attempt.json",
+        "sha256": "683aa184f32c4e072668f00027bc68803f9b055348c9c4ce3ffa8ad2bb038de0"
+      },
+      "interrupted": {
+        "path": "docs/benchmarks/development268/interrupted.json",
+        "sha256": "426388c5c5e6843e39522c1f9dfee3bdf83cf221b3239adf2d1c27c190ad712d"
+      }
     }
   }
 ]

@@ -311,3 +311,92 @@ def test_private_invalid_shapes_and_values():
         a[-1] = v
         assert _native.polynomial_jacobian(a, 0, 3, x) is None
         assert _native.polynomial_jacobian(x, 0, 3, a) is None
+
+
+@native
+@pytest.mark.parametrize("cls", MODELS)
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize("valid", [255, 256])
+def test_public_fitter_failure_recovery_and_filter_transition(cls, bounded, valid):
+    """Reuse both objects across success, failure, filtering and a new fit."""
+    x = np.linspace(-1.0, 1.0, valid + 1)
+    y = 1.0 + 0.13 * x - 0.5 * x**2 + 0.01 * np.sin(31 * x)
+    weights = np.linspace(0.75, 1.25, x.size)
+    invalid = y.copy()
+    invalid[42] = np.nan
+    before = state([x, y, invalid, weights])
+
+    def sequence(scope=None):
+        fitter = fitting.TRFLSQFitter()
+        m = cls(3, bounds={"c0": (-0.25, 0.25)} if bounded else {})
+        snapshots = []
+        for step, (signal, options) in enumerate(
+            [
+                (y, {}),
+                (invalid, {}),
+                (invalid, {"filter_non_finite": True}),
+                (-y, {"maxiter": 1}),
+                (y, {"estimate_jacobian": True}),
+                (-y, {}),
+            ]
+        ):
+            previous = fitter.fit_info
+            start = scope.matrices if scope else 0
+
+            def run():
+                result = fitter(m, x, signal, weights=weights, inplace=True, **options)
+                return [result is m, result.parameters, result(x)]
+
+            outcome, messages = observed(run)
+            if step == 1:
+                assert outcome[:2] == ("error", fitting.NonFiniteValueError)
+                assert fitter.fit_info is previous
+            else:
+                assert outcome[0] is list and outcome[1][0] is True
+                assert fitter.fit_info is not previous
+                assert bool(fitter.fit_info.success) == (step != 3)
+                assert fitter.fit_info.jac.shape == (valid if step == 2 else x.size, 4)
+                if bounded and step == 0:
+                    assert fitter.fit_info.active_mask[0] == 1
+            if scope:
+                expected_native = step in (0, 3, 5) or (step == 2 and valid == 256)
+                assert (scope.matrices > start) == expected_native
+            snapshots.append(
+                (
+                    outcome,
+                    messages,
+                    state([m.parameters, m.bounds, m.sync_constraints, m._constraints_cache]),
+                    state(fitter.fit_info),
+                )
+            )
+        assert state([x, y, invalid, weights]) == before
+        return snapshots
+
+    expected = sequence()
+    with r.accelerate_polynomial_fits() as scope:
+        assert sequence(scope) == expected
+    assert scope.restored and scope.matrices == scope.weighted
+
+
+@native
+@pytest.mark.parametrize("cls", MODELS)
+@pytest.mark.parametrize("degree", [1, 2, 3, 8, 16])
+def test_overlapping_inputs_and_exponent_range(cls, degree):
+    """Adjacent slices may share memory across x, y and weights."""
+    rng = np.random.default_rng(20261215 + degree)
+    magnitudes = np.ldexp(rng.uniform(1.0, 2.0, 2050), rng.integers(-53, 19, 2050))
+    values = magnitudes * rng.choice([-1.0, 1.0], size=magnitudes.size)
+    values[:8] = [-0.0, 0.0, 1e-16, -1e-16, 1e6, -1e6, 1.0, -1.0]
+    values.flags.writeable = False
+    before = state(values)
+    m = cls(degree)
+    m.sync_constraints = False
+    inputs = [m.parameters, m, values[1:-1], values[:-2], values[2:]]
+    expected = BASE._wrap_deriv(*inputs)
+    with r.accelerate_polynomial_fits() as scope:
+        actual = BASE._wrap_deriv(*inputs)
+    assert scope.matrices == scope.weighted == 1 and scope.restored
+    assert state(actual) == state(expected)
+    assert state(actual.base) == state(expected.base)
+    assert not np.shares_memory(actual, values)
+    assert state(values) == before

@@ -33,7 +33,7 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 30 P rows and 31 R rows in this deliberately selected list.
+There are 42 G rows, 33 P rows and 28 R rows in this deliberately selected list.
 Those are inventory counts, not accelerated-workflow coverage percentages.
 Native paths are numerical implementations with empirical differential evidence;
 none acquires a formal proof of full Astropy equivalence from this inventory.
@@ -322,19 +322,19 @@ additional documented physical parameter bounds and warning-policy guards.
 
 ## Modeling — 6 entries
 
-The actual Astropy modeling objects and fitters are forwarded; module identity
-is checked in [import tests](../tests/test_compat.py). This project does not yet
-have a dedicated fit/workspace/constraint accuracy and performance corpus for
-these entries. Their inclusion is a candidate list, not measured prevalence.
+Astropy owns the modeling objects and fitters. The [import tests](../tests/test_compat.py)
+check module identity. The [polynomial tests](../tests/test_polynomial_fits.py)
+compare fitted parameters, covariance, solver state, failures and fallbacks.
+The three partial rows for polynomial fitting share one Jacobian kernel.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
 | 87 | `modeling.models.Gaussian1D` | R | Reference model construction/evaluation; benchmark complete spectral fits before considering a kernel. |
 | 88 | `modeling.models.Gaussian2D` | P | [Guarded evaluation](gaussians.md) on dense grids, with construction and fitting still performed by Astropy. |
-| 89 | `modeling.models.Polynomial1D` | R | Reference model; no local evaluation/fitting kernel. |
-| 90 | `modeling.fitting.LevMarLSQFitter` | R | Reference optimizer, diagnostics and constraint behavior. |
+| 89 | `modeling.models.Polynomial1D` | P | Original model with a [scoped Jacobian](polynomial-fits.md) in supported nonlinear fits. Direct evaluation stays in Astropy. |
+| 90 | `modeling.fitting.LevMarLSQFitter` | P | Guarded polynomial Jacobian. Astropy retains the optimizer, diagnostics and constraint handling. |
 | 91 | `modeling.fitting.LinearLSQFitter` | R | Reference linear solver; underlying numerical libraries already optimized. |
-| 92 | `modeling.fitting.TRFLSQFitter` | R | Reference trust-region fitter; no dedicated benchmark or failure matrix. |
+| 92 | `modeling.fitting.TRFLSQFitter` | P | Guarded polynomial Jacobian. [Specutils and solar fits](benchmarks/development268/REPORT.md) retain the original solver. |
 
 ## NDData and image utilities — 5 entries
 

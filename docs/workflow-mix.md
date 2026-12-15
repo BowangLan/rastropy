@@ -613,6 +613,14 @@ verified extension-event failure mode. The invalid first profile remains
 rejected. The retained work-context breakdown includes native work and supplies
 no removable-work estimate, speedup or additional workflow vote.
 
+The [current Specutils study](benchmarks/development268/README.md)
+runs all 24 selected statements using the cached SDSS observation,
+two PNG renders and the original equivalent-width expression. The
+21-round comparison measured 1.19× against stock Astropy. A vectorized
+NumPy control took about as long as the Rust candidate. The solar
+atlas fits and individual Jacobians measure related operations without
+adding projects. No Specutils result qualifies for a 100× project vote.
+
 The [catalog-join](workflow-notes/catalog-joins.md) and
 [differently named-key](workflow-notes/alias-joins.md) records retain their
 345/463-case prototype results and source identities. The current 0.7 tree

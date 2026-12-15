@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy spectroscopy timings</title>
+<style>
+:root {color-scheme:light dark; font:14px/1.4 var(--font-sans,system-ui,sans-serif);
+--line:var(--border,light-dark(#d8dee6,#383f49));
+--text:var(--muted-foreground,light-dark(#41566a,#b7c1cd));
+--stock:var(--chart-1,light-dark(#3965b3,#92b8f9));
+--control:var(--chart-3,light-dark(#8854b9,#cfadf8));
+--native:var(--chart-2,light-dark(#087661,#63d9b0));
+--warning-text:var(--warning-foreground,light-dark(#915304,#f3c083))}
+body {margin:0;color:var(--foreground,CanvasText)}
+main {max-width:860px;margin:auto;font-variant-numeric:tabular-nums}
+section {border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px}
+header,.head,.selects {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+strong {font-weight:650;font-size:16px}
+select {font:inherit;font-size:13px;color:inherit;background-color:var(--background,Canvas);
+border:1px solid var(--line);border-radius:5px;padding:4px}
+.head, .note,footer {font-size:12px;color:var(--text)}
+.head {margin:6px 0 8px}
+.note {margin:6px 0 0}
+.outcome {color:var(--native);font-weight:650;font-size:14px}
+.unsure {color:var(--warning-text)}
+.row {display:grid;grid-template-columns:93px 1fr 111px;align-items:center;gap:9px;font-size:13px;margin:5px 0}
+.rail {position:relative;height:11px;background:color-mix(in srgb,var(--text) 10%,transparent);border-radius:3px}
+.bar {border-radius:3px;height:11px;min-width:1px}
+i {position:absolute;top:2px;width:6px;height:6px;transform:translateX(-50%);border-radius:50%;
+background:var(--foreground,CanvasText);border:1px solid var(--background,Canvas)}
+.time {text-align:right}
+@media(max-width:520px) {strong{font-size:14px}.row {font-size:12px;grid-template-columns:69px 1fr 94px;gap:7px}
+select{font-size:12px}.selects{justify-content:start}}
+</style></head>
+<body><main>
+<section>
+<header><strong>SDSS spectrum · Specutils guide</strong></header>
+<div id="guide"></div>
+</section>
+<section>
+<header><strong>IAG solar atlas</strong>
+<div class="selects">
+<select id="work" aria-label="Solar calculation">
+<option value="solar_continuum">Full fit</option><option value="solar_jacobian">One Jacobian</option>
+</select>
+<select id="size" aria-label="Solar sample size">
+<option value="medium">32,768</option><option value="large">262,144</option><option value="super" selected>4,057,462</option>
+</select>
+</div>
+</header>
+<div id="solar" aria-live="polite"></div>
+</section>
+<footer>Each panel has its own scale from zero. Bars show medians and dots show individual rounds.
+Stock A and B both run Astropy. The ratio divides Stock A by Rastropy. NumPy replaces the row loop with vectorized multiplication.
+The fit already includes the Jacobians.</footer>
+</main>
+<script type="application/json" id="samples">[{"case":"specutils_quickstart","tier":"medium","n":3827,"ratio":1.1923286293658892,"ci":[1.1142543545548427,1.2629302946649776],"aa":1.0265139653503,"verdict":"faster","times":[[375.157609,409.682131,318.346074,328.164633,324.130332,390.715555,341.872554,326.607145,357.91091800000004,328.315732,305.07315600000004,359.027386,306.65595099999996,338.537578,411.103124,344.093506,314.748458,325.68980400000004,415.68006299999996,330.910967,371.915974],[326.500358,329.820734,321.212382,295.533885,399.062566,323.904964,313.46137699999997,316.272437,361.676297,338.910912,335.727547,301.197441,367.820754,333.61879700000003,325.81906100000003,334.83448100000004,400.987267,329.793446,315.065989,396.512004,302.592201],[308.366288,302.495236,278.466458,325.53576200000003,273.69370799999996,294.486541,274.677749,265.04850400000004,283.929757,282.336776,264.125999,263.551833,270.38568699999996,322.900206,292.016145,316.885487,295.765752,272.29736399999996,323.80329800000004,273.95612800000004,354.49314799999996],[250.855239,269.121559,283.504348,267.787567,286.012277,249.87160699999998,328.904496,281.723766,314.581447,277.258484,293.388426,266.372582,262.771494,274.751925,336.908324,321.32099600000004,398.029029,288.371447,300.879173,364.98287,372.840852]],"rss":[180.5234375,182.3984375]},{"case":"solar_jacobian","tier":"medium","n":32768,"ratio":89.62324534256544,"ci":[81.42935606137002,286.4879385339011],"aa":1.0254470064271266,"verdict":"faster","times":[[125.47169,85.394688,241.413515,65.883392,60.563165000000005,58.574797999999994,63.11288600000001],[64.048408,66.81292499999999,64.248461,75.997068,59.839852,58.712447,72.39409300000001],[0.761065,0.437615,0.437965,0.7351150000000001,0.7437509999999999,0.809826,0.6899109999999999],[1.35867,1.129429,0.902941,2.235823,0.9394199999999999,1.536936,1.041473]],"rss":[360.37890625,360.2578125]},{"case":"solar_continuum","tier":"medium","n":32768,"ratio":16.561020721460586,"ci":[9.759584952166518,18.327889088358543],"aa":1.355066184770482,"verdict":"inconclusive","times":[[288.749753,178.34450600000002,132.715999,128.625024,181.554731,193.82228400000002,150.730325],[131.613133,134.096244,125.711409,129.638113,128.307904,156.948676,142.009106],[14.290664,10.768932,13.598529,10.646409,15.124643,10.575265,10.320635],[11.594225999999999,10.848920999999999,12.858537,11.192178,12.908269,11.445184000000001,12.178823999999999]],"rss":[362.7578125,360.37890625]},{"case":"solar_jacobian","tier":"large","n":262144,"ratio":220.5432533467235,"ci":[160.5141287800635,247.792022009159],"aa":0.9174751404934018,"verdict":"inconclusive","times":[[677.226499,819.837969,575.696764,644.765038,555.571602,660.801136,544.849055],[628.3159390000001,543.843478,931.391819,617.4611759999999,747.069636,702.760227,1054.9900930000001],[3.718789,2.575819,3.5865799999999997,2.923531,2.771085,2.733044,3.0319760000000002],[4.872882000000001,6.252498,5.112712999999999,5.11688,6.669682,5.5743,17.372954]],"rss":[360.38671875,358.50390625]},{"case":"solar_continuum","tier":"large","n":262144,"ratio":17.403645933235467,"ci":[14.552573349402586,22.405407151611215],"aa":0.9989602819790119,"verdict":"faster","times":[[1233.930914,1252.5661029999999,1521.06015,1212.414818,1580.9760079999999,1191.216316,1962.295891],[1365.459048,1253.869774,1217.5657939999999,1391.8739369999998,1401.4631749999999,1182.6003110000001,1205.006905],[171.55833,66.23822799999999,74.77943099999999,83.312744,70.562253,66.231285,71.97147700000001],[71.513163,81.840252,81.87461499999999,76.36545699999999,82.539907,87.96970499999999,329.587917]],"rss":[360.5078125,360.515625]},{"case":"solar_jacobian","tier":"super","n":4057462,"ratio":253.679071476361,"ci":[223.40460839336404,300.66982840923515],"aa":1.0095368241224976,"verdict":"faster","times":[[9523.980403,9918.325649,10084.536853,11570.296058,9420.345239,12349.736468,11386.188865],[9989.270933,9918.048782,9687.599025000001,12796.333247999999,9661.270101,11515.469142,10650.876637],[42.631083,39.753129,35.634085000000006,38.481733,38.697722,40.295237,49.505264],[177.66122000000001,91.471359,98.220318,317.29925399999996,93.87374299999999,98.411954,207.660489]],"rss":[1160.04296875,406.16015625]},{"case":"solar_continuum","tier":"super","n":4057462,"ratio":5.341828277066526,"ci":[4.530435871665887,7.546507352460828],"aa":0.9037171614020152,"verdict":"inconclusive","times":[[27400.767734999998,23210.572255,23706.390103,29205.846901,28506.976403,23989.763873,22857.711442],[26545.654877,27428.02897,29635.728973999998,24839.286618,25324.783876,27327.989482,25703.140414],[4490.927568,5232.695213999999,4919.4383100000005,6289.055130999999,3687.2253069999997,3733.211588,3777.5059469999997],[8274.898498,4388.274268,4541.435456,4334.217341,4510.203627,4701.137159,4676.702964]],"rss":[1808.57421875,1400.49609375]}]</script>
+<script>
+const node = id => document.getElementById(id);
+const data = JSON.parse(node("samples").textContent);
+const label = ["Stock A","Stock B","Rastropy","NumPy"];
+const colors = ["stock","text","native","control"];
+const fmt = v => v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function draw(row) {
+  const top = Math.max(...row.times.flat());
+  const bars = [0,1,3,2].map(i => {
+    const values = row.times[i];
+    const median = [...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
+    const dots = values.map((s,j)=>`<i title="Round ${j+1} · ${s.toFixed(3)} ms" style="left:${100*s/top}%"></i>`).join("");
+    return `<div class="row"><span>${label[i]}</span><div class="rail"><div class="bar" style="background:var(--${colors[i]});width:${100*median/top}%"></div>${dots}</div><span class="time">${fmt(median)} ms</span></div>`;
+  }).join("");
+  const task = row.case === "specutils_quickstart" ? "24 steps · 2 plots" : (row.case==="solar_jacobian" ? "single derivative matrix" : "cubic trend and residuals");
+  const info = row.n.toLocaleString("en-US")+" samples · "+task+" · "+row.times[0].length+" rounds";
+  const tone = row.verdict==="faster" ? "" : "unsure";
+  return `<div class="head"><span>${info}</span><span class="outcome ${tone}">${row.ratio.toFixed(2)}× · ${row.verdict}</span></div>
+    ${bars}<div class="note">Paired 95% interval ${row.ci.map(x=>x.toFixed(2)).join("–")}× &nbsp; · &nbsp; Stock ratio ${row.aa.toFixed(3)}
+    <br>Peak RSS &nbsp; Stock ${row.rss[0].toFixed(1)} MiB &nbsp; · &nbsp; Rastropy ${row.rss[1].toFixed(1)} MiB</div>`;
+}
+function update() {
+  node("solar").innerHTML=draw(data.find(r=>r.case===node("work").value && r.tier===node("size").value));
+}
+node("guide").innerHTML=draw(data.find(r=>r.case==="specutils_quickstart"));
+node("work").onchange=node("size").onchange=update;
+update();
+</script>
+</body></html>

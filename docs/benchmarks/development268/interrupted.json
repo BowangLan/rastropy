@@ -1,0 +1,129 @@
+{
+  "case": "solar_jacobian",
+  "tier": "super",
+  "seed": 20261215,
+  "warmups": 1,
+  "repeats": 7,
+  "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+  "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+  "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+  "exit_code": 143,
+  "last_event": "fixture_start",
+  "memory_arm": "astropy",
+  "memory_journal_sha256": "35be8ee157883c9418d55e0fe38aa2544c2d8af3c9ecb9f8b6e0b174fbea6d09",
+  "timings": {
+    "astropy": {
+      "seconds": [
+        12.954351953,
+        9.712457759,
+        11.63082664,
+        14.408569743,
+        9.91805033,
+        10.685521027,
+        11.441281672
+      ]
+    },
+    "astropy_control": {
+      "seconds": [
+        12.819242559,
+        10.023565476,
+        10.157886969,
+        10.248440262,
+        11.218554507,
+        10.478317411,
+        8.898966336
+      ]
+    },
+    "rastropy": {
+      "seconds": [
+        0.040507032,
+        0.03603123,
+        0.042753489,
+        0.070355599,
+        0.038046612,
+        0.058483498,
+        0.256982296
+      ]
+    },
+    "control:numpy": {
+      "seconds": [
+        0.088726836,
+        0.09938894,
+        0.096593913,
+        0.093408744,
+        0.106444801,
+        0.110750575,
+        0.094460007
+      ]
+    }
+  },
+  "journal": {
+    "sha256": "9eb3d9123b5da3490cc197ab56774f05adb890c8c7df676a40e3e851eee764f1",
+    "orders": [
+      [
+        "control:numpy",
+        "astropy_control",
+        "astropy",
+        "rastropy"
+      ],
+      [
+        "astropy",
+        "astropy_control",
+        "control:numpy",
+        "rastropy"
+      ],
+      [
+        "control:numpy",
+        "rastropy",
+        "astropy",
+        "astropy_control"
+      ],
+      [
+        "control:numpy",
+        "astropy_control",
+        "astropy",
+        "rastropy"
+      ],
+      [
+        "astropy_control",
+        "rastropy",
+        "control:numpy",
+        "astropy"
+      ],
+      [
+        "rastropy",
+        "astropy",
+        "astropy_control",
+        "control:numpy"
+      ],
+      [
+        "astropy",
+        "rastropy",
+        "astropy_control",
+        "control:numpy"
+      ]
+    ]
+  },
+  "rastropy": {
+    "manifest_sha256": "55f59eb4befcadc519c6e7a3f875059bc37079beb48f9c61070cc264e392f912",
+    "arrays": {
+      "astropy": {
+        "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+      },
+      "rastropy": {
+        "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+      }
+    }
+  },
+  "control": {
+    "manifest_sha256": "e4856cd64d6260d6920d2713026e0483392f785f72c26b895a40f4facb3044a8",
+    "arrays": {
+      "astropy": {
+        "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+      },
+      "control": {
+        "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+      }
+    }
+  }
+}

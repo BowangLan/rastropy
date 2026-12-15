@@ -3,6 +3,17 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Continuum fitting and equivalent width
+
+The [spectroscopy study](benchmarks/development268/README.md) runs all
+24 statements of the Specutils SDSS quickstart and compares complete
+solar fits with the cost of their derivative matrices. The
+[timings](benchmarks/development268/REPORT.md) and
+[interactive report](benchmarks/development268/results.html) include
+two stock controls, a vectorized NumPy alternative and peak RSS.
+The [input contract](polynomial-fits.md) explains the recurrence,
+memory layout and fidelity limits.
+
 ## Spatial medians and cosmic rays
 
 The [CCDProc study](benchmarks/development267/README.md) times every

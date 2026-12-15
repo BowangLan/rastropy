@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -94,11 +94,37 @@
       "project": "Specutils",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "four matched fresh processes completed all24 original units, original SDSS input and both PNG100 renders",
-      "parity": "all captured scientific/text/PNG components exact in A/A,A/NumPy,A/R; raw graphs unequal;13 final omissions unknown",
-      "native_dispatch": "five actual C attempts and five accepts in Rust gate; NumPy five assemblies; references no candidate route",
-      "end_to_end_speed": "complete prepared24-unit recipe measured; NumPy/Rust both inconclusive, no demonstrated gain",
-      "qualified_100x_vote": false
+      "scientific_execution": "All 24 guide statements executed with the original URL in an isolated cache, the original plot setup and two PNG renders. The final expression was evaluated to retain its result.",
+      "parity": "All 12 recorded products agree, including equivalent width and PNG bytes. Full graph and unobserved object state remain open.",
+      "native_dispatch": "Five Rust cubic Chebyshev Jacobians per candidate invocation.",
+      "end_to_end_speed": "1.19× in 21 warm paired rounds with a vectorized NumPy comparison and a second stock control. Below 100×.",
+      "qualified_100x_vote": false,
+      "historical_09": {
+        "scientific_execution": "four matched fresh processes completed all24 original units, original SDSS input and both PNG100 renders",
+        "parity": "all captured scientific/text/PNG components exact in A/A,A/NumPy,A/R; raw graphs unequal;13 final omissions unknown",
+        "native_dispatch": "five actual C attempts and five accepts in Rust gate; NumPy five assemblies; references no candidate route",
+        "end_to_end_speed": "complete prepared24-unit recipe measured; NumPy/Rust both inconclusive, no demonstrated gain"
+      },
+      "controlled_replay": {
+        "measurements": "docs/benchmarks/development268/measurements.json",
+        "timed_commit": "5868e6f5dc5e3c81ab07be3d6688331a76fc0676",
+        "upstream_commit": "83e8b94eb3c46e16ad62c856470b90d8cd374bcc",
+        "guide_blob": "a4f5b987924d2df462fff5524da7b8e13079b138",
+        "source_lines": [
+          83,
+          145
+        ],
+        "code_sha256": "8b255a64bb552825c38a93d8a744020ef09aadd1215f9bcefd473420827fba6f",
+        "spectrum_sha256": "6956775a6d003ffe13c9dd75d5e961209720b4ca7af057b8c9fb4a391337212c",
+        "units": 24,
+        "observations": 12,
+        "equivalent_width_angstrom": -14.820138876298415,
+        "matrices": 5,
+        "speedup": 1.1923286293658892,
+        "aa_ratio": 1.0265139653503,
+        "numpy_ratio": 1.0073346310087532,
+        "verdict": "faster"
+      }
     },
     {
       "id": "spectral_cube_hi4pi_herschel_smc",

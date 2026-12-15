@@ -1,0 +1,3074 @@
+{
+  "records": [
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "specutils_quickstart",
+      "tier": "medium",
+      "description": "Specutils SDSS quickstart with two PNG plots and H-alpha equivalent width",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "09c75a2a351963aab9306ced7e5897bc924a292eaf5c2c492b3e44b3ea791d10",
+      "status": "passed",
+      "elements": 3827,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 5
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.375157609,
+            0.409682131,
+            0.318346074,
+            0.328164633,
+            0.324130332,
+            0.390715555,
+            0.341872554,
+            0.326607145,
+            0.357910918,
+            0.328315732,
+            0.305073156,
+            0.359027386,
+            0.306655951,
+            0.338537578,
+            0.411103124,
+            0.344093506,
+            0.314748458,
+            0.325689804,
+            0.415680063,
+            0.330910967,
+            0.371915974
+          ],
+          "median_seconds": 0.338537578,
+          "min_seconds": 0.305073156,
+          "p95_seconds": 0.411103124,
+          "mad_seconds": 0.020191504000000027
+        },
+        "astropy_control": {
+          "seconds": [
+            0.326500358,
+            0.329820734,
+            0.321212382,
+            0.295533885,
+            0.399062566,
+            0.323904964,
+            0.313461377,
+            0.316272437,
+            0.361676297,
+            0.338910912,
+            0.335727547,
+            0.301197441,
+            0.367820754,
+            0.333618797,
+            0.325819061,
+            0.334834481,
+            0.400987267,
+            0.329793446,
+            0.315065989,
+            0.396512004,
+            0.302592201
+          ],
+          "median_seconds": 0.329793446,
+          "min_seconds": 0.295533885,
+          "p95_seconds": 0.399062566,
+          "mad_seconds": 0.013521008999999973
+        },
+        "rastropy": {
+          "seconds": [
+            0.308366288,
+            0.302495236,
+            0.278466458,
+            0.325535762,
+            0.273693708,
+            0.294486541,
+            0.274677749,
+            0.265048504,
+            0.283929757,
+            0.282336776,
+            0.264125999,
+            0.263551833,
+            0.270385687,
+            0.322900206,
+            0.292016145,
+            0.316885487,
+            0.295765752,
+            0.272297364,
+            0.323803298,
+            0.273956128,
+            0.354493148
+          ],
+          "median_seconds": 0.283929757,
+          "min_seconds": 0.263551833,
+          "p95_seconds": 0.325535762,
+          "mad_seconds": 0.01354407000000002
+        },
+        "control:numpy": {
+          "seconds": [
+            0.250855239,
+            0.269121559,
+            0.283504348,
+            0.267787567,
+            0.286012277,
+            0.249871607,
+            0.328904496,
+            0.281723766,
+            0.314581447,
+            0.277258484,
+            0.293388426,
+            0.266372582,
+            0.262771494,
+            0.274751925,
+            0.336908324,
+            0.321320996,
+            0.398029029,
+            0.288371447,
+            0.300879173,
+            0.36498287,
+            0.372840852
+          ],
+          "median_seconds": 0.286012277,
+          "min_seconds": 0.249871607,
+          "p95_seconds": 0.372840852,
+          "mad_seconds": 0.019639694999999957
+        }
+      },
+      "speedup": 1.1923286293658892,
+      "speedup_bootstrap_95_interval": [
+        1.1142543545548427,
+        1.2629302946649776
+      ],
+      "aa_ratio": 1.0265139653503,
+      "aa_bootstrap_95_interval": [
+        0.9763951389089531,
+        1.114250066487163
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "guide_sha256": "de9b265529223f006983d32dc57444ee2d783aea109ae5d9debaa7eb996e62a0",
+        "slice_sha256": "f810f54d623dede8bcb5ae7161486eb845d06a6952e0abf712954c5b483061db",
+        "code_sha256": "8b255a64bb552825c38a93d8a744020ef09aadd1215f9bcefd473420827fba6f",
+        "spectrum_sha256": "6956775a6d003ffe13c9dd75d5e961209720b4ca7af057b8c9fb4a391337212c",
+        "units": 24,
+        "plots": 2,
+        "specutils": "2.5.0",
+        "matplotlib": "3.11.2"
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 1.1836470152643135,
+          "rastropy_speedup_vs_control": 1.0073346310087532,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.9165714067642375,
+            1.107955186958442
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 180.5234375,
+          "setup_peak_rss_mib": 148.8984375,
+          "peak_growth_mib": 31.625,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "09c75a2a351963aab9306ced7e5897bc924a292eaf5c2c492b3e44b3ea791d10"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 182.3984375,
+          "setup_peak_rss_mib": 148.7734375,
+          "peak_growth_mib": 33.625,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "09c75a2a351963aab9306ced7e5897bc924a292eaf5c2c492b3e44b3ea791d10"
+        }
+      },
+      "original_sha256": "60a7184ce59074283fd25c71ce82f8b428b6afddb782f6569fdfb6ac41ff3748",
+      "sources": {
+        "specutils_guide": "de9b265529223f006983d32dc57444ee2d783aea109ae5d9debaa7eb996e62a0",
+        "sdss_spectrum": "6956775a6d003ffe13c9dd75d5e961209720b4ca7af057b8c9fb4a391337212c"
+      },
+      "repeats": 21,
+      "warmups": 2,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "9683d70a1ca97bc547d22d16d44deb83dd1cbf51340077d8d361476a54fdfd0b",
+        "arrays": {
+          "astropy": {
+            "raw.png": "b97d84fa1dbedec7cce66b3b195d99a9c8786662e3a22d04eb8af7574340dd49",
+            "equivalent_width": "d701083fefec2014f9e2dcdfb27d3e9f0161954fac55ecab5f9cfc6316d82023",
+            "normalized.png": "f2a0b164f08da558410a3033330aaf21ce6df68dbe93e1f06a6597c4cb6f8b76",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "lamb": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.spectral_axis": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "cont_norm_spec.flux": "6d4a8e0f334ceee5c476c9c534a4736cbb3d629702944d93ea85624bae9a66c2",
+            "cont_norm_spec.spectral_axis": "d0c301e3c5a9236dd72b5bee76d61ceac257a169dfcbb2f814fbd5fa2866ade5",
+            "state": "f97ae6cc45aae20f836018bc0c1cf3242c0e935d3d73124533f9f31ec7958176"
+          },
+          "rastropy": {
+            "raw.png": "b97d84fa1dbedec7cce66b3b195d99a9c8786662e3a22d04eb8af7574340dd49",
+            "equivalent_width": "d701083fefec2014f9e2dcdfb27d3e9f0161954fac55ecab5f9cfc6316d82023",
+            "normalized.png": "f2a0b164f08da558410a3033330aaf21ce6df68dbe93e1f06a6597c4cb6f8b76",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "lamb": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.spectral_axis": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "cont_norm_spec.flux": "6d4a8e0f334ceee5c476c9c534a4736cbb3d629702944d93ea85624bae9a66c2",
+            "cont_norm_spec.spectral_axis": "d0c301e3c5a9236dd72b5bee76d61ceac257a169dfcbb2f814fbd5fa2866ade5",
+            "state": "f97ae6cc45aae20f836018bc0c1cf3242c0e935d3d73124533f9f31ec7958176"
+          }
+        },
+        "state": {
+          "steps": [
+            [
+              [
+                "__builtins__",
+                "fits"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig"
+              ],
+              [
+                1,
+                2
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec"
+              ],
+              [],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec",
+                "SpectralRegion"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec",
+                "SpectralRegion",
+                "equivalent_width"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            [
+              [
+                "__builtins__",
+                "fits",
+                "u",
+                "np",
+                "plt",
+                "quantity_support",
+                "filename",
+                "f",
+                "specdata",
+                "Spectrum",
+                "lamb",
+                "flux",
+                "spec",
+                "ax",
+                "fig",
+                "warnings",
+                "fit_generic_continuum",
+                "cont_norm_spec",
+                "SpectralRegion",
+                "equivalent_width"
+              ],
+              [
+                1
+              ],
+              0,
+              0
+            ]
+          ],
+          "raw.axes": [
+            [
+              3545.4700927734375,
+              9476.191528320312
+            ],
+            [
+              5.309487487037147e-16,
+              9.56682864171664e-15
+            ],
+            1
+          ],
+          "equivalent_width": [
+            "astropy.units.quantity",
+            "Quantity",
+            "Angstrom",
+            "<f8",
+            [],
+            [],
+            true,
+            false
+          ],
+          "normalized.axes": [
+            [
+              6539.999999999999,
+              6599.999999999999
+            ],
+            [
+              0.2927380354145549,
+              4.6144257101196695
+            ],
+            1
+          ],
+          "lamb": [
+            "astropy.units.quantity",
+            "Quantity",
+            "Angstrom",
+            "<f4",
+            [
+              3827
+            ],
+            [
+              4
+            ],
+            true,
+            false
+          ],
+          "flux": [
+            "astropy.units.quantity",
+            "Quantity",
+            "erg / (Angstrom s cm2)",
+            "<f4",
+            [
+              3827
+            ],
+            [
+              4
+            ],
+            true,
+            false
+          ],
+          "spec.flux": [
+            "astropy.units.quantity",
+            "Quantity",
+            "erg / (Angstrom s cm2)",
+            "<f4",
+            [
+              3827
+            ],
+            [
+              4
+            ],
+            true,
+            false
+          ],
+          "spec.spectral_axis": [
+            "specutils.spectra.spectral_axis",
+            "SpectralAxis",
+            "Angstrom",
+            "<f4",
+            [
+              3827
+            ],
+            [
+              4
+            ],
+            true,
+            false
+          ],
+          "spec": [
+            "Spectrum",
+            "SpectralGWCS",
+            "NoneType",
+            "NoneType"
+          ],
+          "cont_norm_spec.flux": [
+            "astropy.units.quantity",
+            "Quantity",
+            "",
+            "<f8",
+            [
+              3827
+            ],
+            [
+              8
+            ],
+            true,
+            false
+          ],
+          "cont_norm_spec.spectral_axis": [
+            "specutils.spectra.spectral_axis",
+            "SpectralAxis",
+            "Angstrom",
+            "<f8",
+            [
+              3827
+            ],
+            [
+              8
+            ],
+            true,
+            false
+          ],
+          "cont_norm_spec": [
+            "Spectrum",
+            "SpectralGWCS",
+            "NoneType",
+            "NoneType"
+          ]
+        },
+        "ew": -14.820138876298415
+      },
+      "numpy_gate": {
+        "manifest_sha256": "dc8f57961be35f66b18061197fb2f2a455f027a981782a28920823fdc981c381",
+        "arrays": {
+          "astropy": {
+            "raw.png": "b97d84fa1dbedec7cce66b3b195d99a9c8786662e3a22d04eb8af7574340dd49",
+            "equivalent_width": "d701083fefec2014f9e2dcdfb27d3e9f0161954fac55ecab5f9cfc6316d82023",
+            "normalized.png": "f2a0b164f08da558410a3033330aaf21ce6df68dbe93e1f06a6597c4cb6f8b76",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "lamb": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.spectral_axis": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "cont_norm_spec.flux": "6d4a8e0f334ceee5c476c9c534a4736cbb3d629702944d93ea85624bae9a66c2",
+            "cont_norm_spec.spectral_axis": "d0c301e3c5a9236dd72b5bee76d61ceac257a169dfcbb2f814fbd5fa2866ade5",
+            "state": "f97ae6cc45aae20f836018bc0c1cf3242c0e935d3d73124533f9f31ec7958176"
+          },
+          "control": {
+            "raw.png": "b97d84fa1dbedec7cce66b3b195d99a9c8786662e3a22d04eb8af7574340dd49",
+            "equivalent_width": "d701083fefec2014f9e2dcdfb27d3e9f0161954fac55ecab5f9cfc6316d82023",
+            "normalized.png": "f2a0b164f08da558410a3033330aaf21ce6df68dbe93e1f06a6597c4cb6f8b76",
+            "stdout": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "stderr": "4ca930d4c39dd441d095d27d2ac61750ccb0f54238f1eed588061be710bf4bb6",
+            "lamb": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.flux": "65b588c87400fe0655ec13168077d0b4484d3446fef91815fac364b36c08ed1a",
+            "spec.spectral_axis": "3d86a3ed5537de5fe7488587833acba47f1a1f1608181cf0f55e2ed435855653",
+            "cont_norm_spec.flux": "6d4a8e0f334ceee5c476c9c534a4736cbb3d629702944d93ea85624bae9a66c2",
+            "cont_norm_spec.spectral_axis": "d0c301e3c5a9236dd72b5bee76d61ceac257a169dfcbb2f814fbd5fa2866ade5",
+            "state": "f97ae6cc45aae20f836018bc0c1cf3242c0e935d3d73124533f9f31ec7958176"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "d766ba76fec63b9c5a950ee9a09094d35e0098f37fbe86e87c9be31fa26ab731",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy_control",
+            "control:numpy",
+            "rastropy",
+            "astropy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "control:numpy",
+            "astropy_control"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy",
+            "control:numpy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "rastropy",
+            "control:numpy"
+          ],
+          [
+            "control:numpy",
+            "astropy",
+            "rastropy",
+            "astropy_control"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "control:numpy",
+            "astropy_control"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "rastropy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy_control",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "astropy_control",
+            "astropy",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "astropy",
+            "astropy_control",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "astropy",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_jacobian",
+      "tier": "medium",
+      "description": "One unweighted cubic Chebyshev Jacobian on the same IAG spectral coordinates",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 32768,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.12547169,
+            0.085394688,
+            0.241413515,
+            0.065883392,
+            0.060563165,
+            0.058574798,
+            0.063112886
+          ],
+          "median_seconds": 0.065883392,
+          "min_seconds": 0.058574798,
+          "p95_seconds": 0.20663096749999993,
+          "mad_seconds": 0.007308594000000002
+        },
+        "astropy_control": {
+          "seconds": [
+            0.064048408,
+            0.066812925,
+            0.064248461,
+            0.075997068,
+            0.059839852,
+            0.058712447,
+            0.072394093
+          ],
+          "median_seconds": 0.064248461,
+          "min_seconds": 0.058712447,
+          "p95_seconds": 0.0749161755,
+          "mad_seconds": 0.004408609000000008
+        },
+        "rastropy": {
+          "seconds": [
+            0.000761065,
+            0.000437615,
+            0.000437965,
+            0.000735115,
+            0.000743751,
+            0.000809826,
+            0.000689911
+          ],
+          "median_seconds": 0.000735115,
+          "min_seconds": 0.000437615,
+          "p95_seconds": 0.0007951977,
+          "mad_seconds": 4.520400000000008e-05
+        },
+        "control:numpy": {
+          "seconds": [
+            0.00135867,
+            0.001129429,
+            0.000902941,
+            0.002235823,
+            0.00093942,
+            0.001536936,
+            0.001041473
+          ],
+          "median_seconds": 0.001129429,
+          "min_seconds": 0.000902941,
+          "p95_seconds": 0.0020261568999999998,
+          "mad_seconds": 0.00022648799999999995
+        }
+      },
+      "speedup": 89.62324534256544,
+      "speedup_bootstrap_95_interval": [
+        81.42935606137002,
+        286.4879385339011
+      ],
+      "aa_ratio": 1.0254470064271266,
+      "aa_bootstrap_95_interval": [
+        0.871796073196193,
+        1.9590134074839143
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 2012347,
+        "wavenumber_cm_inverse": [
+          16997.0934321,
+          17120.5114671
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 58.333363141906226,
+          "rastropy_speedup_vs_control": 1.5363977064812986,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            1.2630840160214911,
+            2.5788110922105645
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.37890625,
+          "setup_peak_rss_mib": 360.37890625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.2578125,
+          "setup_peak_rss_mib": 360.2578125,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "13fe68c0537403295a06b22ee43e363cc00134ede165ffc55c547af0ce526cbb",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "bf4f2fcb5c30f89a8aa40fa003ba58868bbf5243fb43b702185f2dcca46258c5",
+        "arrays": {
+          "astropy": {
+            "jac": "32168640370519d53a5d3621f8e52d18debd7101b2c1388ca1f8dc61fcb25ac0"
+          },
+          "rastropy": {
+            "jac": "32168640370519d53a5d3621f8e52d18debd7101b2c1388ca1f8dc61fcb25ac0"
+          }
+        }
+      },
+      "numpy_gate": {
+        "manifest_sha256": "9400e4c43c1c668232b406b5398740b9c805bca2ba470a46a50115e0b0f7e850",
+        "arrays": {
+          "astropy": {
+            "jac": "32168640370519d53a5d3621f8e52d18debd7101b2c1388ca1f8dc61fcb25ac0"
+          },
+          "control": {
+            "jac": "32168640370519d53a5d3621f8e52d18debd7101b2c1388ca1f8dc61fcb25ac0"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "a52519ab171a0aa1e1d06b44ac46b2b084918716e3514475385b64acd8ffdadd",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_continuum",
+      "tier": "medium",
+      "description": "Remove a cubic baseline from normalized IAG solar flux with TRFLSQFitter",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 32768,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 2
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.288749753,
+            0.178344506,
+            0.132715999,
+            0.128625024,
+            0.181554731,
+            0.193822284,
+            0.150730325
+          ],
+          "median_seconds": 0.178344506,
+          "min_seconds": 0.128625024,
+          "p95_seconds": 0.26027151229999995,
+          "mad_seconds": 0.027614181000000015
+        },
+        "astropy_control": {
+          "seconds": [
+            0.131613133,
+            0.134096244,
+            0.125711409,
+            0.129638113,
+            0.128307904,
+            0.156948676,
+            0.142009106
+          ],
+          "median_seconds": 0.131613133,
+          "min_seconds": 0.125711409,
+          "p95_seconds": 0.15246680499999998,
+          "mad_seconds": 0.003305228999999993
+        },
+        "rastropy": {
+          "seconds": [
+            0.014290664,
+            0.010768932,
+            0.013598529,
+            0.010646409,
+            0.015124643,
+            0.010575265,
+            0.010320635
+          ],
+          "median_seconds": 0.010768932,
+          "min_seconds": 0.010320635,
+          "p95_seconds": 0.0148744493,
+          "mad_seconds": 0.0004482970000000003
+        },
+        "control:numpy": {
+          "seconds": [
+            0.011594226,
+            0.010848921,
+            0.012858537,
+            0.011192178,
+            0.012908269,
+            0.011445184,
+            0.012178824
+          ],
+          "median_seconds": 0.011594226,
+          "min_seconds": 0.010848921,
+          "p95_seconds": 0.0128933494,
+          "mad_seconds": 0.0005845980000000004
+        }
+      },
+      "speedup": 16.561020721460586,
+      "speedup_bootstrap_95_interval": [
+        9.759584952166518,
+        18.327889088358543
+      ],
+      "aa_ratio": 1.355066184770482,
+      "aa_bootstrap_95_interval": [
+        1.0237421382398555,
+        1.4726667436751926
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 2012347,
+        "wavenumber_cm_inverse": [
+          16997.0934321,
+          17120.5114671
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 15.382182993500388,
+          "rastropy_speedup_vs_control": 1.0766365689745276,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.8113147156773121,
+            1.151632985083589
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 362.7578125,
+          "setup_peak_rss_mib": 362.7578125,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.37890625,
+          "setup_peak_rss_mib": 360.37890625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "b0d81d0dedad7c974f69c6dfd7950fb73d7cdb9c74bf8997248df19773ab49e5",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "f78f43e43a65e077b48b112ec2605769a9733d42493fdb8e63b39b0cf3cadbe7",
+        "arrays": {
+          "astropy": {
+            "fun": "587a807d5c3de90b636d923cdfec8b14d6c8e1de12ef55bcd0079d7942ab3e3f",
+            "jac": "c0d68f30b60872c0e4cb3c576345e7fc45b5fa934e5b142ccd2ee8e0f233dc21",
+            "grad": "45b56c566e0e9b4e03cf880c5f2a127b61d43fcc3fd9a33c011de19f208b8eb9",
+            "cost": "68f8e06a2efac197988cb9fc6032bb56a82a72dad2c19b037c9cddcdd2315c31",
+            "optimality": "c0c1ed8abf6e279086099183c8e1fc2ffa4208efd718dc211a7b38e47de3d146",
+            "param_cov": "f25973082dc043afee8890466e8685f1f1cab8eb5ebed76fa35ed5ed93fb9ffe",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "e404b9208225e4b068fa1145526cf1f7dfb6f131d30b3c26e2675d7b8dc364c2",
+            "residual": "c8e48260e43ea8b11bb8b34ab498004177af87cb3d8dc29d47b3571266681a6b",
+            "state": "b7497e3f4922fc9584f250862f40f658d9ad0ba6bce631e218c815d8f2ff645a"
+          },
+          "rastropy": {
+            "fun": "587a807d5c3de90b636d923cdfec8b14d6c8e1de12ef55bcd0079d7942ab3e3f",
+            "jac": "c0d68f30b60872c0e4cb3c576345e7fc45b5fa934e5b142ccd2ee8e0f233dc21",
+            "grad": "45b56c566e0e9b4e03cf880c5f2a127b61d43fcc3fd9a33c011de19f208b8eb9",
+            "cost": "68f8e06a2efac197988cb9fc6032bb56a82a72dad2c19b037c9cddcdd2315c31",
+            "optimality": "c0c1ed8abf6e279086099183c8e1fc2ffa4208efd718dc211a7b38e47de3d146",
+            "param_cov": "f25973082dc043afee8890466e8685f1f1cab8eb5ebed76fa35ed5ed93fb9ffe",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "e404b9208225e4b068fa1145526cf1f7dfb6f131d30b3c26e2675d7b8dc364c2",
+            "residual": "c8e48260e43ea8b11bb8b34ab498004177af87cb3d8dc29d47b3571266681a6b",
+            "state": "b7497e3f4922fc9584f250862f40f658d9ad0ba6bce631e218c815d8f2ff645a"
+          }
+        },
+        "state": {
+          "warnings": [
+            [
+              "AstropyUserWarning",
+              "Model is linear in parameters; consider using linear fitting methods."
+            ]
+          ],
+          "solver": [
+            2,
+            2,
+            1,
+            "`gtol` termination condition is satisfied."
+          ],
+          "fun": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              32768
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "jac": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              32768,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "grad": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "cost": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "optimality": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "param_cov": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "active_mask": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "coefficients": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            false
+          ],
+          "residual": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              32768
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ]
+        },
+        "coefficients": [
+          0.9771300226605901,
+          0.012781109532184916,
+          0.016290728057533316,
+          0.013877485997373332
+        ]
+      },
+      "numpy_gate": {
+        "manifest_sha256": "dd8a885b19f35248fcc38e338c6e2df9c0b185e531b9af80fa7fbbd64833c655",
+        "arrays": {
+          "astropy": {
+            "fun": "587a807d5c3de90b636d923cdfec8b14d6c8e1de12ef55bcd0079d7942ab3e3f",
+            "jac": "c0d68f30b60872c0e4cb3c576345e7fc45b5fa934e5b142ccd2ee8e0f233dc21",
+            "grad": "45b56c566e0e9b4e03cf880c5f2a127b61d43fcc3fd9a33c011de19f208b8eb9",
+            "cost": "68f8e06a2efac197988cb9fc6032bb56a82a72dad2c19b037c9cddcdd2315c31",
+            "optimality": "c0c1ed8abf6e279086099183c8e1fc2ffa4208efd718dc211a7b38e47de3d146",
+            "param_cov": "f25973082dc043afee8890466e8685f1f1cab8eb5ebed76fa35ed5ed93fb9ffe",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "e404b9208225e4b068fa1145526cf1f7dfb6f131d30b3c26e2675d7b8dc364c2",
+            "residual": "c8e48260e43ea8b11bb8b34ab498004177af87cb3d8dc29d47b3571266681a6b",
+            "state": "b7497e3f4922fc9584f250862f40f658d9ad0ba6bce631e218c815d8f2ff645a"
+          },
+          "control": {
+            "fun": "587a807d5c3de90b636d923cdfec8b14d6c8e1de12ef55bcd0079d7942ab3e3f",
+            "jac": "c0d68f30b60872c0e4cb3c576345e7fc45b5fa934e5b142ccd2ee8e0f233dc21",
+            "grad": "45b56c566e0e9b4e03cf880c5f2a127b61d43fcc3fd9a33c011de19f208b8eb9",
+            "cost": "68f8e06a2efac197988cb9fc6032bb56a82a72dad2c19b037c9cddcdd2315c31",
+            "optimality": "c0c1ed8abf6e279086099183c8e1fc2ffa4208efd718dc211a7b38e47de3d146",
+            "param_cov": "f25973082dc043afee8890466e8685f1f1cab8eb5ebed76fa35ed5ed93fb9ffe",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "e404b9208225e4b068fa1145526cf1f7dfb6f131d30b3c26e2675d7b8dc364c2",
+            "residual": "c8e48260e43ea8b11bb8b34ab498004177af87cb3d8dc29d47b3571266681a6b",
+            "state": "b7497e3f4922fc9584f250862f40f658d9ad0ba6bce631e218c815d8f2ff645a"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "fe50f2101f7d10e522cdf5cbfb0fb74fd0640f7c19855636a59f775712f92882",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_jacobian",
+      "tier": "large",
+      "description": "One unweighted cubic Chebyshev Jacobian on the same IAG spectral coordinates",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 262144,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            0.677226499,
+            0.819837969,
+            0.575696764,
+            0.644765038,
+            0.555571602,
+            0.660801136,
+            0.544849055
+          ],
+          "median_seconds": 0.644765038,
+          "min_seconds": 0.544849055,
+          "p95_seconds": 0.777054528,
+          "mad_seconds": 0.06906827399999993
+        },
+        "astropy_control": {
+          "seconds": [
+            0.628315939,
+            0.543843478,
+            0.931391819,
+            0.617461176,
+            0.747069636,
+            0.702760227,
+            1.054990093
+          ],
+          "median_seconds": 0.702760227,
+          "min_seconds": 0.543843478,
+          "p95_seconds": 1.0179106108,
+          "mad_seconds": 0.08529905100000001
+        },
+        "rastropy": {
+          "seconds": [
+            0.003718789,
+            0.002575819,
+            0.00358658,
+            0.002923531,
+            0.002771085,
+            0.002733044,
+            0.003031976
+          ],
+          "median_seconds": 0.002923531,
+          "min_seconds": 0.002575819,
+          "p95_seconds": 0.0036791263,
+          "mad_seconds": 0.00019048700000000003
+        },
+        "control:numpy": {
+          "seconds": [
+            0.004872882,
+            0.006252498,
+            0.005112713,
+            0.00511688,
+            0.006669682,
+            0.0055743,
+            0.017372954
+          ],
+          "median_seconds": 0.0055743,
+          "min_seconds": 0.004872882,
+          "p95_seconds": 0.014161972399999992,
+          "mad_seconds": 0.0006781980000000005
+        }
+      },
+      "speedup": 220.5432533467235,
+      "speedup_bootstrap_95_interval": [
+        160.5141287800635,
+        247.792022009159
+      ],
+      "aa_ratio": 0.9174751404934018,
+      "aa_bootstrap_95_interval": [
+        0.5964961154549286,
+        1.0967920337715291
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 1897659,
+        "wavenumber_cm_inverse": [
+          16565.1171271,
+          17552.4877721
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 115.6674448809716,
+          "rastropy_speedup_vs_control": 1.9067011774460403,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            1.4255120476888847,
+            2.4068846679188836
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.38671875,
+          "setup_peak_rss_mib": 360.38671875,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 358.50390625,
+          "setup_peak_rss_mib": 358.50390625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "dc3824b71dc01e83d941abf96b87729870731f9929773051e29f70673fe43c9a",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "bda9dc05769264c764525dda799fea61e270a64d5bc8630eb7a9b3d127b42385",
+        "arrays": {
+          "astropy": {
+            "jac": "1e56d38648cc1f3b2a6cfc052c669d1d0d168e35ee003ea35049e65f083ecd3b"
+          },
+          "rastropy": {
+            "jac": "1e56d38648cc1f3b2a6cfc052c669d1d0d168e35ee003ea35049e65f083ecd3b"
+          }
+        }
+      },
+      "numpy_gate": {
+        "manifest_sha256": "86c748d8f6d79b7ff5559bd632d08e24b7a29f1686efc6d10f4fdc260edf7ab0",
+        "arrays": {
+          "astropy": {
+            "jac": "1e56d38648cc1f3b2a6cfc052c669d1d0d168e35ee003ea35049e65f083ecd3b"
+          },
+          "control": {
+            "jac": "1e56d38648cc1f3b2a6cfc052c669d1d0d168e35ee003ea35049e65f083ecd3b"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "f5aff98e186ba7e469010976e354898516701def16595ae4e4ce5945fe8fdcde",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_continuum",
+      "tier": "large",
+      "description": "Remove a cubic baseline from normalized IAG solar flux with TRFLSQFitter",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 262144,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 2
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            1.233930914,
+            1.252566103,
+            1.52106015,
+            1.212414818,
+            1.580976008,
+            1.191216316,
+            1.962295891
+          ],
+          "median_seconds": 1.252566103,
+          "min_seconds": 1.191216316,
+          "p95_seconds": 1.8478999260999998,
+          "mad_seconds": 0.06134978699999993
+        },
+        "astropy_control": {
+          "seconds": [
+            1.365459048,
+            1.253869774,
+            1.217565794,
+            1.391873937,
+            1.401463175,
+            1.182600311,
+            1.205006905
+          ],
+          "median_seconds": 1.253869774,
+          "min_seconds": 1.182600311,
+          "p95_seconds": 1.3985864036,
+          "mad_seconds": 0.07126946299999992
+        },
+        "rastropy": {
+          "seconds": [
+            0.17155833,
+            0.066238228,
+            0.074779431,
+            0.083312744,
+            0.070562253,
+            0.066231285,
+            0.071971477
+          ],
+          "median_seconds": 0.071971477,
+          "min_seconds": 0.066231285,
+          "p95_seconds": 0.14508465419999994,
+          "mad_seconds": 0.00573324900000001
+        },
+        "control:numpy": {
+          "seconds": [
+            0.071513163,
+            0.081840252,
+            0.081874615,
+            0.076365457,
+            0.082539907,
+            0.087969705,
+            0.329587917
+          ],
+          "median_seconds": 0.081874615,
+          "min_seconds": 0.071513163,
+          "p95_seconds": 0.2571024533999998,
+          "mad_seconds": 0.005509158
+        }
+      },
+      "speedup": 17.403645933235467,
+      "speedup_bootstrap_95_interval": [
+        14.552573349402586,
+        22.405407151611215
+      ],
+      "aa_ratio": 0.9989602819790119,
+      "aa_bootstrap_95_interval": [
+        0.8710665425729572,
+        1.2984727525944277
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 1897659,
+        "wavenumber_cm_inverse": [
+          16565.1171271,
+          17552.4877721
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 15.298589226953922,
+          "rastropy_speedup_vs_control": 1.1375980932001715,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.9166119531484883,
+            1.3280805911655729
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.5078125,
+          "setup_peak_rss_mib": 360.5078125,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 360.515625,
+          "setup_peak_rss_mib": 360.515625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "18853912be0bc9ac875211ce06f4e538bf6e4d48d2c67919ac2a9792fa0772d0",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "cddf2c44b1cf64914a51b2b35d4b0158a79a6574e8bbe4c0e5ca9340f24d7e4e",
+        "arrays": {
+          "astropy": {
+            "fun": "e3868660c2383d69d0f6ba418596992af5b0dc3aaf678d14e24484a65b304fcd",
+            "jac": "e00e40bf461c10798f91a9d4cee1440a36cd0b67d71009e0be0933ddceb3c7aa",
+            "grad": "9eedb6e30febbefc7fd271ef11ebe018c9c6a940fe132bc4f56e02dab1f0af66",
+            "cost": "054f2a4f9de3d3cd88becd7557644b813d8ce7f5f5169654da59fc3b4eda17ec",
+            "optimality": "f05dd176e3ec08dc776ebfe45186f500549e012decf431784d7be35b5692dbce",
+            "param_cov": "e3e90dd5aa3119e3b80bb02e9dec1a5f114f19ab900a3520e55e48f5086e4364",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "1dc816d5dc8cded91028426331767ab38be7734549f8a31e0c43c6e59151716f",
+            "residual": "1ed34cd6f9100d8235b8f7183a848841497a78296bb95677169351ecd9e4d1e7",
+            "state": "0a7623f2ee8d3acd1c6eeed7749a1871cb678c3fbae9fabd868c172c8f5ac5f5"
+          },
+          "rastropy": {
+            "fun": "e3868660c2383d69d0f6ba418596992af5b0dc3aaf678d14e24484a65b304fcd",
+            "jac": "e00e40bf461c10798f91a9d4cee1440a36cd0b67d71009e0be0933ddceb3c7aa",
+            "grad": "9eedb6e30febbefc7fd271ef11ebe018c9c6a940fe132bc4f56e02dab1f0af66",
+            "cost": "054f2a4f9de3d3cd88becd7557644b813d8ce7f5f5169654da59fc3b4eda17ec",
+            "optimality": "f05dd176e3ec08dc776ebfe45186f500549e012decf431784d7be35b5692dbce",
+            "param_cov": "e3e90dd5aa3119e3b80bb02e9dec1a5f114f19ab900a3520e55e48f5086e4364",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "1dc816d5dc8cded91028426331767ab38be7734549f8a31e0c43c6e59151716f",
+            "residual": "1ed34cd6f9100d8235b8f7183a848841497a78296bb95677169351ecd9e4d1e7",
+            "state": "0a7623f2ee8d3acd1c6eeed7749a1871cb678c3fbae9fabd868c172c8f5ac5f5"
+          }
+        },
+        "state": {
+          "warnings": [
+            [
+              "AstropyUserWarning",
+              "Model is linear in parameters; consider using linear fitting methods."
+            ]
+          ],
+          "solver": [
+            2,
+            2,
+            1,
+            "`gtol` termination condition is satisfied."
+          ],
+          "fun": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              262144
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "jac": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              262144,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "grad": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "cost": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "optimality": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "param_cov": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "active_mask": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "coefficients": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            false
+          ],
+          "residual": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              262144
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ]
+        },
+        "coefficients": [
+          0.9585750022918531,
+          -0.006383532255183193,
+          0.0014208673839825466,
+          -0.017106174231839466
+        ]
+      },
+      "numpy_gate": {
+        "manifest_sha256": "99d23dbdc98f3e858e6ed874eac9614cf79a828100b94b1b7d9a0487487fd84c",
+        "arrays": {
+          "astropy": {
+            "fun": "e3868660c2383d69d0f6ba418596992af5b0dc3aaf678d14e24484a65b304fcd",
+            "jac": "e00e40bf461c10798f91a9d4cee1440a36cd0b67d71009e0be0933ddceb3c7aa",
+            "grad": "9eedb6e30febbefc7fd271ef11ebe018c9c6a940fe132bc4f56e02dab1f0af66",
+            "cost": "054f2a4f9de3d3cd88becd7557644b813d8ce7f5f5169654da59fc3b4eda17ec",
+            "optimality": "f05dd176e3ec08dc776ebfe45186f500549e012decf431784d7be35b5692dbce",
+            "param_cov": "e3e90dd5aa3119e3b80bb02e9dec1a5f114f19ab900a3520e55e48f5086e4364",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "1dc816d5dc8cded91028426331767ab38be7734549f8a31e0c43c6e59151716f",
+            "residual": "1ed34cd6f9100d8235b8f7183a848841497a78296bb95677169351ecd9e4d1e7",
+            "state": "0a7623f2ee8d3acd1c6eeed7749a1871cb678c3fbae9fabd868c172c8f5ac5f5"
+          },
+          "control": {
+            "fun": "e3868660c2383d69d0f6ba418596992af5b0dc3aaf678d14e24484a65b304fcd",
+            "jac": "e00e40bf461c10798f91a9d4cee1440a36cd0b67d71009e0be0933ddceb3c7aa",
+            "grad": "9eedb6e30febbefc7fd271ef11ebe018c9c6a940fe132bc4f56e02dab1f0af66",
+            "cost": "054f2a4f9de3d3cd88becd7557644b813d8ce7f5f5169654da59fc3b4eda17ec",
+            "optimality": "f05dd176e3ec08dc776ebfe45186f500549e012decf431784d7be35b5692dbce",
+            "param_cov": "e3e90dd5aa3119e3b80bb02e9dec1a5f114f19ab900a3520e55e48f5086e4364",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "1dc816d5dc8cded91028426331767ab38be7734549f8a31e0c43c6e59151716f",
+            "residual": "1ed34cd6f9100d8235b8f7183a848841497a78296bb95677169351ecd9e4d1e7",
+            "state": "0a7623f2ee8d3acd1c6eeed7749a1871cb678c3fbae9fabd868c172c8f5ac5f5"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "e062e2b9274e0c134df647d7900e8c819e1bb717f6e2a4e81abd4b683273da2b",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_jacobian",
+      "tier": "super",
+      "description": "One unweighted cubic Chebyshev Jacobian on the same IAG spectral coordinates",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 4057462,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 1
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            9.523980403,
+            9.918325649,
+            10.084536853,
+            11.570296058,
+            9.420345239,
+            12.349736468,
+            11.386188865
+          ],
+          "median_seconds": 10.084536853,
+          "min_seconds": 9.420345239,
+          "p95_seconds": 12.115904344999999,
+          "mad_seconds": 0.6641916139999999
+        },
+        "astropy_control": {
+          "seconds": [
+            9.989270933,
+            9.918048782,
+            9.687599025,
+            12.796333248,
+            9.661270101,
+            11.515469142,
+            10.650876637
+          ],
+          "median_seconds": 9.989270933,
+          "min_seconds": 9.661270101,
+          "p95_seconds": 12.412074016199998,
+          "mad_seconds": 0.32800083200000074
+        },
+        "rastropy": {
+          "seconds": [
+            0.042631083,
+            0.039753129,
+            0.035634085,
+            0.038481733,
+            0.038697722,
+            0.040295237,
+            0.049505264
+          ],
+          "median_seconds": 0.039753129,
+          "min_seconds": 0.035634085,
+          "p95_seconds": 0.0474430097,
+          "mad_seconds": 0.001271396000000001
+        },
+        "control:numpy": {
+          "seconds": [
+            0.17766122,
+            0.091471359,
+            0.098220318,
+            0.317299254,
+            0.093873743,
+            0.098411954,
+            0.207660489
+          ],
+          "median_seconds": 0.098411954,
+          "min_seconds": 0.091471359,
+          "p95_seconds": 0.2844076244999999,
+          "mad_seconds": 0.006940594999999994
+        }
+      },
+      "speedup": 253.679071476361,
+      "speedup_bootstrap_95_interval": [
+        223.40460839336404,
+        300.66982840923515
+      ],
+      "aa_ratio": 1.0095368241224976,
+      "aa_bootstrap_95_interval": [
+        0.9534209720488316,
+        1.069037718965367
+      ],
+      "aa_screen": "passed",
+      "performance_verdict": "faster",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 0,
+        "wavenumber_cm_inverse": [
+          9387.21732524,
+          24700.0858041
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 102.47268185529575,
+          "rastropy_speedup_vs_control": 2.475577557681057,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            2.3614177138106536,
+            5.3963393228678145
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 1160.04296875,
+          "setup_peak_rss_mib": 406.0859375,
+          "peak_growth_mib": 753.95703125,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 406.16015625,
+          "setup_peak_rss_mib": 406.16015625,
+          "peak_growth_mib": 0.0,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "2d35bc175c500f00d1c380053680269cbe30e5e8dae8c2fd48e639ce8b7039cb",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "55f59eb4befcadc519c6e7a3f875059bc37079beb48f9c61070cc264e392f912",
+        "arrays": {
+          "astropy": {
+            "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+          },
+          "rastropy": {
+            "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+          }
+        }
+      },
+      "numpy_gate": {
+        "manifest_sha256": "e4856cd64d6260d6920d2713026e0483392f785f72c26b895a40f4facb3044a8",
+        "arrays": {
+          "astropy": {
+            "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+          },
+          "control": {
+            "jac": "5d9d934377623e201c58f0c6b92ce46d9767f7a240e1de7fce592c72c2b4f07a"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "975c1e9feee580773d65dc39e567da7f0fc2f42625bd20fa9dbfb692f19e5ac9",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    },
+    {
+      "validation_runtime": {
+        "optimization_level": 0,
+        "pythonoptimize_environment": null
+      },
+      "case": "solar_continuum",
+      "tier": "super",
+      "description": "Remove a cubic baseline from normalized IAG solar flux with TRFLSQFitter",
+      "category": "spectroscopy",
+      "backend": "rust",
+      "backends": [
+        "rust"
+      ],
+      "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+      "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+      "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b",
+      "status": "passed",
+      "elements": 4057462,
+      "parity": {
+        "status": "passed_on_benchmark_input",
+        "rtol": 0,
+        "atol": 0,
+        "warnings": []
+      },
+      "dispatch": [
+        {
+          "operation": "modeling.polynomial_fit",
+          "backend": "rust",
+          "reason": "polynomial Jacobian",
+          "calls": 2
+        }
+      ],
+      "forwarded_astropy": false,
+      "timings": {
+        "astropy": {
+          "seconds": [
+            27.400767735,
+            23.210572255,
+            23.706390103,
+            29.205846901,
+            28.506976403,
+            23.989763873,
+            22.857711442
+          ],
+          "median_seconds": 23.989763873,
+          "min_seconds": 22.857711442,
+          "p95_seconds": 28.9961857516,
+          "mad_seconds": 1.1320524310000017
+        },
+        "astropy_control": {
+          "seconds": [
+            26.545654877,
+            27.42802897,
+            29.635728974,
+            24.839286618,
+            25.324783876,
+            27.327989482,
+            25.703140414
+          ],
+          "median_seconds": 26.545654877,
+          "min_seconds": 24.839286618,
+          "p95_seconds": 28.973418972799998,
+          "mad_seconds": 0.8823740929999992
+        },
+        "rastropy": {
+          "seconds": [
+            4.490927568,
+            5.232695214,
+            4.91943831,
+            6.289055131,
+            3.687225307,
+            3.733211588,
+            3.777505947
+          ],
+          "median_seconds": 4.490927568,
+          "min_seconds": 3.687225307,
+          "p95_seconds": 5.972147155899999,
+          "mad_seconds": 0.7417676459999996
+        },
+        "control:numpy": {
+          "seconds": [
+            8.274898498,
+            4.388274268,
+            4.541435456,
+            4.334217341,
+            4.510203627,
+            4.701137159,
+            4.676702964
+          ],
+          "median_seconds": 4.541435456,
+          "min_seconds": 4.334217341,
+          "p95_seconds": 7.202770096299998,
+          "mad_seconds": 0.15316118800000034
+        }
+      },
+      "speedup": 5.341828277066526,
+      "speedup_bootstrap_95_interval": [
+        4.530435871665887,
+        7.546507352460828
+      ],
+      "aa_ratio": 0.9037171614020152,
+      "aa_bootstrap_95_interval": [
+        0.8462355162446075,
+        1.1256552688694699
+      ],
+      "aa_screen": "failed",
+      "performance_verdict": "inconclusive",
+      "fixture": {
+        "scope_inside_clock": true,
+        "project_votes": 0,
+        "degree": 3,
+        "astropy": "7.2.4",
+        "atlas_sha256": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b",
+        "start": 0,
+        "wavenumber_cm_inverse": [
+          9387.21732524,
+          24700.0858041
+        ]
+      },
+      "algorithm_controls": {
+        "numpy": {
+          "timing_key": "control:numpy",
+          "parity": {
+            "status": "passed_on_benchmark_input",
+            "rtol": 0,
+            "atol": 0,
+            "warnings": []
+          },
+          "speedup_vs_astropy": 5.282418765041676,
+          "rastropy_speedup_vs_control": 1.0112466494360526,
+          "rastropy_vs_control_bootstrap_95_interval": [
+            0.8386260021908474,
+            1.2592742329717637
+          ],
+          "interpretation": "descriptive paired comparison; no separate control/control noise screen"
+        }
+      },
+      "memory": {
+        "astropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 1808.57421875,
+          "setup_peak_rss_mib": 405.0,
+          "peak_growth_mib": 1403.57421875,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        },
+        "rastropy": {
+          "validation_runtime": {
+            "optimization_level": 0,
+            "pythonoptimize_environment": null
+          },
+          "peak_rss_mib": 1400.49609375,
+          "setup_peak_rss_mib": 405.5859375,
+          "peak_growth_mib": 994.91015625,
+          "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+          "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+          "inputs_sha256": "1138ead412e792b3c1c90ef4fbd82203525a2379429258ebcb7ce513794ac32b"
+        }
+      },
+      "original_sha256": "23d16645c8d118cec946da4f3327d2a9dee41c6d268431c987fb1407aa057487",
+      "sources": {
+        "solar_atlas": "982f72b71d2f48c657cb799d1058cc12a9735b0d9141e44a2084ca6f1a17b88b"
+      },
+      "repeats": 7,
+      "warmups": 1,
+      "seed": 20261215,
+      "gate": {
+        "manifest_sha256": "021af825c17fd796bdf1c2cf76b94ce64c8aaa53c654a8185fdedd8c3bb0311d",
+        "arrays": {
+          "astropy": {
+            "fun": "955796bcc1e37652e57e6d7cbfb56b0a674d54587dcdcd0dfa8bb947993826b6",
+            "jac": "4e357ce1fe5e8c7ddf606f4a8725d3b55ab20458bcd0e6a0aeb2c3756b8943ad",
+            "grad": "7430e25d6ef1649ce0f45c17173b35171c3ede033d4a5a3248c40b3eceb28a02",
+            "cost": "24b42e64e02d882a940f4c2120d22f39510e6646cd4811d70da868a5348dcd85",
+            "optimality": "13389daba3b4080a6b492ca86bffe936a2b33cfd9d3f4d586e9fc2b9f26f53a9",
+            "param_cov": "4cee5888a82cd252c84c1122e7f2ba5e81b6d82395f257d01455947a1e1fc685",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "099bd5ed48da3fd96c926793e29cb4d636426a602f7771ef4b16db283acbaac2",
+            "residual": "6bb5c02b5cb00ef13cc5634681bf4d95754ba3b44045743b2623b8c31441f032",
+            "state": "0dcc20895a4477bcf04ab90729e7fa811fdfe54ab54492a7af616b8e87809407"
+          },
+          "rastropy": {
+            "fun": "955796bcc1e37652e57e6d7cbfb56b0a674d54587dcdcd0dfa8bb947993826b6",
+            "jac": "4e357ce1fe5e8c7ddf606f4a8725d3b55ab20458bcd0e6a0aeb2c3756b8943ad",
+            "grad": "7430e25d6ef1649ce0f45c17173b35171c3ede033d4a5a3248c40b3eceb28a02",
+            "cost": "24b42e64e02d882a940f4c2120d22f39510e6646cd4811d70da868a5348dcd85",
+            "optimality": "13389daba3b4080a6b492ca86bffe936a2b33cfd9d3f4d586e9fc2b9f26f53a9",
+            "param_cov": "4cee5888a82cd252c84c1122e7f2ba5e81b6d82395f257d01455947a1e1fc685",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "099bd5ed48da3fd96c926793e29cb4d636426a602f7771ef4b16db283acbaac2",
+            "residual": "6bb5c02b5cb00ef13cc5634681bf4d95754ba3b44045743b2623b8c31441f032",
+            "state": "0dcc20895a4477bcf04ab90729e7fa811fdfe54ab54492a7af616b8e87809407"
+          }
+        },
+        "state": {
+          "warnings": [
+            [
+              "AstropyUserWarning",
+              "Model is linear in parameters; consider using linear fitting methods."
+            ]
+          ],
+          "solver": [
+            3,
+            2,
+            3,
+            "`xtol` termination condition is satisfied."
+          ],
+          "fun": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4057462
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "jac": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4057462,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "grad": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "cost": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "optimality": [
+            "numpy",
+            "float64",
+            "None",
+            "<f8",
+            [],
+            [],
+            true,
+            true
+          ],
+          "param_cov": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4,
+              4
+            ],
+            [
+              32,
+              8
+            ],
+            true,
+            true
+          ],
+          "active_mask": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ],
+          "coefficients": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4
+            ],
+            [
+              8
+            ],
+            true,
+            false
+          ],
+          "residual": [
+            "numpy",
+            "ndarray",
+            "None",
+            "<f8",
+            [
+              4057462
+            ],
+            [
+              8
+            ],
+            true,
+            true
+          ]
+        },
+        "coefficients": [
+          0.8553333501812254,
+          -0.04392791007755627,
+          -0.08411086776047061,
+          -0.011145284948612551
+        ]
+      },
+      "numpy_gate": {
+        "manifest_sha256": "7029716884e685ce00388a5fa1806b2afae405a1f8d6148b887a9b1dab93cf64",
+        "arrays": {
+          "astropy": {
+            "fun": "955796bcc1e37652e57e6d7cbfb56b0a674d54587dcdcd0dfa8bb947993826b6",
+            "jac": "4e357ce1fe5e8c7ddf606f4a8725d3b55ab20458bcd0e6a0aeb2c3756b8943ad",
+            "grad": "7430e25d6ef1649ce0f45c17173b35171c3ede033d4a5a3248c40b3eceb28a02",
+            "cost": "24b42e64e02d882a940f4c2120d22f39510e6646cd4811d70da868a5348dcd85",
+            "optimality": "13389daba3b4080a6b492ca86bffe936a2b33cfd9d3f4d586e9fc2b9f26f53a9",
+            "param_cov": "4cee5888a82cd252c84c1122e7f2ba5e81b6d82395f257d01455947a1e1fc685",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "099bd5ed48da3fd96c926793e29cb4d636426a602f7771ef4b16db283acbaac2",
+            "residual": "6bb5c02b5cb00ef13cc5634681bf4d95754ba3b44045743b2623b8c31441f032",
+            "state": "0dcc20895a4477bcf04ab90729e7fa811fdfe54ab54492a7af616b8e87809407"
+          },
+          "control": {
+            "fun": "955796bcc1e37652e57e6d7cbfb56b0a674d54587dcdcd0dfa8bb947993826b6",
+            "jac": "4e357ce1fe5e8c7ddf606f4a8725d3b55ab20458bcd0e6a0aeb2c3756b8943ad",
+            "grad": "7430e25d6ef1649ce0f45c17173b35171c3ede033d4a5a3248c40b3eceb28a02",
+            "cost": "24b42e64e02d882a940f4c2120d22f39510e6646cd4811d70da868a5348dcd85",
+            "optimality": "13389daba3b4080a6b492ca86bffe936a2b33cfd9d3f4d586e9fc2b9f26f53a9",
+            "param_cov": "4cee5888a82cd252c84c1122e7f2ba5e81b6d82395f257d01455947a1e1fc685",
+            "active_mask": "dbbf8e64912797f9e49af9f24de2faae24745b200418bcb0561562af9b7f6ad8",
+            "coefficients": "099bd5ed48da3fd96c926793e29cb4d636426a602f7771ef4b16db283acbaac2",
+            "residual": "6bb5c02b5cb00ef13cc5634681bf4d95754ba3b44045743b2623b8c31441f032",
+            "state": "0dcc20895a4477bcf04ab90729e7fa811fdfe54ab54492a7af616b8e87809407"
+          }
+        }
+      },
+      "journal": {
+        "sha256": "dd8439be9fe87cc33de4aae3d2644ca701383c35688fb9429cc09691752e5cf0",
+        "orders": [
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy",
+            "astropy_control",
+            "control:numpy",
+            "rastropy"
+          ],
+          [
+            "control:numpy",
+            "rastropy",
+            "astropy",
+            "astropy_control"
+          ],
+          [
+            "control:numpy",
+            "astropy_control",
+            "astropy",
+            "rastropy"
+          ],
+          [
+            "astropy_control",
+            "rastropy",
+            "control:numpy",
+            "astropy"
+          ],
+          [
+            "rastropy",
+            "astropy",
+            "astropy_control",
+            "control:numpy"
+          ],
+          [
+            "astropy",
+            "rastropy",
+            "astropy_control",
+            "control:numpy"
+          ]
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "git_commit": "5868e6f5dc5e3c81ab07be3d6688331a76fc0676",
+    "source_sha256": "e2764b4470899f3e45ef04635d6993585c458170bb27473ecc524ecdb9b3d3a2",
+    "runtime_sha256": "07d9d08e47ab534214b6325c73cd8d174949dafdcd13455c11a09a0a76a75ae9",
+    "native_binary_sha256": "ebf899f40855ad045fba9a18f764eea94cede78b7b783bd4bd7fdcbd0e20ae53",
+    "native_build": {
+      "crate_version": "0.13.0",
+      "debug_assertions": false,
+      "profile": "release",
+      "opt_level": "3",
+      "target": "x86_64-unknown-linux-gnu",
+      "kernel_threads": 1,
+      "threading": "single-threaded kernels; GIL released on owned snapshots",
+      "fast_math": false
+    },
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "lock_sha256": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8",
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "versions": {
+      "rastropy": "0.13.0",
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "uv": "uv 0.13.13 (x86_64-unknown-linux-gnu)",
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RASTROPY_DISABLE_ACCELERATION": null
+    },
+    "affinity": [
+      2
+    ],
+    "total_memory_mib": 7941.51953125
+  },
+  "guards": [
+    {
+      "case": "solar_jacobian",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "tier exceeds the observed solar atlas, no synthetic expansion"
+    },
+    {
+      "case": "solar_continuum",
+      "tier": "extreme",
+      "status": "skipped",
+      "reason": "tier exceeds the observed solar atlas, no synthetic expansion"
+    }
+  ],
+  "guards_sha256": "f3f7e9ca9bc041ca35926e3ef94e6eee8e14177048a0e040ed7f5bcda752ba95"
+}

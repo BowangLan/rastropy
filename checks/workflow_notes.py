@@ -40,6 +40,9 @@ def links(tracked):
         BENCH / "development267/README.md",
         BENCH / "development267/REPORT.md",
         BENCH / "development267/PROOF.md",
+        DOCS / "polynomial-fits.md",
+        BENCH / "development268/README.md",
+        BENCH / "development268/REPORT.md",
     ]
     for path in paths + sorted(NOTES.glob("*.md")):
         check(path in tracked, f"unpublished report {path.name}")
@@ -79,7 +82,70 @@ def reports(tracked):
     ccd = next(p for p in projects if p["project"] == "ccdproc")
     selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
+    spec = next(p for p in projects if p["project"] == "Specutils")
+    selected = next(p for p in original["projects"] if p["id"] == spec["id"])
+    check_specutils(tracked, edition["specutils"], spec, selected)
     return len(editions), votes
+
+
+def check_specutils(tracked, edition, spec, selected):
+    """Only the complete SDSS quickstart is the selected project."""
+    from statistics import median
+
+    result = spec["controlled_replay"]
+    path = BENCH / "development268/measurements.json"
+    prior = path.with_name("first-attempt.json")
+    for p, info in (
+        (path, edition),
+        (prior, edition["initial"]),
+        (path.with_name("interrupted.json"), edition["interrupted"]),
+    ):
+        check(p in tracked and ROOT / info["path"] == p, "Specutils file")
+        check(sha(p) == info["sha256"], "Specutils digest")
+    data = load(path)
+    first = load(prior)
+    check(first["failure"]["timed_rounds"] == 0, "initial gate failure")
+    recipe = selected["recipe"]
+    check(result["measurements"] == edition["path"], "spectroscopy ledger")
+    check(result["upstream_commit"] == recipe["commit"] == selected["commit"], "Specutils source")
+    check(result["guide_blob"] == recipe["git_blob_sha"], "Specutils source blob")
+    check(result["source_lines"] == recipe["source_lines"] == [83, 145], "Specutils lines")
+    check(data["environment"]["git_commit"] == result["timed_commit"], "Specutils build")
+    (item,) = [r for r in data["records"] if r["case"] == "specutils_quickstart"]
+    f = item["fixture"]
+    check(f["code_sha256"] == result["code_sha256"], "Specutils code")
+    check(f["spectrum_sha256"] == result["spectrum_sha256"], "Specutils SDSS")
+    check(f["units"] == result["units"] == 24 and f["plots"] == 2, "Specutils selection")
+    check(item["status"] == "passed" and f["scope_inside_clock"], "Specutils clock")
+    gate = item["gate"]
+    outputs = gate["arrays"]
+    check(outputs == first["records"][0]["gate"]["arrays"], "unchanged SDSS outputs")
+    control = item["numpy_gate"]["arrays"]
+    check(
+        outputs["astropy"] == outputs["rastropy"] == control["control"] == control["astropy"],
+        "Specutils observations",
+    )
+    check(len(outputs["astropy"]) == result["observations"] == 12, "Specutils products")
+    check(gate["ew"] == result["equivalent_width_angstrom"], "equivalent width")
+    check(gate["state"]["equivalent_width"][2] == "Angstrom", "equivalent width unit")
+    (call,) = item["dispatch"]
+    check(
+        call["operation"] == "modeling.polynomial_fit"
+        and call["backend"] == "rust"
+        and call["calls"] == result["matrices"] == 5,
+        "Specutils routing",
+    )
+    t = item["timings"]
+    check(all(len(v["seconds"]) == 21 for v in t.values()), "Specutils samples")
+    a, b, c, d = (
+        median(t[k]["seconds"]) for k in ("astropy", "astropy_control", "rastropy", "control:numpy")
+    )
+    check(a / b == item["aa_ratio"] == result["aa_ratio"], "Specutils A/A")
+    check(a / c == item["speedup"] == result["speedup"] < 100, "Specutils speed")
+    check(d / c == result["numpy_ratio"], "Specutils vectorized control")
+    check(item["performance_verdict"] == result["verdict"], "Specutils verdict")
+    check(all(r["fixture"]["project_votes"] == 0 for r in data["records"]), "spectroscopy weight")
+    check(not spec["qualified_100x_vote"], "Specutils vote")
 
 
 def check_ccdproc(tracked, edition, ccd, selected):

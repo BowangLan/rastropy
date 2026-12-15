@@ -113,3 +113,15 @@ relative error at most 2⁻⁵⁰, with exact agreement at zero. This bound
 is specific to the finite check. Comparisons with Astropy still require
 identical bytes. Boundary tests include a real solar atlas coordinate
 near 3.92 × 10⁻¹² and the adjacent representable value below 10⁻¹⁶.
+
+The public fitter tests reuse a single model and optimizer after a
+successful fit, a nonfinite-input error and removal of that sample.
+Removing a point can leave 255 or 256 rows, changing which implementation
+builds the next matrix. The tests then exercise an iteration limit,
+numerical differentiation and another analytical fit. At each step they
+compare warnings, parameter state, constraint caches and fit diagnostics
+to Astropy. The matrix tests also use overlapping read-only slices for
+coordinates, weights and responses across a range of binary exponents.
+
+See the [spectroscopy report](benchmarks/development268/README.md) for
+the full SDSS quickstart and the fits of up to 4,057,462 solar samples.

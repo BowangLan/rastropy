@@ -30,6 +30,14 @@ The index pins [all paired samples](../benchmarks/development267/measurements.js
 including the original series that failed the stock stability screen.
 The new observed detector comparison is a separate pipeline.
 
+The Specutils record retains the historical experiment and adds a
+[controlled SDSS quickstart](../benchmarks/development268/README.md).
+Its [paired results](../benchmarks/development268/measurements.json)
+and [initial incomplete series](../benchmarks/development268/first-attempt.json)
+have separate checksums. An input cutoff prevented the first build
+from accelerating the entire solar atlas. The follow-up measured all
+sizes again after a guard change.
+
 ## Reading the evidence
 
 * The [project profile](../workflow-evidence/profile.json) fixes the
