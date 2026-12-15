@@ -245,6 +245,10 @@ def native_cases():
             [np.array([2], dtype="i8"), 1, 1, [(np.zeros(4, dtype="u1"), False, 3, 4)] * 4],
         ),
         (
+            _native.parquet_masked_visits,
+            [np.array([2], dtype="i8"), 1, 1, [(np.zeros(4, dtype="u1"), False, 3, 4)] * 4],
+        ),
+        (
             _native.select_visits,
             [
                 np.array([2], dtype="i8"),
