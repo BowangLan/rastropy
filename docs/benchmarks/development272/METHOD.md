@@ -127,3 +127,26 @@ interpreter, imports, inputs and outputs. Compare every output, warning
 and route to the corresponding timing case. These twelve additional
 workers contribute no timing samples. The individual memory observations
 do not estimate a distribution or memory used by the kernel alone.
+
+## Follow-up on individual stars
+
+After the unstable medium and large controls, freeze one additional
+experiment. This does not replace any result. Use all 32 targets of the
+largest batch and the [same public calls](../../../benchmarks/transit_survey.py)
+inside one warm process, with the same affinity and thread limits.
+[The runner](individual.py) first executes three untimed checks on the first
+object. Shuffle targets with seed 20261220. For each target shuffle two
+stock arms and one Rust arm, then rotate through all three order positions
+in randomized order. Keep all 288 timed calls. Match the per-object
+outputs across arms and repetitions, then verify the combined result
+against the original unscored stock batch. Record any warnings.
+
+For each object take the median of three times per arm and compute the
+two stock/control and stock/Rust ratios. Report the median of each set
+of 32 ratios. Use paired resampling of whole objects with replacement
+for 10,000 replicates with NumPy default_rng(20261220), followed by
+the 2.5 and 97.5 percentiles. Use the same ±5% control and gain rules
+as before. This measures typical per-object work in this fixed sample.
+It does not predict batch throughput or the frequency of these calls
+among astronomers. The first 32 qualifying stars need not be independent
+or representative. The resampling interval is descriptive.

@@ -47,5 +47,10 @@ if (( ${#tiers[@]} )); then
         --current "$out/current" --tiers "${tiers[@]}"
     taskset -c "$cpu" .venv/bin/python -B "$study/memory.py" measure \
         "$out/survey" "$out/previous" "$out/current"
+    if [[ -f "$out/survey/super.jsonl" ]]; then
+        OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+            RAYON_NUM_THREADS=1 PYTHONHASHSEED=0 PYTHONPATH="$out/current:$root" \
+            taskset -c "$cpu" .venv/bin/python -B "$study/individual.py" "$out/survey"
+    fi
 fi
 PYTHONPATH="$root" .venv/bin/python -B "$study/report.py" --fresh "$out" | tee "$out/REPORT.md"
