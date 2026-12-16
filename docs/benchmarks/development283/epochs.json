@@ -1,0 +1,122 @@
+{
+  "trials": [
+    {
+      "source": 247204400004093,
+      "trial": 214,
+      "period": 1.9408891060087934,
+      "default": {
+        "start": 0,
+        "width": 10,
+        "score": 8.38263800833948,
+        "epoch": 58347.43957611111,
+        "visits": [
+          0,
+          15
+        ],
+        "other_score": 8.382638008339477,
+        "gap_ulps": 2.0
+      },
+      "limited": {
+        "start": 5586,
+        "width": 10,
+        "score": 8.38263800833949,
+        "epoch": 58347.43827033843,
+        "visits": [
+          0,
+          15
+        ],
+        "other_score": 8.38263800833948,
+        "gap_ulps": 5.0
+      }
+    },
+    {
+      "source": 247204400004093,
+      "trial": 245,
+      "period": 2.0771861260381046,
+      "default": {
+        "start": 5973,
+        "width": 10,
+        "score": 8.150537472540963,
+        "epoch": 58349.51353444444,
+        "visits": [
+          0,
+          9
+        ],
+        "other_score": 8.150537472540957,
+        "gap_ulps": 3.0
+      },
+      "limited": {
+        "start": 0,
+        "width": 10,
+        "score": 8.150537472540957,
+        "epoch": 58347.43957611111,
+        "visits": [
+          0,
+          9
+        ],
+        "other_score": 8.150537472540947,
+        "gap_ulps": 6.0
+      }
+    },
+    {
+      "source": 247204400004093,
+      "trial": 543,
+      "period": 3.3873961895456763,
+      "default": {
+        "start": 0,
+        "width": 10,
+        "score": 8.38263800833948,
+        "epoch": 58347.43957611111,
+        "visits": [
+          0,
+          15
+        ],
+        "other_score": 8.382638008339477,
+        "gap_ulps": 2.0
+      },
+      "limited": {
+        "start": 9754,
+        "width": 10,
+        "score": 8.38263800833949,
+        "epoch": 58347.43898547712,
+        "visits": [
+          0,
+          15
+        ],
+        "other_score": 8.38263800833948,
+        "gap_ulps": 5.0
+      }
+    },
+    {
+      "source": 247204400004093,
+      "trial": 1682,
+      "period": 8.395212506106496,
+      "default": {
+        "start": 0,
+        "width": 10,
+        "score": 9.914266791370368,
+        "epoch": 58347.43957611111,
+        "visits": [
+          0,
+          21
+        ],
+        "other_score": 9.914266791370354,
+        "gap_ulps": 8.0
+      },
+      "limited": {
+        "start": 24171,
+        "width": 10,
+        "score": 9.914266791370368,
+        "epoch": 58355.83228444444,
+        "visits": [
+          0,
+          21
+        ],
+        "other_score": 9.914266791370363,
+        "gap_ulps": 3.0
+      }
+    }
+  ],
+  "native": "b44b14a7f080d3507511edfc641e440e967baf5ae7ba1e41317e14005cc4c4c9",
+  "driver": "d22c9efee3a519c18d0a170533314a76f8c041fb5eeb06fc953faa782f6215b6"
+}

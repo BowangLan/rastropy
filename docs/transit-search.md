@@ -82,23 +82,30 @@ The seven returned arrays are independent even when two fields are equal.
 
 ### Sparse and dense phase grids
 
-Rust chooses a representation for each trial period. With at least 32 phase
-bins per input sample and nonoverlapping padding, it records occupied
-bins in sorted order. It can skip long stretches of identical windows.
+Rust chooses a representation for each trial period. For nonoverlapping
+padding and up to 32,768 phase bins, a two-level bitmap records occupied
+bins when there are at least eight bins per sample. For larger grids,
+32 or more bins per sample trigger sorting of occupied positions.
+Both paths visit bins in order and skip stretches of identical windows.
+Other periods use a dense array.
 For nondecreasing widths, the same sample interval can also be shared
 across durations. Ties select the same duration and phase as the original
 loop. Unsorted widths and clusters with too many candidate intervals
 use two moving cursors instead. The public API and grid stay unchanged.
 
 On Linux x86-64 the workers check the floating-point environment.
-For dense grids, AVX2 folds two groups of four phase indices at a time,
-then accumulates them in input order. A quadratic bound can reject
-windows before division on dense AVX2/FMA grids. The sparse traversal
-for sorted widths applies a scalar form of that bound before looking
+AVX2 computes bounds around cycle and bin indices. If either decision
+is ambiguous, all four lanes repeat the divisions in the reference order.
+Dense grids accumulate two groups of four in input order. A quadratic
+bound screens up to 16 windows together on dense AVX2/FMA grids.
+Survivors retain the reference order. The sparse traversal
+for sorted widths uses the positive part of the residual before looking
 up the first feasible duration. It restarts with the two-cursor scan
 if it visits more than twice the product of prefix count and duration
 count. The scalar path computes each surviving score and handles tails.
-See the [Kepler and ZTF comparison protocol](benchmarks/development278/METHOD.md),
+See the [Kepler and ZTF comparison protocol](benchmarks/development283/METHOD.md),
+the [folding, traversal and sign arguments](benchmarks/development283/PROOF.md),
+the [observed effect of rounding on transit times](benchmarks/development283/PARITY.md),
 the [sparse filter and block proofs](benchmarks/development278/PROOF.md),
 the [original proof and assumptions](benchmarks/development272/PROOF.md) for both
 representations and the [previous filter](benchmarks/development215/PRUNING.md)

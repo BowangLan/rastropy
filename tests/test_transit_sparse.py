@@ -418,3 +418,27 @@ def test_cycle_and_phase_boundaries(likelihood, step):
     weights = rng.uniform(0.25, 2.0, len(t))
     d = step * np.array([1.0, 10.0, 22.0])
     compare((t, y, weights, periods, d, 1), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+def test_one_weight_ulp_reverses_the_phase_at_wrap(likelihood):
+    # A window at zero and one crossing the boundary include rows 0 and 1.
+    # The second obtains their sum by subtracting two larger prefixes.
+    # Never deduplicate these scores by membership or use approximate ties.
+    rows = np.arange(32, dtype="f8")
+    t = rows * 4
+    t[1] = 1
+    y = (rows % 7 - 3) / 37
+    y[:2] = [-1, -0.75]
+    weights = (rows % 11 + 1) / 13
+    # Alternate dense, bitmap and sorted sparse paths in a single call.
+    periods = np.array([202.0, 511.0, 65535.0, 128.0, 256.0, 32768.0, 32769.0, 202.0])
+    for weight, expected in [
+        (26 / 121, periods - 1.0),
+        (np.nextafter(26 / 121, np.inf), np.full_like(periods, 2.0)),
+    ]:
+        weights[0] = weight
+        args = t, y, weights, periods, np.array([4.0]), 4
+        reference = methods.bls_impl(*args, likelihood)
+        np.testing.assert_array_equal(reference[4], expected)
+        compare(args, likelihood)
