@@ -143,7 +143,8 @@ def report(records, rows):
     print("The jobs used separate runners. Each ratio compares processes on the same runner.\n")
     for name, data in records.items():
         h = data["host"]
-        print(f"* [{name.capitalize()}]({name}.json) ran `{h['revision']}` on {h['model']}.")
+        label = "ZTF" if name == "ztf" else name.capitalize()
+        print(f"* [{label}]({name}.json) ran `{h['revision']}` on {h['model']}.")
     print("\nTimes are process medians in seconds. RSS is the maximum process high-water")
     print("mark in MiB among measured current runs. The notebook observer omits RSS.\n")
     print("| Endpoint | Astropy | Control | Previous | Current | Current RSS |")

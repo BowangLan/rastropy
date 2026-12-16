@@ -707,6 +707,15 @@ a new workflow vote.
 
 ## Kepler-69 timing update
 
+The [latest comparison](benchmarks/development283/README.md) measured
+1.76× on the full notebook and 5.96× on the two search cells. The
+observations matched across all 36 processes. The independent
+[four-field survey](benchmarks/development283/HOLDOUT.md) reached
+100× on three sizes of a short-window search. The survey and nested
+cell measurements add no votes. The project count stays at zero of ten.
+The [reference comparison](benchmarks/development283/PARITY.md) shows
+how input rounding affected trial times and selected periods.
+
 The [four-way replay](benchmarks/development278/README.md) ran all 17
 code cells in 36 fresh processes. Both Rust builds matched both Astropy
 controls on the recorded scientific and rendered outputs. The paired

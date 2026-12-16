@@ -1,0 +1,26 @@
+{
+  "native": "b44b14a7f080d3507511edfc641e440e967baf5ae7ba1e41317e14005cc4c4c9",
+  "driver": "8d81f333dc12c9a0662d6870fb9cd263be5aa874d4cd98eed3a1e719e1cde5c5",
+  "rows": {
+    "limited": {
+      "sha256": "c7b3e71966fc350391634e216f7fe161cd4d2a2f69a68e4845198bdb878d98cc",
+      "accepted": 64,
+      "restored": true
+    },
+    "grid": {
+      "sha256": "abf721e9d8215771b41142e337184fb5af9abc81a1bf90017afff0b1e10a5f55",
+      "accepted": 64,
+      "restored": true
+    },
+    "photometry": {
+      "sha256": "f8972ea8eac3b897d85bbc4b29ddf496e9685c8190bbd0fb06d937527da2dca3",
+      "accepted": 64,
+      "restored": true
+    },
+    "both": {
+      "sha256": "8be11b51505ab1982f5ce4480606a290912740f972d8fc3e2090cf4ac82e24be",
+      "accepted": 64,
+      "restored": true
+    }
+  }
+}

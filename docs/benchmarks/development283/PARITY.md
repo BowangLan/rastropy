@@ -102,3 +102,48 @@ Compare the trial rows across machines separately from the build hash.
 These experiments constrain the [proof obligations](PROOF.md) for the
 tested configurations. They cannot establish platform-independent
 numerical identity of magnitudes converted with different math libraries.
+
+## Which inputs change the selected period?
+
+The four-field study used a different period grid and different objects.
+On that sample, 3 of 64 selected periods differed between the local
+and hosted runs. Same-host outputs matched. A
+[stock-only experiment](https://github.com/BowangLan/rastropy/actions/runs/49780153533/job/153361013693)
+separately changed the trial periods and the flux and error vectors.
+The [driver](selection.py) recorded integer differences between binary64
+values at 382 of 512 trial periods, 244 of 5,194 fluxes and 200 errors.
+The inputs and code are the same as in the [short search](HOLDOUT.md).
+
+| Inputs used in the restricted process | Winning indices for objects 11, 21 and 36 | Full digest prefix |
+|---|---|---|
+| Restricted grid and photometry | 110, 120, 13 | `c7b3e71966` |
+| Default grid only | 110, 120, 13 | `abf721e9d8` |
+| Default photometry only | 66, 157, 16 | `f8972ea8ea` |
+| Both default inputs | 66, 157, 16 | `8be11b5150` |
+
+The final row exactly reproduces the unrestricted stock digest. All row
+and trial indices are zero-based. In these observations the photometry
+determined the winning indices. The grid also changed result bytes.
+[The stock records](selection.json) show that each competing pair
+selected the same two observations and differed by zero to four units
+of last place in power. In each case one population had an exact tie
+between the alternatives. The default and restricted inputs for object
+11, for example, produced 1.61035 and 2.21241 days respectively, with
+visits 6 and 77 inside both windows. A maximum supported by just two
+visits is insufficient evidence of a periodic signal.
+
+[The local Rust replay](peak-replay.json) reconstructed the four input
+combinations and matched every stock digest. It also checked the first
+index of each tied maximum and the exact fitted event masks for the
+three affected objects. To repeat the 256 calls, set `out` to the folder
+containing the [prepared curves](HOLDOUT.md) and use the release build.
+
+```sh
+PYTHONPATH="$PWD" NPY_DISABLE_CPU_FEATURES=X86_V4 uv run --locked --no-sync \
+  python -B docs/benchmarks/development283/replay_peaks.py "$out/selected.npz"
+```
+
+The [fresh stock test](../../../.github/workflows/transit-peaks.yml)
+uses separate processes. It may yield fewer or different changes on
+other CPUs. For reproducible inference, record the actual period grid,
+fluxes and errors along with the catalog and environment.

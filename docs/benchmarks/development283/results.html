@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transit searches</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 21px}
+.rail{margin:0 21px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / current build</option>
+<option value="1">Previous / current build</option>
+<option value="2">Astropy / second Astropy run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"title":"Kepler-69 \u00b7 Full notebook","seconds":{"stock":39.679364692,"control":39.7691814,"previous":22.8240193715,"current":22.5554142075},"rss":null,"pairs":[{"ratio":1.7562697468791608,"low":1.7381605002924703,"high":1.7719942639507427,"decision":"Gain"},{"ratio":1.012569430054233,"low":1.0093662996979966,"high":1.0178300848899242,"decision":"Inconclusive"},{"ratio":0.998351561268211,"low":0.9957005047490662,"high":1.001031554644111,"decision":"Stable"}],"stable":true},{"title":"Kepler-69 \u00b7 Two search cells","seconds":{"stock":20.577720873,"control":20.586857091,"previous":3.7648021625,"current":3.4612742655},"rss":null,"pairs":[{"ratio":5.95971882868762,"low":5.852964989786046,"high":5.962905209132963,"decision":"Gain"},{"ratio":1.0861611430866427,"low":1.0757348006920953,"high":1.0967774847820666,"decision":"Gain"},{"ratio":1.0007788119059602,"low":0.9957006693003665,"high":1.0036676366838853,"decision":"Stable"}],"stable":true},{"title":"ZTF \u00b7 1 star","seconds":{"stock":0.3291339615,"control":0.329662365,"previous":0.0053348555,"current":0.004621347},"rss":{"stock":146.421875,"control":146.421875,"previous":146.421875,"current":146.421875},"pairs":[{"ratio":71.22640140170915,"low":70.38102026117772,"high":71.39046721439371,"decision":"Gain"},{"ratio":1.1540793792724877,"low":1.1451877021858383,"high":1.174693596391197,"decision":"Gain"},{"ratio":0.9983972240665175,"low":0.9933184206511059,"high":1.001096057404008,"decision":"Stable"}],"stable":true},{"title":"ZTF \u00b7 8 stars","seconds":{"stock":3.251653013,"control":3.255531013,"previous":0.0753022205,"current":0.0548705415},"rss":{"stock":146.59375,"control":146.59375,"previous":146.59375,"current":146.59375},"pairs":[{"ratio":59.31743685582289,"low":59.187551086179376,"high":59.49994481451778,"decision":"Gain"},{"ratio":1.3706916124753676,"low":1.367134400149894,"high":1.378539743215918,"decision":"Gain"},{"ratio":0.9973656593832965,"low":0.9941713945005076,"high":1.007470579987027,"decision":"Stable"}],"stable":true},{"title":"ZTF \u00b7 32 stars","seconds":{"stock":12.1958996665,"control":12.1828840895,"previous":0.238242987,"current":0.17650907},"rss":{"stock":146.59375,"control":146.59375,"previous":146.59375,"current":146.59375},"pairs":[{"ratio":69.13018459377719,"low":68.32154212465582,"high":69.57067861582497,"decision":"Gain"},{"ratio":1.3500305450323031,"low":1.3418793837017342,"high":1.359129713423134,"decision":"Gain"},{"ratio":0.999832111148083,"low":0.9987132322601306,"high":1.003922739194928,"decision":"Stable"}],"stable":true},{"title":"Short windows \u00b7 4 candidates","seconds":{"stock":0.9216367155,"control":0.936214832,"previous":0.0053053695,"current":0.0051043655},"rss":{"stock":80.7265625,"control":80.78125,"previous":81.1015625,"current":80.42578125},"pairs":[{"ratio":180.96531337545426,"low":167.13435085269364,"high":191.69118816244983,"decision":"At least 100\u00d7"},{"ratio":1.011985516914928,"low":0.9284051337668968,"high":1.112285988248735,"decision":"Inconclusive"},{"ratio":0.980341792962719,"low":0.9677929578737124,"high":1.0121719912127776,"decision":"Stable"}],"stable":true},{"title":"Short windows \u00b7 16 candidates","seconds":{"stock":3.728717844,"control":3.741601585,"previous":0.015712586,"current":0.014365933},"rss":{"stock":80.80078125,"control":80.76953125,"previous":81.2265625,"current":81.06640625},"pairs":[{"ratio":258.97959143586274,"low":256.01530135816984,"high":263.0771562427882,"decision":"At least 100\u00d7"},{"ratio":1.0921718199578392,"low":1.0749736372293697,"high":1.107615113699618,"decision":"Gain"},{"ratio":0.9973022971803898,"low":0.988814719507419,"high":1.0061275526049496,"decision":"Stable"}],"stable":true},{"title":"Short windows \u00b7 64 candidates","seconds":{"stock":15.0974235925,"control":15.181354886,"previous":0.0581253395,"current":0.052605954},"rss":{"stock":80.6953125,"control":80.921875,"previous":80.4921875,"current":81.0703125},"pairs":[{"ratio":288.9914695769357,"low":281.8598666210638,"high":290.75219913789374,"decision":"At least 100\u00d7"},{"ratio":1.1101255351539854,"low":1.0998142781088234,"high":1.1298519803563636,"decision":"Gain"},{"ratio":0.9936786283682069,"low":0.9883207911403021,"high":0.997001245408339,"decision":"Stable"}],"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 3 : 2)
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=j===0 ? -1 : Math.log2(Math.min(0.94,...bounds)*0.99)
+  const high=j===0 ? 9 : Math.log2(Math.max(1.06,...bounds)*1.01)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels= (j===0 ? [0.5,1,4,16,100,400] : j===1 ? [0.95,1,1.1,1.2,1.3,1.4] : [0.95,0.98,1,1.02,1.05]).filter(t=>pct(t)>=0 && pct(t)<=100)
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && p.decision!=='Inconclusive'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])} s</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'The two Astropy timings must agree within 5% across the full interval. Each comparison uses eight matched rounds.' :
+   'Higher ratios favor the current build. The two search cells are part of the Kepler notebook. Both ZTF batches exclude file loading. Each interval uses eight paired rounds on one CPU.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>

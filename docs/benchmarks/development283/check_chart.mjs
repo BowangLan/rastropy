@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+
+const file = readFileSync(new URL('./results.html',import.meta.url),'utf8')
+const records = file.match(/<script id="records" type="application\/json">(.+?)<\/script>/s)[1]
+const series = JSON.parse(records)
+assert.equal(series.length,8)
+const items = {note:{},cases:{},compare:{value:'0'},records:{textContent:records},axis:{}}
+const document = {getElementById: k=>items[k]}
+runInNewContext(file.match(/<script>(.+?)<\/script>/s)[1],{document},{timeout:1000})
+const fmt = v=>v.toFixed(v<1?3:2)
+for(const [j, [a,b]] of [['stock','current'],['previous','current'],['stock','control']].entries()){
+  items.compare.value=String(j)
+  items.compare.onchange()
+  assert(items.note.textContent.length>0)
+  assert.equal(items.axis.innerHTML.includes('100×'),j===0)
+  assert.equal((items.cases.innerHTML.match(/rail reached/g)||[]).length,j===0?3:0)
+  const out=items.cases.innerHTML
+  assert(!/NaN|undefined|Infinity/.test(out))
+  const parts=out.split('<article>').slice(1)
+  assert.equal(parts.length,series.length)
+  parts.forEach((part,i)=>{
+    const row=series[i]
+    const p=row.pairs[j]
+    const status=!row.stable && j!==2 ? 'Unstable control' : p.decision
+    for(const s of [row.title,status,p.ratio.toFixed(2)+'×',p.low.toFixed(2)+'–'+p.high.toFixed(2),
+      fmt(row.seconds[a])+' → '+fmt(row.seconds[b])+' s']) assert(part.includes(s))
+    const point=Number(part.match(/class="dot" style="left:([0-9.]+)%"/)[1])
+    const [,left,width]=part.match(/class="whisker" style="left:([0-9.]+)%;width:([0-9.]+)%"/).map(Number)
+    assert(left>=0 && left<=point+1e-10 && left+width>=point-1e-10 && left+width<=100+1e-10)
+  })
+}
+console.log("Verified 24 timing comparisons and interval markers")

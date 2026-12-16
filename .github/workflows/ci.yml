@@ -32,7 +32,9 @@ jobs:
           bash -n "$study/measure.sh"
           bash -n "$study/holdout.sh"
           uv run --locked --no-sync ruff check "$study"/*.py examples/short_transits.py
-          uv run --locked --no-sync python -B "$study/check_parity.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          node "$study/check_chart.mjs"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
       - name: Verify Kepler DR25 and both stock Astroplan observations
         run: |

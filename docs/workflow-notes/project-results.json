@@ -179,10 +179,10 @@
       "project": "Lightkurve",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "All 17 original code cells ran offline in 18 processes with the saved query and 17 Kepler products.",
+      "scientific_execution": "All 17 original cells ran offline in 36 processes using a saved query and 17 Kepler products.",
       "parity": "Selected outputs, scientific state, warnings and nine inline plots matched. Full state remains unproved.",
       "native_dispatch": "Both 10,000-period likelihood searches used Rust in each accelerated replay. The scope restored the Astropy binding.",
-      "end_to_end_speed": "The median process ratio was 1.57x in five measured rounds. The control interval exceeded the stability band. No qualifying gain.",
+      "end_to_end_speed": "The median paired process ratio was 1.756x across eight measured rounds. The control interval stayed within 5%. The notebook remains below 100x.",
       "qualified_100x_vote": false,
       "historical_replay": {
         "scientific_execution": "all 17 original cells completed offline with original Astropy and both corrected development and wheel candidates",
@@ -200,6 +200,20 @@
           "control": 92.445896057,
           "candidate": 62.355629947
         }
+      },
+      "grid_replay": {
+        "measurements": "docs/benchmarks/development283/kepler.json",
+        "timed_commit": "f98796e50211d567e3ab8478598fbbc24af523b4",
+        "rounds": 8,
+        "median_process_s": {
+          "stock": 39.679364692,
+          "control": 39.7691814,
+          "previous": 22.8240193715,
+          "current": 22.5554142075
+        },
+        "paired_ratio": 1.7562697468791608,
+        "control_ratio": 0.998351561268211,
+        "search_cells_ratio": 5.95971882868762
       }
     },
     {

@@ -102,6 +102,13 @@ def links(tracked):
         BENCH / "development282/SCHEDULE.md",
         BENCH / "development282/README.md",
         BENCH / "development282/REPORT.md",
+        DOCS / "transit-search.md",
+        BENCH / "development283/METHOD.md",
+        BENCH / "development283/HOLDOUT.md",
+        BENCH / "development283/PROOF.md",
+        BENCH / "development283/PARITY.md",
+        BENCH / "development283/README.md",
+        BENCH / "development283/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -269,6 +276,33 @@ def check_kepler(tracked, edition, project, selected):
         check(trial["transit"] == dict(accepted=2, declined=0, restored=True), "Kepler route")
         check(trial["native"] == data["survey"]["plan"]["native"]["current"], "Kepler native")
     check(times == result["median_process_s"], "Kepler process times")
+    grid = project["grid_replay"]
+    archive = BENCH / "development283/kepler.json"
+    check(archive in tracked and ROOT / grid["measurements"] == archive, "Kepler grid data")
+    check(sha(archive) == edition["grid_sha256"], "Kepler grid digest")
+    replay = load(archive)["kepler"]
+    check(grid["timed_commit"] == replay["host"]["revision"], "Kepler grid revision")
+    groups = replay["rounds"]
+    check([g["index"] for g in groups] == list(range(9)), "Kepler grid rounds")
+    check(grid["rounds"] == len(groups) - 1, "Kepler grid validation round")
+    for group in groups:
+        samples = group["samples"]
+        check(set(samples) == {"stock", "control", "previous", "current"}, "Kepler arms")
+        check(len({v["observation"] for v in samples.values()}) == 1, "Kepler grid state")
+        check(len(group["checks"]) == 4, "Kepler grid comparisons")
+        for item in group["checks"].values():
+            check(item["selected_observations_match"], "Kepler grid comparison")
+            check(item["inline_pngs_reference"] == 9 and not item["full_state_proven"], "scope")
+    timed = [g["samples"] for g in groups[1:]]
+    times = {k: median(g[k]["elapsed_ns"] for g in timed) / 1e9 for k in timed[0]}
+    check(times == grid["median_process_s"], "Kepler grid clock")
+    for key, clock, arm in (
+        ("paired_ratio", "elapsed_ns", "current"),
+        ("control_ratio", "elapsed_ns", "control"),
+        ("search_cells_ratio", "search_cell_ns", "current"),
+    ):
+        ratio = median(g["stock"][clock] / g[arm][clock] for g in timed)
+        check(ratio == grid[key], f"Kepler {key}")
     check(not project["qualified_100x_vote"], "Kepler vote")
 
 
