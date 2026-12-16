@@ -1,4 +1,4 @@
-name: H.E.S.S. spectral analysis
+name: H.E.S.S. spectral analysis and packed predictions
 on:
   workflow_dispatch:
   push:
@@ -25,6 +25,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Compare sensitivity searches with two stock processes per round
         run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/crab"
+      - name: Compare packed predictions against vectorized NumPy at three sizes
+        run: bash "$STUDY/batches.sh" "$RUNNER_TEMP/crab"
       - name: Record checksums and public measurements
         if: always()
         run: |
@@ -43,6 +45,13 @@ jobs:
           packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
           for i in range(0, len(packed), 900):
               print("CRAB_RECORDS", i // 900, packed[i:i + 900])
+          batches = root / "packed/scaling.json"
+          if batches.exists():
+              data = batches.read_bytes()
+              print("SCALE_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print("SCALE_RECORDS", i // 900, packed[i:i + 900])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
@@ -50,4 +59,5 @@ jobs:
           name: crab-${{ matrix.task }}
           path: |
             ${{ runner.temp }}/crab/measurements.json
+            ${{ runner.temp }}/crab/packed/scaling.json
             ${{ runner.temp }}/crab/raw/*.json

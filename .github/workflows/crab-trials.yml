@@ -1,4 +1,4 @@
-name: H.E.S.S. trial parity
+name: H.E.S.S. packed prediction trial parity
 on:
   workflow_dispatch:
   push:

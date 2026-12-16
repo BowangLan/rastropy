@@ -44,3 +44,20 @@ and installing the project, run from the repository root.
 cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
 taskset -c "$cpu" "$profile/.venv/bin/python" -sB "$study/scaling.py" "$out/packed"
 ```
+
+## Follow-up on public runners
+
+The first local size test had unstable NumPy repeats. The revised kernel
+borrows validated input buffers for the duration of the call under the
+GIL and fills both output blocks in one pass. It uses no owned copies of
+the three inputs. Keep the same diagnostic and controls. Follow each of
+the six new whole-workflow slots with [batches.sh](batches.sh) in a
+fresh process, using the same pinned CPU, inputs and release as that slot.
+
+For each size, reduce the 12 timed triplets on each host to the median
+of the within-triplet ratios. Report the median of six host estimates
+and bootstrap the six host estimates with the same seed, replication
+count and decision rules as the full tutorial. Report median per-call
+times across hosts after taking the median within each host. Treat
+local runs as separate diagnostics. The old and new releases ran at
+different times. No direct paired comparison between releases is claimed.
