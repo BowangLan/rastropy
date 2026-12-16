@@ -20,6 +20,7 @@ mod event_blocks;
 mod flat_distance;
 mod flat_model;
 mod interpolate;
+mod lensing_kde;
 mod pnm06a_cache;
 // Retain the byte-identical validation probes; production uses fit/interval only.
 #[cfg_attr(not(test), allow(dead_code))]
@@ -696,6 +697,11 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
+    module.add_function(wrap_pyfunction!(lensing_kde::lensing_kde, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        lensing_kde::lensing_samples_match,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(
         cosmology_zero_tail::flcdm_zero_tail_integrals,
         module

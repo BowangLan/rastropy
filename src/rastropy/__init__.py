@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_hubble_scales",
     "accelerate_lensing",
     "accelerate_lensing_distances",
+    "accelerate_lensing_kde",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
@@ -443,6 +444,13 @@ def accelerate_hubble_scales():
 def accelerate_lensing_distances():
     """Accelerate scalar angular diameter queries on lenstronomy flat distance grids."""
     from ._lensing_distances import scope
+
+    return scope()
+
+
+def accelerate_lensing_kde():
+    """Reuse whitened posterior samples in lenstronomy's two-distance KDE."""
+    from ._lensing_kde import scope
 
     return scope()
 

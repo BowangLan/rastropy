@@ -139,6 +139,8 @@ def native_cases():
         (_native.wcdm_integrals, [x, 0.3, -0.9, nodes, weights]),
         (_native.flat_distance_grid, [np.linspace(0, 1, 32), 0.3, 0.7, None]),
         (_native.lensing_distance, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7]),
+        (_native.lensing_samples_match, [np.zeros((2, 128), np.uint8), bytes(256)]),
+        (_native.lensing_kde, [np.zeros((128, 2)), np.ones(128) / 128, 0.5, 1.0, 2.0, 3.0]),
         (_native.wcdm_interval_integrals, [x, x, 0.3, -0.9, nodes, weights]),
         (
             _native.flcdm_integrals,
