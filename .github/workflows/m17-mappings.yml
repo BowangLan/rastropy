@@ -26,6 +26,20 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Compare two optimized builds and two stock processes per round
         run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/mosaic" "${{ matrix.task }}"
+      - name: Compare the science outputs with the original timing revision
+        run: |
+          export PYTHONPATH="$PWD:$PWD/$STUDY"
+          docs/benchmarks/development269/consumer/.venv/bin/python -B - "$RUNNER_TEMP/mosaic/records/${{ matrix.task }}.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          from analysis import read
+          from verify import observations, require
+          doc = json.loads(Path(sys.argv[1]).read_bytes())
+          tier = doc["tier"]
+          original = read(tier)
+          require(doc["reference"] == original["reference"], "reference changed")
+          observations(tier, doc, original["reference"]["mosaic"])
+          PY
       - name: Record checksums and public measurements
         if: always()
         run: |

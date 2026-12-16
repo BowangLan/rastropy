@@ -24,6 +24,17 @@ include WCSLIB initialization, header serialization safety and exact
 binary model fields. A decimal header alone can lose a one-bit edit.
 The same limitations on C state and checksum detection apply here.
 
+**Representation changes.** After the initial timing run, mutating
+`world_axis_object_classes["celestial"][2]["frame"].representation_type`
+to `"cartesian"` on the input WCS exposed a stale hit. Astropy raised
+`ValueError`, while the initial implementation returned the previous
+result. This changes the SkyCoord constructor without touching the
+FITS model. The corrected admission checks the actual representation
+and differential on both frames, and delegates unless they are the
+default spherical classes. Regression tests edit each end, check
+exceptions and ordinary outputs, then restore the original classes
+and check the next hit. No frames were edited during timing.
+
 Coordinates must be plain, native binary64 arrays of the same shape,
 C contiguous, aligned, with no dtype metadata. They may be read-only.
 Accept one or two dimensions, no dimension of length one, and 8,192 to

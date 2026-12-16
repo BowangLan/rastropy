@@ -12,6 +12,7 @@ import numpy as np
 from astropy import units as u
 from astropy.coordinates import FK5, ICRS, SkyCoord, frame_transform_graph
 from astropy.coordinates.builtin_frames.fk5 import fk5_to_fk5
+from astropy.coordinates.representation import SphericalCosLatDifferential, SphericalRepresentation
 from astropy.time import Time
 from astropy.wcs import WCS, Wcsprm, utils
 from astropy.wcs.wcsapi import fitswcs
@@ -156,6 +157,17 @@ def _frame(w):
         return False
     frame = kw["frame"]
     if type(frame) not in (FK5, ICRS) or frame.has_data or frame.shape != ():
+        return False
+    # The public world_axis_object_classes frame can be edited in place.
+    # Its representation changes SkyCoord construction independently of the
+    # WCSLIB header and can make otherwise valid pairs of angles invalid.
+    representation = frame.get_representation_cls(None)
+    if (
+        type(representation) is not dict
+        or len(representation) != 2
+        or representation.get("base") is not SphericalRepresentation
+        or representation.get("s") is not SphericalCosLatDifferential
+    ):
         return False
     if type(frame) is ICRS:
         return w.wcs.radesys == "ICRS"

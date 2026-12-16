@@ -248,6 +248,32 @@ def test_model_drift_and_warmed_state(monkeypatch):
         assert scope.hits == 2
 
 
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+@pytest.mark.parametrize("side", [0, 1])
+@pytest.mark.parametrize("representation", ["cartesian", "cylindrical", "unitspherical", None])
+def test_cached_frame_representation_change(frame, side, representation):
+    args = wcs(frame=frame), wcs("SIN", frame), *axes()
+    target = args[side].world_axis_object_classes["celestial"][2]["frame"]
+    original = target.get_representation_cls(None).copy()
+    with r.reuse_pixel_mappings() as scope:
+        baseline = execute(args)
+        assert execute(args) == baseline
+        assert scope.hits == scope.stores == 1
+        if representation is None:
+            target.set_representation_cls(s=None)
+        else:
+            target.representation_type = representation
+        with r.use_backend("astropy"):
+            expected = execute(args)
+        if side == 0 and representation in ("cartesian", "cylindrical"):
+            assert expected[0][0] in (ValueError, TypeError)
+        assert execute(args) == expected
+        assert scope.fallbacks == scope.hits == scope.stores == 1
+        target.set_representation_cls(**original)
+        assert execute(args) == baseline
+        assert scope.hits == 2 and scope.stores == 1
+
+
 def test_eviction_and_disabled_budget():
     a, b = wcs(), wcs("SIN")
     x, y = axes()

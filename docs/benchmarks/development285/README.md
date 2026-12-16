@@ -45,6 +45,9 @@ ran at [5354ac7](https://github.com/BowangLan/rastropy/commit/5354ac75309c1d2151
 Each JSON file contains one untimed warmup round and eight measured
 rounds of four independently launched workers. The checksums in
 [verify.py](verify.py) refer to the canonical files exported by the jobs.
+The recorded revision predates the [edited-frame fix](PROOF.md).
+The guard change concerns an additional fallback path. No timing here
+is attributed to a subsequent build.
 
 | Tiles | Output rows × columns | Job | Evidence |
 |---|---|---|---|
