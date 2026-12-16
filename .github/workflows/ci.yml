@@ -24,6 +24,17 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify the lensing, Hubble and SDSS timing records
+        run: |
+          study=docs/benchmarks/development281
+          export PYTHONPATH="$PWD:$PWD/docs/benchmarks/development280"
+          bash -n "$study/measure.sh"
+          bash -n "$study/recover.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/analyze.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/verify_archive.py"
+          uv run --locked --no-sync python -B "$study/check_replays.py"
+          node "$study/check_chart.mjs"
       - name: Check distance arithmetic and installed cosmology suites
         if: matrix.python == '3.12'
         run: |

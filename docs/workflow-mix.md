@@ -30,7 +30,14 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
-* In the [new three-lens run](benchmarks/development280/README.md) the
+* The [three-lens notebook with Hubble scales and angular distances](benchmarks/development281/README.md)
+  ran 7.485× faster than stock and 1.221× faster than the previous
+  configuration in paired rounds. This includes two lenstronomy scopes.
+  The stock log probabilities varied across machines by up to two
+  binary64 steps. Stock and accelerated results matched on each
+  comparison host. The 104.498× DESI model loop and 2.200× SDSS
+  distance calculation are separate measurements outside the notebook.
+* In the [previous three-lens run](benchmarks/development280/README.md) the
   full notebook sped up 6.24× with a stable control. Changing the
   constructor alone while keeping the lenstronomy grid scope gave
   1.21× over the earlier configuration on the same host. The three

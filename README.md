@@ -247,12 +247,19 @@ peak process memory. The complete
 photometry and four file renders. Its timing was inconclusive.
 
 For repeated [flat cosmology construction](docs/cosmology.md#constructing-many-flat-models),
-use `accelerate_flat_models()` or `--scope flat-models`. The
-[three-lens notebook and DESI study](docs/benchmarks/development280/README.md)
-measured a 6.24× gain for the complete notebook with lensing interpolation
-also enabled. A loop that built 16,384 models from a DESI chain and
-computed density percentiles ran 229.48× faster. Direct NumPy was faster
-still for densities alone. The [DESI example](docs/scripts.md#cosmological-distances-from-desi-samples)
+use `--scope flat-models`. Add [`--scope hubble-scales`](docs/cosmology.md#lazy-hubble-quantities)
+for h, Hubble distance and Hubble time. A loop building 16,384 DESI
+models and reading these properties ran 104.50× faster. The
+[three-lens notebook](docs/benchmarks/development281/README.md) also
+enabled `--scope lensing` and `--scope lensing-distances` for lenstronomy.
+It took 28.86 s compared with 216.24 s for stock, a paired gain of 7.49×.
+All observations agreed within each host. Across hosts the stock log
+probabilities differed by up to two binary64 steps.
+
+The [previous DESI study](docs/benchmarks/development280/README.md)
+measured a 229.48× gain for constructing models and computing density
+percentiles. Direct NumPy was faster still for densities alone.
+The [DESI example](docs/scripts.md#cosmological-distances-from-desi-samples)
 adds distances and saves the results with units.
 
 The [earlier three-lens run](docs/benchmarks/development275/README.md)

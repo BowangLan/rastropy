@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubble scales and lensing distances</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 24px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:7px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+#note{font-weight:500;color:var(--quiet);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}.line b{flex-basis:100%}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / new scopes</option>
+<option value="1">Stock / prior scopes</option>
+<option value="2">Prior scopes / new scopes</option>
+<option value="3">Stock / second stock run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"cpu":{"control":216.6660106495,"current":28.8570851665,"previous":35.29319984,"stock":216.2077124705},"n":17940,"name":"notebook","pairs":[{"decision":"Gain","high":7.524076163603239,"low":7.3633978059755245,"ratio":7.484926289208176},{"decision":"Gain","high":6.154148006352654,"low":6.0623713268745165,"ratio":6.110169607765606},{"decision":"Gain","high":1.2294922955249048,"low":1.2148757766915599,"ratio":1.2214686905520513},{"decision":"Stable","high":1.0013280438693077,"low":0.9959522659802029,"ratio":0.9982282304333538}],"phases":{"control":[0.0113129585,216.560230271,0.1287961255],"current":[0.021117689,28.712067673,0.128836012],"previous":[0.0196517545,35.1525009025,0.129054169],"stock":[0.0111576675,216.100047821,0.129291231]},"rss":{"control":341.80859375,"current":338.0234375,"previous":338.07421875,"stock":341.92578125},"seconds":{"control":216.7012075805,"current":28.8618435855,"previous":35.3011896765,"stock":216.23998182},"stable":true,"task":"lens","title":"Three lenses \u00b7 Full notebook"},{"cpu":{"control":2.8551003555,"current":0.043966325,"previous":0.080511908,"stock":2.8515515645},"n":256,"name":"medium","numpy_ms":0.016009,"pairs":[{"decision":"Gain","high":66.44132186217165,"low":63.44226371472427,"ratio":64.35004866684984},{"decision":"Gain","high":36.5688394488649,"low":34.39639153197555,"ratio":35.290577919382145},{"decision":"Gain","high":1.8670913915056162,"low":1.816883523336259,"ratio":1.8341596316512503},{"decision":"Stable","high":1.0270956215863145,"low":0.9701816373544268,"ratio":1.024540579503117}],"rss":{"control":289.64453125,"current":289.64453125,"previous":289.64453125,"stock":289.64453125},"seconds":{"control":2.855357469,"current":0.0439585975,"previous":0.0805051385,"stock":2.8518718685},"stable":true,"task":"desi","title":"DESI \u00b7 256 models"},{"cpu":{"control":22.8429024645,"current":0.2313886695,"previous":0.541288817,"stock":23.1769365795},"n":2048,"name":"large","numpy_ms":0.0211045,"pairs":[{"decision":"Gain","high":103.16850799032312,"low":96.9381529719802,"ratio":101.02535915307018},{"decision":"Gain","high":44.06060007162772,"low":41.34863559638115,"ratio":42.96149938513254},{"decision":"Gain","high":2.3718245379380916,"low":2.3253066836682885,"ratio":2.347079847091011},{"decision":"Stable","high":1.0305067364979956,"low":0.9714814791341713,"ratio":1.0144219062350253}],"rss":{"control":289.64453125,"current":289.64453125,"previous":289.64453125,"stock":289.64453125},"seconds":{"control":22.8529982465,"current":0.231394194,"previous":0.541300343,"stock":23.183383707},"stable":true,"task":"desi","title":"DESI \u00b7 2,048 models"},{"cpu":{"control":184.9920520715,"current":1.761362761,"previous":4.227333105,"stock":183.672698893},"n":16384,"name":"super","numpy_ms":0.08322,"pairs":[{"decision":"At least 100\u00d7","high":108.6001088992867,"low":103.20718952402899,"ratio":104.497919460299},{"decision":"Gain","high":44.76447689051947,"low":42.785378505769565,"ratio":43.34194790694093},{"decision":"Gain","high":2.428878783227733,"low":2.402686843393542,"ratio":2.4191201198457977},{"decision":"Stable","high":1.01912427776834,"low":0.9872170410364821,"ratio":0.9997220869896815}],"rss":{"control":289.64453125,"current":289.64453125,"previous":289.64453125,"stock":289.64453125},"seconds":{"control":185.0330216715,"current":1.76150936,"previous":4.2277612385,"stock":183.7190879535},"stable":true,"task":"desi","title":"DESI \u00b7 16,384 models"},{"cpu":{"control":0.0626577135,"current":0.034869119,"previous":0.0582770715,"stock":0.0627715425},"n":1024,"name":"medium","numpy_ms":0.1999515,"pairs":[{"decision":"Gain","high":1.8166798785162745,"low":1.7818005591061037,"ratio":1.7952794153362097},{"decision":"Gain","high":1.09254924654685,"low":1.056680668088683,"ratio":1.076784883653133},{"decision":"Gain","high":1.6862242424941989,"low":1.6585994211933375,"ratio":1.6699222320540261},{"decision":"Stable","high":1.0129094179076454,"low":0.9866180448351155,"ratio":1.00193103780004}],"rss":{"control":220.87890625,"current":225.71484375,"previous":225.73046875,"stock":220.8203125},"seconds":{"control":0.062651404,"current":0.0348689255,"previous":0.0582772635,"stock":0.062771514},"stable":true,"task":"sdss","title":"SDSS \u00b7 1,024 quasars"},{"cpu":{"control":0.708974566,"current":0.3210974425,"previous":0.7100219205,"stock":0.7089182475},"n":16384,"name":"large","numpy_ms":2.058957,"pairs":[{"decision":"Gain","high":2.213471029436328,"low":2.183107419066531,"ratio":2.1988202868133477},{"decision":"Inconclusive","high":1.01661201694593,"low":0.9890125453528823,"ratio":0.9992085445208037},{"decision":"Gain","high":2.2380813452320054,"low":2.1627124077096176,"ratio":2.2090413828174125},{"decision":"Stable","high":1.0167588959085552,"low":0.9844199000432838,"ratio":1.0006043094500834}],"rss":{"control":220.87890625,"current":225.71484375,"previous":225.73046875,"stock":220.8203125},"seconds":{"control":0.7090092155,"current":0.321128768,"previous":0.7100705465,"stock":0.708967671},"stable":true,"task":"sdss","title":"SDSS \u00b7 16,384 quasars"},{"cpu":{"control":4.456399286,"current":2.0247048135,"previous":4.5135932835,"stock":4.46602024},"n":105783,"name":"super","numpy_ms":13.9146635,"pairs":[{"decision":"Gain","high":2.242613319136907,"low":2.1724939187340273,"ratio":2.1998630977926004},{"decision":"Inconclusive","high":0.9966653869219989,"low":0.9832523923285486,"ratio":0.9881370501946718},{"decision":"Gain","high":2.250354758814231,"low":2.199649903855847,"ratio":2.2262699638290537},{"decision":"Stable","high":1.01626753540915,"low":0.9891446615068437,"ratio":0.9942758101413285}],"rss":{"control":220.87890625,"current":225.71484375,"previous":225.73046875,"stock":222.4453125},"seconds":{"control":4.4567834555,"current":2.0248842485,"previous":4.5139930035,"stock":4.466421934},"stable":true,"task":"sdss","title":"SDSS \u00b7 105,783 quasars"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 4 : 2)
+const pairs = [['stock','current'],['stock','previous'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.floor(Math.log2(Math.min(0.95,...bounds)))
+  const high=Math.ceil(Math.log2(Math.max(1.05,...bounds)))
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const ticks=Array.from({length:high-low+1},(_,i)=>2**(low+i))
+  const labels=ticks.filter((t,i)=>ticks.length<=6 || t===1 || (t>1 && Math.log2(t)%2===0))
+  el('axis').innerHTML=labels.map(t=>`<span style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="mark ${t===1?'base':''}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==3 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && (p.decision==='Gain'||p.decision==='At least 100×')?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])} s</span></div>
+<div class="rail" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===3 ?
+   'The two stock timings must agree within 5% across the full interval. Each comparison uses eight matched rounds.' :
+   'Ratios above 1 favor the second configuration. The notebook includes model and grid construction. DESI and SDSS each use overlapping samples. Only the notebook counts toward the workflow target.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>

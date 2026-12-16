@@ -146,6 +146,13 @@ run. Rust handled 156 property misses in the cold run and 155 after
 warm-up. Cached accesses bypass dispatch. No general proof of Python
 object equivalence follows from these finite tests.
 
+The [hosted Python 3.12 run](https://github.com/BowangLan/rastropy/actions/runs/49738027189/job/153219738761)
+recorded 5,731 passes, 325 skips and 108 expected failures per process.
+The runner skipped eleven additional tests requiring pandas. Outcome
+comparisons pair processes within the same environment. Even with
+matching dependency versions, the [notebook replays](README.md#reproducibility-across-machines)
+show why exact cross-host reproducibility remains an open question.
+
 ## Reproduce
 
 Run from the root project with its locked dependencies installed.
