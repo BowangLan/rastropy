@@ -135,31 +135,40 @@ impl Sparse {
     fn pairs<const LIKELIHOOD: bool>(&self, grid: &Grid, widths: &[usize]) -> Option<Peak> {
         let changes = &self.changes;
         let mut peak = Peak::default();
-        let mut budget = changes.len() * widths.len();
+        let mut budget = 2 * changes.len() * widths.len();
+        let max_width = *widths.last()?;
+        let bound = ScoreBound::new(grid);
+        let mut target = bound.coefficients::<LIKELIHOOD>(0.);
         for right in 1..changes.len() - 1 {
             let end = changes[right];
             let after = changes[right + 1].position;
             let mut k = 0;
             for left in (0..right).rev() {
-                // A window (i, i+width] must include [first, end] and
-                // exclude both neighbors. Feasible widths are exactly
-                // end - first < width < after - before.
                 let span = end.position - changes[left + 1].position;
-                while widths[k] <= span {
-                    k += 1;
-                    if k == widths.len() {
-                        break;
-                    }
-                }
-                if k == widths.len() {
+                if span >= max_width {
                     break;
                 }
                 budget = budget.checked_sub(1)?;
-                let width = widths[k];
                 let before = changes[left];
+                // The score depends only on the two prefixes. Reject a
+                // losing pair before looking for its first feasible width.
+                let w = end.bin.weight - before.bin.weight;
+                let y = end.bin.flux - before.bin.flux;
+                let h = w * bound.mean - y;
+                if h * h < w * (target.0 - w * target.1) {
+                    continue;
+                }
+                // A window (i, i+width] includes [first, end] and excludes
+                // both neighbors iff span < width < after - before.
+                // Spans only increase, including across skipped pairs.
+                while widths[k] <= span {
+                    k += 1;
+                }
+                let width = widths[k];
                 if width < after - before.position {
                     let i = before.position.max(end.position.saturating_sub(width));
                     grid.score::<LIKELIHOOD, true>(i, width, before.bin, end.bin, &mut peak);
+                    target = bound.coefficients::<LIKELIHOOD>(peak.score);
                 }
             }
         }
@@ -206,6 +215,38 @@ struct Grid {
     bins: Vec<Bin>,
     total_flux: f64,
     total_weight: f64,
+}
+
+// In real arithmetic, a winning depth requires
+// (mean*w - y)^2 >= B*w*(1 - 2*w/total_weight). Both the dense
+// FMA and sparse scalar rejection tests include rounding margins.
+// Only Grid::score can accept a winner. See docs/transit-search.md.
+struct ScoreBound {
+    mean: f64,
+    slope: f64,
+    correction: f64,
+}
+
+impl ScoreBound {
+    fn new(grid: &Grid) -> Self {
+        let mean = grid.total_flux / grid.total_weight;
+        Self {
+            mean,
+            slope: 2.000001 / grid.total_weight,
+            correction: 1e-12 * mean * mean,
+        }
+    }
+
+    #[inline]
+    fn coefficients<const LIKELIHOOD: bool>(&self, score: f64) -> (f64, f64) {
+        let base = if LIKELIHOOD {
+            2.0 * score
+        } else {
+            score * score
+        };
+        let b = if base >= 1e-100 { base.min(1e140) } else { 0.0 };
+        ((1.0 - 1e-7) * b, self.slope * b + self.correction)
+    }
 }
 
 impl Grid {
@@ -263,27 +304,11 @@ impl Grid {
     unsafe fn scan<const LIKELIHOOD: bool>(&self, count: usize, width: usize, peak: &mut Peak) {
         use std::arch::x86_64::*;
         let n = count - width;
-        // Upper bound the score using a quadratic in the window weight.
-        // For m = total_flux / total_weight, admissible scores obey
-        // (m*w-y)^2 >= B*w*(1 - 2*w/total_weight) in real arithmetic.
-        // The small discounts and mean² term also cover rounding and
-        // cancellation. See docs/transit-search.md for the error budget.
-        // Only the scalar path can accept a winner, in original tie order.
-        let mean = self.total_flux / self.total_weight;
-        let center = _mm256_set1_pd(mean);
-        let slope = 2.000001 / self.total_weight;
-        let correction = 1e-12 * mean * mean;
+        let bound = ScoreBound::new(self);
+        let center = _mm256_set1_pd(bound.mean);
         let threshold = |score: f64| {
-            let base = if LIKELIHOOD {
-                2.0 * score
-            } else {
-                score * score
-            };
-            let b = if base >= 1e-100 { base.min(1e140) } else { 0.0 };
-            (
-                _mm256_set1_pd((1.0 - 1e-7) * b),
-                _mm256_set1_pd(slope * b + correction),
-            )
+            let (a, b) = bound.coefficients::<LIKELIHOOD>(score);
+            (_mm256_set1_pd(a), _mm256_set1_pd(b))
         };
         let mut target = threshold(peak.score);
         let mut i = 0;
@@ -328,6 +353,7 @@ impl Grid {
 }
 
 #[cfg(target_arch = "x86_64")]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn fold(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
     use std::arch::x86_64::*;
@@ -341,9 +367,36 @@ unsafe fn fold(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
         let bin = _mm256_cvttpd_epi32(_mm256_div_pd(phase, delta));
         _mm_storeu_si128(ids.as_mut_ptr().cast(), bin);
     }
-    for i in (t.len() / 4 * 4)..t.len() {
-        indices[i] = ((t[i] - period * (t[i] / period).floor()) / step) as i32;
+    let end = t.len() / 4 * 4;
+    fold_scalar(&t[end..], period, step, &mut indices[end..]);
+}
+
+// Dense grids consume indices once. Fold two groups of four and
+// immediately add their samples, preserving the order of collisions.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn accumulate(
+    t: &[f64],
+    period: f64,
+    step: f64,
+    weighted: &[Bin],
+    bins: &mut [Bin],
+) -> Option<()> {
+    const LANES: usize = 8;
+    let mut indices = [0; LANES];
+    for (times, values) in t.chunks_exact(LANES).zip(weighted.chunks_exact(LANES)) {
+        // SAFETY: this function also requires AVX2 and lengths are equal.
+        unsafe { fold(times, period, step, &mut indices) };
+        for (id, v) in indices.into_iter().zip(values) {
+            bins.get_mut(id as u32 as usize + 1)?.add(v);
+        }
     }
+    let tail = t.len() / LANES * LANES;
+    fold_scalar(&t[tail..], period, step, &mut indices);
+    for (id, v) in indices.into_iter().zip(&weighted[tail..]) {
+        bins.get_mut(id as u32 as usize + 1)?.add(v);
+    }
+    Some(())
 }
 
 fn fold_scalar(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
@@ -450,24 +503,25 @@ fn search<const LIKELIHOOD: bool>(
         } else {
             Sparse::default()
         };
-        let mut ids = vec![0i32; t.len()];
+        // Keep the conservative worker cap above, even if this worker
+        // can avoid allocating a sample-sized phase vector.
+        #[cfg(not(target_arch = "x86_64"))]
+        let vector = false;
+        let mut ids = vec![0i32; if any_sparse || !vector { t.len() } else { 0 }];
         let mut out = Vec::with_capacity(periods.len().div_ceil(workers));
         for &p in periods.iter().skip(start).step_by(workers) {
             let wrap = (p / step).ceil() as usize;
             let count = wrap + oversample + 1;
-            #[cfg(target_arch = "x86_64")]
-            if vector {
-                // SAFETY: AVX2 is present and ids has exactly one slot per sample.
-                unsafe {
-                    fold(t, p, step, &mut ids);
-                }
-            } else {
+            let mut peak = Peak::default();
+            if !vector {
                 fold_scalar(t, p, step, &mut ids);
             }
-            #[cfg(not(target_arch = "x86_64"))]
-            fold_scalar(t, p, step, &mut ids);
-            let mut peak = Peak::default();
             if sparse(wrap) {
+                #[cfg(target_arch = "x86_64")]
+                if vector {
+                    // SAFETY: AVX2 detected. Sparse periods always allocate ids.
+                    unsafe { fold(t, p, step, &mut ids) };
+                }
                 events.build(&ids, &weighted, wrap, oversample)?;
                 if widths.iter().any(|&width| width == 0 || width >= count) {
                     return None;
@@ -490,10 +544,16 @@ fn search<const LIKELIHOOD: bool>(
             } else {
                 let bins = &mut grid.bins[..count];
                 bins.fill(Bin::default());
-                // Retain sample order even when multiple lanes land in one bin.
-                for (&id, v) in ids.iter().zip(&weighted) {
-                    let a = bins.get_mut((id as u32 as usize).checked_add(1)?)?;
-                    a.add(v);
+                if vector {
+                    #[cfg(target_arch = "x86_64")]
+                    // SAFETY: AVX2 detected. weighted and t have equal lengths.
+                    unsafe {
+                        accumulate(t, p, step, &weighted, bins)?;
+                    }
+                } else {
+                    for (&id, v) in ids.iter().zip(&weighted) {
+                        bins.get_mut((id as u32 as usize).checked_add(1)?)?.add(v);
+                    }
                 }
                 // The reference starts at ceil(p/step), overwriting that bin.
                 // If wrap == oversample, the last read needs the first padded value.

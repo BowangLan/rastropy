@@ -307,3 +307,62 @@ def test_read_only_inputs_across_sparse_cutoff(likelihood):
                     assert a.tobytes() == b.tobytes(), (case, i)
     assert scope.accepted and scope.declined
     assert scope.restored and methods.bls_impl is original
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("tail", range(8))
+@pytest.mark.parametrize("kind", ["dense", "sparse", "both"])
+def test_block_collisions_and_reuse(likelihood, tail, kind):
+    """Cancellations cross both 4- and 8-sample boundaries, then hit the tail."""
+    n = 80 + tail
+    rng = np.random.default_rng(278 + tail)
+    t = np.resize([0.25, 0.0, 0.0, 0.25, 0.25, 0.0, 0.0, 0.25], n)
+    t[20:65] = rng.integers(0, 112, 45) / 64
+    y = np.resize([1.0, -1e19, 1e19, -1e20, 1e20, -3.0, 0.125, -2.0], n)
+    w = np.ones(n)
+    y[20:65] = rng.normal(size=45)
+    w[20:65] = rng.uniform(0.25, 4, 45)
+    dense = np.linspace(2, 9, 8)
+    sparse = np.linspace(48, 100, 8)
+    periods = {"dense": dense, "sparse": sparse, "both": np.c_[sparse, dense].ravel()}[kind]
+    for a in (t, y, w):
+        a.flags.writeable = False
+    compare((t, y, w, periods, np.array([1, 3, 3, 5, 7, 25]) / 64, 1), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("exponent", [-550, -169, -166, -165, -117, -23, 0, 25, 95])
+@pytest.mark.parametrize("condition", ["mean", "alternating", "outlier"])
+def test_sorted_sparse_screen_at_score_boundaries(likelihood, exponent, condition):
+    # All widths stay in order, including rounded ties. The single-sample
+    # windows compete with each other and with repeated two-sample dips.
+    rng = np.random.default_rng(6189)
+    t = np.arange(96, dtype=float) * 0.125
+    t[1::2] = t[::2] + np.resize([1, 2, 4, 8, 16], 48) / 256
+    y = rng.uniform(-1, 1, len(t))
+    w = np.ones(len(t))
+    if condition == "mean":
+        y = 1.0 + np.ldexp(y, -42)
+    elif condition == "alternating":
+        y[::2] = -1
+        y[1::2] = np.nextafter(1.0, 0.0)
+        w[2::7] = 1e-14
+    else:
+        y[-2:] = -1.25
+        w[-2] = 1e14
+    y = np.ldexp(y, exponent)
+    d = np.array([1, 1, 1.25, 2.5, 4, 8, 17, 18, 19], dtype=float) / 256
+    periods = np.linspace(13, 16, 9)
+    compare((t, y, w, periods, d, 1), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+def test_abandoned_sparse_search_discards_the_incumbent(likelihood):
+    # Hundreds of nearby observations force the bounded pair traversal to
+    # give up after it has seen a high score. The true dip occurs later.
+    t = np.arange(400, dtype=float) / 4096
+    y = np.ones_like(t)
+    y[1:7] = -1.0
+    y[-36:] = -2.0
+    p = np.linspace(4, 5, 8)
+    compare((t, y, np.ones_like(t), p, np.array([1, 100, 160]) / 4096, 1), likelihood)

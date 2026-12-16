@@ -91,9 +91,15 @@ loop. Unsorted widths and clusters with too many candidate intervals
 use two moving cursors instead. The public API and grid stay unchanged.
 
 On Linux x86-64 the workers check the floating-point environment.
-AVX2 groups four phase indices. On dense grids with AVX2 and FMA a
-quadratic bound can reject windows before division. The scalar path
-computes each surviving score and handles tails. See the
+For dense grids, AVX2 folds two groups of four phase indices at a time,
+then accumulates them in input order. A quadratic bound can reject
+windows before division on dense AVX2/FMA grids. The sparse traversal
+for sorted widths applies a scalar form of that bound before looking
+up the first feasible duration. It restarts with the two-cursor scan
+if it visits more than twice the product of prefix count and duration
+count. The scalar path computes each surviving score and handles tails.
+See the [Kepler and ZTF comparison protocol](benchmarks/development278/METHOD.md),
+the
 [proof and assumptions](benchmarks/development272/PROOF.md) for both
 representations and the [previous filter](benchmarks/development215/PRUNING.md)
 for the underflow counterexample that motivates the cutoff.
