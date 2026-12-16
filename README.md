@@ -223,6 +223,13 @@ The [lunar illumination study](docs/benchmarks/development270/README.md)
 checks the original Astroplan calculation, both accelerated paths
 and a NumPy alternative on up to 732,246 NEOWISE detections.
 
+For new image grids, import [`pixel_to_pixel`](docs/wcs-reuse.md#project-a-grid-once)
+from `rastropy.wcs.utils` or run an existing Astropy script with
+`--scope pixel-mappings`. Each call projects the input positions
+in blocks without saving coordinates. Use `--scope reproject-mappings`
+to also reuse results in Reproject. See the [first-call and changing-detector
+measurements](docs/benchmarks/development286/README.md).
+
 For repeated image grids, [`rastropy.reuse_pixel_mappings()`](docs/wcs-reuse.md)
 retains Astropy's pixel coordinates in Rust. Use `--scope reproject`
 for Reproject interpolation. The [eight-tile M17 guide](docs/benchmarks/development285/README.md)

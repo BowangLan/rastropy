@@ -271,15 +271,25 @@ print(len(ids), t["counts"][0])
         assert call["backend"] == ("rust" if native else "astropy")
 
 
-def test_registration_updates_science_data_and_geometry(tmp_path):
+@pytest.mark.parametrize(
+    "scope,side,expected",
+    [
+        ("reuse-pixel-mappings", 128, {"repeated mapping": 2}),
+        ("pixel-mappings", 256, {"tiled mapping": 4}),
+        ("reproject-mappings", 257, {"tiled mapping": 2, "repeated mapping": 2}),
+    ],
+)
+def test_registration_updates_science_data_and_geometry(tmp_path, scope, side, expected):
     from astropy.wcs import WCS
 
+    if scope == "reproject-mappings":
+        pytest.importorskip("reproject")
     w = WCS(naxis=2)
     w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
     w.wcs.crval = [275.19583333, -16.17166667]
     w.wcs.crpix = [64, 64]
     w.wcs.cdelt = [-1 / 3600, 1 / 3600]
-    y, x = np.indices((128, 128), dtype=float)
+    y, x = np.indices((side, side), dtype=float)
     data = 7 * y + x
     inputs = []
     for index, (dx, factor) in enumerate([(0, 1), (0, 2), (3, 1), (0, 4)]):
@@ -298,7 +308,7 @@ def test_registration_updates_science_data_and_geometry(tmp_path):
         tmp_path,
         *CLI,
         "--scope",
-        "reuse-pixel-mappings",
+        scope,
         "--audit",
         script,
         inputs[0],
@@ -314,7 +324,7 @@ def test_registration_updates_science_data_and_geometry(tmp_path):
         assert np.array_equal(b.data, a.data * 2, equal_nan=True)
         assert np.array_equal(d.data, a.data * 4, equal_nan=True)
         np.testing.assert_allclose(c.data[8:-8, 8:-8], data[8:-8, 11:-5], atol=1e-7, rtol=0)
-    (call,) = json.loads(run.stderr)["rastropy_dispatch"]
-    assert call == dict(
-        operation="wcs.pixel_to_pixel", backend="rust", reason="repeated mapping", calls=2
-    )
+    calls = json.loads(run.stderr)["rastropy_dispatch"]
+    assert len(calls) == len(expected)
+    assert all(c["operation"] == "wcs.pixel_to_pixel" and c["backend"] == "rust" for c in calls)
+    assert {c["reason"]: c["calls"] for c in calls} == expected

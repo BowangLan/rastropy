@@ -685,6 +685,16 @@ than stock (1.713–1.747). A repeated grid transformation passed 100×
 in isolation. The first and second transformations together reached
 1.899×. Neither component measurement changes the workflow vote.
 
+The [first-pass study](benchmarks/development286/README.md) also
+accelerates new grids. All 36 full-guide workers reproduced the
+historical six arrays and three plots. The guide measured 1.791×
+against stock (1.781–1.795). Its 1.039× ratio against the previous
+implementation fell short of the 5% improvement threshold. The
+eight-detector uncached comparison reached 1.212× against stock.
+The isolated repeat reached 106.910× on the largest grid. The
+medium repeat regressed against the previous build. All controls
+passed and Reproject still contributes zero qualifying workflows.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

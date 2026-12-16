@@ -116,9 +116,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "Both runs matched the historical stock record across 72 full-guide workers, including six arrays and three renders. Hidden state and full behavioral parity remain unproved.",
-      "native_dispatch": "Eight complete checked pixel mappings stored and sixteen Rust hits per full guide. Science images are interpolated separately.",
-      "end_to_end_speed": "After the frame fix, 1.737× over stock and 1.241× over previous WCS reuse in eight paired rounds. Stable stock control. Below 100×.",
+      "parity": "All 36 full-guide workers in the projection study matched the historical stock record for six arrays and three plots. Hidden state and universal numerical equivalence remain unproved.",
+      "native_dispatch": "Eight first-pass tiled projections with reverse checks, eight stored mappings and sixteen Rust cache hits per full guide. Science images are interpolated separately.",
+      "end_to_end_speed": "First-pass projection measured 1.791× against stock and 1.039× against previous mapping reuse in eight paired rounds. Stable stock control. Below 100×.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -217,6 +217,44 @@
             "ratio": 1.0031421828088087,
             "low": 0.99815133503388,
             "high": 1.0060855483731759,
+            "decision": "Stable"
+          }
+        ]
+      },
+      "projection_replay": {
+        "measurements": "docs/benchmarks/development286/super.json",
+        "timed_commit": "8ffeda33305c4fa6e8311678453a49d4748518bc",
+        "previous_commit": "5c43ce132953e2b4869623c49e925da6426c9a9f",
+        "rounds": 8,
+        "peak_bytes": 134826336,
+        "median_seconds": {
+          "stock": 13.3887092925,
+          "control": 13.4628872695,
+          "previous": 7.745148566,
+          "current": 7.47683537
+        },
+        "ratios": {
+          "stock": 1.7906659487401408,
+          "previous": 1.038974109596912,
+          "control": 0.994490452080848
+        },
+        "intervals": [
+          {
+            "ratio": 1.7906659487401408,
+            "low": 1.78057454264788,
+            "high": 1.7946135989289833,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.038974109596912,
+            "low": 1.02792025091197,
+            "high": 1.0422999786045297,
+            "decision": "Inconclusive"
+          },
+          {
+            "ratio": 0.994490452080848,
+            "low": 0.9828449649093076,
+            "high": 1.0069353816421893,
             "decision": "Stable"
           }
         ]

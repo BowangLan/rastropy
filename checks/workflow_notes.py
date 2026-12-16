@@ -119,6 +119,10 @@ def links(tracked):
         BENCH / "development285/REPORT.md",
         BENCH / "development285/REPLAY.md",
         BENCH / "development285/GUARD.md",
+        BENCH / "development286/METHOD.md",
+        BENCH / "development286/PROOF.md",
+        BENCH / "development286/README.md",
+        BENCH / "development286/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -170,6 +174,9 @@ def reports(tracked):
     check_m17(tracked, edition["m17"], project, selected)
     check_m17_mapping(tracked, edition["m17_mapping"], project, edition["m17"])
     check_m17_mapping(tracked, edition["m17_guard"], project, edition["m17"], guard=True)
+    check_m17_mapping(
+        tracked, edition["m17_projection"], project, edition["m17"], project_grid=True
+    )
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -449,12 +456,16 @@ def check_m17(tracked, edition, project, selected):
     check(not project["qualified_100x_vote"], "M17 vote")
 
 
-def check_m17_mapping(tracked, edition, project, history, *, guard=False):
+def check_m17_mapping(tracked, edition, project, history, *, guard=False, project_grid=False):
     """Recompute round ratios for the same full source and recorded science outputs."""
     from statistics import median
 
-    result = project["guard_replay" if guard else "mapping_replay"]
-    path = BENCH / "development285" / ("guard-super.json" if guard else "super.json")
+    if project_grid:
+        result = project["projection_replay"]
+        path = BENCH / "development286/super.json"
+    else:
+        result = project["guard_replay" if guard else "mapping_replay"]
+        path = BENCH / "development285" / ("guard-super.json" if guard else "super.json")
     check(path in tracked and path == ROOT / edition["path"], "mapping measurements")
     check(sha(path) == edition["sha256"] and result["measurements"] == edition["path"], "M17 hash")
     data = load(path)["super"]
@@ -479,7 +490,15 @@ def check_m17_mapping(tracked, edition, project, history, *, guard=False):
             if arm in ("stock", "control"):
                 check(route is None, "M17 stock dispatch")
                 continue
-            count = 8 if arm == "current" else 32
+            count = 8 if project_grid or arm == "current" else 32
+            if project_grid:
+                check(route["projected"] == (8 if arm == "current" else 0), "M17 first passes")
+                changing = record["changing"]
+                check(len(changing["calls"]) == 8, "M17 detector grid count")
+                check(
+                    changing["route"]["hits"] == changing["route"]["peak_bytes"] == 0,
+                    "M17 no cache",
+                )
             check(route["stores"] == route["misses"] == count, "M17 misses")
             check(route["hits"] == 2 * count, "M17 hits")
             check(route["restored"] and route["retained_bytes"] == 0, "M17 lifetime")

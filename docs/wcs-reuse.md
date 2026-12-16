@@ -1,5 +1,60 @@
 # Reusing WCS transforms for repeated image grids
 
+## Project a grid once
+
+Use [`rastropy.wcs.utils.pixel_to_pixel`](../src/rastropy/wcs/utils.py)
+as a direct import. The function takes ordinary Astropy or Rastropy
+WCS objects. It processes large grids in blocks, retains no cache
+and leaves the Astropy module unchanged.
+
+```python
+import numpy as np
+from astropy.wcs import WCS
+from rastropy.wcs.utils import pixel_to_pixel
+from rastropy import capture_dispatch
+
+grid = WCS(naxis=2)
+grid.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+grid.wcs.crval = [275.19583333, -16.17166667]
+grid.wcs.crpix = [256.5, 512.5]
+grid.wcs.cdelt = [-1 / 3600, 1 / 3600]
+grid.wcs.set()
+detector = grid.deepcopy()
+detector.wcs.crpix[0] += 4.5
+y, x = np.indices((1024, 512), dtype=float)
+with capture_dispatch() as calls:
+    column, row = pixel_to_pixel(grid, detector, x, y)
+print(column.shape, calls)
+```
+
+For existing code use `with rastropy.accelerate_pixel_mappings():`
+around calls through `astropy.wcs.utils.pixel_to_pixel`. Supply
+`max_bytes=256 * 2**20` to retain complete mappings between calls.
+With `reproject=True` this also covers the checked roundtrip used by
+Reproject 0.21.0. Bind the function inside the block or call through
+the module. The launcher enters the scope before running a script.
+
+```sh
+uv run python -m rastropy --scope pixel-mappings --audit examples/register_images.py grid.fits aligned.fits exp1.fits exp2.fits
+uv run python -m rastropy --scope reproject-mappings --audit mosaic.py
+```
+
+The first command avoids caching. The second enables tiled projection
+and a 256 MiB cache. A cache budget limits retained data. Total process
+memory can exceed it. The result alone requires 16 bytes per position. First-pass
+dispatch targets 65,536 to 16,777,216 dense binary64 positions and
+undistorted two-axis TAN or SIN frames with matching ICRS or FK5 J2000
+coordinates. WCSLIB computes the projections. Rust applies the frame
+conversion in between. The [parity argument](benchmarks/development286/PROOF.md)
+describes software versions, fallback cases, remaining assumptions
+and why the reverse check is still necessary.
+
+On smaller arrays the original operation can be cheaper. For shared
+grids, compare [first, repeated and combined costs](benchmarks/development286/REPORT.md)
+before enabling retention. The older scope below computes each first
+mapping through Astropy and accelerates repeats only. Choose one scope
+per block.
+
 ## Mapping exposures to the same detector
 
 If your loop calls [`pixel_to_pixel`](https://docs.astropy.org/en/stable/api/astropy.wcs.utils.pixel_to_pixel.html)
