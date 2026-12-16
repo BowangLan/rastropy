@@ -27,6 +27,16 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Gammapy ON/OFF trials, fit state and failure recovery
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development292
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv sync --locked --project "$study/consumer" --python 3.12.16
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py
       - name: Verify CCD reductions, reference profiles and error propagation
         if: matrix.python == '3.12'
         run: |

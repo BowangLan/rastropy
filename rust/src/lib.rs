@@ -33,6 +33,7 @@ mod cosmology_realization_simd_tests;
 use cosmology_realization_fixtures as fixtures53;
 use cosmology_realization_math as baseline_math;
 use cosmology_realization_simd as baseline_simd;
+mod asimov;
 mod cosmology_zero_tail;
 mod exposure;
 mod fits_bits;
@@ -560,6 +561,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         default_mean::default_nanmean_prepare,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(asimov::asimov_counts, module)?)?;
     module.add_function(wrap_pyfunction!(gap_mask::downsample_gap_keep, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::index_dense_relabel, module)?)?;
     module.add_function(wrap_pyfunction!(index_lookup::index_lookup, module)?)?;

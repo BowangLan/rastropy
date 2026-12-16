@@ -36,6 +36,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
+    "accelerate_gammapy_sensitivity",
     "accelerate_gaussians",
     "accelerate_geometry",
     "accelerate_hubble_scales",
@@ -445,6 +446,17 @@ def accelerate_absorption_distance():
 def accelerate_hubble_scales():
     """Accelerate lazy h, Hubble distance and Hubble time on standard FLRW models."""
     from ._hubble_scales import scope
+
+    return scope()
+
+
+def accelerate_gammapy_sensitivity():
+    """Reuse fixed ON/OFF inputs within Gammapy 2.2 normalization searches.
+
+    Requires the optional Gammapy profile. Use on the main thread with
+    exclusive access to the fitted model and its datasets.
+    """
+    from ._gammapy_sensitivity import scope
 
     return scope()
 

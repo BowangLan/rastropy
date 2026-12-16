@@ -1,0 +1,82 @@
+{
+  "25": [
+    "exclusion_mask"
+  ],
+  "29": [
+    "energy_axis",
+    "energy_axis_true"
+  ],
+  "31": [
+    "dataset_empty"
+  ],
+  "36": [
+    "datasets"
+  ],
+  "43": [
+    "info_table"
+  ],
+  "57": [
+    "datasets"
+  ],
+  "58": [
+    "datasets"
+  ],
+  "63": [
+    "datasets",
+    "model",
+    "result_joint"
+  ],
+  "64": [
+    "model_best_joint"
+  ],
+  "71": [
+    "datasets",
+    "flux_points"
+  ],
+  "78": [
+    "flux_points_dataset"
+  ],
+  "82": [
+    "dataset_stacked"
+  ],
+  "85": [
+    "dataset_stacked",
+    "result_stacked",
+    "model"
+  ],
+  "86": [
+    "model_best_stacked"
+  ],
+  "101": [
+    "flux_points_dataset"
+  ],
+  "102": [
+    "energy_edges"
+  ],
+  "104": [
+    "flux_points_no_ul"
+  ],
+  "105": [
+    "flux_points_dataset_no_ul"
+  ],
+  "106": [
+    "datasets",
+    "dataset_empty",
+    "dataset_stacked",
+    "flux_points",
+    "flux_points_no_ul",
+    "flux_points_dataset",
+    "flux_points_dataset_no_ul",
+    "model",
+    "spectral_model",
+    "model_best_joint",
+    "model_best_stacked",
+    "result_joint",
+    "result_stacked",
+    "energy_axis",
+    "energy_axis_true",
+    "energy_edges",
+    "exclusion_mask",
+    "info_table"
+  ]
+}
