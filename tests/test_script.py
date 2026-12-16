@@ -269,3 +269,52 @@ print(len(ids), t["counts"][0])
         assert call["operation"] == "metadata.deepcopy" and call["calls"] == 1
         native = _metadata_copy._SUPPORTED and not disabled
         assert call["backend"] == ("rust" if native else "astropy")
+
+
+def test_registration_updates_science_data_and_geometry(tmp_path):
+    from astropy.wcs import WCS
+
+    w = WCS(naxis=2)
+    w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    w.wcs.crval = [275.19583333, -16.17166667]
+    w.wcs.crpix = [64, 64]
+    w.wcs.cdelt = [-1 / 3600, 1 / 3600]
+    y, x = np.indices((128, 128), dtype=float)
+    data = 7 * y + x
+    inputs = []
+    for index, (dx, factor) in enumerate([(0, 1), (0, 2), (3, 1), (0, 4)]):
+        path = tmp_path / f"exp{index}.fits"
+        w.wcs.crpix[0] = 64 + dx
+        header = w.to_header()
+        header["BUNIT"] = "MJy/sr"
+        fits.writeto(path, factor * data, header)
+        inputs.append(path)
+    script = ROOT / "examples/register_images.py"
+    reference = tmp_path / "stock.fits"
+    result = tmp_path / "registered.fits"
+    stock = python(tmp_path, script, inputs[0], reference, *inputs)
+    assert stock.returncode == 0, stock.stderr
+    run = python(
+        tmp_path,
+        *CLI,
+        "--scope",
+        "reuse-pixel-mappings",
+        "--audit",
+        script,
+        inputs[0],
+        result,
+        *inputs,
+    )
+    assert run.returncode == 0, run.stderr
+    assert result.read_bytes() == reference.read_bytes()
+    with fits.open(result) as stack:
+        assert len(stack) == 5
+        a, b, c, d = [stack["SCI", i] for i in range(1, 5)]
+        assert all(hdu.header["BUNIT"] == "MJy/sr" for hdu in stack[1:])
+        assert np.array_equal(b.data, a.data * 2, equal_nan=True)
+        assert np.array_equal(d.data, a.data * 4, equal_nan=True)
+        np.testing.assert_allclose(c.data[8:-8, 8:-8], data[8:-8, 11:-5], atol=1e-7, rtol=0)
+    (call,) = json.loads(run.stderr)["rastropy_dispatch"]
+    assert call == dict(
+        operation="wcs.pixel_to_pixel", backend="rust", reason="repeated mapping", calls=2
+    )

@@ -16,6 +16,9 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: uv sync --locked --extra benchmark-data --python ${{ matrix.python }} --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
+      - name: Verify actual Astropy mappings on both sides of the 16-million-position limit
+        if: matrix.python == '3.12'
+        run: uv run --locked --no-sync python -I -B docs/benchmarks/development285/qualification.py --large
       # Archived experiment sources retain their original bytes and diagnostics.
       - run: uv run --no-sync ruff check src tests benchmarks checks docs/generate_report.py docs/scan_cosmology.py docs/verify_release.py
       - name: Full parity and native qualification
