@@ -77,6 +77,8 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
         ("astropy.table", "vstack"),
         ("astropy.coordinates", "get_sun"),
         ("astropy.coordinates", "get_body"),
+        ("astropy.wcs.utils", None),
+        ("astropy.wcs.utils", "pixel_to_pixel"),
     }
     assert data["resolution_counts"]["shared"] + len(local) >= 116
     assert {
@@ -84,6 +86,7 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
         for row in data["targets"]
         if (
             row["module"].startswith("astropy.nddata")
+            or row["module"] == "astropy.wcs.utils"
             or row["member"] in {"nddata", "vstack", "get_sun", "get_body"}
         )
         and row["resolution"] != "shared"
