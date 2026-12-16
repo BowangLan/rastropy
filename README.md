@@ -165,6 +165,15 @@ a Gammapy Crab analysis. Generated names, timestamps and related
 checksums differed. See the [copy contract](docs/metadata-copies.md)
 for the assumptions and the limits of the solver and graph tests.
 
+For Gammapy 2.2 ON/OFF spectra, the optional
+[`gammapy-sensitivity` scope](docs/scripts.md#gammapy-spectrum-sensitivity)
+uses Rust for repeated source-normalization trials. The complete
+[H.E.S.S. Crab tutorial](docs/benchmarks/development292/README.md)
+ran **2.499× faster** across six paired rounds. The observed 95%
+interval was 2.423–2.522×. Selected outputs matched stock on each host.
+Stock results differed across hosts. In a separate million-bin test
+on packed arrays, vectorized NumPy was faster than the Rust kernel.
+
 On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
 the same PyArrow loader and Astropy calls took 159.21 seconds with stock
 Astropy and 1.26 seconds inside `accelerate_tables(aggregate=True)`.

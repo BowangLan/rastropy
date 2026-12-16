@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crab spectrum timing</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#18354b,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#485f71,#b9c9d7));
+  --line:var(--border,light-dark(#d6dfe7,#455462));
+  --a:var(--chart-1,light-dark(#436faf,#96bff7));
+  --b:var(--chart-2,light-dark(#00806f,#6cdac4));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,nav,.legend{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;margin:0}
+nav{justify-content:flex-start;margin:10px 0}
+select{font:inherit;color:var(--ink);background:var(--card,light-dark(#fff,#202b36));border:1px solid var(--line);padding:5px 7px;border-radius:var(--radius,6px);min-height:34px}
+select:focus-visible{outline:2px solid var(--ring,var(--b))}
+article{border-bottom:1px solid var(--line);padding:10px 0}
+article:first-child{border-top:1px solid var(--line)}
+small,.legend,footer{font-size:12px;color:var(--quiet)}
+.legend{justify-content:flex-start;margin-bottom:8px}
+.legend span:before{content:"";display:inline-block;width:12px;height:8px;background:var(--a);border-radius:2px;margin-right:5px}
+.legend span:last-child:before{background:var(--b)}
+.bar{height:7px;background:var(--line);border-radius:2px;overflow:hidden;margin:5px 0}
+.bar i{height:100%;display:block;background:var(--a)}
+.bar.second i{background:var(--b)}
+strong{font-size:16px}
+footer{margin-top:10px}
+</style>
+<header><h2>Crab Nebula · H.E.S.S. spectra</h2><small>4 observations · 6 paired rounds</small></header>
+<nav>
+<select id="clock" aria-label="Clock"><option value="wall">Elapsed time</option><option value="cpu">CPU time</option></select>
+<select id="part" aria-label="Component"><option value="total">Workflow</option><option value="bins">Energy bins</option></select>
+<select id="comparison" aria-label="Second process"><option value="current">Rust scope</option><option value="control">Stock repeat</option></select>
+</nav>
+<div class="legend"><span>Stock</span><span id="label"></span></div>
+<main id="plot" aria-live="polite"></main>
+<footer id="note"></footer>
+<script type="application/json" id="records">[{"name":"All 107 statements","wall":{"speed":[2.499111870130788,2.422699610996207,2.5222439737097426],"control":[1.0041545235359535,0.9940018198115126,1.014386108335363],"stable":true,"status":"Faster","seconds":{"stock":129.626407307,"control":128.8275920215,"current":51.508511913},"rows":{"stock":[141.380370343,95.867670856,135.640716038,145.323631875,69.577934944,123.612098576],"control":[143.011052563,95.924637574,134.138349411,142.814089963,69.057395199,123.516834632],"current":[58.617868915,38.25247691,53.437497811,58.0130743,28.591709131,49.579526015]}},"cpu":{"speed":[2.4990588263699696,2.4229244627363586,2.522422807448427],"control":[1.0040771761611804,0.9940805933114515,1.0143986623762646],"stable":true,"status":"Faster","seconds":{"stock":129.592138763,"control":128.798522586,"current":51.496169912},"rows":{"stock":[141.344639706,95.841635555,135.611148132,145.284731668,69.56277674,123.573129394],"control":[142.980224623,95.879946755,134.107736838,142.773790323,69.046613223,123.489308334],"current":[58.592098524,38.238033063,53.423915559,57.994728242,28.58549537,49.568424265]}}},{"name":"Both flux estimates","wall":{"speed":[2.8667482733248395,2.788079906815489,2.9088880811138433],"control":[1.0058141900936173,0.9939620777554723,1.0148161263222277],"stable":true,"status":"Faster","seconds":{"stock":119.456576974,"control":118.6672304385,"current":41.195796444},"rows":{"stock":[130.419374872,88.506440254,124.928195459,134.186725192,64.083151257,113.984958489],"control":[132.030084141,88.495491764,123.515696095,131.788637953,63.438098756,113.818764782],"current":[47.236286002,30.655123571,42.628736716,46.805879362,22.76359081,39.762856172]}},"cpu":{"speed":[2.8661518050605004,2.788440205027598,2.9089534349514103],"control":[1.0057302583196748,0.9939357804599849,1.0148034171810472],"stable":true,"status":"Faster","seconds":{"stock":119.4243355795,"control":118.6397293275,"current":41.1882367465},"rows":{"stock":[130.385108789,88.484017431,124.901048678,134.149521967,64.068972606,113.947622481],"control":[132.000628411,88.474259811,123.486757978,131.75761274,63.428404218,113.792700677],"current":[47.212041623,30.647574921,42.61727449,46.801351592,22.758323423,39.759199003]}}},{"name":"Original energy bins","wall":{"speed":[3.0046649240461463,2.931735557635898,3.05799908384886],"control":[1.0047131648616792,0.99396292082659,1.016391222069912],"stable":true,"status":"Faster","seconds":{"stock":75.577674555,"control":75.214569618,"current":24.7733798675},"rows":{"stock":[82.704024515,55.978703584,79.036560684,85.208864566,40.526529605,72.118788426],"control":[83.662887789,56.013046498,78.458626655,83.500967379,40.032970218,71.970512581],"current":[28.517480758,18.491393926,25.588824349,28.411437266,13.675897325,23.957935386]}},"cpu":{"speed":[3.004156445702799,2.9325014600489254,3.0580655163275217],"control":[1.0047699964011305,0.993981335284341,1.0163796572226087],"stable":true,"status":"Faster","seconds":{"stock":75.561686051,"control":75.1942322915,"current":24.770994176},"rows":{"stock":[82.679470395,55.967680393,79.020276752,85.181153126,40.522440801,72.10309535],"control":[83.646439825,55.994397064,78.433622737,83.483787879,40.025024233,71.954841846],"current":[28.500178243,18.484837977,25.586405839,28.408425636,13.671598628,23.955582513]}}},{"name":"Regrouped energy bins","wall":{"speed":[2.655788569735793,2.5706024373166896,2.683671523778941],"control":[1.0039334904537536,0.993475568033052,1.0164078518813495],"stable":true,"status":"Faster","seconds":{"stock":43.878902419,"control":43.4526608205,"current":16.4224165765},"rows":{"stock":[47.715350357,32.52773667,45.891634775,48.977860626,23.556621652,41.866170063],"control":[48.367196352,32.482445266,45.05706944,48.287670574,23.405128538,41.848252201],"current":[18.718805244,12.163729645,17.039912367,18.394442096,9.087693485,15.804920786]}},"cpu":{"speed":[2.65506484729067,2.5703987288451247,2.6837081742089106],"control":[1.0036198486543737,0.993373445923224,1.0163789123293938],"stable":true,"status":"Faster","seconds":{"stock":43.8626495285,"control":43.445497036,"current":16.4172425705},"rows":{"stock":[47.705638394,32.516337038,45.880771926,48.968368841,23.546531805,41.844527131],"control":[48.354188586,32.479862747,45.053135241,48.273824861,23.403379985,41.837858831],"current":[18.71186338,12.162736944,17.030868651,18.392925956,9.086724795,15.80361649]}}},{"name":"Remaining work","wall":{"speed":[0.9748067328274941,0.9529262267548326,0.9924121780096956],"control":[0.9954336641208676,0.9843501032046753,1.0092844083944446],"stable":true,"status":"Inconclusive","seconds":{"stock":10.169830333,"control":10.160361583,"current":10.312715469},"rows":{"stock":[10.960995471,7.361230602,10.712520579,11.136906683,5.494783687,9.627140087],"control":[10.980968422,7.42914581,10.622653316,11.02545201,5.619296443,9.69806985],"current":[11.381582913,7.597353339,10.808761095,11.207194938,5.828118321,9.816669843]}},"cpu":{"speed":[0.9752977514056456,0.9529189580770618,0.992934952128971],"control":[0.9958408470890766,0.9852621536679669,1.0095981033991777],"stable":true,"status":"Inconclusive","seconds":{"stock":10.1678031835,"control":10.1587932585,"current":10.3079331655},"rows":{"stock":[10.959530917,7.357618124,10.710099454,11.135209701,5.493804134,9.625506913],"control":[10.979596212,7.405686944,10.62097886,11.016177583,5.618209005,9.696607657],"current":[11.380056901,7.590458142,10.806641069,11.19337665,5.827171947,9.809225262]}}}]</script>
+<script>
+const get=id=>document.getElementById(id)
+const data=JSON.parse(get("records").textContent)
+const fmt=x=>x.toFixed(2)
+function render(){
+  const k=get('clock').value, b=get('comparison').value, group=get('part').value
+  const selected=group==='total'?[0,1,4]:[1,2,3]
+  const peak=Math.max(...selected.flatMap(i=>[data[i][k].seconds.stock,data[i][k].seconds[b]]))
+  const current=b==='current'
+  get("label").textContent=current?'Gammapy with Rust':'Second stock process'
+  get('plot').innerHTML=selected.map(i=>{
+    const row=data[i],s=row[k], [ratio,lo,hi]=current?s.speed:s.control
+    const a=s.seconds.stock, z=s.seconds[b]
+    const status=current?s.status:(s.stable?'Stable control':'Unstable control')
+    return `<article>
+      <div class="line"><b>${row.name}</b><strong>${ratio.toFixed(3)}×</strong></div>
+      <div class="bar"><i style="width:${100*a/peak}%"></i></div>
+      <div class="bar second"><i style="width:${100*z/peak}%"></i></div>
+      <div class="line"><span>${fmt(a)} s → ${fmt(z)} s</span><small>${status} · 95% interval ${lo.toFixed(3)}–${hi.toFixed(3)}×</small></div>
+    </article>`
+  }).join('')
+  get('note').textContent="Bars show median seconds on a common scale. Ratios compare matched processes on each host. The full workflow includes both flux estimates. Diagnostic rows have no additional weight toward the 100× target."
+}
+for(const id of ['clock','comparison','part']) get(id).onchange=render
+render()
+</script>
+</html>

@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## H.E.S.S. Crab spectral analysis
+
+The [Gammapy study](benchmarks/development292/README.md) follows the original
+four-observation tutorial through the joint and stacked fits, file round
+trip and both flux estimates. The [protocol](benchmarks/development292/METHOD.md)
+rotates two stock processes and the candidate across six hosts. It keeps
+the [trial-by-trial check](benchmarks/development292/qualify.py) separate
+from timing. See the [evidence and remaining gaps](benchmarks/development292/PROOF.md).
+
 ## Lens likelihoods and posterior sampling
 
 The [cosmography study](benchmarks/development289/README.md) runs

@@ -109,6 +109,34 @@ cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
 The [property guide](cosmology.md#lazy-hubble-quantities) describes
 the first-access checks and per-model cache.
 
+## Gammapy spectrum sensitivity
+
+For an existing Gammapy 2.2 analysis with a shared source normalization
+and ON/OFF spectra, the [sensitivity scope](benchmarks/development292/README.md)
+can reuse predicted counts within each search. Install the optional
+consumer dependencies in your project, then run the script as usual.
+
+```sh
+uv add --python 3.12 "gammapy==2.2" "astropy==7.2.4" "numpy==2.5.5" "scipy==1.18.1"
+uv run python -m rastropy --scope gammapy-sensitivity --audit spectral_analysis.py
+```
+
+The scope can also enclose just the estimator call in Python.
+
+```python
+from rastropy import accelerate_gammapy_sensitivity, capture_dispatch
+
+with capture_dispatch() as calls, accelerate_gammapy_sensitivity():
+    flux_points = estimator.run(datasets=datasets)
+print(calls)
+```
+
+Use one synchronous search at a time on the main thread. Keep exclusive
+access to model and dataset state. The `rust` counts describe individual
+normalization trials. A call with no supported trial can run entirely in
+Gammapy. The [input contract](benchmarks/development292/PROOF.md) gives
+the limits, including the single-model and cache assumptions.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

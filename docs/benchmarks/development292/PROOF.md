@@ -27,7 +27,12 @@ Use 1 to 1,024 observations with a common width of 1 to 1,024 bins.
 The region cubes have trailing dimensions (1, 1). Predictions and nominal
 background are unitless float64. The mask is boolean. Counts and acceptance
 can be packed, non-native FITS columns. NumPy and Astropy read those
-arrays. Rust receives newly packed aligned buffers. See the complete
+arrays. Rust receives newly packed aligned buffers. The first version
+copied these buffers again. The revised version checks all three
+addresses before borrowing any slice, keeps the GIL and returns a
+separate allocation. The two output planes are disjoint. A failed
+element range check discards the entire temporary result. No input
+is written or retained by Rust. See the complete
 [predicate](../../../src/rastropy/_gammapy_sensitivity.py) and
 [native limits](../../../rust/src/asimov.rs).
 

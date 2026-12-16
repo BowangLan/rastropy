@@ -1,0 +1,770 @@
+{
+  "affinity": [
+    0
+  ],
+  "background": "892ca68c84189e8d858c0826557d37c0a3bad0937c68abc36c110903f05e11ac",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "fit": 86.11856659141884,
+  "native": "bb392635f9b46cd924aa239671dc1bbb500a0070f8ad4c4e5f8a21cf9cef1470",
+  "numpy": "2.5.5",
+  "python": "3.12.16 (main, Dec 15 2026, 20:41:48) [Clang 23.1.3 ]",
+  "script": "362e24c0b1f627cd797f22c48ec84ffc4a6edcef9d0a4cb164dc98cb70c7b7dd",
+  "shape": [
+    4,
+    27
+  ],
+  "signal": "eb7925579fd865b6989fcba07149c217b5b6dede11fd9054d61105e26bc235a8",
+  "sources": {
+    "Cargo.lock": "5efe33099e77e4db90e31611b1af43edd8ead0916f7ee4b6499a12eb269dc4d5",
+    "Cargo.toml": "cc2f969833b4fbe3c4f1a62a3a39ee6dc12e6e78a2f328b72c69ab51ed90e911",
+    "build.rs": "c65e499b166aa745620df84919a48df16b98d36969125fd582f1bdf09a96af90",
+    "docs/benchmarks/development292/METHOD.md": "c60188afe850555ebd6425fe10e8c18cadb018843ee3150a22549a452f8245d8",
+    "docs/benchmarks/development292/capture.py": "c030be7ba43dd3248beefcb774f1cc72b165b419241dcdd814a154c222a2518e",
+    "docs/benchmarks/development292/checkpoints.json": "4a28a7cf5798a94373b0f1b624603c11dfe31789edd2e3de46ede8fd22c49b2c",
+    "docs/benchmarks/development292/consumer/pyproject.toml": "762bc38c440eb8dd2dbf85b4ae0f32f5f7c59a3be3fc9b889c29c555f66dc8f3",
+    "docs/benchmarks/development292/consumer/uv.lock": "3de505bf86058292b7ac71d491be33db99bc7001bf466cd6f0d5f8f14729a498",
+    "docs/benchmarks/development292/inputs.json": "d0048b70bfe441de107e86458b010d1726c53de1191a1cebe8c8ed6675570ae7",
+    "docs/benchmarks/development292/measure.sh": "af9fd6d6def1c48679bd2ce22c928ba706d937baef0d739cc4f3877e69514574",
+    "docs/benchmarks/development292/products.py": "c6a26e41f826693435478c1e59f2983817a6c13ebc80c02cd89845f3d6e2d52a",
+    "docs/benchmarks/development292/run.py": "6cf54d53eefc80da9c7877dcc62b939e82d2ce104389c9f392fd0f21dadb852c",
+    "docs/benchmarks/development292/worker.py": "b8950311413ce73c2a5ccde102c22a68fa4246eca18dcf041424c46f91b4828a",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/asimov.rs": "da94ab82a65aee7be7d057f5e77e408482a1c3d2d143bc4e977cb7637dd1f8b7",
+    "rust/src/lib.rs": "5e26b69df5149c13cd648d96e2ef42eb06cd7c53ef2addd821bf78a7946a6db5",
+    "src/rastropy/__init__.py": "98045950c76df73b5cc603be6de1608398ea9d102f1792636765e655fe3d5345",
+    "src/rastropy/_config.py": "f7b62f8aee4e53ce9d64e57b3dcf35917fe5dacf12aea0113b99a24786045fb8",
+    "src/rastropy/_gammapy_sensitivity.py": "228648dbe912634ec408ab33082593dfd9d271627f5f0d68c739e359fcec2b04",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  },
+  "tiers": {
+    "large": {
+      "calls": 2048,
+      "inputs": [
+        "7ee94ef83a53e6b5342c8f5f8a89b6a8135a1cf38869a5917bfb171a6a2759d9",
+        "475d5402a5f0441e0186f08c3e246193c4286d89516bfe66bd412f2695727594",
+        "8e50a375541f1046f8939daa8d1574a488708d072829f1a0c31054a3fbc222de"
+      ],
+      "outputs": [
+        "c4046695832198fa70bbb6a2ce018ffc850fddc70f09239f6b1557a2d5e8aaff",
+        "9131f84530dbe49795997193681df5ba98513f12328951ab1193af7cdd7727f4",
+        "397e40fa31fa7428e75769919a5f23810f8bed980cc3bcc575e708b0fab13d5e",
+        "1117a1315c86af264851b2ad7d1402af0b4d3fe37b05abfa0e6fe27709f506c3",
+        "564902f19d49b74f0edeb27376f7e32f69623e3c17fd93a9fff1e5abdd984d9a",
+        "93e66f9c511d83cc282a09139bb77cba8b117967e8526b6b08d37f6c623a32fd",
+        "3fe8151462717a742a7fe8b5dd40242a3089a5462cd580dfcf067f8c53c09876",
+        "dc7d589449934375fdce5a2167f3f47ab61344cff72a5762ba81223c4ae8e0e2"
+      ],
+      "rounds": [
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              35544595,
+              35547584
+            ],
+            "current": [
+              40042096,
+              40031766
+            ],
+            "stock": [
+              35518246,
+              35521765
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              35572016,
+              35574454
+            ],
+            "current": [
+              40098772,
+              40102220
+            ],
+            "stock": [
+              35622903,
+              35626601
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              35656783,
+              35660020
+            ],
+            "current": [
+              39914396,
+              39918027
+            ],
+            "stock": [
+              35535882,
+              35525862
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              35644766,
+              35647262
+            ],
+            "current": [
+              39977770,
+              39981501
+            ],
+            "stock": [
+              35601501,
+              35598279
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              35490544,
+              35485431
+            ],
+            "current": [
+              40052902,
+              40056472
+            ],
+            "stock": [
+              34939439,
+              34942195
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              34527964,
+              34518297
+            ],
+            "current": [
+              40053683,
+              40056171
+            ],
+            "stock": [
+              34541525,
+              34544425
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              34592210,
+              34595962
+            ],
+            "current": [
+              39861797,
+              39864677
+            ],
+            "stock": [
+              34445701,
+              34448533
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              34483568,
+              34485958
+            ],
+            "current": [
+              39875367,
+              39878829
+            ],
+            "stock": [
+              34648064,
+              34644503
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              34969555,
+              34972140
+            ],
+            "current": [
+              39962908,
+              39966769
+            ],
+            "stock": [
+              35686498,
+              35676795
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              35598377,
+              35600812
+            ],
+            "current": [
+              40057620,
+              40060218
+            ],
+            "stock": [
+              35520369,
+              35523538
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              35489072,
+              35491230
+            ],
+            "current": [
+              40058371,
+              40061559
+            ],
+            "stock": [
+              35145458,
+              35148942
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              35665947,
+              35668643
+            ],
+            "current": [
+              39954044,
+              39957345
+            ],
+            "stock": [
+              35456864,
+              35451521
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              35594741,
+              35597988
+            ],
+            "current": [
+              40062748,
+              40065556
+            ],
+            "stock": [
+              35523043,
+              35526852
+            ]
+          }
+        }
+      ],
+      "rows": 128,
+      "width": 128
+    },
+    "medium": {
+      "calls": 16384,
+      "inputs": [
+        "49716e4fc04469378a2ae13029798ea408b519781bbca6407a0baf27699ed83a",
+        "3fc1598c9e2c477d2a0121d91f088bc5c1d8702c7982d1f9fbd2a35ddf430e58",
+        "acfc7c36fce590b14adfc8a479e0dcd297e910a7212694c976c8b4284d34c144"
+      ],
+      "outputs": [
+        "a8cc3b816eece491af5e60a6ae48e447ef1b9b9fcf33361a361c791d21eb22bb",
+        "f91f44ecb1c28d9be64dc662b19285f28d6351a405996cbcf1dedc1559790fb6",
+        "5889fc52498d678d8cb98bbf26cec1d0e8b720c8ecf2d0d475d97f4f7d09e87b",
+        "1772e8b32e8bb1c05eaf99eb4bbda2a6c7da5a13ba06299d11d17bf2a84986d8",
+        "a42d63e0c49b8f15407ed96a4c7c38072b783bc6042168283c636e3faa09bf5a",
+        "2505c7f99d20488eced96eea42cd2311fcf2dced16dd1c4ee8846ec3b31b9e3b",
+        "307fb5312332792011dd9584dbd7fde37c42bbcf7159bbc24a5ea458d47f0b70",
+        "0784108b20c165bb7eb87c7b8321e063f844a48ed77d91c3ded4addbaa3b2d1f"
+      ],
+      "rounds": [
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              87395075,
+              87398973
+            ],
+            "current": [
+              28735665,
+              28737972
+            ],
+            "stock": [
+              86986583,
+              86992089
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              87347793,
+              87334578
+            ],
+            "current": [
+              28639912,
+              28641739
+            ],
+            "stock": [
+              87079041,
+              87081562
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              87073363,
+              87076455
+            ],
+            "current": [
+              28661895,
+              28664523
+            ],
+            "stock": [
+              87377668,
+              87380455
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              86847084,
+              86850289
+            ],
+            "current": [
+              28819941,
+              28822317
+            ],
+            "stock": [
+              86911691,
+              86914564
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              87000874,
+              87004297
+            ],
+            "current": [
+              28785771,
+              28787745
+            ],
+            "stock": [
+              86672032,
+              86668149
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              86889037,
+              86884809
+            ],
+            "current": [
+              30257062,
+              30260099
+            ],
+            "stock": [
+              87021485,
+              87014843
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              86748767,
+              86752614
+            ],
+            "current": [
+              28777889,
+              28779203
+            ],
+            "stock": [
+              87051441,
+              87036835
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              86487746,
+              86475863
+            ],
+            "current": [
+              28808635,
+              28811751
+            ],
+            "stock": [
+              86609970,
+              86605976
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              87028546,
+              87067933
+            ],
+            "current": [
+              28696567,
+              28699044
+            ],
+            "stock": [
+              86838721,
+              86841807
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              86570110,
+              86573048
+            ],
+            "current": [
+              28729776,
+              28732253
+            ],
+            "stock": [
+              86882297,
+              86875586
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              86884911,
+              86888465
+            ],
+            "current": [
+              28651829,
+              28654217
+            ],
+            "stock": [
+              87686621,
+              87689524
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              88004085,
+              88007245
+            ],
+            "current": [
+              40008717,
+              39999368
+            ],
+            "stock": [
+              94179878,
+              94175997
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              86696218,
+              86700186
+            ],
+            "current": [
+              28624308,
+              28626717
+            ],
+            "stock": [
+              86489249,
+              86492639
+            ]
+          }
+        }
+      ],
+      "rows": 32,
+      "width": 32
+    },
+    "super": {
+      "calls": 16,
+      "inputs": [
+        "3d9bfaeb95c9ddf4fc4429dd111563eed8ab017afe5e1bf93ad4b0b1658b6860",
+        "b99af9c7a9710f850238187f69d3bb2827f562cac772930c4ea63fc8de0e51eb",
+        "ffc1f5db1faa7b6402489b6c3c21711ad6cb122faa068ac9410c12ab126aa81e"
+      ],
+      "outputs": [
+        "6bb5dca4e1b48bbbcb36bf1f174a0b7584a9cb76e7bd5c9c14e919272e669a2f",
+        "1ad9952170bbf9b788671efcc7feb54a1d9b89ee8d1b9e54d1e06ed730b23d85",
+        "2e7bd8bf1e429793c9bc936b0901290c6376049f321ae78f034f9a53cb5b3301",
+        "5d5f9544fb6fcfa1983baa91744b400e016d4f04afb66917f95eafb532df6af9",
+        "02428a17ea2c0b5a35cd224ec54d341b799778f9a1f68adada876810a2f10f23",
+        "db7b65a5998fe281ea2f7b218089040bbbce13f6e1e0a171ae4cc3ca2904137d",
+        "177f10a66bdfdc9d5d664ed4c40f6f8a36260d06d1d5037bd5e7d1208ee3482c",
+        "6187d1af55d52b82d9aad829631397246aa80c4f3cd2f67c1c764c3ed89de5a7"
+      ],
+      "rounds": [
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              19172203,
+              19177729
+            ],
+            "current": [
+              23564306,
+              23569054
+            ],
+            "stock": [
+              19840052,
+              19846762
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              19034056,
+              19040196
+            ],
+            "current": [
+              23652458,
+              23659158
+            ],
+            "stock": [
+              18742430,
+              18748483
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              19062098,
+              19068137
+            ],
+            "current": [
+              23532989,
+              23538919
+            ],
+            "stock": [
+              18838874,
+              18844405
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              18782620,
+              18788853
+            ],
+            "current": [
+              23636654,
+              23642713
+            ],
+            "stock": [
+              18806295,
+              18812468
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              18498955,
+              18504931
+            ],
+            "current": [
+              23928050,
+              23935587
+            ],
+            "stock": [
+              19212843,
+              19217979
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              19180195,
+              19186503
+            ],
+            "current": [
+              23668632,
+              23662422
+            ],
+            "stock": [
+              19223179,
+              19229806
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              19599492,
+              19592144
+            ],
+            "current": [
+              23832788,
+              23838043
+            ],
+            "stock": [
+              19522377,
+              19539096
+            ]
+          }
+        },
+        {
+          "order": "ABC",
+          "samples": {
+            "control": [
+              19013155,
+              19006705
+            ],
+            "current": [
+              23637786,
+              23644315
+            ],
+            "stock": [
+              19156439,
+              19161966
+            ]
+          }
+        },
+        {
+          "order": "BCA",
+          "samples": {
+            "control": [
+              18904372,
+              18897363
+            ],
+            "current": [
+              23681572,
+              23687009
+            ],
+            "stock": [
+              18730602,
+              18722093
+            ]
+          }
+        },
+        {
+          "order": "CAB",
+          "samples": {
+            "control": [
+              18992083,
+              18997512
+            ],
+            "current": [
+              23648983,
+              23655452
+            ],
+            "stock": [
+              19028557,
+              19034076
+            ]
+          }
+        },
+        {
+          "order": "CBA",
+          "samples": {
+            "control": [
+              18647127,
+              18653932
+            ],
+            "current": [
+              23502673,
+              23508695
+            ],
+            "stock": [
+              18648128,
+              18652660
+            ]
+          }
+        },
+        {
+          "order": "ACB",
+          "samples": {
+            "control": [
+              18984892,
+              18990963
+            ],
+            "current": [
+              23833770,
+              23838614
+            ],
+            "stock": [
+              19238632,
+              19244578
+            ]
+          }
+        },
+        {
+          "order": "BAC",
+          "samples": {
+            "control": [
+              19659963,
+              19657310
+            ],
+            "current": [
+              23678727,
+              23684905
+            ],
+            "stock": [
+              19194186,
+              19184449
+            ]
+          }
+        }
+      ],
+      "rows": 1024,
+      "width": 1024
+    }
+  }
+}

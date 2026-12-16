@@ -23,6 +23,16 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Gamma-ray spectra
+
+The [sensitivity replay](benchmarks/development292/README.md) follows
+the original Gammapy H.E.S.S. tutorial on four observations. The full
+analysis measured 2.499× over stock with an explicit downstream scope.
+Its public stock measurements produced two different sets of energy
+axes and fit results. Same-host observations agreed. The separate
+arithmetic tests on repeated values up to 1,048,576 bins carry no
+additional votes. Gammapy retains its original weight and no 100× vote.
+
 ## Transit predictions and scheduling
 
 The [time arithmetic study](benchmarks/development282/README.md) adds

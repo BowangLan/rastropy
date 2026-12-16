@@ -32,11 +32,19 @@ jobs:
         run: |
           study=docs/benchmarks/development292
           bash -n "$study/measure.sh"
+          bash -n "$study/trials.sh"
+          bash -n "$study/batches.sh"
           uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/analysis.py" --first | cmp - "$study/FIRST.md"
+          node "$study/check_chart.mjs"
+          PYTHONPATH="$PWD" uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv sync --locked --project "$study/consumer" --python 3.12.16
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
           uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py
+          uv run --no-sync --locked --project "$study/consumer" python -B "$study/upstream.py"
       - name: Verify CCD reductions, reference profiles and error propagation
         if: matrix.python == '3.12'
         run: |

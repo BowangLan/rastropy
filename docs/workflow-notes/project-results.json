@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates. Development 292 replays the Gammapy tutorial with scoped ON/OFF predictions.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -572,11 +572,40 @@
       "project": "Gammapy",
       "engineering_weight": 0.1,
       "population_weight": null,
-      "scientific_execution": "Reference150 and study255 completed 107 statements, 19 checkpoints and four H.E.S.S. observations. Study255 includes a scoped candidate.",
-      "parity": "Selected science, aliases, outputs, rendered plots and FITS data agree. Generated names, creation metadata and checksums differ. Full state remains unresolved.",
-      "native_dispatch": "Candidate gate recorded 160,349 Rust ICRS metadata copies.",
-      "end_to_end_speed": "Prepared spectral analysis with scoped copying, 1.018× median, 95% interval [0.979, 1.059]. Below 100×.",
-      "qualified_100x_vote": false
+      "scientific_execution": "All 107 statements, 19 checkpoints and four H.E.S.S. observations. Two releases include both flux estimates, stock controls and trial comparisons.",
+      "parity": "All measured processes matched their host’s stock projection, including selected scientific state, aliases, figures and normalized products. Stock fits vary across hosts. File creation metadata, full object state and general equivalence remain open.",
+      "native_dispatch": "Gammapy sensitivity trials used Rust on 4521 to 4527 calls per timed candidate with 82 reference calls. This requires an explicit downstream scope.",
+      "end_to_end_speed": "Current sensitivity scope over stock 2.499× [2.423, 2.522]. The stock repeat was 1.004× [0.994, 1.014]. The first version measured 2.492× and earlier scoped frame copying measured 1.018×. All below 100×.",
+      "qualified_100x_vote": false,
+      "sensitivity_replay": {
+        "path": "docs/benchmarks/development292/README.md",
+        "measurements": "docs/benchmarks/development292/digests.json",
+        "timed_commit": "faf0fbbb1fb3a4ceb55d6fd20f3c041a046992d9",
+        "full_state_proven": false,
+        "trial_counts": [
+          4603,
+          4609,
+          4609,
+          4603,
+          4609,
+          4609
+        ],
+        "median_elapsed_s": {
+          "stock": 129.626407307,
+          "control": 128.8275920215,
+          "current": 51.508511913
+        },
+        "median_paired_ratio": 2.499111870130788,
+        "interval": [
+          2.422699610996207,
+          2.5222439737097426
+        ],
+        "control_interval": [
+          0.9940018198115126,
+          1.014386108335363
+        ],
+        "stable": true
+      }
     },
     {
       "id": "lenstronomy-cosmographic-posteriors",

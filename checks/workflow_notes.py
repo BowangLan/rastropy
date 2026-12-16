@@ -149,6 +149,10 @@ def links(tracked):
         BENCH / "development291/REPORT.md",
         BENCH / "development291/METHOD.md",
         BENCH / "development291/PROOF.md",
+        BENCH / "development292/README.md",
+        BENCH / "development292/REPORT.md",
+        BENCH / "development292/METHOD.md",
+        BENCH / "development292/PROOF.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -206,6 +210,9 @@ def reports(tracked):
     )
     check_m17_parallel(tracked, edition, project)
     check_m17_parallel(tracked, edition, project, sampling=True)
+    project = next(p for p in projects if p["project"] == "Gammapy")
+    selected = next(p for p in original["projects"] if p["id"] == project["id"])
+    check_crab(tracked, edition["crab_sensitivity"], project, selected)
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -439,6 +446,46 @@ def check_astroplan(tracked, edition, project, selected):
     ):
         paired = median(x / y for x, y in zip(clocks[a], clocks[b], strict=True))
         check(paired == followup[name]["ratio"], "time study paired ratio")
+
+
+def check_crab(tracked, edition, project, selected):
+    """Bind the original recipe, search counts and matched times to one project."""
+    from statistics import median
+
+    base = BENCH / "development292"
+    manifest = base / "digests.json"
+    replay = project["sensitivity_replay"]
+    check(manifest in tracked and ROOT / edition["path"] == manifest, "Crab manifest")
+    check(sha(manifest) == edition["sha256"], "Crab manifest changed")
+    check(edition["path"] == replay["measurements"], "Crab published measurements")
+    inputs = load(base / "inputs.json")
+    source = selected["recipe"]["source"]
+    check(inputs["spectral_analysis.py"][1] == source["sha256"], "Crab source")
+    files = load(manifest)
+    required = {"qualification.json", *(f"slot{i}.json" for i in range(6))}
+    check(required <= files.keys(), "Crab slots")
+    for name, digest in files.items():
+        path = base / name
+        check(path in tracked and sha(path) == digest, "Crab record changed")
+    audit = load(base / "qualification.json")
+    calls = audit["calls"]
+    check(sum(calls.values()) == sum(g["count"] for g in audit["searches"]) == 4600, "trials")
+    check(len(audit["searches"]) == 41 and replay["full_state_proven"] is False, "searches")
+    ratios = []
+    for i in range(6):
+        record = load(base / f"slot{i}.json")
+        check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
+        rows = {x["role"]: x for x in record["results"] if x["phase"] == "timed"}
+        trial_counts = rows["current"]["calls"]
+        check(sum(trial_counts.values()) == replay["trial_counts"][i], "Crab dispatch")
+        check(sum(v for k, v in trial_counts.items() if "|rust|" in k) > 0, "Crab native")
+        results = rows["stock"]["observed"]
+        check(all(x["observed"] == results for x in record["results"]), "Crab observation")
+        check(len(results["snapshots"]) == 19 and len(results["plots"]) == 8, "Crab snapshots")
+        elapsed = {k: sum(t[0] for t in x["times"]) for k, x in rows.items()}
+        ratios.append(elapsed["stock"] / elapsed["current"])
+    check(median(ratios) == replay["median_paired_ratio"], "Crab ratio")
+    check(median(ratios) < 100 and project["qualified_100x_vote"] is False, "Crab vote")
 
 
 def check_m17(tracked, edition, project, selected):
