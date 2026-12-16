@@ -34,6 +34,7 @@ jobs:
           uv run --locked --no-sync ruff check "$study"/*.py examples/ccd_errors.py
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/qualification.py"
           node "$study/check_chart.mjs"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
           uv run --locked --no-sync python examples/ccd_errors.py "$RUNNER_TEMP/stock.fits"

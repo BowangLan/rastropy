@@ -71,10 +71,17 @@ study=docs/benchmarks/development284
 export PYTHONPATH="$PWD"
 uv sync --locked --python 3.12.16 --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
 uv run --locked --no-sync python -B "$study/verify.py"
+uv run --locked --no-sync python -B "$study/qualification.py"
 uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
 node "$study/check_chart.mjs"
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
 ```
+
+The [release check](qualification.py) runs 1,116 paired operations across
+31 unit choices including unitless arrays. It also uses an aliased data and
+error plane at 16,777,216 elements and one element beyond the cutoff.
+Allow about 1 GiB free for these large-array checks. The supported case
+must dispatch to Rust and the next size must return to Astropy.
 
 The [seven installed test modules](upstream.py) ran in separate
 [stock](stock.json) and [scoped](scoped.json) processes. Both passed 1,045
