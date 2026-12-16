@@ -147,3 +147,53 @@ The [fresh stock test](../../../.github/workflows/transit-peaks.yml)
 uses separate processes. It may yield fewer or different changes on
 other CPUs. For reproducible inference, record the actual period grid,
 fluxes and errors along with the catalog and environment.
+
+## Unresolved environment difference in the full suite
+
+The [published build](https://github.com/BowangLan/rastropy/commit/6e1eff83b236d17ad450e3391a11236f5ee42544)
+passed the [three CI profiles](https://github.com/BowangLan/rastropy/actions/runs/49781047201).
+The hosted Python 3.12 profile had 24,323 passes, 1,003 skips and 389
+passing subtests. The wider local run with the Parquet extra, including
+pandas 3.1.2, had **one failure**, 25,307 passes, 18 skips and 389 passing
+subtests. Neither the dependency difference nor the host difference
+has been established as the cause.
+
+The [strict pipeline guard test](../../../tests/test_guard_ambient.py#L98)
+found a difference after read-only admission for time-series binning.
+[The failure excerpt](guard-failure.txt) shows byte 22 of the serialized
+state was zero instead of 16. This byte belongs to saved x87 instruction
+history on this ABI. The [same signature](../development263/CHECKS.md#floating-point-environment)
+was observed before these transit changes. The separate guard module
+passed all 19 tests in isolation. Neither the test nor the guard was
+changed. This observation limits claims about complete hidden state,
+including in pipelines that use time-series binning.
+
+The [Python diagnostic](../development258/ambient_control.py) on the same
+binary compared 2,048 trials per operation. [Changed state images](ambient-control.json)
+occurred in 0 immediate captures, 58 empty loops, 10 guard calls and 559
+yields. The initial image already differed once in the loop group and once
+in the yield group. These trials remain in the record. In a separate
+[standalone C control](../development263/ambient.c) with no Python,
+NumPy or Rastropy, [the instruction pointer became zero](ambient.json)
+in 0 immediate captures, 83 integer loops, 17 yields and 806 sleeps per
+1,024 trials. No control observed a change to errno, the control or status
+words or MXCSR. A host effect can produce similar differences. These
+controls cannot exclude a guard-specific effect or establish the cause
+of the individual failed assertion.
+
+To repeat the checks independently on Linux glibc x86-64, use an available
+CPU number in place of 1 as needed. Counts of asynchronous changes vary.
+
+```sh
+uv sync --locked --python 3.12.16 --extra parquet \
+  --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1 PYTHONHASHSEED=0 MPLBACKEND=Agg
+uv run --locked --no-sync python -m pytest tests -q --tb=short
+uv run --locked --no-sync python -m pytest -q tests/test_guard_ambient.py --tb=short
+taskset -c 1 uv run --locked --no-sync python -B docs/benchmarks/development258/ambient_control.py
+tmp=$(mktemp -d)
+cc -std=c11 -O2 -fno-fast-math -frounding-math -Wall -Wextra -Werror \
+  docs/benchmarks/development263/ambient.c -o "$tmp/ambient" -lm
+taskset -c 1 "$tmp/ambient"
+```

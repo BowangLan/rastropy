@@ -62,6 +62,8 @@ reproduced both versions of the original survey and changed the selected
 trial for three of the 64 new candidates. [Controlled replays](PARITY.md)
 explain the differences. Always compare with Astropy on the same prepared
 arrays. None of the peaks constitute a detection.
+The [broader local suite](PARITY.md#unresolved-environment-difference-in-the-full-suite)
+retained one unresolved x87 metadata failure in the time-series binning guard.
 
 ## Try it
 
