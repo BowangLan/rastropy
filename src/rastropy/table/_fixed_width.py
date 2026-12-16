@@ -265,15 +265,17 @@ class _Read(TableRead):
                 return result
             return super().__call__(*args, **kwargs)
         if type(fmt) is str and fmt == "fits":
+            from .._fits_bits import scope as bit_scope
             from .._fits_text import scope
 
-            with scope():
+            with bit_scope(), scope():
                 return super().__call__(*args, **kwargs)
         if fmt is None:
+            from .._fits_bits import scope as bit_scope
             from .._fits_text import scope as fits_scope
             from ._ecsv_read import scope
 
-            with fits_scope(), scope():
+            with bit_scope(), fits_scope(), scope():
                 if (
                     len(args) == 1
                     and type(args[0]) in (str, type(Path()))

@@ -34,6 +34,7 @@ use cosmology_realization_math as baseline_math;
 use cosmology_realization_simd as baseline_simd;
 mod cosmology_zero_tail;
 mod exposure;
+mod fits_bits;
 mod fits_image;
 mod fits_text;
 mod fixed_width;
@@ -668,6 +669,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(fits_image::fits_pixels, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_decode_owned, module)?)?;
     module.add_function(wrap_pyfunction!(flat_mask::prepare_ccd, module)?)?;
+    module.add_function(wrap_pyfunction!(fits_bits::fits_bits, module)?)?;
     module.add_function(wrap_pyfunction!(fits_text::fits_decode, module)?)?;
     module.add_function(wrap_pyfunction!(fits_text::fits_encode, module)?)?;
     module.add_function(wrap_pyfunction!(fits_text::fits_numbers, module)?)?;

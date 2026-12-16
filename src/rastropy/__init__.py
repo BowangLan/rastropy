@@ -32,6 +32,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_downsampling",
     "accelerate_ecsv",
     "accelerate_fits",
+    "accelerate_fits_bits",
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
@@ -205,12 +206,22 @@ def accelerate_ecsv():
 
 
 def accelerate_fits():
-    """Accelerate FITS headers, pseudo-integer images, checksums and table text.
+    """Accelerate FITS headers, pseudo-integer images, checksums, text and bit arrays.
 
     Include lazy data access and close in the main-thread context. Works
     with existing Astropy HDU classes, functions and CCDData readers.
     """
     from ._fits_image import scope
+
+    return scope()
+
+
+def accelerate_fits_bits():
+    """Accelerate FITS binary table X fields on original Astropy objects.
+
+    Include field access, edits and any flush or close in the same scope.
+    """
+    from ._fits_bits import scope
 
     return scope()
 

@@ -236,6 +236,8 @@ def native_cases():
         (_native.stack_array, [[np.arange(32, dtype=np.uint8)] * 2, [True, False], "f", (16,)]),
         (_native.lomb_grid, [x, x, 1024, False]),
         (_native.lomb_systems, [np.ones((14, 512)), 2, True, 0, 128]),
+        (_native.fits_bits, [np.zeros((4, 3), dtype="u1"), np.empty((4, 22), "u1"), False]),
+        (_native.fits_bits, [np.zeros((4, 22), dtype="u1"), np.empty((4, 3), "u1"), True]),
         (_native.fits_decode, [np.zeros((4, 3), dtype="u1"), np.empty(12, dtype="u4")]),
         (_native.fits_encode, [np.zeros(10, dtype="u4")]),
         (_native.fits_numbers, [np.full((4, 3), 49, dtype="u1"), "i4", b""]),
@@ -561,6 +563,7 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
                 in (
                     _native.block_sum,
                     _native.block_expand,
+                    _native.fits_bits,
                     _native.fits_decode,
                     _native.fits_pixels,
                     _native.index_order,
