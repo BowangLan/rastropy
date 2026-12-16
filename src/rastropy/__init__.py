@@ -62,6 +62,7 @@ __all__ = list(_astropy.__all__) + [
     "reuse_precession_nutation",
     "reuse_unit_systems",
     "reuse_wcs_transforms",
+    "reuse_pixel_mappings",
     "use_backend",
 ]
 _install_aliases()
@@ -352,6 +353,18 @@ def accelerate_gaussians(*, photutils=False):
     from ._gaussian import GaussianScope
 
     return GaussianScope(photutils)
+
+
+def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=64):
+    """Reuse full pixel-to-pixel mappings for repeated celestial image grids.
+
+    Use astropy.wcs.utils.pixel_to_pixel through the module in this scope.
+    Set reproject=True to include Reproject's interpolation and roundtrip
+    check. No image data, interpolated values or masks are stored.
+    """
+    from .wcs._mapping import MappingScope
+
+    return MappingScope(reproject, max_bytes, max_entries)
 
 
 def reuse_wcs_transforms(*, max_bytes=640 * 2**20, max_entries=64):

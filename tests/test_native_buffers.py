@@ -338,6 +338,8 @@ def native_cases():
         (ephemerides.store, [jd1, jd2, pv, pv.copy()]),
         (precession.probe, [jd1, jd2]),
         (grids.lookup, [b"model", False, np.ones((64, 2))]),
+        (grids.lookup_columns, [b"pair", np.ones(64), np.ones(64)]),
+        (grids.store_columns, [b"pair", np.ones(64), np.ones(64), np.ones((64, 2))]),
         (grids.store, [b"model", False, np.ones((64, 2)), np.ones((64, 2))]),
         (precession.store, [jd1, jd2, np.zeros(256 * 72, dtype=np.uint8)]),
         (precession.probe_state, [jd1, jd2, precession_state]),

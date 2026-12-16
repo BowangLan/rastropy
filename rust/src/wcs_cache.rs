@@ -1,5 +1,5 @@
 //! Scope-local reuse of exact WCSLIB results. Keys and values own all bytes.
-use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray2, PyUntypedArrayMethods};
+use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use std::collections::VecDeque;
@@ -7,6 +7,7 @@ use std::mem::size_of;
 
 struct Entry {
     model: Box<[u8]>,
+    columns: bool,
     offset: bool,
     input: Box<[f64]>,
     output: Box<[f64]>,
@@ -26,6 +27,26 @@ fn matrix<'a>(a: &'a PyReadonlyArray2<'_, f64>) -> PyResult<&'a [f64]> {
     Ok(a.as_slice()?)
 }
 
+fn column<'a>(a: &'a PyReadonlyArray1<'_, f64>) -> PyResult<&'a [f64]> {
+    if !a.is_c_contiguous() || a.data().align_offset(std::mem::align_of::<f64>()) != 0 {
+        return Err(PyValueError::new_err("expected aligned contiguous doubles"));
+    }
+    if !(1..=16_777_216).contains(&a.len()) {
+        return Err(PyValueError::new_err("invalid coordinate column length"));
+    }
+    Ok(a.as_slice()?)
+}
+
+// Reduce bitwise differences, including the sign of zero. No subtraction,
+// tolerance or floating-point comparison of possibly signaling NaNs.
+fn same(a: &[f64], b: &[f64]) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b)
+            .fold(0u64, |diff, (x, y)| diff | (x.to_bits() ^ y.to_bits()))
+            == 0
+}
+
 fn reusable(v: &[f64], offset: bool) -> bool {
     // Astropy's origin-zero p2s adds one and later subtracts one *in place*.
     // A skipped call must leave precisely the bits that this would produce.
@@ -35,7 +56,8 @@ fn reusable(v: &[f64], offset: bool) -> bool {
 
 impl Entry {
     fn matches(&self, key: &[u8], offset: bool, input: &[f64]) -> bool {
-        self.input.len() == input.len()
+        !self.columns
+            && self.input.len() == input.len()
             && self.offset == offset
             && self.model.as_ref() == key
             && self
@@ -65,11 +87,29 @@ impl WcsGridCache {
             .entries
             .iter()
             .position(|e| e.matches(key, offset, input))?;
+        Some(self.promote(pos))
+    }
+
+    fn find_columns(&mut self, key: &[u8], x: &[f64], y: &[f64]) -> Option<&[f64]> {
+        let pos = self.entries.iter().position(|e| {
+            e.columns
+                && e.input.len() == 2 * x.len()
+                && e.model.as_ref() == key
+                && same(&e.input[..x.len()], x)
+                && same(&e.input[x.len()..], y)
+        })?;
+        Some(self.promote(pos))
+    }
+
+    fn promote(&mut self, pos: usize) -> &[f64] {
         if pos != 0 {
-            let e = self.entries.remove(pos)?;
+            let e = self
+                .entries
+                .remove(pos)
+                .expect("position from the same queue");
             self.entries.push_front(e);
         }
-        Some(&self.entries[0].output)
+        &self.entries[0].output
     }
 
     fn insert(&mut self, key: &[u8], offset: bool, input: &[f64], output: &[f64]) -> bool {
@@ -81,19 +121,50 @@ impl WcsGridCache {
         {
             return false;
         }
-        let bytes = charge(key.len(), input.len());
+        self.reserve(charge(key.len(), input.len()));
+        self.entries.push_front(Entry {
+            model: key.into(),
+            columns: false,
+            offset,
+            input: input.into(),
+            output: output.into(),
+        });
+        true
+    }
+
+    fn reserve(&mut self, bytes: usize) {
         while self.used + bytes > self.max_bytes || self.entries.len() >= self.max_entries {
             let e = self.entries.pop_back().expect("a single entry fits");
             self.used -= charge(e.model.len(), e.input.len());
             self.evicted += 1;
         }
+        self.used += bytes;
+    }
+
+    fn fits_columns(&self, key: &[u8], x: &[f64], y: &[f64]) -> bool {
+        x.len() == y.len()
+            && (1..=65536).contains(&key.len())
+            && charge(key.len(), 2 * x.len()) <= self.max_bytes
+    }
+
+    fn insert_columns(&mut self, key: &[u8], x: &[f64], y: &[f64], output: &[f64]) -> bool {
+        if !self.fits_columns(key, x, y)
+            || output.len() != 2 * x.len()
+            || !reusable(x, false)
+            || !reusable(y, false)
+            || !reusable(output, false)
+            || self.find_columns(key, x, y).is_some()
+        {
+            return false;
+        }
+        self.reserve(charge(key.len(), output.len()));
         self.entries.push_front(Entry {
             model: key.into(),
-            offset,
-            input: input.into(),
+            columns: true,
+            offset: false,
+            input: [x, y].concat().into_boxed_slice(),
             output: output.into(),
         });
-        self.used += bytes;
         true
     }
 }
@@ -146,6 +217,36 @@ impl WcsGridCache {
         Ok(self.insert(key, offset, matrix(&x)?, matrix(&result)?))
     }
 
+    fn lookup_columns<'py>(
+        &mut self,
+        py: Python<'py>,
+        key: &[u8],
+        x: PyReadonlyArray1<'py, f64>,
+        y: PyReadonlyArray1<'py, f64>,
+    ) -> PyResult<Lookup<'py>> {
+        let (x, y) = (column(&x)?, column(&y)?);
+        if !self.fits_columns(key, x, y) {
+            return Ok((false, None));
+        }
+        if let Some(values) = self.find_columns(key, x, y) {
+            let out = PyArray2::zeros(py, [x.len(), 2], false);
+            out.readwrite().as_slice_mut()?.copy_from_slice(values);
+            Ok((true, Some(out)))
+        } else {
+            Ok((reusable(x, false) && reusable(y, false), None))
+        }
+    }
+
+    fn store_columns(
+        &mut self,
+        key: &[u8],
+        x: PyReadonlyArray1<'_, f64>,
+        y: PyReadonlyArray1<'_, f64>,
+        result: PyReadonlyArray2<'_, f64>,
+    ) -> PyResult<bool> {
+        Ok(self.insert_columns(key, column(&x)?, column(&y)?, matrix(&result)?))
+    }
+
     fn stats(&self) -> (usize, usize, usize) {
         (self.entries.len(), self.used, self.evicted)
     }
@@ -159,6 +260,32 @@ impl WcsGridCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coordinate_columns_are_exact_owned_and_distinct_from_matrix_calls() {
+        let mut c = WcsGridCache::new(130, 2).unwrap();
+        let mut x = [0., -0.];
+        let y = [2., 3.];
+        let mut out = [5., 6., 7., 8.];
+        assert!(!c.insert_columns(b"k", &x, &y[..1], &out));
+        assert!(!c.insert_columns(b"k", &x, &y, &out[..3]));
+        assert!(!c.insert_columns(b"k", &x, &y, &[f64::NAN; 4]));
+        assert!(c.insert_columns(b"k", &x, &y, &out));
+        assert!(!c.insert_columns(b"k", &x, &y, &out));
+        assert!(c.find(b"k", false, &[0., -0., 2., 3.]).is_none());
+        assert!(c.find_columns(b"k", &y, &x).is_none());
+        out[0] = 1.;
+        x[1] = 0.;
+        assert!(c.find_columns(b"k", &x, &y).is_none());
+        x[1] = -0.;
+        assert_eq!(c.find_columns(b"k", &x, &y).unwrap()[0], 5.);
+        assert!(c.insert(b"k", false, &out, &out));
+        assert_eq!(c.stats(), (2, 130, 0));
+        assert!(c.insert_columns(b"q", &x, &y, &out));
+        assert_eq!(c.stats(), (2, 130, 1));
+        assert!(c.find_columns(b"k", &x, &y).is_none());
+        assert!(!same(&x, &x[..1]));
+    }
 
     #[test]
     fn origin_zero_side_effect() {
