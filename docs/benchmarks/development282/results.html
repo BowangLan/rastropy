@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transit windows and observing schedules</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 24px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:7px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+#note{font-weight:500;color:var(--quiet);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}.line b{flex-basis:100%}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / current build</option>
+<option value="1">Astropy / previous build</option>
+<option value="2">Previous / current build</option>
+<option value="3">Astropy / second stock run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired speedup and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"cpu":{"control":0.008585077,"current":0.003724455,"previous":0.0053571555,"stock":0.0087149165},"error_ps":9.592326932761353,"model":"Intel(R) Xeon(R) 6975P-C","name":"medium","pairs":[{"decision":"Gain","high":2.391877374973568,"low":2.296109419725757,"ratio":2.3377933970583795},{"decision":"Gain","high":1.64046239430377,"low":1.6135370672651088,"ratio":1.6291570797969261},{"decision":"Gain","high":1.458879839981048,"low":1.4117207977599977,"ratio":1.43021557333187},{"decision":"Stable","high":1.0298144002351797,"low":0.9895859960048093,"ratio":1.0177639523870454}],"rss":{"control":102.40234375,"current":102.23828125,"previous":103.6015625,"stock":102.46875},"seconds":{"control":0.008579959,"current":0.003720257,"previous":0.0053524505,"stock":0.0087106565},"stable":true,"title":"Kepler \u00b7 34,564 windows"},{"cpu":{"control":0.101330933,"current":0.043925945,"previous":0.070820326,"stock":0.102227486},"error_ps":9.592326932761353,"model":"AMD EPYC 7763 64-Core Processor","name":"large","pairs":[{"decision":"Gain","high":2.3956863336579644,"low":2.2501058451805718,"ratio":2.3218466052730435},{"decision":"Gain","high":1.4660844726878453,"low":1.4110422446488942,"ratio":1.4444372911093715},{"decision":"Gain","high":1.6346284239415043,"low":1.580859740683663,"ratio":1.6190971340537126},{"decision":"Stable","high":1.0281866760935507,"low":0.9795831830106898,"ratio":1.007536069427128}],"rss":{"control":144.93359375,"current":129.95703125,"previous":141.171875,"stock":144.8671875},"seconds":{"control":0.101332712,"current":0.0439209055,"previous":0.0708154435,"stock":0.1022362845},"stable":true,"title":"Kepler \u00b7 250,798 windows"},{"cpu":{"control":1.9072928465,"current":0.451107248,"previous":1.066850541,"stock":1.9175498715},"error_ps":9.592326932761353,"model":"Intel(R) Xeon(R) 6975P-C","name":"super","pairs":[{"decision":"Gain","high":4.272872583214255,"low":4.2125588036990935,"ratio":4.251309644652605},{"decision":"Gain","high":1.7960191001524486,"low":1.7798575552571485,"ratio":1.78828723494811},{"decision":"Gain","high":2.3922581153254896,"low":2.3617759956991526,"ratio":2.364153019375631},{"decision":"Stable","high":1.006615676806711,"low":1.000127468397158,"ratio":1.003328040988373}],"rss":{"control":882.80859375,"current":583.015625,"previous":794.265625,"stock":882.796875},"seconds":{"control":1.907470693,"current":0.4511516935,"previous":1.066992048,"stock":1.9181803525},"stable":true,"title":"Kepler \u00b7 3,959,855 windows"},{"cpu":{},"error_ps":null,"model":"AMD EPYC 7763 64-Core Processor","name":"adapted","pairs":[{"decision":"Gain","high":1.9733914508271404,"low":1.9328693500431522,"ratio":1.9628425722418057},{"decision":"Gain","high":1.9404141712354268,"low":1.9101823795397146,"ratio":1.9179799292199733},{"decision":"Inconclusive","high":1.0272006677106866,"low":1.0102498741617971,"ratio":1.0206202760411303},{"decision":"Stable","high":1.008870080076421,"low":0.9543776941291087,"ratio":0.9796247348367734}],"rss":{"control":167.0390625,"current":170.55859375,"previous":170.29296875,"stock":167.08203125},"seconds":{"control":10.6519117515,"current":5.328101472,"previous":5.437128952,"stock":10.4450571825},"stable":true,"title":"Astroplan \u00b7 corrected tutorial"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 4 : 2)
+const pairs = [['stock','current'],['stock','previous'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.floor(Math.log2(Math.min(0.95,...bounds)))
+  const high=Math.ceil(Math.log2(Math.max(1.05,...bounds)))
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const ticks=Array.from({length:high-low+1},(_,i)=>2**(low+i))
+  const labels=ticks.filter((t,i)=>ticks.length<=6 || t===1 || (t>1 && Math.log2(t)%2===0))
+  el('axis').innerHTML=labels.map(t=>`<span style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="mark ${t===1?'base':''}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==3 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && (p.decision==='Gain'||p.decision==='At least 100×')?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])} s</span></div>
+<div class="rail" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===3 ?
+   'The two stock timings must agree within 5% across the full interval. Each comparison uses eight matched rounds.' :
+   'Ratios above 1 favor the second configuration. Kepler uses overlapping catalog samples. The Astroplan run includes two corrections to the tutorial. Neither adds a vote toward the 100× goal.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>

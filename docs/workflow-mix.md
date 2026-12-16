@@ -23,6 +23,21 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Transit predictions and scheduling
+
+The [time arithmetic study](benchmarks/development282/README.md) adds
+the Kepler DR25 signal catalog and replays the selected Astroplan
+tutorial. Kepler transit prediction uses published ephemerides. It
+does not perform the transit search in the selected Lightkurve notebook.
+The three overlapping catalog sizes contribute no additional votes.
+
+The original Astroplan tutorial still stops on step 45. The separately
+corrected version ran 1.963× faster than stock using the observing and
+time scopes together. The [stock checks](benchmarks/development282/SCHEDULE.md)
+isolate a one-step floating-point difference in the same slew duration
+in two schedules across hosts. All compared configurations agree within
+the timed job. Astroplan keeps its original weight and no speed vote.
+
 ## Lensing and radio observations
 
 The original project list now has execution evidence for each project,

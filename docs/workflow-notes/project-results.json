@@ -208,9 +208,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "The unmodified scheduling tutorial fails at line 322 on the 45th step. Two name corrections let the separate adaptation complete 84 steps.",
-      "parity": "Both versions match on the declared schedule, table, constraint, cache, warning, display and plot-curve observations. Target order can change plot colors. Pixel comparisons require the same target order. Full state remains unproved.",
-      "native_dispatch": "The persistent Rust index in the observing scope reuses exact Earth positions and precession-nutation matrices across mixed time grids.",
-      "end_to_end_speed": "Adapted workflow only. Stock divided by scope was 1.631× with paired 95% interval 1.556–1.706×. The timing verdict was faster. The original failure earns no timing credit.",
+      "parity": "The corrected tutorial matched on the measured host including every recorded slot and all plot pixels for matching target order. On two stock hosts, one slew duration in schedules 4 and 6 differed by one binary64 step. Full state remains unproved.",
+      "native_dispatch": "The observing scope reuses Earth positions and precession-nutation matrices. The follow-up adds the time scope, including two-part date arithmetic.",
+      "end_to_end_speed": "Adaptation only. The two scopes together gave 1.963× over stock with a paired 95% interval of 1.933–1.973×. The earlier observing study gave 1.631× on its own runner. The original failure earns no timing credit.",
       "qualified_100x_vote": false,
       "historical_replay": {
         "scientific_execution": "Complete separately adapted reference: all84units/4plots with exactly two name corrections. Untouched compatible source stops at NameError322 after44units; old3.11 failures preserved.",
@@ -260,6 +260,36 @@
           1.3289848553565453
         ],
         "verdict": "faster"
+      },
+      "time_arithmetic": {
+        "measurements": "docs/benchmarks/development282/adapted.json",
+        "timed_commit": "64bf508b8615ede83e3731c5a11005dea80d0b7d",
+        "seconds": {
+          "stock": 10.4450571825,
+          "control": 10.6519117515,
+          "previous": 5.437128952,
+          "current": 5.328101472
+        },
+        "stock_over_current": {
+          "ratio": 1.9628425722418057,
+          "low": 1.9328693500431522,
+          "high": 1.9733914508271404,
+          "decision": "Gain"
+        },
+        "previous_over_current": {
+          "ratio": 1.0206202760411303,
+          "low": 1.0102498741617971,
+          "high": 1.0272006677106866,
+          "decision": "Inconclusive"
+        },
+        "stock_control": {
+          "ratio": 0.9796247348367734,
+          "low": 0.9543776941291087,
+          "high": 1.008870080076421,
+          "decision": "Stable"
+        },
+        "original_failure": "docs/benchmarks/development282/original.json",
+        "failed_historical_check": "docs/benchmarks/development282/adapted01.json"
       }
     },
     {

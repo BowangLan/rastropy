@@ -31,6 +31,32 @@ Use `with rastropy.use_backend("astropy"):` or set
 when comparing implementations so a cached conversion cannot mask
 the work. A scale cache survives scope exit, following Astropy's rules.
 
+## Predict transit windows
+
+The [Kepler example](../examples/kepler_windows.py) uses Astropy
+`TimeDelta` multiplication to advance by a whole number of cycles and
+division to calculate half a transit duration. It saves both parts of
+each Julian date in FITS, so small offsets survive the round trip.
+The catalog includes candidate signals and false positives. These
+linear predictions ignore timing variations and observing gaps.
+
+Run from the repository root after installing the release build.
+The example verifies the public catalog by SHA-256 and refuses to
+overwrite output files.
+
+```sh
+out=$(mktemp -d)
+url=$(uv run --locked --no-sync python -c 'from examples.kepler_windows import URL; print(URL)')
+curl -fsSL "$url" -o "$out/dr25.csv"
+uv run --locked --no-sync python -m rastropy --scope time-scales --audit \
+    examples/kepler_windows.py "$out/dr25.csv" --signals 64 --output "$out/windows.fits"
+```
+
+The first 64 signals produce 34,564 windows. Use `--signals 8054`
+for the full catalog. The [measurement](benchmarks/development282/README.md)
+covers the calculation starting with parsed columns. In the dispatch
+audit, look for `time.day_array` with `multiply` and `divide`.
+
 ## Repeated exposures
 
 If several detections share a timestamp, keep the original row order.
@@ -205,13 +231,22 @@ instruments may specify these differently. Always check the header.
   scales and unsupported layouts continue through Astropy. An
   unsupported scale conversion may still use the separate numerical
   split for eligible intermediate arrays inside the scope.
-* The two-part split accepts the same array layouts and sizes, with a
+* The original large-array split accepts the same array layouts and sizes, with a
   matching second array, a zero-dimensional float64 array or a Python
   float. It admits no multiplication factor and either no divisor or
   a Python float divisor of 1 or 86,400. Each nonzero component must
   have magnitude from 2⁻²⁰⁰ inclusive to 2⁴³ exclusive.
   A nonnative first array with a Python float as the second argument
   can also use this split after byte swapping.
+* The [additional arithmetic paths](benchmarks/development282/PROOF.md)
+  accept Python floats, NumPy float64 scalars and aligned, native,
+  C-contiguous float64 arrays without dtype metadata. They support
+  broadcasting up to six axes with 1 to 67,108,864 result elements.
+  The two components have the same magnitude limits as above. A single
+  multiplier or divisor can have magnitude in [2⁻⁴⁰, 2⁴⁰). Only
+  multipliers can also be zero. The scaled high word must have
+  magnitude below 2⁴⁴. If any element fails a guard, the whole
+  operation returns to Astropy.
 * For `epoch + durations` and `epoch - durations`, the epoch can be
   an unmasked, location-free scalar or array in UTC, TAI, TT, TCG, TDB,
   TCB or UT1. Durations are ordinary float64 quantities in `u.s`, `u.ms`,

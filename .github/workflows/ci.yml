@@ -24,6 +24,17 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Kepler DR25 and both stock Astroplan observations
+        run: |
+          study=docs/benchmarks/development282
+          export PYTHONPATH="$PWD:$PWD/docs/benchmarks/development277"
+          bash -n "$study/measure.sh"
+          bash -n "$study/slots.sh"
+          bash -n "$study/stock.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/kepler_windows.py
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          node "$study/check_chart.mjs"
       - name: Check day rounding, broadcasting and both date components
         if: matrix.python == '3.12'
         run: |

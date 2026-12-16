@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "444612795451e2e9e3df5e7c0be2c228ad992542e259e0c1158499d601403429",
+    "sha256": "e492164441cea02ad8dc5abaef5e4f4bb163d354920e28d78fb1b4096cade469",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -214,7 +214,12 @@
     },
     "astroplan": {
       "path": "docs/benchmarks/development271/measurements.json",
-      "sha256": "d1273533e3fb2eaffd0b095693f55659d2f94b407f7304135fe73e7296ed4fda"
+      "sha256": "d1273533e3fb2eaffd0b095693f55659d2f94b407f7304135fe73e7296ed4fda",
+      "time_arithmetic": {
+        "adapted": "31e5be1d77779febb78cc1f2730d1a9ee96b8c41980ac505d63765ab795d924f",
+        "original": "38aa89b84395be2a8d554e016b0374a5c919945e5ef557781a957f5d6c0ce83d",
+        "adapted01": "0dff72fdcfb8a92858e819bc179408b18a2ed3ef32e49c6d519adfb1d37b52a0"
+      }
     },
     "kepler": {
       "path": "docs/benchmarks/development272/measurements.json",

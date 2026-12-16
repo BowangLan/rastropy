@@ -31,6 +31,7 @@ def links(tracked):
     n = 0
     paths = [
         DOCS / "workflow-mix.md",
+        DOCS / "time-scales.md",
         ROOT / "README.md",
         DOCS / "coordinates.md",
         DOCS / "gaussians.md",
@@ -96,6 +97,11 @@ def links(tracked):
         BENCH / "development281/BLAS.md",
         BENCH / "development281/README.md",
         BENCH / "development281/REPORT.md",
+        BENCH / "development282/METHOD.md",
+        BENCH / "development282/PROOF.md",
+        BENCH / "development282/SCHEDULE.md",
+        BENCH / "development282/README.md",
+        BENCH / "development282/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -308,6 +314,36 @@ def check_astroplan(tracked, edition, project, selected):
     check(times["stock"] / times["scope"] == result["scope_ratio"][0], "adapted ratio")
     check(times["previous"] / times["scope"] == result["prior_over_new"][0], "cache ratio")
     check(not project["qualified_100x_vote"], "no original Astroplan vote")
+    followup = project["time_arithmetic"]
+    for name, key in (
+        ("original", "original_failure"),
+        ("adapted01", "failed_historical_check"),
+        ("adapted", "measurements"),
+    ):
+        path = BENCH / "development282" / f"{name}.json"
+        check(path in tracked and ROOT / followup[key] == path, "time study path")
+        check(sha(path) == edition["time_arithmetic"][name], "time study hash")
+    original = load(ROOT / followup["original_failure"])["records"]
+    check(len(original) == 4, "original arm count")
+    for row in original:
+        check(row["output"]["failure"] == failure and row["round"] == 0, "original replay")
+    stopped = load(ROOT / followup["failed_historical_check"])["incomplete"]
+    check(list(stopped) == ["0"] and stopped["0"]["arm"] == "stock", "rejected stock")
+    rows = load(ROOT / followup["measurements"])["records"]
+    check(len(rows) == 36 and rows[0]["host"]["revision"] == followup["timed_commit"], "revision")
+    clocks = {}
+    for arm in ("stock", "control", "previous", "current"):
+        samples = [r for r in rows if r["arm"] == arm]
+        check([s["round"] for s in samples] == list(range(9)), "time study rounds")
+        clocks[arm] = [s["elapsed_ns"] for s in samples[1:]]
+        check(median(clocks[arm]) / 1e9 == followup["seconds"][arm], "time study seconds")
+    for a, b, name in (
+        ("stock", "current", "stock_over_current"),
+        ("previous", "current", "previous_over_current"),
+        ("stock", "control", "stock_control"),
+    ):
+        paired = median(x / y for x, y in zip(clocks[a], clocks[b], strict=True))
+        check(paired == followup[name]["ratio"], "time study paired ratio")
 
 
 def check_m17(tracked, edition, project, selected):

@@ -200,6 +200,14 @@ peak RSS including verification. All three controls passed. The
 shows when UTC arithmetic in both libraries gives a different decision
 from comparing endpoints in mission seconds.
 
+For repeated transits, use the [Kepler example](docs/time-scales.md#predict-transit-windows).
+It keeps Astropy imports and uses Rust to scale and combine two-part
+dates. For all 8,054 DR25 signals, the calculation of 3,959,855 windows
+took 0.451 seconds with the scope and 1.918 seconds with stock Astropy.
+The [paired comparison](docs/benchmarks/development282/REPORT.md)
+measured 4.25× for this calculation. CSV loading and FITS output were
+outside the timer.
+
 For observing plans, `uv run python -m rastropy --scope observing plan.py`
 reuses exact dates across a full night and short exposure checks.
 The [Astroplan study](docs/benchmarks/development271/README.md) records
