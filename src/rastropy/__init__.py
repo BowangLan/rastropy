@@ -207,16 +207,21 @@ def accelerate_fits_text():
     return scope()
 
 
-def accelerate_geometry():
+def accelerate_geometry(*, workers=None):
     """Accelerate spherical conversions, Cartesian rotations and longitude wrapping.
 
     Temporarily wrap the original coordinate representation and angle methods
     in the owning main-thread context. Existing class aliases remain usable.
+    Large coordinate conversions and rotations can use up to eight
+    workers. Set workers=1 for serial execution. When omitted the worker
+    limit also respects OMP_NUM_THREADS and RAYON_NUM_THREADS.
     Other inputs use the original Astropy behavior.
     """
     from ._geometry import scope
 
-    return scope()
+    if workers is not None and (type(workers) is not int or not 1 <= workers <= 8):
+        raise ValueError("workers must be None or an integer between 1 and 8")
+    return scope(workers)
 
 
 def accelerate_datetime64(*, format_strings=False):

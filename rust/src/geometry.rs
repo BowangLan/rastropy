@@ -3,11 +3,63 @@
 use numpy::{PyArray1, PyArray2, PyArrayMethods, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use std::thread;
 
 const MAX: usize = 1 << 26;
 const ABS: u64 = 0x7fff_ffff_ffff_ffff;
 const QNAN: u64 = 0x7ff8_0000_0000_0000;
 const BOUND: u64 = (1023 + 400) << 52;
+const MIN_ROWS: usize = 1 << 16;
+
+// The Python owner keeps its GIL and all array borrows until every child
+// joins. Children see only immutable numeric views and disjoint scratch
+// slices. No input copies, callbacks or cross-worker floating-point sums.
+fn chunk_size(n: usize, requested: usize) -> usize {
+    if requested < 2 || n < 2 * MIN_ROWS || !cfg!(all(target_os = "linux", target_arch = "x86_64"))
+    {
+        return n;
+    }
+    let available = thread::available_parallelism().map_or(1, usize::from);
+    let workers = requested.min(8).min(available).min(n / MIN_ROWS);
+    n.div_ceil(workers)
+}
+
+fn apply_chunks<T: Send>(
+    chunk: usize,
+    mut parts: impl Iterator<Item = T>,
+    f: impl Fn(usize, T) -> bool + Sync,
+) -> bool {
+    if cfg!(all(target_os = "linux", target_arch = "x86_64"))
+        && !crate::short_stack_mad::short_stack_fp_supported()
+    {
+        return false;
+    }
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    if parts.size_hint().1 == Some(0) {
+        return f(0, first);
+    }
+    thread::scope(|scope| {
+        let f = &f;
+        let mut jobs = Vec::with_capacity(7);
+        for (j, part) in parts.enumerate() {
+            let offset = (j + 1) * chunk;
+            match thread::Builder::new().spawn_scoped(scope, move || {
+                crate::short_stack_mad::short_stack_fp_supported() && f(offset, part)
+            }) {
+                Ok(job) => jobs.push(job),
+                // A partially filled private array is never returned to Astropy.
+                Err(_) => return false,
+            }
+        }
+        let mut ok = f(0, first);
+        for job in jobs {
+            ok &= job.join().unwrap_or(false);
+        }
+        ok
+    })
+}
 
 #[inline(always)]
 fn product(row: &[f64], x: f64, y: f64, z: f64) -> f64 {
@@ -50,13 +102,14 @@ fn vector(a: &Bound<'_, PyArray1<f64>>, n: usize) -> bool {
 }
 
 /// Destination is a caller-private scratch array, discarded on decline.
-#[pyfunction]
+#[pyfunction(signature=(x, y, z, m, dst, workers=1))]
 pub(crate) fn cartesian_rows(
     x: &Bound<'_, PyArray1<f64>>,
     y: &Bound<'_, PyArray1<f64>>,
     z: &Bound<'_, PyArray1<f64>>,
     m: [f64; 9],
     dst: &Bound<'_, PyArray2<f64>>,
+    workers: usize,
 ) -> PyResult<bool> {
     let n = x.len();
     let start = dst.data() as usize;
@@ -83,14 +136,18 @@ pub(crate) fn cartesian_rows(
     }
     let (a, b, c) = (x.try_readonly()?, y.try_readonly()?, z.try_readonly()?);
     let mut target = dst.try_readwrite()?;
-    let rows = target.as_slice_mut()?.chunks_exact_mut(3);
     let (xa, ya, za) = (a.as_array(), b.as_array(), c.as_array());
-    for (((&vx, &vy), &vz), row) in xa.iter().zip(ya.iter()).zip(za.iter()).zip(rows) {
-        if !rotate(&m, vx, vy, vz, row) {
-            return Ok(false);
+    let chunk = chunk_size(n, workers);
+    let parts = target.as_slice_mut()?.chunks_mut(3 * chunk);
+    Ok(apply_chunks(chunk, parts, |offset, out| {
+        for (j, row) in out.chunks_exact_mut(3).enumerate() {
+            let i = offset + j;
+            if !rotate(&m, xa[i], ya[i], za[i], row) {
+                return false;
+            }
         }
-    }
-    Ok(true)
+        true
+    }))
 }
 
 fn wrap(values: &mut [f64], upper: f64, period: f64) -> bool {
@@ -210,15 +267,98 @@ fn separate(inputs: &[(usize, usize)], outputs: &[(usize, usize)]) -> bool {
     })
 }
 
+#[derive(Clone, Copy)]
+enum Operation {
+    Norm,
+    Dot,
+    Cross,
+}
+
+// ERFA's pdp starts with a product. Unlike rxp there is no initial
+// positive zero, which matters if all three products are negative zero.
+#[inline]
+fn vector_product(op: Operation, a: [f64; 3], b: [f64; 3], dst: &mut [f64]) -> bool {
+    let mut missing = None;
+    for v in a.into_iter().chain(b) {
+        let bits = v.to_bits();
+        if bits & ABS > BOUND {
+            if bits & ABS < QNAN || missing.is_some_and(|prior| prior != bits) {
+                return false;
+            }
+            missing = Some(bits);
+        }
+    }
+    let [x, y, z] = a;
+    let [u, v, w] = b;
+    match op {
+        Operation::Norm => dst[0] = ((x * x + y * y) + z * z).sqrt(),
+        Operation::Dot => dst[0] = (x * u + y * v) + z * w,
+        Operation::Cross => {
+            dst[0] = y * w - z * v;
+            dst[1] = z * u - x * w;
+            dst[2] = x * v - y * u;
+        }
+    }
+    true
+}
+
+/// Read component arrays directly without constructing two stacked xyz inputs.
+#[pyfunction(signature = (x, y, z, u, v, w, dst, operation, workers=1))]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn cartesian_product(
+    x: &Bound<'_, PyArray1<f64>>,
+    y: &Bound<'_, PyArray1<f64>>,
+    z: &Bound<'_, PyArray1<f64>>,
+    u: &Bound<'_, PyArray1<f64>>,
+    v: &Bound<'_, PyArray1<f64>>,
+    w: &Bound<'_, PyArray1<f64>>,
+    dst: &Bound<'_, PyArray1<f64>>,
+    operation: &str,
+    workers: usize,
+) -> PyResult<bool> {
+    let (op, width) = match operation {
+        "norm" => (Operation::Norm, 1),
+        "dot" => (Operation::Dot, 1),
+        "cross" => (Operation::Cross, 3),
+        _ => return Err(bad()),
+    };
+    let n = x.len();
+    let inputs = [x, y, z, u, v, w];
+    if !(1..=MAX).contains(&n)
+        || inputs.iter().any(|a| !vector(a, n))
+        || !vector(dst, n * width)
+        || !dst.is_c_contiguous()
+        || !separate(&inputs.map(span), &[span(dst)])
+    {
+        return Err(bad());
+    }
+    let [x, y, z, u, v, w] = inputs.map(|a| a.try_readonly());
+    let arrays = [x?, y?, z?, u?, v?, w?];
+    let [x, y, z, u, v, w] = std::array::from_fn(|i| arrays[i].as_array());
+    let mut target = dst.try_readwrite()?;
+    let chunk = chunk_size(n, workers);
+    let parts = target.as_slice_mut()?.chunks_mut(chunk * width);
+    Ok(apply_chunks(chunk, parts, |offset, out| {
+        for (j, row) in out.chunks_exact_mut(width).enumerate() {
+            let i = offset + j;
+            if !vector_product(op, [x[i], y[i], z[i]], [u[i], v[i], w[i]], row) {
+                return false;
+            }
+        }
+        true
+    }))
+}
+
 /// Arrays passed as destinations are private scratch. A decline discards them.
 #[pyfunction]
-#[pyo3(signature = (lon,lat,radius,scales,dst))]
+#[pyo3(signature = (lon,lat,radius,scales,dst,workers=1))]
 pub(crate) fn spherical_rows(
     lon: &Bound<'_, PyArray1<f64>>,
     lat: &Bound<'_, PyArray1<f64>>,
     radius: Option<&Bound<'_, PyArray1<f64>>>,
     scales: [f64; 2],
     dst: &Bound<'_, PyArray2<f64>>,
+    workers: usize,
 ) -> PyResult<bool> {
     let n = lon.len();
     if !(1..=MAX).contains(&n)
@@ -245,24 +385,29 @@ pub(crate) fn spherical_rows(
     let radius = radius.map(|r| r.try_readonly()).transpose()?;
     let (lon, lat) = (lon.as_array(), lat.as_array());
     let mut target = dst.try_readwrite()?;
-    let rows = target.as_slice_mut()?.chunks_exact_mut(3);
     let radius = radius.as_ref().map(|r| r.as_array());
-    for (i, ((&a, &b), row)) in lon.iter().zip(lat.iter()).zip(rows).enumerate() {
-        let d = radius.as_ref().map_or(1.0, |r| r[i]);
-        if !supported_triple(a, b, d) {
-            return Ok(false);
+    let chunk = chunk_size(n, workers);
+    let parts = target.as_slice_mut()?.chunks_mut(3 * chunk);
+    Ok(apply_chunks(chunk, parts, |offset, out| {
+        for (j, row) in out.chunks_exact_mut(3).enumerate() {
+            let i = offset + j;
+            let (a, b) = (lon[i], lat[i]);
+            let d = radius.as_ref().map_or(1.0, |r| r[i]);
+            if !supported_triple(a, b, d) {
+                return false;
+            }
+            let (x, y) = (a * scales[0], b * scales[1]);
+            if x.abs() > 8. || y.abs() > 2. {
+                return false;
+            }
+            row.copy_from_slice(&rectangular(x, y, d));
         }
-        let (x, y) = (a * scales[0], b * scales[1]);
-        if x.abs() > 8. || y.abs() > 2. {
-            return Ok(false);
-        }
-        row.copy_from_slice(&rectangular(x, y, d));
-    }
-    Ok(true)
+        true
+    }))
 }
 
 #[pyfunction]
-#[pyo3(signature = (x,y,z,lon,lat,radius))]
+#[pyo3(signature = (x,y,z,lon,lat,radius,workers=1))]
 pub(crate) fn polar_rows(
     x: &Bound<'_, PyArray1<f64>>,
     y: &Bound<'_, PyArray1<f64>>,
@@ -270,6 +415,7 @@ pub(crate) fn polar_rows(
     lon: &Bound<'_, PyArray1<f64>>,
     lat: &Bound<'_, PyArray1<f64>>,
     radius: Option<&Bound<'_, PyArray1<f64>>>,
+    workers: usize,
 ) -> PyResult<bool> {
     let n = x.len();
     let outputs = [Some(lon), Some(lat), radius];
@@ -292,24 +438,64 @@ pub(crate) fn polar_rows(
     let (mut lon, mut lat) = (lon.try_readwrite()?, lat.try_readwrite()?);
     let mut radius = radius.map(|r| r.try_readwrite()).transpose()?;
     let (lon, lat) = (lon.as_slice_mut()?, lat.as_slice_mut()?);
-    let mut radius = radius.as_mut().map(|r| r.as_slice_mut()).transpose()?;
-    for (i, ((&a, &b), &c)) in x.iter().zip(y.iter()).zip(z.iter()).enumerate() {
-        if !supported_triple(a, b, c) {
-            return Ok(false);
-        }
-        let (theta, phi, norm) = polar(a, b, c);
-        lon[i] = theta;
-        lat[i] = phi;
-        if let Some(r) = radius.as_deref_mut() {
-            r[i] = norm;
-        }
-    }
-    Ok(true)
+    let chunk = chunk_size(n, workers);
+    let mut radii = radius
+        .as_mut()
+        .map(|r| r.as_slice_mut().map(|s| s.chunks_mut(chunk)))
+        .transpose()?;
+    let parts = lon
+        .chunks_mut(chunk)
+        .zip(lat.chunks_mut(chunk))
+        .map(|(l, b)| (l, b, radii.as_mut().and_then(Iterator::next)));
+    Ok(apply_chunks(
+        chunk,
+        parts,
+        |offset, (lon, lat, mut radius)| {
+            for j in 0..lon.len() {
+                let i = offset + j;
+                let (a, b, c) = (x[i], y[i], z[i]);
+                if !supported_triple(a, b, c) {
+                    return false;
+                }
+                let (theta, phi, norm) = polar(a, b, c);
+                lon[j] = theta;
+                lat[j] = phi;
+                if let Some(r) = radius.as_deref_mut() {
+                    r[j] = norm;
+                }
+            }
+            true
+        },
+    ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn small_or_serial_shapes_stay_together() {
+        assert_eq!(chunk_size(MIN_ROWS * 2 - 1, 8), MIN_ROWS * 2 - 1);
+        assert_eq!(chunk_size(MAX, 1), MAX);
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn disjoint_chunks_complete_even_on_a_late_decline() {
+        let parent = thread::current().id();
+        for decline in [None, Some(0), Some(9), Some(18)] {
+            let mut data = [usize::MAX; 20];
+            let ok = apply_chunks(9, data.chunks_mut(9), |offset, part| {
+                assert_eq!(thread::current().id() == parent, offset == 0);
+                for (index, value) in part.iter_mut().enumerate() {
+                    *value = offset + index;
+                }
+                Some(offset) != decline
+            });
+            assert_eq!(ok, decline.is_none());
+            assert_eq!(data, std::array::from_fn(|i| i));
+        }
+    }
 
     #[test]
     fn poles_zeros_and_norm() {

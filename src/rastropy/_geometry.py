@@ -1,5 +1,6 @@
 """Spherical conversions, Cartesian transforms and longitude wrapping for Astropy."""
 
+import os
 import sys
 import threading
 from contextlib import contextmanager
@@ -24,7 +25,7 @@ from astropy.units import quantity
 from astropy.units.core import CompositeUnit, IrreducibleUnit, PrefixUnit, Unit
 from astropy.units.quantity_helper import erfa as erfa_helpers
 from astropy.units.quantity_helper.converters import UFUNC_HELPERS
-from astropy.units.quantity_helper.helpers import helper_multiplication
+from astropy.units.quantity_helper.helpers import helper_invariant, helper_multiplication
 
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
@@ -45,6 +46,14 @@ _TRANSFORM = _C.transform
 _WRAP = Angle._wrap_at
 _RXP = erfa.ufunc.rxp
 _NATIVE_ROTATE = getattr(_native, "cartesian_rows", None)
+_PRODUCT = getattr(_native, "cartesian_product", None)
+_PRODUCTS = {
+    "norm": (_C.norm, "pm", erfa.ufunc.pm, helper_invariant),
+    "dot": (_C.dot, "pdp", erfa.ufunc.pdp, helper_multiplication),
+    "cross": (_C.cross, "pxp", erfa.ufunc.pxp, helper_multiplication),
+}
+_TO_CARTESIAN = _C.to_cartesian
+_CHECK_DIFFS = _C._raise_if_has_differentials
 _NATIVE_WRAP = getattr(_native, "wrap_longitudes", None)
 _ATTRS = _C.attr_classes
 _STACK = np.stack
@@ -106,13 +115,24 @@ def _supported():
 
 
 def _plain(value):
-    return (
-        value.ndim == 1
-        and _MIN <= value.size <= _MAX
-        and value.dtype is _F64
-        and value.flags.aligned
-        and value.strides[0] in (8, 24)
-    )
+    if not (_MIN <= value.size <= _MAX and value.dtype is _F64 and value.flags.aligned):
+        return False
+    if not 1 <= value.ndim <= 3 or value.strides[-1] not in (8, 24):
+        return False
+    # Consecutive values or a single column of packed xyz in row-major
+    # order. Decline singleton axes with ambiguous output layout.
+    stride = value.strides[-1]
+    for size, actual in zip(reversed(value.shape), reversed(value.strides)):
+        if size < 2 or actual != stride:
+            return False
+        stride *= size
+    return True
+
+
+def _flat(value):
+    if value is None or value.ndim == 1:
+        return value
+    return np.asarray(value).reshape(-1)
 
 
 def _standard_quantity(q):
@@ -154,7 +174,46 @@ def _components(rep):
     return owner, x, y, z
 
 
-def _cartesian(rep, matrix):
+def _product(operation, left, right, workers):
+    _, name, func, helper = _PRODUCTS[operation]
+    if (
+        type(left) is not _C
+        or type(right) is not _C
+        or _PRODUCT is None
+        or getattr(_native, "cartesian_product", None) is not _PRODUCT
+        or getattr(cartesian.erfa_ufunc, name, None) is not func
+        or dict.get(UFUNC_HELPERS, func) is not helper
+        or _C.to_cartesian is not _TO_CARTESIAN
+        or _C._raise_if_has_differentials is not _CHECK_DIFFS
+        or _C.attr_classes is not _ATTRS
+        or _ATTRS != {"x": _Q, "y": _Q, "z": _Q}
+        or not _supported()
+    ):
+        return None
+    a = _components(left)
+    b = a if left is right else _components(right)
+    if a is None or b is None or a[1].shape != b[1].shape:
+        return None
+    # Mixed Distance/Quantity length products yield plain area quantities.
+    # For other units the subclass chosen by np.stack can be significant.
+    if operation != "norm" and (type(a[0]) is Distance or type(b[0]) is Distance):
+        if not all(
+            any(q.unit is unit for unit in (u.m, u.km, u.au, u.pc, u.kpc, u.Mpc))
+            for q in (a[0], b[0])
+        ):
+            return None
+    shape = a[1].shape
+    out = np.empty((*shape, 3) if operation == "cross" else shape)
+    values = tuple(_flat(x) for x in (*a[1:], *b[1:]))
+    if not _PRODUCT(*values, out.reshape(-1), operation, workers):
+        return None
+    unit = a[0].unit if operation == "norm" else a[0].unit * b[0].unit
+    result = a[0]._result_as_quantity(out, unit, None)
+    # Match the reference constructor's default copy and its packed cache.
+    return _C(result, xyz_axis=-1) if operation == "cross" else result
+
+
+def _cartesian(rep, matrix, workers=1):
     if (
         type(matrix) is not np.ndarray
         or matrix.shape != (3, 3)
@@ -180,8 +239,8 @@ def _cartesian(rep, matrix):
     if data is None:
         return None
     owner, x, y, z = data
-    output = np.empty((x.size, 3), dtype=_F64)
-    if not _NATIVE_ROTATE(x, y, z, values, output):
+    output = np.empty((*x.shape, 3), dtype=_F64)
+    if not _NATIVE_ROTATE(_flat(x), _flat(y), _flat(z), values, output.reshape(-1, 3), workers):
         return None
     p = owner._result_as_quantity(output, owner.unit, None)
     return _C(p, xyz_axis=-1, copy=False).with_differentials({})
@@ -198,7 +257,7 @@ def _converter_ready(name):
     )
 
 
-def _to_xyz(rep, kind):
+def _to_xyz(rep, kind, workers):
     if (
         type(rep) is not kind
         or _FORWARD is None
@@ -238,8 +297,8 @@ def _to_xyz(rep, kind):
         if q.unit is not u.rad and q.unit is not u.deg and q.unit is not u.arcsec:
             return None
         scales.append(q.unit._to(u.rad))
-    out = np.empty((a.size, 3), dtype=_F64)
-    if not _FORWARD(a, b, radius, scales, out):
+    out = np.empty((*a.shape, 3), dtype=_F64)
+    if not _FORWARD(_flat(a), _flat(b), _flat(radius), scales, out.reshape(-1, 3), workers):
         return None
     p = a._result_as_quantity(out, u.one if unit_sphere else radius.unit, None)
     # Longitude.__array_ufunc__ strips its subclass on angular output.
@@ -249,7 +308,7 @@ def _to_xyz(rep, kind):
     return _C(p, xyz_axis=-1, copy=False)
 
 
-def _from_xyz(cls, cart):
+def _from_xyz(cls, cart, workers):
     if (
         type(cart) is not _C
         or _INVERSE is None
@@ -271,9 +330,10 @@ def _from_xyz(cls, cart):
             or type(state["_xyz_axis"]) is not int
             or state["_xyz_axis"] != -1
             or (type(owner) is not _Q and type(owner) is not Distance)
-            or owner.ndim != 2
-            or owner.shape[1] != 3
-            or not _MIN <= len(owner) <= _MAX
+            or not 2 <= owner.ndim <= 4
+            or owner.shape[-1] != 3
+            or min(owner.shape) < 2
+            or not _MIN <= owner.size // 3 <= _MAX
             or owner.dtype is not _F64
             or not owner.flags.aligned
             or not owner.flags.c_contiguous
@@ -282,15 +342,17 @@ def _from_xyz(cls, cart):
             or type(owner.unit) not in (Unit, CompositeUnit, IrreducibleUnit, PrefixUnit)
         ):
             return None
-        x, y, z = np.asarray(owner).T
+        shape = owner.shape[:-1]
+        x, y, z = np.asarray(owner).reshape(-1, 3).T
     else:
         data = _components(cart)
         if data is None:
             return None
         owner, x, y, z = data
-    a, b = np.empty(x.size), np.empty(x.size)
-    r = None if cls is _U else np.empty(x.size)
-    if not _INVERSE(x, y, z, a, b, r):
+        shape = x.shape
+    a, b = np.empty(shape), np.empty(shape)
+    r = None if cls is _U else np.empty(shape)
+    if not _INVERSE(_flat(x), _flat(y), _flat(z), _flat(a), _flat(b), _flat(r), workers):
         return None
     values = (a, b) if r is None else (a, b, r)
     units = (u.rad, u.rad) if r is None else (u.rad, u.rad, owner.unit)
@@ -324,11 +386,22 @@ def _longitude(angle, limit):
     upper = float(limit.to_value(angle.unit))
     if period not in (360.0, 1296000.0, 2 * np.pi) or upper not in (period, period * 0.5):
         return False
-    return _NATIVE_WRAP(angle.view(np.ndarray), upper, period)
+    return _NATIVE_WRAP(angle.view(np.ndarray).reshape(-1), upper, period)
+
+
+def _limit(workers):
+    if workers is not None:
+        return workers
+    limit = 8
+    for name in ("OMP_NUM_THREADS", "RAYON_NUM_THREADS"):
+        value = os.environ.get(name, "").split(",")[0].strip()
+        if value.isascii() and value.isdecimal() and len(value) < 10 and int(value) > 0:
+            limit = min(limit, int(value))
+    return limit
 
 
 @contextmanager
-def scope():
+def scope(workers=None):
     """Limit the installation to an owning main-thread context."""
     if (
         _ACTIVE.get() is not None
@@ -346,10 +419,15 @@ def scope():
         )
         or _C.transform is not _TRANSFORM
         or Angle._wrap_at is not _WRAP
+        or any(
+            vars(_C).get(key) is not method or method.__module__ != cartesian.__name__
+            for key, (method, *_) in _PRODUCTS.items()
+        )
     ):
         yield
         return
     owner = object()
+    limit = _limit(workers)
 
     def active():
         return (
@@ -363,7 +441,7 @@ def scope():
     @wraps(_TRANSFORM)
     def transform(self, matrix):
         if active():
-            result = _cartesian(self, matrix)
+            result = _cartesian(self, matrix, limit)
             if result is not None:
                 record_dispatch("coordinates.CartesianRepresentation.transform", "rust", "matrix")
                 return result
@@ -386,7 +464,7 @@ def scope():
         @wraps(to)
         def forward(self):
             if active() and vars(kind).get("to_cartesian") is forward:
-                result = _to_xyz(self, kind)
+                result = _to_xyz(self, kind, limit)
                 if result is not None:
                     record_dispatch(name + ".to_cartesian", "rust", "spherical")
                     return result
@@ -397,7 +475,7 @@ def scope():
         @wraps(original)
         def inverse(cls, cart):
             if active() and cls is kind and vars(kind).get("from_cartesian") is inverse:
-                result = _from_xyz(cls, cart)
+                result = _from_xyz(cls, cart, limit)
                 if result is not None:
                     record_dispatch(name + ".from_cartesian", "rust", "polar")
                     return result
@@ -406,17 +484,50 @@ def scope():
 
         return forward, inverse
 
+    def product(key, original):
+        name = "coordinates.CartesianRepresentation." + key
+
+        def attempt(left, right):
+            if active() and vars(_C).get(key) is wrapper:
+                answer = _product(key, left, right, limit)
+                if answer is not None:
+                    record_dispatch(name, "rust", "components")
+                    return answer
+                record_dispatch(name, "astropy", "reference")
+            return None
+
+        if key == "norm":
+
+            @wraps(original)
+            def wrapper(self):
+                answer = attempt(self, self)
+                return original(self) if answer is None else answer
+        else:
+
+            @wraps(original)
+            def wrapper(self, other):
+                answer = attempt(self, other)
+                return original(self, other) if answer is None else answer
+
+        return wrapper
+
+    products = [(key, f, product(key, f)) for key, (f, *_) in _PRODUCTS.items()]
     pairs = [(kind, to, fr, *conversions(kind, to, fr)) for kind, to, fr in _METHODS]
     token = _ACTIVE.set(owner)
     try:
         _C.transform = transform
         Angle._wrap_at = wrap
+        for key, _, wrapper in products:
+            setattr(_C, key, wrapper)
         for kind, _, _, forward, inverse in pairs:
             kind.to_cartesian = forward
             kind.from_cartesian = inverse
         yield
     finally:
         _ACTIVE.reset(token)
+        for key, original, wrapper in products:
+            if vars(_C).get(key) is wrapper:
+                setattr(_C, key, original)
         for kind, to, fr, forward, inverse in pairs:
             if vars(kind).get("to_cartesian") is forward:
                 kind.to_cartesian = to

@@ -147,6 +147,7 @@ def native_cases():
             [x, x, *((False, 2, 3, False, True, (":", ":", ""), False),) * 2],
         ),
         (_native.cartesian_rows, [x, x, x, np.eye(3).ravel().tolist(), np.empty((256, 3))]),
+        (_native.cartesian_product, [x, x, x, x, x, x, np.empty(256), "dot"]),
         (_native.wrap_longitudes, [x.copy(), 180.0, 360.0]),
         (_native.spherical_rows, [x, x, x, [1.0, 1.0], np.empty((256, 3))]),
         (_native.spherical_rows, [x, x, None, [1.0, 1.0], np.empty((256, 3))]),
@@ -366,6 +367,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 message = "unsupported spatial median layout"
             elif function in (
                 _native.cartesian_rows,
+                _native.cartesian_product,
                 _native.wrap_longitudes,
                 _native.spherical_rows,
                 _native.polar_rows,
@@ -524,6 +526,7 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
                 )
             )
             or (i == 4 and function in (_native.cartesian_rows, _native.spherical_rows))
+            or (i == 6 and function is _native.cartesian_product)
             or (i >= 3 and function is _native.polar_rows and argument is not None)
             or (i == 0 and function in (_native.wrap_longitudes, _native.fits_decode_owned))
             or (i == 2 and function is _native.prepare_ccd)
