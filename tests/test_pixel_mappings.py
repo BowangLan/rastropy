@@ -631,3 +631,62 @@ def test_rotation_change_preempts_cached_output(monkeypatch):
             assert scope.fallbacks == 1 and scope.hits == 0
         assert execute(args) == baseline
         assert scope.hits == scope.stores == 1
+
+
+@pytest.mark.parametrize("first,second", [(0, 0), (0, 1), (1, 0), (1, 1)])
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+def test_direct_import_without_patching(first, second, frame):
+    import inspect
+    import pickle
+
+    from rastropy.wcs import WCS as Local
+    from rastropy.wcs import utils as local_utils
+    from rastropy.wcs.utils import pixel_to_pixel
+
+    orig = utils.pixel_to_pixel
+    assert pixel_to_pixel is local_utils.pixel_to_pixel and pixel_to_pixel is not orig
+    assert pickle.loads(pickle.dumps(pixel_to_pixel)) is pixel_to_pixel
+    assert inspect.signature(pixel_to_pixel) == inspect.signature(orig)
+    assert local_utils.__all__ == utils.__all__
+    for name in set(utils.__all__) - {"pixel_to_pixel"}:
+        assert getattr(local_utils, name) is getattr(utils, name)
+    types = (WCS, Local)
+    ha = wcs("TAN", frame, center=359.97).to_header()
+    hb = wcs("SIN", frame, center=0.01).to_header()
+    x, y = axes((258, 259))
+    expected = views(orig(WCS(ha), WCS(hb), x, y))
+    a, b = types[first](ha), types[second](hb)
+    with r.capture_dispatch() as audit:
+        actual = pixel_to_pixel(a, b, x, y)
+    assert views(actual) == expected
+    assert audit["wcs.pixel_to_pixel", "rust", "tiled mapping"] == 1
+    assert utils.pixel_to_pixel is orig
+    with r.use_backend("astropy"), r.capture_dispatch() as audit:
+        assert views(pixel_to_pixel(a, b, x, y)) == expected
+    assert not any(key[1] == "rust" for key in audit)
+    with r.accelerate_pixel_mappings() as scope:
+        pixel_to_pixel(WCS(ha), WCS(hb), x, y)
+        assert scope.projected == 1
+    assert utils.pixel_to_pixel is orig
+
+
+def test_direct_import_invalid_calls_and_hooks(monkeypatch):
+    from rastropy.wcs.utils import pixel_to_pixel
+
+    a, b = wcs(), wcs("SIN")
+    x, y = axes((65536,))
+
+    def error(fn, *args, **kwargs):
+        with pytest.raises(Exception) as failure:
+            fn(*args, **kwargs)
+        return type(failure.value), str(failure.value)
+
+    for args in [(), (a,), (a, b), (a, b, x), (a, b, x, y[:3])]:
+        assert error(pixel_to_pixel, *args) == error(utils.pixel_to_pixel, *args)
+    # For this two-axis WCS, Astropy ignores an extra pixel coordinate.
+    assert views(pixel_to_pixel(a, b, x, y, y)) == views(utils.pixel_to_pixel(a, b, x, y, y))
+    assert error(pixel_to_pixel, a, b, x, y, origin=1) == error(
+        utils.pixel_to_pixel, a, b, x, y, origin=1
+    )
+    monkeypatch.setattr(utils, "pixel_to_pixel", lambda *args: args)
+    assert pixel_to_pixel(a, b, x, y) == (a, b, x, y)

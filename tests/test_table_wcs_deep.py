@@ -149,6 +149,7 @@ if order == "astropy_first":
     snapshots = metadata([at, ao, aw])
     originals = (at.Table, at.QTable, ao.join, ao.unique, ao.vstack, aw.WCS)
 if order == "deep_first":
+    from rastropy.wcs.utils import pixel_to_pixel
     from rastropy.table.table import Table, QTable
     from rastropy.table.operations import join, unique, vstack
     from rastropy.wcs.wcs import WCS
@@ -168,6 +169,7 @@ import rastropy.table.table as dt
 import rastropy.table.operations as do
 import rastropy.wcs as rw
 import rastropy.wcs.wcs as dw
+import rastropy.wcs.utils as du
 import astropy
 import astropy.table.table as at
 import astropy.table.operations as ao
@@ -176,6 +178,9 @@ assert pathlib.Path(rastropy.__file__).resolve().is_relative_to(pathlib.Path(PAC
 assert dt.Table is rt.Table and dt.QTable is rt.QTable
 assert do.join is rt.join and do.unique is rt.unique and dw.WCS is rw.WCS
 assert do.vstack is rt.vstack and do.vstack.__wrapped__ is ao.vstack
+assert du is rw.utils and du.__spec__.name == "rastropy.wcs.utils"
+assert du.pixel_to_pixel.__wrapped__ is astropy.wcs.utils.pixel_to_pixel
+assert du.pixel_to_skycoord is astropy.wcs.utils.pixel_to_skycoord
 if originals is not None:
     assert (at.Table, at.QTable, ao.join, ao.unique, ao.vstack, aw.WCS) == originals
     assert snapshots == metadata([at, ao, aw])

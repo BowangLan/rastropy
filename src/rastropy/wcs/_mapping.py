@@ -209,9 +209,9 @@ def _plane(v):
     )
 
 
-def _ordinary(w):
+def _ordinary(w, local):
     return (
-        type(w) is WCS
+        (type(w) is WCS or type(w) is local)
         and type(w.wcs) is Wcsprm
         and not vars(w).keys() & set(_METHODS)
         and vars(w).get("_pixel_bounds") is None
@@ -221,14 +221,14 @@ def _ordinary(w):
     )
 
 
-def _key(a, b, x, y, checked):
+def _key(a, b, x, y, checked, *, local=None):
     if (
         not _plane(x)
         or not _plane(y)
         or x.shape != y.shape
         or not _bindings_ok()
-        or not _ordinary(a)
-        or not _ordinary(b)
+        or not _ordinary(a, local)
+        or not _ordinary(b, local)
         or a.wcs.radesys != b.wcs.radesys
     ):
         return None
