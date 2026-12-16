@@ -101,6 +101,8 @@ def native_cases():
         (_native.gaussian_stamps, [stamp, 2, 2]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
+        (_native.stddev_factor, [x, True]),
+        (_native.independent_stddev, [x, x, x, x, x**4, [16, 16]]),
         (_native.polynomial_jacobian, [np.ones(64), 0, 3, np.ones(64)]),
         (
             _native.downsample_gap_keep,
@@ -355,7 +357,11 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
         if isinstance(value, np.ndarray) and value.dtype.alignment > 1:
             invalid = args.copy()
             invalid[index] = unaligned(value)
+            if function is _native.stddev_factor:
+                assert function(*invalid) is False
+                continue
             if function in (
+                _native.independent_stddev,
                 _native.day_scaled,
                 _native.delta_fields,
                 _native.time_fields,

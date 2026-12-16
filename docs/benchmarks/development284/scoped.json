@@ -1,0 +1,52 @@
+{
+  "counts": {
+    "failed": 0,
+    "passed": 1045,
+    "skipped": 0
+  },
+  "dispatch": {
+    "errors": 23,
+    "fallback": 485,
+    "median": 4
+  },
+  "exit_code": 0,
+  "files": {
+    "test_ccddata.py": "5f23b52d82a0a0eb7345433860582a2067af32366b255ca5508783016b8bc24b",
+    "test_ccdproc.py": "9afeebbb649505882bcd57d11b6b39604bdb792c7ad52aa86e711c0b9e9415fa",
+    "test_cosmicray.py": "a149fd0d6c92948caa14d4eeb63b6dfebc26373dcb334c2190918dc635c82b81",
+    "test_ndarithmetic.py": "b53f94359db64a68c2f42e54b68ff4744e30a9ce14f4b8a7b35943da4aa4834c",
+    "test_nddata.py": "58a697c96c6b5d500a60fd45b22974b784817d2d1e62296f7e4ccfd96029de07",
+    "test_nduncertainty.py": "efdfde83989b92136eb3c156b6fbd6f6fdbc97797597e8f6c30300f6806877e0",
+    "test_wrapped_external_funcs.py": "2e9d4d20349b9c1b08cb434c623e52d2f108c0c4ee7105428fd771f2c86a0c0f"
+  },
+  "outcome_sha256": "d32824c3424e73bf891089a4e788222d772cdb7cfda31a0b785d2e5fc6eb681f",
+  "versions": {
+    "astropy": "7.2.4",
+    "ccdproc": "2.5.1",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0"
+  },
+  "warnings": [
+    [
+      "test_ccddata.py::test_read_wcs_not_creatable",
+      "runtest",
+      "astropy.wcs.wcs",
+      "FITSFixedWarning",
+      "RADECSYS= 'FK5 ' / The equatorial coordinate system \nthe RADECSYS keyword is deprecated, use RADESYSa."
+    ],
+    [
+      "test_ccddata.py::test_read_wcs_not_creatable",
+      "runtest",
+      "astropy.wcs.wcs",
+      "FITSFixedWarning",
+      "'unitfix' made the change 'Changed units:\n  'degree' -> 'deg'."
+    ],
+    [
+      "test_ccddata.py::test_read_wcs_not_creatable",
+      "runtest",
+      "astropy.wcs.wcs",
+      "FITSFixedWarning",
+      "'celfix' made the change 'Unmatched celestial axes'."
+    ]
+  ]
+}
