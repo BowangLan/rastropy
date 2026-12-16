@@ -75,6 +75,7 @@ def links(tracked):
         DOCS / "metadata-copies.md",
         DOCS / "time-offsets.md",
         BENCH / "development277/METHOD.md",
+        BENCH / "development277/BOUNDARIES.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",

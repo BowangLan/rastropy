@@ -59,6 +59,42 @@ def translated_edges():
         )
 
 
+def selection():
+    # Model a closed exposure [x-d,x+d] in exact mission elapsed seconds.
+    # The JD calculation is separately checked for every measured event.
+    x, lo, hi, d = z.Reals("x lo hi d")
+    ok = [d >= 0, lo < hi]
+    inside = z.And(x - d >= lo, x + d <= hi)
+    shrunk = z.And(x >= lo + d, x <= hi - d)
+    prove("Closed window equals membership in shrunk interval", ok, inside == shrunk)
+    prove("Short interval rejects every full window", [*ok, hi - lo < 2 * d], z.Not(inside))
+    prove("Exact fit admits only midpoint", [*ok, hi - lo == 2 * d], inside == (x == lo + d))
+    # An interval containing the window has started by x. No later
+    # disjoint interval can have started yet. Quantify over an arbitrary
+    # competing interval and over an arbitrary position in the event list.
+    later = z.Real("later")
+    prove(
+        "Unique last start at or before event", [*ok, inside, hi < later], z.And(lo <= x, x < later)
+    )
+    i, n, left, right = z.Ints("i n left right")
+    search = [
+        0 <= i,
+        i < n,
+        0 <= left,
+        left <= n,
+        0 <= right,
+        right <= n,
+        (i < left) == (x < lo + d),  # searchsorted(..., side="left")
+        (i < right) == (x <= hi - d),  # searchsorted(..., side="right")
+    ]
+    prove(
+        "Slice selects all and only complete windows",
+        [*ok, *search],
+        z.And(left <= i, i < right) == inside,
+    )
+
+
 if __name__ == "__main__":
     grid()
     translated_edges()
+    selection()

@@ -24,6 +24,13 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Check exact interval boundaries against stock Astropy and mission seconds
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development277
+          export PYTHONPATH="$PWD"
+          uv run --no-sync --locked python -B "$study/boundaries.py" | cmp - "$study/boundaries.json"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
       - name: Compare installed Astropy time tests against the accelerated scope
         if: matrix.python == '3.12'
         run: |

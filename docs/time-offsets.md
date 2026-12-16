@@ -84,3 +84,12 @@ inputs, all hidden state, tracing, custom descriptors, allocation failures,
 warning stack depth, floating-point flags or externally modified registries.
 Unsupported combinations, including masked dates and quantities with
 unrecognized units, retain the Astropy operator.
+
+## Interval boundaries
+
+[Exact edge cases in synthetic photon data](benchmarks/development277/BOUNDARIES.md)
+show why the order of operations matters. Computing an endpoint by
+shifting a UTC date and computing it from elapsed seconds can give
+slightly different two-part dates. On the pinned stack, even a difference
+under five picoseconds can change an inclusive comparison. Both Astropy
+and the Rust scope reproduced that decision.
