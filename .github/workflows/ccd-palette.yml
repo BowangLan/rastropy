@@ -24,6 +24,12 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
+      - name: Record the checkout and check benchmark inputs before building
+        run: |
+          git diff --exit-code HEAD
+          git rev-parse HEAD
+          sha256sum "$STUDY/METHOD.md" "$STUDY/run.py" "$STUDY/measure.sh" \
+            rust/src/spatial_median/palette.rs src/rastropy/_ccd_median.py
       - name: Compare two optimized builds and two stock processes per round
         run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/ccd" "${{ matrix.task }}"
       - name: Record checksums and public measurements

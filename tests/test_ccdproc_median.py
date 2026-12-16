@@ -368,3 +368,31 @@ def test_palette_cleaning_preserves_ccd_instances_and_repeated_results(kind):
         assert ctx.resolved_windows == 0
     assert ctx.restored and cp.cosmicray_median is original
     assert state(frame) == before
+
+
+def test_warning_as_error_after_filter_does_not_count_an_incomplete_call():
+    data = np.random.default_rng(456).integers(0, 120, size=(256, 512)).astype("f8")
+    data[:14, :14] = 70.0
+    data[0, 0] = np.nextafter(70.0, np.inf)
+    saved = state(data)
+    original = cp.cosmicray_median
+
+    def failure():
+        with warnings.catch_warnings(), pytest.raises(RuntimeWarning) as err:
+            warnings.simplefilter("error")
+            cp.cosmicray_median(data, error_image=0.0, mbox=11, rbox=11)
+        return type(err.value), err.value.args
+
+    def counts():
+        return ctx.spatial_medians, ctx.palette_medians, ctx.resolved_windows
+
+    expected = failure()
+    with r.accelerate_ccdproc() as ctx:
+        assert failure() == expected
+        assert counts() == (0, 0, 0)
+        cp.median_filter(data, size=11)
+        previous = counts()
+        assert previous[0] == 1
+        assert failure() == expected
+        assert counts() == previous
+    assert ctx.restored and cp.cosmicray_median is original and state(data) == saved

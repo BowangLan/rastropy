@@ -38,7 +38,7 @@ def _side(v):
     return type(v) is int and 3 <= v <= 15 and v % 2 == 1
 
 
-def _plane(scope, a, size):
+def _plane(a, size):
     if (
         type(a) is not np.ndarray
         or a.ndim != 2
@@ -60,13 +60,10 @@ def _plane(scope, a, size):
     if result is None:
         return None
     filtered, resolved = result
-    if resolved is not None:
-        scope.palette_medians += 1
-        scope.resolved_windows += resolved
-    return filtered.astype(a.dtype, copy=False)
+    return filtered.astype(a.dtype, copy=False), resolved
 
 
-def _median(scope, /, data, *args, **kwargs):
+def _median(data, *args, **kwargs):
     if len(args) == 1 and not kwargs:
         size = args[0]
     elif not args and kwargs.keys() == {"size"}:
@@ -86,14 +83,15 @@ def _median(scope, /, data, *args, **kwargs):
         if type(data.meta) not in (dict, OrderedDict):
             return None
         meta = data.meta.copy()
-        out = _plane(scope, data.data, size)
+        out = _plane(data.data, size)
         if out is not None:
-            return CCDData(out, meta=meta, unit=data.unit)
+            filtered, resolved = out
+            return CCDData(filtered, meta=meta, unit=data.unit), resolved
         return None
-    return _plane(scope, data, size)
+    return _plane(data, size)
 
 
-def _cosmic(scope, /, ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
+def _cosmic(ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
     # CCDProc handles CCDData itself. Its recursive call reaches this ndarray
     # path after uncertainty and shape checks and before the CCD copy and mask merge.
     if (
@@ -117,9 +115,10 @@ def _cosmic(scope, /, ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
         )
     ):
         return None
-    median = _plane(scope, ccd, mbox)
-    if median is None:
+    out = _plane(ccd, mbox)
+    if out is None:
         return None
+    median, resolved = out
     error = ccd.std() if error_image is None else error_image
     flagged = (ccd - median) / error > thresh
     if gbox > 0:
@@ -130,7 +129,7 @@ def _cosmic(scope, /, ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
         # That strips the new mask, yielding exactly the original data.
         # Both sizes and all the other filter arguments are then identical.
         cleaned[flagged] = median[flagged]
-    return cleaned, flagged
+    return (cleaned, flagged), resolved
 
 
 def _binding(name, implementation, scope, active):
@@ -166,9 +165,15 @@ def _binding(name, implementation, scope, active):
             except TypeError:
                 pass
             else:
-                result = implementation(scope, *bound.args, **bound.kwargs)
-                if result is not None:
+                answer = implementation(*bound.args, **bound.kwargs)
+                if answer is not None:
+                    # The residual division can raise after the filter has
+                    # run. Count only completed calls in all three fields.
+                    result, resolved = answer
                     scope.spatial_medians += 1
+                    if resolved is not None:
+                        scope.palette_medians += 1
+                        scope.resolved_windows += resolved
                     record_dispatch("ccdproc." + name, "rust", "reflected spatial median")
                     return result
         return original(*args, **kwargs)
