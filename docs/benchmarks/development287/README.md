@@ -153,7 +153,9 @@ do
 done
 ```
 
-To repeat the additional fourteen-image check, continue with
+The [archive reader](../development236/inputs.py) extracts the fourteen
+detectors and checks them against the [image manifest](../development236/inputs.json).
+Continue in the same shell to compare the full detector set.
 
 ```sh
 curl -fLsS --retry 2 'https://zenodo.org/records/3254683/files/example-cryo-LFC.tar.bz2?download=1' -o "$out/lfc.tar.bz2"

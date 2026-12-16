@@ -182,7 +182,8 @@ jobs:
           consumer=docs/benchmarks/development267/consumer
           export PYTHONPATH="$PWD/src:$PWD"
           bash -n "$study/measure.sh"
-          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync ruff check "$study"/*.py docs/benchmarks/development236/inputs.py
+          uv run --locked --no-sync --project "$consumer" python -B -c 'import docs.benchmarks.development287.detectors'
           uv run --locked --no-sync --project "$consumer" python -B "$study/boundaries.py" | cmp - "$study/boundaries.json"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/verify.py"

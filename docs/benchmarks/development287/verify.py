@@ -9,6 +9,8 @@ from run import ARMS, BLOCKS, HERE, PRIOR, RESOLVED, SOURCES, batches, canonical
 
 from benchmarks import ccd_reduction as c
 from benchmarks.lfc_fits import PINS
+from docs.benchmarks.development236.inputs import DIGEST, NAMES
+from docs.benchmarks.development267.frame import ARCHIVE
 from docs.benchmarks.development275.schedule import ENV, ROOT, orders, require, sha
 
 INITIAL = "fdaba74aeccf3e7a1849c90824b923335546b5c7"
@@ -196,6 +198,7 @@ def independent():
             "boundary layout",
         )
     a, b = local("detectors-stock"), local("detectors-scoped")
+    require(DIGEST == ARCHIVE and NAMES == sorted(PINS), "detector extraction manifest")
     require(len(PINS) == 14 and b["records"].keys() == PINS.keys(), "detector set")
     for name, row in b["records"].items():
         route = row.pop("route")
