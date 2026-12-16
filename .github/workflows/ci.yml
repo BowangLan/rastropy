@@ -24,6 +24,12 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Check day rounding, broadcasting and both date components
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development282
+          PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/domain.py" | cmp - "$study/domain.json"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
       - name: Verify the lensing, Hubble and SDSS timing records
         run: |
           study=docs/benchmarks/development281

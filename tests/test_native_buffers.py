@@ -186,6 +186,7 @@ def native_cases():
         (_native.time_fields, [np.full(256, dt.datetime(2001, 1, 1))]),
         (_native.epoch_offsets, [jd1.view("u8"), (2451545.0, 0.0), 86400, False, False]),
         (_native.time_scale, [jd1, jd2, 2461382, np.full(4, 37.0), "taiutc"]),
+        (_native.day_scaled, [jd1, jd2, np.full(256, 2.0), 2]),
         (_native.exposure_index, [jd1, jd2]),
         (
             _native.exposure_subset,
@@ -355,6 +356,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
             invalid = args.copy()
             invalid[index] = unaligned(value)
             if function in (
+                _native.day_scaled,
                 _native.delta_fields,
                 _native.time_fields,
                 _native.delta_objects,
@@ -412,6 +414,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
     }
     assert covered == exported - {
         "build_info",
+        "day_scalar",  # Three floats and an operation code.
         "UnitNamespace",  # Only accepts dicts, as checked below.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
@@ -425,6 +428,14 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+@pytest.mark.parametrize("position", range(4))
+def test_day_scalar_rejects_vectors(position):
+    args = [1.0, 0.0, 2.0, 2]
+    args[position] = unaligned(np.arange(16, dtype=np.float64))
+    with pytest.raises(TypeError):
+        _native.day_scalar(*args)
 
 
 def test_hubble_scales_rejects_vectors():
