@@ -50,23 +50,96 @@ struct Change {
     bin: Bin,
 }
 
+// Bound direct indexing to about half a MiB per worker. Very long periods
+// still sort occupied indices, with no allocation proportional to the period.
+const MAP_LIMIT: usize = 32_768;
+
+fn sparse_grid(wrap: usize, samples: usize, pad: usize) -> bool {
+    wrap > pad && wrap >= samples * if wrap <= MAP_LIMIT { 8 } else { 32 }
+}
+
+#[derive(Default)]
+struct Occupied {
+    bins: Vec<Bin>,
+    words: Vec<u64>,
+    pages: Vec<u64>,
+}
+
+impl Occupied {
+    fn bytes(count: usize) -> usize {
+        count * std::mem::size_of::<Bin>()
+            + (count.div_ceil(64) + count.div_ceil(4096)) * std::mem::size_of::<u64>()
+    }
+
+    fn new(count: usize) -> Self {
+        Self {
+            bins: vec![Bin::default(); count],
+            words: vec![0; count.div_ceil(64)],
+            pages: vec![0; count.div_ceil(4096)],
+        }
+    }
+
+    fn collect(
+        &mut self,
+        ids: &[i32],
+        weighted: &[Bin],
+        wrap: usize,
+        last: usize,
+        changes: &mut Vec<Change>,
+    ) -> Option<()> {
+        // Bin zero is a sentinel. Accumulate duplicates in the exact
+        // input order, including the first addition to positive zero.
+        let mut valid = true;
+        for (&id, point) in ids.iter().zip(weighted) {
+            let Some(pos) = (id as u32 as usize).checked_add(1).filter(|&p| p <= last) else {
+                valid = false;
+                break;
+            };
+            if pos < wrap || pos == last {
+                self.bins[pos].add(point);
+                self.words[pos >> 6] |= 1u64 << (pos & 63);
+                self.pages[pos >> 12] |= 1u64 << ((pos >> 6) & 63);
+            }
+        }
+        // Emit in increasing position order. Drain even after an invalid
+        // input so a later, shorter period cannot see any stale entries.
+        for (page, page_bits) in self.pages.iter_mut().enumerate() {
+            let mut active = std::mem::take(page_bits);
+            while active != 0 {
+                let index = (page << 6) + active.trailing_zeros() as usize;
+                active &= active - 1;
+                let mut bits = std::mem::take(&mut self.words[index]);
+                while bits != 0 {
+                    let position = (index << 6) + bits.trailing_zeros() as usize;
+                    bits &= bits - 1;
+                    changes.push(Change {
+                        position,
+                        bin: std::mem::take(&mut self.bins[position]),
+                    });
+                }
+            }
+        }
+        valid.then_some(())
+    }
+}
+
 #[derive(Default)]
 struct Sparse {
     keys: Vec<u64>,
     changes: Vec<Change>,
+    occupied: Occupied,
 }
 
 impl Sparse {
-    fn new(samples: usize, pad: usize) -> Self {
+    fn new(samples: usize, pad: usize, count: usize) -> Self {
         Self {
             keys: Vec::with_capacity(samples),
             changes: Vec::with_capacity(samples + pad + 2),
+            occupied: Occupied::new(count),
         }
     }
 
-    fn build(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, pad: usize) -> Option<()> {
-        debug_assert!(wrap > pad);
-        let last = wrap + pad;
+    fn sort(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, last: usize) -> Option<()> {
         self.keys.clear();
         for (row, &id) in ids.iter().enumerate() {
             let position = (id as u32 as usize).checked_add(1)?;
@@ -82,11 +155,6 @@ impl Sparse {
         }
         self.keys.sort_unstable();
         let changes = &mut self.changes;
-        changes.clear();
-        changes.push(Change {
-            position: 0,
-            bin: Bin::default(),
-        });
         for &key in &self.keys {
             let position = (key >> 32) as usize;
             if changes.last()?.position != position {
@@ -97,6 +165,24 @@ impl Sparse {
             }
             changes.last_mut()?.bin.add(&weighted[key as u32 as usize]);
         }
+        Some(())
+    }
+
+    fn build(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, pad: usize) -> Option<()> {
+        debug_assert!(wrap > pad);
+        let last = wrap + pad;
+        self.changes.clear();
+        self.changes.push(Change {
+            position: 0,
+            bin: Bin::default(),
+        });
+        if last < self.occupied.bins.len() {
+            self.occupied
+                .collect(ids, weighted, wrap, last, &mut self.changes)?;
+        } else {
+            self.sort(ids, weighted, wrap, last)?;
+        }
+        let changes = &mut self.changes;
         let tail = if changes.last()?.position == last {
             changes.pop()
         } else {
@@ -154,7 +240,9 @@ impl Sparse {
                 // losing pair before looking for its first feasible width.
                 let w = end.bin.weight - before.bin.weight;
                 let y = end.bin.flux - before.bin.flux;
-                let h = w * bound.mean - y;
+                // Only positive depths can beat a positive bound. The
+                // rounding allowance also covers a residual of the wrong sign.
+                let h = (w * bound.mean - y).max(0.0);
                 if h * h < w * (target.0 - w * target.1) {
                     continue;
                 }
@@ -314,7 +402,7 @@ impl Grid {
         let mut i = 0;
         // Two unaligned loads span four repr(C) bins at each end.
         // The caller guarantees width < count <= self.bins.len().
-        while i + 4 <= n {
+        let screen = |i: usize, target: (__m256d, __m256d)| {
             let p = self.bins.as_ptr();
             let a = _mm256_sub_pd(
                 _mm256_loadu_pd(p.add(i + width).cast()),
@@ -330,18 +418,38 @@ impl Grid {
             let left = _mm256_mul_pd(diff, diff);
             let right = _mm256_mul_pd(w, _mm256_fnmadd_pd(w, target.1, target.0));
             let valid = _mm256_cmp_pd::<_CMP_GE_OQ>(w, _mm256_set1_pd(f64::EPSILON));
-            let bits = _mm256_movemask_pd(_mm256_and_pd(
+            _mm256_movemask_pd(_mm256_and_pd(
                 valid,
                 _mm256_cmp_pd::<_CMP_GE_OQ>(left, right),
-            ));
+            )) as u32
+        };
+        let visit = |i: usize, bits: u32, peak: &mut Peak| {
+            // Each unpack interleaves [0,2,1,3]. Restore chronological
+            // order in every nibble before visiting the surviving starts.
+            let mut mask = (bits & 0x9999) | ((bits & 0x2222) << 1) | ((bits & 0x4444) >> 1);
+            while mask != 0 {
+                self.consider::<LIKELIHOOD>(i + mask.trailing_zeros() as usize, width, peak);
+                mask &= mask - 1;
+            }
+        };
+        // Test four groups against the incumbent on entry. A later,
+        // higher incumbent can only make an already rejected score lose.
+        // Packing the four masks keeps one branch per sixteen windows.
+        while i + 16 <= n {
+            let mut bits = 0;
+            for group in 0..4 {
+                bits |= screen(i + 4 * group, target) << (4 * group);
+            }
             if bits != 0 {
-                // Unpack interleaves 128-bit lanes as [0,2,1,3]. Undo
-                // this order before testing possible winners or equal scores.
-                let mut mask = (bits & 9) | ((bits & 2) << 1) | ((bits & 4) >> 1);
-                while mask != 0 {
-                    self.consider::<LIKELIHOOD>(i + mask.trailing_zeros() as usize, width, peak);
-                    mask &= mask - 1;
-                }
+                visit(i, bits, peak);
+                target = threshold(peak.score);
+            }
+            i += 16;
+        }
+        while i + 4 <= n {
+            let bits = screen(i, target);
+            if bits != 0 {
+                visit(i, bits, peak);
                 target = threshold(peak.score);
             }
             i += 4;
@@ -359,12 +467,38 @@ unsafe fn fold(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
     use std::arch::x86_64::*;
     let p = _mm256_set1_pd(period);
     let delta = _mm256_set1_pd(step);
+    // For positive d the widened reciprocals straddle the exact
+    // reciprocal even after rounding. Monotonicity of binary64 rounding
+    // then brackets the quotient, including in the subnormal range.
+    let bracket = |d: f64| {
+        const MARGIN: f64 = 1.0 / (1_u64 << 49) as f64;
+        let reciprocal = 1.0 / d;
+        (
+            _mm256_set1_pd(reciprocal * (1.0 - MARGIN)),
+            _mm256_set1_pd(reciprocal * (1.0 + MARGIN)),
+        )
+    };
+    let (cycle_lo, cycle_hi) = bracket(period);
+    let (bin_lo, bin_hi) = bracket(step);
     // Exact chunks guarantee four readable doubles and four writable i32s.
     for (times, ids) in t.chunks_exact(4).zip(indices.chunks_exact_mut(4)) {
         let x = _mm256_loadu_pd(times.as_ptr());
-        let cycle = _mm256_floor_pd(_mm256_div_pd(x, p));
-        let phase = _mm256_sub_pd(x, _mm256_mul_pd(p, cycle));
-        let bin = _mm256_cvttpd_epi32(_mm256_div_pd(phase, delta));
+        let c = _mm256_floor_pd(_mm256_mul_pd(x, cycle_lo));
+        let upper = _mm256_mul_pd(x, cycle_hi);
+        // c is in [0, 10^13], so c + 1 is exact.
+        let crossed = _mm256_cmp_pd::<_CMP_GE_OQ>(upper, _mm256_add_pd(c, _mm256_set1_pd(1.0)));
+        let phase = _mm256_sub_pd(x, _mm256_mul_pd(p, c));
+        let low = _mm256_cvttpd_epi32(_mm256_mul_pd(phase, bin_lo));
+        let high = _mm256_cvttpd_epi32(_mm256_mul_pd(phase, bin_hi));
+        let same = _mm_movemask_epi8(_mm_cmpeq_epi32(low, high));
+        let bin = if (_mm256_movemask_pd(crossed) | (same ^ 0xffff)) == 0 {
+            low
+        } else {
+            // Replay both divisions for the whole group if either decision is ambiguous.
+            let cycle = _mm256_floor_pd(_mm256_div_pd(x, p));
+            let phase = _mm256_sub_pd(x, _mm256_mul_pd(p, cycle));
+            _mm256_cvttpd_epi32(_mm256_div_pd(phase, delta))
+        };
         _mm_storeu_si128(ids.as_mut_ptr().cast(), bin);
     }
     let end = t.len() / 4 * 4;
@@ -451,20 +585,25 @@ fn search<const LIKELIHOOD: bool>(
     }
     // Small grids are cheaper to fill linearly. Decisions are independent
     // for each period, including in interleaved and parallel searches.
-    let sparse = |wrap: usize| wrap > oversample && wrap >= 32 * t.len();
+    let sparse = |wrap: usize| sparse_grid(wrap, t.len(), oversample);
     let mut size = 0;
+    let mut map_size = 0;
     let mut any_sparse = false;
     for &p in periods {
         let wrap = (p / step).ceil() as usize;
         if sparse(wrap) {
             any_sparse = true;
+            if wrap <= MAP_LIMIT {
+                map_size = map_size.max(wrap + oversample + 1);
+            }
         } else {
             size = size.max(wrap + oversample + 1);
         }
     }
     let mut scratch = size * std::mem::size_of::<Bin>() + t.len() * std::mem::size_of::<i32>();
     if any_sparse {
-        scratch += t.len() * std::mem::size_of::<u64>()
+        scratch += Occupied::bytes(map_size)
+            + t.len() * std::mem::size_of::<u64>()
             + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
     }
     let weighted: Vec<_> = y
@@ -499,7 +638,7 @@ fn search<const LIKELIHOOD: bool>(
             total_weight,
         };
         let mut events = if any_sparse {
-            Sparse::new(t.len(), oversample)
+            Sparse::new(t.len(), oversample, map_size)
         } else {
             Sparse::default()
         };
@@ -687,6 +826,118 @@ pub(crate) fn bls_likelihood<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn grid_selection_and_workspace() {
+        assert!(!sparse_grid(511, 64, 10));
+        assert!(sparse_grid(512, 64, 10));
+        assert!(!sparse_grid(64, 2, 64));
+        assert!(sparse_grid(MAP_LIMIT, 4096, 64));
+        assert!(!sparse_grid(MAP_LIMIT + 1, 4096, 64));
+        assert!(sparse_grid(4096 * 32, 4096, 64));
+        assert_eq!(Occupied::bytes(0), 0);
+        assert_eq!(Occupied::bytes(MAP_LIMIT + 65), 32833 * 16 + (514 + 9) * 8);
+    }
+
+    #[test]
+    fn bitmap_matches_sort_and_clears_across_pages() {
+        let mut mapped = Sparse::new(128, 64, MAP_LIMIT + 65);
+        let mut ordered = Sparse::new(128, 64, 0);
+        for wrap in [32768, 4096, 65, 128, 8193, 4097, 32768] {
+            for pad in [64, 1, 7, 63] {
+                let last = wrap + pad;
+                let mut ids: Vec<_> = [
+                    1,
+                    2,
+                    63,
+                    64,
+                    65,
+                    127,
+                    128,
+                    4095,
+                    4096,
+                    4097,
+                    8191,
+                    8192,
+                    8193,
+                    wrap - 1,
+                    wrap,
+                    last - 1,
+                    last,
+                ]
+                .into_iter()
+                .filter(|&p| p <= last)
+                .map(|p| p as i32 - 1)
+                .collect();
+                ids.reverse();
+                let ids = ids.repeat(4);
+                let points: Vec<_> = (0..ids.len())
+                    .map(|i| Bin {
+                        flux: [1e30, 1.0, -1e30, -0.0][i / (ids.len() / 4)],
+                        weight: [1e30, 1., 0.25][i % 3],
+                    })
+                    .collect();
+                let snapshot = |s: &mut Sparse| {
+                    s.build(&ids, &points, wrap, pad).unwrap();
+                    s.changes
+                        .iter()
+                        .map(|c| (c.position, c.bin.flux.to_bits(), c.bin.weight.to_bits()))
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(snapshot(&mut mapped), snapshot(&mut ordered));
+                assert!(mapped
+                    .occupied
+                    .bins
+                    .iter()
+                    .all(|v| v.flux.to_bits() == 0 && v.weight.to_bits() == 0));
+                assert!(mapped
+                    .occupied
+                    .words
+                    .iter()
+                    .chain(&mapped.occupied.pages)
+                    .all(|&v| v == 0));
+            }
+        }
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn bracketed_fold_matches_division_at_edges_and_tails() {
+        if !is_x86_feature_detected!("avx2") {
+            return;
+        }
+        for (period, step) in [
+            (1.00000000001e-6, 1e-6 / 64.),
+            (17.02349, 1. / 2880.),
+            (1.0, 1e-6),
+            (300., 0.005),
+            (1e12, 1e6),
+        ] {
+            let mut t = vec![0., -0., f64::from_bits(1), f64::MIN_POSITIVE, 1e7];
+            for cycle in [0., 1., 11., 1023., 1e6, 1e12] {
+                for k in 0..=512 {
+                    let x: f64 = cycle * period + k as f64 * step;
+                    if x > 0. && x < 1e7 {
+                        t.extend([
+                            f64::from_bits(x.to_bits() - 1),
+                            x,
+                            f64::from_bits(x.to_bits() + 1),
+                        ]);
+                    }
+                }
+            }
+            for start in 0..4 {
+                let times = &t[start..];
+                let mut scalar = vec![0; times.len()];
+                let mut simd = vec![0; times.len()];
+                fold_scalar(times, period, step, &mut scalar);
+                // SAFETY: AVX2 checked above, equal input and output lengths.
+                unsafe { fold(times, period, step, &mut simd) };
+                assert_eq!(scalar, simd);
+            }
+        }
+    }
+
     #[test]
     fn subnormal_squared_snr_does_not_suppress_a_better_later_lane() {
         let t: Vec<_> = (0..32).map(|i| i as f64 / 8.).collect();
@@ -752,7 +1003,7 @@ mod tests {
             let previous = bins[i - 1];
             bins[i].add(&previous);
         }
-        let mut events = Sparse::new(ids.len(), pad);
+        let mut events = Sparse::new(ids.len(), pad, count);
         events.build(ids, weighted, wrap, pad).unwrap();
         for (i, bin) in bins.iter().enumerate() {
             let prefix = events
@@ -804,7 +1055,7 @@ mod tests {
 
     #[test]
     fn dense_cluster_exhausts_pair_budget() {
-        let mut events = Sparse::new(100, 2);
+        let mut events = Sparse::new(100, 2, 0);
         let ids: Vec<_> = (0..100).collect();
         let samples = [Bin {
             flux: 1.0,
@@ -856,7 +1107,7 @@ mod tests {
 
     #[test]
     fn reject_invalid_sparse_indices_and_reset_scratch() {
-        let mut events = Sparse::new(3, 1);
+        let mut events = Sparse::new(3, 1, 102);
         let weighted = [Bin {
             flux: -1.0,
             weight: 2.0,

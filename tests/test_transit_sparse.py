@@ -38,14 +38,14 @@ def compare(args, likelihood):
 @pytest.mark.parametrize("pad", [1, 2, 7, 32, 64])
 @pytest.mark.parametrize("kind", ["zero", "repeated", "clustered", "irregular"])
 def test_mixed_grids_and_ties(likelihood, pad, kind):
-    # A single period call alternates between both sides of 32 bins per
+    # A single period call alternates between both sides of 8 bins per
     # sample. Reused scratch must not carry state between these periods.
     n = 64
     rng = np.random.default_rng(517)
     t = rng.uniform(0, 110, n)
     y = rng.standard_normal(n)
     w = rng.uniform(0.5, 3, n)
-    period = 32 * n / 64
+    period = 8 * n / 64
     if kind == "zero":
         y.fill(-0.0)
     elif kind == "repeated":
@@ -226,14 +226,14 @@ def test_sparse_interleaved_workers():
         assert a.tobytes() == b.tobytes()
 
 
-def mixed_grid(case):
+def mixed_grid(case, ratio=32):
     rng = np.random.default_rng([20261221, case])
     n = int(rng.integers(32, 113))
     pad = (1, 2, 7, 10, 31, 64)[case % 6]
     step = 2.0 ** int(rng.integers(-19, 1))
-    transition = 32 * n
-    # At the exact lower endpoint ceil(g-1) is still dense. Its next
-    # float is sparse. Repeat periods after switching representations.
+    transition = ratio * n
+    # Test both the new cutoff and the original set of 32:1 probes.
+    # At 8:1, ceil(g-1) is dense and its next float is sparse.
     periods = step * np.array(
         [
             transition - 1,
@@ -276,14 +276,15 @@ def mixed_grid(case):
 
 
 @pytest.mark.parametrize("likelihood", [True, False])
-def test_read_only_inputs_across_sparse_cutoff(likelihood):
+@pytest.mark.parametrize("ratio", [8, 32])
+def test_read_only_inputs_across_sparse_cutoff(likelihood, ratio):
     # Astropy initializes the objective to -inf. When a period has no
     # valid window, other output slots can be unspecified. Inspect the
     # objective alone in that case and require whole-call delegation.
     original = methods.bls_impl
     with r.accelerate_transit_search(workers=1) as scope:
         for case in range(1024):
-            args = mixed_grid(case)
+            args = mixed_grid(case, ratio)
             before = [(v.flags.num, v.tobytes()) for v in args[:5]]
             accepted, declined = scope.accepted, scope.declined
             ref = original(*args, likelihood)
@@ -366,3 +367,54 @@ def test_abandoned_sparse_search_discards_the_incumbent(likelihood):
     y[-36:] = -2.0
     p = np.linspace(4, 5, 8)
     compare((t, y, np.ones_like(t), p, np.array([1, 100, 160]) / 4096, 1), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("oversample", [1, 7, 64])
+@pytest.mark.parametrize("tail", range(8))
+def test_reuse_after_changing_grid_and_padding(likelihood, oversample, tail):
+    n = 64 + tail
+    rng = np.random.default_rng(2_830_000 + n)
+    # Either side of a word, page and map boundary, with repeated visits.
+    t = np.resize([0, 1, 62, 63, 64, 65, 4094, 4095, 4096, 8191, 32767, 32768], n).astype(float)
+    t[32:] = rng.uniform(0, 65536, n - 32)
+    y = rng.normal(size=n)
+    y[:24] = np.resize([1e16, -1e16, 0.25, -0.5], 24)
+    w = rng.uniform(0.125, 2.0, n)
+    p = np.array([8 * n - 1, 4095, 32768, 32769, 8 * n, 128, 65536, 4096, 8 * n - 1, 4097], float)
+    durations = np.array([oversample, 65, 76, 80, 99], float)
+    for order in ([0, 1, 2, 3, 4], [4, 1, 0, 2, 3]):
+        compare((t, y, w, p, durations[order], oversample), likelihood)
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("lane", range(16))
+def test_first_peak_in_every_mask_position(likelihood, lane):
+    # Consecutive one-bin dips set equal maxima. Reversing the middle
+    # two lanes of a SIMD group would choose a later transit.
+    t = np.arange(96, dtype=np.float64)
+    y = np.ones_like(t)
+    y[lane : lane + 2] = -1
+    periods = np.arange(112, 128, dtype=np.float64)
+    args = t, y, np.ones_like(t), periods, np.array([1.0]), 1
+    compare(args, likelihood)
+    fields = _native.bls_likelihood(*args, likelihood)
+    np.testing.assert_array_equal(fields[4], np.full_like(periods, lane + 0.5))
+
+
+@pytest.mark.parametrize("likelihood", [True, False])
+@pytest.mark.parametrize("step", [1e-6, 1.0 / 2880, 0.005, 1.25])
+def test_cycle_and_phase_boundaries(likelihood, step):
+    periods = np.array([127, 256, 513, 1023, 1024, 4096, 32768, 32769], float) * step
+    times = [0.0, 1e7, np.nextafter(0.0, 1.0), -0.0]
+    for p in periods:
+        for cycle in (1, 13, int(1e7 / p) - 1):
+            for k in (0, 1, 3, 40):
+                x = p * cycle + k * step
+                times.extend([np.nextafter(x, 0), x, np.nextafter(x, np.inf)])
+    t = np.array(times)
+    rng = np.random.default_rng(991)
+    y = rng.normal(size=len(t))
+    weights = rng.uniform(0.25, 2.0, len(t))
+    d = step * np.array([1.0, 10.0, 22.0])
+    compare((t, y, weights, periods, d, 1), likelihood)
