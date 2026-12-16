@@ -117,6 +117,8 @@ def links(tracked):
         BENCH / "development285/PROOF.md",
         BENCH / "development285/README.md",
         BENCH / "development285/REPORT.md",
+        BENCH / "development285/REPLAY.md",
+        BENCH / "development285/GUARD.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -167,6 +169,7 @@ def reports(tracked):
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_m17(tracked, edition["m17"], project, selected)
     check_m17_mapping(tracked, edition["m17_mapping"], project, edition["m17"])
+    check_m17_mapping(tracked, edition["m17_guard"], project, edition["m17"], guard=True)
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -446,12 +449,12 @@ def check_m17(tracked, edition, project, selected):
     check(not project["qualified_100x_vote"], "M17 vote")
 
 
-def check_m17_mapping(tracked, edition, project, history):
+def check_m17_mapping(tracked, edition, project, history, *, guard=False):
     """Recompute round ratios for the same full source and recorded science outputs."""
     from statistics import median
 
-    result = project["mapping_replay"]
-    path = BENCH / "development285/super.json"
+    result = project["guard_replay" if guard else "mapping_replay"]
+    path = BENCH / "development285" / ("guard-super.json" if guard else "super.json")
     check(path in tracked and path == ROOT / edition["path"], "mapping measurements")
     check(sha(path) == edition["sha256"] and result["measurements"] == edition["path"], "M17 hash")
     data = load(path)["super"]
@@ -485,13 +488,18 @@ def check_m17_mapping(tracked, edition, project, history):
     times = {a: [v[a]["mosaic"]["wall"] for v in visits] for a in visits[0]}
     seconds = {k: median(t) / 1e9 for k, t in times.items()}
     check(result["median_seconds"] == seconds, "M17 times")
-    for key, a, b in (
-        ("stock", "stock", "current"),
-        ("previous", "previous", "current"),
-        ("control", "stock", "control"),
+    for interval, (key, a, b) in zip(
+        result["intervals"],
+        (
+            ("stock", "stock", "current"),
+            ("previous", "previous", "current"),
+            ("control", "stock", "control"),
+        ),
+        strict=True,
     ):
         ratio = median(x / y for x, y in zip(times[a], times[b], strict=True))
-        check(result["ratios"][key] == ratio, "M17 paired ratio")
+        check(result["ratios"][key] == interval["ratio"] == ratio, "M17 paired ratio")
+        check(interval["low"] <= ratio <= interval["high"], "M17 interval")
     check(result["ratios"]["stock"] < 100 and not project["qualified_100x_vote"], "M17 vote")
 
 

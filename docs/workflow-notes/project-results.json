@@ -116,9 +116,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "All 36 full-guide workers matched the historical stock record, including six arrays and three renders. Full behavioral parity and hidden state remain unproved.",
+      "parity": "Both runs matched the historical stock record across 72 full-guide workers, including six arrays and three renders. Hidden state and full behavioral parity remain unproved.",
       "native_dispatch": "Eight complete checked pixel mappings stored and sixteen Rust hits per full guide. Science images are interpolated separately.",
-      "end_to_end_speed": "1.711× over stock and 1.240× over previous public WCS reuse in eight paired rounds. Stable stock control. Below 100×.",
+      "end_to_end_speed": "After the frame fix, 1.737× over stock and 1.241× over previous WCS reuse in eight paired rounds. Stable stock control. Below 100×.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -161,7 +161,65 @@
           "stock": 1.7106672749677436,
           "previous": 1.2401816268155264,
           "control": 1.00136227618666
-        }
+        },
+        "intervals": [
+          {
+            "ratio": 1.7106672749677436,
+            "low": 1.6951215588409523,
+            "high": 1.748613496657518,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.2401816268155264,
+            "low": 1.2305267858658144,
+            "high": 1.2557632458335068,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.00136227618666,
+            "low": 0.9988614381235565,
+            "high": 1.0138323346170226,
+            "decision": "Stable"
+          }
+        ]
+      },
+      "guard_replay": {
+        "measurements": "docs/benchmarks/development285/guard-super.json",
+        "timed_commit": "e9e6ca709b06a7653e75f9d90a83184129faacba",
+        "previous_commit": "012dae8ea3440d4d0eddfb11b352d8f21613772b",
+        "rounds": 8,
+        "peak_bytes": 134826336,
+        "median_seconds": {
+          "stock": 13.182762205,
+          "control": 13.1573677055,
+          "previous": 9.4185452935,
+          "current": 7.574507181
+        },
+        "ratios": {
+          "stock": 1.7373191079542154,
+          "previous": 1.2413988162044922,
+          "control": 1.0031421828088087
+        },
+        "intervals": [
+          {
+            "ratio": 1.7373191079542154,
+            "low": 1.7127515893932577,
+            "high": 1.7469057170327829,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.2413988162044922,
+            "low": 1.2251315014195336,
+            "high": 1.24861510873978,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0031421828088087,
+            "low": 0.99815133503388,
+            "high": 1.0060855483731759,
+            "decision": "Stable"
+          }
+        ]
       }
     },
     {

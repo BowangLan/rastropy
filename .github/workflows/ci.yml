@@ -208,6 +208,7 @@ jobs:
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --no-sync --locked python -B "$study/verify.py"
           uv run --no-sync --locked python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --no-sync --locked python -B "$study/analysis.py" --guard | cmp - "$study/GUARD.md"
           node "$study/check_chart.mjs"
       - name: Check Astroplan lunar illumination and the NEOWISE timing archive
         if: matrix.python == '3.12'

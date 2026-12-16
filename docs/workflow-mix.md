@@ -678,6 +678,13 @@ over stock (95% interval 1.695–1.749) and 1.240× over low-level reuse.
 The control passed. First calls, repeated coordinate conversions and the
 smaller mosaics remain diagnostics. This leaves the Reproject vote at zero.
 
+The [repeat after correcting frame handling](benchmarks/development285/GUARD.md)
+again matched the original M17 measurements of science outputs and
+rendered files. On another CPU the complete guide was 1.737× faster
+than stock (1.713–1.747). A repeated grid transformation passed 100×
+in isolation. The first and second transformations together reached
+1.899×. Neither component measurement changes the workflow vote.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

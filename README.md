@@ -226,10 +226,10 @@ and a NumPy alternative on up to 732,246 NEOWISE detections.
 For repeated image grids, [`rastropy.reuse_pixel_mappings()`](docs/wcs-reuse.md)
 retains Astropy's pixel coordinates in Rust. Use `--scope reproject`
 for Reproject interpolation. The [eight-tile M17 guide](docs/benchmarks/development285/README.md)
-took 8.58 s on stock Astropy and 5.02 s with reuse, including the first pass,
+took 13.18 s on stock Astropy and 7.57 s with reuse, including the first pass,
 background matching and three plot formats. The mapping cache peaked at
 129 MiB versus 514 MiB for [low-level WCSLIB reuse](docs/benchmarks/development269/README.md).
-First calls can be slower. Check the [timings and memory](docs/benchmarks/development285/REPORT.md)
+First calls can be slower. Check the [timings and memory](docs/benchmarks/development285/GUARD.md)
 before enabling either scope.
 
 For spectra, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)

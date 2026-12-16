@@ -1,5 +1,6 @@
 """Recompute the paired estimates and render the public tables."""
 
+import argparse
 import json
 from statistics import median
 
@@ -9,8 +10,8 @@ from run import ARMS, HERE
 PAIRS = (("stock", "current"), ("previous", "current"), ("stock", "control"))
 
 
-def read(name):
-    return json.loads((HERE / f"{name}.json").read_bytes())[name]
+def read(name, prefix=""):
+    return json.loads((HERE / f"{prefix}{name}.json").read_bytes())[name]
 
 
 def estimates(values, pairs=PAIRS):
@@ -68,8 +69,8 @@ def analyze(doc, mode):
     )
 
 
-def series():
-    docs = [read(tier) for tier in TIERS]
+def series(prefix=""):
+    docs = [read(tier, prefix) for tier in TIERS]
     return [analyze(d, mode) for mode in MODES for d in docs]
 
 
@@ -77,9 +78,15 @@ def interval(p):
     return f"{p['ratio']:.3f}× [{p['low']:.3f}, {p['high']:.3f}]"
 
 
-def report():
-    print("""# M17 mosaic and coordinate mapping results
-
+def report(prefix=""):
+    records = series(prefix)
+    if prefix:
+        print("# M17 results after the representation guard\n")
+        print("[Confirmation design](REPLAY.md) · [Initial timings](REPORT.md)\n")
+        print("## M17 mosaic and coordinate mapping results")
+    else:
+        print("# M17 mosaic and coordinate mapping results")
+    print("""
 [Design](METHOD.md) · [Interactive comparison](results.html) · [Correctness](PROOF.md)
 
 Median wall times in seconds. Ratios use the median of eight within-round
@@ -96,14 +103,14 @@ first detector. A fresh scope separates it from the mosaics.
             "| A/A | vs stock | vs previous |"
         )
         print("|---|---:|---:|---:|---:|---|---|---|---|---|")
-        for row in (r for r in series() if r["mode"] == mode):
+        for row in (r for r in records if r["mode"] == mode):
             times = " | ".join(f"{row['seconds'][a]:.5f}" for a in ARMS)
             ratios = " | ".join(map(interval, row["pairs"]))
             status = " | ".join(
                 p["decision"] if row["stable"] else "Unstable control" for p in row["pairs"][:2]
             )
             t = row["tier"]
-            print(f"| [{t}]({t}.json) | {times} | {ratios} | {status} |")
+            print(f"| [{t}]({prefix}{t}.json) | {times} | {ratios} | {status} |")
         print()
     print("""## Memory during mosaic processing
 
@@ -115,7 +122,7 @@ subsets of the same M17 field.
 | Input | Processor | Stock | Control | Previous | Current | Old cache | New cache |
 |---|---|---:|---:|---:|---:|---:|---:|""")
     for tier in TIERS:
-        doc = read(tier)
+        doc = read(tier, prefix)
         visits = [doc["warmup"], *(r["arms"] for r in doc["samples"])]
         rss = [max(v[a]["mosaic"]["rss_kib"] for v in visits) / 1024 for a in ARMS]
         cache = [
@@ -126,4 +133,6 @@ subsets of the same M17 field.
 
 
 if __name__ == "__main__":
-    report()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--guard", action="store_true")
+    report("guard-" if parser.parse_args().guard else "")

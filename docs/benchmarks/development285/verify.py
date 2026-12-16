@@ -10,6 +10,12 @@ from run import ARMS, HERE, PREVIOUS, ROOT, SOURCES, canonical, m
 from docs.benchmarks.development275.schedule import ENV, orders, require, sha
 
 REVISION = "5354ac75309c1d21511db78a8594744e29e40255"
+GUARD_REVISION = "e9e6ca709b06a7653e75f9d90a83184129faacba"
+GUARD = {
+    "medium": "79271e0e12a5adb30d0ee55754b732317befed324afcda6eb5e44767a398e4d9",
+    "large": "19d5797401ad3e837b4d27326b6f7251274fd5b60b297fdcb1767c41202c072f",
+    "super": "4efa40b00be6ad1706aedefca493e9f238e5fca4746464e4eb63621b7f09e823",
+}
 PUBLIC = {
     "medium": "7ca1429542da52de36b01f5acd318621c9af295cb98e0b4555540713209e4605",
     "large": "dcc549baa3b074af027c3d2b27ea67fb32dc63f50a726bc5ad2d4a4ccf200b3f",
@@ -101,22 +107,28 @@ def reject_edits(doc, guide):
         raise AssertionError(path)
 
 
-def audit():
+def audit(prefix="", revision=REVISION, digests=PUBLIC):
     history = json.loads((HERE.parent / "development269/measurements.json").read_bytes())
-    sources = read("medium")["sources"]
+    sources = read("medium", prefix)["sources"]
     require(set(sources) == set(SOURCES), "sources")
+    if prefix:
+        initial = read("medium")["sources"]
+        changed = {k for k in sources if initial[k] != sources[k]}
+        require(changed == {"src/rastropy/wcs/_mapping.py"}, "unexpected source changes")
     for path in SOURCES:
         if path.startswith(("docs/", "benchmarks/")):
             require(sha(ROOT / path) == sources[path], path)
     for tier in TIERS:
-        d = read(tier)
-        file = HERE / f"{tier}.json"
-        require(file.read_bytes() == canonical({tier: d}) and sha(file) == PUBLIC[tier], "job")
+        d = read(tier, prefix)
+        file = HERE / f"{prefix}{tier}.json"
+        require(file.read_bytes() == canonical({tier: d}) and sha(file) == digests[tier], "job")
+        if prefix:
+            require(d["reference"] == read(tier)["reference"], "cross-build parity")
         require(d["tier"] == tier and d["versions"] == VERSIONS, "packages")
         require(d["previous"] == PREVIOUS and d["sources"] == sources, "build")
         require(d["inputs"] == {k: v["sha256"] for k, v in m.manifest().items()}, "inputs")
         host = d["host"]
-        require(host["revision"] == REVISION and host["python"] == "3.12.16", "revision")
+        require(host["revision"] == revision and host["python"] == "3.12.16", "revision")
         require(len(host["cpus"]) == 1 and host["environment"] == ENV, "isolation")
         require(host["schedule"] == sha(HERE.parent / "development275/schedule.py"), "design")
         packages = d["packages"]
@@ -124,19 +136,42 @@ def audit():
         binaries = {packages[a] for a in ARMS[2:]}
         require(len(binaries) == 2 and all(map(valid, binaries)), "binaries")
         observations(tier, d, history["observations"][tier])
-    reject_edits(read("super"), history["observations"]["super"])
+    reject_edits(read("super", prefix), history["observations"]["super"])
+
+
+def check_upstream():
+    stock = json.loads((HERE / "tests-stock.json").read_bytes())
+    require(stock["counts"] == dict(failed=0, passed=532, skipped=141), "upstream outcomes")
+    require(stock["cases"] == 673 and stock["exit_code"] == 0, "upstream selection")
+    require(len(stock["files"]) == 6 and all(map(valid, stock["files"].values())), "suites")
+    require(stock["notices"] == 25 and valid(stock["warnings"]), "upstream warnings")
+    for name in ("scoped", "guard"):
+        scoped = json.loads((HERE / f"tests-{name}.json").read_bytes())
+        route = scoped.pop("scope")
+        require(scoped == stock, "upstream suite drift")
+        require(
+            route
+            == dict(fallbacks=3514, hits=0, stores=0, misses=0, restored=True, retained_bytes=0),
+            "upstream delegation",
+        )
 
 
 def main():
+    check_upstream()
     audit()
-    records = series()
+    audit("guard-", GUARD_REVISION, GUARD)
+    records = {"guard": series("guard-"), "initial": series()}
     html = (HERE / "results.html").read_text()
     match = re.search(r'<script id="records" type="application/json">(.+?)</script>', html)
     require(match and json.loads(match[1]) == records, "chart")
-    require(all(r["stable"] for r in records), "unstable control")
-    full = next(r for r in records if r["mode"] == "mosaic" and r["tier"] == "super")
-    require(full["pairs"][0]["low"] < 100, "recheck vote")
-    print("Verified 108 interpreters, 216 direct mappings, 6 rejection cases and chart data")
+    ledger = json.loads((ROOT / "docs/workflow-notes/project-results.json").read_bytes())
+    project = next(p for p in ledger["projects"] if p["project"] == "reproject")
+    for name, rows in records.items():
+        key = "mapping_replay" if name == "initial" else "guard_replay"
+        full = next(r for r in rows if r["mode"] == "mosaic" and r["tier"] == "super")
+        require(full["pairs"] == project[key]["intervals"], "intervals")
+        require(not (full["stable"] and full["pairs"][0]["low"] >= 100), "recheck vote")
+    print("Verified 216 interpreters, 432 direct mappings, 12 rejection cases and chart data")
 
 
 if __name__ == "__main__":

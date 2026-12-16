@@ -110,6 +110,21 @@ fallbacks, context and thread behavior. The optional interpolation test
 changes science pixels between passes. [Worker records](REPORT.md)
 check complete named observations, subject to SHA-256 collision resistance.
 
+[Boundary checks](qualification.py) create real float64 grids one below,
+at and one above each of 8,192 and 16,777,216 positions. They compare
+the complete backing matrix digest, view layout and offsets, warnings
+and input digests with stock. The observer overwrites the writable
+base after each call. The second call must reproduce the original.
+The upper tests explicitly raise the budget to 640 MiB to exercise the
+row limit. A 4,096 × 4,096 mapping requires slightly more than 512 MiB
+and therefore cannot fit the **default** budget. Use a host with several
+GiB of available memory for `--large`.
+
+The [script test](../../../tests/test_script.py) registers four FITS
+exposures. It checks byte-for-byte output, a three-pixel shift after
+editing the pointing, flux changes with fixed geometry and reuse of the
+original grid after returning to that pointing.
+
 The contract assumes ordinary installed packages, built-in units, stable
 customization registries and numerical libraries, and no external mutation
 of inputs, constants, classes or environment during a call. The scope is

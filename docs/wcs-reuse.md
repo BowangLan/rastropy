@@ -54,7 +54,7 @@ The [contract and proof limits](benchmarks/development285/PROOF.md)
 cover exact native float64 grids of 8,192 to 16,777,216 positions,
 undistorted TAN and SIN projections in matching ICRS or FK5 J2000 frames
 and a pinned software environment. Unsupported inputs take the original
-path. See the [M17 timings](benchmarks/development285/REPORT.md) for
+path. See the [M17 timings](benchmarks/development285/GUARD.md) for
 the first call, repeat, combined cost and complete mosaic.
 
 ## Individual WCSLIB operations
