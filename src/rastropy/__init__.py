@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_spectral",
     "accelerate_table_sort",
     "accelerate_tables",
+    "accelerate_uncertainties",
     "accelerate_vstack",
     "accelerate_time_scales",
     "accelerate_time_strings",
@@ -145,6 +146,17 @@ def accelerate_blocks():
     from .nddata.blocks import _scope
 
     return _scope()
+
+
+def accelerate_uncertainties():
+    """Fuse independent StdDevUncertainty arithmetic on ordinary float64 planes.
+
+    Keeps Astropy in charge of NDData arithmetic, units, masks and result
+    construction. Use on the main thread. Unsupported calls go to Astropy.
+    """
+    from ._uncertainty import UncertaintyScope
+
+    return UncertaintyScope()
 
 
 def accelerate_ccdproc():

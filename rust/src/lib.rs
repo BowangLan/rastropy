@@ -77,6 +77,7 @@ mod time_objects;
 mod time_scale;
 mod time_text;
 mod timefmt;
+mod uncertainty;
 mod unit_system;
 mod vincenty;
 mod wcs;
@@ -542,6 +543,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
+    module.add_function(wrap_pyfunction!(uncertainty::stddev_factor, module)?)?;
+    module.add_function(wrap_pyfunction!(uncertainty::independent_stddev, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;

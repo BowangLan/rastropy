@@ -23,14 +23,14 @@ impl Ranks {
         self.0[rank / 64] ^= 1 << (rank % 64);
     }
 
-    #[inline]
+    #[inline(always)]
     fn slide(&mut self, old: &Self, new: &Self) {
         for i in 0..WORDS {
             self.0[i] ^= old.0[i] ^ new.0[i];
         }
     }
 
-    #[inline]
+    #[inline(always)]
     fn select(&self, mut k: u32) -> usize {
         for (i, &word) in self.0.iter().enumerate() {
             let count = word.count_ones();
@@ -43,7 +43,7 @@ impl Ranks {
     }
 }
 
-#[inline]
+#[inline(always)]
 fn select_bit(mut word: u64, mut k: u32) -> usize {
     let mut offset = 0;
     for shift in [32, 16, 8, 4, 2, 1] {
@@ -64,13 +64,66 @@ fn reflect(i: isize, n: usize) -> usize {
     j.min(period - 1 - j)
 }
 
+const INDEX_MASK: u64 = (AREA - 1) as u64;
+
+#[inline]
+fn key(value: f64, pos: usize) -> u64 {
+    // Flip the sign bit for positives, complement all bits for negatives.
+    // The bottom ten bits temporarily identify the padded position.
+    let bits = value.to_bits();
+    let flip = ((bits as i64 >> 63) as u64) | (1 << 63);
+    ((bits ^ flip) & !INDEX_MASK) | pos as u64
+}
+
+#[inline]
+fn position(entry: u64) -> usize {
+    (entry & INDEX_MASK) as usize
+}
+
+fn assign(values: &[f64; AREA], order: &mut [u64], ranks: &mut [u16; AREA]) {
+    order.sort_unstable();
+    let mut previous = f64::NEG_INFINITY;
+    let mut inversion = false;
+    for (r, &entry) in order.iter().enumerate() {
+        let pos = position(entry);
+        ranks[pos] = r as u16;
+        // Full precision is authoritative even if two values differ by
+        // just one discarded bit. Equal pixels still have distinct ranks.
+        inversion |= previous > values[pos];
+        previous = values[pos];
+    }
+    if inversion {
+        order.sort_unstable_by(|&a, &b| values[position(a)].total_cmp(&values[position(b)]));
+        for (r, &entry) in order.iter().enumerate() {
+            ranks[position(entry)] = r as u16;
+        }
+    }
+}
+
 fn filter(src: &[f64], dst: &mut [f64], height: usize, width: usize, size: usize) {
+    #[cfg(target_arch = "x86_64")]
+    if is_x86_feature_detected!("avx2") && is_x86_feature_detected!("popcnt") {
+        // SAFETY: Both features are available. Only integer bitset
+        // operations and population counts need the extra instructions.
+        return unsafe { accelerated(src, dst, height, width, size) };
+    }
+    tiled(src, dst, height, width, size);
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,popcnt")]
+unsafe fn accelerated(src: &[f64], dst: &mut [f64], height: usize, width: usize, size: usize) {
+    tiled(src, dst, height, width, size);
+}
+
+#[inline(always)]
+fn tiled(src: &[f64], dst: &mut [f64], height: usize, width: usize, size: usize) {
     let halo = size - 1;
     let radius = (size / 2) as isize;
     let rank = (size * size / 2) as u32;
     let step = SIDE - halo;
     let mut values = [0.0; AREA];
-    let mut order = [0u16; AREA];
+    let mut order = [0u64; AREA];
     let mut ranks = [0u16; AREA];
     let mut xs = [0; SIDE];
     for y0 in (0..height).step_by(step) {
@@ -87,15 +140,10 @@ fn filter(src: &[f64], dst: &mut [f64], height: usize, width: usize, size: usize
                 for x in 0..pitch {
                     let i = y * pitch + x;
                     values[i] = src[start + xs[x]];
-                    order[i] = i as u16;
+                    order[i] = key(values[i], i);
                 }
             }
-            order[..n].sort_unstable_by(|&a, &b| {
-                values[a as usize].partial_cmp(&values[b as usize]).unwrap()
-            });
-            for (r, &position) in order[..n].iter().enumerate() {
-                ranks[position as usize] = r as u16;
-            }
+            assign(&values, &mut order[..n], &mut ranks);
 
             let mut strips = [Ranks::default(); SIDE];
             for y in 0..size {
@@ -121,7 +169,7 @@ fn filter(src: &[f64], dst: &mut [f64], height: usize, width: usize, size: usize
                     if x > 0 {
                         window.slide(&strips[x - 1], &strips[x + halo]);
                     }
-                    dst[start + x] = values[order[window.select(rank)] as usize];
+                    dst[start + x] = values[position(order[window.select(rank)])];
                 }
             }
         }
@@ -161,6 +209,51 @@ pub fn reflected_median<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repair_collisions_of_both_signs() {
+        let mut values = [0.0; AREA];
+        let mut order = [0; AREA];
+        let mut ranks = [0; AREA];
+        for n in [1, 9, 63, 64, 65, 319, 1023, AREA] {
+            for i in 0..n {
+                // Hundreds of distinct doubles share the same packed prefix.
+                let v = f64::from_bits(1.0f64.to_bits() + (n - 1 - i) as u64);
+                values[i] = if i % 2 == 0 { v } else { -v };
+                order[i] = key(values[i], i);
+                assert_eq!(position(order[i]), i);
+            }
+            let mut expected = values;
+            expected[..n].sort_unstable_by(f64::total_cmp);
+            assign(&values, &mut order[..n], &mut ranks);
+            for r in 0..n {
+                let p = position(order[r]);
+                assert_eq!(ranks[p] as usize, r);
+                assert_eq!(values[p].to_bits(), expected[r].to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn both_traversals_at_tile_edges() {
+        let (h, w) = (63, 81);
+        let mut image = vec![0.0; h * w];
+        for (i, x) in image.iter_mut().enumerate() {
+            *x = match i % 4 {
+                0 => f64::from_bits(1.0f64.to_bits() + (i % 1024) as u64),
+                1 => f64::MIN,
+                2 => f64::MAX,
+                _ => -f64::MIN_POSITIVE,
+            };
+        }
+        let mut portable = vec![0.0; h * w];
+        let mut dispatched = portable.clone();
+        for size in (3..=15).step_by(2) {
+            tiled(&image, &mut portable, h, w, size);
+            filter(&image, &mut dispatched, h, w, size);
+            assert_eq!(portable, dispatched);
+        }
+    }
 
     #[test]
     fn bit_order() {
