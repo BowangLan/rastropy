@@ -38,7 +38,7 @@ Keep the separate local notebook directory to inspect raw observations.
 
 ## What gets timed and checked
 
-* Kepler uses the [pinned notebook](../development215/notebook/)
+* Kepler uses the [pinned notebook](../development215/notebook/exoplanets-identifying-transiting-planet-signals.ipynb)
   and 17 checksummed FITS files from MAST. The query returns the stored
   table. Unplanned requests fail. The process clock includes interpreter
   launch, imports, input checks, scope setup and restoration, all 17 code
@@ -61,6 +61,8 @@ Keep the separate local notebook directory to inspect raw observations.
   Record process peak RSS including imports. Check inputs, warnings,
   units, full periodograms, peak indices, masks, models and dispatch.
   This exercises the search algorithm without claiming a detection.
+  The [scientific rationale](../development272/METHOD.md#survey-searches)
+  covers the choice of filter, periods and duration grid.
 
 ## Decision rule fixed before collecting timings
 

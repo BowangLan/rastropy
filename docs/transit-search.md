@@ -99,8 +99,8 @@ up the first feasible duration. It restarts with the two-cursor scan
 if it visits more than twice the product of prefix count and duration
 count. The scalar path computes each surviving score and handles tails.
 See the [Kepler and ZTF comparison protocol](benchmarks/development278/METHOD.md),
-the
-[proof and assumptions](benchmarks/development272/PROOF.md) for both
+the [sparse filter and block proofs](benchmarks/development278/PROOF.md),
+the [original proof and assumptions](benchmarks/development272/PROOF.md) for both
 representations and the [previous filter](benchmarks/development215/PRUNING.md)
 for the underflow counterexample that motivates the cutoff.
 Compiler transformations, other hardware, floating-point status

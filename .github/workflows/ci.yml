@@ -24,6 +24,9 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify transit window and rounding lemmas
+        if: matrix.python == '3.12'
+        run: uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python docs/benchmarks/development278/prove.py
       - name: Verify the UTC archives and all timing comparisons
         run: |
           study=docs/benchmarks/development277
