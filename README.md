@@ -254,7 +254,9 @@ models and reading these properties ran 104.50× faster. The
 enabled `--scope lensing` and `--scope lensing-distances` for lenstronomy.
 It took 28.86 s compared with 216.24 s for stock, a paired gain of 7.49×.
 All observations agreed within each host. Across hosts the stock log
-probabilities differed by up to two binary64 steps.
+probabilities differed by up to two binary64 steps. A
+[stock-only check](docs/benchmarks/development281/BLAS.md#results)
+reproduced both results on one machine by changing OpenBLAS settings.
 
 The [previous DESI study](docs/benchmarks/development280/README.md)
 measured a 229.48× gain for constructing models and computing density

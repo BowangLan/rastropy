@@ -93,6 +93,7 @@ def links(tracked):
         BENCH / "development280/REPORT.md",
         BENCH / "development281/METHOD.md",
         BENCH / "development281/PROOF.md",
+        BENCH / "development281/BLAS.md",
         BENCH / "development281/README.md",
         BENCH / "development281/REPORT.md",
         BENCH / "development276/README.md",
@@ -152,6 +153,7 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "lenstronomy-cosmographic-posteriors")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_lensing(tracked, edition["lensing"], project, selected)
+    check_distance_replays(tracked, edition["distance_replays"], project, selected)
     return len(editions), votes
 
 
@@ -185,6 +187,44 @@ def check_lensing(tracked, edition, project, selected):
     check(times == result["median_elapsed_s"], "lensing medians")
     check(times["stock"] / times["grid"] < 100 and not project["qualified_100x_vote"], "vote")
     check(not result["full_state_proven"], "lensing parity scope")
+
+
+def check_distance_replays(tracked, edition, project, selected):
+    """Count only the complete notebook. Exclude unscored runs and overlapping prefixes."""
+    from statistics import median
+
+    studies = {"flat_models": "development280", "hubble_and_angular_distances": "development281"}
+    results = project["distance_replays"]
+    check(studies.keys() == edition.keys() == results.keys(), "distance studies")
+    for name, study in studies.items():
+        summary = results[name]
+        path = BENCH / study / "lens.json"
+        check(path in tracked and sha(path) == edition[name], "distance archive")
+        check(ROOT / summary["path"] == path.with_name("README.md"), "distance study path")
+        audit, *rounds = load(path)["rounds"]
+        check(len(rounds) == summary["rounds"] == 8, "distance rounds")
+        stock = audit["entries"]["stock"]["rows"]["notebook"]
+        times = {arm: [] for arm in ("stock", "control", "previous", "current")}
+        for group in (audit, *rounds):
+            check(group["entries"].keys() == times.keys(), "distance configurations")
+            for arm, worker in group["entries"].items():
+                check(worker["input"] == selected["recipe"]["source"]["sha256"], "notebook input")
+                check(worker["gate"] is (group is audit), "distance timing boundary")
+                row = worker["rows"]["notebook"]
+                check(row["result"] == stock["result"], "distance observations")
+                if group is audit:
+                    check(row["trace"] == stock["trace"], "distance grid trace")
+                else:
+                    times[arm].append(row["wall_ns"])
+        medians = {arm: median(values) / 1e9 for arm, values in times.items()}
+        check(medians == summary["median_elapsed_s"], "distance times")
+        ratios = {}
+        for first, second in (("stock", "current"), ("previous", "current"), ("stock", "control")):
+            pairs = zip(times[first], times[second], strict=True)
+            ratios[f"{first}_{second}"] = median(a / b for a, b in pairs)
+        check(ratios == summary["median_paired_ratio"], "distance paired ratios")
+        check(ratios["stock_current"] < 100 and not project["qualified_100x_vote"], "distance vote")
+        check(not summary["full_state_proven"], "distance parity scope")
 
 
 def check_kepler(tracked, edition, project, selected):

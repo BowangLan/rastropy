@@ -19,6 +19,14 @@ subsequent observations. The [index](index.json) retains the original
 ledger digest and records the [supplement](../benchmarks/development264/observations.json)
 separately.
 
+The lensing entry keeps the [first complete replay](../benchmarks/development275/README.md)
+under `controlled_replay`. The [flat model study](../benchmarks/development280/README.md)
+and [distance study](../benchmarks/development281/README.md) repeat the same
+notebook. The ledger stores paired ratios and wall times for each.
+The [stock replays](../benchmarks/development281/README.md#reproducibility-across-machines)
+check how the log probabilities vary across machines. Supplemental
+catalog calculations and repeated notebook runs add no project votes.
+
 The Photutils entry retains the original uncontrolled result and adds a
 [controlled 35-block replay](../benchmarks/development266/README.md). Its
 timing remains inconclusive. The index also pins the [paired samples and

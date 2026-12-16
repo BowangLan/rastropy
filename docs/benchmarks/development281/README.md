@@ -57,8 +57,12 @@ No timed job was repeated for this comparison.
 * On each runner [restricting NumPy dispatch](recover.sh) to the
   reported `X86_V3` level changed just one value at zero-based
   position 4,356 by one step. That produced a third hash. The local
-  host also reported `X86_V3`. This experiment leaves the cause of
-  the larger discrepancy unresolved.
+  host also reported `X86_V3`.
+* A [stock-only follow-up](BLAS.md#results) reproduced both historical
+  vectors on one host by switching the OpenBLAS kernels used by NumPy
+  and SciPy. NumPy's CPU dispatch setting stayed unchanged. This
+  identifies a sufficient change. The original jobs did not log
+  the BLAS kernel names, so their precise settings remain unknown.
 
 [Verify the replays](check_replays.py) reconstructs the seven original
 records from [their metadata and three distinct arrays](replays.json).
@@ -139,6 +143,7 @@ export PYTHONPATH="$PWD:$PWD/docs/benchmarks/development280"
 uv run --locked --no-sync python -B "$study/analyze.py" | cmp - "$study/REPORT.md"
 uv run --locked --no-sync python -B "$study/verify_archive.py"
 uv run --locked --no-sync python -B "$study/check_replays.py"
+uv run --locked --no-sync python -B "$study/check_blas.py"
 node "$study/check_chart.mjs"
 ```
 

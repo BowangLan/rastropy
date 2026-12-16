@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280 and 281 repeat that notebook with flat models and then with Hubble scales and scalar distances. They keep one project vote.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -279,9 +279,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "The 1.14.1 profile retains the AttributeError and a separate adapted run. With lenstronomy 1.14.0 and hierArc 1.1.2 the three-lens notebook completes without a KDE alias, including 100 walkers, both 100-step phases and the corner plot.",
-      "parity": "Both audit traces agree on 17,939 models and grids. All 24 timed workers match the stock mock inputs, posterior, log probabilities, recorded layout, RNG, warning list and plot pixels. Full object state remains unverified.",
-      "native_dispatch": "Each combined worker uses 17,939 Rust distance grids and one Python CGS unit search. This requires two explicit scopes, one on an optional downstream library.",
-      "end_to_end_speed": "Six paired rounds including mock generation, sampling, rendering and scope boundaries. Median ratio 4.527×, control interval 0.881–1.280×. Inconclusive. The sixth round was interrupted and resumed.",
+      "parity": "All 36 processes in each distance study match that host’s stock observations. Earlier and later stock hashes differ only in the 10,000 log probabilities. Retained replays show at most two binary64 steps of difference. Full object state remains unverified.",
+      "native_dispatch": "The new audit recorded 17,939 native model constructions, Hubble distances and grids each, plus 215,268 single and 53,817 paired angular distance queries. Two of four optional scopes target lenstronomy.",
+      "end_to_end_speed": "The complete notebook measured 7.485× over stock with a 95% paired bootstrap interval of 7.363–7.524× and a stable stock control. The gain over the previous configuration on the same host was 1.221×. DESI and SDSS calculations carry no project votes.",
       "qualified_100x_vote": false,
       "supplement": "docs/benchmarks/development264/lensing/README.md",
       "controlled_replay": {
@@ -293,6 +293,43 @@
           "repeat": 683.9867208865,
           "density": 211.1112015845,
           "grid": 145.7572500035
+        },
+        "parity": "Both audit traces agree on 17,939 models and grids. All 24 timed workers match the stock mock inputs, posterior, log probabilities, recorded layout, RNG, warning list and plot pixels. Full object state remains unverified.",
+        "native_dispatch": "Each combined worker uses 17,939 Rust distance grids and one Python CGS unit search. This requires two explicit scopes, one on an optional downstream library.",
+        "end_to_end_speed": "Six paired rounds including mock generation, sampling, rendering and scope boundaries. Median ratio 4.527×, control interval 0.881–1.280×. Inconclusive. The sixth round was interrupted and resumed."
+      },
+      "distance_replays": {
+        "flat_models": {
+          "path": "docs/benchmarks/development280/README.md",
+          "rounds": 8,
+          "full_state_proven": false,
+          "median_elapsed_s": {
+            "stock": 256.5806765735,
+            "control": 258.8536487765,
+            "previous": 49.92454885,
+            "current": 41.1814274015
+          },
+          "median_paired_ratio": {
+            "stock_current": 6.240584973055559,
+            "previous_current": 1.2123069144932652,
+            "stock_control": 0.990277794215888
+          }
+        },
+        "hubble_and_angular_distances": {
+          "path": "docs/benchmarks/development281/README.md",
+          "rounds": 8,
+          "full_state_proven": false,
+          "median_elapsed_s": {
+            "stock": 216.23998182,
+            "control": 216.7012075805,
+            "previous": 35.3011896765,
+            "current": 28.8618435855
+          },
+          "median_paired_ratio": {
+            "stock_current": 7.484926289208176,
+            "previous_current": 1.2214686905520513,
+            "stock_control": 0.9982282304333538
+          }
         }
       }
     }

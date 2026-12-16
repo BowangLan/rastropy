@@ -30,10 +30,12 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/docs/benchmarks/development280"
           bash -n "$study/measure.sh"
           bash -n "$study/recover.sh"
+          bash -n "$study/blas_probe.sh"
           uv run --locked --no-sync ruff check "$study"/*.py
           uv run --locked --no-sync python -B "$study/analyze.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/verify_archive.py"
           uv run --locked --no-sync python -B "$study/check_replays.py"
+          uv run --locked --no-sync python -B "$study/check_blas.py"
           node "$study/check_chart.mjs"
       - name: Check distance arithmetic and installed cosmology suites
         if: matrix.python == '3.12'
