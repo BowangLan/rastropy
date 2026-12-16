@@ -567,6 +567,11 @@ def test_native_rotation_against_erfa(shift):
     expected = np.column_stack((Longitude(ra, unit=u.rad).to_value(u.deg), dec * u.rad.to(u.deg)))
     fk5 = _native.wcs_frame_rows(sky, matrix.ravel().tolist())
     assert fk5.tobytes() == expected.tobytes()
+    detached = _native.wcs_frame_rows(sky, matrix.ravel().tolist(), detached=True)
+    assert detached.tobytes() == expected.tobytes()
+    assert detached.flags.writeable and not np.shares_memory(detached, sky)
+    detached.fill(9.0)
+    assert fk5.tobytes() == expected.tobytes()
     assert sky.tobytes() == saved
 
 
@@ -583,6 +588,7 @@ def test_longitude_signed_zero_cross_block():
     global_angles = Longitude(sky[:, 0], unit=u.deg)
     assert np.signbit(local.value[2]) and not np.signbit(global_angles.value[2])
     assert _native.wcs_frame_rows(sky[:32768], None) is None
+    assert _native.wcs_frame_rows(sky, np.eye(3).ravel().tolist(), detached=True) is None
     for v in (np.nan, np.inf, -361, 720):
         sky[2, 0] = v
         assert _native.wcs_frame_rows(sky, None) is None
@@ -690,3 +696,225 @@ def test_direct_import_invalid_calls_and_hooks(monkeypatch):
     )
     monkeypatch.setattr(utils, "pixel_to_pixel", lambda *args: args)
     assert pixel_to_pixel(a, b, x, y) == (a, b, x, y)
+
+
+@pytest.mark.parametrize("workers", [0, 9, -1, 2.0, True, "2", np.int64(2)])
+def test_mapping_worker_limits(workers):
+    with pytest.raises(ValueError, match="workers"):
+        r.accelerate_pixel_mappings(workers=workers)
+
+
+def test_mapping_partitions(monkeypatch):
+    from rastropy.wcs import _grid
+
+    monkeypatch.setattr(_grid.os, "sched_getaffinity", lambda pid: set(range(16)), raising=False)
+    size = 1 << 17
+    assert [
+        _grid.partitions(n) for n in (2 * size - 1, 2 * size, 3 * size, 4 * size, 8 * size)
+    ] == [1, 2, 3, 4, 4]
+    assert _grid.partitions(8 * size, 8) == 8
+    assert _grid.partitions(16 * size, 1) == 1
+    monkeypatch.setattr(_grid.os, "sched_getaffinity", lambda pid: {1, 4})
+    assert _grid.partitions(8 * size, 5) == 2
+
+    def denied(pid):
+        raise OSError("unavailable")
+
+    monkeypatch.setattr(_grid.os, "sched_getaffinity", denied)
+    assert _grid.partitions(8 * size, 3) == 1
+
+
+@pytest.fixture
+def four_cpus(monkeypatch):
+    from rastropy.wcs import _grid
+
+    # Deterministic path coverage even on a one-CPU test runner.
+    monkeypatch.setattr(_grid.os, "sched_getaffinity", lambda pid: {0, 1, 2, 3}, raising=False)
+    return _grid
+
+
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+@pytest.mark.parametrize(
+    "first,second", [("TAN", "TAN"), ("SIN", "TAN"), ("TAN", "SIN"), ("SIN", "SIN")]
+)
+@pytest.mark.parametrize("shape,count", [((512, 512), 2), ((393217,), 3)])
+def test_parallel_grid_bytes_and_state(four_cpus, frame, first, second, shape, count):
+    def pair():
+        a, b = wcs(first, frame, convention="cd", center=359.97), wcs(second, frame, center=0.01)
+        a.wcs.crpix[1] += 0.125
+        b.wcs.pc[0, 1] += 0.02
+        return a, b
+
+    x, y = axes(shape)
+    x.flags.writeable = False
+    raw = (x.tobytes(), y.tobytes())
+    a, b = pair()
+    expected = execute((a, b, x, y))
+    states = state(a), state(b)
+    c, d = pair()
+    with r.accelerate_pixel_mappings(workers=8) as run:
+        assert execute((c, d, x, y)) == expected
+        assert (state(c), state(d)) == states
+        assert run.parallel == run.projected == 1
+        assert run.max_partitions == count
+        assert run.fallbacks == 0
+    assert run.restored and (x.tobytes(), y.tobytes()) == raw
+
+
+def test_parallel_mapping_independent_low_level_state(four_cpus, monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    grid = four_cpus
+    a = wcs("SIN", "FK5")
+    x, y = axes((513, 513))
+    target = views(utils.pixel_to_pixel(a, a, x, y))
+    called = []
+    barrier = threading.Barrier(2, timeout=20)
+    work = grid._tiles
+
+    def run(*args):
+        called.append((threading.current_thread(), args[0], args[1], args[4]))
+        barrier.wait()
+        return work(*args)
+
+    def unsafe_copy(memo):
+        raise AssertionError("copied Python attribute")
+
+    # An arbitrary attribute should never be sent through deepcopy.
+    a.private = type("Custom", (), {"__deepcopy__": staticmethod(unsafe_copy)})()
+    monkeypatch.setattr(grid, "_tiles", run)
+    with (
+        r.capture_dispatch() as audit,
+        r.accelerate_pixel_mappings(workers=2, max_bytes=1 << 25) as scope,
+    ):
+        answer = utils.pixel_to_pixel(a, a, x, y)
+        assert views(answer) == target
+        answer[0].base.fill(12.0)
+        assert views(utils.pixel_to_pixel(a, a, x, y)) == target
+        with ThreadPoolExecutor(1) as pool:
+            assert views(pool.submit(utils.pixel_to_pixel, a, a, x, y).result()) == target
+    assert scope.parallel == scope.hits == scope.stores == 1
+    assert scope.restored and scope.retained_bytes == 0
+    assert audit == {
+        ("wcs.pixel_to_pixel", "rust", "tiled mapping"): 1,
+        ("wcs.pixel_to_pixel", "rust", "repeated mapping"): 1,
+    }
+    assert len(called) == len({c[0] for c in called}) == 2
+    assert all(not c[0].is_alive() for c in called)
+    assert len({id(a.wcs)} | {id(w) for c in called for w in c[1:3]}) == 5
+    assert not np.shares_memory(called[0][-1], called[1][-1])
+    assert sum(c[-1].size for c in called) == 2 * x.size
+
+
+@pytest.mark.parametrize("case", ["late", "overflow", "error", "copy", "refusal", "startup"])
+def test_parallel_discard_and_delegate(four_cpus, case, monkeypatch):
+    grid = four_cpus
+    a, b = wcs("SIN", "FK5"), wcs("TAN", "FK5")
+    x, y = axes((262145,))
+    if case == "late":
+        x[-1] = np.nan
+    if case == "overflow":
+        y[-1] = 1e12
+    expected = execute((a, b, x, y))
+    raw = x.tobytes(), y.tobytes()
+    visited = []
+    if case in ("error", "refusal"):
+        first = float(x[0])
+        normal = grid._tiles
+
+        def fault(*args):
+            visited.append(args[4].shape)
+            if args[2][0] == first:
+                args[4].fill(0.0)
+                if case == "error":
+                    raise RuntimeError("worker failure")
+                return False
+            return normal(*args)
+
+        monkeypatch.setattr(grid, "_tiles", fault)
+    elif case == "copy":
+        monkeypatch.setattr(grid, "_copies", lambda *args: None)
+    elif case == "startup":
+
+        def failure(**kw):
+            raise RuntimeError("worker creation failed")
+
+        monkeypatch.setattr(grid, "ThreadPoolExecutor", failure)
+    with r.accelerate_pixel_mappings() as scope:
+        assert execute((a, b, x, y)) == expected
+        assert scope.fallbacks == 1 and scope.parallel == scope.projected == 0
+    assert (x.tobytes(), y.tobytes()) == raw
+    if case in ("error", "refusal"):
+        assert len(visited) == 2
+
+
+def test_parallel_cache_after_task_failure(four_cpus, monkeypatch):
+    grid = four_cpus
+    a, b = wcs("TAN", "FK5"), wcs("SIN", "FK5")
+    x, y = axes((524289,))
+    expected = execute((a, b, x, y))
+    with r.accelerate_pixel_mappings(max_bytes=1 << 26) as scope:
+        with monkeypatch.context() as m:
+
+            def reject(a, b, x, y, out, *args):
+                out.fill(1.0)
+                return False
+
+            m.setattr(grid, "_tiles", reject)
+            assert execute((a, b, x, y)) == expected
+            assert scope.misses == scope.stores == 1 and scope.projected == 0
+        assert execute((a, b, x, y)) == expected and scope.hits == 1
+        b.wcs.crpix[0] += 0.25
+        with r.use_backend("astropy"):
+            moved = execute((a, b, x, y))
+        assert execute((a, b, x, y)) == moved != expected
+        assert scope.parallel == 1 and scope.max_partitions == 4
+    assert scope.restored and not scope.retained_bytes
+
+
+def test_direct_parallel_import_and_serial_override(four_cpus, monkeypatch):
+    from rastropy.wcs import WCS as Local
+    from rastropy.wcs.utils import pixel_to_pixel
+
+    x, y = axes((262145,))
+    a, b = wcs("TAN", "FK5"), wcs("SIN", "FK5")
+    a = Local(a.to_header())
+    with r.use_backend("astropy"):
+        expected = views(utils.pixel_to_pixel(a, b, x, y))
+    calls = []
+    normal = four_cpus._parallel
+
+    def observe(*args):
+        calls.append(args[-1])
+        return normal(*args)
+
+    monkeypatch.setattr(four_cpus, "_parallel", observe)
+    with r.capture_dispatch() as audit:
+        assert views(pixel_to_pixel(a, b, x, y)) == expected
+    # The 17-point high-level control deliberately uses the reference WCS.
+    assert calls == [2] and audit == {
+        ("wcs.pixel_to_pixel", "rust", "tiled mapping"): 1,
+        ("wcs.WCS.all_pix2world", "astropy", "outside fast domain"): 1,
+    }
+    with r.accelerate_pixel_mappings(workers=1) as scope:
+        utils.pixel_to_pixel(wcs(), wcs(), x, y)
+        assert scope.parallel == 0 and scope.max_partitions == 1
+    assert calls == [2]
+
+
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+def test_parallel_roundtrip_with_cache(four_cpus, frame):
+    helpers = pytest.importorskip("reproject._wcs_utils")
+    a, b = wcs("TAN", frame), wcs("SIN", frame)
+    x, y = axes((262145,))
+    original = helpers.pixel_to_pixel_with_roundtrip
+    expected = views(original(a, b, x, y))
+    with r.accelerate_pixel_mappings(reproject=True, max_bytes=1 << 25) as s:
+        for _ in range(2):
+            output = helpers.pixel_to_pixel_with_roundtrip(a, b, x, y)
+            assert views(output) == expected
+            output[0].base.fill(-1.0)
+        assert s.parallel == s.projected == s.hits == s.stores == 1
+    assert s.restored and s.retained_bytes == 0
+    assert helpers.pixel_to_pixel_with_roundtrip is original

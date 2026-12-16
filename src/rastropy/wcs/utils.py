@@ -61,7 +61,9 @@ def pixel_to_pixel(wcs_in, wcs_out, *inputs):
             and _mapping._standard()
             and _mapping._key(wcs_in, wcs_out, x, y, False, local=_Local) is not None
         ):
-            result = _grid.project(fn, wcs_in, wcs_out, x.reshape(-1), y.reshape(-1), False)
+            result = _grid.project(
+                fn, wcs_in, wcs_out, x.reshape(-1), y.reshape(-1), False, _grid.partitions(x.size)
+            )
             if result is not None:
                 _record("wcs.pixel_to_pixel", "rust", "tiled mapping")
                 return _mapping._views(result, x.shape)

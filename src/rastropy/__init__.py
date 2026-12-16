@@ -371,16 +371,18 @@ def accelerate_gaussians(*, photutils=False):
     return GaussianScope(photutils)
 
 
-def accelerate_pixel_mappings(*, reproject=False, max_bytes=0, max_entries=64):
+def accelerate_pixel_mappings(*, reproject=False, max_bytes=0, max_entries=64, workers=None):
     """Project large, matching celestial frames in blocks with WCSLIB and Rust.
 
     Use astropy.wcs.utils.pixel_to_pixel through the module in this scope.
     No cache by default. Set max_bytes to also retain complete mappings for
     repeats. Set reproject=True to include Reproject's interpolation bindings.
+    Use workers=1 for serial projection or request up to eight workers.
+    The default limits large grids to four workers and respects CPU affinity.
     """
     from .wcs._mapping import MappingScope
 
-    return MappingScope(reproject, max_bytes, max_entries, project=True)
+    return MappingScope(reproject, max_bytes, max_entries, project=True, workers=workers)
 
 
 def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=64):

@@ -64,6 +64,11 @@ def _model(w, inverse, origin):
         or w.det2im2 is not None
     ):
         return None
+    return _parameters(p, inverse, origin)
+
+
+def _parameters(p, inverse, origin):
+    """Exact model of the low-level WCS, also used to check worker copies."""
 
     # Same checksum-aware C initialization as the two original transforms.
     # In-place edits through Wcsprm array views must be visible before keying.

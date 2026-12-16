@@ -1,5 +1,5 @@
 //! Catalogue rotations and single-turn longitude normalization.
-//! Python owns all arrays and the GIL stays held. No fused multiply-add.
+//! Keep Python borrows under the GIL. No fused multiply-add.
 use numpy::{PyArray1, PyArray2, PyArrayMethods, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -294,12 +294,14 @@ fn frame_rows(src: &[f64], dst: &mut [f64], matrix: Option<[f64; 9]>) -> bool {
     true
 }
 
-/// Keep all borrows on the Python thread. A rejected block is private.
-#[pyfunction(signature=(sky, matrix))]
+/// Parallel WCS pipelines can overlap rotations with other WCSLIB calls.
+/// Only owned storage crosses the detach boundary. Each block is private.
+#[pyfunction(signature=(sky, matrix, *, detached=false))]
 pub(crate) fn wcs_frame_rows<'py>(
     py: Python<'py>,
     sky: &Bound<'py, PyArray2<f64>>,
     matrix: Option<[f64; 9]>,
+    detached: bool,
 ) -> PyResult<Option<Bound<'py, PyArray2<f64>>>> {
     let n = sky.shape()[0];
     if !(1..=65536).contains(&n)
@@ -313,6 +315,21 @@ pub(crate) fn wcs_frame_rows<'py>(
     }
     if !crate::short_stack_mad::short_stack_fp_supported() {
         return Ok(None);
+    }
+    if detached && matrix.is_some() {
+        use numpy::{ndarray::Array2, IntoPyArray};
+        let source = crate::owned_f64(&sky.try_readonly()?)?;
+        let converted = py.detach(move || {
+            let mut rows = vec![0.0; source.len()];
+            frame_rows(&source, &mut rows, matrix).then_some(rows)
+        });
+        return converted
+            .map(|rows| {
+                Array2::from_shape_vec((n, 2), rows)
+                    .map(|a| a.into_pyarray(py))
+                    .map_err(|_| bad())
+            })
+            .transpose();
     }
     let out = PyArray2::zeros(py, [n, 2], false);
     let ok = frame_rows(

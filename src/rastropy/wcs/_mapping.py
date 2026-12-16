@@ -286,13 +286,17 @@ def _views(matrix, shape):
 
 
 class MappingScope:
-    def __init__(self, reproject, max_bytes, max_entries, *, project=False):
+    def __init__(self, reproject, max_bytes, max_entries, *, project=False, workers=None):
         if type(reproject) is not bool:
             raise TypeError("reproject must be a bool")
         if type(max_bytes) is not int or not 0 <= max_bytes <= 2**30:
             raise ValueError("max_bytes must be an integer from 0 through 2**30")
         if type(max_entries) is not int or not 1 <= max_entries <= 256:
             raise ValueError("max_entries must be an integer from 1 through 256")
+        if workers is not None and (type(workers) is not int or not 1 <= workers <= 8):
+            raise ValueError("workers must be None or an integer between 1 and 8")
+        self._workers = workers
+        self.parallel = self.max_partitions = 0
         self._cache = _CACHE(max_bytes, max_entries)
         self._grid = None
         if project:
@@ -357,9 +361,12 @@ class MappingScope:
                         record_dispatch(label, "rust", "repeated mapping")
                         return _views(result, x.shape)
                     if self._grid is not None:
-                        result = self._grid.project(original, a, b, xx, yy, checked)
+                        count = self._grid.partitions(xx.size, self._workers)
+                        result = self._grid.project(original, a, b, xx, yy, checked, count)
                         if result is not None:
                             self.projected += 1
+                            self.parallel += int(count > 1)
+                            self.max_partitions = max(self.max_partitions, count)
                             record_dispatch(label, "rust", "tiled mapping")
                             if allowed:
                                 self._store(key, xx, yy, result)

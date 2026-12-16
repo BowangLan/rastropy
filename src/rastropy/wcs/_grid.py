@@ -1,6 +1,8 @@
 """First-pass mappings on complete, finite, undistorted celestial grids."""
 
+import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import erfa
 import numpy as np
@@ -11,11 +13,14 @@ from astropy.wcs import Wcsprm
 from astropy.wcs.wcs import WCSLIB_VERSION
 
 from .. import _native
+from . import _reuse
 
 _BLOCK = 32768
 _MIN = 65536
 _F64 = np.dtype("f8")
 _CONVERT = _native.wcs_frame_rows
+_COPY = Wcsprm.__copy__
+_P2S = Wcsprm.p2s
 _BINDINGS = (
     (Wcsprm, "s2p"),
     (FK5, "_precession_matrix"),
@@ -55,19 +60,113 @@ def _rotation(a, b):
     return FK5._precession_matrix(t0, t1).ravel().tolist()
 
 
-def _one(a, b, pixels, matrix):
+def partitions(n, requested=None):
+    """Use complete 32K tiles and require four tiles per parallel task."""
+    per_task = 4 * _BLOCK
+    if n < 2 * per_task or requested == 1 or not hasattr(os, "sched_getaffinity"):
+        return 1
+    try:
+        available = len(os.sched_getaffinity(0))
+    except OSError:
+        return 1
+    return max(1, min(4 if requested is None else requested, available, n // per_task))
+
+
+def _copies(w, inverse, count):
+    # Never deepcopy a high-level WCS. Its arbitrary Python attributes
+    # can have side effects. Copy and initialize all Wcsprm structs on
+    # the caller thread before starting any parallel transformation.
+    original = w.wcs
+    key = _reuse._parameters(original, inverse, 0)
+    if key is None:
+        return None
+    copies = [_COPY(original) for _ in range(count)]
+    if any(_reuse._parameters(p, inverse, 0) != key for p in copies):
+        return None
+    return copies
+
+
+def _one(a, b, pixels, matrix, parallel):
     # Astropy changes the origin in place. Only pass disposable scratch storage.
-    sky = a._all_pix2world(pixels, 0)
-    world = _CONVERT(sky, matrix)
+    if parallel:
+        sky = a.p2s(pixels, 0)["world"]
+        world = _CONVERT(sky, matrix, detached=True)
+    else:
+        sky = a._all_pix2world(pixels, 0)
+        world = _CONVERT(sky, matrix)
     if world is None:
         return None
-    out = b.wcs.s2p(world, 0)["pixcrd"]
+    out = (b if parallel else b.wcs).s2p(world, 0)["pixcrd"]
     if not np.isfinite(out).all() or np.max(np.abs(out)) > 1e8:
         return None
     return out
 
 
-def project(original, a, b, x, y, checked):
+def _tiles(a, b, x, y, result, matrix, reverse, checked, parallel):
+    if parallel and not _reuse._FP():
+        return False
+    scratch = np.empty((_BLOCK, 2), dtype=_F64)
+    for start in range(0, x.size, _BLOCK):
+        end = start + _BLOCK
+        xx, yy = x[start:end], y[start:end]
+        xy = scratch[: xx.size]
+        xy[:, 0], xy[:, 1] = xx, yy
+        if not np.isfinite(xy).all() or np.max(np.abs(xy)) > 1e8:
+            return False
+        out = _one(a, b, xy, matrix, parallel)
+        if out is None:
+            return False
+        result[start:end] = out
+        if checked:
+            # Preserve the exact forward answer in result before WCSLIB can
+            # change the low bits in out. The reference tests both axes.
+            back = _one(b, a, out, reverse, parallel)
+            if (
+                back is None
+                or np.any(np.abs(back[:, 0] - xx) > 1.0)
+                or np.any(np.abs(back[:, 1] - yy) > 1.0)
+            ):
+                return False
+    return True
+
+
+def _parallel(a, b, x, y, result, matrix, reverse, checked, count):
+    if Wcsprm.__copy__ is not _COPY or Wcsprm.p2s is not _P2S:
+        return False
+    try:
+        first = _copies(a, False, count)
+        second = _copies(b, True, count)
+        if first is None or second is None:
+            return False
+        blocks = (x.size + _BLOCK - 1) // _BLOCK
+        # Partition the existing tiles. Every task owns both parameter
+        # structs, scratch storage and a non-overlapping slice of result.
+        with ThreadPoolExecutor(max_workers=count, thread_name_prefix="rastropy-wcs") as pool:
+            pending = []
+            for i in range(count):
+                section = slice(i * blocks // count * _BLOCK, (i + 1) * blocks // count * _BLOCK)
+                pending.append(
+                    pool.submit(
+                        _tiles,
+                        first[i],
+                        second[i],
+                        x[section],
+                        y[section],
+                        result[section],
+                        matrix,
+                        reverse,
+                        checked,
+                        True,
+                    )
+                )
+            return all(job.result() for job in pending)
+    except (OSError, RuntimeError, ValueError, OverflowError):
+        # The executor has joined all workers. Discard any partial output
+        # and let the original operation own invalid-domain behavior.
+        return False
+
+
+def project(original, a, b, x, y, checked, count=1):
     """Called only after full WCS, coordinate, registry and FP admission."""
     n = x.size
     if n < _MIN:
@@ -75,28 +174,11 @@ def project(original, a, b, x, y, checked):
     matrix = _rotation(a, b)
     reverse = _rotation(b, a) if checked else None
     result = np.empty((n, 2), dtype=_F64)
-    scratch = np.empty((_BLOCK, 2), dtype=_F64)
-    for start in range(0, n, _BLOCK):
-        end = start + _BLOCK
-        xx, yy = x[start:end], y[start:end]
-        xy = scratch[: xx.size]
-        xy[:, 0], xy[:, 1] = xx, yy
-        if not np.isfinite(xy).all() or np.max(np.abs(xy)) > 1e8:
+    if count > 1:
+        if not _parallel(a, b, x, y, result, matrix, reverse, checked, count):
             return None
-        out = _one(a, b, xy, matrix)
-        if out is None:
-            return None
-        result[start:end] = out
-        if checked:
-            # Preserve the exact forward answer in result before WCSLIB can
-            # change the low bits in out. The reference tests both axes.
-            back = _one(b, a, out, reverse)
-            if (
-                back is None
-                or np.any(np.abs(back[:, 0] - xx) > 1.0)
-                or np.any(np.abs(back[:, 1] - yy) > 1.0)
-            ):
-                return None
+    elif not _tiles(a, b, x, y, result, matrix, reverse, checked, False):
+        return None
     # Exercise normal initialization of the high-level graph, frame and time
     # state. A disagreement at any sampled point rejects the complete grid.
     idx = np.linspace(0, n - 1, 17, dtype=np.intp)
