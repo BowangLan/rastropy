@@ -38,7 +38,7 @@ def _side(v):
     return type(v) is int and 3 <= v <= 15 and v % 2 == 1
 
 
-def _plane(a, size):
+def _plane(scope, a, size):
     if (
         type(a) is not np.ndarray
         or a.ndim != 2
@@ -56,13 +56,17 @@ def _plane(a, size):
         exponent = bits & 0x7F800000
         if np.any((exponent == 0x7F800000) | ((bits != 0) & (exponent == 0))):
             return None
-    filtered = _native.reflected_median(a.astype(np.float64, copy=False), size)
-    if filtered is None:
+    result = _native.reflected_median_info(a.astype(np.float64, copy=False), size)
+    if result is None:
         return None
+    filtered, resolved = result
+    if resolved is not None:
+        scope.palette_medians += 1
+        scope.resolved_windows += resolved
     return filtered.astype(a.dtype, copy=False)
 
 
-def _median(data, *args, **kwargs):
+def _median(scope, /, data, *args, **kwargs):
     if len(args) == 1 and not kwargs:
         size = args[0]
     elif not args and kwargs.keys() == {"size"}:
@@ -82,14 +86,14 @@ def _median(data, *args, **kwargs):
         if type(data.meta) not in (dict, OrderedDict):
             return None
         meta = data.meta.copy()
-        out = _plane(data.data, size)
+        out = _plane(scope, data.data, size)
         if out is not None:
             return CCDData(out, meta=meta, unit=data.unit)
         return None
-    return _plane(data, size)
+    return _plane(scope, data, size)
 
 
-def _cosmic(ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
+def _cosmic(scope, /, ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
     # CCDProc handles CCDData itself. Its recursive call reaches this ndarray
     # path after uncertainty and shape checks and before the CCD copy and mask merge.
     if (
@@ -113,7 +117,7 @@ def _cosmic(ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
         )
     ):
         return None
-    median = _plane(ccd, mbox)
+    median = _plane(scope, ccd, mbox)
     if median is None:
         return None
     error = ccd.std() if error_image is None else error_image
@@ -162,7 +166,7 @@ def _binding(name, implementation, scope, active):
             except TypeError:
                 pass
             else:
-                result = implementation(*bound.args, **bound.kwargs)
+                result = implementation(scope, *bound.args, **bound.kwargs)
                 if result is not None:
                     scope.spatial_medians += 1
                     record_dispatch("ccdproc." + name, "rust", "reflected spatial median")

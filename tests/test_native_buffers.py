@@ -101,6 +101,7 @@ def native_cases():
         (_native.gaussian_stamps, [stamp, 2, 2]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
+        (_native.reflected_median_info, [np.ones((3, 3)), 3]),
         (_native.stddev_factor, [x, True]),
         (_native.independent_stddev, [x, x, x, x, x**4, [16, 16]]),
         (_native.polynomial_jacobian, [np.ones(64), 0, 3, np.ones(64)]),
@@ -375,7 +376,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 continue
             if function is _native.block_sum:
                 message = "incompatible block buffers"
-            elif function is _native.reflected_median:
+            elif function in (_native.reflected_median, _native.reflected_median_info):
                 message = "unsupported spatial median layout"
             elif function in (
                 _native.cartesian_rows,

@@ -170,6 +170,9 @@ def accelerate_ccdproc():
     `fused` counts whole-list calls. Earlier aliases use the Combiner hooks.
     `spatial_medians` counts supported median_filter and cosmicray_median
     calls, including the inner array operation for CCDData inputs.
+    `palette_medians` counts the subset using compressed histograms.
+    `resolved_windows` counts windows that required exact selection
+    from the original pixels because a bin had no unique inverse.
     """
     from ._sigma_scope import _SigmaScope
 

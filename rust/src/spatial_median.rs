@@ -9,6 +9,9 @@ use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+#[cfg(target_arch = "x86_64")]
+mod palette;
+
 const SIDE: usize = 32;
 const AREA: usize = SIDE * SIDE;
 const WORDS: usize = AREA / 64;
@@ -182,6 +185,19 @@ pub fn reflected_median<'py>(
     image: PyReadonlyArray2<'py, f64>,
     size: usize,
 ) -> PyResult<Option<Bound<'py, PyArray2<f64>>>> {
+    Ok(reflected_median_info(py, image, size)?.map(|(data, _)| data))
+}
+
+type Filtered<'py> = (Bound<'py, PyArray2<f64>>, Option<usize>);
+
+/// None in the second field denotes the existing general rank filter.
+/// Some(k) counts palette windows resolved on the original data.
+#[pyfunction]
+pub fn reflected_median_info<'py>(
+    py: Python<'py>,
+    image: PyReadonlyArray2<'py, f64>,
+    size: usize,
+) -> PyResult<Option<Filtered<'py>>> {
     if !matches!(size, 3 | 5 | 7 | 9 | 11 | 13 | 15)
         || image.is_empty()
         || image.len() > MAX_PIXELS
@@ -202,8 +218,17 @@ pub fn reflected_median<'py>(
     }
     let (h, w) = (image.shape()[0], image.shape()[1]);
     let result = PyArray2::<f64>::zeros(py, [h, w], false);
-    filter(input, result.readwrite().as_slice_mut()?, h, w, size);
-    Ok(Some(result))
+    let mut output = result.readwrite();
+    let dst = output.as_slice_mut()?;
+    #[cfg(target_arch = "x86_64")]
+    let resolved = palette::apply(input, dst, w, size);
+    #[cfg(not(target_arch = "x86_64"))]
+    let resolved = None;
+    if resolved.is_none() {
+        filter(input, dst, h, w, size);
+    }
+    drop(output);
+    Ok(Some((result, resolved)))
 }
 
 #[cfg(test)]

@@ -543,6 +543,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        spatial_median::reflected_median_info,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(uncertainty::stddev_factor, module)?)?;
     module.add_function(wrap_pyfunction!(uncertainty::independent_stddev, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;

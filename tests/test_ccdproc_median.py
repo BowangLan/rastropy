@@ -327,3 +327,44 @@ def test_scope_restoration_context_and_patches(monkeypatch):
     assert ctx.restored
     assert original is cp.cosmicray_median is cp.core.cosmicray_median
     assert old_filter is cp.median_filter is cp.core.median_filter
+
+
+@pytest.mark.parametrize("kind", ["uint16", "float32", "float64"])
+def test_palette_cleaning_preserves_ccd_instances_and_repeated_results(kind):
+    data = np.random.default_rng(28709).integers(4140, 4290, size=(256, 519)).astype(kind)
+    data[::17, ::17] = 60000
+    frame = CCDData(
+        data,
+        unit="adu",
+        uncertainty=StdDevUncertainty(np.full(data.shape, 5.0)),
+        mask=data == 4201,
+        meta={"OBJECT": "science", "EXPTIME": 42.0},
+    )
+    frame.data.flags.writeable = False
+    before = state(frame)
+
+    def clean():
+        return cp.cosmicray_median(frame, mbox=11, gbox=5, rbox=11)
+
+    expected = observe(clean)
+    filtered = observe(lambda: cp.median_filter(frame, size=7))
+    assert expected[0][0] is CCDData and filtered[0][0] is CCDData
+    original = cp.cosmicray_median
+    with r.accelerate_ccdproc() as ctx:
+        assert observe(clean) == expected
+        assert observe(lambda: cp.median_filter(frame, size=7)) == filtered
+        owned = clean()
+        owned.data.fill(0)
+        owned.uncertainty.array.fill(-1)
+        owned.mask.fill(False)
+        assert observe(clean) == expected
+        assert ctx.spatial_medians == 4
+        assert ctx.palette_medians == (
+            4 if np._core._multiarray_umath.__cpu_features__.get("AVX2", False) else 0
+        )
+        with r.use_backend("astropy"):
+            assert observe(clean) == expected
+        assert ctx.spatial_medians == 4
+        assert ctx.resolved_windows == 0
+    assert ctx.restored and cp.cosmicray_median is original
+    assert state(frame) == before
