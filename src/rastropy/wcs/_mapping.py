@@ -286,9 +286,15 @@ def _views(matrix, shape):
 
 
 class MappingScope:
-    def __init__(self, reproject, max_bytes, max_entries, *, project=False, workers=None):
+    def __init__(
+        self, reproject, max_bytes, max_entries, *, project=False, workers=None, interpolate=False
+    ):
         if type(reproject) is not bool:
             raise TypeError("reproject must be a bool")
+        if type(interpolate) is not bool:
+            raise TypeError("interpolate must be a bool")
+        self._interpolate = project and reproject and interpolate
+        self.sampled = self.sample_fallbacks = 0
         if type(max_bytes) is not int or not 0 <= max_bytes <= 2**30:
             raise ValueError("max_bytes must be an integer from 0 through 2**30")
         if type(max_entries) is not int or not 1 <= max_entries <= 256:
@@ -417,7 +423,41 @@ class MappingScope:
                 )
         if any(vars(m).get(k) is not f for m, k, f in locations):
             return []
-        return [(m, k, self._wrap(f, f is not _DIRECT), f) for m, k, f in locations]
+        slots = [(m, k, self._wrap(f, f is not _DIRECT), f) for m, k, f in locations]
+        if self._interpolate:
+            from . import _sample
+
+            original = _sample.admit(core)
+            if original is not None:
+                slots.append((core, "map_coordinates", self._sampler(original, _sample), original))
+        return slots
+
+    def _sampler(self, original, sampler):
+        @wraps(original)
+        def sample(*args, **kwargs):
+            if (
+                _ACTIVE is not self
+                or _OWNER.get() is not self
+                or self._busy
+                or threading.current_thread() is not threading.main_thread()
+                or not acceleration_enabled()
+            ):
+                return original(*args, **kwargs)
+            self._busy = True
+            try:
+                if all(vars(m).get(k) is f for m, k, f, _ in self._slots):
+                    result = sampler.apply(args, kwargs)
+                    if result is not None:
+                        self.sampled += 1
+                        kind = "bilinear" if kwargs["order"] else "nearest"
+                        record_dispatch("reproject.map_coordinates", "rust", kind)
+                        return result
+                self.sample_fallbacks += 1
+            finally:
+                self._busy = False
+            return original(*args, **kwargs)
+
+        return sample
 
     def __enter__(self):
         global _ACTIVE

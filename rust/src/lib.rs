@@ -84,6 +84,7 @@ mod unit_system;
 mod vincenty;
 mod wcs;
 mod wcs_cache;
+mod wcs_sample;
 
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
 use pyo3::exceptions::PyValueError;
@@ -660,6 +661,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(wcs::tan_transform, module)?)?;
     module.add_class::<wcs_cache::WcsGridCache>()?;
     module.add_function(wrap_pyfunction!(geometry::wcs_frame_rows, module)?)?;
+    module.add_function(wrap_pyfunction!(wcs_sample::reproject_sample, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::sparse_radius_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::finite_sky_catalog, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv::ecsv_rows, module)?)?;
