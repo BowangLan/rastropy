@@ -1,0 +1,29 @@
+name: Retain the lensing log probabilities
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lensing-logp.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [a, b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Record the arrays and verify same-host observations
+        run: bash docs/benchmarks/development281/recover.sh "$RUNNER_TEMP/logp"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lensing-replays-${{ matrix.replica }}
+          path: ${{ runner.temp }}/logp/*.json
