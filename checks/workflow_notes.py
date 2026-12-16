@@ -80,6 +80,8 @@ def links(tracked):
         BENCH / "development277/REPORT.md",
         BENCH / "development278/METHOD.md",
         BENCH / "development278/PROOF.md",
+        BENCH / "development278/README.md",
+        BENCH / "development278/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",

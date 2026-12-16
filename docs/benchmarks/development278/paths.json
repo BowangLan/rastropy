@@ -1,0 +1,25 @@
+{
+  "original": "0eb29dc762db66d63fb9ecabd0f2452f31018cf2f5c5b9945495c9cd394df077",
+  "translated": "f81dd465143f3b666fb94c57566b98f5a6f7a0dda252db6415a6645106cad947",
+  "occurrences": {
+    "cell-04": 0,
+    "cell-08": 17,
+    "cell-10": 17,
+    "cell-11": 18,
+    "cell-15": 18,
+    "cell-17": 18,
+    "cell-19": 18,
+    "cell-23": 18,
+    "cell-25": 19,
+    "cell-27": 19,
+    "cell-29": 19,
+    "cell-32": 19,
+    "cell-34": 19,
+    "cell-36": 19,
+    "cell-38": 19,
+    "cell-39": 19,
+    "cell-45": 19
+  },
+  "products": 17,
+  "target": "/home/runner/work/rastropy/rastropy"
+}

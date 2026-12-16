@@ -674,7 +674,15 @@ a new workflow vote.
 
 ## Kepler-69 timing update
 
-The [new Lightkurve replay](benchmarks/development272/README.md)
+The [four-way replay](benchmarks/development278/README.md) ran all 17
+code cells in 36 fresh processes. Both Rust builds matched both Astropy
+controls on the recorded scientific and rendered outputs. The paired
+median gain was 1.83× on the whole notebook and 5.71× on the two search
+cells. All timing controls passed. A different checkout path accounted
+for the changed digest relative to the earlier study. This is the same
+Lightkurve workflow and it remains below the 100× threshold.
+
+The [earlier Lightkurve replay](benchmarks/development272/README.md)
 checks all 17 code cells and nine plots in 18 fresh processes. Every
 recorded scientific comparison matched. The median process took
 97.94 s with Astropy and 62.36 s with Rastropy. The two Astropy runs

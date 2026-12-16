@@ -138,7 +138,12 @@ the timed matrix. The super grid can take much longer than a single correctness
 comparison. Use `--timeout` to set the budget for that matrix. Huge and extreme
 tiers exceed the current native sample limit and serve as fallback controls.
 
-The [Kepler-69 and ZTF study](benchmarks/development272/README.md)
+The [four-way comparison](benchmarks/development278/README.md) measured
+the whole Lightkurve notebook and three ZTF batch sizes against two
+independent stock controls and the previous release build. It also
+checks both objectives on the real prepared inputs.
+
+The [earlier Kepler-69 and ZTF study](benchmarks/development272/README.md)
 checks the current Rust implementation on a full Lightkurve tutorial
 and on sparse r-band light curves. Its [proof and limits](benchmarks/development272/PROOF.md)
 cover the phase bins skipped by the sparse algorithm, exact first-maximum

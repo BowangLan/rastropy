@@ -169,11 +169,13 @@ In a separate [full-tile FITS check](docs/benchmarks/development273/FITS.md),
 all five statistics matched stock Astropy for all 195,600 eligible objects.
 
 For transits, `uv run python -m rastropy --scope transit-search --audit search.py`
-accelerates eligible Astropy box least squares searches. The
-[Kepler-69 and ZTF study](docs/benchmarks/development272/README.md)
-compares a complete Lightkurve notebook and searches on 32 observed
-light curves. The two stock timings varied too much to establish a
-speedup for the notebook or survey batches.
+accelerates eligible Astropy box least squares searches. In the
+[Kepler-69 and ZTF study](docs/benchmarks/development278/README.md),
+the complete offline Lightkurve notebook ran 1.83× faster than stock
+Astropy. Its two search cells ran 5.71× faster. A separate batch of
+32 ZTF light curves ran 50.42× faster, excluding file loading.
+The [paired measurements](docs/benchmarks/development278/REPORT.md)
+include independent Astropy controls and the previous release build.
 
 For time arithmetic, use [UTC exposure windows](docs/time-offsets.md).
 A column of photon times plus a row of offsets produces an array of

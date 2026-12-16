@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transit searches</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:7px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / current build</option>
+<option value="1">Previous / current build</option>
+<option value="2">Astropy / second Astropy run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"pairs":[{"decision":"Gain","high":1.8409487309215427,"low":1.8160228494807595,"ratio":1.8340634845160466},{"decision":"Inconclusive","high":1.033611339789936,"low":1.0262546527247254,"ratio":1.029001675909956},{"decision":"Stable","high":1.0023238286111502,"low":0.991368626971978,"ratio":0.9980468560034177}],"rss":null,"seconds":{"control":41.1542360905,"current":22.4026601855,"previous":23.07058506,"stock":41.1521745175},"stable":true,"title":"Kepler-69 \u00b7 Full notebook"},{"pairs":[{"decision":"Gain","high":5.7334351947559865,"low":5.676612983270015,"ratio":5.707155844303548},{"decision":"Gain","high":1.1707417797897461,"low":1.1453211468182485,"ratio":1.1571987746470451},{"decision":"Stable","high":1.001839692570018,"low":0.9928064457616836,"ratio":0.9986173036079804}],"rss":null,"seconds":{"control":21.849958142,"current":3.826088245,"previous":4.426859058,"stock":21.8087547915},"stable":true,"title":"Kepler-69 \u00b7 Two search cells"},{"pairs":[{"decision":"Gain","high":61.95859393700064,"low":61.37905349044268,"ratio":61.60494543179462},{"decision":"Gain","high":1.4787075431630596,"low":1.4625986124238073,"ratio":1.4715544669468776},{"decision":"Stable","high":1.0023672912596278,"low":0.994224697769663,"ratio":0.9999060446701032}],"rss":{"control":145.4296875,"current":145.4296875,"previous":145.4296875,"stock":145.4296875},"seconds":{"control":0.4241472435,"current":0.0068760575,"previous":0.0101146475,"stock":0.42392581},"stable":true,"title":"ZTF \u00b7 1 star"},{"pairs":[{"decision":"Gain","high":43.74688616891249,"low":42.696070145256705,"ratio":42.780204987946234},{"decision":"Gain","high":1.8885929756204156,"low":1.8482604657103572,"ratio":1.8587718417131591},{"decision":"Stable","high":1.0118701096630416,"low":0.9969344320031197,"ratio":0.9998952801648635}],"rss":{"control":145.58203125,"current":145.58203125,"previous":145.58203125,"stock":145.58203125},"seconds":{"control":4.176667047,"current":0.0975449025,"previous":0.1814733385,"stock":4.173859367},"stable":true,"title":"ZTF \u00b7 8 stars"},{"pairs":[{"decision":"Gain","high":50.939192821350815,"low":50.29211796699168,"ratio":50.42140216684772},{"decision":"Gain","high":1.830407980046219,"low":1.80932324758179,"ratio":1.8173721469388329},{"decision":"Stable","high":0.9994830992438866,"low":0.9967795023447761,"ratio":0.9985135626674009}],"rss":{"control":145.58203125,"current":145.58203125,"previous":145.58203125,"stock":145.58203125},"seconds":{"control":15.693698626,"current":0.310921968,"previous":0.5648856505,"stock":15.6719083105},"stable":true,"title":"ZTF \u00b7 32 stars"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 3 : 2)
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.floor(Math.log2(Math.min(0.5,...bounds)))
+  const high=Math.ceil(Math.log2(Math.max(2,...bounds)))
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const ticks=Array.from({length:high-low+1},(_,i)=>2**(low+i))
+  const labels=ticks.filter((t,i)=>ticks.length<=6 || t===1 || (t>1 && Math.log2(t)%2===0) || i===0)
+  el('axis').innerHTML=labels.map(t=>`<span style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="mark ${t===1?'base':''}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && p.decision!=='Inconclusive'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])} s</span></div>
+<div class="rail" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'The two Astropy timings must agree within 5% across the full interval. Each comparison uses eight matched rounds.' :
+   'Higher ratios favor the current build. The two Kepler search cells are part of the full notebook. ZTF timings exclude file loading. An unstable control makes the timing inconclusive.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>

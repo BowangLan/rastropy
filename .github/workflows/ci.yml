@@ -24,6 +24,15 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Kepler and ZTF results, decisions and chart
+        run: |
+          study=docs/benchmarks/development278
+          export PYTHONPATH="$PWD"
+          bash -n "$study/replay.sh"
+          uv run --no-sync --locked ruff check "$study"/*.py
+          uv run --no-sync --locked python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --no-sync --locked python -B "$study/verify_archive.py"
+          node "$study/check_chart.mjs"
       - name: Verify transit window and rounding lemmas
         if: matrix.python == '3.12'
         run: uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python docs/benchmarks/development278/prove.py
