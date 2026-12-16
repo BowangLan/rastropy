@@ -30,6 +30,7 @@ jobs:
           curl --proto '=https' -fsSL --retry 2 "$url" -o "$out/ztf.parquet"
           cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
           taskset -c "$cpu" .venv/bin/python -B "$STUDY/stock_probe.py" "$out/records" "$out/ztf.parquet"
+          .venv/bin/python -B "$STUDY/rounding.py" "$out/records"
       - name: Record checksums and public measurements
         if: always()
         run: |
@@ -39,7 +40,7 @@ jobs:
 
           root = Path(sys.argv[1]) / "records"
           records = {}
-          for name in ("stock_probe",):
+          for name in ("rounding",):
               path = root / (name + ".json")
               if path.is_file():
                   records[name] = json.loads(path.read_bytes())
