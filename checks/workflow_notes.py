@@ -123,6 +123,13 @@ def links(tracked):
         BENCH / "development286/PROOF.md",
         BENCH / "development286/README.md",
         BENCH / "development286/REPORT.md",
+        BENCH / "development287/INITIAL.md",
+        BENCH / "development287/METHOD.md",
+        BENCH / "development287/PROOF.md",
+        BENCH / "development287/README.md",
+        BENCH / "development287/REPLAY.md",
+        BENCH / "development287/REPORT.md",
+        BENCH / "development287/local/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -166,6 +173,7 @@ def reports(tracked):
     selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
     check_ccd_uncertainties(tracked, edition["ccd_uncertainties"], ccd)
+    check_ccd_uncertainties(tracked, edition["ccd_palette"], ccd, palette=True)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -631,13 +639,13 @@ def check_ccdproc(tracked, edition, ccd, selected):
     check(not ccd["qualified_100x_vote"], "CCD vote")
 
 
-def check_ccd_uncertainties(tracked, edition, ccd):
+def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False):
     from statistics import mean, median
 
-    path = BENCH / "development284/guide.json"
+    path = BENCH / ("development287/guide.json" if palette else "development284/guide.json")
     check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
     check(sha(path) == edition["sha256"], "CCD follow-up digest")
-    result = ccd["uncertainty_replay"]
+    result = ccd["palette_replay" if palette else "uncertainty_replay"]
     data = load(path)["guide"]
     check(result["measurements"] == edition["path"], "CCD follow-up link")
     check(result["timed_commit"] == data["host"]["revision"], "CCD build")
@@ -649,7 +657,10 @@ def check_ccd_uncertainties(tracked, edition, ccd):
         batches = [r["arms"][arm]["reduction"] for r in data["samples"]]
         check(all(len(batch) == 3 for batch in batches), "guide batch")
         if arm == "current":
-            check(all(v["route"] == [1, 5, 3] for b in batches for v in b), "CCD dispatch")
+            expected = (
+                dict(medians=1, errors=[5, 3], palette=0, resolved=0) if palette else [1, 5, 3]
+            )
+            check(all(v["route"] == expected for b in batches for v in b), "CCD dispatch")
         times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
         check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")
     pairs = (("stock", "current"), ("previous", "current"), ("stock", "control"))

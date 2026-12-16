@@ -159,6 +159,16 @@ releases used for selection. A separate leave-one-project-out
 calculation finds only 61.7% mean coverage for a list selected
 from the other nine. This limits extrapolation to new projects.
 
+The [CCDProc histogram study](benchmarks/development287/README.md)
+repeated the full guide with both scopes. The paired median against
+stock was 3.513× (3.487–3.531) and the control passed. The guide used
+the existing rank filter. Its ratio against the previous build was
+1.000× (0.996–1.005), an inconclusive change. The new histogram path
+ran on the three Palomar cuts. Those component and reduction timings
+leave the CCDProc project vote at zero. Both guide runs matched stock
+on their own hosts. Each also matched a complete, previously recorded
+stock CPU profile. Ten of 62 observations differed between hosts.
+
 The [CCDProc follow-up](benchmarks/development284/README.md) measured
 3.67× on the same 31 statements across 32 paired rounds. All 62 recorded
 outputs matched within the timing host. A stock-only experiment reproduced

@@ -1,0 +1,850 @@
+{
+  "records": {
+    "ccd.001.0.fits": {
+      "file": "be73dedce9727aa708a5f9427328b6711d697e9d7935053bbd6a1bbd093bf8b9",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "686d0a2b274a20102e4e165167c7843d4a4f9982338e7736c038199dace6fe80",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "e6060e527e9ece319dab25d83f7ca7c18bd83692c28110d4ec40117231b6bc15",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.002.0.fits": {
+      "file": "f00343b4bf78bbf84361720e0ffeeda7d936cc025408949e043dc601b60de0e1",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "b76a5b8149234090333a4411297665b8c34b7a514d10257dfcb564b4a78c9773",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "c06825ba4812e440495278d66bf49fa8f60961a27f9aa12d64884fdc2be59de2",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.003.0.fits": {
+      "file": "a315482f22198521752ac62f11c29ae4032c804d48f7872255201187e5f6c18b",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "8e84da30ef8161bfbace3ec4498ccdbad75c4caa8eca17f18fb316c16ff2bacf",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "2d315a4e81f48c92784a4b9797b396471113828fc7c020e0d32a0084669a7cb4",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.004.0.fits": {
+      "file": "9c2bb15116593db1936ae6d33b6a7511ccbcadd1d0f89403b46ef961fe008d0e",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "81f1b682fbbbcf8d6f1e57cd17121640e8e267d27807b106718e9af1b0533645",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "242ac480d48dc6f299d22f7659cb341d109ed74aa421cd3089a4c29a83a3611e",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.005.0.fits": {
+      "file": "52a02cbca2fdd6cb8159f6525c4e453492fb41e9af30c5a845f3620efa9cea45",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "fc7d8bf81db4c10ffd5778367c896a7668ce816733e03fffae7967680608097b",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "43ff245526bd3c510054f83ec42a4adc201bd92fa9ddade675d1ebfeba7bb4c4",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.006.0.fits": {
+      "file": "1112e59f153ac5e69648983310e72ef9ca969e1aa36510e286ecdf69d3f70532",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "8598157e9838e0590f76c85f9d6025b3f1df3777f9de32d947de6d071f23b364",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "BIAS"
+          ],
+          [
+            "OBJECT",
+            "bias"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "fded5a269078ed2c61b1644723dc9691c891b5f19f603dce7a9d00c12896d387",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.014.0.fits": {
+      "file": "b88697d8343b0910a23e108a8fcf7cbf63ad3872fcc0edee4fe12447ad4ddc07",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "bd4fd9b5960ed53ee97340197186d52f6fb3a62cda3c659bedc6b114a70176b4",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "dae71b737f268db77897bddc7912a8a11acc937424522e3d990a30b43def7814",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.015.0.fits": {
+      "file": "74b6b0cb4d39e7ec6722bb78baa988590eae5876adb711a10f6f44fe5b7d73c8",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "8eac6a2701181fa45b09234800b98b05f72f5e987b4df3ab802afd2748ad58e9",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "1428f3f7c1fd89065ddfed0b1bcb6cc255a79a3f7786785b265d4ffc22e30362",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.016.0.fits": {
+      "file": "67ed4f32553413c6835a07ee2bf40cd1ee6cf169285f0b4ac2373c41879ee20b",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "107d2324361eb80016d58e8c5e3b8725eac6869404ecc43da441ab1c70956eda",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_g"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "4f064aa7d1ededb672a9d2b9c2a42523559c8fe4ef0506411356a1618dcfe055",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.017.0.fits": {
+      "file": "8f730c5ac91708a9fd5ba23ea7e7fb55aef769d54057f884b8fe826cdc798aae",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "c2f9c1b1bec00cdc2de525c99520a7ba6f2bc8d12f38b324803558f49352b6fe",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "ee65c0bfbae69c6825a7fd392b68c24f9566983b559bf521d6f12a4da59f9596",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.018.0.fits": {
+      "file": "c308de11075112f3fbc705a00758bff74ae2a6e055e07637219f35aa5e7eadc6",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "8948d1378302d87ba97312c2341eafdc3f0f2fe949ef8d8171cabf8c59681b01",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "52fb15c74b982b267dc2cff2d433e68dbf5005b3ea9d964288d12d378b0c3363",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.019.0.fits": {
+      "file": "db6662c74f97490dcbb552145f759372272497f76ea99e88f0860032484c17e8",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "b050fde2a99b0aebea1128b11b154ef23cb02541f01f1d3d7701df9c2eb62098",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "FLATFIELD"
+          ],
+          [
+            "OBJECT",
+            "flat_i"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "e98a26eb494d716628f7bbe236ca375d947ffa9ff975544fe8fb023ff420e25e",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.037.0.fits": {
+      "file": "5d0e92f0c6a5749e2a264129d1821d29f8941b09adb36ce11a8e7cf5067296c3",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "OBJECT"
+          ],
+          [
+            "OBJECT",
+            "vv124_1"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "b0de2b79f17f393fa9e0cfd5659e18fd611b13024a5eb90695aff402e2667bfe",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "OBJECT"
+          ],
+          [
+            "OBJECT",
+            "vv124_1"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "0e99c052cbae203cd4675a9321ee69cb5e3cb573ed87ffdb916c4a561b4c23f9",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    },
+    "ccd.043.0.fits": {
+      "file": "d0322c84eeecb7f35485d0ef36b0cb87f2c2db5423bcec67f44f6d43048a41ab",
+      "result": {
+        "dtype": "<u2",
+        "flags": 1285,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "OBJECT"
+          ],
+          [
+            "OBJECT",
+            "vv124_1"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "646efba4ad42b7edebc15cc7696a878fbe9db92393511fa692c09271c7b1e99c",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "source": {
+        "dtype": "<u2",
+        "flags": 261,
+        "metadata": [
+          [
+            "IMAGETYP",
+            "OBJECT"
+          ],
+          [
+            "OBJECT",
+            "vv124_1"
+          ],
+          [
+            "GAIN",
+            1.1
+          ]
+        ],
+        "pixels": "7ec2733b8a4bcf1a4188742af30f40c01023f88e05bec7b78481490f8bf66515",
+        "shape": [
+          4128,
+          2080
+        ],
+        "strides": [
+          4160,
+          2
+        ],
+        "unit": "adu"
+      },
+      "warnings": []
+    }
+  },
+  "versions": {
+    "astropy": "7.2.4",
+    "ccdproc": "2.5.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

@@ -90,6 +90,39 @@ CCDProc's standalone `median_filter` copies metadata and unit but does
 not propagate the mask or uncertainty. Inspect masks and variance models
 for the observation in hand. A flagged pixel may be a bright source.
 
+## Images with repeated pixel values
+
+Use the same scope for quantized images. The following example estimates
+a local background in ADU. Check for existing masks and flagged detector
+regions before using the result. The median filter ignores the mask.
+
+```python
+import ccdproc
+from astropy.nddata import CCDData
+import rastropy
+
+raw = CCDData.read("ccd.043.0.fits", unit="adu")
+with rastropy.accelerate_ccdproc() as run:
+    background = ccdproc.median_filter(raw.data, size=11)
+print(run.spatial_medians, run.palette_medians, run.resolved_windows)
+```
+
+The counters describe all native median calls, the subset using
+histograms, and the individual windows where a compressed code could
+represent multiple intensities. For those windows Rust selects the
+middle value from the original pixels. Every call builds new working
+storage. Editing the data between calls is supported.
+
+This path needs AVX2 on x86-64, at least 131,072 pixels, 32 rows and
+48 columns. The usual upper limit still applies. Continuous data and
+images with too many distinct levels can use the earlier rank filter.
+Histogram storage includes two additional bytes per input position
+plus bucket and column counts. The existing float64 promotion and
+output arrays occupy separate memory.
+
+See the [measurements on Palomar images](benchmarks/development287/REPORT.md)
+and [assumptions behind the rank calculation](benchmarks/development287/PROOF.md).
+
 ## Input contract
 
 * The measured combination is CCDProc 2.5.1, Astropy 7.2.4, NumPy 2.5.5

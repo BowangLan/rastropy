@@ -249,6 +249,9 @@ separate whole fits from individual derivative matrices.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
 accelerates spatial medians and median-based cosmic-ray rejection.
+On large images with recurring detector levels the same scope can use
+[sliding histograms](docs/ccdproc-spatial.md#images-with-repeated-pixel-values).
+It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
 arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development284/README.md)

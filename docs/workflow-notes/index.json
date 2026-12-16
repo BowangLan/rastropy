@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "f40cf2a8cf4d2bee81fddb109d8d7aacad3b55869d86a6a8d0cf1ecb6448c09b",
+    "sha256": "06f7a0d6c5615c931eac38bd4391b98bc15f84a8553d257d76bf7abff4d42c7d",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -253,6 +253,10 @@
     "m17_projection": {
       "path": "docs/benchmarks/development286/super.json",
       "sha256": "f0cc107208e8fff4c9f9070f9d05574ad748a27a24e3a13b7cb54e433fd0a8df"
+    },
+    "ccd_palette": {
+      "path": "docs/benchmarks/development287/guide.json",
+      "sha256": "58950a80b5cbdd5b4ccf817dcf3654a8776a19318bf6572af9718d166b4611a5"
     }
   }
 ]

@@ -42,9 +42,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
-      "parity": "Each series matched its own 62 stock outputs. Stock-only CPU dispatch changes reproduced ten differences between hosts. Full object state remains unverified.",
-      "native_dispatch": "Each new guide run used one Rust median and five Rust uncertainty operations. Three other uncertainty operations used Astropy.",
-      "end_to_end_speed": "Seven rounds were inconclusive and a separate 31-round series measured 3.41×. The new paired 32-round study measured 3.67× with both scopes.",
+      "parity": "All 396 guide calls on each host matched 62 within-host observations and the warning record. Ten arrays differed between hosts, reproducing two prior stock profiles. Hidden state and arbitrary inputs remain unproved.",
+      "native_dispatch": "Each guide run used one general Rust rank filter and five Rust uncertainty operations. Three uncertainty operations took the reference path. Only the separate Palomar cases used the new histograms.",
+      "end_to_end_speed": "Guide with both scopes measured 3.513× against stock and 1.000× against the earlier release build. Eight balanced blocks of four rounds. Stable stock control. Below 100×.",
       "qualified_100x_vote": false,
       "historical_208": {
         "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
@@ -104,6 +104,38 @@
             "ratio": 0.9999975046230205,
             "low": 0.9991551522073225,
             "high": 1.0008155803006191,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
+      },
+      "palette_replay": {
+        "measurements": "docs/benchmarks/development287/guide.json",
+        "timed_commit": "921217ec3d5f6f1552f937dec787c952e6bc4912",
+        "rounds": 32,
+        "median_seconds": {
+          "stock": 0.106291402,
+          "control": 0.10632456,
+          "previous": 0.030229679166666665,
+          "current": 0.030257349833333336
+        },
+        "ratios": [
+          {
+            "ratio": 3.5128208059541537,
+            "low": 3.4872618396819646,
+            "high": 3.5312023060115685,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 0.9996151020138501,
+            "low": 0.9958848612505261,
+            "high": 1.004528012331273,
+            "decision": "Inconclusive"
+          },
+          {
+            "ratio": 0.9979181576139318,
+            "low": 0.9967513213223924,
+            "high": 1.0000600640062303,
             "decision": "Stable"
           }
         ],

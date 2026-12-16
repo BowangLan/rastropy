@@ -54,6 +54,38 @@ def test_collision_on_median_including_edges_and_extreme_tails():
         assert 0 < resolved < a.size
 
 
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+def test_ambiguous_pixel_budget(delta):
+    indices = np.arange(256 * 512).reshape(256, 512)
+    data = 6000.0 + indices % 31
+    count = data.size // 12 + delta
+    # The 32-pixel sampling stride misses the adjacent float. The full
+    # pass must count *both* representations in the ambiguous bucket.
+    data.flat[:count] = 5000.0
+    data.flat[1:count:2] = np.nextafter(5000.0, np.inf)
+    resolved = check(data, 11, palette=delta <= 0)
+    if AVX2 and delta <= 0:
+        assert resolved == np.count_nonzero(median_filter(data, 11) < 6000.0)
+        assert resolved > 0
+
+
+def test_rare_levels_on_both_sides_of_common_pixels():
+    indices = np.arange(256 * 512).reshape(256, 512)
+    data = 6000.0 + indices % 31
+    # Leave sampled values intact. The 3,000 singleton intensities exceed
+    # the code budget. Each end must collapse separately around the middle.
+    positions = np.flatnonzero(indices % 32)
+    data.flat[positions[:1500]] = np.arange(4200, 5700)
+    data.flat[positions[-1500:]] = np.arange(6100, 7600)
+    resolved = check(data, 11)
+    if AVX2:
+        stock = median_filter(data, 11)
+        low = np.count_nonzero(stock < 6000)
+        high = np.count_nonzero(stock > 6030)
+        assert low > 0 and high > 0
+        assert resolved == low + high
+
+
 @pytest.mark.parametrize(
     "shape,eligible",
     [

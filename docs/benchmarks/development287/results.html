@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palomar and the CCDProc reduction guide</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="build" aria-label="Measurement series">
+<option value="corrected">Corrected · 921217e</option>
+<option value="initial">Initial · fdaba74</option>
+</select>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">CCDProc / current</option>
+<option value="1">Previous / current</option>
+<option value="2">Stock / second stock run</option>
+</select>
+<select id="stage" aria-label="Isolated median filter size">
+<option value="median15">15 × 15 median filter</option>
+<option value="median11">11 × 11 median filter</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span><span>8–32 rounds · log scale · 1× is equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">{"corrected":[{"title":"CCDProc guide","rounds":32,"pairs":[{"ratio":3.5128208059541537,"low":3.4872618396819646,"high":3.5312023060115685,"decision":"Faster"},{"ratio":0.9996151020138501,"low":0.9958848612505261,"high":1.004528012331273,"decision":"Inconclusive"},{"ratio":0.9979181576139318,"low":0.9967513213223924,"high":1.0000600640062303,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.106291402,"control":0.10632456,"previous":0.030229679166666665,"current":0.030257349833333336},"tier":"guide","case":"reduction"},{"title":"Medium · full reduction","rounds":16,"pairs":[{"ratio":37.46633388331,"low":37.23383081141016,"high":37.64539266768977,"decision":"Faster"},{"ratio":1.308053500848993,"low":1.2968621538735143,"high":1.3222730540998124,"decision":"Faster"},{"ratio":1.00006642848304,"low":0.9996314486646726,"high":1.001602793806454,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.9179300065,"control":0.9177014235,"previous":0.0321692325,"current":0.024469293},"tier":"medium","case":"reduction"},{"title":"Large · full reduction","rounds":12,"pairs":[{"ratio":53.496946086731015,"low":52.707912319386665,"high":54.287861608895014,"decision":"Faster"},{"ratio":1.3784844692547282,"low":1.3652725724343684,"high":1.3954537701560494,"decision":"Faster"},{"ratio":0.9998730836699812,"low":0.9987298298377241,"high":1.001165217280215,"decision":"Stable"}],"stable":true,"seconds":{"stock":7.001208382,"control":7.002373751,"previous":0.179918263,"current":0.1310074375},"tier":"large","case":"reduction"},{"title":"Super · full reduction","rounds":8,"pairs":[{"ratio":42.864653958941,"low":42.13116360607246,"high":43.69279994963529,"decision":"Faster"},{"ratio":1.2396971663587757,"low":1.226676476713399,"high":1.279700396020048,"decision":"Faster"},{"ratio":1.000925149333735,"low":0.9997239625981938,"high":1.00117826719946,"decision":"Stable"}],"stable":true,"seconds":{"stock":29.1694971595,"control":29.145125848,"previous":0.8495190835,"current":0.680391982},"tier":"super","case":"reduction"},{"title":"Medium · 11 × 11 median","rounds":16,"pairs":[{"ratio":65.01014807806146,"low":64.39162928563633,"high":65.71909122835058,"decision":"Faster"},{"ratio":2.0665526099322324,"low":2.057624125427311,"high":2.0993213298639866,"decision":"Faster"},{"ratio":0.9999695830855759,"low":0.9986520540553905,"high":1.0015180632791387,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.4483315005,"control":0.448467934,"previous":0.01429039,"current":0.0069063035},"tier":"medium","case":"median11"},{"title":"Large · 11 × 11 median","rounds":12,"pairs":[{"ratio":77.55546288016123,"low":77.36531084719115,"high":77.90940591669164,"decision":"Faster"},{"ratio":2.0960762859281292,"low":2.0827780722771823,"high":2.112800913387984,"decision":"Faster"},{"ratio":0.9997706210773784,"low":0.9989928969139749,"high":1.0002400262511728,"decision":"Stable"}],"stable":true,"seconds":{"stock":3.453859191,"control":3.45514148,"previous":0.093301786,"current":0.0445541235},"tier":"large","case":"median11"},{"title":"Super · 11 × 11 median","rounds":8,"pairs":[{"ratio":72.49413806716063,"low":69.2383963755476,"high":73.76383781836579,"decision":"Faster"},{"ratio":1.8887582061797892,"low":1.8023820694589094,"high":1.9268602024502066,"decision":"Faster"},{"ratio":1.0006473229632955,"low":0.9977816070017872,"high":1.0010845189211208,"decision":"Stable"}],"stable":true,"seconds":{"stock":14.317233584,"control":14.306515959,"previous":0.3719052915,"current":0.197545205},"tier":"super","case":"median11"},{"title":"Medium · 15 × 15 median","rounds":16,"pairs":[{"ratio":106.11275504467201,"low":105.64684811634652,"high":107.24992585107096,"decision":"Faster"},{"ratio":2.4297925638748663,"low":2.422486572139012,"high":2.4647295718147477,"decision":"Faster"},{"ratio":0.9993825279307071,"low":0.9976209029664176,"high":1.0022533131726834,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.789424217,"control":0.7899162215,"previous":0.0180674285,"current":0.007433795},"tier":"medium","case":"median15"},{"title":"Large · 15 × 15 median","rounds":12,"pairs":[{"ratio":127.54264295841631,"low":124.2482755288002,"high":128.71305994640244,"decision":"Faster"},{"ratio":2.5019469040047353,"low":2.4383408179343498,"high":2.533486666731683,"decision":"Faster"},{"ratio":1.0002179191179132,"low":0.9996730163629348,"high":1.0017057933959819,"decision":"Stable"}],"stable":true,"seconds":{"stock":6.112589819,"control":6.1101598665,"previous":0.1201022745,"current":0.0479229885},"tier":"large","case":"median15"},{"title":"Super · 15 × 15 median","rounds":8,"pairs":[{"ratio":121.42804862264576,"low":119.68157428880622,"high":122.22001845828478,"decision":"Faster"},{"ratio":2.3110362343616107,"low":2.274303568397217,"high":2.330343497951553,"decision":"Faster"},{"ratio":0.9996536935763543,"low":0.999273332756501,"high":1.0010406669651128,"decision":"Stable"}],"stable":true,"seconds":{"stock":25.3068973385,"control":25.305888856,"previous":0.4816961115,"current":0.208375659},"tier":"super","case":"median15"}],"initial":[{"title":"CCDProc guide","rounds":32,"pairs":[{"ratio":3.6833534405787325,"low":3.655740693999812,"high":3.7238510008920316,"decision":"Faster"},{"ratio":1.0064657679078979,"low":0.9949558258169211,"high":1.0198461754211126,"decision":"Inconclusive"},{"ratio":0.9989880951470627,"low":0.9957290604478253,"high":1.0035130369374454,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.07657592233333334,"control":0.0768181325,"previous":0.021017878,"current":0.02073170983333333},"tier":"guide","case":"reduction"},{"title":"Medium · full reduction","rounds":16,"pairs":[{"ratio":44.093372024689145,"low":43.88170580388049,"high":44.29276775222168,"decision":"Faster"},{"ratio":1.2771587455197833,"low":1.271813730861743,"high":1.2841364872184682,"decision":"Faster"},{"ratio":0.999120740117862,"low":0.9977604746893416,"high":1.0016033933175794,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.9398645505,"control":0.939693784,"previous":0.027200761,"current":0.0212664325},"tier":"medium","case":"reduction"},{"title":"Large · full reduction","rounds":12,"pairs":[{"ratio":53.75740009655033,"low":53.451400494210546,"high":54.14524495187665,"decision":"Faster"},{"ratio":1.3837627712466958,"low":1.377460350626643,"high":1.3925250782536367,"decision":"Faster"},{"ratio":1.000210933366934,"low":0.9994467930886604,"high":1.0030700103278976,"decision":"Stable"}],"stable":true,"seconds":{"stock":6.999487159,"control":6.999587172,"previous":0.181058513,"current":0.1304552145},"tier":"large","case":"reduction"},{"title":"Super · full reduction","rounds":8,"pairs":[{"ratio":49.247970153509385,"low":48.926243586899,"high":49.57042841547951,"decision":"Faster"},{"ratio":1.3277167558110237,"low":1.3199417430473168,"high":1.335529244268678,"decision":"Faster"},{"ratio":0.999837684075597,"low":0.9992716289368891,"high":1.00046786839064,"decision":"Stable"}],"stable":true,"seconds":{"stock":25.000725634,"control":25.004915865,"previous":0.6743378805,"current":0.507529865},"tier":"super","case":"reduction"},{"title":"Medium · 11 × 11 median","rounds":16,"pairs":[{"ratio":64.83979616510425,"low":64.48773524056838,"high":65.14145026451754,"decision":"Faster"},{"ratio":1.8503668568594986,"low":1.8396286836415578,"high":1.8623763357033665,"decision":"Faster"},{"ratio":0.9995929699087056,"low":0.9934860009533647,"high":1.0013462911748792,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.4631891915,"control":0.4626391735,"previous":0.0131563005,"current":0.0071133775},"tier":"medium","case":"median11"},{"title":"Large · 11 × 11 median","rounds":12,"pairs":[{"ratio":79.1593413194459,"low":78.33526066776767,"high":80.11827989341688,"decision":"Faster"},{"ratio":2.1368516099854635,"low":2.1176415832768156,"high":2.151174858223449,"decision":"Faster"},{"ratio":0.9997838201217182,"low":0.9995789205259871,"high":1.0012979821438508,"decision":"Stable"}],"stable":true,"seconds":{"stock":3.45386901,"control":3.454125859,"previous":0.0931239545,"current":0.043623599},"tier":"large","case":"median11"},{"title":"Super · 11 × 11 median","rounds":8,"pairs":[{"ratio":76.97559669621941,"low":75.63834319150715,"high":77.76998595842771,"decision":"Faster"},{"ratio":2.0410919800960574,"low":2.006339111635701,"high":2.063279837283124,"decision":"Faster"},{"ratio":0.9999617877714142,"low":0.9996390358033603,"high":1.0006954464808229,"decision":"Stable"}],"stable":true,"seconds":{"stock":12.313667239,"control":12.3124246725,"previous":0.32674826,"current":0.16011815},"tier":"super","case":"median11"},{"title":"Medium · 15 × 15 median","rounds":16,"pairs":[{"ratio":105.54563969442077,"low":105.06007482911738,"high":106.31119378947942,"decision":"Faster"},{"ratio":2.174925040460815,"low":2.1650227741703327,"high":2.1900095841136715,"decision":"Faster"},{"ratio":0.9989704374928046,"low":0.993134642807382,"high":1.0002341570338944,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.8163157855,"control":0.8169900595,"previous":0.0167748945,"current":0.0077208865},"tier":"medium","case":"median15"},{"title":"Large · 15 × 15 median","rounds":12,"pairs":[{"ratio":128.58484527464702,"low":125.8291185554387,"high":129.15869327065118,"decision":"Faster"},{"ratio":2.5188610968651877,"low":2.4560791708964254,"high":2.5394187864249527,"decision":"Faster"},{"ratio":1.0006796763681138,"low":0.9997156203387667,"high":1.0025365131332098,"decision":"Stable"}],"stable":true,"seconds":{"stock":6.1097117035,"control":6.109377198,"previous":0.119911183,"current":0.0475567645},"tier":"large","case":"median15"},{"title":"Super · 15 × 15 median","rounds":8,"pairs":[{"ratio":125.94292557295375,"low":122.29877618029474,"high":127.98434062460072,"decision":"Faster"},{"ratio":2.437957993550679,"low":2.3647900606408903,"high":2.478427864880443,"decision":"Faster"},{"ratio":0.9991922488137084,"low":0.9983577156474268,"high":1.0003898080327385,"decision":"Stable"}],"stable":true,"seconds":{"stock":21.7700477885,"control":21.7951980065,"previous":0.421350227,"current":0.1728313215},"tier":"super","case":"median15"}]}</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<0.5 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const rows=records[el('build').value]
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.case==='reduction' || r.case===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(j===0?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${r.case==='reduction'?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'A stable control requires the entire interval inside 0.95–1.05×. Each size uses its own machine. Compare times within a row.' :
+   'Only the CCDProc guide counts toward the 100× goal. The three Palomar cuts overlap. Each reduction uses an 11 × 11 filter. The filter size applies to the last three rows.'
+}
+el('build').onchange=draw
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

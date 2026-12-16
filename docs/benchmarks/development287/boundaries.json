@@ -1,0 +1,50 @@
+[
+  {
+    "flags": 1285,
+    "output": "fbe80d5d1b73760f343d984552b40770894fa2b4d88b820761f116fbeba60f42",
+    "palette": true,
+    "positions": 16777215,
+    "shape": [
+      4095,
+      4097
+    ],
+    "side": 11,
+    "source": "a1cb9805fdf4ed8b64025f32f930567dadcdc36794a2fe3274eb923a23c61865",
+    "strides": [
+      8194,
+      2
+    ]
+  },
+  {
+    "flags": 1285,
+    "output": "c0fcbf1172b1ffe6f30f0ddd584c62ccbc84174e2d2d289d4872a8c6ce722597",
+    "palette": true,
+    "positions": 16777216,
+    "shape": [
+      4096,
+      4096
+    ],
+    "side": 15,
+    "source": "5169e50e9ac6983d1c95c5494263c51d514dd64dcee82f0576445236e24deffb",
+    "strides": [
+      8192,
+      2
+    ]
+  },
+  {
+    "flags": 1285,
+    "output": "ec910c541e0c714c04a7271c5f52a5c7cb57335b899e7fffcf2fb93930da611d",
+    "palette": false,
+    "positions": 16777217,
+    "shape": [
+      97,
+      172961
+    ],
+    "side": 3,
+    "source": "4bc774e4e256268d004c136810839973ea28a82d5401a9d5ea2ee5dab1c30b8d",
+    "strides": [
+      345922,
+      2
+    ]
+  }
+]
