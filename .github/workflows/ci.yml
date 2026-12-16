@@ -24,6 +24,15 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify the UTC archives and all timing comparisons
+        run: |
+          study=docs/benchmarks/development277
+          export PYTHONPATH="$PWD"
+          bash -n "$study/replay.sh"
+          uv run --no-sync --locked ruff check "$study"/*.py
+          uv run --no-sync --locked python -B "$study/archive.py" | cmp - "$study/REPORT.md"
+          uv run --no-sync --locked python -B "$study/verify_archive.py"
+          node "$study/check_chart.mjs"
       - name: Check exact interval boundaries against stock Astropy and mission seconds
         if: matrix.python == '3.12'
         run: |

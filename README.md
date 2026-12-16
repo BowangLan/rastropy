@@ -180,6 +180,13 @@ A column of photon times plus a row of offsets produces an array of
 start, midpoint and end times. The same Rust path supports single dates
 and paired durations. The UTC calculation advances in atomic time so
 a window can cross a leap second.
+The [Fermi exposure study](docs/benchmarks/development277/README.md)
+measured 5.38× to 8.27× over Astropy on a GitHub runner. For 3,776,789
+photons the complete calculation took 0.698 seconds and used 545 MiB
+peak RSS including verification. All three controls passed. The
+[synthetic edge check](docs/benchmarks/development277/BOUNDARIES.md)
+shows when UTC arithmetic in both libraries gives a different decision
+from comparing endpoints in mission seconds.
 
 For observing plans, `uv run python -m rastropy --scope observing plan.py`
 reuses exact dates across a full night and short exposure checks.

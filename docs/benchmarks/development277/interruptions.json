@@ -1,0 +1,39 @@
+{
+  "local": [
+    {
+      "exit_code": 143,
+      "case": "adapted",
+      "number": 0,
+      "arm": "stock",
+      "completed": 4,
+      "resumed_utc": "2026-12-15T23:43:08Z"
+    },
+    {
+      "exit_code": 143,
+      "case": "medium",
+      "number": 27,
+      "arm": "current",
+      "completed": 43,
+      "resumed_utc": "2026-12-16T00:21:40Z"
+    },
+    {
+      "exit_code": 143,
+      "case": "large",
+      "number": 16,
+      "arm": "current",
+      "completed": 64,
+      "resumed_utc": null
+    }
+  ],
+  "reason": "Undetermined. Each stop occurred after worker start and before the next accepted record. The first two resumes kept all accepted records, with prefix validation.",
+  "hosted": {
+    "job": "https://github.com/BowangLan/rastropy/actions/runs/49681458344/job/153031587733",
+    "exit_code": 1,
+    "case": "adapted",
+    "number": 0,
+    "arm": "stock",
+    "completed": 112,
+    "error": "ValueError: prior schedule observations",
+    "stage": "Parent comparison with the historical reference. No adapted worker record was accepted."
+  }
+}

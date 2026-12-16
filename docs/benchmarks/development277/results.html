@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTC window calculations</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:10px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="series" aria-label="Select an independent study">
+<option value="reused">GitHub · reused durations</option>
+<option value="initial">GitHub · initial version</option>
+<option value="local">Local · interrupted</option>
+</select>
+<select id="compare" aria-label="Select a time ratio">
+<option value="2">Stock / current scope</option>
+<option value="3">Prior scope / current scope</option>
+<option value="1">Stock / prior scope</option>
+<option value="0">Stock / stock control</option>
+</select></header>
+<div class="legend"><span><i id="swatch"></i>Speed ratio and paired 95% interval</span><span>1× is equal time</span></div>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer><div id="note"></div>
+Each Fermi LAT run includes FITS reading, three UTC timestamps per photon and selection of complete one-minute windows. Times are medians of eight rounds. The stock control must stay within 5% throughout its interval.</footer>
+<script id="records" type="application/json">{"reused":[{"case":"medium","title":"100,000 photons","elapsed":[0.172424078,0.171396278,0.0367022305,0.032056993],"hits":6,"cpu":[0.1724047065,0.171371488,0.0366972195,0.032063318],"rss":[119.93359375,119.99609375,114.9140625,112.796875],"accepted":99063,"pairs":[{"label":"Stock control","ratio":1.0059966296350962,"low":0.995774520432913,"high":1.0092268854827544,"decision":"Stable"},{"label":"Prior scope","ratio":4.697918236876639,"low":4.6054594989153514,"high":4.747815134560508,"decision":"Gain"},{"label":"Current scope","ratio":5.378672853065164,"low":5.272353042769508,"high":5.461702699224825,"decision":"Gain"},{"label":"Prior / current","ratio":1.1449055904900376,"low":1.1271848439052587,"high":1.1682958834004016,"decision":"Gain"}]},{"case":"large","title":"1,000,000 photons","elapsed":[1.5553533795,1.5561325615,0.222291519,0.195994525],"hits":34,"cpu":[1.5552088905,1.5558673975,0.222265139,0.1959779325],"rss":[217.70703125,217.64453125,217.6953125,217.6640625],"accepted":976073,"pairs":[{"label":"Stock control","ratio":0.9994992830178626,"low":0.9904069237723222,"high":1.0063716131740172,"decision":"Stable"},{"label":"Prior scope","ratio":6.9969083233445355,"low":6.887778756726751,"high":7.0620540725917405,"decision":"Gain"},{"label":"Current scope","ratio":7.935698099219864,"low":7.836968315250001,"high":8.03299654887303,"decision":"Gain"},{"label":"Prior / current","ratio":1.1341720846538954,"low":1.1196360601773596,"high":1.1583074801541438,"decision":"Gain"}]},{"case":"super","title":"3,776,789 photons","elapsed":[5.773615523,5.775121115,0.798632052,0.697879224],"hits":118,"cpu":[5.772415689,5.774393158,0.7985810175,0.697781009],"rss":[477.359375,477.5703125,545.61328125,544.953125],"accepted":3685073,"pairs":[{"label":"Stock control","ratio":0.9997392968961136,"low":0.9943275604267926,"high":1.0068716950384482,"decision":"Stable"},{"label":"Prior scope","ratio":7.229381175650586,"low":7.200607422249648,"high":7.308433658834209,"decision":"Gain"},{"label":"Current scope","ratio":8.273086981881553,"low":8.20315667116868,"high":8.308128027894982,"decision":"Gain"},{"label":"Prior / current","ratio":1.144370006349408,"low":1.1285035963664398,"high":1.1496641489387183,"decision":"Gain"}]}],"initial":[{"case":"medium","title":"100,000 photons","elapsed":[0.125989979,0.1259339755,0.027364476,0.0312245215],"hits":6,"cpu":[0.1259901445,0.125930372,0.0273687585,0.0312290255],"rss":[120.45703125,120.47265625,115.375,113.48828125],"accepted":99063,"pairs":[{"label":"Stock control","ratio":1.0004447052495378,"low":0.9981148379212607,"high":1.0043481551565383,"decision":"Stable"},{"label":"Prior scope","ratio":4.604143671525082,"low":4.57019576081633,"high":4.618597987604072,"decision":"Gain"},{"label":"Current scope","ratio":4.034969086716028,"low":4.026652607558168,"high":4.046693098525171,"decision":"Gain"},{"label":"Prior / current","ratio":0.8763777532987975,"low":0.8745791771082332,"high":0.8837854093215496,"decision":"Regression"}]},{"case":"large","title":"1,000,000 photons","elapsed":[1.1210814955,1.1207493445,0.164053395,0.219157529],"hits":34,"cpu":[1.121034968,1.1207086165,0.1640491925,0.2189620665],"rss":[218.265625,218.4453125,218.24609375,218.3203125],"accepted":976073,"pairs":[{"label":"Stock control","ratio":1.0002963651075327,"low":0.9972469028962347,"high":1.0033725614472175,"decision":"Stable"},{"label":"Prior scope","ratio":6.833637886616123,"low":6.8139404741697716,"high":6.877780085983485,"decision":"Gain"},{"label":"Current scope","ratio":5.115414015732948,"low":5.105058718617031,"high":5.140014390978102,"decision":"Gain"},{"label":"Prior / current","ratio":0.7485638104634772,"low":0.7452188468831971,"high":0.7511545444166049,"decision":"Regression"}]},{"case":"super","title":"3,776,789 photons","elapsed":[4.183733908,4.1811014165,0.5833986435,0.794383474],"hits":118,"cpu":[4.183544649,4.180895736,0.5833826035,0.7943373005],"rss":[478.28125,478.30078125,546.36328125,545.53125],"accepted":3685073,"pairs":[{"label":"Stock control","ratio":1.0006296167535214,"low":0.9973375000773373,"high":1.0017676149601764,"decision":"Stable"},{"label":"Prior scope","ratio":7.1713123686754,"low":7.155784552892034,"high":7.203326488375822,"decision":"Gain"},{"label":"Current scope","ratio":5.26664267942714,"low":5.255605779124392,"high":5.285590415859124,"decision":"Gain"},{"label":"Prior / current","ratio":0.7344043054702318,"low":0.7322859411057926,"high":0.7361184124062676,"decision":"Regression"}]}],"local":[{"case":"medium","title":"100,000 photons","elapsed":[2.103987413,3.474396659,1.6964071865,0.7712595625],"hits":6,"cpu":[0.621184285,0.6280422035,0.2352801375,0.1656788335],"rss":[112.36328125,112.515625,106.12109375,104.89453125],"accepted":99063,"pairs":[{"label":"Stock control","ratio":0.6055691446599448,"low":0.31435501095730395,"high":1.6722427844960923,"decision":"Inconclusive"},{"label":"Prior scope","ratio":1.240260846419139,"low":0.5653564364976795,"high":2.4738052213906316,"decision":"Inconclusive"},{"label":"Current scope","ratio":2.727988754110261,"low":1.023421882344947,"high":8.34324432647918,"decision":"Inconclusive"},{"label":"Prior / current","ratio":2.1995282379399996,"low":0.7794687486274091,"high":5.18969326919586,"decision":"Inconclusive"}]}]}</script>
+<script>
+const el = id => document.getElementById(id)
+const series = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 3 : 2)
+function draw(){
+  const study=el('series').value
+  const rows=series[study]
+  el('note').textContent=study==='local' ? 'Only the first size completed locally. The timing control failed.' : 'Compare within each run. The two GitHub jobs used separate workers.'
+  const which=Number(el('compare').value), a=which===3 ? 2 : 0, b=Math.min(which+1,3)
+  const bounds=rows.flatMap(r=>[r.pairs[which].low,r.pairs[which].high])
+  const lower=Math.floor(Math.log2(Math.min(0.5,...bounds)))
+  const upper=Math.ceil(Math.log2(Math.max(2,...bounds)))
+  const pct = v => 100*(Math.log2(v)-lower)/(upper-lower)
+  const ticks=Array.from({length:upper-lower+1},(_,i)=>2**(lower+i))
+  el('axis').innerHTML=ticks.filter((t,i)=>ticks.length<=6 || t===1 || i%2===0).map(t=>`<span style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="mark ${t===1?'base':''}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[which]
+    const cls=p.decision==="Inconclusive" ? 'wait' : p.decision==="Gain" ? 'gain' : ''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.elapsed[a])} → ${fmt(r.elapsed[b])} s</span></div>
+<div class="rail" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${p.decision}</strong></div>
+</article>`
+  }).join('')
+}
+el('series').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

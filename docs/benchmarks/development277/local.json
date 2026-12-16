@@ -1,0 +1,2119 @@
+{
+  "cases": {
+    "adapted": {
+      "output": {
+        "caches": [
+          [
+            425,
+            "95d7807d2e2868a7239f895b12f381d1c06cdfb97e5858d9066002c217a88493"
+          ],
+          [
+            6,
+            "24e4b84ad7e383d132bce066955b3ad86e24518f72b63a6aee4c80155e3f1adc"
+          ],
+          [
+            17,
+            "f02873e653958bfa72d6ecce21b444b46e94c93b1c776b16311f899fcf60f6f4"
+          ],
+          [
+            6,
+            "9251741787e87ee4ccc9c5e8f4010f4ae2902e01c9522b88a0b470976a7cb065"
+          ],
+          [
+            36,
+            "cf3ab747b40e0de55455b8dcb461c342b6da3091d748b179b2f5a0004c519a2b"
+          ],
+          [
+            36,
+            "cf3ab747b40e0de55455b8dcb461c342b6da3091d748b179b2f5a0004c519a2b"
+          ]
+        ],
+        "constraints": [
+          1808,
+          "e9547930620117c46bf77875b5fe35067228f6ac239b3dfc274970cd93613fed"
+        ],
+        "displays": [
+          15,
+          "d8a62cbd33f231043249eeb0884798c7099ec2e024bf4086e6f6b6b6a92b9eed"
+        ],
+        "failure": null,
+        "names": [
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13",
+          "Alpha Centauri A",
+          "Deneb",
+          "M13",
+          "Alpha Centauri A",
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13"
+        ],
+        "schedules": [
+          [
+            "SequentialScheduler",
+            13,
+            6,
+            "a48075498edf63eb278d38c1750cb90cffab2cc882c25e87621eed99c211bbcd"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            31,
+            11,
+            "10429ecacb80f536a2396e15d426a8a5ff4a1fd0555077f9bdf1808ed8352047"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            31,
+            11,
+            "10429ecacb80f536a2396e15d426a8a5ff4a1fd0555077f9bdf1808ed8352047"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "2b5336ed5fbf502b43075acc16fb1205bf88a47ebc00df38d5bb5f37b1ffa3e5"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "SimpleScheduler",
+            6,
+            2,
+            "54a2ff394e058df5281346d6812c13e109eb7696460e4db3108e333de6112e76"
+          ],
+          [
+            "SimpleScheduler",
+            6,
+            2,
+            "54a2ff394e058df5281346d6812c13e109eb7696460e4db3108e333de6112e76"
+          ]
+        ],
+        "scores": [
+          9,
+          "7d8b44d9df6f9a1876c5f55bfc7a20484f2111a23719cbd75cf7159702274f6e"
+        ],
+        "stdout": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "steps": 84,
+        "tables": [
+          "220bd1459d3a3766533c89b022ded28f47e365fcf0205f94bc842d0f1d04948a",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "06d218dc8e2bd553936f29bf1fef22c57c249b9efe1daed639d2f52fd606826d",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "e91ceee1515b6d8d44e9e626a23bcbd2a7989112bbaffa5fb7429809965748b0",
+          "e91ceee1515b6d8d44e9e626a23bcbd2a7989112bbaffa5fb7429809965748b0"
+        ],
+        "warnings": [
+          272,
+          "a44810890013c7dccdc7e77ff16f0472115aaf5db46544b4f2d9fb53ac2f6d9a"
+        ]
+      },
+      "records": [
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "adapted",
+          "cpu_ns": null,
+          "elapsed_ns": 23603453957,
+          "figures": [
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "2e2e0b9723fd28bce7a510e0934861ff129fee33a91b77c8a443864921debe9a",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "5b51853f9831badc0371ae4a9100f3654f01d6805b265d38797a0d97a95c1065",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "2e2e0b9723fd28bce7a510e0934861ff129fee33a91b77c8a443864921debe9a",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "8e76eac794d62ad5e520e8c501c6cc2ae0ab490605073ab16b39c0707ed28692",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "b39623409f0fc599006e84a9edcc3199370ecb149a7a4fd3beb8640def663685",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": null,
+          "number": 0,
+          "peak_kib": 180940,
+          "round": 0,
+          "signature": "5b85db935985616ec9dd627e3f4dbd5f695f641a9001637e315aac07bd6894a0",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "adapted",
+          "cpu_ns": null,
+          "elapsed_ns": 24522784184,
+          "figures": [
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "2e80440d8dbb294f04331d0ccf5dfccea87b58468c7519241deec5d111d16f47",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "5b51853f9831badc0371ae4a9100f3654f01d6805b265d38797a0d97a95c1065",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "2e80440d8dbb294f04331d0ccf5dfccea87b58468c7519241deec5d111d16f47",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "908ae5b5b64807c7c6c225f33c0cd232fa67e3ab27aaf28c6980ea8a59956dc7",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "b39623409f0fc599006e84a9edcc3199370ecb149a7a4fd3beb8640def663685",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": null,
+          "number": 1,
+          "peak_kib": 181064,
+          "round": 0,
+          "signature": "4e470598d26ac0f8d469a7cb755e96384703dfab2f860ca9fd4a132a75c97a36",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              641
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              229
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              21
+            ],
+            [
+              "time.input",
+              "rust",
+              "jd",
+              16
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctt",
+              7
+            ]
+          ],
+          "case": "adapted",
+          "cpu_ns": null,
+          "elapsed_ns": 15901823136,
+          "figures": [
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "2e80440d8dbb294f04331d0ccf5dfccea87b58468c7519241deec5d111d16f47",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "8629fee16818db3fe484f559850d740882f55a5fd8583575ba3bc627f412d439",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "2e80440d8dbb294f04331d0ccf5dfccea87b58468c7519241deec5d111d16f47",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "908ae5b5b64807c7c6c225f33c0cd232fa67e3ab27aaf28c6980ea8a59956dc7",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "b39623409f0fc599006e84a9edcc3199370ecb149a7a4fd3beb8640def663685",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 2,
+          "peak_kib": 185180,
+          "round": 0,
+          "signature": "1a6643845877c039465821defb879ac1eae91ed84021cdec0b4b6ad57a49610c",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              641
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              229
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              21
+            ],
+            [
+              "time.input",
+              "rust",
+              "jd",
+              16
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctt",
+              7
+            ],
+            [
+              "time.utc_offset",
+              "rust",
+              "add",
+              4512
+            ],
+            [
+              "time.utc_offset",
+              "rust",
+              "subtract",
+              103
+            ]
+          ],
+          "case": "adapted",
+          "cpu_ns": null,
+          "elapsed_ns": 19180293558,
+          "figures": [
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "2e2e0b9723fd28bce7a510e0934861ff129fee33a91b77c8a443864921debe9a",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "5b51853f9831badc0371ae4a9100f3654f01d6805b265d38797a0d97a95c1065",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "2e2e0b9723fd28bce7a510e0934861ff129fee33a91b77c8a443864921debe9a",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "8e76eac794d62ad5e520e8c501c6cc2ae0ab490605073ab16b39c0707ed28692",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "b39623409f0fc599006e84a9edcc3199370ecb149a7a4fd3beb8640def663685",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 3,
+          "peak_kib": 185532,
+          "round": 0,
+          "signature": "f437c107fb15f8706fce1a4c1f771aaffce33f4212e1e4ed31eec6bfc3650a26",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        }
+      ]
+    },
+    "large": {
+      "output": {
+        "accepted": 976073,
+        "arrays": [
+          [
+            ">f8",
+            [
+              1000000
+            ],
+            [
+              8
+            ],
+            1287,
+            "59c44349c0ae9ff352e69fd635d1d3cd89af0fcb9e8eab386a67e90c8352623e"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "d2753bc2a48bb61c38b86095dae79b8cdb99e8e3a80e66704955c5be9c8da45b"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "a5f8f82e927a3dd5594d64ec2f6c5399a01a9d242372130c94f0698abde63393"
+          ],
+          [
+            "<f8",
+            [
+              1000000,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "9aeb2e83398900399c17a6b651a6fccc9e48a59617827a8bbc767064c910ca0a"
+          ],
+          [
+            "<f8",
+            [
+              1000000,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "6d4b8621c734468c97d2bdd7108f5f7f69875a26775efab68fbe86174a005685"
+          ],
+          [
+            "|b1",
+            [
+              1000000
+            ],
+            [
+              1
+            ],
+            1287,
+            "19a8b41d65124a0442ddef06db12b3ff0d71bd1459476daa2832a3ac3cb796be"
+          ]
+        ],
+        "n": 1000000
+      },
+      "records": [
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 3593175618,
+          "elapsed_ns": 5003810201,
+          "native": null,
+          "number": 0,
+          "peak_kib": 220524,
+          "round": 0,
+          "signature": "f7fc37df5d8fb265995cd61bb809604e14ac2dcdc1ff8b8daeed55abc14f9179",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 3965394908,
+          "elapsed_ns": 5642556459,
+          "native": null,
+          "number": 1,
+          "peak_kib": 220368,
+          "round": 0,
+          "signature": "2d59685738345faffc2e67deaa052ac6ada510f7d353fdfb2aceec7042b8ec3d",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              32
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "1",
+              16
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "86400",
+              16
+            ],
+            [
+              "time.scale",
+              "rust",
+              "taiutc",
+              32
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctai",
+              16
+            ]
+          ],
+          "case": "large",
+          "cpu_ns": 675483487,
+          "elapsed_ns": 862600634,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 2,
+          "peak_kib": 222480,
+          "round": 0,
+          "signature": "3b8e64fccfb5b094a8866fe9e112d8e83e323c2eac30877fcae7d81259b19e89",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [
+            [
+              "time.utc_offset",
+              "rust",
+              "add",
+              34
+            ]
+          ],
+          "case": "large",
+          "cpu_ns": 1294071013,
+          "elapsed_ns": 1523026311,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 3,
+          "peak_kib": 214568,
+          "round": 0,
+          "signature": "6f4fdbad2bd67a7d785f062c4631b17f8e497752b3e2d0c535662c3e8287ca0a",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 3942542039,
+          "elapsed_ns": 7176629672,
+          "native": null,
+          "number": 4,
+          "peak_kib": 219808,
+          "round": 1,
+          "signature": "be23f3410d76e7d5270d412ca85df5452ac080ed4a89d93c76154b9d2a42dc32",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 1352717995,
+          "elapsed_ns": 1908270622,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 5,
+          "peak_kib": 221640,
+          "round": 1,
+          "signature": "5f76aedf7a4f47e24cb8d030559ad73455f6c791963d16391e4c8662ad4474a2",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 3378909878,
+          "elapsed_ns": 4431337456,
+          "native": null,
+          "number": 6,
+          "peak_kib": 219788,
+          "round": 1,
+          "signature": "f8b883a6e231445d785faadb9f5e0741642376b52bc80dfc0b0681970928a6a0",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 1425733547,
+          "elapsed_ns": 5154606526,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 7,
+          "peak_kib": 213780,
+          "round": 1,
+          "signature": "a2761f4e9a7521f0485c4aa2055c679706e17cc2f9ee59de549d9e8c266438c6",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 1800575069,
+          "elapsed_ns": 3185970053,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 8,
+          "peak_kib": 221748,
+          "round": 2,
+          "signature": "84787fd4682e0f205e96bb2da721bf3e4afa378bc5030e9bcf07aeec8552cf64",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 873777637,
+          "elapsed_ns": 2161930135,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 9,
+          "peak_kib": 213988,
+          "round": 2,
+          "signature": "f0a0d39f8aaf01ca37e3258ed576ef1e588c046f792be82fda7580064d34a1e2",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 4098797093,
+          "elapsed_ns": 7590722724,
+          "native": null,
+          "number": 10,
+          "peak_kib": 219672,
+          "round": 2,
+          "signature": "efe1a6fc4a9ab562ef0770fc87679172057393ef5a05cab0304152d53b50437d",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 5237464959,
+          "elapsed_ns": 9956742571,
+          "native": null,
+          "number": 11,
+          "peak_kib": 219812,
+          "round": 2,
+          "signature": "7dd77786d141caca41b808d660fdf8e30b013c64d313760b9439d4b5b647c491",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 4647248661,
+          "elapsed_ns": 7238711057,
+          "native": null,
+          "number": 12,
+          "peak_kib": 219904,
+          "round": 3,
+          "signature": "f7961e18c246d8775417fbc580c9ad28ac1d113967422fd7b91b4d86f2b5412c",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 4156918224,
+          "elapsed_ns": 5804966205,
+          "native": null,
+          "number": 13,
+          "peak_kib": 219744,
+          "round": 3,
+          "signature": "2b0bb89b6bed127a2a25fc1031a59b73d21911f965dcf9964b5ab6e44f95b642",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 3528199609,
+          "elapsed_ns": 7728638885,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 14,
+          "peak_kib": 214076,
+          "round": 3,
+          "signature": "279dccbd97474aae225785861b93a06a61b0636eb8452031ebbb67193a31af48",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "large",
+          "cpu_ns": 926558100,
+          "elapsed_ns": 1399551794,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 15,
+          "peak_kib": 221532,
+          "round": 3,
+          "signature": "f936b5c9fa6d13d9361097a5e48a890428fb420786375721289f117345698bdd",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        }
+      ]
+    },
+    "medium": {
+      "output": {
+        "accepted": 99063,
+        "arrays": [
+          [
+            ">f8",
+            [
+              100000
+            ],
+            [
+              8
+            ],
+            1287,
+            "0d3ca6bc62737cd34f913845b69c9d83781811e029f28a336d262306d7c43acf"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "d2753bc2a48bb61c38b86095dae79b8cdb99e8e3a80e66704955c5be9c8da45b"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "a5f8f82e927a3dd5594d64ec2f6c5399a01a9d242372130c94f0698abde63393"
+          ],
+          [
+            "<f8",
+            [
+              100000,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "36322cf8118a328ca610434363435fc5c8b71c2b1d24ad784195882411006259"
+          ],
+          [
+            "<f8",
+            [
+              100000,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "da13e03d427409605c8e4a49ddf69eacd8ae4bb323def36f562acc3a7f5f9375"
+          ],
+          [
+            "|b1",
+            [
+              100000
+            ],
+            [
+              1
+            ],
+            1287,
+            "a288237548db526fa8bff474886b07a3ebde300eeb4827ef9235c900c49aa362"
+          ]
+        ],
+        "n": 100000
+      },
+      "records": [
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 763231624,
+          "elapsed_ns": 858250310,
+          "native": null,
+          "number": 0,
+          "peak_kib": 115548,
+          "round": 0,
+          "signature": "766e22d04b19128f45e8cf61ba9029815a816dee0e9756489cd6ecd01d602965",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 519141792,
+          "elapsed_ns": 945750073,
+          "native": null,
+          "number": 1,
+          "peak_kib": 115516,
+          "round": 0,
+          "signature": "3886c8c6fce65f1ccb74e30adcffe7f003cb7c2d55eabd6cfa64c00f4029d9d9",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              4
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "1",
+              2
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "86400",
+              2
+            ],
+            [
+              "time.scale",
+              "rust",
+              "taiutc",
+              4
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctai",
+              2
+            ]
+          ],
+          "case": "medium",
+          "cpu_ns": 87462943,
+          "elapsed_ns": 175295327,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 2,
+          "peak_kib": 109508,
+          "round": 0,
+          "signature": "8ac22ec0c328e67e1e7e42b6ed8ee992c7c0a5473ca06d15329329b12288c5e9",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [
+            [
+              "time.utc_offset",
+              "rust",
+              "add",
+              6
+            ]
+          ],
+          "case": "medium",
+          "cpu_ns": 129077808,
+          "elapsed_ns": 218587388,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 3,
+          "peak_kib": 107836,
+          "round": 0,
+          "signature": "3fda8672a64a3bb9e727367f87499ead51cf42d28d94754b12fcc29e8a2a3a8f",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 745744530,
+          "elapsed_ns": 4054473560,
+          "native": null,
+          "number": 4,
+          "peak_kib": 99108,
+          "round": 1,
+          "signature": "f26a180ed8e2b53b8e9a1078de2a7e091c06999058a3f488a09e515f1174364e",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 528178608,
+          "elapsed_ns": 11842639426,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 5,
+          "peak_kib": 90876,
+          "round": 1,
+          "signature": "8efbc037a5c1791d861a5d641dae3d8e76fd479d48d9bc56a08293f1b964aa58",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 693529023,
+          "elapsed_ns": 5740271989,
+          "native": null,
+          "number": 6,
+          "peak_kib": 98848,
+          "round": 1,
+          "signature": "7290dc9763776d6f4d8ee62c454565a328e3d0cfea8f662f01f95a0c5c489e7c",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 188153313,
+          "elapsed_ns": 1480184298,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 7,
+          "peak_kib": 92192,
+          "round": 1,
+          "signature": "fface9c8645be7343962653f28c6c43a2e7d4e45e37fb265815ff3ee18839c6e",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 251873086,
+          "elapsed_ns": 3141656683,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 8,
+          "peak_kib": 96828,
+          "round": 2,
+          "signature": "4c76389d2bd59f85f951f9f6d93d82fc8baec8cff2253546ad17c7c3c9f3bc80",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 195092034,
+          "elapsed_ns": 1766598142,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 9,
+          "peak_kib": 98100,
+          "round": 2,
+          "signature": "100d3b69ab82136906937e956ebc3d8215bb2d9f4769327f0ca377b9f7bdbb99",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 579354192,
+          "elapsed_ns": 1695392983,
+          "native": null,
+          "number": 10,
+          "peak_kib": 106180,
+          "round": 2,
+          "signature": "49d1d7e59e68cc325d610e2a990413207a63d22128fe94f9fd0dc6adc2d98117",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 613671073,
+          "elapsed_ns": 5780119343,
+          "native": null,
+          "number": 11,
+          "peak_kib": 101116,
+          "round": 2,
+          "signature": "7a91c975afc16831383982e0f7331e0aefed3b39b70a64482ea052d81f44f0df",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 989508490,
+          "elapsed_ns": 7829195283,
+          "native": null,
+          "number": 12,
+          "peak_kib": 104152,
+          "round": 3,
+          "signature": "a47b3e72527732f2e01dfff648b4b61c6f04ac993bfc644295e6d08fc794e60d",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 574247092,
+          "elapsed_ns": 3424990769,
+          "native": null,
+          "number": 13,
+          "peak_kib": 105856,
+          "round": 3,
+          "signature": "0b934b04998bd6d2b6dea811d15d4a88e1a4df7a5b357b4ba49cb949d3b40514",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 158387058,
+          "elapsed_ns": 1056560258,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 14,
+          "peak_kib": 104808,
+          "round": 3,
+          "signature": "fec98e2c7a93b41bf83e3fe5a0dc244a310ece313ad59d31263733b6dcb5bd08",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 218687189,
+          "elapsed_ns": 3520765551,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 15,
+          "peak_kib": 98564,
+          "round": 3,
+          "signature": "5caf5d12cbe27c7a4530777a966ab4555a06503fb0c5c5cc546b8e94cd7e360a",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 133737175,
+          "elapsed_ns": 444575854,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 16,
+          "peak_kib": 107104,
+          "round": 4,
+          "signature": "4a84d21152b0fb623b84f05635de1a7e38b8fb35288782bad3f23a166d3a1d12",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 642413334,
+          "elapsed_ns": 4358114958,
+          "native": null,
+          "number": 17,
+          "peak_kib": 103276,
+          "round": 4,
+          "signature": "ff3d402ee9928409db10854df37fad9341c4ab0d89fbbeb17b1b5dc29518fd28",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 167106242,
+          "elapsed_ns": 1614553240,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 18,
+          "peak_kib": 102872,
+          "round": 4,
+          "signature": "682e1eb69144db3ded980d64771c483f844874de65ef0c3e2f24af8155730741",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 695824813,
+          "elapsed_ns": 2351056155,
+          "native": null,
+          "number": 19,
+          "peak_kib": 103344,
+          "round": 4,
+          "signature": "7e6ec7dcd43e0a8e2237fac112844b4fc77c77d2b4b9c41c12ac8a8e19793fc4",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 132289030,
+          "elapsed_ns": 708240019,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 20,
+          "peak_kib": 108668,
+          "round": 5,
+          "signature": "15b6193079cbda8d48301c951214b642c1a21cf47960cdede3b48f60ade3b8f7",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 574988987,
+          "elapsed_ns": 1752047857,
+          "native": null,
+          "number": 21,
+          "peak_kib": 112004,
+          "round": 5,
+          "signature": "e450e4447a433fcbf24f3310109cd3987e251424f04329ac0d05123a90dede63",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 183240951,
+          "elapsed_ns": 1711950748,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 22,
+          "peak_kib": 95604,
+          "round": 5,
+          "signature": "9509ea80ed8fd84151c58a0cb105e06fe7359e8aa214ba419edd3bfe365956b5",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 552923611,
+          "elapsed_ns": 2107604008,
+          "native": null,
+          "number": 23,
+          "peak_kib": 115216,
+          "round": 5,
+          "signature": "59d37ef28683f2573dc46369f46109d887f208a86b71c33731b442e4eb6cc93e",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 663014378,
+          "elapsed_ns": 5603970980,
+          "native": null,
+          "number": 24,
+          "peak_kib": 103068,
+          "round": 6,
+          "signature": "97adc67ffd332028bf2faed6115b0be00cfa3174c0cd451e0defd6cfc4f8532a",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 549859764,
+          "elapsed_ns": 1882036008,
+          "native": null,
+          "number": 25,
+          "peak_kib": 111324,
+          "round": 6,
+          "signature": "acf7cbc28dd30109687f2dc330fe4344d27f8c23c0d681759a4bd9dd318d1651",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 473732286,
+          "elapsed_ns": 1778261133,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 26,
+          "peak_kib": 103492,
+          "round": 6,
+          "signature": "a60371e94c87d8101ac07c173e205c20319537574c7f893e2dab248021d0057a",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 172970609,
+          "elapsed_ns": 485958867,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 27,
+          "peak_kib": 104816,
+          "round": 6,
+          "signature": "c3c128075b6116e885ee34e89626b554582bd09afe390697cc0435f8ccf3563d",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 784741827,
+          "elapsed_ns": 2590678360,
+          "native": null,
+          "number": 28,
+          "peak_kib": 114916,
+          "round": 7,
+          "signature": "658ca20180f4b4dd78a77b5abaaf5f7c9d22ca792ff435e7c1176e55346e8540",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 122918525,
+          "elapsed_ns": 207087475,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 29,
+          "peak_kib": 106984,
+          "round": 7,
+          "signature": "6a94cca211eda36f26cd41fa97e874df35f7132a660ee60c87d783c3d3ef34c1",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 372659519,
+          "elapsed_ns": 677999114,
+          "native": null,
+          "number": 30,
+          "peak_kib": 114904,
+          "round": 7,
+          "signature": "df36e966767bf0c77d1d98ce3ce9d56ef0db3140a9e652ec9fa33b9463901c3d",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 186559445,
+          "elapsed_ns": 459785621,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 31,
+          "peak_kib": 108528,
+          "round": 7,
+          "signature": "5f124e115cf0cedbc77093a14f6867ee82b1fbfdcc758115376c97eb51e27b56",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 98859873,
+          "elapsed_ns": 219029635,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 32,
+          "peak_kib": 107412,
+          "round": 8,
+          "signature": "92dcfdba3b3d8edf73d2989302e08e096189334fbb07ec6a289ba8d7321770fb",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 525328769,
+          "elapsed_ns": 1599274786,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 33,
+          "peak_kib": 108648,
+          "round": 8,
+          "signature": "f9c1b427edba9def815b392008b6fab4b9ecfba42a439c4e6cb3cd63758692ce",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 439958905,
+          "elapsed_ns": 970485857,
+          "native": null,
+          "number": 34,
+          "peak_kib": 115176,
+          "round": 8,
+          "signature": "e4b79c886483f846e5183dd38eb88fba5c12bf9641dae4198a1cda9ced60138c",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "medium",
+          "cpu_ns": 1369764438,
+          "elapsed_ns": 1856918671,
+          "native": null,
+          "number": 35,
+          "peak_kib": 115060,
+          "round": 8,
+          "signature": "458a1fd5cd26d41cdfb1e8a76d3bfdacc9a486eec8fe6cf9c09b442839074393",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        }
+      ]
+    },
+    "original": {
+      "output": {
+        "caches": [
+          [
+            413,
+            "96b34ea7e8b9ccceb6d7a29b821d5a403ef7fcfc9c3b94dfa05b64f2d3aa6f01"
+          ],
+          [
+            6,
+            "24e4b84ad7e383d132bce066955b3ad86e24518f72b63a6aee4c80155e3f1adc"
+          ]
+        ],
+        "constraints": [
+          1755,
+          "b666c8f7a4bab7c6f37be5305ab51bfc399273c647860bbe3cd09dbcef3167fe"
+        ],
+        "displays": [
+          7,
+          "47c2716bae2cb1f58cc9667ecea4f6cf5352146ba760d84d20b8d937c561d1b8"
+        ],
+        "failure": [
+          322,
+          "NameError",
+          "name 'prior_schedule' is not defined"
+        ],
+        "names": [
+          "Deneb",
+          "M13",
+          "Deneb",
+          "M13"
+        ],
+        "schedules": [
+          [
+            "SequentialScheduler",
+            13,
+            6,
+            "a48075498edf63eb278d38c1750cb90cffab2cc882c25e87621eed99c211bbcd"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ],
+          [
+            "PriorityScheduler",
+            17,
+            6,
+            "314fc003ded3965ae347fd9eaff23e5db11b12d847a9b858c0aac3105822d380"
+          ]
+        ],
+        "scores": [
+          2,
+          "f798bf106dbcbe4f9e49310d8b3b936c4d49d645db0990b544883173f99928c1"
+        ],
+        "stdout": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "steps": 45,
+        "tables": [
+          "220bd1459d3a3766533c89b022ded28f47e365fcf0205f94bc842d0f1d04948a",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850",
+          "b19e7bec3d88d40a370d9f38e2d41e799077cf45261d8ac4814040dba1893850"
+        ],
+        "warnings": [
+          68,
+          "87b640da316aef36f26ef23a6ea14510b4ce502e3b0c51f43713bc236797abee"
+        ]
+      },
+      "records": [
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "original",
+          "cpu_ns": null,
+          "elapsed_ns": 11983798226,
+          "figures": [
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "e398171636f741bccc7a6ae98e6cae97ec9c24438bb7a5931224f2de6cf924fb",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": null,
+          "number": 0,
+          "peak_kib": 180928,
+          "round": 0,
+          "signature": "ff681b5e623ae14be4a23cfb6e14df2755ff8651b93400c122ff00e59df544ec",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "original",
+          "cpu_ns": null,
+          "elapsed_ns": 11984603438,
+          "figures": [
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "79212225ac6a84ea7e495f90006f79c0f9d3c7b97260092aa4cae9ca0a660312",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": null,
+          "number": 1,
+          "peak_kib": 181068,
+          "round": 0,
+          "signature": "982a73c8fcf12cc23277a83a4513f9ca3f527eb8299ea71b096eeb42d133355b",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              616
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              208
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              6
+            ],
+            [
+              "time.input",
+              "rust",
+              "jd",
+              4
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctt",
+              2
+            ]
+          ],
+          "case": "original",
+          "cpu_ns": null,
+          "elapsed_ns": 9699645706,
+          "figures": [
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 2,
+          "peak_kib": 185060,
+          "round": 0,
+          "signature": "379e8e3eae12bee0d9e902c51317825d603c5ccc6c49a5bedc568c3314bc5bc7",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [
+            [
+              "observing.epv00",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "reuse",
+              616
+            ],
+            [
+              "observing.epv00",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "observing.pnm06a",
+              "astropy",
+              "cold",
+              109
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "reuse",
+              208
+            ],
+            [
+              "observing.pnm06a",
+              "rust",
+              "subset",
+              95
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              6
+            ],
+            [
+              "time.input",
+              "rust",
+              "jd",
+              4
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctt",
+              2
+            ],
+            [
+              "time.utc_offset",
+              "rust",
+              "add",
+              1854
+            ],
+            [
+              "time.utc_offset",
+              "rust",
+              "subtract",
+              39
+            ]
+          ],
+          "case": "original",
+          "cpu_ns": null,
+          "elapsed_ns": 7785172044,
+          "figures": [
+            [
+              [
+                "Deneb",
+                "M13",
+                "Transitions"
+              ],
+              "d5d2c64183aab3faf61ea3f84169732d87cf4e5118f3f49a20b0d4262640c4e6",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ],
+            [
+              [
+                "M13",
+                "Deneb",
+                "Transitions"
+              ],
+              "3dace3c5683a53d54b399c989e73962c464ca8a6dd4e28c0fd099ae0c93e2d9e",
+              "5fa6df5d0ccf4c627b420ab04e614f4d25a838f16a7dd15325f40d7f84af9e47"
+            ]
+          ],
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 3,
+          "peak_kib": 185668,
+          "round": 0,
+          "signature": "4cce3cb90e8094ade48a1623c402a6169bafa65c2492679ca2b3dd4fecec2a11",
+          "source": "cb9573c9197011f12212f06d968993abc6c6a24c2e9ca9f366d533bae5384c2a"
+        }
+      ]
+    },
+    "super": {
+      "output": {
+        "accepted": 3685073,
+        "arrays": [
+          [
+            ">f8",
+            [
+              3776789
+            ],
+            [
+              8
+            ],
+            1287,
+            "83b2b804fbbe285df77d1315bd519ebc069f7dc71fa42d83b5e648a64924dc7c"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "d2753bc2a48bb61c38b86095dae79b8cdb99e8e3a80e66704955c5be9c8da45b"
+          ],
+          [
+            ">f8",
+            [
+              107
+            ],
+            [
+              8
+            ],
+            1287,
+            "a5f8f82e927a3dd5594d64ec2f6c5399a01a9d242372130c94f0698abde63393"
+          ],
+          [
+            "<f8",
+            [
+              3776789,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "92f7d4871f758add8351f39b1d80693ddbabf283ef98c1d5417f88ac8a5891a8"
+          ],
+          [
+            "<f8",
+            [
+              3776789,
+              3
+            ],
+            [
+              24,
+              8
+            ],
+            1285,
+            "be93cdc0d648b963a88a138fdae85dd6c70edcc7d753bf8c41f01a14a95e48ff"
+          ],
+          [
+            "|b1",
+            [
+              3776789
+            ],
+            [
+              1
+            ],
+            1287,
+            "beeed44a5998a3bdd4d0f1845fb1826178485049d258e183a8acc3ebf2bfee04"
+          ]
+        ],
+        "n": 3776789
+      },
+      "records": [
+        {
+          "adapter": null,
+          "arm": "stock",
+          "calls": [],
+          "case": "super",
+          "cpu_ns": 14741581081,
+          "elapsed_ns": 21055532475,
+          "native": null,
+          "number": 0,
+          "peak_kib": 559404,
+          "round": 0,
+          "signature": "8b71d9854fe460b469bd8d5c6ce077343347370fae780427e6e71ccc8f053934",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": null,
+          "arm": "control",
+          "calls": [],
+          "case": "super",
+          "cpu_ns": 16524587723,
+          "elapsed_ns": 71095436252,
+          "native": null,
+          "number": 1,
+          "peak_kib": 538680,
+          "round": 0,
+          "signature": "3821d5f4ea14baddf188311447e4fca5f091bea47ecafe359947e40e31b8ae18",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "a74da32919409cb62b3b523e3f2000a32ea3b6d3d90d445a8087822a3b1b8661",
+          "arm": "previous",
+          "calls": [
+            [
+              "time.day_frac",
+              "rust",
+              "0",
+              116
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "1",
+              58
+            ],
+            [
+              "time.day_frac",
+              "rust",
+              "86400",
+              58
+            ],
+            [
+              "time.scale",
+              "rust",
+              "taiutc",
+              116
+            ],
+            [
+              "time.scale",
+              "rust",
+              "utctai",
+              58
+            ]
+          ],
+          "case": "super",
+          "cpu_ns": 3134468797,
+          "elapsed_ns": 5325818394,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 2,
+          "peak_kib": 552108,
+          "round": 0,
+          "signature": "89e3f3ee2157d86755a37cc10891884fc1db296e184fc63ae656b7337728d5b3",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        },
+        {
+          "adapter": "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+          "arm": "current",
+          "calls": [
+            [
+              "time.utc_offset",
+              "rust",
+              "add",
+              118
+            ]
+          ],
+          "case": "super",
+          "cpu_ns": 6333610729,
+          "elapsed_ns": 38197383822,
+          "native": "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7",
+          "number": 3,
+          "peak_kib": 532420,
+          "round": 0,
+          "signature": "c1b6cd780be77ed03dd61ee27e01f1fdd629bdf4eda6e6fd276582dc69f04204",
+          "source": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0"
+        }
+      ]
+    }
+  },
+  "code": {
+    "../development271/consumer/uv.lock": "30284e14198aab96de921ad464482e71ac7344334e8aadf17e291b770743df1c",
+    "photons.py": "5cbbec5ae32942336573e59f4b3ad5fbd995a2ef3842561c91ad38dd981a82e8",
+    "run.py": "6d0a81dd663ca726f748626f3ba971ebf7ca4f3b52c79a69fc114c25a4bf5a60"
+  },
+  "host": {
+    "cpus": [
+      1
+    ],
+    "environment": {
+      "MKL_NUM_THREADS": "1",
+      "MPLBACKEND": "Agg",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "RAYON_NUM_THREADS": "1",
+      "SOURCE_DATE_EPOCH": "1483228800",
+      "TZ": "UTC"
+    },
+    "model": "AMD EPYC Processor (with IBPB)",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "revision": "78dfc1441ddc2d1b8b2d1034e21f25a8e9c31df3",
+    "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6"
+  },
+  "replay": "7d8bea8a54e6035e6a32e4385b956917fe220f58d0232c80eb491e8d904c1610",
+  "versions": [
+    "7.2.4",
+    "2.5.5",
+    "2.0.1.5",
+    "0.10.1",
+    "3.10.9"
+  ]
+}

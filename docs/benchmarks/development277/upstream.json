@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/BowangLan/rastropy/actions/runs/49682224538/job/153034283565",
+  "revision": "6510bfe0547da9dc604aa52700d121d2378cc409",
+  "comparison": {
+    "calls": [
+      [
+        "time.grid_offset",
+        "rust",
+        "add",
+        99
+      ],
+      [
+        "time.grid_offset",
+        "rust",
+        "subtract",
+        107
+      ],
+      [
+        "time.utc_offset",
+        "rust",
+        "add",
+        65
+      ],
+      [
+        "time.utc_offset",
+        "rust",
+        "subtract",
+        5
+      ]
+    ],
+    "cases": 992,
+    "deselected": 6,
+    "observations_sha256": "d2ac9df0c8db4dde2f1a393bed8c8f98d7c807a680e378be9a69a259bd8f83ea",
+    "totals": {
+      "passed": 960,
+      "skipped_or_xfailed": 32
+    },
+    "version": "7.2.4",
+    "warnings": 12
+  },
+  "pytest": {
+    "passed": 960,
+    "skipped": 23,
+    "xfail": 9,
+    "deselected": 6,
+    "warnings": 12
+  }
+}

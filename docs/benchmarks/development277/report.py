@@ -2,18 +2,14 @@
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 import numpy as np
-from run import ARMS, CASES, HERE, SCHEDULES, digest, plan, read, validation
+from run import ARMS, CASES, SCHEDULES, digest, plan, read, validation
 
 from docs.benchmarks.development275 import schedule
 from docs.benchmarks.development275.schedule import SEED, require, sha
 
-REVISION = "78dfc1441ddc2d1b8b2d1034e21f25a8e9c31df3"
-NATIVE = "2c8fa542eab84a653156c0118d4f9dc9182186b0b8f8f2b64eee48c08db8ecc7"
-ARCHIVE = HERE / "measurements.json"
 COMMON = ("host", "versions", "code", "replay")
 LABEL = {
     "adapted": "Corrected tutorial",
@@ -27,15 +23,17 @@ CAPTIONS = ["Stock control", "Prior scope", "Current scope", "Prior / current"]
 PHOTONS = tuple(case for case in CASES if case not in SCHEDULES)
 
 
-def collect(folder, cases=CASES):
+def collect(folder, cases=CASES, prefix=None):
     data = {"cases": {}}
     for case in cases:
         group = data["cases"][case] = {"records": []}
         directory = folder / case
         names = [f"{i:02d}-{a}.json" for i, (_, a) in enumerate(plan(case))]
+        if prefix is not None:
+            names = names[: prefix[case]]
         require(set(names) == {p.name for p in directory.glob("*.json")}, "worker list")
         rows = [read(directory / name) for name in names]
-        validation(case, rows)
+        validation(case, rows, complete=prefix is None)
         for row in rows:
             signature = digest(row)
             for key in COMMON:
@@ -48,11 +46,9 @@ def collect(folder, cases=CASES):
     return data
 
 
-def validate(data, published=True, cases=CASES):
+def validate(data, cases=CASES, prefix=None):
     require(set(data["cases"]) == set(cases), "cases")
     require(data["host"]["schedule"] == sha(Path(schedule.__file__)), "pairing")
-    if published:
-        require(data["host"]["revision"] == REVISION, "measured revision")
     complete = {}
     builds = set()
     for case in cases:
@@ -69,9 +65,11 @@ def validate(data, published=True, cases=CASES):
             if row["native"] is not None:
                 builds.add(row["native"])
             rows.append(row)
-        validation(case, rows)
+        validation(case, rows, complete=prefix is None)
+        if prefix is not None:
+            require(len(rows) == prefix[case], "incomplete case")
         complete[case] = rows
-    require(len(builds) == 1 and (not published or builds == {NATIVE}), "native extension")
+    require(len(builds) == 1, "native extension")
     return complete
 
 
@@ -152,16 +150,16 @@ def plots(rows):
     return sum(checks), len(checks)
 
 
-def render(archive, rows, summary):
-    print("# UTC exposure windows\n")
+def render(archive, rows, summary, title="# UTC exposure windows"):
+    print(title + "\n")
     if "original" in rows:
         print("The unmodified tutorial failed at the same step in all four processes.")
     if "adapted" in rows:
         print("The timed variant has two source corrections.")
-    print("Each photon tier includes")
+    print("Each timed photon tier includes")
     print("the FITS read, conversion, window grid and selection. The [protocol](METHOD.md)")
     print("defines the clocks and controls. Each timed case uses eight matched rounds.\n")
-    print("## Elapsed time\n")
+    print("### Elapsed time\n")
     print("Medians in seconds. The previous and current scopes use the same extension.")
     print("The last column counts native UTC additions and subtractions in one separate")
     print("audit process. It excludes other accelerated operations.\n")
@@ -170,7 +168,7 @@ def render(archive, rows, summary):
     for r in summary:
         values = " | ".join(f"{s:.5f}" for s in r["elapsed"])
         print(f"| {r['title']} | {values} | {r['hits']:,} |")
-    print("\n## Ratios of medians\n")
+    print("\n### Ratios of medians\n")
     print("The first three ratios divide stock elapsed time by the named arm.")
     print("The last divides prior by current to isolate the change in the adapter.")
     print("An unstable stock control overrides the performance decision. The")
@@ -183,7 +181,7 @@ def render(archive, rows, summary):
                 f"| {r['title']} | {p['label']} | {p['ratio']:.3f}× | "
                 f"{p['low']:.3f}–{p['high']:.3f} | {p['decision']} |"
             )
-    print("\n## Checks\n")
+    print("\n### Checks\n")
     for c in SCHEDULES:
         if c not in rows:
             continue
@@ -216,27 +214,13 @@ def render(archive, rows, summary):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--fresh", type=Path)
-    p.add_argument("--publish", action="store_true")
+    p.add_argument("--fresh", type=Path, required=True)
     p.add_argument("--photons", action="store_true", help="Check only the three Fermi sizes")
     args = p.parse_args()
-    if args.photons and (not args.fresh or args.publish):
-        p.error("--photons requires --fresh and cannot publish")
     cases = PHOTONS if args.photons else CASES
-    data = collect(args.fresh, cases) if args.fresh else read(ARCHIVE)
-    rows = validate(data, published=args.publish or not args.fresh, cases=cases)
+    data = collect(args.fresh, cases)
+    rows = validate(data, cases)
     summary = [summarize(k, v) for k, v in rows.items() if k != "original"]
-    if args.publish:
-        ARCHIVE.write_text(json.dumps(data, indent=2, allow_nan=False, sort_keys=True) + "\n")
-        html = HERE / "results.html"
-        content, count = re.subn(
-            r'(<script id="records" type="application/json">).*?(</script>)',
-            lambda m: m[1] + chart(summary) + m[2],
-            html.read_text(),
-            flags=re.DOTALL,
-        )
-        require(count == 1, "chart slot")
-        html.write_text(content)
     render(data, rows, summary)
 
 
