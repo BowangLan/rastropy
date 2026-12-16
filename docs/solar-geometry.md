@@ -2,7 +2,9 @@
 
 Use `rastropy.accelerate_geometry()` around existing Astropy code or a
 downstream client. This is an opt-in feature. Inside the scope, the public
-classes remain Astropy's. Importing Rastropy alone does not change any of the six methods.
+classes remain Astropy's. Importing Rastropy alone leaves the nine methods
+unchanged. To run an existing script, use
+`uv run python -m rastropy --scope geometry --audit script.py`.
 
 ```python
 import numpy as np
@@ -16,7 +18,10 @@ matrix = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
 longitude = Angle(x * 300, unit=u.deg)
 expected = position.transform(matrix)
 reference = SphericalRepresentation.from_cartesian(expected)
-with rastropy.capture_dispatch() as calls, rastropy.accelerate_geometry():
+with rastropy.capture_dispatch() as calls, rastropy.accelerate_geometry(workers=4):
+    lengths = position.norm()
+    squared = position.dot(position)
+    normal = position.cross(position)
     rotated = position.transform(matrix)
     spherical = SphericalRepresentation.from_cartesian(rotated)
     xyz = spherical.to_cartesian()
@@ -25,6 +30,8 @@ with rastropy.capture_dispatch() as calls, rastropy.accelerate_geometry():
 assert rotated.xyz.value.tobytes() == expected.xyz.value.tobytes()
 assert spherical.lon.value.tobytes() == reference.lon.value.tobytes()
 assert xyz.x.unit == u.m
+assert lengths.unit == u.m and squared.unit == u.m**2
+assert not normal.xyz.value.any()
 assert np.all((-180 <= wrapped.degree) & (wrapped.degree < 180))
 print(calls)
 ```
@@ -40,25 +47,37 @@ Its `inplace=True` form mutates and returns `None`, as in
 [SunPy's differential rotation example](https://docs.sunpy.org/en/stable/generated/gallery/differential_rotation/reprojected_map.html)
 uses large coordinates indirectly through `Map.reproject_to`. A caller
 can enter the scope outside SunPy's solar and spherical screen contexts.
-The [full example study](benchmarks/development229/REPORT.md) contains a
-local data replay including both plots. The
-[measurements](benchmarks/development229/METRICS.md) separate the
-complete example from timing a single operation in memory.
+The [SunPy study](benchmarks/development279/METHOD.md) uses the original
+example and both plots. It also calculates viewing angles at up to
+16,777,216 positions on the solar disk and surrounding sky.
+
+Use `workers=1` for serial execution. The argument accepts plain Python
+integers from 1 to 8 or `None`. By default the cap is eight, reduced by
+positive limits in `OMP_NUM_THREADS` and `RAYON_NUM_THREADS` (first
+comma-separated value, at most nine decimal digits). An explicit value
+overrides those environment hints. Linux x86-64 further limits the
+worker count by available parallelism and one worker per 65,536 rows,
+including the caller. Other platforms and short inputs run serially.
+Wrapping always runs serially. An inner scope inherits the outer limit.
 
 The accelerated paths require 4,096 through 67,108,864 aligned native float64 elements
-in one dimension, little-endian storage, the pinned Astropy 7.2.4,
+per component in one to three dimensions, little-endian storage, the pinned Astropy 7.2.4,
 NumPy 2.5.5 and pyerfa 2.0.1.5, unchanged checked bindings and default
 NumPy error settings. Use ordinary IEEE round-to-nearest arithmetic.
-No hardware rounding mode check is made. Allocation and valid buffer
-lifetimes are caller assumptions.
+Components must have row-major steps, either contiguous or interleaved
+with a last stride of 24 bytes, with no singleton dimensions. The
+conversion, rotation and product kernels check floating-point controls
+on Linux x86-64. Other platforms and wrapping rely on the caller for
+these settings, as well as valid storage and buffer lifetimes.
 
 * **Spherical conversion.** Both
   [SphericalRepresentation](https://docs.astropy.org/en/stable/api/astropy.coordinates.SphericalRepresentation.html)
   and UnitSphericalRepresentation support `to_cartesian()` and
-  `from_cartesian(cart)`. Use plain 1D longitude and latitude arrays in
+  `from_cartesian(cart)`. Use plain longitude and latitude arrays in
   radians, degrees or arcseconds, with a matching Quantity or Distance
   radius for the full representation. The reverse accepts separate
-  components or a packed C-contiguous N×3 array with `xyz_axis=-1`.
+  components or a packed C-contiguous array with final axis of length
+  three and `xyz_axis=-1`.
   No differentials or extra metadata. Triples must satisfy the rotation
   limits below. Scaled angles are bounded by 8 and 2 radians respectively.
   Mixed NaN encodings go to Astropy. In the [timings](benchmarks/development229/METRICS.md)
@@ -73,6 +92,14 @@ lifetimes are caller assumptions.
   from a single packed array that retains its own cached xyz storage
   delegates. Matrix entries must be finite. Absolute finite values up to
   2^400 are accepted. A triple may contain quiet NaNs of one bit pattern.
+* **Norm, dot and cross products.** Use separate components as for
+  rotation. For binary operations supply another plain Cartesian
+  representation of identical shape. The vectors can have different
+  units. When either contains a Distance, the binary path requires
+  both units to be among m, km, au, pc, kpc and Mpc. The bound of
+  2^400 and one quiet NaN pattern apply across both vectors per row.
+  Broadcasts, differentials, cached xyz storage and additional
+  instance attributes delegate to Astropy.
 * **Wrapping.** The destination must be an exact Angle or Longitude with
   writable, contiguous storage. Supported units are degrees, radians and
   arcseconds. Use a scalar native float64 limit equivalent to 180° or 360°.
@@ -84,7 +111,7 @@ lifetimes are caller assumptions.
 
 ## Scope and limits
 
-The scope temporarily changes six class bindings in the process. The
+The scope temporarily changes nine class bindings in the process. The
 owning main-thread context selects Rust. Other threads use Astropy.
 Nested scopes restore the original methods on exit, including after
 exceptions, unless another caller has replaced them. Saved bound methods
@@ -93,6 +120,6 @@ outside the compatibility claim. To force the reference, use
 `with rastropy.use_backend("astropy"):` or set
 `RASTROPY_DISABLE_ACCELERATION=1`.
 
-See the [parity and proof record](benchmarks/development229/PROOF.md)
+See the [parity and proof record](benchmarks/development279/PROOF.md)
 for the exact comparisons, tested failures, floating-point assumptions
 and remaining gaps.

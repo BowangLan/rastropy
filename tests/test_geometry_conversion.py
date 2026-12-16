@@ -615,3 +615,65 @@ def test_raw_product_destinations(issue):
             *([values] * 6), result, "other" if issue == "unknown" else "dot", 4
         )
     assert x.tobytes() == before
+
+
+@pytest.mark.parametrize("operation", ["dot", "cross"])
+@pytest.mark.parametrize("workers", [1, 4])
+def test_non_fused_cancellation(operation, workers):
+    # (1+d)*(1-d) rounds to 1 before subtracting 1. A fused operation
+    # would instead retain the exact residue -2**-54.
+    d = 2.0**-27
+    shape = (391, 683)
+
+    def triple(*components):
+        return C(*(np.full(shape, v, dtype=float) * u.m for v in components))
+
+    if operation == "dot":
+        left, right = triple(-1, 1 + d, 0), triple(1, 1 - d, 0)
+        assert not left.dot(right).value.any()
+    else:
+        left, right = triple(1 + d, 1, 0), triple(1, 1 - d, 0)
+        assert not left.cross(right).z.value.any()
+    check_product(left, right, operation, workers=workers)
+
+
+@pytest.mark.parametrize("operation", ["dot", "cross"])
+def test_changed_conversion_is_called_once_with_exception_chain(monkeypatch, operation):
+    left, right = vectors(split=True), vectors(split=True)
+    seen = []
+
+    def fail(value):
+        seen.append(value is right)
+        raise LookupError("no conversion")
+
+    monkeypatch.setattr(C, "to_cartesian", fail)
+    observations = []
+    for scope in (nullcontext(), rastropy.accelerate_geometry()):
+        with scope, rastropy.capture_dispatch() as calls, pytest.raises(TypeError) as exc:
+            getattr(left, operation)(right)
+        cause = exc.value.__cause__
+        observations.append((exc.value.args, type(cause), cause.args))
+    assert seen == [True, True]
+    assert observations[0] == observations[1]
+    assert observations[0][1:] == (LookupError, ("no conversion",))
+    assert calls[("coordinates.CartesianRepresentation." + operation, "astropy", "reference")] == 1
+
+
+def test_foreign_method_survives_exception_and_reentry():
+    previous = C.norm
+    original = (C.dot, C.cross, C.transform)
+
+    def replacement(self):
+        return self.x
+
+    try:
+        with pytest.raises(RuntimeError, match="interrupted"), rastropy.accelerate_geometry():
+            C.norm = replacement
+            raise RuntimeError("interrupted")
+        assert C.norm is replacement
+        assert original == (C.dot, C.cross, C.transform)
+        with rastropy.accelerate_geometry():
+            assert C.norm is replacement
+            assert original == (C.dot, C.cross, C.transform)
+    finally:
+        C.norm = previous

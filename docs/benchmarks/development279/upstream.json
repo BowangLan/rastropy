@@ -1,0 +1,66 @@
+{
+    "calls": [
+        [
+            "coordinates.Angle._wrap_at",
+            "astropy",
+            "reference",
+            1546
+        ],
+        [
+            "coordinates.CartesianRepresentation.cross",
+            "astropy",
+            "reference",
+            20
+        ],
+        [
+            "coordinates.CartesianRepresentation.dot",
+            "astropy",
+            "reference",
+            426
+        ],
+        [
+            "coordinates.CartesianRepresentation.norm",
+            "astropy",
+            "reference",
+            124
+        ],
+        [
+            "coordinates.CartesianRepresentation.transform",
+            "astropy",
+            "reference",
+            114
+        ],
+        [
+            "coordinates.SphericalRepresentation.from_cartesian",
+            "astropy",
+            "reference",
+            223
+        ],
+        [
+            "coordinates.SphericalRepresentation.to_cartesian",
+            "astropy",
+            "reference",
+            586
+        ],
+        [
+            "coordinates.UnitSphericalRepresentation.from_cartesian",
+            "astropy",
+            "reference",
+            87
+        ],
+        [
+            "coordinates.UnitSphericalRepresentation.to_cartesian",
+            "astropy",
+            "reference",
+            137
+        ]
+    ],
+    "cases": 632,
+    "deselected": 0,
+    "fingerprint": "d9471e93494e8247a614402dde263d96f630487dc69c7fd35fdc4ff2774d6526",
+    "suites": 8,
+    "totals": {
+        "passed": 632
+    },
+    "warnings": 34
+}
