@@ -135,6 +135,7 @@ def native_cases():
         (_native.sigma_clipped_stats, [x, 3.0, 3.0, 5, True, False, 0]),
         (_native.wcdm_integrals, [x, 0.3, -0.9, nodes, weights]),
         (_native.flat_distance_grid, [np.linspace(0, 1, 32), 0.3, 0.7, None]),
+        (_native.lensing_distance, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7]),
         (_native.wcdm_interval_integrals, [x, x, 0.3, -0.9, nodes, weights]),
         (
             _native.flcdm_integrals,
@@ -413,6 +414,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "build_info",
         "UnitNamespace",  # Only accepts dicts, as checked below.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
+        "hubble_scales",  # One scalar.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
@@ -423,6 +425,11 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+def test_hubble_scales_rejects_vectors():
+    with pytest.raises(TypeError):
+        _native.hubble_scales(unaligned(np.arange(16, dtype=np.float64)))
 
 
 @pytest.mark.parametrize("position", range(4))

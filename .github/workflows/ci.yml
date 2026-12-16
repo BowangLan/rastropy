@@ -200,7 +200,7 @@ jobs:
           consumer=docs/benchmarks/development275/consumer
           uv sync --locked --project "$consumer" --python 3.12
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
-          uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py
+          uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py tests/test_hubble_scales.py tests/test_lensing_distances.py
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

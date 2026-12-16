@@ -37,7 +37,9 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_frame_copies",
     "accelerate_gaussians",
     "accelerate_geometry",
+    "accelerate_hubble_scales",
     "accelerate_lensing",
+    "accelerate_lensing_distances",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
     "accelerate_lomb_scargle",
@@ -377,6 +379,20 @@ def accelerate_absorption_distance():
     from ._flat_distance import DistanceScope
 
     return DistanceScope()
+
+
+def accelerate_hubble_scales():
+    """Accelerate lazy h, Hubble distance and Hubble time on standard FLRW models."""
+    from ._hubble_scales import scope
+
+    return scope()
+
+
+def accelerate_lensing_distances():
+    """Accelerate scalar angular diameter queries on lenstronomy flat distance grids."""
+    from ._lensing_distances import scope
+
+    return scope()
 
 
 def accelerate_lensing():

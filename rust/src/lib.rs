@@ -11,6 +11,7 @@ mod coordinates;
 mod cosmology;
 mod cosmology_realization;
 mod default_mean;
+mod distance_scales;
 mod ecsv;
 mod ecsv_read;
 mod ephemeris_cache;
@@ -675,6 +676,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(cosmology::flcdm_integrals, module)?)?;
     module.add_function(wrap_pyfunction!(flat_distance::flat_distance_grid, module)?)?;
     module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
+    module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
+    module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
     module.add_function(wrap_pyfunction!(
         cosmology_zero_tail::flcdm_zero_tail_integrals,
         module

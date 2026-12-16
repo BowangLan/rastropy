@@ -14,10 +14,12 @@ import scipy
 from astropy import units as u
 from astropy.cosmology import FlatLambdaCDM
 from astropy.cosmology._src.flrw import base, scalar_inv_efuncs
+from astropy.cosmology._src.traits.hubble import HubbleParameter
 from scipy.integrate import _quadpack, quad
 
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
+from ._hubble_scales import standard_distance
 
 _KERNEL = _native.flat_distance_grid
 _INV = scalar_inv_efuncs.flcdm_inv_efunc_norel
@@ -26,7 +28,7 @@ _VECTOR = _ABS.__vectorized__
 _QUAD_IMPL = _quadpack._qagse
 _QUAD_DEFAULTS = quad.__defaults__
 _INTEGRAND = base.FLRW._abs_distance_integrand_scalar
-_HUBBLE = base.FLRW.hubble_distance
+_HUBBLE = HubbleParameter.hubble_distance
 _LINSPACE = np.linspace
 _ABSORPTION = "cosmology.FlatLambdaCDM.absorption_distance"
 _LENS = "lenstronomy.CosmoInterp.comoving_distance"
@@ -200,7 +202,7 @@ class DistanceScope:
             or self.outer.copy.deepcopy is not deepcopy
             or self.scalar.quad is not quad
             or self.scalar.CosmoInterp is not self.inner
-            or FlatLambdaCDM.hubble_distance is not _HUBBLE
+            or (FlatLambdaCDM.hubble_distance is not _HUBBLE and not standard_distance())
             or any(vars(self.inner).get(k) is not v for k, v in self.bindings.items())
         ):
             return None
