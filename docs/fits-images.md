@@ -31,8 +31,9 @@ in ADU. Pass a new buffer or an explicit destination for each write.
 ## What changes
 
 The main-thread context temporarily installs wrappers on Astropy's
-Header class and private HDU methods. It also includes the more limited
-[`accelerate_fits_text()`](fits-text.md) context. Astropy continues to
+Header class and private HDU methods. It also includes the table contexts
+[`accelerate_fits_text()`](fits-text.md) and
+[`accelerate_fits_bits()`](fits-bits.md). Astropy continues to
 control file opening, lazy loads, data caching, WCS, units, header
 updates, extension order, padding, warnings, checksum encoding and close.
 

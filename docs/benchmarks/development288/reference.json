@@ -1,0 +1,68 @@
+{
+  "large": {
+    "input": "0142f4ee39e44e49031f1340d3f2831443891d7cc7a8f5ec074ee9a33e3d82f4",
+    "truth": {
+      "full": {
+        "ENERGY": "702c0af5d5ebb6bec2d2454f493eba9db7cf9845530692b56f8080f692ca339d",
+        "EVENT_CLASS": "0cf94ce4775181112832c7fa25e335cd40f34581f21a77dbf4fda26effec7b0f",
+        "EVENT_ID": "857590fba256d44dbdbbac49a2b39c8b646cce82562d1a0e6a4e4fa74c483c33",
+        "EVENT_TYPE": "a07cbcd71831399dff28e3e3009e20560d6d21055ff00cc8d7c2cc2698e8d397",
+        "RUN_ID": "d716d26741d0bdfa55215cc4eb574cd2e8d02edb221e028f3ed0f1880faed840",
+        "TIME": "59c44349c0ae9ff352e69fd635d1d3cd89af0fcb9e8eab386a67e90c8352623e"
+      },
+      "payload": "342d055d7c2a1107534a0d2f394568016efa6e834b75483b413a20f89c9f8f14",
+      "subset": {
+        "ENERGY": "d26eb9841ea53ffef975593dcd9d57aef88feaf27d2d37823097a46f0631154f",
+        "EVENT_CLASS": "481bb9050f8c32aa101774beaeaf166a573d6f505c0d0644b7d40e8aef9908f1",
+        "EVENT_ID": "e969e4b9d80d6ae963eb8142671809ea58c6efbc1991e3f0daa8d0791613df9b",
+        "EVENT_TYPE": "73ff2907f6427567c98c763a73b972940f7ad7a7813ed7ef578aeb574cd732c2",
+        "RUN_ID": "26933c25ba0318f55f58c572c7bae705a40174f4710ff538660bf2f22d2f52bd",
+        "TIME": "fb14001c65755b3cf0587a14c125982f3ab0b53bfcd96a84a509a32670e886cf"
+      }
+    }
+  },
+  "medium": {
+    "input": "19368b4b6af3208c9e6e83ecb32b89e85de14705c41613f29d995b5465402529",
+    "truth": {
+      "full": {
+        "ENERGY": "f80949324335f104c5a986e18ab7b7c70b53be889b8c4bf5e9c1c3a2c1e3145f",
+        "EVENT_CLASS": "5c9587f719ccea42e6a331fe298d0bb40418ed6297365a1633c7c7aedd8ba52b",
+        "EVENT_ID": "0e3866ef6024bdae5cde76ac3cfd1d42509414204616c6a29160b7bac534bb45",
+        "EVENT_TYPE": "a8e1072eca52c2216003c0a0b393c66a8334c47d4e47c8bde4860fd9a15203a7",
+        "RUN_ID": "2c631ac343ed50a2a095671cdbd885a2ad47350e0648925d793ef5ec6df24d89",
+        "TIME": "0d3ca6bc62737cd34f913845b69c9d83781811e029f28a336d262306d7c43acf"
+      },
+      "payload": "77078e4e895b573617ab2f1f1a7c224caaa6bf2c9d50e50d87be4368a7798c72",
+      "subset": {
+        "ENERGY": "550439d880e13951b43043a8dcec71d8820294ff7ae2703f8615dceec6d76ea6",
+        "EVENT_CLASS": "b58bf146b91267b18932198eefd92ce34dd0807434fb27b8fba1db4913596457",
+        "EVENT_ID": "d12db049fa3a3f8b180ec81cc660590ae5ca343e1194853fd03195d8f47ced9c",
+        "EVENT_TYPE": "7e243832c6a5f8128f0e11676310ba7acf676fa8643a0367167994e5c10307ab",
+        "RUN_ID": "6dfdcfb73590f3687c108dacff2e21ed8339202250cad3dddcbd4e271dbca3a5",
+        "TIME": "768ef21a79a8b08dc49b98f416e8b793d0450d974bc12ee173b12d7ac509198d"
+      }
+    }
+  },
+  "super": {
+    "input": "d3454db4acd144c19da2a9c538e20f6b30bcd7f0766b62ad3fd3cf0fd93427b0",
+    "truth": {
+      "full": {
+        "ENERGY": "3655db7be028de1311041732d87d4b570a1e7a37ae713aeef6bdffa20b8c4aa1",
+        "EVENT_CLASS": "a8e1362a74029cb0ac299b2d98a40a487b3d378aafacd2a9620db6ee20d2594c",
+        "EVENT_ID": "35fa38c35eb518ec3f0a7da06e72797c0ddb84a94009556a2ce2fdf4dc87f2f9",
+        "EVENT_TYPE": "662350181113b5082300922c675c901055084c266aaaa69eea4a4c2e777a9d2c",
+        "RUN_ID": "6381606ca712d48886b4656818e0c9c96c583899f2fc87e744c31df2b34bb560",
+        "TIME": "83b2b804fbbe285df77d1315bd519ebc069f7dc71fa42d83b5e648a64924dc7c"
+      },
+      "payload": "acb0aeade54ec0ddeb6d07954a8f8a93a67e426d96238364d894b3af8ce1d7e7",
+      "subset": {
+        "ENERGY": "44c2543359b37cc69e8a59d6baf080c783f3b572e148bea88850ed0239138e1a",
+        "EVENT_CLASS": "d63779089ce2b6ca282d58a988f83071e721708f3f333c24324876e7ef241cbf",
+        "EVENT_ID": "7f78b39052d7edde0e4f192b0b18d6e41fb1e089fad74540337e04c415f1e8f9",
+        "EVENT_TYPE": "989ea92b534f91e45b269b38cdcfeb742d7dd5d25a5dbe394c0b3810d3b68ad7",
+        "RUN_ID": "a6942325611f9927b992b49c6089e6bd573433980744af7efe23cc3560ef62bc",
+        "TIME": "d3b5a143ee2b1eadd23dbf9df657839488e3bac8634533da3a2d74060d3e1bd8"
+      }
+    }
+  }
+}

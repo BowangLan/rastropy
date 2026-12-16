@@ -262,7 +262,10 @@ also covers incremental updates and two-part time storage.
 For FITS, the local classes enable [column conversion](fits-text.md)
 inside the original reader. Use `character_as_bytes=False` for Unicode
 identifiers. The default keeps byte columns. Numeric fields of FITS
-ASCII tables can qualify with either setting.
+ASCII tables can qualify with either setting. For binary tables with
+packed flags, [bit conversion](fits-bits.md) runs automatically during
+eligible reads. Use `accelerate_fits_bits()` around edits and file
+writes to include packing.
 
 ## Reading fixed-width catalogs
 

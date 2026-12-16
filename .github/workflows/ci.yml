@@ -175,6 +175,25 @@ jobs:
           uv sync --locked --project "$consumer" --python 3.12
           export PYTHONPATH="$PWD/src:$PWD"
           uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_ccdproc_*.py
+      - name: Verify Fermi FITS event flags and row limits
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development288
+          export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/fermi_flags.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/limits.py" | cmp - "$study/limits.json"
+          checks=$(mktemp -d)
+          for arm in stock scoped; do
+            uv run --locked --no-sync --with objgraph==3.6.2 --with pandas==3.1.2 python -B "$study/upstream.py" "$arm" "$checks/$arm.json"
+            cmp "$study/objgraph-$arm.json" "$checks/$arm.json"
+            uv run --locked --no-sync python -B "$study/upstream.py" --heap-only "$arm" "$checks/heap-$arm.json"
+          done
+          cmp "$checks/heap-stock.json" "$checks/heap-scoped.json"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Verify compressed detector medians and pixel limits
         if: matrix.python == '3.12'
         run: |

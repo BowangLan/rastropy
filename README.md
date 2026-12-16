@@ -120,7 +120,7 @@ Astropy 7.2.4 can retain a reference to the earlier table's column.
 
 | Area | Interfaces and limits |
 |---|---|
-| Catalogs | [Reads and joins](docs/table.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
+| Catalogs | [Reads and joins](docs/table.md), [FITS bit fields](docs/fits-bits.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
 | Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md) |
 | Spectra | [Polynomial continuum fits](docs/polynomial-fits.md), [spectral conversions](docs/spectral-units.md) |
 | Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
@@ -139,6 +139,12 @@ all 260 recorded names against Astropy in both backend modes. Of the
 small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
+
+For packed binary table flags such as Fermi LAT event classes, keep
+Astropy imports and run `uv run python -m rastropy --scope fits-bits --audit script.py`.
+The [Fermi example](examples/fermi_flags.py) reads the flags, selects
+events and writes a new FITS binary table. See the [file benchmarks](docs/benchmarks/development288/README.md)
+for read and export measurements and independent checks on the output bytes.
 
 For solar images and coordinate cubes, keep your existing Astropy imports
 and run `uv run python -m rastropy --scope geometry --audit script.py`.

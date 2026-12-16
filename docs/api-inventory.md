@@ -33,7 +33,7 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 33 P rows and 28 R rows in this deliberately selected list.
+There are 42 G rows, 34 P rows and 27 R rows in this deliberately selected list.
 Those are inventory counts, not accelerated-workflow coverage percentages.
 Native paths are numerical implementations with empirical differential evidence;
 none acquires a formal proof of full Astropy equivalence from this inventory.
@@ -208,8 +208,8 @@ population-coverage claim.
 | 37 | `io.fits.getheader` | P | [FITS card scanning](fits-images.md) with lazy values and record-valued keywords handled by Astropy. |
 | 38 | `io.fits.writeto` | P | [Unsigned storage and checksums](fits-images.md) within Astropy serialization. |
 | 39 | `io.fits.PrimaryHDU` | R | Image/header roundtrip and overwrite behavior. |
-| 40 | `BinTableHDU.from_columns` | R | Reference column construction; add variable-length/masked/scaled table cases. |
-| 41 | `HDUList.writeto` | P | [Scoped writeback](fits-text.md) of eligible cached Unicode columns uses Rust. Astropy handles HDU composition and verification. |
+| 40 | `BinTableHDU.from_columns` | P | [Bit packing and expansion](fits-bits.md) within the Astropy constructor. Variable-length, masked and scaled fields retain Astropy handling. |
+| 41 | `HDUList.writeto` | P | Scoped writeback of eligible [Unicode](fits-text.md) and [bit](fits-bits.md) columns uses Rust. Astropy handles HDU composition and verification. |
 | 42 | `Table.read` | G | [Fixed-width text, CDS and MRT](table.md#reading-fixed-width-catalogs), [scalar ECSV](ecsv.md), [selected FITS fields](fits-text.md) and [numeric Parquet vectors](table.md#parquet-catalogs) can use Rust. Parquet reads support [automatic format detection](benchmarks/development249/REPORT.md) and explicit selection. The separate packed light-curve API adds no Astropy entry. |
 | 43 | `Table.write` | G | [ECSV export](ecsv.md) can use Rust on scalar columns, including masks. Astropy retains schema, mixins, streams and other formats. |
 | 44 | `table.QTable` | R | Local subclass retains reference construction, units and mixin state; selected indexing operations can accelerate. |

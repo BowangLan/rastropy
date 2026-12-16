@@ -1,5 +1,6 @@
 """Compare the installed Astropy FITS tests in fresh interpreters."""
 
+import argparse
 import hashlib
 import json
 import sys
@@ -29,7 +30,7 @@ class Observations:
             )
 
 
-def run(mode, dest):
+def run(mode, dest, heap_only):
     root = Path(astropy.__file__).parent / "io/fits/tests"
     files = [
         root / f"test_{name}.py"
@@ -60,7 +61,7 @@ def run(mode, dest):
             [
                 "-q",
                 "-m",
-                "not hugemem",
+                "hugemem" if heap_only else "not hugemem",
                 "--tb=short",
                 "-p",
                 "no:cacheprovider",
@@ -84,8 +85,15 @@ def run(mode, dest):
     )
     with dest.open("x") as fp:
         fp.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    if heap_only and (result["counts"] != {"passed": 2} or result["dispatch"]):
+        raise RuntimeError("expected both variable-length heap tests with no bit dispatch")
     raise SystemExit(status)
 
 
 if __name__ == "__main__":
-    run(sys.argv[1], Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("stock", "scoped"))
+    parser.add_argument("dest", type=Path)
+    parser.add_argument("--heap-only", action="store_true", help="Only run the two multi-GiB tests")
+    args = parser.parse_args()
+    run(args.mode, args.dest, args.heap_only)

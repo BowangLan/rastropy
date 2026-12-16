@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fermi LAT event tables and flag selection</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / current</option>
+<option value="1">Previous / current</option>
+<option value="2">Stock / second stock run</option>
+</select>
+<select id="stage" aria-label="Choose complete workflows or individual stages">
+<option value="complete">Complete operations</option>
+<option value="stages">Export stages</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span><span>8–16 rounds · log scale · 1× is equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"case":"table","tier":"medium","rounds":16,"title":"Medium · Table.read","pairs":[{"ratio":1.6292713336154687,"low":1.6191815882864222,"high":1.6442190556678211,"decision":"Faster"},{"ratio":1.6334297528738952,"low":1.6173919666354075,"high":1.6485223800019955,"decision":"Faster"},{"ratio":0.9910621665926636,"low":0.9847773511207197,"high":1.0006176449921302,"decision":"Stable"}],"seconds":{"stock":0.0315813585,"control":0.031759633,"previous":0.0315512385,"current":0.019321106},"stable":true},{"case":"table","tier":"large","rounds":12,"title":"Large · Table.read","pairs":[{"ratio":10.972967926526852,"low":10.900240217089978,"high":10.991593627275842,"decision":"Faster"},{"ratio":10.952719867146225,"low":10.896414099221435,"high":11.025211812641867,"decision":"Faster"},{"ratio":0.9977501247276084,"low":0.984847396325842,"high":1.008591774792094,"decision":"Stable"}],"seconds":{"stock":0.2926034955,"control":0.292442292,"previous":0.2923181615,"current":0.0267265985},"stable":true},{"case":"table","tier":"super","rounds":8,"title":"Super · Table.read","pairs":[{"ratio":12.476021410092162,"low":12.414814362871304,"high":12.662848118968602,"decision":"Faster"},{"ratio":12.420265916114534,"low":12.222728570900665,"high":12.47453621370612,"decision":"Faster"},{"ratio":1.000407972408893,"low":0.9455778735609967,"high":1.0344458194356205,"decision":"Unstable"}],"seconds":{"stock":0.8585159225,"control":0.8577401455,"previous":0.8566044125,"current":0.06914744},"stable":false},{"case":"product","tier":"medium","rounds":16,"title":"Medium · FITS selection and export","pairs":[{"ratio":2.0156012468092097,"low":1.999590136506339,"high":2.027890784941575,"decision":"Faster"},{"ratio":2.0147264820909085,"low":2.0051754028275623,"high":2.0188513855017653,"decision":"Faster"},{"ratio":1.002946716248229,"low":0.9952121461402443,"high":1.0125691383830029,"decision":"Stable"}],"seconds":{"stock":0.0509740165,"control":0.050870003,"previous":0.050939446,"current":0.025380323},"stable":true},{"case":"product","tier":"large","rounds":12,"title":"Large · FITS selection and export","pairs":[{"ratio":4.432979011223358,"low":4.379776728705329,"high":4.513478438688613,"decision":"Faster"},{"ratio":4.51694417329627,"low":4.468674184375059,"high":4.58555605430263,"decision":"Faster"},{"ratio":0.9907919126425704,"low":0.9809182947583446,"high":0.9997421850278277,"decision":"Stable"}],"seconds":{"stock":0.5306767135,"control":0.5372671535,"previous":0.5402409925,"current":0.1190284195},"stable":true},{"case":"product","tier":"super","rounds":8,"title":"Super · FITS selection and export","pairs":[{"ratio":5.289770466227905,"low":5.268470874360783,"high":5.352279938454629,"decision":"Faster"},{"ratio":5.301889207618117,"low":5.267962392632041,"high":5.5333783446066045,"decision":"Faster"},{"ratio":0.9993615470001893,"low":0.9924581597338203,"high":1.011738336420735,"decision":"Stable"}],"seconds":{"stock":1.8505649785,"control":1.849112061,"previous":1.8490892015,"current":0.349258714},"stable":true},{"case":"select","tier":"medium","rounds":16,"title":"Medium · Selection only","pairs":[{"ratio":1.658773399815896,"low":1.647801429205953,"high":1.6898279989278178,"decision":"Faster"},{"ratio":1.6695557743523537,"low":1.6607274741039468,"high":1.6811938918843388,"decision":"Faster"},{"ratio":0.9997630411083664,"low":0.9865470359588162,"high":1.0115522739907312,"decision":"Stable"}],"seconds":{"stock":0.0293164415,"control":0.0294291715,"previous":0.029457656,"current":0.0176807555},"stable":true},{"case":"select","tier":"large","rounds":12,"title":"Large · Selection only","pairs":[{"ratio":4.0524894134831975,"low":3.9828838335602477,"high":4.093183736912701,"decision":"Faster"},{"ratio":4.085399373035749,"low":4.005882380291865,"high":4.108087206639082,"decision":"Faster"},{"ratio":0.9975492621237763,"low":0.9868223276916769,"high":1.000754498589983,"decision":"Stable"}],"seconds":{"stock":0.349708365,"control":0.351031855,"previous":0.3521867085,"current":0.086078612},"stable":true},{"case":"select","tier":"super","rounds":8,"title":"Super · Selection only","pairs":[{"ratio":4.049851875662926,"low":4.034851780662621,"high":4.132859052246248,"decision":"Faster"},{"ratio":4.061319069812471,"low":4.039356991092911,"high":4.088742922297722,"decision":"Faster"},{"ratio":1.0001472790976442,"low":0.9980907264198847,"high":1.018781943715539,"decision":"Stable"}],"seconds":{"stock":1.044452948,"control":1.043394089,"previous":1.0446855345,"current":0.2577315435},"stable":true},{"case":"write","tier":"medium","rounds":16,"title":"Medium · Write only","pairs":[{"ratio":2.8200901891364505,"low":2.781476989253339,"high":2.842807386628661,"decision":"Faster"},{"ratio":2.7952181126969586,"low":2.78571833728566,"high":2.825787633229177,"decision":"Faster"},{"ratio":1.0082071292747754,"low":1.0021040901473064,"high":1.0148671926761617,"decision":"Stable"}],"seconds":{"stock":0.0215855165,"control":0.0214725125,"previous":0.02148179,"current":0.0076617095},"stable":true},{"case":"write","tier":"large","rounds":12,"title":"Large · Write only","pairs":[{"ratio":5.56805305605445,"low":5.389564565075633,"high":5.623157097472966,"decision":"Faster"},{"ratio":5.749835068807263,"low":5.567372524521957,"high":5.8267785939490455,"decision":"Faster"},{"ratio":0.9779419797618212,"low":0.9696119196764876,"high":0.9979602685996449,"decision":"Stable"}],"seconds":{"stock":0.181416874,"control":0.1844383075,"previous":0.187948035,"current":0.032799282},"stable":true},{"case":"write","tier":"super","rounds":8,"title":"Super · Write only","pairs":[{"ratio":8.768878955795016,"low":8.714045601375423,"high":8.78416659997137,"decision":"Faster"},{"ratio":8.760915722077446,"low":8.709927118907462,"high":8.791323097007698,"decision":"Faster"},{"ratio":0.9980442978629589,"low":0.9940987451471703,"high":1.0023346071953643,"decision":"Stable"}],"seconds":{"stock":0.802872263,"control":0.804173082,"previous":0.8036775105,"current":0.091625773},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<0.5 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>(r.case==='table'||r.case==='product')===(el('stage').value==='complete'))
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(j===0?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${(r.case==='table'||r.case==='select')?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'A stable control requires the entire interval inside 0.95–1.05×. Each size uses its own machine. Compare times within a row.' :
+   'Fermi LAT week 448 · 100,000, 1 million and 3,776,789 events. The three sizes overlap and ran on different machines. The two export stages share the same trials. Compare times within each row.'
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

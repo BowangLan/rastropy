@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "passed": 545,
+    "skipped": 8
+  },
+  "dispatch": [],
+  "modules": {
+    "test_checksum.py": "b1c747dd6891afd2a087c18b003e6862d768477c147feda94d269f674a00ced8",
+    "test_connect.py": "ff65e8bf9f034b547b36093c42f35571b0186d3a353a9bc2b3400d30a45b88a2",
+    "test_diff.py": "864950b4ea243d81500992ea5d45951fa2c2f1ed42a146c4b38d9df45d832faa",
+    "test_groups.py": "300488cfe9fe4eb31adf7f9ab3edbe9770288a86299a7a6b488cd0640347c3d0",
+    "test_hdulist.py": "9b923368e6c42e498e55020db40910854d61156343462abf12a4229609a5ed07",
+    "test_structured.py": "bff5c74b1f4c17100c3adf8be08693e9250d13b038f050170ed1bc446ff015ca",
+    "test_table.py": "c130434d819407c5f6df2b0f07c164b6951bcc7991037b35e384143f9e821318",
+    "test_uint.py": "338b368f56f247cddffd540085629a11e463d6f6f5615432e785ed4404631319"
+  },
+  "outcomes": "5b642d00e2944965cde424962adf3a80cdf71b0f36ee462d726df7382098d29c",
+  "packages": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0"
+  },
+  "status": 0,
+  "warnings": [
+    [
+      "",
+      "collect",
+      "PytestUnknownMarkWarning",
+      "Unknown pytest.mark.remote_data - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html"
+    ],
+    [
+      "",
+      "collect",
+      "PytestUnknownMarkWarning",
+      "Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html"
+    ],
+    [
+      "",
+      "collect",
+      "PytestUnknownMarkWarning",
+      "Unknown pytest.mark.hugemem - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html"
+    ],
+    [
+      "",
+      "collect",
+      "PytestUnknownMarkWarning",
+      "Unknown pytest.mark.hugemem - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html"
+    ]
+  ]
+}

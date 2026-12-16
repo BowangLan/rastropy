@@ -109,6 +109,14 @@ projects already represented above.
 
 ## Additional survey operations
 
+The [packed flag study](benchmarks/development288/README.md) reads
+the same Fermi LAT week at three overlapping sizes. Filtering SOURCE
+and FRONT flags and saving six columns took 349 ms for 3,776,789
+events with Rastropy and 1,851 ms with Astropy. The separate full-week
+`Table.read` comparison failed the stock control. These operations
+add no project votes. They measure handling event lists before further
+quality cuts, instrument response calculations or fitting.
+
 The [photon study](benchmarks/development261/REPORT.md) uses
 [Astropy's adaptive histogram workflow](https://docs.astropy.org/en/stable/visualization/histogram.html)
 on public Fermi LAT data. A separate check uses

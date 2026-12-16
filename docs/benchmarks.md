@@ -114,6 +114,15 @@ default budget. Bound methods can keep cosmology models alive while
 cyclic garbage collection is suspended during each sample. The estimate
 reserves 400 MiB plus 128 KiB per proposal. It is a planning heuristic.
 
+## FITS event flags
+
+The [Fermi Pass 8 study](benchmarks/development288/README.md)
+reads a 23-column event list and measures a separate selection and
+export. The [protocol](benchmarks/development288/METHOD.md) describes
+the stock repeat, previous build and independent binary decoder.
+Use the [runnable example](fits-bits.md) to compare the full output
+of a script with the same Astropy imports under either backend.
+
 ## Adaptive photon tables
 
 The [Fermi study](benchmarks/development261/REPORT.md) compares
