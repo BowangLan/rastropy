@@ -29,6 +29,8 @@ jobs:
         run: |
           study=docs/benchmarks/development280
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/domain.py" > "$RUNNER_TEMP/flat-domain.json"
+          grep -Fxf "$study/domain.jsonl" "$RUNNER_TEMP/flat-domain.json"
           PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/upstream.py"
       - name: Check all solar observations, timing decisions and chart
         run: |

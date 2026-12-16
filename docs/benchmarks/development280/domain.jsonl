@@ -1,0 +1,2 @@
+{"astropy": "7.2.4", "densities": 3964928, "models": 3229, "numpy": "2.4.6", "scalar_sha256": "66740174b7a2da7f9ebcf50562488bdad2ff00703e0b5c49fd58ed0c2a14c24c", "vector_sha256": "0a0a1481496520549f9ee437b4407a9a8f4e9eaeac2671bcee618c6ff2236d7a"}
+{"astropy": "7.2.4", "densities": 3964928, "models": 3229, "numpy": "2.5.5", "scalar_sha256": "66740174b7a2da7f9ebcf50562488bdad2ff00703e0b5c49fd58ed0c2a14c24c", "vector_sha256": "0a0a1481496520549f9ee437b4407a9a8f4e9eaeac2671bcee618c6ff2236d7a"}

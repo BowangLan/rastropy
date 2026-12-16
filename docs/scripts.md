@@ -61,6 +61,37 @@ and the same Astropy warning about using a linear fitter. The residual
 files matched byte for byte. Other versions may delegate or give
 different numerical results. See the [supported domain](polynomial-fits.md).
 
+## Cosmological distances from DESI samples
+
+[desi_models.py](../examples/desi_models.py) reads the weight, H0 and
+matter fraction columns from the [DESI DR1 full-shape chains](https://data.desi.lbl.gov/doc/releases/dr1/vac/full-shape-cosmo-params/).
+It constructs a separate model for each row and writes the critical
+and matter densities today and the angular diameter distance at the
+requested redshift. The ECSV file retains units, row order, weights
+and repeated samples. The default 256 draws are a quick check. These
+radiation-free projections are illustrative and do not reproduce the
+full sampled cosmologies or establish chain convergence.
+
+The following downloads a 249 MB chain and checks the two output files.
+
+```sh
+out=$(mktemp -d)
+base=https://data.desi.lbl.gov/public/dr1/vac/dr1/full-shape-cosmo-params/v1.0/cobaya/base
+sample=desi-reptvelocileptors-fs-bao-all_schoneberg2024-bbn_planck2018-ns10
+curl -fsSL "$base/$sample/chain.1.txt" -o "$out/chain.1.txt"
+echo "a0ec1857d1c69fb0b8011862dcf6ed3a6a0b587de54e86d71d92e9c8e42b7142  $out/chain.1.txt" | sha256sum --check
+uv run --locked --no-sync python examples/desi_models.py "$out/chain.1.txt" --output "$out/stock.ecsv"
+uv run --locked --no-sync python -m rastropy --scope flat-models --audit \
+  examples/desi_models.py "$out/chain.1.txt" --output "$out/scoped.ecsv"
+cmp "$out/stock.ecsv" "$out/scoped.ecsv"
+```
+
+For other sizes or redshifts, pass the same `--rows` and `--redshift`
+arguments to both scripts. See [the constructor requirements](cosmology.md#constructing-many-flat-models).
+The [density benchmark](benchmarks/development280/METHOD.md) measures
+a separate calculation with weighted quantiles. It excludes the distances
+and ECSV output in this example.
+
 ## Variability in a FITS catalog
 
 The [visit example](../examples/visit_scatter.py) reads a single binary

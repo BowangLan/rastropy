@@ -190,6 +190,34 @@ def test_weighted_sdss_example(tmp_path):
             assert call["operation"] == "modeling.polynomial_fit" and call["calls"] > 0
 
 
+def test_chain_script_readback_and_dispatch(tmp_path):
+    from astropy import units as u
+    from astropy.table import QTable
+
+    # Reordered fields, an unused column, a repeated sample and an excluded row.
+    path = tmp_path / "chain.1.txt"
+    path.write_text("# H0 ignored omegam weight\n69 1 .31 2\n71 2 .27 1\n69 3 .31 4\n65 4 .32 3\n")
+    args = (ROOT / "examples/desi_models.py", path, "--rows", "3", "--output")
+    stock = python(tmp_path, *args, "stock.ecsv")
+    scoped = python(tmp_path, *CLI, "--scope", "flat-models", "--audit", *args, "out.ecsv")
+    assert stock.returncode == 0, stock.stderr
+    assert scoped.returncode == 0, scoped.stderr
+    assert stock.stdout == scoped.stdout and scoped.stderr.startswith(stock.stderr)
+    result = tmp_path / "out.ecsv"
+    assert result.read_bytes() == (tmp_path / "stock.ecsv").read_bytes()
+    table = QTable.read(result, format="ascii.ecsv")
+    assert table.meta == dict(redshift=0.5, model="FlatLambdaCDM", Tcmb0_K=0.0)
+    assert table["weight"].tolist() == [2, 1, 4]
+    assert table["angular_diameter_distance"].unit == u.Mpc
+    assert table["matter_density0"].unit == u.g / u.cm**3
+    critical = table["critical_density0"]
+    assert critical[0] == critical[2] < critical[1]
+    assert np.all(table["matter_density0"] == critical * table["omegam"])
+    calls = json.loads(scoped.stderr[len(stock.stderr) :])["rastropy_dispatch"]
+    if astropy.__version__ == "7.2.4" and np.__version__ in ("2.4.6", "2.5.5"):
+        assert {r["backend"]: r["calls"] for r in calls} == {"astropy": 1, "rust": 2}
+
+
 def test_metadata_copy_script_keeps_original_classes_and_restores(tmp_path):
     from rastropy import _metadata_copy
 

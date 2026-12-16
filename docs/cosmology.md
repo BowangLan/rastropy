@@ -12,6 +12,50 @@ angular-diameter, volume and related calculations can use it as well. The consta
 radiation-aware Lambda-CDM class also accelerates lookback times and a precisely
 bounded subset of realization ages, as described below.
 
+## Constructing many flat models
+
+A posterior sample can contain thousands of different (H0, Ωm) pairs.
+Wrap the whole model loop in one scope. Keep the original Astropy import.
+
+```python
+import numpy as np
+from astropy.cosmology import FlatLambdaCDM
+import rastropy
+
+hubble = np.array([68.2, 69.1, 67.8])
+omega_m = np.array([0.310, 0.295, 0.307])
+with rastropy.capture_dispatch() as calls, rastropy.accelerate_flat_models():
+    models = [FlatLambdaCDM(H0=h, Om0=m) for h, m in zip(hubble, omega_m)]
+    matter = [c.Om0 * c.critical_density0 for c in models]
+print(matter, calls)
+```
+
+The first eligible call checks a model constructed by Astropy. Later
+calls use Rust for the density and flatness terms. Each model has
+independent metadata, quantity storage and methods bound to that instance.
+The original Astropy implementation still supplies its distance methods.
+For an existing script run
+`uv run python -m rastropy --scope flat-models --audit analysis.py`.
+Add `--scope lensing` before the script for the compatible lenstronomy
+interpolation loop described below. For models with explicit optional
+arguments consider `reuse_density_units()` separately. Combining that
+scope with `accelerate_flat_models()` bypasses constructor acceleration.
+
+Acceleration requires the exact Astropy 7.2.4 class, NumPy 2.4.6 or
+2.5.5, and only the two required parameters. Use ordinary Python
+integers or floats or NumPy float64 scalars. H0 must be between 1 and
+200 km/s/Mpc and Om0 between 0 and 2, inclusive. Even an explicit
+`Tcmb0=0` delegates, as do unit-bearing inputs and subclasses. The
+defaults describe a radiation-free flat model. Use the main thread,
+standard dimensionless redshift equivalency and default NumPy error
+settings. The temporary constructor binding is process-visible. Other
+contexts delegate. Exit restores the previous method unless another
+caller replaced it.
+
+Read the [proof obligations and tests](benchmarks/development280/PROOF.md)
+and [benchmark protocol](benchmarks/development280/METHOD.md) for the
+specific assumptions and controls.
+
 ## Absorption distances and lensing grids
 
 The local `FlatLambdaCDM.absorption_distance(z)` batches independent

@@ -96,6 +96,24 @@ context, exceptions, replaced bindings, altered registries and backend
 controls. [Native argument tests](../../../tests/test_native_buffers.py)
 reject vectors in all four scalar or dictionary positions.
 
+[domain.py](domain.py) adds 3,229 scalar comparisons on each NumPy
+version. It exercises both zeros and the powers of two from 2⁻¹⁰⁷⁴
+to 2 with adjacent values inside the interval. H0 cycles through
+all eligible integers and neighbors of the exponent boundaries and
+upper limit. Every candidate after the initial model must reach Rust.
+Each pair uses the saved Astropy initializer and the scoped constructor
+in the same process. The observations include scalar bits, units, array
+flags, selected methods, aliases, representation and warnings.
+
+A separate arithmetic check uses the vector form of Astropy's
+critical-density expression with quantities. It tries eight seeded
+suffixes per 16-bit fraction prefix per eligible H0 exponent and
+keeps the in-range values. All 3,964,928 results matched the Rust
+kernel by bytes in each environment. This check passes empty namespace
+dictionaries and covers only numerical arithmetic. The two runs used
+the same inputs and produced matching [digests](domain.jsonl) on
+NumPy 2.4.6 and 2.5.5. These are finite samples of the domain.
+
 [upstream.py](upstream.py) compares eight installed Astropy suites
 in four fresh interpreters. One pair starts cold. In the other pair both
 sides first construct a plain model and exclude that call from dispatch
@@ -132,6 +150,7 @@ the solver checks above.
 study=docs/benchmarks/development280
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
 uv run --locked --no-sync python -m pytest -q tests/test_flat_models.py tests/test_native_buffers.py
+uv run --locked --no-sync python -B "$study/domain.py"
 PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/upstream.py"
 PYTHONPATH="$PWD" uv run --locked --no-sync python -B -S "$study/chain_check.py" chain.1.txt | cmp - "$study/chain-science.json"
 cargo test --locked flat_model
