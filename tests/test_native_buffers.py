@@ -322,6 +322,10 @@ def native_cases():
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
         (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
+        (
+            _native.reproject_sample,
+            [image.view(np.uint8), np.zeros((2, 256)), False, False, True],
+        ),
         (_native.biweight_estimate, [x, 6.0, None, False, False]),
         (
             _native.segmented_biweight,
@@ -369,6 +373,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 assert function(*invalid) is False
                 continue
             if function in (
+                _native.reproject_sample,
                 _native.independent_stddev,
                 _native.day_scaled,
                 _native.delta_fields,
@@ -395,6 +400,20 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 message = "aligned"
             with pytest.raises(ValueError, match=message):
                 function(*invalid)
+
+
+@pytest.mark.parametrize("itemsize", [4, 8])
+def test_reproject_sample_requires_complete_pixel_and_coordinate_planes(itemsize):
+    image = np.arange(16, dtype=f">f{itemsize}").reshape(4, 4).view("u1")
+    coords = np.array([[1.5, 3.0], [0.0, 1.0]])
+    args = (itemsize == 4, True, True)
+    sample = _native.reproject_sample
+    if _native.short_stack_fp_supported():
+        np.testing.assert_array_equal(sample(image, coords, *args), [6.0, 13.0])
+    for invalid in (image[:, :-1].copy(), image[::-1], image[:1], image[:, ::2]):
+        assert sample(invalid, coords, *args) is None
+    for invalid in (coords[:1], coords.T, coords[:, ::-1], coords[:, :0]):
+        assert sample(image, invalid, *args) is None
 
 
 def test_native_buffer_inventory_covers_all_exported_array_bindings():

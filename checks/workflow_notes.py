@@ -145,6 +145,10 @@ def links(tracked):
         BENCH / "development290/REPORT.md",
         BENCH / "development290/METHOD.md",
         BENCH / "development290/PROOF.md",
+        BENCH / "development291/README.md",
+        BENCH / "development291/REPORT.md",
+        BENCH / "development291/METHOD.md",
+        BENCH / "development291/PROOF.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -201,6 +205,7 @@ def reports(tracked):
         tracked, edition["m17_projection"], project, edition["m17"], project_grid=True
     )
     check_m17_parallel(tracked, edition, project)
+    check_m17_parallel(tracked, edition, project, sampling=True)
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -558,25 +563,29 @@ def check_m17_mapping(tracked, edition, project, history, *, guard=False, projec
     check(result["ratios"]["stock"] < 100 and not project["qualified_100x_vote"], "M17 vote")
 
 
-def check_m17_parallel(tracked, edition, project):
+def check_m17_parallel(tracked, edition, project, *, sampling=False):
     """Count only the elapsed time of the original complete eight-tile guide."""
     from statistics import median
 
-    result = project["parallel_replay"]
-    info = edition["m17_parallel"]
-    path = BENCH / "development290/super.json"
+    key = "sampling" if sampling else "parallel"
+    result = project[f"{key}_replay"]
+    info = edition[f"m17_{key}"]
+    path = BENCH / ("development291" if sampling else "development290") / "super.json"
     check(path in tracked and path == ROOT / info["path"], "M17 parallel path")
     check(info["path"] == result["measurements"] and sha(path) == info["sha256"], "M17 job")
     data = load(path)
     check(data["tier"] == "super" and data["host"]["revision"] == result["timed_commit"], "build")
-    check(
-        data["reference"] == load(ROOT / edition["m17_projection"]["path"])["super"]["reference"],
-        "M17 parallel outputs",
-    )
+    baseline = load(ROOT / edition["m17_projection"]["path"])["super"]["reference"]
+    if sampling:
+        check(data["reference"]["mosaic"] == baseline["mosaic"], "M17 guide outputs")
+        check(len(data["reference"]["planes"]) == 8, "M17 sampling planes")
+    else:
+        check(data["reference"] == baseline, "M17 parallel outputs")
     expected = hashlib.sha256(
         json.dumps(data["reference"], sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
-    names = ("stock", "control", "serial", "parallel")
+    first, second = ("mapping", "sample") if sampling else ("serial", "parallel")
+    names = ("stock", "control", first, second)
     cpus = data["host"]["cpus"]
     check(len(cpus) == result["logical_cpus"] and 2 <= len(cpus) <= 4, "CPU counts")
     visits = [r["entries"] for r in data["rounds"]]
@@ -595,6 +604,10 @@ def check_m17_parallel(tracked, edition, project):
             check(route["hits"] == 16 and route["projected"] == route["stores"] == 8, "maps")
             check(route["restored"] and route["fallbacks"] == route["retained_bytes"] == 0, "exit")
             check(route["peak_bytes"] == result["peak_bytes"], "M17 cache peak")
+            if sampling:
+                check(route["sample_fallbacks"] == 0, "M17 unexpected sampler fallback")
+                check(route["sampled"] == (24 if arm == "sample" else 0), "M17 sampling")
+                check(result["sampled"] == 24, "M17 sampler calls")
             if arm == "serial":
                 check(route["max_partitions"] == 1 and route["parallel"] == 0, "serial")
             else:
@@ -606,7 +619,7 @@ def check_m17_parallel(tracked, edition, project):
     cpu = {a: [v[a]["mosaic"]["cpu"] for v in visits[1:]] for a in names}
     check(result["median_seconds"] == {k: median(t) / 1e9 for k, t in times.items()}, "wall")
     check(result["median_cpu_seconds"] == {k: median(t) / 1e9 for k, t in cpu.items()}, "CPU")
-    pairs = (("stock", "parallel"), ("serial", "parallel"), ("stock", "control"))
+    pairs = (("stock", second), (first, second), ("stock", "control"))
     for estimate, (a, b) in zip(result["intervals"], pairs, strict=True):
         ratio = median(x / y for x, y in zip(times[a], times[b], strict=True))
         check(estimate["low"] <= estimate["ratio"] == ratio <= estimate["high"], "M17 ratio")

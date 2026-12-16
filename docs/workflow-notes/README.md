@@ -9,7 +9,8 @@ input sizes still counts once. The number of people who use each
 workflow is unknown.
 
 The [parallel M17 replay](../benchmarks/development290/README.md)
-keeps one Reproject entry. Only the eight-tile guide contributes to
+and [FITS sampling study](../benchmarks/development291/README.md)
+share one Reproject entry. Only the eight-tile guide contributes to
 the project assessment. The other sizes and mapping calls measure
 costs within that workflow.
 

@@ -1,0 +1,38 @@
+{
+  "cases": 673,
+  "counts": {
+    "failed": 0,
+    "passed": 532,
+    "skipped": 141
+  },
+  "exit_code": 0,
+  "files": {
+    "astropy/wcs/tests/test_utils.py": "3b1df049ad253771e9525d62204cdf8069ad203e25bb1343ad34e1147eee6855",
+    "astropy/wcs/wcsapi/tests/test_fitswcs.py": "e5f7e8599fdb2ee5a066590b3ea29df5f8b2ca2f1ac942b46e029be3f4055beb",
+    "astropy/wcs/wcsapi/tests/test_high_level_api.py": "f96f777e801ea82aa7ce0cbaba5b8962da4a60a323ddec0b8f6014cde3381ae8",
+    "reproject/interpolation/tests/test_core.py": "e3608ea49df1bf009988f7ffb4ee552b374817577d1e0553875d8c519b6ec143",
+    "reproject/mosaicking/tests/test_coadd.py": "38983c56c509cd6b15d8d424a2f4e87582514563b416cdc34326396a437d1fb0",
+    "reproject/mosaicking/tests/test_wcs_helpers.py": "8b0d5360ea99e30c5cbf0c8f7be060ceb0d9e8ca390082b7591b5862df2ef661"
+  },
+  "notices": 25,
+  "outcomes": "9a6778ee5e71d4c8923b79fccebb004a2416d84ccd06b6c1d8633eebd9c5d130",
+  "scope": {
+    "fallbacks": 3514,
+    "hits": 0,
+    "misses": 0,
+    "projected": 0,
+    "restored": true,
+    "retained_bytes": 0,
+    "sample_fallbacks": 6498,
+    "sampled": 408,
+    "stores": 0
+  },
+  "versions": {
+    "astropy": "7.2.4",
+    "hypothesis": "6.170.29",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "reproject": "0.21.0"
+  },
+  "warnings": "c69ce016951400d05be84950bd23038db04cfca01551aa7ed29d56a1c07d1128"
+}

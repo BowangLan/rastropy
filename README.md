@@ -233,11 +233,12 @@ For new image grids, import [`pixel_to_pixel`](docs/wcs-reuse.md#project-a-grid-
 from `rastropy.wcs.utils` or run an existing Astropy script with
 `--scope pixel-mappings`. Each call projects the input positions
 in blocks without saving coordinates. Use `--scope reproject-mappings`
-to also reuse results in Reproject. Eligible grids with at least
+to reuse checked mappings and sample supported FITS image planes in Rust.
+Eligible grids with at least
 262,144 positions can use up to four workers by default.
 Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
-The [M17 study](docs/benchmarks/development290/README.md) compares
-elapsed time, CPU time, memory and full mosaic outputs.
+The [M17 sampling study](docs/benchmarks/development291/README.md)
+compares complete mosaics with [coordinate acceleration alone](docs/benchmarks/development290/README.md).
 
 For repeated image grids, [`rastropy.reuse_pixel_mappings()`](docs/wcs-reuse.md)
 retains Astropy's pixel coordinates in Rust. Use `--scope reproject`

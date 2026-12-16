@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -148,9 +148,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "All 36 full-guide workers in the projection study matched the historical stock record for six arrays and three plots. Hidden state and universal numerical equivalence remain unproved.",
-      "native_dispatch": "Eight first-pass tiled projections with reverse checks, eight stored mappings and sixteen Rust cache hits per full guide. Science images are interpolated separately.",
-      "end_to_end_speed": "First-pass projection measured 1.791× against stock and 1.039× against previous mapping reuse in eight paired rounds. Stable stock control. Below 100×.",
+      "parity": "All 36 full-guide processes matched the original six array digests and three rendered files. Hidden state and universal numerical equivalence remain open.",
+      "native_dispatch": "Eight parallel projections, sixteen hits on checked mappings and 24 Rust image sampling calls in the complete guide.",
+      "end_to_end_speed": "Paired ratios of 2.105× over stock and 1.081× over mapping alone in eight rounds. Stable stock control. Below 100×.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -328,6 +328,48 @@
             "ratio": 1.0020564716447835,
             "low": 0.9935817531465224,
             "high": 1.0064738892472964,
+            "decision": "Stable"
+          }
+        ]
+      },
+      "sampling_replay": {
+        "measurements": "docs/benchmarks/development291/super.json",
+        "timed_commit": "7faf7cb9a29d23cf2c01cbfe23d8e2a51476edba",
+        "rounds": 8,
+        "logical_cpus": 4,
+        "parallel_maps": 8,
+        "max_partitions": 4,
+        "peak_bytes": 134826336,
+        "sampled": 24,
+        "median_seconds": {
+          "stock": 11.0412856355,
+          "control": 11.046105021,
+          "mapping": 5.671731374,
+          "sample": 5.2443583395
+        },
+        "median_cpu_seconds": {
+          "stock": 11.0399057965,
+          "control": 11.043780571,
+          "mapping": 7.865753236,
+          "sample": 7.426965689
+        },
+        "intervals": [
+          {
+            "ratio": 2.1050198220802985,
+            "low": 2.0853676262126024,
+            "high": 2.1210083338918415,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0814458682192778,
+            "low": 1.077392456306829,
+            "high": 1.0885851437484622,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 0.999563503233694,
+            "low": 0.9923299757001175,
+            "high": 1.0054269662188002,
             "decision": "Stable"
           }
         ]

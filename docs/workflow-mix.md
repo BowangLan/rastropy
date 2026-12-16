@@ -729,6 +729,15 @@ Parallel projection needed 8.77 CPU seconds versus 7.40 for serial.
 The repeated mapping reached 103.403× but the complete workflow
 remains below the project threshold.
 
+The [FITS sampling replay](benchmarks/development291/README.md)
+retains the same coordinate optimizations and adds 24 Rust image
+interpolations per guide. All 36 visits matched the original records.
+The complete guide measured 2.105× over stock (2.085–2.121) and
+1.081× over mapping alone (1.077–1.089) in eight paired rounds.
+Peak RSS through the guide was 793 MiB with either accelerated
+configuration and 699 MiB with stock. This is the same Reproject
+entry and still contributes zero qualifying projects.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

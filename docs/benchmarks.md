@@ -34,6 +34,12 @@ include wall time, CPU time, storage differences and peak memory.
 
 ## Repeated image grids
 
+The [FITS sampling study](benchmarks/development291/README.md)
+uses 2, 4 and 8 observed exposures. The [report](benchmarks/development291/REPORT.md)
+compares new image interpolation with the same optimized mappings
+and two stock processes. Separate sampling times cover 2.05 million,
+8.30 million and 31.69 million positions per interpolation order.
+
 The [parallel M17 measurements](benchmarks/development290/README.md)
 compare the default worker policy with serial projection in the same
 release wheel and with two independent stock runs. The [report](benchmarks/development290/REPORT.md)

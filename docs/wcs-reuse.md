@@ -85,6 +85,41 @@ before enabling retention. The older scope below computes each first
 mapping through Astropy and accelerates repeats only. Choose one scope
 per block.
 
+### Resample FITS images in Reproject
+
+`reproject=True` also enables nearest-neighbor and bilinear sampling
+in Reproject 0.21.0 with NumPy 2.5.5 and SciPy 1.18.1. It uses the
+current image values on every call. Only the geometric mapping can
+be reused. For instance, given an image HDU and a target WCS, change
+the science pixels or interpolation order without clearing the mapping.
+
+```python
+import rastropy
+from reproject import reproject_interp
+
+with rastropy.accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20) as run:
+    flux, coverage = reproject_interp(hdu, target, shape_out=shape, order="bilinear")
+    nearest, footprint = reproject_interp(hdu, target, shape_out=shape, order="nearest-neighbor")
+print(run.sampled, run.sample_fallbacks, run.hits)
+```
+
+`sampled` counts image planes successfully processed in Rust.
+`sample_fallbacks` counts calls through the installed sampling wrapper
+that used the original helper. An unsupported dependency version can
+leave that wrapper uninstalled, in which case both counts stay zero.
+Higher interpolation orders, unsupported arrays and invalid coordinates
+use the reference sampler. Set `interpolate=False` to keep the original
+sampler for every plane. Both `reuse_pixel_mappings` and the direct
+`pixel_to_pixel` import leave image sampling alone.
+
+The kernel accepts ordinary contiguous 2D float32 and float64 images
+in either byte order and 4,096 to 16,777,216 output positions. FITS
+float32 sampling preserves Reproject's intermediate rounding. A dense
+float64 scratch result requires eight bytes per output pixel. Other
+restrictions include image size and NaN representation. See [the
+complete contract](benchmarks/development291/PROOF.md) and [the
+original M17 exposures](benchmarks/development291/README.md).
+
 ## Mapping exposures to the same detector
 
 If your loop calls [`pixel_to_pixel`](https://docs.astropy.org/en/stable/api/astropy.wcs.utils.pixel_to_pixel.html)

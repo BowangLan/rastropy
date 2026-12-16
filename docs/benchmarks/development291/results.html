@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image interpolation · 2MASS M17</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+.extra{color:var(--quiet);font-size:12px;font-weight:500}
+@media (max-width:549px){.extra{display:block}.line{flex-direction:column;align-items:flex-start;gap:2px}}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / Rust sampling</option>
+<option value="1">Mapping only / Rust sampling</option>
+<option value="2">Astropy / second stock run</option>
+</select>
+<select id="stage" aria-label="Sampling diagnostic alongside the mosaics">
+<option value="bilinear">Bilinear interpolation</option>
+<option value="nearest">Nearest neighbor</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired wall time · median and 95% interval</span><span>8 rounds · log scale · 1× is equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"mode":"mosaic","tier":"medium","title":"2 tiles · mosaic workflow","pairs":[{"ratio":3.0969396061263934,"low":3.085492270557149,"high":3.105445691517243,"decision":"Faster"},{"ratio":1.1442533120987677,"low":1.1373360311218705,"high":1.1510725003300084,"decision":"Faster"},{"ratio":0.9982166071945463,"low":0.9933313863702316,"high":1.0002657684839291,"decision":"Stable"}],"seconds":{"stock":1.311164536,"control":1.313907549,"mapping":0.4847677585,"sample":0.422244885},"cpu":{"stock":1.3103912395,"control":1.3128943445,"mapping":1.0682515025,"sample":1.003651386},"stable":true},{"mode":"mosaic","tier":"large","title":"4 tiles · mosaic workflow","pairs":[{"ratio":3.421133236324617,"low":3.4019215608964477,"high":3.454431953711195,"decision":"Faster"},{"ratio":1.1770879618698458,"low":1.167113905986368,"high":1.2085473198405927,"decision":"Faster"},{"ratio":0.9998603499854968,"low":0.9947111115885569,"high":1.0086960541176786,"decision":"Stable"}],"seconds":{"stock":3.363903541,"control":3.35895277,"mapping":1.154063831,"sample":0.980096991},"cpu":{"stock":3.363669759,"control":3.3585826845,"mapping":2.5841369035,"sample":2.4088075845},"stable":true},{"mode":"mosaic","tier":"super","title":"Full guide · mosaic workflow","pairs":[{"ratio":2.1050198220802985,"low":2.0853676262126024,"high":2.1210083338918415,"decision":"Faster"},{"ratio":1.0814458682192778,"low":1.077392456306829,"high":1.0885851437484622,"decision":"Faster"},{"ratio":0.999563503233694,"low":0.9923299757001175,"high":1.0054269662188002,"decision":"Stable"}],"seconds":{"stock":11.0412856355,"control":11.046105021,"mapping":5.671731374,"sample":5.2443583395},"cpu":{"stock":11.0399057965,"control":11.043780571,"mapping":7.865753236,"sample":7.426965689},"stable":true},{"mode":"bilinear","tier":"medium","title":"2 tiles · bilinear sampling","pairs":[{"ratio":3.0838393761429224,"low":3.0227484044468773,"high":3.1038563288593806,"decision":"Faster"},{"ratio":3.506932217739007,"low":3.4817999500350445,"high":3.5521999274803835,"decision":"Faster"},{"ratio":0.9928631008288755,"low":0.98474895089104,"high":1.0139157568689026,"decision":"Stable"}],"seconds":{"stock":0.0515912545,"control":0.0516360985,"mapping":0.0590457945,"sample":0.0167458935},"cpu":{"stock":0.051597397,"control":0.051642474,"mapping":0.0590580535,"sample":0.016751767},"stable":true},{"mode":"bilinear","tier":"large","title":"4 tiles · bilinear sampling","pairs":[{"ratio":3.172493534450977,"low":2.992836253411492,"high":3.230996958841583,"decision":"Faster"},{"ratio":2.9959157220871404,"low":2.9551952558532317,"high":3.041865511184738,"decision":"Faster"},{"ratio":1.0435715845502913,"low":0.9874745411099314,"high":1.1118890442897595,"decision":"Unstable"}],"seconds":{"stock":0.198915993,"control":0.1915111275,"mapping":0.187891456,"sample":0.0627001305},"cpu":{"stock":0.1984785325,"control":0.1915243715,"mapping":0.1879195975,"sample":0.06272673},"stable":false},{"mode":"bilinear","tier":"super","title":"8 tiles · bilinear sampling","pairs":[{"ratio":3.499038629214395,"low":3.4635042484693055,"high":3.5416644874397236,"decision":"Faster"},{"ratio":3.5734793395005466,"low":3.5094858961817583,"high":3.627814023591241,"decision":"Faster"},{"ratio":0.9881506555228396,"low":0.9703401479772524,"high":1.0350030157437915,"decision":"Stable"}],"seconds":{"stock":0.509113041,"control":0.509904224,"mapping":0.518705318,"sample":0.1450922125},"cpu":{"stock":0.5091424045,"control":0.5099127335,"mapping":0.518738079,"sample":0.1451313835},"stable":true},{"mode":"nearest","tier":"medium","title":"2 tiles · nearest neighbor","pairs":[{"ratio":2.6176236620881554,"low":2.4189797491366645,"high":2.898401527364034,"decision":"Faster"},{"ratio":2.9348815278253957,"low":2.877140049534058,"high":3.029518523329134,"decision":"Faster"},{"ratio":0.990377598760067,"low":0.9573375790892062,"high":1.188846677592249,"decision":"Unstable"}],"seconds":{"stock":0.0463490975,"control":0.041444814,"mapping":0.049481389,"sample":0.0167770905},"cpu":{"stock":0.0461806385,"control":0.0414668195,"mapping":0.049489326,"sample":0.016792142},"stable":false},{"mode":"nearest","tier":"large","title":"4 tiles · nearest neighbor","pairs":[{"ratio":2.8011432028196053,"low":2.74610556882235,"high":2.9121656968291516,"decision":"Faster"},{"ratio":2.736961706742187,"low":2.6448452356667023,"high":2.8513706819594216,"decision":"Faster"},{"ratio":0.9999864011303761,"low":0.9826296578102939,"high":1.0160603907516086,"decision":"Stable"}],"seconds":{"stock":0.1678535225,"control":0.168683762,"mapping":0.165604462,"sample":0.060057338},"cpu":{"stock":0.1678552285,"control":0.1687009695,"mapping":0.16562793,"sample":0.059467273},"stable":true},{"mode":"nearest","tier":"super","title":"8 tiles · nearest neighbor","pairs":[{"ratio":3.666253099483625,"low":3.6416819140089514,"high":3.742375493673316,"decision":"Faster"},{"ratio":3.7469865073942623,"low":3.710460712197382,"high":3.807995629530919,"decision":"Faster"},{"ratio":0.9836643854957214,"low":0.9727870212531516,"high":1.0261247306311891,"decision":"Stable"}],"seconds":{"stock":0.5218107895,"control":0.5247334315,"mapping":0.530309342,"sample":0.1412805915},"cpu":{"stock":0.521855543,"control":0.5247675845,"mapping":0.530303955,"sample":0.1413208375},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','sample'],['mapping','sample'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.mode==='mosaic' || r.mode===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,2,4,8,16,32,50,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span><span class="extra">CPU ${fmt(r.cpu[a])} → ${fmt(r.cpu[b])}　</span>Wall ${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'Both stock runs must agree within 5% across the full interval. Each size uses a different machine. Compare times within a row.' :
+   'Higher ratios favor the sampler build. Only the eight-tile guide counts toward 100×. The second group measures sampling on complete detector grids with coordinates prepared in advance.'
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

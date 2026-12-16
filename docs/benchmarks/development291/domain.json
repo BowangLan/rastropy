@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "bilinear": 48,
+    "nearest": 48,
+    "positions": 3670048
+  },
+  "digest": "3e14530f6b9279203050c49d012495af8d7139c777bfb112d9cec66c3ff9e3b8",
+  "libraries": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "rastropy": "0.13.0",
+    "reproject": "0.21.0",
+    "scipy": "1.18.1"
+  },
+  "python": "3.12.16",
+  "seed": 2912026
+}
