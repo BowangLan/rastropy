@@ -42,6 +42,7 @@ benchmark-results/
 !/docs/benchmarks/development278/
 !/docs/benchmarks/development279/
 !/docs/benchmarks/development280/
+!/docs/benchmarks/development281/
 /docs/benchmarks/*/raw/
 /docs/compatibility/
 /docs/data-discovery/

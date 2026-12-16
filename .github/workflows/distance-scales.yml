@@ -1,0 +1,52 @@
+name: Hubble scales and lensing distances
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/distance-scales.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lens, desi, all, sdss]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      STUDY: docs/benchmarks/development281
+      TASK: ${{ matrix.task }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the pinned cosmology experiment
+        run: bash "$STUDY/measure.sh" "$TASK" "$RUNNER_TEMP/models"
+      - name: Preserve observations and timing records
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/models" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+          folder = Path(sys.argv[1])
+          path = folder / "measurements.json"
+          if path.is_file():
+              data = path.read_bytes()
+          else:
+              entries = {p.stem: json.loads(p.read_bytes()) for p in sorted((folder/"raw").glob("*.json")) if p.stat().st_size}
+              data = json.dumps(dict(incomplete=entries), sort_keys=True, allow_nan=False).encode()
+          print("SCALE_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+          for i in range(0,len(packed),900):
+              print("SCALE_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distance-scales-${{ matrix.task }}
+          path: |
+            ${{ runner.temp }}/models/measurements.json
+            ${{ runner.temp }}/models/raw/*.json
