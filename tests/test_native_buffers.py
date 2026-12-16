@@ -316,6 +316,7 @@ def native_cases():
             [x.astype(np.float32), np.array([0, 128, 256], dtype=np.intp), "median"],
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
+        (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
         (_native.biweight_estimate, [x, 6.0, None, False, False]),
         (
             _native.segmented_biweight,
@@ -382,6 +383,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 _native.wrap_longitudes,
                 _native.spherical_rows,
                 _native.polar_rows,
+                _native.wcs_frame_rows,
             ):
                 message = "invalid coordinate buffer"
             else:

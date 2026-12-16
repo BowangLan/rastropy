@@ -407,3 +407,227 @@ def test_reproject_roundtrip_and_interpolation(frame):
     assert _core.pixel_to_pixel_with_roundtrip is helpers.pixel_to_pixel_with_roundtrip is first
     assert _core.pixel_to_pixel is helpers.pixel_to_pixel is utils.pixel_to_pixel is direct
     assert scope.restored and scope.retained_bytes == 0
+
+
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+@pytest.mark.parametrize(
+    "first,second", [("SIN", "TAN"), ("TAN", "SIN"), ("SIN", "SIN"), ("TAN", "TAN")]
+)
+@pytest.mark.parametrize("shape", [(65536,), (65537,), (219, 327)])
+def test_project_before_reuse(frame, first, second, shape):
+    def models():
+        return wcs(first, frame, center=359.99, convention="cd"), wcs(second, frame, center=0.01)
+
+    x, y = axes(shape)
+    y.flags.writeable = False
+    before = x.tobytes(), y.tobytes()
+    a, b = models()
+    expected = execute((a, b, x, y))
+    states = state(a), state(b)
+    with r.accelerate_pixel_mappings() as scope, r.capture_dispatch() as audit:
+        c, d = models()
+        out = utils.pixel_to_pixel(c, d, x, y)
+        assert (views(out), []) == expected
+        assert (state(c), state(d)) == states
+        out[0].base[:] = 0
+        assert execute((c, d, x, y)) == expected
+        assert (scope.projected, scope.stores, scope.hits, scope.peak_bytes) == (2, 0, 0, 0)
+        assert audit == {("wcs.pixel_to_pixel", "rust", "tiled mapping"): 2}
+    assert (x.tobytes(), y.tobytes()) == before
+    assert scope.restored
+
+
+@pytest.mark.parametrize("count", [65535, 65536, 65537, 98303, 98304, 98305])
+def test_grid_cache_dispatch_and_mutation(count):
+    a, b = wcs(), wcs("SIN")
+    x, y = axes((count,))
+    expected = execute((a, b, x, y))
+    with r.accelerate_pixel_mappings(max_bytes=16 * 2**20) as scope:
+        out = utils.pixel_to_pixel(a, b, x, y)
+        assert (views(out), []) == expected
+        out[0].base.fill(42)
+        assert execute((a, b, x, y)) == expected
+        x[32768] += 1
+        with r.use_backend("astropy"):
+            changed = execute((a, b, x, y))
+        assert execute((a, b, x, y)) == changed != expected
+        b.wcs.crpix[1] += 0.25
+        with r.use_backend("astropy"):
+            shifted = execute((a, b, x, y))
+        assert execute((a, b, x, y)) == shifted != changed
+        assert scope.hits == 1 and scope.stores == scope.misses == 3
+        assert scope.projected == 3 * int(count >= 65536)
+    assert scope.restored and scope.retained_bytes == 0
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "nan_tail",
+        "inf",
+        "reject_second_block",
+        "frame",
+        "frame_edit",
+        "bounds",
+        "coord",
+        "dtype",
+        "strided",
+        "policy",
+        "late_hook",
+        "singular",
+        "metadata",
+        "wrong_shape",
+        "disabled",
+        "control_mismatch",
+        "invalid_rotation",
+        "opposite",
+        "tiny_budget",
+    ],
+)
+def test_guarded_first_mapping(case, monkeypatch):
+    from rastropy.wcs import _grid
+
+    a, b = wcs("SIN", "FK5"), wcs("TAN", "FK5")
+    x, y = axes((65537,))
+    if case == "nan_tail":
+        x[-1] = np.nan
+    if case == "inf":
+        y[185] = np.inf
+    if case == "reject_second_block":
+        y[48000] = 1e6
+    if case == "frame":
+        a = wcs()
+    if case == "frame_edit":
+        a.world_axis_object_classes["celestial"][2]["frame"].representation_type = "cartesian"
+    if case == "bounds":
+        b.pixel_bounds = [(0, 110), (0, 110)]
+    if case == "coord":
+        x[123] = -1.1e8
+    if case == "dtype":
+        x = x.astype("f4")
+    if case == "strided":
+        y = y[::-1]
+    if case == "singular":
+        b.wcs.pc = np.zeros((2, 2))
+    if case == "metadata":
+        y = y.view(np.dtype("f8", metadata={"a": None}))
+    if case == "wrong_shape":
+        y = y[1:]
+    if case == "opposite":
+        b.wcs.crval[0] += 180
+    before = x.tobytes(), y.tobytes()
+    args = a, b, x, y
+    with np.errstate(invalid="ignore" if case == "policy" else "warn"):
+        if case == "disabled":
+            monkeypatch.setenv("RASTROPY_DISABLE_ACCELERATION", "1")
+        if case == "late_hook":
+            original = _grid.CartesianRepresentation.transform
+            monkeypatch.setattr(
+                _grid.CartesianRepresentation,
+                "transform",
+                lambda *args, **kw: original(*args, **kw),
+            )
+        expected = execute(args)
+        if case == "control_mismatch":
+
+            def bad(a, b):
+                return np.eye(3)[::-1].ravel().tolist()
+
+            monkeypatch.setattr(_grid, "_rotation", bad)
+        if case == "invalid_rotation":
+            monkeypatch.setattr(_grid, "_rotation", lambda *args: [0.0] * 9)
+        with r.accelerate_pixel_mappings(max_bytes=1 if case == "tiny_budget" else 0) as scope:
+            assert execute(args) == expected
+            assert scope.projected == int(case == "tiny_budget")
+            assert scope.hits == scope.stores == scope.peak_bytes == 0
+    assert scope.restored and (x.tobytes(), y.tobytes()) == before
+
+
+@pytest.mark.parametrize("shift", [0, 1, 2, 3])
+def test_native_rotation_against_erfa(shift):
+    import erfa
+    from astropy import units as u
+    from astropy.coordinates import FK5, Longitude
+
+    from rastropy import _native
+
+    rng = np.random.default_rng(8734 + shift)
+    sky = rng.uniform([-360, -90], [720, 90], size=(65536, 2))
+    sky[:8, 0] = [0, -180, 180, 360, -360, np.nextafter(0.0, -1.0), 1e-12, 359.999999999]
+    sky[:8, 1] = [-90, 90, 0, -0.0, 89.95, 0, -60, 1e-14]
+    saved = sky.tobytes()
+    sky.flags.writeable = False
+    lon = Longitude(sky[:, 0], unit=u.deg)
+    icrs = _native.wcs_frame_rows(sky, None)
+    assert icrs.tobytes() == np.column_stack((lon.value, sky[:, 1])).tobytes()
+    cart = erfa.ufunc.s2c(lon.to_value(u.rad), sky[:, 1] * u.deg.to(u.rad))
+    t = FK5().equinox
+    matrix = FK5._precession_matrix(t, t)
+    ra, dec = erfa.ufunc.c2s(erfa.ufunc.rxp(matrix, cart))
+    expected = np.column_stack((Longitude(ra, unit=u.rad).to_value(u.deg), dec * u.rad.to(u.deg)))
+    fk5 = _native.wcs_frame_rows(sky, matrix.ravel().tolist())
+    assert fk5.tobytes() == expected.tobytes()
+    assert sky.tobytes() == saved
+
+
+def test_longitude_signed_zero_cross_block():
+    from astropy import units as u
+    from astropy.coordinates import Longitude
+
+    from rastropy import _native
+
+    sky = np.ones((65536, 2))
+    sky[2, 0] = -0.0
+    sky[-1, 0] = -30.0
+    local = Longitude(sky[:32768, 0], unit=u.deg)
+    global_angles = Longitude(sky[:, 0], unit=u.deg)
+    assert np.signbit(local.value[2]) and not np.signbit(global_angles.value[2])
+    assert _native.wcs_frame_rows(sky[:32768], None) is None
+    for v in (np.nan, np.inf, -361, 720):
+        sky[2, 0] = v
+        assert _native.wcs_frame_rows(sky, None) is None
+
+
+@pytest.mark.parametrize("shape", [(65537, 2), (0, 2), (2048, 1), (1, 3)])
+def test_grid_native_limits(shape):
+    from rastropy import _native
+
+    with pytest.raises(ValueError):
+        _native.wcs_frame_rows(np.zeros(shape), None)
+
+
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+def test_tiled_roundtrip_and_cache(frame):
+    helpers = pytest.importorskip("reproject._wcs_utils")
+    direct = utils.pixel_to_pixel
+    check = helpers.pixel_to_pixel_with_roundtrip
+    a, b = wcs("TAN", frame), wcs("SIN", frame)
+    x, y = axes((257, 257))
+    before = (x.tobytes(), y.tobytes())
+    expected = views(check(a, b, x, y))
+    with r.accelerate_pixel_mappings(reproject=True, max_bytes=16 * 2**20) as scope:
+        for op in (utils.pixel_to_pixel, helpers.pixel_to_pixel_with_roundtrip):
+            for _ in range(2):
+                out = op(a, b, x, y)
+                assert views(out) == expected
+                out[0].base.fill(0.0)
+        assert scope.projected == scope.hits == scope.stores == 2
+    assert scope.restored and not scope.retained_bytes
+    assert (x.tobytes(), y.tobytes()) == before
+    assert utils.pixel_to_pixel is direct and helpers.pixel_to_pixel_with_roundtrip is check
+
+
+def test_rotation_change_preempts_cached_output(monkeypatch):
+    from astropy.coordinates import FK5
+
+    args = wcs(frame="FK5"), wcs("SIN", "FK5"), *axes((65536,))
+    with r.accelerate_pixel_mappings(max_bytes=4 * 2**20) as scope:
+        baseline = execute(args)
+        with monkeypatch.context() as patch:
+            patch.setattr(FK5, "_precession_matrix", staticmethod(lambda a, b: np.eye(3)))
+            with r.use_backend("astropy"):
+                expected = execute(args)
+            assert execute(args) == expected != baseline
+            assert scope.fallbacks == 1 and scope.hits == 0
+        assert execute(args) == baseline
+        assert scope.hits == scope.stores == 1

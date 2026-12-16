@@ -1,0 +1,52 @@
+name: First-pass pixel mappings and M17 mosaics
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/m17-projection.yml']
+permissions:
+  contents: read
+
+jobs:
+  mosaics:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [medium, large, super]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development286
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare two optimized builds and two stock processes per round
+        run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/mosaic" "${{ matrix.task }}"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/mosaic" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1]) / "records"
+          records = {}
+          for name in ("medium", "large", "super"):
+              path = root / (name + ".json")
+              if path.is_file():
+                  records[name] = json.loads(path.read_bytes())
+          data = json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+          print("GRID_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("GRID_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-pass-${{ matrix.task }}
+          path: ${{ runner.temp }}/mosaic/records/*.json

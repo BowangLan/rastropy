@@ -281,8 +281,12 @@ def _matrix(output, shape, n):
     return base
 
 
+def _views(matrix, shape):
+    return [np.broadcast_to(matrix[:, i].reshape(shape), shape) for i in range(2)]
+
+
 class MappingScope:
-    def __init__(self, reproject, max_bytes, max_entries):
+    def __init__(self, reproject, max_bytes, max_entries, *, project=False):
         if type(reproject) is not bool:
             raise TypeError("reproject must be a bool")
         if type(max_bytes) is not int or not 0 <= max_bytes <= 2**30:
@@ -290,6 +294,12 @@ class MappingScope:
         if type(max_entries) is not int or not 1 <= max_entries <= 256:
             raise ValueError("max_entries must be an integer from 1 through 256")
         self._cache = _CACHE(max_bytes, max_entries)
+        self._grid = None
+        if project:
+            from . import _grid
+
+            self._grid = _grid
+        self.projected = 0
         self._reproject = reproject
         self._slots = []
         self._busy = self.used = self.restored = False
@@ -321,6 +331,7 @@ class MappingScope:
                 or kwargs
                 or original.__code__ is not code
                 or any(vars(mod).get(key) is not fn for mod, key, fn, _ in self._slots)
+                or (self._grid is not None and not self._grid.ready())
             ):
                 self.fallbacks += 1
                 return original(*args, **kwargs)
@@ -331,6 +342,11 @@ class MappingScope:
                 if key is not None:
                     xx, yy = x.reshape(-1), y.reshape(-1)
                     allowed, result = self._cache.lookup_columns(key, xx, yy)
+                    label = (
+                        "reproject.pixel_to_pixel_with_roundtrip"
+                        if checked
+                        else "wcs.pixel_to_pixel"
+                    )
                     if result is not None:
                         # An equivalent fresh WCS can have cold lazy frame,
                         # transform-graph and equinox caches. Run the ordinary
@@ -338,23 +354,19 @@ class MappingScope:
                         if not _ready(b) or (checked and not _ready(a)):
                             original(a, b, xx[:2], yy[:2])
                         self.hits += 1
-                        label = (
-                            "reproject.pixel_to_pixel_with_roundtrip"
-                            if checked
-                            else "wcs.pixel_to_pixel"
-                        )
                         record_dispatch(label, "rust", "repeated mapping")
-                        return [
-                            np.broadcast_to(result[:, i].reshape(x.shape), x.shape)
-                            for i in range(2)
-                        ]
+                        return _views(result, x.shape)
+                    if self._grid is not None:
+                        result = self._grid.project(original, a, b, xx, yy, checked)
+                        if result is not None:
+                            self.projected += 1
+                            record_dispatch(label, "rust", "tiled mapping")
+                            if allowed:
+                                self._store(key, xx, yy, result)
+                            return _views(result, x.shape)
                     if allowed:
-                        self.misses += 1
                         output = original(*args)
-                        base = _matrix(output, x.shape, x.size)
-                        if base is not None and self._cache.store_columns(key, xx, yy, base):
-                            self.stores += 1
-                            self.peak_bytes = max(self.peak_bytes, self.retained_bytes)
+                        self._store(key, xx, yy, _matrix(output, x.shape, x.size))
                         return output
                 self.fallbacks += 1
                 return original(*args, **kwargs)
@@ -362,6 +374,12 @@ class MappingScope:
                 self._busy = False
 
         return transform
+
+    def _store(self, key, x, y, base):
+        self.misses += 1
+        if base is not None and self._cache.store_columns(key, x, y, base):
+            self.stores += 1
+            self.peak_bytes = max(self.peak_bytes, self.retained_bytes)
 
     def _prepare(self):
         if not _standard() or utils.pixel_to_pixel is not _DIRECT:

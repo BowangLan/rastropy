@@ -63,6 +63,7 @@ __all__ = list(_astropy.__all__) + [
     "reuse_unit_systems",
     "reuse_wcs_transforms",
     "reuse_pixel_mappings",
+    "accelerate_pixel_mappings",
     "use_backend",
 ]
 _install_aliases()
@@ -353,6 +354,18 @@ def accelerate_gaussians(*, photutils=False):
     from ._gaussian import GaussianScope
 
     return GaussianScope(photutils)
+
+
+def accelerate_pixel_mappings(*, reproject=False, max_bytes=0, max_entries=64):
+    """Project large, matching celestial frames in blocks with WCSLIB and Rust.
+
+    Use astropy.wcs.utils.pixel_to_pixel through the module in this scope.
+    No cache by default. Set max_bytes to also retain complete mappings for
+    repeats. Set reproject=True to include Reproject's interpolation bindings.
+    """
+    from .wcs._mapping import MappingScope
+
+    return MappingScope(reproject, max_bytes, max_entries, project=True)
 
 
 def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=64):

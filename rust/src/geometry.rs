@@ -248,6 +248,81 @@ fn polar(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     (lon, lat, (planar + z * z).sqrt())
 }
 
+// A WCSLIB row is longitude and latitude in degrees. ICRS needs only the
+// longitude convention. FK5 uses the reference matrix even at equal epochs.
+// The wrapper checks the Astropy scale factors and supplies the actual matrix.
+fn frame_rows(src: &[f64], dst: &mut [f64], matrix: Option<[f64; 9]>) -> bool {
+    for (pair, row) in src.chunks_exact(2).zip(dst.chunks_exact_mut(2)) {
+        let (mut lon, lat) = (pair[0], pair[1]);
+        // A wrap anywhere in Astropy's full array can turn -0 into +0
+        // even in another block. Delegate both such sign decisions.
+        if !(-360.0..720.0).contains(&lon)
+            || !(-90.0..=90.0).contains(&lat)
+            || lon.to_bits() == (-0.0_f64).to_bits()
+        {
+            return false;
+        }
+        if lon < 0.0 {
+            lon += 360.0;
+        }
+        if lon >= 360.0 {
+            lon -= 360.0;
+        }
+        if let Some(m) = &matrix {
+            let [x, y, z] = rectangular(lon.to_radians(), lat.to_radians(), 1.0);
+            let mut rotated = [0.0; 3];
+            if !rotate(m, x, y, z, &mut rotated) {
+                return false;
+            }
+            let (mut angle, elevation, _) = polar(rotated[0], rotated[1], rotated[2]);
+            if angle.to_bits() == (-0.0_f64).to_bits() {
+                return false;
+            }
+            if angle < 0.0 {
+                angle += std::f64::consts::TAU;
+            }
+            if angle >= std::f64::consts::TAU {
+                angle -= std::f64::consts::TAU;
+            }
+            row[0] = angle.to_degrees();
+            row[1] = elevation.to_degrees();
+        } else {
+            row[0] = lon;
+            row[1] = lat;
+        }
+    }
+    true
+}
+
+/// Keep all borrows on the Python thread. A rejected block is private.
+#[pyfunction(signature=(sky, matrix))]
+pub(crate) fn wcs_frame_rows<'py>(
+    py: Python<'py>,
+    sky: &Bound<'py, PyArray2<f64>>,
+    matrix: Option<[f64; 9]>,
+) -> PyResult<Option<Bound<'py, PyArray2<f64>>>> {
+    let n = sky.shape()[0];
+    if !(1..=65536).contains(&n)
+        || sky.shape()[1] != 2
+        || !sky.is_c_contiguous()
+        || !sky.dtype().is(numpy::dtype::<f64>(py))
+        || sky.data() as usize % 8 != 0
+        || matrix.is_some_and(|m| m.iter().any(|v| !(-1.01..=1.01).contains(v)))
+    {
+        return Err(bad());
+    }
+    if !crate::short_stack_mad::short_stack_fp_supported() {
+        return Ok(None);
+    }
+    let out = PyArray2::zeros(py, [n, 2], false);
+    let ok = frame_rows(
+        sky.try_readonly()?.as_slice()?,
+        out.try_readwrite()?.as_slice_mut()?,
+        matrix,
+    );
+    Ok(ok.then_some(out))
+}
+
 // All arguments are non-empty with positive strides and bounded length.
 // Reject even partial byte intersections, including separately owned views.
 fn span(a: &Bound<'_, PyArray1<f64>>) -> (usize, usize) {
@@ -472,6 +547,35 @@ pub(crate) fn polar_rows(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frame_wrapping_and_declines() {
+        let mut dst = [0.0; 6];
+        assert!(frame_rows(
+            &[-360.0, -90.0, -0.125, -0.0, 719.5, 90.0],
+            &mut dst,
+            None
+        ));
+        assert_eq!(dst, [0.0, -90.0, 359.875, -0.0, 359.5, 90.0]);
+        assert_eq!(dst[3].to_bits(), (-0.0_f64).to_bits());
+        for invalid in [-0.0, -361.0, 720.0, f64::INFINITY, f64::NAN] {
+            assert!(!frame_rows(&[invalid, 0.0], &mut dst, None));
+        }
+        for invalid in [-91.0, 91.0, f64::NEG_INFINITY, f64::NAN] {
+            assert!(!frame_rows(&[1.0, invalid], &mut dst, None));
+        }
+    }
+
+    #[test]
+    fn frame_keeps_the_rotation() {
+        let mut dst = [0.0; 2];
+        let m = [0., -1., 0., 1., 0., 0., 0., 0., 1.];
+        assert!(frame_rows(&[0., 0.], &mut dst, Some(m)));
+        assert_eq!(dst, [90., 0.]);
+        let identity = [1., 0., 0., 0., 1., 0., 0., 0., 1.];
+        assert!(frame_rows(&[270., 0.], &mut dst, Some(identity)));
+        assert_eq!(dst, [270., 0.]);
+    }
 
     #[test]
     fn small_or_serial_shapes_stay_together() {
