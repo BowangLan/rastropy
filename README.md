@@ -223,13 +223,14 @@ The [lunar illumination study](docs/benchmarks/development270/README.md)
 checks the original Astroplan calculation, both accelerated paths
 and a NumPy alternative on up to 732,246 NEOWISE detections.
 
-For mosaics, [`rastropy.reuse_wcs_transforms()`](docs/wcs-reuse.md)
-keeps WCSLIB results in a bounded Rust cache across repeated grids.
-The [Reproject M17 study](docs/benchmarks/development269/README.md)
-includes the first pass, background matching and three plot formats.
-All six full-size image and footprint digests matched Astropy.
-Read the [timing and memory results](docs/benchmarks/development269/REPORT.md)
-before enabling reuse. The eight-tile run retained 514 MiB for grids.
+For repeated image grids, [`rastropy.reuse_pixel_mappings()`](docs/wcs-reuse.md)
+retains Astropy's pixel coordinates in Rust. Use `--scope reproject`
+for Reproject interpolation. The [eight-tile M17 guide](docs/benchmarks/development285/README.md)
+took 8.58 s on stock Astropy and 5.02 s with reuse, including the first pass,
+background matching and three plot formats. The mapping cache peaked at
+129 MiB versus 514 MiB for [low-level WCSLIB reuse](docs/benchmarks/development269/README.md).
+First calls can be slower. Check the [timings and memory](docs/benchmarks/development285/REPORT.md)
+before enabling either scope.
 
 For spectra, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
 constructs polynomial derivatives during Astropy least-squares fits.

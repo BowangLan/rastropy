@@ -113,6 +113,10 @@ def links(tracked):
         BENCH / "development284/PROOF.md",
         BENCH / "development284/README.md",
         BENCH / "development284/REPORT.md",
+        BENCH / "development285/METHOD.md",
+        BENCH / "development285/PROOF.md",
+        BENCH / "development285/README.md",
+        BENCH / "development285/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -162,6 +166,7 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "reproject_m17_mosaic")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_m17(tracked, edition["m17"], project, selected)
+    check_m17_mapping(tracked, edition["m17_mapping"], project, edition["m17"])
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -439,6 +444,55 @@ def check_m17(tracked, edition, project, selected):
     a, b, c = durations
     check(a / b == result["aa_ratio"] and a / c == result["speedup"] < 100, "M17 speed")
     check(not project["qualified_100x_vote"], "M17 vote")
+
+
+def check_m17_mapping(tracked, edition, project, history):
+    """Recompute round ratios for the same full source and recorded science outputs."""
+    from statistics import median
+
+    result = project["mapping_replay"]
+    path = BENCH / "development285/super.json"
+    check(path in tracked and path == ROOT / edition["path"], "mapping measurements")
+    check(sha(path) == edition["sha256"] and result["measurements"] == edition["path"], "M17 hash")
+    data = load(path)["super"]
+    check(
+        data["tier"] == "super" and data["host"]["revision"] == result["timed_commit"], "M17 host"
+    )
+    check(data["previous"] == result["previous_commit"], "M17 baseline")
+    guide = load(ROOT / history["path"])["observations"]["super"]
+    check(data["reference"]["mosaic"] == guide, "M17 outputs changed")
+    expected = hashlib.sha256(
+        json.dumps(data["reference"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    visits = [row["arms"] for row in data["samples"]]
+    check(len(visits) == result["rounds"] == 8, "M17 mapping rounds")
+    for visit in [data["warmup"], *visits]:
+        check(set(visit) == {"stock", "control", "previous", "current"}, "M17 roles")
+        for arm, record in visit.items():
+            check(record["observed"] == expected, "M17 observation")
+            mosaic = record["mosaic"]
+            check(len(mosaic["stages"]) == 3 and mosaic["wall"] > 0, "M17 times")
+            route = mosaic["route"]
+            if arm in ("stock", "control"):
+                check(route is None, "M17 stock dispatch")
+                continue
+            count = 8 if arm == "current" else 32
+            check(route["stores"] == route["misses"] == count, "M17 misses")
+            check(route["hits"] == 2 * count, "M17 hits")
+            check(route["restored"] and route["retained_bytes"] == 0, "M17 lifetime")
+            if arm == "current":
+                check(route["peak_bytes"] == result["peak_bytes"], "M17 retained payload")
+    times = {a: [v[a]["mosaic"]["wall"] for v in visits] for a in visits[0]}
+    seconds = {k: median(t) / 1e9 for k, t in times.items()}
+    check(result["median_seconds"] == seconds, "M17 times")
+    for key, a, b in (
+        ("stock", "stock", "current"),
+        ("previous", "previous", "current"),
+        ("control", "stock", "control"),
+    ):
+        ratio = median(x / y for x, y in zip(times[a], times[b], strict=True))
+        check(result["ratios"][key] == ratio, "M17 paired ratio")
+    check(result["ratios"]["stock"] < 100 and not project["qualified_100x_vote"], "M17 vote")
 
 
 def check_specutils(tracked, edition, spec, selected):

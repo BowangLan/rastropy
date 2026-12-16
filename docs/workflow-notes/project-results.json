@@ -116,9 +116,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "Identical recorded observations across all 24 full-guide workers, including SHA-256 of six arrays and three plots. Hidden object state and full behavioral parity remain unproved.",
-      "native_dispatch": "32 original WCSLIB results stored and 64 Rust cache hits in the public reuse scope per full guide.",
-      "end_to_end_speed": "1.304× observed ratio in seven paired rounds. The predeclared verdict was inconclusive. Below 100×.",
+      "parity": "All 36 full-guide workers matched the historical stock record, including six arrays and three renders. Full behavioral parity and hidden state remain unproved.",
+      "native_dispatch": "Eight complete checked pixel mappings stored and sixteen Rust hits per full guide. Science images are interpolated separately.",
+      "end_to_end_speed": "1.711× over stock and 1.240× over previous public WCS reuse in eight paired rounds. Stable stock control. Below 100×.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -144,6 +144,24 @@
         "speedup": 1.3039882744197522,
         "aa_ratio": 1.0220031539158827,
         "verdict": "inconclusive"
+      },
+      "mapping_replay": {
+        "measurements": "docs/benchmarks/development285/super.json",
+        "timed_commit": "5354ac75309c1d21511db78a8594744e29e40255",
+        "previous_commit": "012dae8ea3440d4d0eddfb11b352d8f21613772b",
+        "rounds": 8,
+        "peak_bytes": 134826336,
+        "median_seconds": {
+          "stock": 8.579011878,
+          "control": 8.5702334355,
+          "previous": 6.184318581,
+          "current": 5.015005567
+        },
+        "ratios": {
+          "stock": 1.7106672749677436,
+          "previous": 1.2401816268155264,
+          "control": 1.00136227618666
+        }
       }
     },
     {

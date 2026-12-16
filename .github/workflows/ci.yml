@@ -193,6 +193,19 @@ jobs:
           uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_m17*.py
           uv run --locked --no-sync python "$consumer/../report.py"
           node "$consumer/../check_chart.mjs"
+      - name: Verify high-level Astropy mappings, Reproject roundtrips and M17 observations
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development285
+          consumer=docs/benchmarks/development269/consumer
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          bash -n "$study/measure.sh"
+          uv run --no-sync --locked ruff check "$study"/*.py examples/register_images.py
+          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_pixel_mappings.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --no-sync --locked python -B "$study/verify.py"
+          uv run --no-sync --locked python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Check Astroplan lunar illumination and the NEOWISE timing archive
         if: matrix.python == '3.12'
         run: |

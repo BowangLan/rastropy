@@ -669,6 +669,15 @@ encoded plots. The [recorded outputs](benchmarks/development269/measurements.jso
 cover a subset of state. The [timings](benchmarks/development269/REPORT.md)
 remain below 100×. The smaller cuts carry no project weight.
 
+The [complete mapping replay](benchmarks/development285/README.md)
+repeats the same guide and compares both public scopes with two independent
+stock processes. The new scope saved eight roundtrip results and reused
+them sixteen times per full execution. All 36 full-guide records matched
+the historical stock observations. The eight paired rounds gave 1.711×
+over stock (95% interval 1.695–1.749) and 1.240× over low-level reuse.
+The control passed. First calls, repeated coordinate conversions and the
+smaller mosaics remain diagnostics. This leaves the Reproject vote at zero.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

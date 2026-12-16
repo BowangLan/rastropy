@@ -1,5 +1,64 @@
 # Reusing WCS transforms for repeated image grids
 
+## Mapping exposures to the same detector
+
+If your loop calls [`pixel_to_pixel`](https://docs.astropy.org/en/stable/api/astropy.wcs.utils.pixel_to_pixel.html)
+with the same WCS pair and pixel positions, keep a single scope open
+across the loop. For example, several exposures can share geometry while
+containing different measurements. Interpolate the current image each time.
+
+```python
+import numpy as np
+from astropy.wcs import WCS, utils
+import rastropy
+
+grid = WCS(naxis=2)
+grid.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+grid.wcs.crval = [275.19583333, -16.17166667]
+grid.wcs.crpix = [256.5, 512.5]
+grid.wcs.cdelt = [-1 / 3600, 1 / 3600]
+grid.wcs.set()
+detector = grid.deepcopy()
+detector.wcs.crpix[0] += 4.5
+y, x = np.indices((1024, 512), dtype=float)
+with rastropy.reuse_pixel_mappings() as scope:
+    first = utils.pixel_to_pixel(grid, detector, x, y)
+    second = utils.pixel_to_pixel(grid, detector, x, y)
+    print(scope.stores, scope.hits, scope.peak_bytes)
+assert all(a.tobytes() == b.tobytes() for a, b in zip(first, second))
+assert scope.restored and scope.retained_bytes == 0
+```
+
+For [image registration](../examples/register_images.py) and existing
+[Reproject](https://docs.astropy.org/projects/reproject/en/stable/mosaicking.html)
+scripts, start the scope before importing the function.
+
+```sh
+uv run python -m rastropy --scope reuse-pixel-mappings --audit examples/register_images.py grid.fits aligned.fits exp1.fits exp2.fits
+uv run python -m rastropy --scope reproject --audit mosaic.py
+```
+
+The first example requires SciPy and creates a FITS extension per input
+using linear interpolation of unmasked surface brightness. The second
+requires Reproject 0.21.0. In Python use `reproject=True` to include its
+interpolation and roundtrip bindings. Forward-only and checked results
+are kept separate. No fluxes or masks enter the cache. Earlier aliases
+can bypass the scope. Use a synchronous main-thread block with stable
+dependencies. Avoid concurrent imports or changes to the transform graph.
+
+The cache holds up to 64 entries and 256 MiB of payload by default.
+Each stored grid costs 32 bytes per position plus the key. Use `max_bytes`
+and `max_entries` to adjust the limits. The first call can cost extra.
+Repeated results have fresh, shared storage for the two read-only views.
+The [contract and proof limits](benchmarks/development285/PROOF.md)
+cover exact native float64 grids of 8,192 to 16,777,216 positions,
+undistorted TAN and SIN projections in matching ICRS or FK5 J2000 frames
+and a pinned software environment. Unsupported inputs take the original
+path. See the [M17 timings](benchmarks/development285/REPORT.md) for
+the first call, repeat, combined cost and complete mosaic.
+
+## Individual WCSLIB operations
+
 When processing multiple images with the same geometry, Astropy can
 compute the same pixel-to-sky or sky-to-pixel arrays repeatedly. Use a
 single scope across those operations to retain WCSLIB's answers.

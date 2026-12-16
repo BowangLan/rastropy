@@ -92,3 +92,64 @@ def test_exact_key_limits(key_length):
     assert cache.lookup(key, True, x) == (admissible, None)
     assert cache.store(key, True, x, x.copy()) is admissible
     assert cache.stats() == ((1, key_length + 32, 0) if admissible else (0, 0, 0))
+
+
+@pytest.mark.parametrize("budget,limit", [(64, 3), (65, 4), (130, 4), (163, 4), (512, 2), (512, 4)])
+def test_mixed_mapping_histories(budget, limit):
+    # The flat payload of case 0 is byte-identical to the concatenated
+    # columns in case 1. Distinct results expose cross-format confusion.
+    x = np.array([0.0, 1.0])
+    y = np.array([2.0, 3.0])
+    cases = [
+        (b"A", False, np.stack([x, y])),
+        (b"A", True, np.stack([x, y])),
+        (b"A", True, np.stack([-x * [1, -1], y])),
+        (b"BB", True, np.arange(6.0).reshape(2, 3)),
+    ]
+    assert cases[1][2].tobytes() != cases[2][2].tobytes()
+    output = [np.full((v.shape[1], 2), i + 1.0) for i, (_, _, v) in enumerate(cases)]
+
+    def lookup(cache, case):
+        key, columns, values = cases[case]
+        if columns:
+            return cache.lookup_columns(key, values[0], values[1])
+        return cache.lookup(key, False, values)
+
+    for sequence in itertools.product(range(5), repeat=4):
+        cache = _native.WcsGridCache(budget, limit)
+        expected = OrderedDict()
+        evictions = 0
+        for case in sequence:
+            if case == 4:
+                expected.clear()
+                cache.clear()
+            else:
+                key, columns, v = cases[case]
+                cost = len(key) + 2 * v.nbytes
+                admitted, result = lookup(cache, case)
+                assert admitted == (cost <= budget)
+                if case in expected:
+                    assert result.tobytes() == output[case].tobytes()
+                    result.fill(-1)
+                    expected.move_to_end(case)
+                else:
+                    assert result is None
+                    inputs, values = v.copy(), output[case].copy()
+                    if columns:
+                        stored = cache.store_columns(key, inputs[0], inputs[1], values)
+                    else:
+                        stored = cache.store(key, False, inputs, values)
+                    assert stored == admitted
+                    inputs.fill(-1)
+                    values.fill(-1)
+                    if stored:
+                        expected[case] = cost
+                        while sum(expected.values()) > budget or len(expected) > limit:
+                            expected.popitem(last=False)
+                            evictions += 1
+            assert cache.stats() == (len(expected), sum(expected.values()), evictions)
+        for i in range(4):
+            _, result = lookup(cache, i)
+            assert (result is not None) == (i in expected)
+            if result is not None:
+                assert result.tobytes() == output[i].tobytes()

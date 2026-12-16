@@ -28,6 +28,7 @@ For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
 |---|---|
 | `tables-aggregate` | `accelerate_tables(aggregate=True)` |
 | `photutils-gaussians` | `accelerate_gaussians(photutils=True)` |
+| [`reproject`](wcs-reuse.md) | `reuse_pixel_mappings(reproject=True)` |
 
 Use the Python API for other options or to limit acceleration to part
 of a script. Earlier imports, original bindings and nested scopes matter.
