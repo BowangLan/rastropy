@@ -231,7 +231,11 @@ def test_time_delta_plus_epoch_and_difference(unit, size):
 
     counts, (_, err, _) = check(convert)
     assert err is None
-    assert ("time.day_frac", "rust", "1") in counts if size >= N else not counts
+    if size >= N:
+        assert counts["time.day_frac", "rust", "1"]
+    else:
+        assert counts["time.day_array", "rust", "divide"]
+        assert not any(op == "time.scale" or op == "time.day_frac" for op, _, _ in counts)
 
 
 @pytest.mark.parametrize(
@@ -330,7 +334,15 @@ def test_exact_day_fraction(divisor, kind):
 
     counts, (_, err, _) = check(convert)
     assert (err is not None) == (kind == "shape")
-    assert bool(counts) == (kind in ("same", "scalar", "float", "negative") and divisor != 1.1)
+    if kind in ("same", "scalar", "float", "negative"):
+        if divisor == 1.1:
+            assert counts == {("time.day_array", "rust", "divide"): 1}
+        else:
+            assert counts == {("time.day_frac", "rust", str(int(divisor or 0))): 1}
+    elif kind == "factor" and divisor is None:
+        assert counts == {("time.day_array", "rust", "multiply"): 1}
+    else:
+        assert not counts
 
 
 def test_scope_lifetime_and_cached_mutation():

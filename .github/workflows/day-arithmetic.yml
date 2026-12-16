@@ -1,0 +1,53 @@
+name: Astropy time arithmetic and Kepler windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/day-arithmetic.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [original, adapted, medium, large, super]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      STUDY: docs/benchmarks/development282
+      TASK: ${{ matrix.task }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Replay scheduling and transit prediction
+        run: bash "$STUDY/measure.sh" "$TASK" "$RUNNER_TEMP/dates"
+      - name: Preserve observations and timing records
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/dates" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+          folder = Path(sys.argv[1])
+          path = folder / "measurements.json"
+          if path.is_file():
+              data = path.read_bytes()
+          else:
+              entries = {p.stem: json.loads(p.read_bytes()) for p in sorted((folder/"raw").glob("*.json")) if p.stat().st_size}
+              data = json.dumps(dict(incomplete=entries), sort_keys=True, allow_nan=False).encode()
+          print("DAY_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+          for i in range(0,len(packed),900):
+              print("DAY_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: day-arithmetic-${{ matrix.task }}
+          path: |
+            ${{ runner.temp }}/dates/measurements.json
+            ${{ runner.temp }}/dates/raw/*.json

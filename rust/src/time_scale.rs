@@ -9,6 +9,8 @@ use pyo3::{exceptions::PyValueError, prelude::*};
 use std::collections::HashMap;
 
 type Pair<'py> = (Bound<'py, PyArrayDyn<f64>>, Bound<'py, PyArrayDyn<f64>>);
+pub(crate) mod arithmetic;
+
 const MAX: usize = 1 << 26;
 const TT: f64 = 32.184 / 86400.0;
 const MIN_DAY: i32 = 2441319; // 1972 Jan 2 at noon. The preceding day is post-drift.
@@ -284,6 +286,11 @@ pub(crate) fn split_day<const DIV: u32>(a: f64, b: f64) -> (f64, f64) {
         let (r, tail) = sum(s, -product);
         sum(q, (r + ((tail + e) - low)) / d)
     };
+    finish_day(s, e)
+}
+
+#[inline]
+fn finish_day(s: f64, e: f64) -> (f64, f64) {
     let day = nearest(s);
     let (r, tail) = sum(s - day, e);
     let adjust = if (r == 0.5 && tail > 0.0) || (r == -0.5 && tail < 0.0) {

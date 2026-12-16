@@ -299,7 +299,7 @@ def accelerate_spectral():
 
 
 def accelerate_time_scales():
-    """Batch time scales, observer corrections and apparent sidereal time in Astropy."""
+    """Accelerate two-part date arithmetic, scale conversions and observer corrections."""
     from .time._scales import scope
 
     return scope()

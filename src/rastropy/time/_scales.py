@@ -90,6 +90,10 @@ _FORMATS = {
 }
 _ERR = dict(divide="warn", over="warn", under="ignore", invalid="warn")
 _DAY = getattr(_native, "day_parts", None)
+_SCALAR = getattr(_native, "day_scalar", None)
+_SCALED = getattr(_native, "day_scaled", None)
+_NUMERIC = (np.round, np.sign, np.where, np.asarray, np.float64, np.ndarray)
+_ARITHMETIC = ("add", "multiply", "divide")
 _OFFSETS = getattr(_native, "epoch_offsets", None)
 _SHIFT = getattr(_native, "shift_epochs", None)
 _SCALE = getattr(_native, "time_scale", None)
@@ -505,6 +509,55 @@ def _parts(val1, val2, divisor):
     return result
 
 
+def _arithmetic(a, b, factor, divisor):
+    # Called only by the active wrapper, after checking the arithmetic
+    # helpers, versions, rounding mode, context and NumPy error policy.
+    if (
+        _SCALAR is None
+        or _SCALED is None
+        or getattr(_native, "day_scalar", None) is not _SCALAR
+        or getattr(_native, "day_scaled", None) is not _SCALED
+        or utils.np is not np
+        or np.round is not _NUMERIC[0]
+        or np.sign is not _NUMERIC[1]
+        or np.where is not _NUMERIC[2]
+        or np.asarray is not _NUMERIC[3]
+        or np.float64 is not _NUMERIC[4]
+        or np.ndarray is not _NUMERIC[5]
+        or np.geterrcall() is not None
+        or np.getbufsize() != 8192
+    ):
+        return None
+    if factor is not None:
+        if divisor is not None:
+            return None
+        scale, code = factor, 1
+    elif divisor is not None:
+        scale, code = divisor, 2
+    else:
+        scale, code = 1.0, 0
+    scalar = True
+    for x in (a, b, scale):
+        if type(x) is np.float64 or type(x) is float:
+            continue
+        if not _array(x) or x.ndim > 6 or not 1 <= x.size <= 1 << 26:
+            return None
+        if x.ndim:
+            scalar = False
+    if scalar:
+        result = _SCALAR(a, b, scale, code)
+        if result is None:
+            return None
+        # A zero-dimensional array also yields NumPy scalars after addition.
+        record_dispatch("time.day_scalar", "rust", _ARITHMETIC[code])
+        return np.float64(result[0]), np.float64(result[1])
+
+    result = _SCALED(np.asarray(a), np.asarray(b), np.asarray(scale), code)
+    if result is not None:
+        record_dispatch("time.day_array", "rust", _ARITHMETIC[code])
+    return result
+
+
 def _utc_hop(first, second, to_tai):
     """Translate one endpoint. Decline any leap-table diagnostic."""
     if first.size >= _MIN:
@@ -749,8 +802,12 @@ def scope():
             result = _parts(val1.byteswap().view(np.float64), val2, divisor)
             if result is not None:
                 return result
-        if factor is None and _batch(val1) and _active_split() is split and _enabled():
-            result = _parts(val1, val2, divisor)
+        if _active_split() is split and _enabled():
+            if factor is None and _batch(val1):
+                result = _parts(val1, val2, divisor)
+                if result is not None:
+                    return result
+            result = _arithmetic(val1, val2, factor, divisor)
             if result is not None:
                 return result
         return _SPLIT(val1, val2, factor, divisor)
