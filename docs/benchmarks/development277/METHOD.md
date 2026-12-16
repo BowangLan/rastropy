@@ -90,3 +90,34 @@ above one. Use the reciprocal test for a regression. Require the lower
 limit to reach 100 for a 100× result. A small number of rounds, host
 load, unadjusted comparisons and overlapping tiers limit generalization.
 No timing in this study changes a project vote.
+
+## Independent runs on GitHub
+
+The first [hosted run](https://github.com/BowangLan/rastropy/actions/runs/49681458344)
+completed all three Fermi series. All passed the stock control. The
+current adapter was slower than the previous adapter at each size.
+It repeated the compensated duration calculation once per grid cell.
+The follow-up computes each duration pair once per column, in the same
+order of floating-point operations, and reuses it for all rows. The
+temporary pairs live in the first row of each private output, which is
+filled with final results last. No input aliases these outputs. The
+[unit tests](../../../rust/src/time_scale.rs) compare every output bit
+to an independent call to the scalar operation.
+
+Repeat the three Fermi comparisons under the same protocol, including
+the previous adapter on the same new binary. Keep both builds' series
+separate. Each comparison is against a simultaneous baseline. Across
+different runs, neither a ratio of absolute times nor a change in a
+ratio isolates the Rust modification. Retain regressions and failed
+controls. The local series has suffered three interruptions with exit
+143. Freeze the 64 completed records. Its only complete timed series
+is the medium case. Do not pool or extrapolate partial rounds.
+
+All four original tutorial checks passed in the first hosted run. The
+adapted stock observation failed the prior-host comparison before any
+timed scheduling or adapted candidate work. Keep this failure. The
+[diagnostic](diagnose.py) executes each of the four arms once, compares
+each to stock on the same runner and separately reports which scientific
+or state observations changed from the historical reference. Its
+per-process clock is diagnostic only. No scheduling time qualifies.
+The strict replay still uses the original historical comparison.

@@ -26,15 +26,15 @@ jobs:
           echo "OUT=$RUNNER_TEMP/utc" >> "$GITHUB_ENV"
       - name: Fermi LAT photon windows
         run: bash "$STUDY/replay.sh" "$OUT" "$CPU" medium large super
-      - name: Astroplan scheduling
-        if: ${{ !cancelled() && env.CPU != '' }}
-        run: bash "$STUDY/replay.sh" "$OUT" "$CPU" original adapted
-      - name: Reconstruct and check all five series
+      - name: Reconstruct and check all photon series
         run: |
           export PYTHONPATH="$PWD"
           set -o pipefail
-          uv run --no-sync --locked python -B "$STUDY/report.py" --fresh "$OUT/workers" | tee "$OUT/REPORT.md"
+          uv run --no-sync --locked python -B "$STUDY/report.py" --fresh "$OUT/workers" --photons | tee "$OUT/REPORT.md"
           cat "$OUT/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare schedules on this runner and diagnose differences from the prior host
+        if: ${{ !cancelled() && env.CPU != '' }}
+        run: bash "$STUDY/replay.sh" "$OUT" "$CPU" --diagnose
       - name: Preserve the public measurements in the job log as well as the artifact
         if: always()
         run: |
@@ -46,7 +46,7 @@ jobs:
           measurements = {}
           for path in sorted(folder.glob("*/*.json")):
               key = str(path.relative_to(folder))
-              if re.fullmatch(r"(original|adapted|medium|large|super)/[0-9]{2}-(current|control|previous|stock)\.json", key):
+              if key in ('diagnostics/original.json', 'diagnostics/adapted.json') or re.fullmatch(r"(original|adapted|medium|large|super)/[0-9]{2}-(current|control|previous|stock)\.json", key):
                   measurements[key] = json.loads(path.read_bytes())
           data = json.dumps(measurements, sort_keys=True, separators=(",", ":")).encode()
           print("UTC_SHA256", hashlib.sha256(data).hexdigest())

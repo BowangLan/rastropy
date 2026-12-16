@@ -450,6 +450,11 @@ pub fn day_parts<'py>(
 fn offset_day<const D: u32>(origin: (f64, f64), x: f64, subtract: bool) -> (f64, f64) {
     let (whole, part) = split_day::<D>(x, 0.0);
     let (whole, part) = split_day::<1>(whole, part);
+    combine_offset(origin, (whole, part), subtract)
+}
+
+#[inline]
+fn combine_offset(origin: (f64, f64), (whole, part): (f64, f64), subtract: bool) -> (f64, f64) {
     if subtract {
         split_day::<0>(origin.0 - whole, origin.1 - part)
     } else {
@@ -582,17 +587,28 @@ impl Shifts<'_> {
                     offset_day::<D>((a[i], b[i]), self.duration(i), self.subtract);
             }
         } else {
+            // Every epoch uses the same row of durations. Store their
+            // TimeDeltaJD pairs in row zero of our private output until
+            // the other rows are complete. No extra width-sized allocation.
             let width = self.raw.len();
-            for i in 0..a.len() {
-                let start = i * width;
-                offsets::<D>(
-                    (a[i], b[i]),
-                    self.raw,
-                    self.swapped,
-                    self.subtract,
-                    &mut days[start..start + width],
-                    &mut parts[start..start + width],
-                );
+            let (whole, rest) = days.split_at_mut(width);
+            let (fraction, more) = parts.split_at_mut(width);
+            for j in 0..width {
+                let (d, f) = split_day::<D>(self.duration(j), 0.0);
+                (whole[j], fraction[j]) = split_day::<1>(d, f);
+            }
+            for ((&day, &part), (row, tail)) in a[1..].iter().zip(&b[1..]).zip(
+                rest.chunks_exact_mut(width)
+                    .zip(more.chunks_exact_mut(width)),
+            ) {
+                for j in 0..width {
+                    (row[j], tail[j]) =
+                        combine_offset((day, part), (whole[j], fraction[j]), self.subtract);
+                }
+            }
+            for j in 0..width {
+                (whole[j], fraction[j]) =
+                    combine_offset((a[0], b[0]), (whole[j], fraction[j]), self.subtract);
             }
         }
     }
@@ -701,6 +717,67 @@ fn shift_grid_dimensions_and_stages() {
         }
     }
 }
+
+#[test]
+fn repeated_grid_durations_match_independent_shifts() {
+    fn check<const D: u32>() {
+        let values = [
+            -0.0_f64,
+            0.0,
+            -86400.,
+            0.001,
+            43200.,
+            -0.5,
+            f64::from_bits(1.0_f64.to_bits() + 1),
+            3.1e8,
+        ];
+        for width in [2, 3, 4, 7, 67, 4097] {
+            for n in [2, 3, 11] {
+                let a: Vec<_> = (0..n).map(|i| 2457754. + i as f64).collect();
+                let b: Vec<_> = (0..n).map(|i| [-0.5, 0.5, -0.0, 0.11][i % 4]).collect();
+                for swapped in [false, true] {
+                    let raw: Vec<_> = values
+                        .iter()
+                        .cycle()
+                        .take(width)
+                        .map(|v| {
+                            let bits = v.to_bits();
+                            if swapped {
+                                bits.swap_bytes()
+                            } else {
+                                bits
+                            }
+                        })
+                        .collect();
+                    for subtract in [false, true] {
+                        let shifts = Shifts {
+                            epochs: (&a, &b),
+                            raw: &raw,
+                            swapped,
+                            subtract,
+                        };
+                        let mut day = vec![f64::NAN; n * width];
+                        let mut part = day.clone();
+                        shifts.apply::<D>(&mut day, &mut part);
+                        for p in 0..day.len() {
+                            let i = p / width;
+                            let duration = values[p % width % values.len()];
+                            let expected = offset_day::<D>((a[i], b[i]), duration, subtract);
+                            assert_eq!(day[p].to_bits(), expected.0.to_bits());
+                            assert_eq!(part[p].to_bits(), expected.1.to_bits());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    check::<0>();
+    check::<24>();
+    check::<1440>();
+    check::<86400>();
+    check::<86400000>();
+}
+
 #[derive(Clone, Copy)]
 struct Midnight {
     offset: f64,

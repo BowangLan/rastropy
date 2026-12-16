@@ -57,8 +57,11 @@ and a supported floating-point environment. The reference is Astropy
    Add or subtract corresponding components, then split again. These are
    separate binary64 expressions with the same order as the scalar
    [Rust offset calculation](../rust/src/time_scale.rs). A single
-   duration reuses only its first two splits. A single epoch reuses
-   only its own normalized components.
+   duration reuses only its first two splits. A grid computes the two
+   splits once for each duration. They occupy the first output row
+   while the remaining rows are written. Transforming that first
+   row last reads each pair before overwriting it. A single epoch
+   reuses only its own normalized components.
 3. Matching C-order arrays use the same index. A scalar always uses
    index zero. In an N by K grid the source indices for output `i*K+j`
    are `i` and `j`, for `0 <= i < N` and `0 <= j < K`. Integer division and

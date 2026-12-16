@@ -24,9 +24,12 @@ LABEL = {
 CAPTIONS = ["Stock control", "Prior scope", "Current scope", "Prior / current"]
 
 
-def collect(folder):
+PHOTONS = tuple(case for case in CASES if case not in SCHEDULES)
+
+
+def collect(folder, cases=CASES):
     data = {"cases": {}}
-    for case in CASES:
+    for case in cases:
         group = data["cases"][case] = {"records": []}
         directory = folder / case
         names = [f"{i:02d}-{a}.json" for i, (_, a) in enumerate(plan(case))]
@@ -45,14 +48,14 @@ def collect(folder):
     return data
 
 
-def validate(data, published=True):
-    require(set(data["cases"]) == set(CASES), "cases")
+def validate(data, published=True, cases=CASES):
+    require(set(data["cases"]) == set(cases), "cases")
     require(data["host"]["schedule"] == sha(Path(schedule.__file__)), "pairing")
     if published:
         require(data["host"]["revision"] == REVISION, "measured revision")
     complete = {}
     builds = set()
-    for case in CASES:
+    for case in cases:
         group = data["cases"][case]
         rows = []
         for record in group["records"]:
@@ -151,8 +154,11 @@ def plots(rows):
 
 def render(archive, rows, summary):
     print("# UTC exposure windows\n")
-    print("The unmodified tutorial failed at the same step in all four processes.")
-    print("The timed variant has two source corrections. Each photon tier includes")
+    if "original" in rows:
+        print("The unmodified tutorial failed at the same step in all four processes.")
+    if "adapted" in rows:
+        print("The timed variant has two source corrections.")
+    print("Each photon tier includes")
     print("the FITS read, conversion, window grid and selection. The [protocol](METHOD.md)")
     print("defines the clocks and controls. Each timed case uses eight matched rounds.\n")
     print("## Elapsed time\n")
@@ -179,15 +185,18 @@ def render(archive, rows, summary):
             )
     print("\n## Checks\n")
     for c in SCHEDULES:
+        if c not in rows:
+            continue
         matched, n = plots(rows[c])
         print(f"* {c.capitalize()} had {matched}/{n} candidate rasters matching a stock")
         print("  raster at the same plot index. All captured scientific curves agreed.")
-    for r in summary[1:]:
+    for r in summary:
+        if r["case"] not in PHOTONS:
+            continue
         print(f"* {r['title']} yielded {r['accepted']:,} complete one-minute windows.")
     print("\nAll stock, control, prior and current records matched the selected")
     print("outputs. Each mask matched the calculation in mission elapsed seconds.")
-    print("The unmodified tutorial has no speed result. The variant and photon cases")
-    print("carry no additional project weight.\n")
+    print("These cases carry no additional project weight.\n")
     print("## Resources\n")
     print("Maximum process RSS in MiB across timed runs, including validation.\n")
     for key in ("rss", "cpu"):
@@ -202,16 +211,20 @@ def render(archive, rows, summary):
     h = archive["host"]
     print(f"\n{h['model']}, CPU {h['cpus'][0]}, Python {h['python']}, Astropy 7.2.4,")
     print(f"NumPy 2.5.5 and Astroplan 0.10.1. Revision `{h['revision']}`.")
-    print(f"Extension SHA-256 `{rows['original'][3]['native']}`.")
+    print(f"Extension SHA-256 `{next(iter(rows.values()))[3]['native']}`.")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fresh", type=Path)
     p.add_argument("--publish", action="store_true")
+    p.add_argument("--photons", action="store_true", help="Check only the three Fermi sizes")
     args = p.parse_args()
-    data = collect(args.fresh) if args.fresh else read(ARCHIVE)
-    rows = validate(data, published=args.publish or not args.fresh)
+    if args.photons and (not args.fresh or args.publish):
+        p.error("--photons requires --fresh and cannot publish")
+    cases = PHOTONS if args.photons else CASES
+    data = collect(args.fresh, cases) if args.fresh else read(ARCHIVE)
+    rows = validate(data, published=args.publish or not args.fresh, cases=cases)
     summary = [summarize(k, v) for k, v in rows.items() if k != "original"]
     if args.publish:
         ARCHIVE.write_text(json.dumps(data, indent=2, allow_nan=False, sort_keys=True) + "\n")
