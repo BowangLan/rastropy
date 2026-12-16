@@ -112,6 +112,11 @@ inputs or the dependency implementations.
   foreign contexts, cache eviction, read-only inputs, alternate layouts,
   missing arguments and the absent name in each release. Dispatch
   assertions distinguish native executions from reference calls.
+  In each profile, 576 comparisons also check the raw density bytes
+  before log rounding. They use nonuniform weights with zeros, nearly
+  anticorrelated coordinates, unequal scales and queries one binary64
+  step from sample coordinates. An edited state exercises the transition
+  from a normal result to a subnormal, zero and back to normal.
 * [limits.py](limits.py) compares against the original bound implementation
   at 127, 128, 4,194,304 and 4,194,305 rows. It also changes the last
   sample through a transposed view and forces eviction at capacity.

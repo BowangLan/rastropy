@@ -109,6 +109,40 @@ cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
 The [property guide](cosmology.md#lazy-hubble-quantities) describes
 the first-access checks and per-model cache.
 
+## Two distances from a lens posterior
+
+The [lens example](../examples/lens_posterior.py) reads all 67,570
+SDSS J1206+4332 samples, fits one two-dimensional Gaussian KDE and
+evaluates 32 Hubble constants using Astropy angular diameter distances.
+It writes the Hubble constant, deflector distance, time-delay distance
+and log density. Use the example as a numerical diagnostic. The
+[H0LiCOW analysis](https://arxiv.org/abs/1907.04869) has additional
+data, priors and model assumptions.
+
+From the repository root, use the original method name in lenstronomy
+1.14.0. The [scope guide](cosmology.md#repeated-distance-likelihoods)
+also covers the renamed method in 1.14.1.
+
+```sh
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+data="$out/J1206_final.csv"
+curl -fsSL https://raw.githubusercontent.com/shsuyu/H0LiCOW-public/57cf97357e16a94ba0065472bd4185cfbc604aa3/h0licow_distance_chains/J1206_final.csv -o "$data"
+echo "bda60de628658ec43e95a812b8c43b9003acc51ede2b8fb745ce1b3c0acb8dab  $data" | sha256sum --check
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv run --locked --no-sync --with lenstronomy==1.14.0 python \
+  examples/lens_posterior.py J1206 "$data" "$out/stock.txt"
+uv run --locked --no-sync --with lenstronomy==1.14.0 python -m rastropy \
+  --scope flat-models --scope hubble-scales --scope lensing-kde --audit \
+  examples/lens_posterior.py J1206 "$data" "$out/scoped.txt"
+cmp "$out/stock.txt" "$out/scoped.txt"
+```
+
+On an eligible build, the KDE audit shows one preparation and 31
+reuses. Pass `RXJ1131` or `PG1115` with the corresponding
+[observed file](benchmarks/development289/METHOD.md#real-two-distance-data)
+to use a larger posterior.
+
 ## Variability in a FITS catalog
 
 The [visit example](../examples/visit_scatter.py) reads a single binary

@@ -254,3 +254,53 @@ def test_preserve_version_specific_method_and_missing_name(monkeypatch):
         assert getattr(KDELikelihood, NAME) is ORIGINAL
         getattr(obj, NAME)(950.0, 2500.0)
     assert not calls
+
+
+@pytest.mark.parametrize("n", [128, 129, 255, 256, 257, 4097])
+def test_density_bits_before_log(n):
+    """Log rounding can hide differences in the weighted density reduction."""
+    rng = np.random.default_rng(289 + n)
+    normal = rng.standard_normal((2, n))
+    for sign, noise, scale in [
+        (1, 1.0, [1.0, 1.0]),
+        (-1, 0.00001, [1.0, 1.0]),
+        (1, 0.25, [1e-8, 1e8]),
+    ]:
+        a, b = normal
+        data = np.array([a, sign * a + noise * b]) * np.array(scale)[:, None]
+        weights = rng.lognormal(sigma=2, size=n)
+        weights[::7] = 0
+        obj = KDELikelihood(*data)
+        pdf = obj._PDF_kernel = impl._KDE(data, weights=weights)
+        factor = pdf.cho_cov
+        samples = impl._SOLVE(factor, data, lower=True).T
+        with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
+            for i in rng.choice(n, size=32, replace=False):
+                point = np.nextafter(data[:, i], np.inf)
+                q = impl._SOLVE(factor, point[:, None], lower=True)
+                answer = impl._DENSITY(
+                    samples, pdf.weights, q[0, 0], q[1, 0], factor[0, 0], factor[1, 1]
+                )
+                expected = pdf(point)
+                assert answer is not None
+                assert np.float64(answer).tobytes() == expected.tobytes()
+                assert snapshot(getattr(obj, NAME)(*point)) == snapshot(np.log(expected))
+        assert calls == {PREP: 1, REUSE: 31}
+
+
+def test_transition_from_normal_to_subnormal_and_zero():
+    obj = lens(128)
+    pdf = obj._PDF_kernel
+    pdf.dataset.fill(0.0)
+    pdf.cho_cov[:] = np.eye(2)
+    # The deliberately edited state keeps only one contributing weight.
+    pdf.weights[:] = 0.0
+    pdf.weights[-1] = 1.0
+    x = [37.5, 38.0, 39.0, -0.0]
+    values = [pdf([v, 0.0])[0] for v in x]
+    assert values[0] >= np.finfo(float).tiny > values[1] > values[2] == 0.0
+    expected = [observe(ORIGINAL, obj, v, 0.0) for v in x]
+    assert expected[2][1] == [(RuntimeWarning, "divide by zero encountered in log")]
+    with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
+        assert [observe(getattr(obj, NAME), v, 0.0) for v in x] == expected
+    assert calls == {PREP: 1, REUSE: 1, REFERENCE: 2}
