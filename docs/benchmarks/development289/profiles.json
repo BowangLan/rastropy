@@ -1,0 +1,190 @@
+[
+  {
+    "binary": "6e9bc7640e93a9bf39b04e76720652c07ff5962fb8668f52696e288028aeab84",
+    "observations": {
+      "large": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "708318fe6d54f27c2a842ee824d25f7ba6750dffcfdb0b5d9902ef9d164d53f9",
+        "method": "logLikelihood"
+      },
+      "medium": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "746fd43d9f2a981b1ffadee6d35016a9518e027b0519ea5c5143522291b2d63f",
+        "method": "logLikelihood"
+      },
+      "super": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "9f2436181b654daa764997677b6663ea4e9e7c88ce31890faf97c48b42fc4539",
+        "method": "logLikelihood"
+      }
+    },
+    "versions": [
+      "7.2.4",
+      "1.14.0",
+      "2.4.6",
+      "1.17.1"
+    ]
+  },
+  {
+    "binary": "6e9bc7640e93a9bf39b04e76720652c07ff5962fb8668f52696e288028aeab84",
+    "observations": {
+      "large": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "708318fe6d54f27c2a842ee824d25f7ba6750dffcfdb0b5d9902ef9d164d53f9",
+        "method": "logLikelihood"
+      },
+      "medium": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "746fd43d9f2a981b1ffadee6d35016a9518e027b0519ea5c5143522291b2d63f",
+        "method": "logLikelihood"
+      },
+      "super": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 31
+        },
+        "grid": "9f2436181b654daa764997677b6663ea4e9e7c88ce31890faf97c48b42fc4539",
+        "method": "logLikelihood"
+      }
+    },
+    "versions": [
+      "7.2.4",
+      "1.14.0",
+      "2.5.5",
+      "1.18.1"
+    ]
+  },
+  {
+    "binary": "6e9bc7640e93a9bf39b04e76720652c07ff5962fb8668f52696e288028aeab84",
+    "observations": {
+      "large": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "708318fe6d54f27c2a842ee824d25f7ba6750dffcfdb0b5d9902ef9d164d53f9",
+        "method": "log_likelihood"
+      },
+      "medium": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "746fd43d9f2a981b1ffadee6d35016a9518e027b0519ea5c5143522291b2d63f",
+        "method": "log_likelihood"
+      },
+      "super": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "9f2436181b654daa764997677b6663ea4e9e7c88ce31890faf97c48b42fc4539",
+        "method": "log_likelihood"
+      }
+    },
+    "versions": [
+      "7.2.4",
+      "1.14.1",
+      "2.4.6",
+      "1.17.1"
+    ]
+  },
+  {
+    "binary": "6e9bc7640e93a9bf39b04e76720652c07ff5962fb8668f52696e288028aeab84",
+    "observations": {
+      "large": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "708318fe6d54f27c2a842ee824d25f7ba6750dffcfdb0b5d9902ef9d164d53f9",
+        "method": "log_likelihood"
+      },
+      "medium": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "746fd43d9f2a981b1ffadee6d35016a9518e027b0519ea5c5143522291b2d63f",
+        "method": "log_likelihood"
+      },
+      "super": {
+        "calls": {
+          "cosmology.FLRW.hubble_distance:astropy:first access": 1,
+          "cosmology.FLRW.hubble_distance:rust:": 31,
+          "cosmology.FlatLambdaCDM.__init__:astropy:first model": 1,
+          "cosmology.FlatLambdaCDM.__init__:rust:flat model": 31,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:prepare": 1,
+          "lenstronomy.KDELikelihood.log_likelihood:rust:reuse": 31
+        },
+        "grid": "9f2436181b654daa764997677b6663ea4e9e7c88ce31890faf97c48b42fc4539",
+        "method": "log_likelihood"
+      }
+    },
+    "versions": [
+      "7.2.4",
+      "1.14.1",
+      "2.5.5",
+      "1.18.1"
+    ]
+  }
+]
