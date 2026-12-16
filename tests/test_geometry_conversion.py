@@ -677,3 +677,40 @@ def test_foreign_method_survives_exception_and_reentry():
             assert original == (C.dot, C.cross, C.transform)
     finally:
         C.norm = previous
+
+
+def test_seeded_product_cubes():
+    """Sweep binary64 exponents, cancellation and NaN payloads on strided cubes."""
+    rng = np.random.default_rng(2792027)
+    shape = (17, 89, 137)
+    n = int(np.prod(shape))
+    units = (u.one, u.km, u.s, u.deg, u.m / u.s, u.pc**2, u.percent, u.cm / u.m)
+
+    def samples():
+        mantissa = rng.uniform(-1.0, 1.0, (n, 3))
+        return np.ldexp(mantissa, rng.integers(-1074, 401, (n, 3)))
+
+    def cube(x, unit):
+        axes = (u.Quantity(col.reshape(shape), unit, copy=False) for col in x.T)
+        return C(*axes, copy=False)
+
+    for i in range(24):
+        x, y = samples(), samples()
+        if i % 3 == 0:
+            y[::2] = x[::2, ::-1]
+        elif i % 3 == 1:
+            y[::2] = -x[::2]
+            x[1::13, 1] = 0.0
+            y[1::13, 2] = -0.0
+        else:
+            # One encoding per affected row, independent payloads across rows.
+            rows = np.arange(0, n, 7)
+            bits = rng.integers(0, 2**51, len(rows), dtype=np.uint64)
+            bits |= np.uint64(0xFFF8000000000000)
+            x.view(np.uint64)[rows, 1] = bits
+            y.view(np.uint64)[rows, 2] = bits
+        left = cube(x, units[i % 8])
+        right = cube(y, units[(3 * i + 1) % 8])
+        for workers in (1, 3):
+            for operation in ("norm", "dot", "cross"):
+                check_product(left, right, operation, workers=workers)

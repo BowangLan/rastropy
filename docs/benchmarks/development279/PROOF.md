@@ -80,6 +80,20 @@ caller changes a binding. Rust tests exercise a separate child thread
 and a late decline. The maximum length is modeled, not exhaustively
 allocated for every operation.
 
+The seeded cube check uses NumPy default_rng seed 2792027 and compares
+24 pairs of 17 × 89 × 137 interleaved cubes, or 4,974,744 vector pairs.
+It scales random values by powers of two with exponents from −1074
+through 400. It also inserts reversed components, opposite vectors,
+signed zeros and matching quiet NaN payloads per affected row. Each
+of eight unit combinations occurs with each pattern. The three
+operations run with requested worker limits of one and three. These
+limits do not guarantee available CPU capacity. To replay just this
+check, use
+
+```sh
+uv run --locked --no-sync python -m pytest -q tests/test_geometry_conversion.py::test_seeded_product_cubes
+```
+
 [upstream.py](upstream.py) runs eight installed Astropy suites with
 network access disabled and compares source hashes, test identifiers,
 phase outcomes, skips, deselection and ordered warning records across
