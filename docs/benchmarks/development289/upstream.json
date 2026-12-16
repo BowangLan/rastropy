@@ -1,0 +1,36 @@
+{
+  "hierarc": {
+    "calls": {
+      "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+      "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 9999
+    },
+    "error": [
+      "NotImplementedError",
+      "`interp2d` has been removed in SciPy 1.14.0.\n\nFor legacy code, nearly bug-for-bug compatible replacements are\n`RectBivariateSpline` on regular grids, and `bisplrep`/`bisplev` for\nscattered 2D data.\n\nIn new code, for regular grids use `RegularGridInterpolator` instead.\nFor scattered data, prefer `LinearNDInterpolator` or\n`CloughTocher2DInterpolator`.\n\nFor more details see\nhttps://scipy.github.io/devdocs/tutorial/interpolate/interp_transition_guide.html\n"
+    ],
+    "rng": [
+      "MT19937",
+      "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+      180,
+      0,
+      "0x0.0p+0"
+    ],
+    "warnings": []
+  },
+  "lenstronomy": {
+    "calls": {
+      "lenstronomy.KDELikelihood.logLikelihood:lenstronomy:reference": 3,
+      "lenstronomy.KDELikelihood.logLikelihood:rust:prepare": 1,
+      "lenstronomy.KDELikelihood.logLikelihood:rust:reuse": 2
+    },
+    "error": null,
+    "rng": [
+      "MT19937",
+      "8c3c1184baccdd0ef46e36d06513dfa2fdef1c3668d98655f79141f31978d38c",
+      600,
+      0,
+      "0x0.0p+0"
+    ],
+    "warnings": []
+  }
+}

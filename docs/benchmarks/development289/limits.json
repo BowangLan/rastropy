@@ -1,0 +1,32 @@
+[
+  {
+    "calls": {
+      "reference": 3
+    },
+    "changed": true,
+    "rows": 127
+  },
+  {
+    "calls": {
+      "prepare": 2,
+      "reuse": 1
+    },
+    "changed": true,
+    "rows": 128
+  },
+  {
+    "calls": {
+      "prepare": 4,
+      "reuse": 1
+    },
+    "changed": true,
+    "rows": 4194304
+  },
+  {
+    "calls": {
+      "reference": 3
+    },
+    "changed": true,
+    "rows": 4194305
+  }
+]

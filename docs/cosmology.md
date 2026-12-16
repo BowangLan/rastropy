@@ -85,6 +85,53 @@ a read-only scalar float64 H0 in the canonical unit with value in
 [1, 200]. The [DESI example](scripts.md#cosmological-distances-from-desi-samples)
 uses this interface with `--include-scales`.
 
+## Repeated distance likelihoods
+
+For many predictions from the same distance posterior, use
+`accelerate_lensing_kde()` around the query loop. The first call
+solves the triangular system for the samples. Each new prediction
+reuses the solution if the sample and factor bytes still match.
+Rust evaluates the weighted density in sample order. The result is
+a fresh one-element NumPy array. The fit stays in lenstronomy and
+SciPy. This optional integration adds no dependency to the base install.
+
+For a new Python 3.12 project on Linux x86-64 with Rust installed, run
+
+```sh
+uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git" \
+    "lenstronomy==1.14.1" "astropy==7.2.4" "numpy==2.5.5" "scipy==1.18.1"
+```
+
+```python
+import numpy as np
+import rastropy
+from lenstronomy.Cosmo.kde_likelihood import KDELikelihood
+
+rng = np.random.default_rng(41)
+dd, ddt = rng.normal(size=(2, 10000))
+lens = KDELikelihood(950 + 110 * dd, 2500 + 200 * ddt)
+with rastropy.capture_dispatch() as calls, rastropy.accelerate_lensing_kde():
+    logp = [lens.log_likelihood(d, 2500.0)[0] for d in (900.0, 950.0, 1000.0)]
+print(logp, calls)
+```
+
+For existing scripts use `uv run python -m rastropy --audit --scope
+lensing-kde script.py`. lenstronomy 1.14.0 uses `logLikelihood` and
+1.14.1 uses `log_likelihood`. The scope preserves the installed name.
+The [observed lens example](../examples/lens_posterior.py) uses the
+[1.14.0 environment](benchmarks/development275/consumer/pyproject.toml)
+required by the [notebook study](benchmarks/development289/METHOD.md).
+
+Use the main thread, fetch the method within the scope and keep
+numerical settings fixed. Edits between calls are supported. Avoid
+concurrent writers. Eligibility includes two positional float or
+NumPy float64 distances, an ordinary SciPy Gaussian KDE with 128 to
+4,194,304 samples and checked NumPy/SciPy builds. The scope retains
+at most four solutions and their sample snapshots, up to 128 MiB of
+array data in total. Temporary allocations can increase peak memory.
+Other calls use lenstronomy. See the
+[input limits and parity evidence](benchmarks/development289/PROOF.md).
+
 ## Scalar queries on lenstronomy grids
 
 For lenstronomy 1.14.0, `accelerate_lensing_distances()` accelerates

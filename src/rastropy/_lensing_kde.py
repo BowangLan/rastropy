@@ -18,15 +18,33 @@ from ._config import acceleration_enabled, record_dispatch
 from ._flat_distance import _digest
 
 _CLASS = lens.KDELikelihood
-_ORIGINAL = getattr(_CLASS, "logLikelihood", None)
+_METHOD = "log_likelihood" if "log_likelihood" in vars(_CLASS) else "logLikelihood"
+_ORIGINAL = vars(_CLASS).get(_METHOD)
+_METHOD_SOURCES = {
+    "logLikelihood": "999cf9daa15407ffddbdf59b5cd6ad2e4cbc21f682dd1727d5171ded1264faf7",
+    "log_likelihood": "02fa6871681de8b8c6173f32b29e11cd4020c019caa1fbc71d53762450959311",
+}
+_PROFILES = {
+    ("2.4.6", "1.17.1"): (
+        "21dcd7ffb525704a00617d237e0b2e6290983f3fc1571ae4e918b8877aba731b",
+        "1ab5ade77822e6cb305126cd78848b4765b0dab771de978df9cb61cb9c6bd9d4",
+    ),
+    ("2.5.5", "1.18.1"): (
+        "5a5f48d494cc8f9e19ac86c99ef92037d19ca7aa70b03508f59120cde769d911",
+        "6ccbb930f99601864c93f92622fc9bd5ec65b86f4387a284875f191350d17f29",
+    ),
+}
 _KDE = stats.gaussian_kde
 _SOLVE = linalg.solve_triangular
 _DENSITY = getattr(_native, "lensing_kde", None)
 _MATCH = getattr(_native, "lensing_samples_match", None)
 _MAX_ROWS = 1 << 22
-_OPERATION = "lenstronomy.KDELikelihood.logLikelihood"
+_OPERATION = "lenstronomy.KDELikelihood." + _METHOD
 _SCOPE = ContextVar("lensing_kde", default=None)
 _TYPE = np.dtype("f8")
+# The LAPACK factor produced by gaussian_kde switched from F to C order.
+# Keep the runtime's original solve path and decline other layouts.
+_FACTOR_STRIDES = (16, 8) if scipy.__version__ == "1.18.1" else (8, 16)
 _ERRORS = dict(divide="warn", over="warn", under="ignore", invalid="warn")
 _CHECKS = tuple(
     (obj, name, getattr(obj, name, None))
@@ -51,16 +69,16 @@ _FUNCTIONS = tuple(
 
 
 def _standard():
+    profile = _PROFILES.get((np.__version__, scipy.__version__))
     return (
         _DENSITY is not None
         and _MATCH is not None
         and type(_ORIGINAL) is FunctionType
-        and (np.__version__, scipy.__version__) == ("2.4.6", "1.17.1")
-        and _digest(lens) == "999cf9daa15407ffddbdf59b5cd6ad2e4cbc21f682dd1727d5171ded1264faf7"
-        and _digest(_kde) == "21dcd7ffb525704a00617d237e0b2e6290983f3fc1571ae4e918b8877aba731b"
-        and _digest(_stats) == "1ab5ade77822e6cb305126cd78848b4765b0dab771de978df9cb61cb9c6bd9d4"
+        and profile is not None
+        and _digest(lens) == _METHOD_SOURCES[_METHOD]
+        and (_digest(_kde), _digest(_stats)) == profile
         and _ORIGINAL.__globals__ is vars(lens)
-        and _ORIGINAL.__code__.co_qualname == "KDELikelihood.logLikelihood"
+        and _ORIGINAL.__code__.co_qualname == "KDELikelihood." + _METHOD
         and _KDE.__call__ is _KDE.evaluate
         and _KDE.__call__.__globals__ is vars(_kde)
         and _stats.solve_triangular is _SOLVE
@@ -110,7 +128,7 @@ def _try(cache, lens_obj, x, y):
         or d != 2
         or not 128 <= n <= _MAX_ROWS
         or not _array(samples, (2, n), (8 * n, 8))
-        or not _array(factor, (2, 2), (8, 16))
+        or not _array(factor, (2, 2), _FACTOR_STRIDES)
         or not _array(state.get("covariance"), (2, 2), (16, 8))
         or not _array(weights, (n,), (8,))
     ):
@@ -159,7 +177,7 @@ def scope():
         _SCOPE.get() is not None
         or threading.current_thread() is not threading.main_thread()
         or not acceleration_enabled()
-        or vars(_CLASS).get("logLikelihood") is not _ORIGINAL
+        or vars(_CLASS).get(_METHOD) is not _ORIGINAL
         or not _standard()
     ):
         yield
@@ -172,7 +190,7 @@ def scope():
         if (
             _SCOPE.get() is owner
             and threading.current_thread() is threading.main_thread()
-            and vars(_CLASS).get("logLikelihood") is evaluate
+            and vars(_CLASS).get(_METHOD) is evaluate
             and acceleration_enabled()
         ):
             if len(args) == 3 and not kwargs:
@@ -184,10 +202,10 @@ def scope():
 
     token = _SCOPE.set(owner)
     try:
-        _CLASS.logLikelihood = evaluate
+        setattr(_CLASS, _METHOD, evaluate)
         yield
     finally:
         _SCOPE.reset(token)
         cache.clear()
-        if vars(_CLASS).get("logLikelihood") is evaluate:
-            _CLASS.logLikelihood = _ORIGINAL
+        if vars(_CLASS).get(_METHOD) is evaluate:
+            setattr(_CLASS, _METHOD, _ORIGINAL)

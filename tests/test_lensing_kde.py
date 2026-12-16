@@ -17,7 +17,9 @@ from lenstronomy.Cosmo.kde_likelihood import KDELikelihood  # noqa: E402
 
 from rastropy import _lensing_kde as impl  # noqa: E402
 
-ORIGINAL = KDELikelihood.logLikelihood
+NAME = "log_likelihood" if hasattr(KDELikelihood, "log_likelihood") else "logLikelihood"
+OTHER = "logLikelihood" if NAME == "log_likelihood" else "log_likelihood"
+ORIGINAL = getattr(KDELikelihood, NAME)
 PREP = (impl._OPERATION, "rust", "prepare")
 REUSE = (impl._OPERATION, "rust", "reuse")
 REFERENCE = (impl._OPERATION, "lenstronomy", "reference")
@@ -48,19 +50,19 @@ def test_exact_results_and_fresh_arrays(n):
     obj = lens(n)
     pdf = obj._PDF_kernel
     queries = np.random.default_rng(101).uniform([650, 2000], [1300, 3000], size=(48, 2))
-    values = [obj.logLikelihood(x, y) for x, y in queries]
+    values = [getattr(obj, NAME)(x, y) for x, y in queries]
     fields = {k: (id(v), snapshot(v)) for k, v in vars(pdf).items() if type(v) is np.ndarray}
     with rt.capture_dispatch() as counts, rt.accelerate_lensing_kde():
-        got = [obj.logLikelihood(x, y) for x, y in queries]
+        got = [getattr(obj, NAME)(x, y) for x, y in queries]
         assert [snapshot(v) for v in got] == [snapshot(v) for v in values]
         got[0][0] = 0
         assert not np.shares_memory(got[0], got[1])
-        assert snapshot(obj.logLikelihood(*queries[0])) == snapshot(values[0])
+        assert snapshot(getattr(obj, NAME)(*queries[0])) == snapshot(values[0])
     assert fields == {
         k: (id(v), snapshot(v)) for k, v in vars(pdf).items() if type(v) is np.ndarray
     }
     assert counts == ({PREP: 1, REUSE: 48} if n >= 128 else {REFERENCE: 49})
-    assert KDELikelihood.logLikelihood is ORIGINAL
+    assert getattr(KDELikelihood, NAME) is ORIGINAL
 
 
 def test_mutations_are_live():
@@ -92,7 +94,7 @@ def test_mutations_are_live():
                     pdf.set_bandwidth(0.45)
                 if edit == "late":
                     pdf.dataset[1, -1] = 2490.0
-                out.append(observe(obj.logLikelihood, 970.0, 2500.0))
+                out.append(observe(getattr(obj, NAME), 970.0, 2500.0))
         return out
 
     expected = run(nullcontext())
@@ -110,6 +112,7 @@ def test_mutations_are_live():
         "negative",
         "short",
         "fortran",
+        "factor_layout",
         "other",
         "underflow",
         "infinity",
@@ -125,7 +128,7 @@ def test_failures_and_declines_after_a_hit(case):
         pdf = obj._PDF_kernel
         args, kwargs = (903.0, 2320.0), {}
         with scope:
-            out = [observe(obj.logLikelihood, *args) for _ in range(2)]
+            out = [observe(getattr(obj, NAME), *args) for _ in range(2)]
             if case == "nan":
                 pdf.dataset[1, -1] = np.nan
             elif case == "singular":
@@ -137,6 +140,9 @@ def test_failures_and_declines_after_a_hit(case):
                 pdf._weights = pdf.weights[:1]
             elif case == "fortran":
                 pdf.dataset = np.asfortranarray(pdf.dataset)
+            elif case == "factor_layout":
+                a = pdf.cho_cov
+                pdf.cho_cov = a.copy(order="C" if a.flags.f_contiguous else "F")
             elif case == "other":
                 obj._kde_type = "linear"
             elif case == "underflow":
@@ -153,7 +159,7 @@ def test_failures_and_declines_after_a_hit(case):
                 args = (903.0,)
             elif case == "zero":
                 pdf.weights[:] = 0
-            out.append(observe(obj.logLikelihood, *args, **kwargs))
+            out.append(observe(getattr(obj, NAME), *args, **kwargs))
         return out
 
     expected = run(nullcontext())
@@ -167,9 +173,9 @@ def test_readonly_state_after_warmup(name):
     obj = lens()
     args = (938.0, 2330.0)
     with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
-        obj.logLikelihood(*args)
+        getattr(obj, NAME)(*args)
         getattr(obj._PDF_kernel, name).flags.writeable = False
-        assert observe(obj.logLikelihood, *args) == observe(ORIGINAL, obj, *args)
+        assert observe(getattr(obj, NAME), *args) == observe(ORIGINAL, obj, *args)
     assert calls == {PREP: 1, REFERENCE: 1}
 
 
@@ -177,12 +183,12 @@ def test_eviction_release_and_binding_restoration():
     objects = [lens(500, i) for i in range(5)]
     with rt.capture_dispatch() as calls, pytest.raises(RuntimeError, match="sentinel"):
         with rt.accelerate_lensing_kde():
-            wrapped = KDELikelihood.logLikelihood
+            wrapped = getattr(KDELikelihood, NAME)
             with rt.accelerate_lensing_kde():
-                assert wrapped is KDELikelihood.logLikelihood
+                assert wrapped is getattr(KDELikelihood, NAME)
                 for i in [0, 1, 2, 3, 0, 4, 0]:
                     obj = objects[i]
-                    assert snapshot(obj.logLikelihood(932.0, 2489.0)) == snapshot(
+                    assert snapshot(getattr(obj, NAME)(932.0, 2489.0)) == snapshot(
                         ORIGINAL(obj, 932.0, 2489.0)
                     )
             ref = weakref.ref(obj._PDF_kernel.dataset)
@@ -191,22 +197,22 @@ def test_eviction_release_and_binding_restoration():
             assert ref() is None
             raise RuntimeError("sentinel")
     assert calls == {PREP: 6, REUSE: 1}
-    assert KDELikelihood.logLikelihood is ORIGINAL
+    assert getattr(KDELikelihood, NAME) is ORIGINAL
     try:
         with rt.accelerate_lensing_kde():
-            KDELikelihood.logLikelihood = None
-        assert KDELikelihood.logLikelihood is None
+            setattr(KDELikelihood, NAME, None)
+        assert getattr(KDELikelihood, NAME) is None
     finally:
-        KDELikelihood.logLikelihood = ORIGINAL
+        setattr(KDELikelihood, NAME, ORIGINAL)
 
 
 def test_context_and_thread_guards(monkeypatch):
     obj = lens()
     args = (951.0, 2520.0)
-    expected = snapshot(obj.logLikelihood(*args))
+    expected = snapshot(getattr(obj, NAME)(*args))
 
     def read():
-        return snapshot(obj.logLikelihood(*args))
+        return snapshot(getattr(obj, NAME)(*args))
 
     with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
         assert read() == expected
@@ -225,3 +231,26 @@ def test_context_and_thread_guards(monkeypatch):
             assert read() == expected
         assert read() == expected
     assert calls == {PREP: 1, REUSE: 1, REFERENCE: 2}
+
+
+def test_preserve_version_specific_method_and_missing_name(monkeypatch):
+    obj = lens()
+    assert not hasattr(obj, OTHER)
+
+    def missing():
+        with pytest.raises(AttributeError) as caught:
+            getattr(obj, OTHER)
+        return caught.value.args
+
+    before = missing()
+    with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
+        assert missing() == before
+        assert getattr(obj, NAME).__name__ == NAME
+        getattr(obj, NAME)(950.0, 2500.0)
+    assert not hasattr(obj, OTHER)
+    assert calls == {("lenstronomy.KDELikelihood." + NAME, "rust", "prepare"): 1}
+    monkeypatch.setattr(impl, "_PROFILES", {})
+    with rt.capture_dispatch() as calls, rt.accelerate_lensing_kde():
+        assert getattr(KDELikelihood, NAME) is ORIGINAL
+        getattr(obj, NAME)(950.0, 2500.0)
+    assert not calls

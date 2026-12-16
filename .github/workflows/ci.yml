@@ -335,6 +335,23 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py tests/test_hubble_scales.py tests/test_lensing_distances.py tests/test_lensing_kde.py
           uv run --no-sync --locked --project "$consumer" python -B docs/benchmarks/development281/lensing_tests.py
+      - name: Check lens posterior limits, dependency tests and both lenstronomy interfaces
+        if: matrix.python == '3.12'
+        run: |
+          consumer=docs/benchmarks/development275/consumer
+          renamed=docs/benchmarks/development264/lensing
+          study=docs/benchmarks/development289
+          uv sync --locked --project "$renamed" --python 3.12
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          for probe in limits upstream; do
+            uv run --locked --no-sync --project "$consumer" python -B "$study/$probe.py" | cmp - "$study/$probe.json"
+          done
+          uv run --no-sync --locked --project "$renamed" python -B -m pytest -q --tb=short tests/test_lensing_kde.py
+          for profile in "$consumer" "$renamed"; do
+            uv run --no-sync --locked --project "$profile" --with numpy==2.5.5 --with scipy==1.18.1 python -B -m pytest -q --tb=short tests/test_lensing_kde.py
+          done
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |
