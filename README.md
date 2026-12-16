@@ -350,6 +350,12 @@ The [solar ephemeris table](docs/benchmarks/development262/EPHEMERIS.md#results)
 follow-up clocked 23.48 ms versus about 6.2 seconds for 65,536 rows.
 It also missed the preregistered stock-control limit.
 
+For light curves with uncertainties, the [Kepler example](examples/kepler_blocks.py)
+uses `bayesian_blocks(time, flux, error, fitness="measures")`. Run it
+with `--scope bayesian-blocks`. See the
+[supported domain](docs/robust-statistics.md#flux-measurements-with-uncertainties)
+and [measurement protocol](docs/benchmarks/development293/METHOD.md).
+
 For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`
 accelerates eligible `bayesian_blocks` and `histogram(bins="blocks")` calls
 through existing Astropy imports. See the [dispatch example](docs/robust-statistics.md#bayesian-blocks-contract).

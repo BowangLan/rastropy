@@ -104,7 +104,7 @@ def accelerate_observing():
 
 
 def accelerate_bayesian_blocks():
-    """Prune event-mode Bayesian Blocks searches on existing Astropy imports."""
+    """Prune event and Gaussian point-measure searches on existing Astropy imports."""
     from .stats._events import scope
 
     return scope()

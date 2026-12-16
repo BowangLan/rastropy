@@ -89,6 +89,12 @@ def check_worker(row, role, phase, info, stock):
 
 def release_sources(first):
     files = sources()
+    # Shared registration files at both recorded commits. The later
+    # PointMeasures binding changes these independently of the Crab kernel.
+    files["rust/src/lib.rs"] = "5e26b69df5149c13cd648d96e2ef42eb06cd7c53ef2addd821bf78a7946a6db5"
+    files["src/rastropy/__init__.py"] = (
+        "98045950c76df73b5cc603be6de1608398ea9d102f1792636765e655fe3d5345"
+    )
     if first:
         files["rust/src/asimov.rs"] = sha(HERE / "first/asimov.rs.txt")
     return files

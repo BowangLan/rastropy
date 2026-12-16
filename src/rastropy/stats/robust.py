@@ -1,4 +1,4 @@
-"""Guarded Rust biweight estimators and event-mode Bayesian Blocks.
+"""Guarded Rust biweight estimators and Bayesian Blocks.
 
 Public wrappers keep Astropy's signatures and delegate unsupported input forms.
 """

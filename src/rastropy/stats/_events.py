@@ -1,4 +1,4 @@
-"""Guarded event-mode Bayesian Blocks for original and local Astropy imports."""
+"""Guarded event and point-measure Bayesian Blocks for original and local imports."""
 
 import importlib
 import threading
@@ -16,8 +16,10 @@ from rastropy._config import acceleration_enabled, record_dispatch
 
 _MODULE = importlib.import_module("astropy.stats.bayesian_blocks")
 _EVENTS = _MODULE.Events
+_MEASURES = _MODULE.PointMeasures
 _FIT = _EVENTS.fit
 _KERNEL = _native.bayesian_events
+_POINT_KERNEL = _native.bayesian_measures
 _OWNER = ContextVar("rastropy_event_blocks", default=None)
 _BASE = _MODULE.FitnessFunc
 _ORIGINAL = tuple(
@@ -35,6 +37,16 @@ _ORIGINAL = tuple(
     for name in fields.split()
 )
 MAX_EVENTS = 2_000_000
+_POINT_ORIGINALS = tuple(
+    (obj, name, getattr(obj, name))
+    for obj, fields in (
+        (_MODULE, "PointMeasures"),
+        (stats, "PointMeasures"),
+        (_MEASURES, "validate_input fitness __init__ _fitness_args p0_prior compute_ncp_prior"),
+        (np, "zeros_like zeros require isfinite abs may_share_memory"),
+    )
+    for name in fields.split()
+)
 _DEFAULT_ERRORS = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}
 
 
@@ -123,24 +135,96 @@ def _fit(model, t, x, sigma):
     return _FIT(model, t, x, sigma)
 
 
+def _point_ready():
+    owner = _OWNER.get()
+    return (
+        _ready()
+        and type(_POINT_KERNEL) is BuiltinFunctionType
+        and getattr(_native, "bayesian_measures", None) is _POINT_KERNEL
+        and _POINT_KERNEL.__self__ is _native
+        and _POINT_KERNEL.__name__ == "bayesian_measures"
+        and all(getattr(obj, name, None) is v for obj, name, v in _POINT_ORIGINALS)
+        and (_MEASURES.fit is _FIT or (owner is not None and owner.get("point") is _MEASURES.fit))
+    )
+
+
+def _numeric(value):
+    return type(value) is np.ndarray and value.dtype.kind in "fiu" and value.itemsize <= 8
+
+
+def _point_admit(model, t, x, sigma):
+    if not (
+        type(model) is _MEASURES
+        and vars(model).keys() == {"p0", "gamma", "ncp_prior"}
+        and _numeric(t)
+        and t.ndim == 1
+        and 32 <= t.size <= MAX_EVENTS
+        and _numeric(x)
+        and x.shape == t.shape
+        and x.flags.writeable
+        and abs(x.strides[0]) >= x.itemsize
+        and _point_ready()
+        and _prior_ok(model)
+        and np.isfinite(t).all()
+        and np.max(np.abs(t.astype(float, copy=False))) <= 1e100
+        and np.isfinite(x).all()
+        and np.max(np.abs(x.astype(float, copy=False))) <= 1e12
+    ):
+        return False
+    if sigma is None:
+        return True
+    if type(sigma) in (float, int, np.float32, np.float64):
+        return 1e-12 <= sigma <= 1e12
+    if not (
+        _numeric(sigma)
+        and sigma.shape in ((), (1,), t.shape)
+        and not np.may_share_memory(x, sigma)
+    ):
+        return False
+    errors = sigma.astype(float, copy=False)
+    return np.all(errors >= 1e-12) and np.all(errors <= 1e12)
+
+
+def _point_fit(model, t, x, sigma):
+    # Preserve x += 0, duplicate-time failures and the reference's ordering
+    # of sigma (even when validate_input sorts x).
+    t, x, sigma = model.validate_input(t, x, sigma)
+    a = np.ones_like(x) / sigma**2
+    b = x / sigma**2
+    edges = np.concatenate([t[:1], 0.5 * (t[1:] + t[:-1]), t[-1:]])
+    prior = model.ncp_prior if model.ncp_prior is not None else model.compute_ncp_prior(t.size)
+    indices = _POINT_KERNEL(
+        np.require(a, requirements=("C", "A")),
+        np.require(b, requirements=("C", "A")),
+        float(prior),
+    )
+    record_dispatch("stats.bayesian_blocks", "rust", "measures")
+    return edges[indices]
+
+
 def bayesian_blocks(t, x=None, sigma=None, fitness="events", **kwargs):
-    """Fit change points with Astropy, pruning eligible event searches in Rust."""
+    """Fit change points with Astropy, pruning eligible searches in Rust."""
     if (
         type(fitness) is str
-        and fitness == "events"
+        and fitness in ("events", "measures")
         and all(type(key) is str and key in ("p0", "gamma", "ncp_prior") for key in kwargs)
         and _ready()
     ):
-        model = _EVENTS(**kwargs)
-        if _admit(model, t, x, sigma):
-            return _fit(model, t, x, sigma)
+        if fitness == "events":
+            model = _EVENTS(**kwargs)
+            if _admit(model, t, x, sigma):
+                return _fit(model, t, x, sigma)
+        elif _point_ready():
+            model = _MEASURES(**kwargs)
+            if _point_admit(model, t, x, sigma):
+                return _point_fit(model, t, x, sigma)
     record_dispatch("stats.bayesian_blocks", "astropy", "unsupported events domain or fitness")
     return stats.bayesian_blocks(t, x=x, sigma=sigma, fitness=fitness, **kwargs)
 
 
 @contextmanager
 def scope():
-    """Use the original Events class in a synchronous main-thread context."""
+    """Use the original model classes in a synchronous main-thread context."""
     if threading.current_thread() is not threading.main_thread():
         raise RuntimeError("Bayesian Blocks acceleration requires the main thread")
     if _OWNER.get() is not None or not _ready() or "fit" in vars(_EVENTS):
@@ -160,12 +244,30 @@ def scope():
             return _fit(self, t, x, sigma)
         return _FIT(self, t, x, sigma)
 
+    @wraps(_FIT)
+    def point(self, t, x=None, sigma=None):
+        if (
+            threading.current_thread() is threading.main_thread()
+            and _OWNER.get() is owner
+            and owner
+            and _MEASURES.fit is point
+            and _point_admit(self, t, x, sigma)
+        ):
+            return _point_fit(self, t, x, sigma)
+        return _FIT(self, t, x, sigma)
+
+    install_point = "fit" not in vars(_MEASURES) and _point_ready()
     owner["fit"] = fit
+    owner["point"] = point
     token = _OWNER.set(owner)
     try:
         _EVENTS.fit = fit
+        if install_point:
+            _MEASURES.fit = point
         yield
     finally:
+        if vars(_MEASURES).get("fit") is point:
+            del _MEASURES.fit
         if vars(_EVENTS).get("fit") is fit:
             del _EVENTS.fit
         owner.clear()

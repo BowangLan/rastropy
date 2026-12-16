@@ -109,8 +109,8 @@ with capture_dispatch() as calls, accelerate_bayesian_blocks():
 print(edges, counts.sum(), calls)
 ```
 
-The scope temporarily wraps the inherited `Events.fit` method and restores
-the owned binding even on an exception. The change is visible to reflection.
+The scope temporarily wraps the inherited `Events.fit` and `PointMeasures.fit`
+methods and restores its bindings even on an exception. The change is visible to reflection.
 Existing aliases of the public function use the same class. Previously bound
 methods may bypass the scope. Do not change the class hierarchy or registry
 while running. Other threads and unrelated contexts delegate. The main
@@ -123,8 +123,8 @@ bounded by magnitude 1e100, and at least 32 unique representable float64 times.
 Times may be unsorted, repeated, byte-swapped, noncontiguous or readonly. With
 `x=None`, repeated times become event counts. Explicit `x` must be a writable
 plain numeric ndarray of matching shape with nonnegative integer counts and
-sum <=2**48. `sigma` must be None. Other fitness strings, fitness classes and
-instances, lists, masked arrays and unsupported inputs are delegated.
+sum <=2**48. `sigma` must be None. See below for `fitness="measures"`.
+Regular events, lists, masked arrays and unsupported inputs are delegated.
 
 Ordinary finite scalar prior keywords are supported with Astropy's precedence:
 `ncp_prior` first, otherwise `gamma`, otherwise `p0`. Direct `ncp_prior` is in
@@ -152,3 +152,34 @@ the exact-arithmetic argument from the numerical assumptions. Agreement
 of selected boundaries is tested byte for byte. Universal floating-point
 equivalence is unresolved. To force the original computation, use
 `RASTROPY_DISABLE_ACCELERATION=1` or `use_backend("astropy")`.
+
+### Flux measurements with uncertainties
+
+```python
+from astropy.stats import bayesian_blocks
+import rastropy
+
+with rastropy.accelerate_bayesian_blocks():
+    edges = bayesian_blocks(time, flux, error, fitness="measures")
+```
+
+The local `rastropy.stats.bayesian_blocks` supports the same string. In
+the scope, instances and class arguments that use the exact Astropy
+`PointMeasures` model can also reach Rust. The scope preserves the
+original function identity. The [Kepler example](../examples/kepler_blocks.py)
+uses ordinary Astropy imports.
+
+Use 32–2,000,000 unique finite times up to magnitude 1e100 and a matching
+writable array of finite measurements up to magnitude 1e12. Supply
+standard errors between 1e-12 and 1e12 as a scalar, a one-element
+array or one per measurement. Omitting errors implies unit weights.
+These paths accept plain real numeric arrays with elements up to eight
+bytes, nonoverlapping elements of x and independent error storage.
+Time and measurement arrays must be one-dimensional. The prior rules
+above also apply here, allowing a computed zero prior for gamma = 1.
+Keep observations in chronological order. Astropy 7.2.4 leaves
+per-sample errors in the supplied order when it sorts measurements.
+
+The [argument and limits](benchmarks/development293/PROOF.md) explain
+when a candidate start can be discarded, how rounding is bounded and
+which aspects of equivalence remain conditional.

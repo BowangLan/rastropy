@@ -333,6 +333,7 @@ def native_cases():
             [x, np.array([0, 128, 256], dtype=np.intp), "groups", True, False, False],
         ),
         (_native.bayesian_events, [np.linspace(2.0, 0.0, 257), np.ones(256), 4.0]),
+        (_native.bayesian_measures, [np.ones(256), np.linspace(-1.0, 1.0, 256), 4.0]),
         (
             _native.bls_likelihood,
             [

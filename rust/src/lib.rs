@@ -21,6 +21,7 @@ mod flat_distance;
 mod flat_model;
 mod interpolate;
 mod lensing_kde;
+mod measure_blocks;
 mod pnm06a_cache;
 // Retain the byte-identical validation probes; production uses fit/interval only.
 #[cfg_attr(not(test), allow(dead_code))]
@@ -613,6 +614,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(robust::bayesian_events, module)?)?;
+    module.add_function(wrap_pyfunction!(measure_blocks::bayesian_measures, module)?)?;
     module.add_function(wrap_pyfunction!(table::table_group_indices, module)?)?;
     module.add_function(wrap_pyfunction!(table_runs::table_group_runs, module)?)?;
     module.add_function(wrap_pyfunction!(parquet::parquet_leaf, module)?)?;
