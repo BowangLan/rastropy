@@ -1,0 +1,60 @@
+{
+    "cold": {
+        "calls": [
+            [
+                "cosmology.FlatLambdaCDM.__init__",
+                "astropy",
+                "first model",
+                1
+            ],
+            [
+                "cosmology.FlatLambdaCDM.__init__",
+                "astropy",
+                "reference",
+                199
+            ]
+        ],
+        "cases": 1375,
+        "deselected": 0,
+        "fingerprint": "d36171a50eabf84eca871c02d36a898b05f22c99f68d8506f05f0c8b581d53f8",
+        "registry_sizes": [
+            11,
+            17
+        ],
+        "suites": 8,
+        "totals": {
+            "passed": 1312,
+            "skipped_or_xfailed": 63
+        },
+        "warnings": 0
+    },
+    "warm": {
+        "calls": [
+            [
+                "cosmology.FlatLambdaCDM.__init__",
+                "astropy",
+                "reference",
+                199
+            ],
+            [
+                "cosmology.FlatLambdaCDM.__init__",
+                "rust",
+                "flat model",
+                1
+            ]
+        ],
+        "cases": 1375,
+        "deselected": 0,
+        "fingerprint": "d36171a50eabf84eca871c02d36a898b05f22c99f68d8506f05f0c8b581d53f8",
+        "registry_sizes": [
+            11,
+            17
+        ],
+        "suites": 8,
+        "totals": {
+            "passed": 1312,
+            "skipped_or_xfailed": 63
+        },
+        "warnings": 0
+    }
+}

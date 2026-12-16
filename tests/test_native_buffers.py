@@ -412,6 +412,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
     assert covered == exported - {
         "build_info",
         "UnitNamespace",  # Only accepts dicts, as checked below.
+        "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
@@ -422,6 +423,17 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+@pytest.mark.parametrize("position", range(4))
+def test_flat_model_terms_do_not_borrow_arrays(position):
+    args = [70.0, 0.3, {}, {}]
+    data = unaligned(np.arange(16, dtype=np.float64))
+    before = data.tobytes()
+    args[position] = data[::2]
+    with pytest.raises(TypeError):
+        _native.flat_model_terms(*args)
+    assert data.tobytes() == before
 
 
 def test_unit_namespace_takes_no_array_arguments():
