@@ -24,6 +24,11 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Compare installed Astropy time tests against the accelerated scope
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          uv run --no-sync --locked python -B docs/benchmarks/development277/upstream.py
       - name: Check surveyed Astropy APIs in both backend modes
         if: matrix.python == '3.12'
         run: |
