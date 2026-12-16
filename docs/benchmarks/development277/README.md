@@ -54,6 +54,14 @@ elapsed seconds also agreed at every event. This is empirical evidence.
 [Exact translated endpoints](BOUNDARIES.md) give a counterexample to
 universal agreement of those two algorithms even with stock Astropy.
 
+The offline archive checks resolve the adapter against the
+[measured source](measured/src/rastropy/time/_scales.py) from
+[the original revision](https://github.com/BowangLan/rastropy/commit/0ee713c00db01384cd0b30ee90b0ee62cf98743a).
+All three measurements used the same adapter bytes. The [later
+boundary replay](../development282/boundaries.json) adds three scalar
+day operations to the dispatch log. Its arrays and decisions still
+match [the earlier record](boundaries.json).
+
 ## Scheduling and upstream tests
 
 The [original tutorial](../../../benchmarks/observing_schedule.py) reaches

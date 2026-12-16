@@ -57,6 +57,7 @@ def run():
     change("large", 4, "elapsed_ns", 0)
     change("medium", 1, "native", rows["local"]["medium"][3]["native"])
     change("medium", 2, "adapter", rows["local"]["medium"][3]["adapter"])
+    change("medium", 3, "adapter", "0" * 64)
     change("medium", 5, "round", 99)
     change("adapted", 3, "figures", [])
     change("medium", 10, "calls", calls)

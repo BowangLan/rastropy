@@ -62,7 +62,7 @@ the release extension on a supported Linux machine, run
 ```bash
 study=docs/benchmarks/development277
 export PYTHONPATH="$PWD"
-uv run --locked --no-sync python -B "$study/boundaries.py" | cmp - "$study/boundaries.json"
+uv run --locked --no-sync python -B "$study/boundaries.py" | cmp - docs/benchmarks/development282/boundaries.json
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
 ```
 

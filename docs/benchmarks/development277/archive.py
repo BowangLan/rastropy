@@ -4,7 +4,10 @@ import argparse
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
+import diagnose
+import run
 from diagnose import compare
 from report import PHOTONS, chart, collect, render, summarize, validate
 from run import CASES, HERE, SCHEDULES, digest, read, require
@@ -46,6 +49,20 @@ def gather(name, folder):
 
 
 def reconstruct(name, data):
+    # Both frozen validators read ROOT/src/rastropy/time/_scales.py for
+    # the measured arm. Resolve this path against the measured checkout.
+    # Worker scripts, schedule and observations retain their original paths.
+    root = HERE / "measured"
+    require(
+        run.sha(root / "src/rastropy/time/_scales.py")
+        == "d3b8e9e3d3e7d2960b90e72a142fa7879fa705058d9c9a1159f88cce01bacc13",
+        "measured adapter",
+    )
+    with patch.object(run, "ROOT", root), patch.object(diagnose, "ROOT", root):
+        return _reconstruct(name, data)
+
+
+def _reconstruct(name, data):
     _, cases, revision, binary, exported = SETTINGS[name]
     require(data["host"]["revision"] == revision, "measured revision")
     rows = validate(data, cases, LOCAL if name == "local" else None)

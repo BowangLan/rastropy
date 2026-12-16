@@ -1,0 +1,47 @@
+{
+  "calls": [
+    [
+      "time.day_scalar",
+      "rust",
+      "add",
+      3
+    ],
+    [
+      "time.utc_offset",
+      "rust",
+      "add",
+      4
+    ]
+  ],
+  "candidate": 624,
+  "differences_on_neighbors": 0,
+  "digests": [
+    "c61ef75e274007248145a7a9dccb6f5558e89c2328d5ebace765d1f1744f203c",
+    "7c03017d5885efccdb0c87e70909367a4185b1ad7ca13567bb98848b05771d39",
+    "494520acc8fa3f23b086508baa70c4fcbfcfcdcbecf9239539388376c6c99da4",
+    "a66e2dc1bf31aa941a7b10799f0c53f87de3a82dd0a4ae29728b5b1bccfb531d",
+    "883f85b772d1280afe7361def59678e021d5c37f428af6db4c8e358890c89e07",
+    "e6a0e4da056266142d170e02622371f3e782ae61e33a3ae49ba37855998b8682"
+  ],
+  "events": 1544,
+  "exact_edges": 772,
+  "extra": 0,
+  "first_difference": {
+    "endpoints_seconds": [
+      504838774.0,
+      504838834.0
+    ],
+    "interval_seconds": [
+      504838774.0,
+      504838834.0
+    ],
+    "met_seconds": 504838804.0,
+    "utc_path_minus_direct_ps": [
+      -4.796163466380676,
+      -4.796163466380676
+    ]
+  },
+  "ideal": 772,
+  "missed": 148,
+  "stock": 624
+}
