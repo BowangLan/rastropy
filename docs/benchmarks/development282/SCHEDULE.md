@@ -39,3 +39,28 @@ run the following command on a compatible Linux host.
 ```sh
 bash docs/benchmarks/development282/slots.sh "$(mktemp -d)"
 ```
+
+## Stock-only control
+
+The [local stock](local-stock.json) and [local accelerated](local-current.json)
+unscored runs agree. They reproduce the first signature. The hosted
+stock failure reproduced the second. The processors and system libraries
+differ, so a comparison between the machines cannot identify the cause.
+
+Test one variable within a machine. Run six new stock processes with the
+same consumer and tutorial. Start with native dispatch, restrict NumPy
+to at most X86_V3, then its X86_V2 baseline, and repeat those settings
+in reverse. Record the actual enabled features in every process. If the
+CPU lacks X86_V4, the first two settings coincide. Check that each set
+of enabled features yields a stable observation. An unknown signature
+fails the check. This test can establish whether restricting NumPy
+dispatch is sufficient to reproduce both historical observations on a
+given machine. It cannot isolate a particular instruction or prove the
+cause of a historical run.
+
+Use the [two runner labels](../../../.github/workflows/astroplan-stock.yml)
+as separate replications with no speed claim. Each runs the same command.
+
+```sh
+bash docs/benchmarks/development282/stock.sh "$(mktemp -d)"
+```
