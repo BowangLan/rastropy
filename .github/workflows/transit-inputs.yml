@@ -1,0 +1,56 @@
+name: Stock transit preprocessing checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/transit-inputs.yml']
+permissions:
+  contents: read
+
+jobs:
+  stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STUDY: docs/benchmarks/development283
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Compare ordinary and restricted NumPy dispatch with identical photometry
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/transit"
+          mkdir -p "$out/records"
+          uv sync --locked --python 3.12.16 --extra benchmark-data --no-install-project
+          export PYTHONPATH="$PWD" PYTHONHASHSEED=0 TZ=UTC SOURCE_DATE_EPOCH=1483228800 MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          url=$(.venv/bin/python -c 'from benchmarks.ztf import PINNED_REFERENCE as p;print(p["url"])')
+          curl --proto '=https' -fsSL --retry 2 "$url" -o "$out/ztf.parquet"
+          cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" .venv/bin/python -B "$STUDY/stock_probe.py" "$out/records" "$out/ztf.parquet"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/transit" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1]) / "records"
+          records = {}
+          for name in ("stock_probe",):
+              path = root / (name + ".json")
+              if path.is_file():
+                  records[name] = json.loads(path.read_bytes())
+          data = json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+          print("TRANSIT_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("TRANSIT_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transit-input-audit
+          path: ${{ runner.temp }}/transit/records/*.json
