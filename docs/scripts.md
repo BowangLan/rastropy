@@ -92,6 +92,21 @@ The [density benchmark](benchmarks/development280/METHOD.md) measures
 a separate calculation with weighted quantiles. It excludes the distances
 and ECSV output in this example.
 
+To save `h`, Hubble distance and Hubble time as three additional
+columns, use the same downloaded samples and enable both scopes.
+
+```sh
+uv run --locked --no-sync python examples/desi_models.py "$out/chain.1.txt" \
+  --include-scales --output "$out/stock-scales.ecsv"
+uv run --locked --no-sync python -m rastropy --scope flat-models \
+  --scope hubble-scales --audit examples/desi_models.py "$out/chain.1.txt" \
+  --include-scales --output "$out/scoped-scales.ecsv"
+cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
+```
+
+The [property guide](cosmology.md#lazy-hubble-quantities) describes
+the first-access checks and per-model cache.
+
 ## Variability in a FITS catalog
 
 The [visit example](../examples/visit_scatter.py) reads a single binary

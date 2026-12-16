@@ -190,16 +190,19 @@ def test_weighted_sdss_example(tmp_path):
             assert call["operation"] == "modeling.polynomial_fit" and call["calls"] > 0
 
 
-def test_chain_script_readback_and_dispatch(tmp_path):
+@pytest.mark.parametrize("scales", [False, True])
+def test_chain_script_readback_and_dispatch(tmp_path, scales):
     from astropy import units as u
     from astropy.table import QTable
 
     # Reordered fields, an unused column, a repeated sample and an excluded row.
     path = tmp_path / "chain.1.txt"
     path.write_text("# H0 ignored omegam weight\n69 1 .31 2\n71 2 .27 1\n69 3 .31 4\n65 4 .32 3\n")
-    args = (ROOT / "examples/desi_models.py", path, "--rows", "3", "--output")
+    extra = ["--include-scales"] if scales else []
+    scopes = ["--scope", "hubble-scales"] if scales else []
+    args = (ROOT / "examples/desi_models.py", path, *extra, "--rows", "3", "--output")
     stock = python(tmp_path, *args, "stock.ecsv")
-    scoped = python(tmp_path, *CLI, "--scope", "flat-models", "--audit", *args, "out.ecsv")
+    scoped = python(tmp_path, *CLI, "--scope", "flat-models", *scopes, "--audit", *args, "out.ecsv")
     assert stock.returncode == 0, stock.stderr
     assert scoped.returncode == 0, scoped.stderr
     assert stock.stdout == scoped.stdout and scoped.stderr.startswith(stock.stderr)
@@ -210,12 +213,26 @@ def test_chain_script_readback_and_dispatch(tmp_path):
     assert table["weight"].tolist() == [2, 1, 4]
     assert table["angular_diameter_distance"].unit == u.Mpc
     assert table["matter_density0"].unit == u.g / u.cm**3
+    assert len(table.colnames) == (9 if scales else 6)
+    if scales:
+        assert table["h"].tolist() == [0.69, 0.71, 0.69]
+        assert table["hubble_distance"].unit == u.Mpc
+        assert table["hubble_time"].unit == u.Gyr
     critical = table["critical_density0"]
     assert critical[0] == critical[2] < critical[1]
     assert np.all(table["matter_density0"] == critical * table["omegam"])
     calls = json.loads(scoped.stderr[len(stock.stderr) :])["rastropy_dispatch"]
     if astropy.__version__ == "7.2.4" and np.__version__ in ("2.4.6", "2.5.5"):
-        assert {r["backend"]: r["calls"] for r in calls} == {"astropy": 1, "rust": 2}
+        operations = {"cosmology.FlatLambdaCDM.__init__"}
+        if scales:
+            operations.update(
+                "cosmology.FLRW." + k for k in ("h", "hubble_distance", "hubble_time")
+            )
+        assert {(r["operation"], r["backend"]): r["calls"] for r in calls} == {
+            (op, backend): count
+            for op in operations
+            for backend, count in (("astropy", 1), ("rust", 2))
+        }
 
 
 def test_metadata_copy_script_keeps_original_classes_and_restores(tmp_path):

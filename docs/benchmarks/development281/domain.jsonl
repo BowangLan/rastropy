@@ -1,0 +1,2 @@
+{"angular": 96372, "angular_sha256": "273d925593ac8f91b4ba66959107ff1de6e19cc851c52b4fb012fffe34ec4127", "astropy": "7.2.4", "changed_if_reordered": [238628, 128046], "hubble": 495641, "hubble_sha256": "2e98a7e78c6eb2dd467ad7a4ad7b9cc9ecd40687e2569ea38b1667d9ce072635", "numpy": "2.4.6"}
+{"angular": 96372, "angular_sha256": "273d925593ac8f91b4ba66959107ff1de6e19cc851c52b4fb012fffe34ec4127", "astropy": "7.2.4", "changed_if_reordered": [238628, 128046], "hubble": 495641, "hubble_sha256": "2e98a7e78c6eb2dd467ad7a4ad7b9cc9ecd40687e2569ea38b1667d9ce072635", "numpy": "2.5.5"}

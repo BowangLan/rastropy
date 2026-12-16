@@ -24,6 +24,14 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Check distance arithmetic and installed cosmology suites
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development281
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/domain.py" > "$RUNNER_TEMP/scales.json"
+          grep -Fxf "$study/domain.jsonl" "$RUNNER_TEMP/scales.json"
+          PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/upstream.py"
       - name: Check cosmology arithmetic and the installed Astropy suites
         if: matrix.python == '3.12'
         run: |
@@ -201,6 +209,7 @@ jobs:
           uv sync --locked --project "$consumer" --python 3.12
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py tests/test_hubble_scales.py tests/test_lensing_distances.py
+          uv run --no-sync --locked --project "$consumer" python -B docs/benchmarks/development281/lensing_tests.py
       - name: Check the locked Lightkurve profile
         if: matrix.python == '3.12'
         run: |

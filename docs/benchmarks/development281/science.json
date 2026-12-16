@@ -1,0 +1,69 @@
+{
+  "all": {
+    "complete": {
+      "columns": [
+        "95fc871fbe968b89375007f8f8bc957d11721e009fdd90cc687e44746a7d9d7a",
+        "4eb12089a9387e2ec2fa66f5332a532afcfc4defddd06e821d2fdfc93c86479a",
+        "cc61b586147f1f28f9775dfb9eb1eb79069843bff556e4c384a5fec1b40f5624"
+      ],
+      "inputs": "a3ac83fcc1bf3161c6993e3a6dfaa56bd933fd78f26fd60ba22ee47052d12c35"
+    }
+  },
+  "desi": {
+    "large": {
+      "columns": [
+        "67cdeef30805ae0b5c18149777348b4004d3d648329e4910d5a252dd81549034",
+        "ebc2dff2ae873ea3c99cbbfd295ecd345a576e298d8b01f9fdfe03f892f19655",
+        "ba58a5d6b8ee3daeb673cc1dfa75d94cdd427d16c5a9161eb17d32cb66df7be6"
+      ],
+      "inputs": "2a2168930e726c0d5064ec8ecca5555e05a944ec5bb65fd6d0f958d8e16d518b"
+    },
+    "medium": {
+      "columns": [
+        "5e4b8f4d798244801c50baf4fbf166b480e304e26ce1685476018180049a228b",
+        "75744196351a91437351394869946a8f88ee38f55559635ed627055b828dfc49",
+        "5c9b61c3cebe27d78378ccdb823f28842e9788f00b3bd8deb6888dacd0d15088"
+      ],
+      "inputs": "0a790c8024c6bed6e1c65fdc9182f5ecc139875443e18e0d88744c352152bcc1"
+    },
+    "super": {
+      "columns": [
+        "7446e30ad6462eea35aed9697a5f3bc48f553b33b264e7dbcf62f99095840ad1",
+        "5770e0a8e2a9815071841e1163a73ea24ea4ee9df4f66b406c5412e82cd5c576",
+        "77746a864831ea2f41bd4585ea15fdef5d14d1f3aa260c03b4fc5ff6c42e0498"
+      ],
+      "inputs": "42f68b1817ec3049aadcc7040dd0d954e9ce5197c453eb8963fbaa3f98ed3108"
+    }
+  },
+  "max_absolute_error_mpc": [
+    0.007948993500463075,
+    0.0077008359495991385
+  ],
+  "max_relative_error_vs_direct": [
+    2.584606769213328e-05,
+    0.00013555748550084153
+  ],
+  "sdss": {
+    "large": {
+      "columns": [
+        "d3ed14f152914fb107db3067a80bdbeaa4f57f22baf404606d45cf8fee91a1a3",
+        "e4c6829f97d0c09e8399e4ec571a7d49c5b7f71d258cf5a8e485ee3c167535f3"
+      ],
+      "inputs": "44dd723b7545a949cc83238735a9c67e08ebbe82f428fb83f6702f3089c50da1"
+    },
+    "medium": {
+      "columns": [
+        "606a3c7c57eefbf6dc8ab10f71a7e11ed89fc14f925e3fba46ed1f2ef098ab10",
+        "0d4e73f06df18e3f47e85aa2e5ceb69b8aa952c4bf50e521575fec0f4a4027cd"
+      ],
+      "inputs": "a7144dfde6aa2ac4761ee0109c7a31faf377dbf39060c17a80e057015ffd019e"
+    },
+    "super": {
+      "columns": [
+        "f75b3f8f22b47970abaedbe20328f85591c0692c3deecc562bdf5f43b5bdb883",
+        "9249d9248d98b8f3496dfdd3eb62bfb8060ef26585c53e018bc4874b2ba7c101"
+      ],
+      "inputs": "b699471479c3828f3e01c269e1e4606c605614d8617b0271dabd8feed2364d98"
+    }
+  }
+}

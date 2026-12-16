@@ -56,6 +56,72 @@ Read the [proof obligations and tests](benchmarks/development280/PROOF.md)
 and [benchmark protocol](benchmarks/development280/METHOD.md) for the
 specific assumptions and controls.
 
+## Lazy Hubble quantities
+
+Across a series of models, `accelerate_hubble_scales()` accelerates the
+first read of `h`, `hubble_distance` and `hubble_time` on each model.
+It works with the original Astropy FLRW classes. Each property starts
+with its own reference calculation to check the numerical scale and
+result type. Each model caches only the properties that have been
+requested. A second access returns the same object. For many reads
+of the same property on one model, Astropy already caches the result.
+
+```python
+from astropy.cosmology import FlatLambdaCDM
+import rastropy
+
+with rastropy.accelerate_flat_models(), rastropy.accelerate_hubble_scales():
+    models = [FlatLambdaCDM(rate, 0.3) for rate in (66.0, 68.0, 70.0)]
+    scales = [(m.h, m.hubble_distance, m.hubble_time) for m in models]
+print(scales)
+```
+
+The Hubble scope also accepts the standard nonflat, constant-w and
+evolving-w classes, including models with radiation. The constructor
+scope has the narrower domain above. The property checks require
+Astropy 7.2.4, NumPy 2.4.6 or 2.5.5, ordinary units and constants,
+default NumPy error settings, the standard redshift equivalency and
+a read-only scalar float64 H0 in the canonical unit with value in
+[1, 200]. The [DESI example](scripts.md#cosmological-distances-from-desi-samples)
+uses this interface with `--include-scales`.
+
+## Scalar queries on lenstronomy grids
+
+For lenstronomy 1.14.0, `accelerate_lensing_distances()` accelerates
+scalar `CosmoInterp.angular_diameter_distance` and
+`CosmoInterp.angular_diameter_distance_z1z2` calls. It can be used
+independently of the grid construction scope below. Values follow the
+interpolated grid. Its approximation error relative to direct Astropy
+distances depends on the grid spacing and model. Use the original array
+methods for catalog queries that can be batched.
+
+```python
+from astropy.cosmology import FlatLambdaCDM
+from lenstronomy.Cosmo.cosmo_interp import CosmoInterp
+import rastropy
+
+model = FlatLambdaCDM(70.0, 0.3)
+with rastropy.accelerate_lensing(), rastropy.accelerate_lensing_distances():
+    grid = CosmoInterp(model, z_stop=3.0, num_interp=100)
+    source = grid.angular_diameter_distance(2.0)
+    between = grid.angular_diameter_distance_z1z2(0.3, 2.0)
+print(source, between)
+```
+
+This requires zero curvature, an ordinary linear SciPy interpolator
+on a strictly increasing float64 grid starting at zero, and scalar
+integer, float or NumPy float64 queries inside that grid. The checks
+admit 2 to 4,096 knots through redshift 12 with gaps at least 10⁻¹⁰
+and nonnegative distances up to 10⁹ Mpc. Arrays, changes to checked methods,
+other grid layouts and out-of-range inputs delegate. Use the
+[locked consumer](benchmarks/development275/consumer/uv.lock) for
+the tested integration.
+
+Both scopes install temporary class attributes. Use the main thread,
+avoid concurrent mutation and fetch methods after entry. A separate
+context or a foreign thread delegates to the original implementation.
+See [the assumptions and tests](benchmarks/development281/PROOF.md).
+
 ## Absorption distances and lensing grids
 
 The local `FlatLambdaCDM.absorption_distance(z)` batches independent

@@ -1,0 +1,70 @@
+{
+    "calls": [
+        [
+            "cosmology.FLRW.hubble_distance",
+            "astropy",
+            "first access",
+            1
+        ],
+        [
+            "cosmology.FLRW.hubble_distance",
+            "rust",
+            "",
+            8
+        ],
+        [
+            "cosmology.FlatLambdaCDM.__init__",
+            "astropy",
+            "reference",
+            3
+        ],
+        [
+            "lenstronomy.CosmoInterp.angular_diameter_distance",
+            "astropy",
+            "reference",
+            6
+        ],
+        [
+            "lenstronomy.CosmoInterp.angular_diameter_distance_z1z2",
+            "astropy",
+            "reference",
+            2
+        ],
+        [
+            "lenstronomy.CosmoInterp.angular_diameter_distance_z1z2",
+            "rust",
+            "",
+            1
+        ],
+        [
+            "lenstronomy.CosmoInterp.comoving_distance",
+            "astropy",
+            "outside flat distance domain",
+            6
+        ],
+        [
+            "lenstronomy.CosmoInterp.comoving_distance",
+            "rust",
+            "",
+            3
+        ]
+    ],
+    "observations": "7c4b7d78790591eabe4ace4a3b4e9612d5e83a63125388731d20995044278b13",
+    "tests": 3,
+    "warnings": [
+        [
+            "docs/benchmarks/development275/consumer/.venv/lib/python3.12/site-packages/test/test_Cosmo/test_cosmo_interp.py::TestCosmoInterp::test_angular_diameter_distance",
+            "runtest",
+            "builtins",
+            "FutureWarning",
+            "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+        ],
+        [
+            "docs/benchmarks/development275/consumer/.venv/lib/python3.12/site-packages/test/test_Cosmo/test_cosmo_interp.py::TestCosmoInterp::test_angular_diameter_distance_array",
+            "runtest",
+            "builtins",
+            "FutureWarning",
+            "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+        ]
+    ]
+}

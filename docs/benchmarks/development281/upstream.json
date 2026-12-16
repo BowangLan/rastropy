@@ -1,0 +1,126 @@
+{
+    "cold": {
+        "calls": [
+            [
+                "cosmology.FLRW.h",
+                "astropy",
+                "first access",
+                1
+            ],
+            [
+                "cosmology.FLRW.h",
+                "astropy",
+                "reference",
+                12
+            ],
+            [
+                "cosmology.FLRW.h",
+                "rust",
+                "",
+                6
+            ],
+            [
+                "cosmology.FLRW.hubble_distance",
+                "astropy",
+                "first access",
+                1
+            ],
+            [
+                "cosmology.FLRW.hubble_distance",
+                "astropy",
+                "reference",
+                14
+            ],
+            [
+                "cosmology.FLRW.hubble_distance",
+                "rust",
+                "",
+                124
+            ],
+            [
+                "cosmology.FLRW.hubble_time",
+                "astropy",
+                "first access",
+                1
+            ],
+            [
+                "cosmology.FLRW.hubble_time",
+                "astropy",
+                "reference",
+                12
+            ],
+            [
+                "cosmology.FLRW.hubble_time",
+                "rust",
+                "",
+                26
+            ]
+        ],
+        "cases": 6164,
+        "deselected": 0,
+        "fingerprint": "4151f9cd1ecd1df5a6b15743150e12f67388f5ef564c32992f18cca15e792874",
+        "registry_sizes": [
+            11,
+            19
+        ],
+        "suites": 33,
+        "totals": {
+            "passed": 5742,
+            "skipped_or_xfailed": 422
+        },
+        "warnings": 0
+    },
+    "warm": {
+        "calls": [
+            [
+                "cosmology.FLRW.h",
+                "astropy",
+                "reference",
+                12
+            ],
+            [
+                "cosmology.FLRW.h",
+                "rust",
+                "",
+                7
+            ],
+            [
+                "cosmology.FLRW.hubble_distance",
+                "astropy",
+                "reference",
+                14
+            ],
+            [
+                "cosmology.FLRW.hubble_distance",
+                "rust",
+                "",
+                125
+            ],
+            [
+                "cosmology.FLRW.hubble_time",
+                "astropy",
+                "reference",
+                12
+            ],
+            [
+                "cosmology.FLRW.hubble_time",
+                "rust",
+                "",
+                23
+            ]
+        ],
+        "cases": 6164,
+        "deselected": 0,
+        "fingerprint": "4151f9cd1ecd1df5a6b15743150e12f67388f5ef564c32992f18cca15e792874",
+        "registry_sizes": [
+            11,
+            19
+        ],
+        "suites": 33,
+        "totals": {
+            "passed": 5742,
+            "skipped_or_xfailed": 422
+        },
+        "warnings": 0
+    }
+}
