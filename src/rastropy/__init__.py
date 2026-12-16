@@ -33,6 +33,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_ecsv",
     "accelerate_fits",
     "accelerate_fits_text",
+    "accelerate_flat_models",
     "accelerate_frame_copies",
     "accelerate_gaussians",
     "accelerate_geometry",
@@ -203,6 +204,18 @@ def accelerate_fits_text():
     and earlier cache hits stay upstream.
     """
     from ._fits_text import scope
+
+    return scope()
+
+
+def accelerate_flat_models():
+    """Accelerate repeated FlatLambdaCDM(H0, Om0) construction.
+
+    Use on the main thread around repeated model construction. The first
+    eligible model uses Astropy. Explicit optional parameters, nonstandard
+    units and unsupported values retain the original constructor.
+    """
+    from ._flat_models import scope
 
     return scope()
 

@@ -17,6 +17,7 @@ mod ephemeris_cache;
 mod epoch_rows;
 mod event_blocks;
 mod flat_distance;
+mod flat_model;
 mod interpolate;
 mod pnm06a_cache;
 // Retain the byte-identical validation probes; production uses fit/interval only.
@@ -673,6 +674,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(coordinates::rotate_spherical, module)?)?;
     module.add_function(wrap_pyfunction!(cosmology::flcdm_integrals, module)?)?;
     module.add_function(wrap_pyfunction!(flat_distance::flat_distance_grid, module)?)?;
+    module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
     module.add_function(wrap_pyfunction!(
         cosmology_zero_tail::flcdm_zero_tail_integrals,
         module
