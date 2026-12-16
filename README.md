@@ -241,11 +241,11 @@ separate whole fits from individual derivative matrices.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
 accelerates spatial medians and median-based cosmic-ray rejection.
-The [Palomar calibration benchmark](docs/benchmarks/development267/REPORT.md)
-went from 49.71 s to 5.17 s for the full 8.6-million-pixel detector.
-The [CCDProc guide replay](docs/benchmarks/development267/README.md)
-ran 3.41× faster in a 31-round follow-up. The original seven rounds
-were inconclusive.
+Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
+for independent standard deviations in Astropy CCDData and NDDataRef
+arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development284/README.md)
+ran 3.67× faster with both scopes. The [Palomar measurements](docs/benchmarks/development284/REPORT.md)
+show where the cost of opening both scopes outweighs the gain.
 
 For images of crowded fields, [`rastropy.accelerate_gaussians(photutils=True)`](docs/gaussians.md)
 batches Gaussian sources while preserving catalog order. An [SDSS density

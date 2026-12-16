@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCD calibration and gain correction</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / current build</option>
+<option value="1">Previous / current build</option>
+<option value="2">Astropy / second Astropy run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"title":"CCDProc guide","rounds":32,"pairs":[{"ratio":3.6691226359024696,"low":3.647819669688523,"high":3.672115056364491,"decision":"Faster"},{"ratio":1.0214269843963635,"low":1.0133573501767816,"high":1.0268272521206028,"decision":"Inconclusive"},{"ratio":0.9999975046230205,"low":0.9991551522073225,"high":1.0008155803006191,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.09024789583333334,"control":0.09021743033333335,"previous":0.025168363166666666,"current":0.024614831166666667}},{"title":"LFC medium · reduction","rounds":16,"pairs":[{"ratio":27.083861028419108,"low":26.85695932784178,"high":27.434628308368968,"decision":"Faster"},{"ratio":1.2794100488464875,"low":1.2646770075718077,"high":1.293937684447539,"decision":"Faster"},{"ratio":0.9990370608316974,"low":0.998070554415049,"high":1.0062994916970245,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.9301136555,"control":0.929043546,"previous":0.044055291,"current":0.0343528145}},{"title":"LFC large · reduction","rounds":12,"pairs":[{"ratio":39.36157277613828,"low":38.856904503064904,"high":39.56111832857658,"decision":"Faster"},{"ratio":1.5963083811938579,"low":1.5791397606767568,"high":1.603948280820315,"decision":"Faster"},{"ratio":1.0003562880326913,"low":0.999973249067208,"high":1.000670487228997,"decision":"Stable"}],"stable":true,"seconds":{"stock":8.1321573455,"control":8.1288468625,"previous":0.329777799,"current":0.206569687}},{"title":"LFC super · reduction","rounds":8,"pairs":[{"ratio":36.62841293208097,"low":36.58939048503034,"high":36.728806621069396,"decision":"Faster"},{"ratio":1.4654130498118052,"low":1.459828568588053,"high":1.4681046449580364,"decision":"Faster"},{"ratio":1.0006867854573152,"low":0.9992336207843221,"high":1.001125691930266,"decision":"Stable"}],"stable":true,"seconds":{"stock":24.9986466425,"control":24.983220425,"previous":0.999894398,"current":0.6824054065}},{"title":"LFC medium · gain","rounds":16,"pairs":[{"ratio":0.899751501562869,"low":0.8783910481923948,"high":0.9111213977070016,"decision":"Regression"},{"ratio":1.2216896353317581,"low":1.2106706072066449,"high":1.2293562261698407,"decision":"Faster"},{"ratio":1.001475496693717,"low":0.985663858647518,"high":1.0275733682402604,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.0023122329,"control":0.0022735125,"previous":0.0031665782000000003,"current":0.0025766645999999995}},{"title":"LFC large · gain","rounds":12,"pairs":[{"ratio":1.6028188950116231,"low":1.582736775938523,"high":1.6170285851554338,"decision":"Faster"},{"ratio":1.7748130017501949,"low":1.7445645416413802,"high":1.787842350662273,"decision":"Faster"},{"ratio":0.9845500580560653,"low":0.9778024118722397,"high":1.010440071869787,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.01828127625,"control":0.01835307325,"previous":0.020224273,"current":0.01140605525}},{"title":"LFC super · gain","rounds":8,"pairs":[{"ratio":1.8062217004603554,"low":1.7911421473841167,"high":1.8226898618716525,"decision":"Faster"},{"ratio":1.8465803197262272,"low":1.8336351680782585,"high":1.8594760134107753,"decision":"Faster"},{"ratio":0.9964594337024507,"low":0.991014042449876,"high":1.0104381897267782,"decision":"Stable"}],"stable":true,"seconds":{"stock":0.0457564085,"control":0.0458457085,"previous":0.046787016,"current":0.0253599595}}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v<0.5 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=j===0 ? -1 : Math.log2(Math.min(0.94,...bounds)*0.99)
+  const high=j===0 ? 7 : Math.log2(Math.max(1.06,...bounds)*1.01)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels= (j===0 ? [0.5,1,4,16,100] : j===1 ? [0.8,1,1.2,1.5,1.8,2.2,2.8] : [0.95,0.98,1,1.02,1.05]).filter(t=>pct(t)>=0 && pct(t)<=100)
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && p.decision!=='Inconclusive'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'The stock runs must agree within 5% across the full interval. Each row uses 8 to 32 paired rounds on one CPU.' :
+   'Higher ratios favor the current build. Only the guide counts toward the 100× goal. Three Palomar sizes share one exposure. Gain timings include opening and closing both scopes.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>

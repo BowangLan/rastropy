@@ -5,6 +5,44 @@ uses two different approaches to reject cosmic rays. Rastropy accelerates the
 median method. L.A.Cosmic still uses Astro-SCRAPPY. Both run in the
 [guide benchmark](benchmarks/development267/README.md).
 
+## Propagating independent errors
+
+The `uncertainties` scope works with ordinary Astropy `CCDData` and
+`NDDataRef` objects. It does not require CCDProc. For a complete example
+with simulated bias, gain, flat field and masks, run the
+[same Astropy program](../examples/ccd_errors.py) twice from a synced checkout.
+
+```sh
+out=$(mktemp -d)
+uv run --locked python examples/ccd_errors.py "$out/stock.fits"
+uv run --locked python -m rastropy --scope uncertainties --audit examples/ccd_errors.py "$out/fast.fits"
+cmp "$out/stock.fits" "$out/fast.fits"
+```
+
+For gain correction alone, start with `accelerate_uncertainties()`.
+For reductions that also call `ccdproc.cosmicray_median`, open both scopes
+around the loop to amortize setup. Use a synchronous main-thread block.
+
+```python
+import rastropy
+
+with rastropy.accelerate_ccdproc(), rastropy.accelerate_uncertainties() as errors:
+    for image in exposures:
+        corrected = image.subtract(master_bias).multiply(gain).divide(flat)
+        clean = ccdproc.cosmicray_median(corrected, mbox=11, rbox=11, gbox=5)
+        save(clean)
+print(errors.accepted, errors.declined, errors.restored)
+```
+
+The counters describe calls reaching the four propagation methods. A
+disabled or unavailable hook records no such calls. The Rust path handles
+independent `StdDevUncertainty` planes in add, subtract, multiply and divide.
+It requires Astropy 7.2.4 with NumPy 2.4.6 or 2.5.5, Linux x86-64, and
+one to three dimensional contiguous float64 planes with 4,096 to 16,777,216
+elements. Astropy handles correlations, unit conversions, unsupported
+layouts and nonfinite errors. See [exact restrictions and assumptions](benchmarks/development284/PROOF.md)
+and [whole reductions and gain timing](benchmarks/development284/REPORT.md).
+
 ## Apply the scope to existing code
 
 Use Python 3.12 on Linux x86-64 for the tested profile. From the repository

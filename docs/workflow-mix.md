@@ -159,6 +159,13 @@ releases used for selection. A separate leave-one-project-out
 calculation finds only 61.7% mean coverage for a list selected
 from the other nine. This limits extrapolation to new projects.
 
+The [CCDProc follow-up](benchmarks/development284/README.md) measured
+3.67× on the same 31 statements across 32 paired rounds. All 62 recorded
+outputs matched within the timing host. A stock-only experiment reproduced
+ten cross-machine differences by varying the NumPy and OpenBLAS CPU settings.
+The guide still contributes zero qualifying votes. The gain correction
+measurements are components of the same pipeline.
+
 The [CCDProc reduction study](benchmarks/development267/README.md)
 replays all 31 selected guide statements with fixed random inputs. The
 excerpt covers both cosmic-ray algorithms and ends with `ccd_process`.

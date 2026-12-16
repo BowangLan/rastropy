@@ -109,6 +109,10 @@ def links(tracked):
         BENCH / "development283/PARITY.md",
         BENCH / "development283/README.md",
         BENCH / "development283/REPORT.md",
+        BENCH / "development284/METHOD.md",
+        BENCH / "development284/PROOF.md",
+        BENCH / "development284/README.md",
+        BENCH / "development284/REPORT.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -151,6 +155,7 @@ def reports(tracked):
     ccd = next(p for p in projects if p["project"] == "ccdproc")
     selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
+    check_ccd_uncertainties(tracked, edition["ccd_uncertainties"], ccd)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -543,6 +548,34 @@ def check_ccdproc(tracked, edition, ccd, selected):
     check(rows[0]["performance_verdict"] == "inconclusive", "CCD initial verdict")
     check(all(r["fixture"]["project_votes"] == 0 for r in data["records"]), "CCD weights")
     check(not ccd["qualified_100x_vote"], "CCD vote")
+
+
+def check_ccd_uncertainties(tracked, edition, ccd):
+    from statistics import mean, median
+
+    path = BENCH / "development284/guide.json"
+    check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
+    check(sha(path) == edition["sha256"], "CCD follow-up digest")
+    result = ccd["uncertainty_replay"]
+    data = load(path)["guide"]
+    check(result["measurements"] == edition["path"], "CCD follow-up link")
+    check(result["timed_commit"] == data["host"]["revision"], "CCD build")
+    check(data["processes"]["stock"]["input"] == ccd["controlled_replay"]["code_sha256"], "code")
+    check(len(data["gate"]["reduction"]["arrays"]) == result["observations"] == 62, "outputs")
+    check(len(data["samples"]) == result["rounds"] == 32, "paired rounds")
+    times = {}
+    for arm in ("stock", "control", "previous", "current"):
+        batches = [r["arms"][arm]["reduction"] for r in data["samples"]]
+        check(all(len(batch) == 3 for batch in batches), "guide batch")
+        if arm == "current":
+            check(all(v["route"] == [1, 5, 3] for b in batches for v in b), "CCD dispatch")
+        times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
+        check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")
+    pairs = (("stock", "current"), ("previous", "current"), ("stock", "control"))
+    for (a, b), ratio in zip(pairs, result["ratios"], strict=True):
+        point = median(x / y for x, y in zip(times[a], times[b], strict=True))
+        check(ratio["low"] <= point == ratio["ratio"] <= ratio["high"], "paired guide ratio")
+    check(result["ratios"][0]["low"] < 100 and not ccd["qualified_100x_vote"], "CCD target")
 
 
 def check_aperture(tracked, edition, photo):

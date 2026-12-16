@@ -24,6 +24,22 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify CCD reductions, reference profiles and error propagation
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development284
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          bash -n "$study/reference.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/ccd_errors.py
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          node "$study/check_chart.mjs"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
+          uv run --locked --no-sync python examples/ccd_errors.py "$RUNNER_TEMP/stock.fits"
+          uv run --locked --no-sync python -m rastropy --scope uncertainties --audit \
+              examples/ccd_errors.py "$RUNNER_TEMP/scoped.fits"
+          cmp "$RUNNER_TEMP/stock.fits" "$RUNNER_TEMP/scoped.fits"
       - name: Verify ZTF inputs, reference epochs and transit proof obligations
         if: matrix.python == '3.12'
         run: |

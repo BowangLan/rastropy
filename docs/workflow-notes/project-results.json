@@ -42,9 +42,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
-      "parity": "All 62 captured observations agree in both series, including overwritten assignments. Full object state remains unverified.",
-      "native_dispatch": "One native spatial median in cosmicray_median per candidate invocation.",
-      "end_to_end_speed": "The first seven rounds failed the stock stability screen. The separate 31-round series measured 3.41×.",
+      "parity": "Each series matched its own 62 stock outputs. Stock-only CPU dispatch changes reproduced ten differences between hosts. Full object state remains unverified.",
+      "native_dispatch": "Each new guide run used one Rust median and five Rust uncertainty operations. Three other uncertainty operations used Astropy.",
+      "end_to_end_speed": "Seven rounds were inconclusive and a separate 31-round series measured 3.41×. The new paired 32-round study measured 3.67× with both scopes.",
       "qualified_100x_vote": false,
       "historical_208": {
         "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
@@ -76,6 +76,38 @@
             "verdict": "faster"
           }
         ]
+      },
+      "uncertainty_replay": {
+        "measurements": "docs/benchmarks/development284/guide.json",
+        "timed_commit": "65283cc0daafabc32ed68ffe81e531d0a5d7d6d3",
+        "rounds": 32,
+        "median_seconds": {
+          "stock": 0.09024789583333334,
+          "control": 0.09021743033333335,
+          "previous": 0.025168363166666666,
+          "current": 0.024614831166666667
+        },
+        "ratios": [
+          {
+            "ratio": 3.6691226359024696,
+            "low": 3.647819669688523,
+            "high": 3.672115056364491,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0214269843963635,
+            "low": 1.0133573501767816,
+            "high": 1.0268272521206028,
+            "decision": "Inconclusive"
+          },
+          {
+            "ratio": 0.9999975046230205,
+            "low": 0.9991551522073225,
+            "high": 1.0008155803006191,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
       }
     },
     {
