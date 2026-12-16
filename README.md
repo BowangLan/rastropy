@@ -246,11 +246,18 @@ peak process memory. The complete
 [aperture guide](docs/benchmarks/development266/README.md) also measures
 photometry and four file renders. Its timing was inconclusive.
 
-For cosmology inference, the [three-lens tutorial](docs/benchmarks/development275/README.md)
-ran with its original sampler and likelihood on compatible releases.
-The two scopes for [density and distance grids](docs/cosmology.md#absorption-distances-and-lensing-grids)
-reduced median time from 659.90 to 145.76 seconds. Variation between stock
-runs made the timing inconclusive. For 1,024 SDSS quasars,
+For repeated [flat cosmology construction](docs/cosmology.md#constructing-many-flat-models),
+use `accelerate_flat_models()` or `--scope flat-models`. The
+[three-lens notebook and DESI study](docs/benchmarks/development280/README.md)
+measured a 6.24× gain for the complete notebook with lensing interpolation
+also enabled. A loop that built 16,384 models from a DESI chain and
+computed density percentiles ran 229.48× faster. Direct NumPy was faster
+still for densities alone. The [DESI example](docs/scripts.md#cosmological-distances-from-desi-samples)
+adds distances and saves the results with units.
+
+The [earlier three-lens run](docs/benchmarks/development275/README.md)
+used the density and distance grid scopes. Variation between stock
+runs made its timing inconclusive. For 1,024 SDSS quasars,
 `accelerate_absorption_distance()` measured 9.00× with a stable control.
 The two larger samples had inconclusive controls.
 

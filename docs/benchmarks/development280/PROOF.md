@@ -125,7 +125,11 @@ Stock registers six additional test classes. The corrected check compares
 the whole ordered transition and still requires exact method restoration.
 
 The [local summary](upstream.json) records 1,312 passes, 47 skips and
-16 expected failures in each process. All 200 observed constructor calls
+16 expected failures in each process. The [public Python 3.12 job](https://github.com/BowangLan/rastropy/actions/runs/49717930083/job/153154129771)
+recorded 1,310 passes, 49 skips and 16 expected failures per process.
+It lacked pandas for two additional tests of FLRW. The scoped and
+stock outcomes matched within each environment.
+All 200 observed constructor calls
 used Astropy on the cold run. Only one used Rust on the warm run. The
 other 199 delegated. Most evidence for native execution comes from the
 differential suite and the [actual analyses](METHOD.md).

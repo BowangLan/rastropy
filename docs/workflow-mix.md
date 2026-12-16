@@ -30,7 +30,14 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
-* The [complete three-lens notebook](benchmarks/development275/README.md)
+* In the [new three-lens run](benchmarks/development280/README.md) the
+  full notebook sped up 6.24× with a stable control. Changing the
+  constructor alone while keeping the lenstronomy grid scope gave
+  1.21× over the earlier configuration on the same host. The three
+  DESI chain prefixes cleared 100× for the model and density loop.
+  These overlapping samples measure one operation outside the
+  selected notebook and add no votes.
+* The [earlier three-lens notebook run](benchmarks/development275/README.md)
   runs on lenstronomy 1.14.0 and hierArc 1.1.2 without a KDE alias.
   All 24 timed workers matched the stock observations. The two explicit
   scopes include a change to a downstream interpolation method. The

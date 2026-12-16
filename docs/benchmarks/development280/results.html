@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmology models</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 24px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:9px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+#note{font-weight:500;color:var(--quiet);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}.line b{flex-basis:100%}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / new constructor</option>
+<option value="1">Astropy / prior scope</option>
+<option value="2">Prior scope / new constructor</option>
+<option value="3">Astropy / second Astropy run</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"cpu":{"control":258.8029746315,"current":41.170557534,"previous":49.9150747855,"stock":256.5289546175},"name":"notebook","pairs":[{"decision":"Gain","high":6.402616329370884,"low":6.21060828985071,"ratio":6.240584973055559},{"decision":"Gain","high":5.227899605577849,"low":5.089154617048973,"ratio":5.1393597050457895},{"decision":"Gain","high":1.2347280114544106,"low":1.2064085211576738,"ratio":1.2123069144932652},{"decision":"Stable","high":0.9993506331268953,"low":0.9760701487346739,"ratio":0.990277794215888}],"phases":{"control":[0.013794337,258.693831076,0.1462678395],"current":[0.020606726,41.0129953925,0.146819757],"previous":[0.0186731195,49.756452133,0.149792677],"stock":[0.013762598,256.416936621,0.149813261]},"rss":{"control":339.37890625,"current":335.6796875,"previous":335.47265625,"stock":339.62109375},"seconds":{"control":258.8536487765,"current":41.1814274015,"previous":49.92454885,"stock":256.5806765735},"stable":true,"title":"Three lenses \u00b7 Full notebook"},{"cpu":{"control":1.842656246,"current":0.017799876,"previous":0.0775609645,"stock":1.8392735655},"name":"medium","numpy_ms":0.0315265,"pairs":[{"decision":"At least 100\u00d7","high":105.41704191965304,"low":102.76410302880751,"ratio":103.38788885682416},{"decision":"Gain","high":24.123220181345616,"low":23.041667625859247,"ratio":23.86465713184829},{"decision":"Gain","high":4.459111478118367,"low":4.287469706197526,"ratio":4.368860055842384},{"decision":"Stable","high":1.0183831417609988,"low":0.9928279548351449,"ratio":1.000912846222323}],"rss":{"control":288.171875,"current":288.171875,"previous":288.171875,"stock":288.171875},"seconds":{"control":1.842777044,"current":0.0177952265,"previous":0.077558823,"stock":1.8393806285},"stable":true,"title":"DESI \u00b7 256 models"},{"cpu":{"control":14.8300671775,"current":0.0711432365,"previous":0.5657539115,"stock":14.808959414},"name":"large","numpy_ms":0.077114,"pairs":[{"decision":"At least 100\u00d7","high":208.49210348496672,"low":206.69304837901885,"ratio":207.73613685769254},{"decision":"Gain","high":26.951416405929102,"low":25.73962034876146,"ratio":26.14295644234807},{"decision":"Gain","high":8.064288227546461,"low":7.804448938072684,"ratio":7.9074149925789845},{"decision":"Stable","high":1.004936169475426,"low":0.9920273796510692,"ratio":0.9982288950427012}],"rss":{"control":288.171875,"current":288.171875,"previous":288.171875,"stock":288.171875},"seconds":{"control":14.8310512695,"current":0.071148126,"previous":0.565771113,"stock":14.810031896},"stable":true,"title":"DESI \u00b7 2,048 models"},{"cpu":{"control":118.7308127935,"current":0.5151974495,"previous":4.406549646,"stock":118.270996316},"name":"super","numpy_ms":0.5867685,"pairs":[{"decision":"At least 100\u00d7","high":230.48136177577112,"low":228.36015959449296,"ratio":229.48367283734189},{"decision":"Gain","high":27.310915220061723,"low":26.01043333416366,"ratio":26.875781479617867},{"decision":"Gain","high":8.82268516397411,"low":8.414358779019127,"ratio":8.557368817205177},{"decision":"Stable","high":1.0010116844577617,"low":0.9923324143140629,"ratio":0.9968481078946189}],"rss":{"control":288.171875,"current":288.171875,"previous":288.171875,"stock":288.171875},"seconds":{"control":118.746949997,"current":0.5152355105,"previous":4.4068393305,"stock":118.287356438},"stable":true,"title":"DESI \u00b7 16,384 models"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const rows = JSON.parse(el('records').textContent)
+const fmt = v => v.toFixed(v<1 ? 4 : 2)
+const pairs = [['stock','current'],['stock','previous'],['previous','current'],['stock','control']]
+function draw(){
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const bounds=rows.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.floor(Math.log2(Math.min(0.95,...bounds)))
+  const high=Math.ceil(Math.log2(Math.max(1.05,...bounds)))
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const ticks=Array.from({length:high-low+1},(_,i)=>2**(low+i))
+  const labels=ticks.filter((t,i)=>ticks.length<=6 || t===1 || (t>1 && Math.log2(t)%2===0))
+  el('axis').innerHTML=labels.map(t=>`<span style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="mark ${t===1?'base':''}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=rows.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==3 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.low>1 && p.decision!=='Inconclusive'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])} s</span></div>
+<div class="rail" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(2)}×</em><span>95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===3 ?
+   'The two Astropy timings must agree within 5% across the full interval. Each comparison uses eight matched rounds.' :
+   'Larger ratios favor the second configuration. Both lensing scopes also accelerate distance grids. DESI rows measure density calculations on overlapping chain prefixes.'
+}
+el('compare').onchange=draw
+draw()
+</script>
+</html>
