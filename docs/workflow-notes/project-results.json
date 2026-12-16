@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 0,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -287,6 +287,47 @@
             "ratio": 0.994490452080848,
             "low": 0.9828449649093076,
             "high": 1.0069353816421893,
+            "decision": "Stable"
+          }
+        ]
+      },
+      "parallel_replay": {
+        "measurements": "docs/benchmarks/development290/super.json",
+        "timed_commit": "1c4dc12bb008d9109d51f62816d4e4f163ed1407",
+        "rounds": 8,
+        "logical_cpus": 4,
+        "parallel_maps": 8,
+        "max_partitions": 4,
+        "peak_bytes": 134826336,
+        "median_seconds": {
+          "stock": 13.043287593,
+          "control": 13.0145482445,
+          "serial": 7.3979197255,
+          "parallel": 5.9494653985
+        },
+        "median_cpu_seconds": {
+          "stock": 13.0366059445,
+          "control": 13.008244199,
+          "serial": 7.396782796,
+          "parallel": 8.7747455645
+        },
+        "intervals": [
+          {
+            "ratio": 2.1860277658308487,
+            "low": 2.170657722517862,
+            "high": 2.1954195485114267,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.2359880353643662,
+            "low": 1.2290744502053752,
+            "high": 1.2464977492385672,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0020564716447835,
+            "low": 0.9935817531465224,
+            "high": 1.0064738892472964,
             "decision": "Stable"
           }
         ]

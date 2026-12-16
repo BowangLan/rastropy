@@ -49,6 +49,36 @@ conversion in between. The [parity argument](benchmarks/development286/PROOF.md)
 describes software versions, fallback cases, remaining assumptions
 and why the reverse check is still necessary.
 
+### Control parallel work
+
+The direct import, scope and launcher can use up to four workers for
+eligible calls on the main thread. Each worker receives at least
+131,072 positions. Parallel projection starts at 262,144 positions.
+The caller's CPU affinity caps the number of tasks. Without an
+affinity reading the operation stays serial. Tasks use separate WCSLIB
+state and temporary arrays. More workers can cost CPU time and memory.
+If your pipeline already runs several processes, use the scope to set
+a limit for each one. Leave inputs and WCS objects unchanged during
+the call.
+
+```python
+import rastropy
+from astropy.wcs import utils
+
+with rastropy.accelerate_pixel_mappings(workers=2) as run:
+    column, row = utils.pixel_to_pixel(grid, detector, x, y)
+print(run.projected, run.parallel, run.max_partitions)
+```
+
+Choose an integer from 1 through 8. Set `workers=1` to keep the
+serial tiled implementation. Use `None` for automatic selection.
+`projected` counts successful new projections, `parallel` counts the
+subset split into multiple tasks, and `max_partitions` records the
+largest task count assigned to one projection. All three start at
+zero. Cache hits do not increment them. See the [parallel parity
+checks](benchmarks/development290/PROOF.md) and [paired measurements
+including CPU time](benchmarks/development290/REPORT.md).
+
 On smaller arrays the original operation can be cheaper. For shared
 grids, compare [first, repeated and combined costs](benchmarks/development286/REPORT.md)
 before enabling retention. The older scope below computes each first

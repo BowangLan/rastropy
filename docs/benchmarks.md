@@ -34,6 +34,13 @@ include wall time, CPU time, storage differences and peak memory.
 
 ## Repeated image grids
 
+The [parallel M17 measurements](benchmarks/development290/README.md)
+compare the default worker policy with serial projection in the same
+release wheel and with two independent stock runs. The [report](benchmarks/development290/REPORT.md)
+includes CPU time, resident memory, elapsed time and dispatch counts.
+The [interactive results](benchmarks/development290/results.html)
+separate the full guide from its smaller cuts and the individual maps.
+
 The [M17 study](benchmarks/development269/README.md) uses two, four and
 eight observed 2MASS tiles. Its [protocol](benchmarks/development269/METHOD.md)
 accounts for the first pass through the empty cache. The

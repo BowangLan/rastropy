@@ -761,6 +761,29 @@ def test_parallel_grid_bytes_and_state(four_cpus, frame, first, second, shape, c
     assert run.restored and (x.tobytes(), y.tobytes()) == raw
 
 
+@pytest.mark.parametrize("count", range(4, 9))
+def test_parallel_grid_requested_width_and_tail(count, monkeypatch):
+    from rastropy.wcs import _grid
+
+    # Exercise all supported widths even on a small runner. Only the
+    # reported affinity changes. Every task performs a real transformation.
+    monkeypatch.setattr(_grid.os, "sched_getaffinity", lambda pid: set(range(8)), raising=False)
+    x, y = axes((count * 131072 + 1,), seed=count)
+
+    def pair():
+        return wcs("TAN", "FK5", convention="cd"), wcs("SIN", "FK5")
+
+    a, b = pair()
+    expected = execute((a, b, x, y))
+    c, d = pair()
+    with r.accelerate_pixel_mappings(workers=count) as scope:
+        assert execute((c, d, x, y)) == expected
+        assert (state(c), state(d)) == (state(a), state(b))
+    assert scope.parallel == scope.projected == 1
+    assert scope.max_partitions == count
+    assert scope.restored and scope.fallbacks == scope.retained_bytes == 0
+
+
 def test_parallel_mapping_independent_low_level_state(four_cpus, monkeypatch):
     import threading
     from concurrent.futures import ThreadPoolExecutor

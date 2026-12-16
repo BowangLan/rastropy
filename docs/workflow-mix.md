@@ -720,6 +720,15 @@ The isolated repeat reached 106.910× on the largest grid. The
 medium repeat regressed against the previous build. All controls
 passed and Reproject still contributes zero qualifying workflows.
 
+The [parallel projection study](benchmarks/development290/README.md)
+gave every configuration access to the same four logical CPUs per
+job. For the eight-tile guide the paired speedup was 2.186× over
+stock (95% interval 2.171–2.195) and 1.236× over the same build with
+one worker. All 36 visits reproduced the earlier observations.
+Parallel projection needed 8.77 CPU seconds versus 7.40 for serial.
+The repeated mapping reached 103.403× but the complete workflow
+remains below the project threshold.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

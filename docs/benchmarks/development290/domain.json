@@ -1,0 +1,29 @@
+{
+  "cases": 36,
+  "digest": "1a4177d409a71a798bb56627d1efbfdd8e2b541ccaef92aae47fed6357f0685d",
+  "eligible_cpus": 3,
+  "packages": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "pyerfa": "2.0.1.5",
+    "rastropy": "0.13.0"
+  },
+  "partitions": {
+    "default": {
+      "1": 3,
+      "2": 9,
+      "3": 24
+    },
+    "eight": {
+      "1": 3,
+      "2": 9,
+      "3": 24
+    },
+    "serial": {
+      "1": 36
+    }
+  },
+  "positions": 18712350,
+  "python": "3.12.16",
+  "seed": 2902026
+}

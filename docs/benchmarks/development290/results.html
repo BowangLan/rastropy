@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel projection · 2MASS M17</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+.extra{color:var(--quiet);font-size:12px;font-weight:500}
+@media (max-width:549px){.extra{display:block}.line{flex-direction:column;align-items:flex-start;gap:2px}}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Astropy / parallel</option>
+<option value="1">Serial / parallel</option>
+<option value="2">Astropy / second stock run</option>
+</select>
+<select id="stage" aria-label="Mapping diagnostic alongside the mosaics">
+<option value="changing">Different detectors · no cache</option>
+<option value="cold">First mapping</option>
+<option value="hot">Repeat mapping</option>
+<option value="pair">Both mapping calls</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired wall time · median and 95% interval</span><span>8 rounds · log scale · 1× is equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"mode":"mosaic","tier":"medium","title":"2 tiles · mosaic workflow","pairs":[{"ratio":2.666591190738699,"low":2.569252142168235,"high":2.7633162946018643,"decision":"Faster"},{"ratio":1.520531267627491,"low":1.467884621311813,"high":1.577660174476748,"decision":"Faster"},{"ratio":1.0118784541324848,"low":0.9835926465809569,"high":1.0436279275960285,"decision":"Stable"}],"seconds":{"stock":1.073949811,"control":1.0618410715,"serial":0.614710846,"parallel":0.398031595},"cpu":{"stock":1.073647067,"control":1.060914774,"serial":0.614447173,"parallel":0.85133234},"stable":true},{"mode":"mosaic","tier":"large","title":"4 tiles · mosaic workflow","pairs":[{"ratio":2.774276249138424,"low":2.754026993985935,"high":2.8092694117327577,"decision":"Faster"},{"ratio":1.5370072591830621,"low":1.5316644942318978,"high":1.5496875409026527,"decision":"Faster"},{"ratio":1.0013600494272037,"low":0.9915656275164056,"high":1.0059199452049334,"decision":"Stable"}],"seconds":{"stock":3.173987181,"control":3.1765070015,"serial":1.7634829865,"parallel":1.1429229345},"cpu":{"stock":3.1738577415,"control":3.175900596,"serial":1.7631045735,"parallel":2.4412971635},"stable":true},{"mode":"mosaic","tier":"super","title":"Full guide · mosaic workflow","pairs":[{"ratio":2.1860277658308487,"low":2.170657722517862,"high":2.1954195485114267,"decision":"Faster"},{"ratio":1.2359880353643662,"low":1.2290744502053752,"high":1.2464977492385672,"decision":"Faster"},{"ratio":1.0020564716447835,"low":0.9935817531465224,"high":1.0064738892472964,"decision":"Stable"}],"seconds":{"stock":13.043287593,"control":13.0145482445,"serial":7.3979197255,"parallel":5.9494653985},"cpu":{"stock":13.0366059445,"control":13.008244199,"serial":7.396782796,"parallel":8.7747455645},"stable":true},{"mode":"changing","tier":"medium","title":"2 tiles · changing detectors","pairs":[{"ratio":2.7696877574264303,"low":2.7162436226575557,"high":2.8013384606049585,"decision":"Faster"},{"ratio":2.265619437387093,"low":2.191295534585404,"high":2.298075135427631,"decision":"Faster"},{"ratio":1.012546510789356,"low":0.9862948124165882,"high":1.0520092022694723,"decision":"Unstable"}],"seconds":{"stock":0.454407163,"control":0.4484916725,"serial":0.370938725,"parallel":0.163359344},"cpu":{"stock":0.454385122,"control":0.4484552165,"serial":0.3708900655,"parallel":0.599344886},"stable":false},{"mode":"changing","tier":"large","title":"4 tiles · changing detectors","pairs":[{"ratio":2.9881894300507277,"low":2.9556341093187353,"high":3.0102411304698133,"decision":"Faster"},{"ratio":2.376983868110549,"low":2.354652057233979,"high":2.389709746514559,"decision":"Faster"},{"ratio":0.9995987142485254,"low":0.9929217164387897,"high":1.0048143416197215,"decision":"Stable"}],"seconds":{"stock":2.6979973765,"control":2.704278023,"serial":2.1448506235,"parallel":0.901098074},"cpu":{"stock":2.6976896935,"control":2.704518424,"serial":2.1445627885,"parallel":3.4550486355},"stable":true},{"mode":"changing","tier":"super","title":"8 tiles · changing detectors","pairs":[{"ratio":2.959432641331957,"low":2.9549251733429953,"high":2.984536144503854,"decision":"Faster"},{"ratio":2.4779883028143765,"low":2.466184936511919,"high":2.484059292876126,"decision":"Faster"},{"ratio":0.9977996821259334,"low":0.9960142046778555,"high":1.0020627290920363,"decision":"Stable"}],"seconds":{"stock":11.046825296,"control":11.0627869435,"serial":9.215934186,"parallel":3.726752568},"cpu":{"stock":11.0432589025,"control":11.054759444,"serial":9.2153235645,"parallel":14.286520729},"stable":true},{"mode":"cold","tier":"medium","title":"2 tiles · first mapping","pairs":[{"ratio":2.383689743702152,"low":2.299096209096458,"high":2.4195541063948305,"decision":"Faster"},{"ratio":2.0913419385377514,"low":2.030374168225296,"high":2.117289985148855,"decision":"Faster"},{"ratio":1.0100301450684828,"low":1.0041573568374047,"high":1.0446466502389298,"decision":"Stable"}],"seconds":{"stock":0.228080564,"control":0.2241443305,"serial":0.20042326,"parallel":0.0958287865},"cpu":{"stock":0.2280710905,"control":0.224138931,"serial":0.2004207555,"parallel":0.315753089},"stable":true},{"mode":"cold","tier":"large","title":"4 tiles · first mapping","pairs":[{"ratio":2.4925837893612988,"low":2.4552322951158136,"high":2.5203657834951714,"decision":"Faster"},{"ratio":2.12795247167704,"low":2.1050936944735192,"high":2.145474080779185,"decision":"Faster"},{"ratio":0.9978890330909429,"low":0.985822405476083,"high":1.0054526104254866,"decision":"Stable"}],"seconds":{"stock":0.6879093535,"control":0.6901491155,"serial":0.588736419,"parallel":0.276476838},"cpu":{"stock":0.68790381,"control":0.690101853,"serial":0.588742558,"parallel":0.918517296},"stable":true},{"mode":"cold","tier":"super","title":"8 tiles · first mapping","pairs":[{"ratio":2.5097089458583097,"low":2.484535171557423,"high":2.5316701007228017,"decision":"Faster"},{"ratio":2.250633635063078,"low":2.2146983990731486,"high":2.2624234875547433,"decision":"Faster"},{"ratio":0.9966538933123166,"low":0.9905886974110312,"high":1.0022012066982968,"decision":"Stable"}],"seconds":{"stock":1.382820958,"control":1.385107467,"serial":1.2383206315,"parallel":0.5504365115},"cpu":{"stock":1.3827244225,"control":1.3830785815,"serial":1.2382329595,"parallel":1.880743215},"stable":true},{"mode":"pair","tier":"medium","title":"2 tiles · both mapping calls","pairs":[{"ratio":4.57699861565904,"low":4.45367424308769,"high":4.673974125437712,"decision":"Faster"},{"ratio":2.049571480411526,"low":1.9914910286789491,"high":2.0742037084897773,"decision":"Faster"},{"ratio":1.0155248704771624,"low":1.0056070123141347,"high":1.0250352325297885,"decision":"Stable"}],"seconds":{"stock":0.4566329635,"control":0.4486969635,"serial":0.204080541,"parallel":0.099668201},"cpu":{"stock":0.45658679,"control":0.448678964,"serial":0.20408503,"parallel":0.319504689},"stable":true},{"mode":"pair","tier":"large","title":"4 tiles · both mapping calls","pairs":[{"ratio":4.697367997851167,"low":4.644456250957386,"high":4.791170305658039,"decision":"Faster"},{"ratio":2.0795027395462125,"low":2.056532385347574,"high":2.093704006759098,"decision":"Faster"},{"ratio":0.997255558270314,"low":0.9942050370142853,"high":1.0061677133416596,"decision":"Stable"}],"seconds":{"stock":1.362372114,"control":1.3679811885,"serial":0.602227289,"parallel":0.289568323},"cpu":{"stock":1.3623353395,"control":1.3678699825,"serial":0.6022390345,"parallel":0.932092567},"stable":true},{"mode":"pair","tier":"super","title":"8 tiles · both mapping calls","pairs":[{"ratio":4.892648627629832,"low":4.8539386948652075,"high":4.9412365451490885,"decision":"Faster"},{"ratio":2.221426851352219,"low":2.1859246401996955,"high":2.232537553390354,"decision":"Faster"},{"ratio":0.9993636570007768,"low":0.9929178600985812,"high":1.0039213514868164,"decision":"Stable"}],"seconds":{"stock":2.762007169,"control":2.763869629,"serial":1.251635461,"parallel":0.563853676},"cpu":{"stock":2.761784756,"control":2.760900065,"serial":1.2515535645,"parallel":1.89413797},"stable":true},{"mode":"hot","tier":"medium","title":"2 tiles · repeat mapping","pairs":[{"ratio":61.968688951555144,"low":60.55944182056958,"high":64.39683941416675,"decision":"Faster"},{"ratio":1.0156845111913673,"low":0.9445832441248025,"high":1.0424895066094029,"decision":"Inconclusive"},{"ratio":1.0162905550700372,"low":0.9938105490624826,"high":1.0312926687357573,"decision":"Stable"}],"seconds":{"stock":0.227361327,"control":0.2251422805,"serial":0.003632366,"parallel":0.003615481},"cpu":{"stock":0.2273245565,"control":0.2251292925,"serial":0.003639612,"parallel":0.003621816},"stable":true},{"mode":"hot","tier":"large","title":"4 tiles · repeat mapping","pairs":[{"ratio":51.03868639581578,"low":49.28818838710254,"high":52.24311207202605,"decision":"Faster"},{"ratio":1.0356563032372512,"low":0.9957918650651394,"high":1.0692958218147661,"decision":"Inconclusive"},{"ratio":0.9997150167388107,"low":0.9900815746048047,"high":1.0068980999396877,"decision":"Stable"}],"seconds":{"stock":0.6760830035,"control":0.677696905,"serial":0.0137178435,"parallel":0.013186034},"cpu":{"stock":0.6760580665,"control":0.6776452605,"serial":0.0137231115,"parallel":0.013191906},"stable":true},{"mode":"hot","tier":"super","title":"8 tiles · repeat mapping","pairs":[{"ratio":103.40319536006761,"low":102.31561388125441,"high":105.87348842855891,"decision":"Faster"},{"ratio":1.0022670907589275,"low":0.997443973316785,"high":1.0134956651404852,"decision":"Inconclusive"},{"ratio":1.0026733845945879,"low":0.9901268098996905,"high":1.0059410722678235,"decision":"Stable"}],"seconds":{"stock":1.3811817295,"control":1.3780401155,"serial":0.013394982,"parallel":0.0133658185},"cpu":{"stock":1.37975161,"control":1.3779364995,"serial":0.0134006585,"parallel":0.013371991},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','parallel'],['serial','parallel'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.mode==='mosaic' || r.mode===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,2,4,16,50,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article>
+<div class="line"><b>${r.title}</b><span><span class="extra">CPU ${fmt(r.cpu[a])} → ${fmt(r.cpu[b])}　</span>Wall ${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'Both stock runs must agree within 5% across the full interval. Each size uses a different machine. Compare times within a row.' :
+   'Higher ratios favor parallel projection. Only the eight-tile guide counts toward 100×. ' + (el('stage').value==='changing'?'The second group maps a full grid to each detector once, with caching disabled.':'The second group measures calls to the first detector with a fresh 256 MiB cache.')
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>
