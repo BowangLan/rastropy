@@ -1,0 +1,52 @@
+name: CCD reduction and propagation measurements
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ccd-reduction.yml']
+permissions:
+  contents: read
+
+jobs:
+  reductions:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [guide, medium, large, super]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development284
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare two optimized builds and two stock processes per round
+        run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/ccd" "${{ matrix.task }}"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/ccd" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1]) / "records"
+          records = {}
+          for name in ("guide", "medium", "large", "super"):
+              path = root / (name + ".json")
+              if path.is_file():
+                  records[name] = json.loads(path.read_bytes())
+          data = json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+          print("CCD_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("CCD_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ccd-measurements-${{ matrix.task }}
+          path: ${{ runner.temp }}/ccd/records/*.json
