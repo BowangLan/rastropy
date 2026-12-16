@@ -135,6 +135,12 @@ def links(tracked):
         BENCH / "development288/PROOF.md",
         BENCH / "development288/README.md",
         BENCH / "development288/REPORT.md",
+        BENCH / "development289/README.md",
+        BENCH / "development289/REPORT.md",
+        BENCH / "development289/METHOD.md",
+        BENCH / "development289/PROOF.md",
+        DOCS / "scripts.md",
+        BENCH / "development289/NUMERICS.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -239,29 +245,41 @@ def check_distance_replays(tracked, edition, project, selected):
     """Count only the complete notebook. Exclude unscored runs and overlapping prefixes."""
     from statistics import median
 
-    studies = {"flat_models": "development280", "hubble_and_angular_distances": "development281"}
+    studies = {
+        "flat_models": "development280",
+        "hubble_and_angular_distances": "development281",
+        "posterior_density": "development289",
+    }
     results = project["distance_replays"]
     check(studies.keys() == edition.keys() == results.keys(), "distance studies")
     for name, study in studies.items():
         summary = results[name]
-        path = BENCH / study / "lens.json"
+        density = name == "posterior_density"
+        path = BENCH / study / ("notebook.json" if density else "lens.json")
         check(path in tracked and sha(path) == edition[name], "distance archive")
         check(ROOT / summary["path"] == path.with_name("README.md"), "distance study path")
         audit, *rounds = load(path)["rounds"]
         check(len(rounds) == summary["rounds"] == 8, "distance rounds")
-        stock = audit["entries"]["stock"]["rows"]["notebook"]
+        reference = audit["entries"]["stock"]
+        stock = reference if density else reference["rows"]["notebook"]
+        if density:
+            check(stock["trace"]["likelihood"]["count"] == 53817, "likelihood trace length")
+            calls = audit["entries"]["current"]["calls"]
+            prefix = "lenstronomy.KDELikelihood.logLikelihood:rust:"
+            check(calls[prefix + "prepare"] == 3, "one preparation per lens")
+            check(calls[prefix + "reuse"] == 53814, "likelihood reuse count")
         times = {arm: [] for arm in ("stock", "control", "previous", "current")}
         for group in (audit, *rounds):
             check(group["entries"].keys() == times.keys(), "distance configurations")
             for arm, worker in group["entries"].items():
                 check(worker["input"] == selected["recipe"]["source"]["sha256"], "notebook input")
                 check(worker["gate"] is (group is audit), "distance timing boundary")
-                row = worker["rows"]["notebook"]
+                row = worker if density else worker["rows"]["notebook"]
                 check(row["result"] == stock["result"], "distance observations")
                 if group is audit:
                     check(row["trace"] == stock["trace"], "distance grid trace")
                 else:
-                    times[arm].append(row["wall_ns"])
+                    times[arm].append(row["wall" if density else "wall_ns"])
         medians = {arm: median(values) / 1e9 for arm, values in times.items()}
         check(medians == summary["median_elapsed_s"], "distance times")
         ratios = {}

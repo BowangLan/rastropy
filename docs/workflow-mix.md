@@ -45,6 +45,13 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
+* The [three-lens notebook with posterior density reuse](benchmarks/development289/README.md)
+  ran 11.917× faster than stock (95% interval 11.627–12.175×)
+  and 1.529× faster than the four-scope configuration on the same
+  host. All 36 processes agreed on the recorded outputs. Adding a
+  third lenstronomy scope preserved the selected notebook and its
+  weight. The three observed lens scans and the stock sensitivity
+  experiment contribute no additional votes.
 * The [three-lens notebook with Hubble scales and angular distances](benchmarks/development281/README.md)
   ran 7.485× faster than stock and 1.221× faster than the previous
   configuration in paired rounds. This includes two lenstronomy scopes.

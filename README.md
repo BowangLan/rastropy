@@ -285,6 +285,16 @@ probabilities differed by up to two binary64 steps. A
 [stock-only check](docs/benchmarks/development281/BLAS.md#results)
 reproduced both results on one machine by changing OpenBLAS settings.
 
+For repeated two-distance likelihoods, add
+[`--scope lensing-kde`](docs/cosmology.md#repeated-distance-likelihoods).
+In a [new comparison](docs/benchmarks/development289/README.md) on one
+runner, the complete notebook took 186.12 s with the original packages,
+23.85 s with the four scopes above and 15.55 s with all five. The paired
+speedup was **11.92× over stock** and **1.53× over the four scopes**.
+The new scope accelerates lenstronomy. Try the
+[public lens example](docs/scripts.md#two-distances-from-a-lens-posterior)
+to compare the original and accelerated output files.
+
 The [previous DESI study](docs/benchmarks/development280/README.md)
 measured a 229.48× gain for constructing models and computing density
 percentiles. Direct NumPy was faster still for densities alone.

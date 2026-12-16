@@ -73,6 +73,16 @@ jobs:
           study=docs/benchmarks/development282
           PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/domain.py" | cmp - "$study/domain.json"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
+      - name: Check the lens posterior records, stock sensitivity and timing intervals
+        run: |
+          study=docs/benchmarks/development289
+          export PYTHONPATH="$PWD"
+          for script in "$study"/*.sh; do bash -n "$script"; done
+          uv run --locked --no-sync ruff check "$study"/*.py examples/lens_posterior.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/check_numerics.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Verify the lensing, Hubble and SDSS timing records
         run: |
           study=docs/benchmarks/development281

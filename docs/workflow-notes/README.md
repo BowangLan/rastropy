@@ -20,9 +20,12 @@ ledger digest and records the [supplement](../benchmarks/development264/observat
 separately.
 
 The lensing entry keeps the [first complete replay](../benchmarks/development275/README.md)
-under `controlled_replay`. The [flat model study](../benchmarks/development280/README.md)
-and [distance study](../benchmarks/development281/README.md) repeat the same
-notebook. The ledger stores paired ratios and wall times for each.
+under `controlled_replay`. The [flat model study](../benchmarks/development280/README.md),
+[distance study](../benchmarks/development281/README.md) and
+[posterior density study](../benchmarks/development289/README.md)
+repeat the same notebook. The ledger stores paired ratios and wall times
+for each. The final study also checks an ordered trace of all 53,817
+distance and likelihood triples.
 The [stock replays](../benchmarks/development281/README.md#reproducibility-across-machines)
 check how the log probabilities vary across machines. Supplemental
 catalog calculations and repeated notebook runs add no project votes.

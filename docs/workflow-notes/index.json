@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "06f7a0d6c5615c931eac38bd4391b98bc15f84a8553d257d76bf7abff4d42c7d",
+    "sha256": "5a73800607fd30444d4a6cdca73419b3961b429469f37255394dd15fc41119e5",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -236,7 +236,8 @@
     },
     "distance_replays": {
       "flat_models": "e0c00f18ec17058b7f07910255f3bcbcc2a0a47b3d44327155701a698db49534",
-      "hubble_and_angular_distances": "e47b9b4622c28d3b4b0704713c0d2d66823d728f835ca5ddc52c770b526886bf"
+      "hubble_and_angular_distances": "e47b9b4622c28d3b4b0704713c0d2d66823d728f835ca5ddc52c770b526886bf",
+      "posterior_density": "e7d19b8d2e2e6121772fffc0808b4be5c5fc1d1e486ff3cc9de1d94bded82547"
     },
     "ccd_uncertainties": {
       "path": "docs/benchmarks/development284/guide.json",

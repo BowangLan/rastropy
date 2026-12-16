@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lens posterior density and cosmography</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / current</option>
+<option value="1">Previous scopes / current</option>
+<option value="2">Stock / second stock run</option>
+</select>
+<select id="stage" aria-label="Choose complete workflows or individual stages">
+<option value="complete">Complete operations</option>
+<option value="inner">Sampling or grid computation</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Median and 95% interval</span><span>8 paired rounds · log scale · 1× is equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"phase":"complete","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":11.916800283443976,"low":11.626696389443259,"high":12.17491880450173,"decision":"Faster"},{"ratio":1.5290628935700563,"low":1.5192296779030725,"high":1.5472927325380086,"decision":"Faster"},{"ratio":1.0087695029975519,"low":0.99636761178015,"high":1.0455368114591186,"decision":"Stable"}],"seconds":{"stock":186.119430949,"control":182.6871769365,"previous":23.8533604565,"current":15.55359903},"stable":true},{"phase":"complete","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":4.924373466049339,"low":4.813597652960917,"high":5.002746010410589,"decision":"Faster"},{"ratio":1.3293904791574045,"low":1.3041052430502496,"high":1.353227960432839,"decision":"Faster"},{"ratio":1.016517158768513,"low":1.001139083543443,"high":1.0374733477986957,"decision":"Stable"}],"seconds":{"stock":0.4456829015,"control":0.436422022,"previous":0.119895859,"current":0.0902297385},"stable":true},{"phase":"complete","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":2.9864752154876295,"low":2.9405250061490507,"high":3.1437630224006163,"decision":"Faster"},{"ratio":1.726152176822068,"low":1.6361888765754962,"high":1.7589218937258309,"decision":"Faster"},{"ratio":1.0070385938336903,"low":0.9701858830523274,"high":1.0490004852429928,"decision":"Stable"}],"seconds":{"stock":0.5816649605,"control":0.571730865,"previous":0.3257752645,"current":0.187912552},"stable":true},{"phase":"complete","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":1.9384540348282837,"low":1.9134737978877248,"high":1.988576566106257,"decision":"Faster"},{"ratio":1.7649205640209864,"low":1.7439452535368982,"high":1.809397034244039,"decision":"Faster"},{"ratio":0.9953136684528818,"low":0.9784738730029461,"high":1.0156322808405926,"decision":"Stable"}],"seconds":{"stock":3.689639885,"control":3.692961362,"previous":3.354492662,"current":1.902236902},"stable":true},{"phase":"inner","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":12.012706861269209,"low":11.714605011917925,"high":12.26903814365162,"decision":"Faster"},{"ratio":1.5335938287309814,"low":1.5236334170571368,"high":1.5517418143123434,"decision":"Faster"},{"ratio":1.0087830862572171,"low":0.996428432758865,"high":1.0455610622428522,"decision":"Stable"}],"seconds":{"stock":185.9981583515,"control":182.5656213615,"previous":23.7230711615,"current":15.424939125},"stable":true},{"phase":"inner","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":9.900321489906915,"low":9.621377813313982,"high":10.061467431518237,"decision":"Faster"},{"ratio":1.8575687206523441,"low":1.8202468093075952,"high":1.9019741693254328,"decision":"Faster"},{"ratio":1.0184449787485623,"low":1.0028898837005378,"high":1.041334420692873,"decision":"Stable"}],"seconds":{"stock":0.4069797845,"control":0.3974980765,"previous":0.076189938,"current":0.0409380495},"stable":true},{"phase":"inner","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":4.277842688305013,"low":4.094997169890453,"high":4.476383538175134,"decision":"Faster"},{"ratio":2.1763556833296294,"low":2.0954938629630986,"high":2.2618928612735516,"decision":"Faster"},{"ratio":1.0131164625258058,"low":0.9690161522052737,"high":1.0552450081109477,"decision":"Unstable"}],"seconds":{"stock":0.5135244485,"control":0.5065812435,"previous":0.254070494,"current":0.116315494},"stable":false},{"phase":"inner","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":2.3168195746360807,"low":2.2796480460773583,"high":2.4003777187503252,"decision":"Faster"},{"ratio":2.0967987460542674,"low":2.0706611557716856,"high":2.1427443877034458,"decision":"Faster"},{"ratio":0.9897901805058983,"low":0.9585621845766471,"high":1.0133028218141598,"decision":"Stable"}],"seconds":{"stock":3.111268073,"control":3.1496476905,"previous":2.82530762,"current":1.3338740635},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.phase===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(j===0?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${r.task==='notebook'?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'A stable control requires the entire interval inside 0.95–1.05×. Each task uses its own runner. Compare times within a row.' :
+   el('stage').value==='complete' ?
+   'Only the notebook counts toward the 100× project goal. The other three rows include reading each observed lens file and evaluating 32 predictions. The new scope accelerates lenstronomy’s Gaussian density.' :
+   'The notebook row covers sampling. The observed lens rows start after file parsing. RXJ1131’s nested interval is inconclusive because its stock control exceeded 1.05×.'
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

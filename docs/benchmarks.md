@@ -3,6 +3,18 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Lens likelihoods and posterior sampling
+
+The [cosmography study](benchmarks/development289/README.md) runs
+the complete three-lens notebook and scans public H0LiCOW chains
+with 67,570, 500,000 and 3,626,960 samples. The
+[measurements](benchmarks/development289/REPORT.md) and
+[interactive chart](benchmarks/development289/results.html) separate
+full operations from sampling and computation. Compare the previous
+scopes with the current scopes to isolate the change to lenstronomy.
+The [stock-only replays](benchmarks/development289/NUMERICS.md)
+explain the sensitivity of log densities to numerical library settings.
+
 ## Observing schedules
 
 The [Astroplan experiment](benchmarks/development271/README.md) compares

@@ -62,3 +62,45 @@ reproduce all log densities from the unmodified scan. Compare pairs
 that differ in one setting. A reproduction establishes sufficiency
 on that host. It cannot recover the actual library choices in earlier
 jobs or identify a specific arithmetic instruction.
+
+## What changed
+
+[Runner B](https://github.com/BowangLan/rastropy/actions/runs/49879488268/job/153710929006)
+reproduced **both stock results for each lens** on one Xeon 6975P-C.
+Its [eight settings](dispatch-b.json) include both the default
+`000` and restricted `111` configurations. At `000` both libraries
+reported SkylakeX and NumPy enabled targets through AVX512_SPR.
+The full grids matched the reference process in each timing job.
+At `111` both libraries reported Haswell and NumPy reported X86_V3.
+The grids and intermediate digests matched the [local stock
+replay](dispatch-local.json) and
+[runner A](https://github.com/BowangLan/rastropy/actions/runs/49879488268/job/153710928430).
+Those [public](dispatch-a.json) and local workers already had the
+restricted defaults, so each contributed just one configuration.
+Each OpenBLAS binary had the same digest across all three hosts.
+
+All 32 Hubble constants and both distances for every prediction
+agreed byte for byte across all settings. The table compares only
+the log densities at `000` and `111` on runner B. Steps are distances
+between the binary64 encodings of finite negative values.
+
+| Lens | Values changed out of 32 | Largest absolute change | Maximum steps |
+|---|---:|---:|---:|
+| J1206 | 25 | 5.3291 × 10⁻¹⁵ | 3 |
+| RXJ1131 | 28 | 2.1316 × 10⁻¹⁴ | 12 |
+| PG 1115 | 32 | 1.9540 × 10⁻¹⁴ | 11 |
+
+Among pairs differing in one setting, changing the NumPy OpenBLAS
+core changed the fitted factor for every lens. Changing the SciPy
+OpenBLAS core preserved the factor and changed the transformed samples
+and resulting densities in every pair. Restricting NumPy CPU targets
+affected only PG 1115 and only with NumPy OpenBLAS set to Haswell.
+Both BLAS settings plus the NumPy restriction were needed to recover
+all three local grids simultaneously on this runner. These are
+stock-only differences. They give no tolerance allowance for a
+Rastropy comparison.
+
+The [numerical checker](check_numerics.py) verifies the runtime
+combinations, grid bytes, intermediate relationships, installed
+dispatch counts and the three differences above. Run from the root
+with `PYTHONPATH="$PWD" uv run --locked --no-sync python -B docs/benchmarks/development289/check_numerics.py`.
