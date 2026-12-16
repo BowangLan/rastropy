@@ -444,14 +444,18 @@ add no project votes. Neither approach passed the stock timing check.
 
 ## Solar differential rotation
 
-The [selected SunPy example](benchmarks/development229/REPORT.md) now
-runs to the end in both roles with the registered 1024² AIA image. It
-includes both solar contexts, both reprojections and the final figures.
-The comparison checks specific observables and records native dispatch.
-The measured speed is below 100×. The three sizes used for the coordinate
-components add no project votes. The previous partial original run and
-the later observations remain separate in the
-[execution ledger](workflow-notes/project-results.json).
+The [SunPy replay](benchmarks/development279/README.md) uses the original
+example and the registered 1024² AIA image. It includes both coordinate
+contexts, both reprojections and both rendered figures. Ten paired rounds
+gave 1.732× over Astropy with up to four workers and 1.514× in serial.
+The stock timing control passed. All selected observations matched
+within the run. Stock μ map hashes and some warnings varied across hosts.
+The example remains below 100×.
+
+The viewing-angle grids and the three coordinate sizes in the
+[earlier experiment](benchmarks/development229/REPORT.md) add no
+project votes. The [execution ledger](workflow-notes/project-results.json)
+keeps the previous partial original run and later observations separate.
 
 ## Detector image processing
 

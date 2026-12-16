@@ -24,6 +24,14 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Check all solar observations, timing decisions and chart
+        run: |
+          study=docs/benchmarks/development279
+          bash -n "$study/replay.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/verify_archive.py"
+          node "$study/check_chart.mjs"
       - name: Verify geometry partitions and Astropy coordinate suites
         if: matrix.python == '3.12'
         run: |

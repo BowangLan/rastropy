@@ -140,6 +140,16 @@ small inputs. Passing an example does not imply native execution.
 
 ## Measurements and parity
 
+For solar images and coordinate cubes, keep your existing Astropy imports
+and run `uv run python -m rastropy --scope geometry --audit script.py`.
+The [geometry scope](docs/solar-geometry.md) handles eligible conversions,
+rotations, longitude wrapping, norms, dot products and cross products.
+The [SunPy study](docs/benchmarks/development279/README.md) measured
+**1.73×** on a complete solar reprojection example and 1.22× to 1.28×
+on viewing-angle grids up to 16,777,216 positions. Outputs matched
+Astropy on each host. The two stock references differed in their
+viewing-angle values and some warnings.
+
 The [Fermi LAT study](docs/benchmarks/development276/README.md) checked
 624 table copies across three sizes up to 3,776,789 events. All passed
 the state and isolation checks. **All 12 speed comparisons were
