@@ -297,6 +297,15 @@ the FITS and display scopes reduced median contact sheet time from
 2.13 s to 0.56 s on a hosted CPU. The [local timings](docs/benchmarks/development296/REPORT.md)
 had unstable stock controls.
 
+For two-parameter hierArc cosmology sampling in emcee, use
+[`--scope lens-ensembles`](docs/lens-ensembles.md) on its own.
+In a [complete three-lens notebook](docs/benchmarks/development297/README.md),
+one worker reduced the median elapsed time from 134.09 s to 2.71 s.
+The paired gain was **50.17×** over stock. With four CPUs the paired
+gain was **94.84×**. Both stayed below 100×. The
+[timings](docs/benchmarks/development297/REPORT.md) also cover three
+public distance chains with up to 3.63 million samples.
+
 For repeated [flat cosmology construction](docs/cosmology.md#constructing-many-flat-models),
 use `--scope flat-models`. Add [`--scope hubble-scales`](docs/cosmology.md#lazy-hubble-quantities)
 for h, Hubble distance and Hubble time. A loop building 16,384 DESI

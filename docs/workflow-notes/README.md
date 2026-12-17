@@ -34,6 +34,12 @@ repeat the same notebook. The ledger stores paired ratios and wall times
 for each. The last two check all 53,817 density queries and results.
 The prediction study also checks all three inputs to each hyperparameter
 likelihood, including the relative distance modulus.
+The [ensemble study](../benchmarks/development297/README.md) repeats
+that notebook on one CPU and separately on four CPUs. Its five
+audit visits compare all 200 moves, including accepted walkers and
+both random states. The index pins its [raw observations](../benchmarks/development297/notebook.json)
+and [paired intervals](../benchmarks/development297/results.html).
+Only the complete single-CPU result enters the existing project vote.
 The [stock replays](../benchmarks/development281/README.md#reproducibility-across-machines)
 check how the log probabilities vary across machines. Supplemental
 catalog calculations and repeated notebook runs add no project votes.

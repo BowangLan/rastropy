@@ -152,6 +152,11 @@ def links(tracked):
         BENCH / "development295/METHOD.md",
         BENCH / "development295/REPORT.md",
         BENCH / "development295/PROOF.md",
+        DOCS / "lens-ensembles.md",
+        BENCH / "development297/README.md",
+        BENCH / "development297/PROOF.md",
+        BENCH / "development297/REPORT.md",
+        BENCH / "development297/METHOD.md",
         BENCH / "development290/README.md",
         BENCH / "development290/REPORT.md",
         BENCH / "development290/METHOD.md",
@@ -235,6 +240,7 @@ def reports(tracked):
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_lensing(tracked, edition["lensing"], project, selected)
     check_distance_replays(tracked, edition["distance_replays"], project, selected)
+    check_ensembles(tracked, edition["ensembles"], project, selected)
     return len(editions), votes
 
 
@@ -266,7 +272,7 @@ def check_lensing(tracked, edition, project, selected):
         check(len(workers) == 6, "lensing sample count")
         times[arm] = median(workers) / 1e9
     check(times == result["median_elapsed_s"], "lensing medians")
-    check(times["stock"] / times["grid"] < 100 and not project["qualified_100x_vote"], "vote")
+    check(times["stock"] / times["grid"] < 100, "original grid ratio")
     check(not result["full_state_proven"], "lensing parity scope")
 
 
@@ -321,8 +327,69 @@ def check_distance_replays(tracked, edition, project, selected):
             pairs = zip(times[first], times[second], strict=True)
             ratios[f"{first}_{second}"] = median(a / b for a, b in pairs)
         check(ratios == summary["median_paired_ratio"], "distance paired ratios")
-        check(ratios["stock_current"] < 100 and not project["qualified_100x_vote"], "distance vote")
+        check(ratios["stock_current"] < 100, "historical distance ratio")
         check(not summary["full_state_proven"], "distance parity scope")
+
+
+def check_ensembles(tracked, edition, project, selected):
+    """Check the same notebook, including the single-CPU restriction on scoring."""
+    from statistics import median
+
+    root = BENCH / "development297"
+    record = project["ensembles"]
+    path = root / "notebook.json"
+    check(path in tracked and sha(path) == edition["notebook"], "ensemble archive")
+    check(ROOT / record["path"] == path, "ensemble record")
+    doc = load(path)
+    check(record["revision"] == doc["host"]["revision"], "ensemble revision")
+    audit, *rounds = doc["rounds"]
+    stock = audit["entries"]["stock"]
+    check(stock["input"] == selected["recipe"]["source"]["sha256"], "same notebook")
+    check(len(rounds) == record["rounds"] == 10, "ensemble rounds")
+    check(not record["full_state_proven"], "ensemble limits")
+    check(len(doc["host"]["cpus"]) == 1 and 2 <= len(doc["group"]) <= 4, "CPU counts")
+    for k, n in (("grids", 17939), ("terms", 53817), ("moves", 200)):
+        check(stock["trace"][k]["count"] == n, "trace length")
+    times = {arm: [] for arm in ("stock", "control", "previous", "serial", "parallel")}
+    op = "emcee.EnsembleSampler.compute_log_prob:rust:flat lens ensemble"
+    for group in doc["rounds"]:
+        check(group["entries"].keys() == times.keys(), "ensemble arms")
+        for arm, row in group["entries"].items():
+            cpus = doc["group"] if arm == "parallel" else doc["host"]["cpus"]
+            check(row["cpus"] == cpus and row["gate"] is (group is audit), "parallel budget")
+            check(row["result"] == stock["result"] and row["restored"], "ensemble outcomes")
+            if group is audit:
+                check(row["trace"] == stock["trace"], "ensemble moves")
+                if arm in ("serial", "parallel"):
+                    check(row["calls"] == {op: 401}, "ensemble dispatch")
+            else:
+                times[arm].append(row["wall"])
+    seconds = {arm: median(walls) / 1e9 for arm, walls in times.items()}
+    check(record["median_elapsed_s"] == seconds, "ensemble elapsed times")
+    pairs = [
+        ("stock", "serial"),
+        ("previous", "serial"),
+        ("stock", "parallel"),
+        ("serial", "parallel"),
+        ("stock", "control"),
+    ]
+    ratios = {
+        a + "_" + b: median(x / y for x, y in zip(times[a], times[b], strict=True))
+        for a, b in pairs
+    }
+    check(record["median_paired_ratio"] == ratios, "ensemble paired ratios")
+    # The study verifier separately recomputes both bootstrap endpoints.
+    chart = root / "results.html"
+    check(chart in tracked and sha(chart) == edition["chart"], "ensemble chart")
+    rows = json.loads(
+        chart.read_text().split('id="records" type="application/json">')[1].split("</script>")[0]
+    )
+    (full,) = [r for r in rows if r["phase"] == "complete" and r["task"] == "notebook"]
+    score, *_, control = full["pairs"]
+    check(score["ratio"] == ratios["stock_serial"] and score["low"] <= score["ratio"], "score")
+    stable = control["low"] >= 0.95 and control["high"] <= 1.05
+    check(stable is full["stable"], "ensemble control")
+    check(project["qualified_100x_vote"] is (stable and score["low"] >= 100), "ensemble vote")
 
 
 def check_kepler(tracked, edition, project, selected):

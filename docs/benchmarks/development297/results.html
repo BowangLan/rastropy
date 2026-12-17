@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent cosmology proposals in emcee</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / one worker</option>
+<option value="1">Six scopes / one worker</option>
+<option value="2">Stock / parallel</option>
+<option value="3">One worker / parallel</option>
+<option value="4">Stock / repeat stock</option>
+</select>
+<select id="stage" aria-label="Choose complete workflows or individual stages">
+<option value="complete">Full workflow</option>
+<option value="inner">Sampling or scan after parsing</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired median and 95% interval</span><span>10 rounds · log scale · 1× means equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"phase":"complete","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":50.1707957480567,"low":48.60550020515349,"high":51.813962219567344,"decision":"Faster"},{"ratio":2.826885111664007,"low":2.7740657330799943,"high":2.9026231740412474,"decision":"Faster"},{"ratio":94.8421579292159,"low":89.97195235425991,"high":96.5680644770719,"decision":"Faster"},{"ratio":1.8971588104250032,"low":1.8497499414350134,"high":1.9101028757031142,"decision":"Faster"},{"ratio":1.00108715405523,"low":0.9529220614390883,"high":1.0197284200160839,"decision":"Stable"}],"seconds":{"stock":134.093052871,"control":135.5265231305,"previous":7.684344391,"serial":2.71078036,"parallel":1.442299735},"stable":true},{"phase":"complete","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":6.265627600424596,"low":6.23247043844462,"high":6.320146261349445,"decision":"Faster"},{"ratio":1.3667224813343721,"low":1.3440178753656888,"high":1.40373642290619,"decision":"Faster"},{"ratio":6.852500482314143,"low":6.800534321193643,"high":6.921157062010812,"decision":"Faster"},{"ratio":1.092723638973489,"low":1.085506212900224,"high":1.0989977444368775,"decision":"Faster"},{"ratio":1.0069278856520234,"low":0.9980455196384606,"high":1.0159120596334266,"decision":"Stable"}],"seconds":{"stock":0.488962762,"control":0.487381466,"previous":0.1066761275,"serial":0.0778097185,"parallel":0.0716578385},"stable":true},{"phase":"complete","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":3.558417564573424,"low":3.527844958190662,"high":3.608653328229245,"decision":"Faster"},{"ratio":1.2366904331770223,"low":1.2244912438726854,"high":1.2586091938392197,"decision":"Faster"},{"ratio":4.39532870803687,"low":4.335700100124989,"high":4.452683444606481,"decision":"Faster"},{"ratio":1.2408273091208035,"low":1.2096327326388248,"high":1.253591932555885,"decision":"Faster"},{"ratio":1.0045356034771975,"low":0.9838901498930397,"high":1.0099479585061348,"decision":"Stable"}],"seconds":{"stock":0.9151958835,"control":0.918243302,"previous":0.317737528,"serial":0.2572946085,"parallel":0.206275663},"stable":true},{"phase":"complete","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":2.236681799451308,"low":2.1481281589416352,"high":2.335132260907513,"decision":"Faster"},{"ratio":1.1685506625847095,"low":1.1424402197720331,"high":1.2135015830255562,"decision":"Faster"},{"ratio":3.370146334878376,"low":3.2904302808293187,"high":3.4428590233128036,"decision":"Faster"},{"ratio":1.4978686009451394,"low":1.4424827665718642,"high":1.5311995748664553,"decision":"Faster"},{"ratio":1.0023451209497554,"low":0.9706453893898007,"high":1.0276778466965661,"decision":"Stable"}],"seconds":{"stock":3.6517633315,"control":3.6619916115,"previous":1.879954285,"serial":1.619237226,"parallel":1.075042785},"stable":true},{"phase":"inner","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":52.05632313210103,"low":50.43454315271836,"high":53.816336363860806,"decision":"Faster"},{"ratio":2.897364086846266,"low":2.847495711669187,"high":2.978478881250701,"decision":"Faster"},{"ratio":102.03954243453799,"low":96.83760140876083,"high":104.24956121690808,"decision":"Faster"},{"ratio":1.9676315599395564,"low":1.9209887189624415,"high":1.9809549823126447,"decision":"Faster"},{"ratio":1.0010704518617997,"low":0.9528943205384193,"high":1.0196892828786432,"decision":"Stable"}],"seconds":{"stock":134.003539195,"control":135.4401795645,"previous":7.5844726355,"serial":2.6074266135,"parallel":1.334387901},"stable":true},{"phase":"inner","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":25.149108463570244,"low":25.015137019286065,"high":25.52872318286378,"decision":"Faster"},{"ratio":2.796668364020803,"low":2.7553813749823517,"high":2.910983910941855,"decision":"Faster"},{"ratio":41.65735351793562,"low":40.66779243103119,"high":42.80730045731806,"decision":"Faster"},{"ratio":1.660215284704317,"low":1.6109720705801105,"high":1.6891888942427613,"decision":"Faster"},{"ratio":1.0069735980540058,"low":0.9998008651088981,"high":1.016927146862522,"decision":"Stable"}],"seconds":{"stock":0.4449052815,"control":0.443288572,"previous":0.0495517425,"serial":0.0177084725,"parallel":0.0106713805},"stable":true},{"phase":"inner","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":5.809105078869382,"low":5.767925420638747,"high":5.90656305045602,"decision":"Faster"},{"ratio":1.4647064342616223,"low":1.4572789336286678,"high":1.5033911845977599,"decision":"Faster"},{"ratio":9.119759394272366,"low":9.0491420127351,"high":9.233516678524914,"decision":"Faster"},{"ratio":1.5661757444310305,"low":1.5482177461205424,"high":1.5873005895798449,"decision":"Faster"},{"ratio":1.0036995585133335,"low":0.9816019659163916,"high":1.0081493512979929,"decision":"Stable"}],"seconds":{"stock":0.813906844,"control":0.8145722705,"previous":0.2047051445,"serial":0.1391328665,"parallel":0.088577654},"stable":true},{"phase":"inner","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":2.8405839534711075,"low":2.805784422005168,"high":3.032583984355864,"decision":"Faster"},{"ratio":1.2886473847590287,"low":1.231196314932427,"high":1.3329114848467845,"decision":"Faster"},{"ratio":5.840465520005882,"low":5.669580351054904,"high":5.973908790860758,"decision":"Faster"},{"ratio":1.9882666754562663,"low":1.8984633542568328,"high":2.0621861661306804,"decision":"Faster"},{"ratio":1.003568440824221,"low":0.9601820640867139,"high":1.0229758900608052,"decision":"Stable"}],"seconds":{"stock":3.0985342235,"control":3.128615376,"previous":1.3487841165,"serial":1.0668764105,"parallel":0.5344742715},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','serial'],['previous','serial'],['stock','parallel'],['serial','parallel'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.phase===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min((j===0||j===2)?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max((j===0||j===2)?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==4 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${r.task==='notebook'?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  const clock = el('stage').value==='complete'
+  const cores = j===2||j===3 ? 'Parallel uses up to four CPUs. Other runs use one.' :
+      j===1 ? 'Six scopes accelerate individual calls. One worker batches proposals on the same CPU.' :
+      'Both runs use one CPU. Only the complete notebook counts toward the workflow goal.'
+  el('note').textContent= j===4 ?
+      'Two runs of the original packages. A speed claim requires the full control interval to stay within 0.95–1.05× for that timing boundary.' :
+      cores+' '+(clock ? 'The notebook includes simulation and rendering. The scans include parsing.' :
+      'The notebook row measures sampling. The scans start after file parsing.')
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

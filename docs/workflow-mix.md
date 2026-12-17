@@ -77,6 +77,13 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
+* With [independent emcee proposals](benchmarks/development297/README.md)
+  the complete notebook ran 50.171× faster on one CPU (95% interval
+  48.606–51.814×). The separate four-CPU comparison measured 94.842×
+  (89.972–96.568×). The single-CPU notebook is the scoring case.
+  Both configurations matched every recorded move in their audit.
+  The [other comparisons](benchmarks/development297/REPORT.md)
+  include the sampling stage and observed distance chains.
 * The [three-lens notebook with distance reuse inside hierArc](benchmarks/development295/README.md)
   ran 14.912× faster than stock (95% interval 14.806–15.146×) and
   1.355× faster than the five-scope configuration on the same host.

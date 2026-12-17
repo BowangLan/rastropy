@@ -630,9 +630,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "The 1.14.1 profile retains the AttributeError and a separate adapted run. With lenstronomy 1.14.0 and hierArc 1.1.2 the three-lens notebook completes without a KDE alias, including 100 walkers, both 100-step phases and the corner plot.",
-      "parity": "All 36 processes in each distance study match the stock observations within the job. The six-scope audit checks all three likelihood inputs as well as the density query and result. A separate two-process replay compares against local stock. Stock log probabilities and moduli may differ across machines. Full object state remains unverified.",
-      "native_dispatch": "The six-scope audit recorded 17,939 native model constructions, Hubble distances and grids each. The hierArc scope made 53,817 native predictions in place of 215,268 single and 53,817 paired angular queries. The density scope made 3 preparations and 53,814 reuses. Four scopes target downstream packages.",
-      "end_to_end_speed": "Stock divided by six scopes measured 14.912× [14.806, 15.146]. Five divided by six scopes measured 1.355× [1.339, 1.371]. Stock divided by control measured 1.001× [0.996, 1.008]. The control passed. The earlier five-scope study gave 11.917× over its stock. DESI, SDSS and H0LiCOW scans add no votes.",
+      "parity": "All 55 ensemble visits matched stock on the saved observations. The five audits compared the grids, lens terms, 200 accepted-mask and chain transitions, move RNG and global RNG. Cross-machine rounding and hidden state remain outside the guarantee.",
+      "native_dispatch": "The serial and parallel audits each dispatched 401 emcee calls, evaluating 17,939 in-bounds proposals and 53,817 density terms. The separate comparison arm used six existing scopes. These are alternative ways to accelerate one downstream notebook.",
+      "end_to_end_speed": "Stock divided by one ensemble worker measured 50.171× [48.606, 51.814]. Six scopes divided by one worker measured 2.827× [2.774, 2.903]. Stock divided by the control measured 1.001× [0.953, 1.020]. The control was stable. The separate parallel ratio over stock was 94.842× [89.972, 96.568]. Only the complete single-CPU notebook can earn the existing project vote.",
       "qualified_100x_vote": false,
       "supplement": "docs/benchmarks/development264/lensing/README.md",
       "controlled_replay": {
@@ -713,6 +713,26 @@
             "previous_current": 1.355193425027812,
             "stock_control": 1.0014466099024641
           }
+        }
+      },
+      "ensembles": {
+        "path": "docs/benchmarks/development297/notebook.json",
+        "revision": "f0067405a0f7fbc92a796552782e89fca384c42c",
+        "rounds": 10,
+        "full_state_proven": false,
+        "median_elapsed_s": {
+          "stock": 134.093052871,
+          "control": 135.5265231305,
+          "previous": 7.684344391,
+          "serial": 2.71078036,
+          "parallel": 1.442299735
+        },
+        "median_paired_ratio": {
+          "stock_serial": 50.1707957480567,
+          "previous_serial": 2.826885111664007,
+          "stock_parallel": 94.8421579292159,
+          "serial_parallel": 1.8971588104250032,
+          "stock_control": 1.00108715405523
         }
       }
     }

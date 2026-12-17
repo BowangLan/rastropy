@@ -14,6 +14,14 @@ Astropy's full-resolution FITS-to-PNG converter. See the [timing tables](benchma
 
 ## Strong lens predictions and cosmological sampling
 
+The [emcee study](benchmarks/development297/README.md) compares a
+batch of independent cosmology proposals with stock and six individual
+accelerators. The [report](benchmarks/development297/REPORT.md) includes
+single-CPU and four-CPU timings, CPU cost, memory and the 100× budget
+for each stage. The [verification guide](benchmarks/development297/PROOF.md)
+distinguishes the arithmetic proofs from the 200 observed sampler
+transitions and the stock rounding differences across machines.
+
 The [hierArc study](benchmarks/development295/README.md) times a
 three-lens notebook and three scans of published H0LiCOW chains with
 67,570 to 3,626,960 samples. The [report](benchmarks/development295/REPORT.md)
