@@ -68,6 +68,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_time_scales",
     "accelerate_time_strings",
     "accelerate_transit_search",
+    "accelerate_wcs_headers",
     "capture_dispatch",
     "reuse_density_units",
     "reuse_ephemerides",
@@ -460,6 +461,13 @@ def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=
     from .wcs._mapping import MappingScope
 
     return MappingScope(reproject, max_bytes, max_entries)
+
+
+def accelerate_wcs_headers():
+    """Prepare standard celestial FITS headers and SIP arrays before WCSLIB calls."""
+    from .wcs._header import scope
+
+    return scope()
 
 
 def reuse_wcs_transforms(*, max_bytes=640 * 2**20, max_entries=64):

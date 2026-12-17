@@ -93,6 +93,7 @@ mod unit_text;
 mod vincenty;
 mod wcs;
 mod wcs_cache;
+mod wcs_header;
 mod wcs_sample;
 
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
@@ -693,6 +694,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
+    module.add_function(wrap_pyfunction!(wcs_header::wcs_header, module)?)?;
     module.add_function(wrap_pyfunction!(fits_columns::fits_column_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_image_sum, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_pixels, module)?)?;

@@ -12,6 +12,8 @@ from rastropy._compat import cache_loaded_aliases as _cache_aliases
 from rastropy._config import acceleration_enabled as _enabled
 from rastropy._config import record_dispatch as _record
 
+from . import _header
+
 _cache_aliases(_reference)
 __all__ = [name for name in dir(_reference) if not name.startswith("_")]
 _DEFAULT_ERR = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}
@@ -126,9 +128,11 @@ def __dir__():
 class WCS(_ReferenceWCS):
     """WCS subclass retaining WCSLIB parsing/state and guarded TAN operations.
 
-    Public argument conversion and distortion iteration remain inherited. Only
-    plain two-axis RA/DEC TAN numerical batches can use native execution.
+    Supported image and SIP headers use Rust card preparation. WCSLIB
+    retains the projection and Astropy retains distortion iteration.
     """
+
+    __init__ = _header.local_init
 
     def __deepcopy__(self, memo):
         from rastropy._frame_copy import copy_wcs

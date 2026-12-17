@@ -263,6 +263,7 @@ def native_cases():
             ],
         ),
         (_native.fits_cards, [b"SIMPLE  = T".ljust(80)]),
+        (_native.wcs_header, [b"SIMPLE  = T".ljust(80)]),
         (_native.fits_column_cards, [b"TTYPE1  = 'X'".ljust(80) + b"TFORM1  = 'D'".ljust(80), 1]),
         (_native.stack_bytes, [[np.arange(32, dtype=np.uint8)] * 2, 4]),
         (_native.stack_array, [[np.arange(32, dtype=np.uint8)] * 2, [True, False], "f", (16,)]),

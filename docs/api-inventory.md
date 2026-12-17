@@ -33,7 +33,7 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 40 P rows and 21 R rows in this deliberately selected list.
+There are 42 G rows, 41 P rows and 20 R rows in this deliberately selected list.
 The sampled and binned time-series constructors now use one shared
 [order check](benchmarks/development303/README.md) when building a new
 time index. Both retain reference class identity and metadata. Neither
@@ -234,8 +234,9 @@ population-coverage claim.
 
 ## WCS — 7 entries
 
-The public WCS is a local subclass; WCSLIB parameters, header parsing, metadata
-and its compiled extension remain reference facilities. Bounded ordinary 2D
+The public WCS is a local subclass. Rust can prepare selected image headers
+and SIP coefficients. Astropy and WCSLIB still interpret the core keywords,
+manage metadata and apply distortions. Bounded ordinary 2D
 RA/DEC TAN vector operations now use fused Rust geometry. The
 [WCS contract](wcs.md) and [differential tests](../tests/test_wcs.py) include
 mutable state, raw angle outputs, exact errors, distortion fallback and the
@@ -251,7 +252,7 @@ stay the same.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 51 | `wcs.WCS(...)` | R | Local subclass retains reference parser/WCSLIB object; no independent header or distortion parser. |
+| 51 | `wcs.WCS(...)` | P | [Header preparation](benchmarks/development304/METHOD.md) for standard 2D TAN, SIN and TAN-SIP images. Both core WCSLIB parses and Astropy's Sip object remain. |
 | 52 | `WCS.all_pix2world` | G |≥8,192 finite float64 points, standard 2D TAN/degree geometry, bounded linear scales and field; per-call current WCSLIB coefficients. Sensitive/projection/distortion cases delegate. |
 | 53 | `WCS.all_world2pix` | G | Corresponding guarded inverse with stricter minimum-scale domain; SIP iteration and NoConvergence state remain reference. |
 | 54 | `WCS.pixel_to_world` | P | Inherited high-level object construction can consume a guarded native TAN value transform; reference coordinate classes preserved. |

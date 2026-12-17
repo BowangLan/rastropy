@@ -153,6 +153,17 @@ def _cached(value, memo):
     return result
 
 
+def _original_wcs_constructor(cls):
+    if WCS.__init__ is not _WCS_INIT:
+        return False
+    if cls.__init__ is _WCS_INIT:
+        return True
+    from .wcs import WCS as LocalWCS
+    from .wcs import _header
+
+    return cls is LocalWCS and cls.__init__ is _header.local_init and _header._INIT is _WCS_INIT
+
+
 def copy_wcs(x, memo, cls):
     """Skip only the temporary blank two-axis WCS which the reference discards."""
     if (
@@ -163,7 +174,7 @@ def copy_wcs(x, memo, cls):
         or cls.__new__ is not _WCS_NEW
         or cls.__setattr__ is not object.__setattr__
         or cls.__getattribute__ is not object.__getattribute__
-        or cls.__init__ is not _WCS_INIT
+        or not _original_wcs_constructor(cls)
         or getattr(_WCS_INIT, "__module__", None) != _wcs.__name__
         or getattr(_WCS_FIX, "__module__", None) != _wcs.__name__
         or getattr(_WCS_COPY, "__module__", None) != _wcs.__name__
