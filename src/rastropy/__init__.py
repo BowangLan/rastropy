@@ -21,6 +21,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
     "accelerate_blocks",
+    "accelerate_cutouts",
     "accelerate_ccdproc",
     "accelerate_biweight",
     "accelerate_column_sort",
@@ -146,6 +147,18 @@ def accelerate_table_sort():
     from .table._sort import SortScope
 
     return SortScope()
+
+
+def accelerate_cutouts(*, photutils=False):
+    """Use Rust for Astropy's 2D overlap geometry on the main thread.
+
+    With photutils=True also accelerate Centroid of Mass measurements
+    through photutils.centroids.centroid_sources in the tested runtime.
+    Enter before importing that function by name.
+    """
+    from .nddata.utils import _scope
+
+    return _scope(photutils)
 
 
 def accelerate_blocks():

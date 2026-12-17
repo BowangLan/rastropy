@@ -11,6 +11,7 @@ mod coordinates;
 mod cosmology;
 mod cosmology_realization;
 mod cube_moments;
+mod cutouts;
 mod default_mean;
 mod distance_scales;
 mod ecsv;
@@ -557,6 +558,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_xy, module)?)?;
     module.add_function(wrap_pyfunction!(quadrature::gaussian_nodes, module)?)?;
     module.add_function(wrap_pyfunction!(quadrature::gaussian_integrals, module)?)?;
+    module.add_function(wrap_pyfunction!(cutouts::stamp_intervals, module)?)?;
+    module.add_function(wrap_pyfunction!(cutouts::centroid_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;

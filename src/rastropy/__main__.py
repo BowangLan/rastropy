@@ -24,6 +24,7 @@ SCOPES.update(
     {
         "tables-aggregate": ("accelerate_tables", {"aggregate": True}),
         "photutils-gaussians": ("accelerate_gaussians", {"photutils": True}),
+        "photutils-centroids": ("accelerate_cutouts", {"photutils": True}),
         "reproject": ("reuse_pixel_mappings", {"reproject": True}),
         "reproject-mappings": (
             "accelerate_pixel_mappings",
