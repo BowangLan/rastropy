@@ -9,6 +9,13 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [unit parsing comparison](../benchmarks/development299/README.md)
+adds a replay of the same Lightkurve program on one CPU. The ledger
+preserves the earlier grid measurements and records the
+[new process timings](../benchmarks/development299/kepler.json)
+separately. The loading cell, the two searches, the table reads and
+the individual parsing measurements earn no additional votes.
+
 The [parallel M17 replay](../benchmarks/development290/README.md)
 and [FITS sampling study](../benchmarks/development291/README.md)
 share one Reproject entry. Only the eight-tile guide contributes to

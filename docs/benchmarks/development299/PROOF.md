@@ -108,10 +108,25 @@ accepted expressions directly with the unmodified parser using a fixed
 seed. Of 10,000 generated attempts, 4,155 Generic and 2,646 FITS were
 accepted and matched. Rejected generated attempts contribute no matches.
 During development the generator exposed the ambiguous `1 (` prefix.
-The exclusion has a regression test. [upstream.py](upstream.py) runs
-Astropy's format, aliases, units and structured-unit suites both ways.
-On the locked local environment each had 1,384 passes, two skips and
-one expected failure.
+The exclusion has a regression test.
+
+A second check takes **every name** in each default registry and forms
+a ratio, a scaled inverse square, a grouped product with division and
+a power of −99. The 4,655 Generic names produced 16,696 accepted
+expressions and the 766 FITS names produced 2,976. Every acceptance
+matched the unmodified parser. The other 2,012 attempts comprise 892
+syntax declines and 1,120 lookup declines. These samples can overlap
+the generated examples. See the [exact counts](grammar.txt).
+
+[upstream.py](upstream.py) runs
+all twenty of Astropy's unit test modules in separate stock and scoped
+processes. On the locked local environment each had 3,823 passes, 23
+skips and three expected failures. The test IDs, setup, call and teardown
+outcomes and expected-failure flags matched exactly. The accelerated
+run included 261 Generic recognitions, ten FITS recognitions and 622
+suggestions, of which 590 reused a previous result. The upstream
+comparison checks test outcomes. It does not compare warning messages
+from the entire suite or imply coverage of the skipped tests.
 
 There is no exhaustive proof of grammar inclusion, Python exception
 equivalence, descriptor changes or the native bindings. Private PLY

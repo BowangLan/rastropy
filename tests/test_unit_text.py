@@ -10,7 +10,10 @@ from pathlib import Path
 
 import astropy
 import astropy.units as u
+import numpy as np
 import pytest
+from astropy.io import fits
+from astropy.table import Table
 from astropy.units.format import FITS, Generic
 
 import rastropy as rt
@@ -341,3 +344,54 @@ def test_suggestion_cache_capacity_and_expiration():
     with u.set_enabled_units([u.m]), rt.accelerate_unit_parsing(), rt.capture_dispatch() as calls:
         assert Generic._did_you_mean_units("unknown0") == ""
         assert calls[("units.suggest", "rust", "character bound")] == 1
+
+
+@pytest.mark.parametrize("strict", ["warn", "silent", "raise"])
+def test_fits_reader_preserves_units_masks_and_failure_order(tmp_path, strict):
+    path = tmp_path / "photometry.fits"
+    # The two nonstandard spellings also occur in the public Kepler files.
+    names = ["SPEED", "FLUX", "FLUX_ERR", "X"]
+    columns = [
+        fits.Column(name=name, format="D", unit=unit, array=[0.0, -0.0, np.nan, 1.25])
+        for name, unit in zip(names, ["km / s", "e-/s", "e-/s", "pixels"], strict=True)
+    ]
+    hdu = fits.BinTableHDU.from_columns(columns)
+    hdu.header["OBJECT"] = "trial"
+    hdu.writeto(path)
+    before = path.read_bytes()
+
+    def read():
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            try:
+                table = Table.read(path, hdu=1, unit_parse_strict=strict)
+            except ValueError as error:
+                assert strict == "raise"
+                result = type(error), str(error), type(error.__cause__)
+            else:
+                assert strict != "raise" and table.colnames == names
+                assert table["SPEED"].unit == u.km / u.s
+                assert all(type(table[k].unit) is u.UnrecognizedUnit for k in names[1:])
+                result = (
+                    type(table),
+                    table.meta,
+                    [
+                        (
+                            type(c),
+                            c.dtype,
+                            snapshot(c.unit),
+                            np.asarray(c).tobytes(),
+                            np.ma.getmaskarray(c).tobytes(),
+                        )
+                        for c in table.columns.values()
+                    ],
+                )
+            assert len(seen) == (3 if strict == "warn" else 0)
+            return result, [(w.category, str(w.message), w.filename, w.lineno) for w in seen]
+
+    expected = read()
+    with rt.capture_dispatch() as calls, rt.accelerate_unit_parsing():
+        assert read() == read() == expected
+        assert calls[("units.parse", "rust", "fits")] == 2
+        assert calls[("units.suggest", "rust", "same registry")] >= 1
+    assert path.read_bytes() == before

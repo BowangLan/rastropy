@@ -25,6 +25,14 @@ checks can be run from a clean clone.
 
 ## Changes in brightness
 
+In the [unit parsing replay](benchmarks/development299/README.md), all 17
+cells of the original Lightkurve notebook ran in 19.009 seconds at the
+median, against 34.088 seconds for stock. The median paired speedup
+was 1.801×. Enabling unit parsing on top of transit search, clipping
+and binning had an inconclusive incremental effect. All 36 processes
+agreed on the selected observations on that host. Earlier hosts had
+different stock digests. Lightkurve still contributes no 100× vote.
+
 The [Kepler-69 analysis](benchmarks/development293/README.md) uses
 the same star as the selected Lightkurve tutorial. It fits Gaussian
 Bayesian Blocks to differential flux. Reading all 17 quarters through

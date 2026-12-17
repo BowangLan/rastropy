@@ -30,6 +30,11 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        DOCS / "unit-parsing.md",
+        BENCH / "development299/README.md",
+        BENCH / "development299/PROOF.md",
+        BENCH / "development299/REPORT.md",
+        BENCH / "development299/METHOD.md",
         DOCS / "workflow-mix.md",
         DOCS / "time-scales.md",
         ROOT / "README.md",
@@ -481,7 +486,40 @@ def check_kepler(tracked, edition, project, selected):
     ):
         ratio = median(g["stock"][clock] / g[arm][clock] for g in timed)
         check(ratio == grid[key], f"Kepler {key}")
-    check(not project["qualified_100x_vote"], "Kepler vote")
+    units = project["unit_replay"]
+    path = BENCH / "development299/kepler.json"
+    check(path in tracked and ROOT / units["measurements"] == path, "Kepler unit archive")
+    check(sha(path) == edition["unit_sha256"], "Kepler unit digest")
+    data = load(path)
+    check(data["complete"] and data["task"] == "kepler", "Kepler unit study")
+    check(data["host"]["revision"] == units["timed_commit"], "Kepler unit revision")
+    check(data["native"]["current"] == data["native"]["previous"], "Kepler unit build")
+    groups = data["rounds"]
+    check([g["index"] for g in groups] == list(range(9)), "Kepler unit rounds")
+    check(units["rounds"] == len(groups) - 1, "Kepler unit validation round")
+    for i, group in enumerate(groups):
+        samples = group["samples"]
+        check(set(samples) == {"stock", "control", "previous", "current"}, "Kepler unit arms")
+        check(len({s["observation"] for s in samples.values()}) == 1, "Kepler unit state")
+        check(len(group["checks"]) == 4, "Kepler unit comparisons")
+        for item in group["checks"].values():
+            check(item["selected_observations_match"], "Kepler unit comparison")
+            check(item["inline_pngs_reference"] == 9 and not item["full_state_proven"], "scope")
+        check(group["unit_parsing"]["restored"], "Kepler unit scope")
+        counts = group["unit_parsing"]["counts"]
+        check(counts == (units["validation_dispatch"] if i == 0 else {}), "Kepler unit audit")
+    check(units["validation_dispatch"]["units.parse|rust|generic"] > 0, "Kepler parser")
+    timed = [g["samples"] for g in groups[1:]]
+    times = {k: median(g[k]["elapsed_ns"] for g in timed) / 1e9 for k in timed[0]}
+    check(times == units["median_process_s"], "Kepler unit clock")
+    for key, numerator, denominator in (
+        ("paired_ratio", "stock", "current"),
+        ("incremental_ratio", "previous", "current"),
+        ("control_ratio", "stock", "control"),
+    ):
+        ratio = median(g[numerator]["elapsed_ns"] / g[denominator]["elapsed_ns"] for g in timed)
+        check(ratio == units[key], f"Kepler unit {key}")
+    check(units["paired_ratio"] < 100 and not project["qualified_100x_vote"], "Kepler vote")
 
 
 def check_astroplan(tracked, edition, project, selected):

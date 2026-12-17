@@ -36,9 +36,14 @@ jobs:
           uv run --locked --no-sync ruff check "$study"/*.py
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/grammar.py" | cmp - "$study/grammar.txt"
+          outcomes=$(mktemp -d)
           for arm in stock scope; do
-            uv run --locked --no-sync python -B "$study/upstream.py" "$arm"
+            uv run --locked --no-sync python -B "$study/upstream.py" "$arm" "$outcomes/$arm.json"
           done
+          cmp "$outcomes/stock.json" "$outcomes/scope.json"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/reporting.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Compare Astropy FITS tables and check Kepler and HESS measurements
         if: matrix.python == '3.12'
         run: |

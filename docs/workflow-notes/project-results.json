@@ -459,8 +459,8 @@
       "population_weight": null,
       "scientific_execution": "All 17 original cells ran offline in 36 processes using a saved query and 17 Kepler products.",
       "parity": "Selected outputs, scientific state, warnings and nine inline plots matched. Full state remains unproved.",
-      "native_dispatch": "Both 10,000-period likelihood searches used Rust in each accelerated replay. The scope restored the Astropy binding.",
-      "end_to_end_speed": "The median paired process ratio was 1.756x across eight measured rounds. The control interval stayed within 5%. The notebook remains below 100x.",
+      "native_dispatch": "Both 10,000-period likelihood searches used Rust in each accelerated replay. The new validation visit also recorded 108 native unit parses and 153 accelerated suggestions. Both scopes restored their Astropy bindings.",
+      "end_to_end_speed": "The grid replay measured 1.756×. The unit parsing replay measured 1.801× (1.779–1.807) over stock across eight paired rounds. The stock control was 1.001× (0.994–1.005). The notebook remains below 100×.",
       "qualified_100x_vote": false,
       "historical_replay": {
         "scientific_execution": "all 17 original cells completed offline with original Astropy and both corrected development and wheel candidates",
@@ -492,6 +492,26 @@
         "paired_ratio": 1.7562697468791608,
         "control_ratio": 0.998351561268211,
         "search_cells_ratio": 5.95971882868762
+      },
+      "unit_replay": {
+        "measurements": "docs/benchmarks/development299/kepler.json",
+        "timed_commit": "12278a06d96f08132df250e26a05e3b818fc6f0c",
+        "rounds": 8,
+        "median_process_s": {
+          "stock": 34.088475412,
+          "control": 34.023628219,
+          "previous": 19.015369945,
+          "current": 19.00865857
+        },
+        "paired_ratio": 1.8005511682904718,
+        "incremental_ratio": 0.9992299032133083,
+        "control_ratio": 1.000628589446117,
+        "validation_dispatch": {
+          "units.parse|astropy|reference": 153,
+          "units.parse|rust|generic": 108,
+          "units.suggest|rust|character bound": 3,
+          "units.suggest|rust|same registry": 150
+        }
       }
     },
     {

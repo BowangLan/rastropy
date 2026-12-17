@@ -1,6 +1,7 @@
 """Exercise the recognizer's acceptances against Astropy's unmodified parser."""
 
 import random
+import warnings
 
 from astropy.units.format import FITS, Generic
 
@@ -84,7 +85,52 @@ def exercise(r, cls):
         raise AssertionError("empty domain")
 
 
+def outcome(operation):
+    with warnings.catch_warnings(record=True) as messages:
+        warnings.simplefilter("always")
+        try:
+            value = operation()
+        except Exception as error:
+            result = type(error), str(error)
+        else:
+            result = observe(value) if value is not None else None
+        return result, [(w.category, str(w.message), w.filename, w.lineno) for w in messages]
+
+
+def sweep(cls):
+    accepted = grammar = lookup = 0
+    names = sorted(cls._units)
+    scale = "1e-17 " if cls is Generic else "10**(-17) "
+    for name in names:
+        for text in (
+            name + "2 / s",
+            scale + name + "^-2",
+            "(s * " + name + " * m) / (cm s)",
+            name + "**(-99)",
+        ):
+            syntax = _native.unit_expression(text, cls is FITS)
+            if syntax is None:
+                grammar += 1
+                continue
+            actual = outcome(lambda expr=syntax: _unit_text._evaluate(cls, expr))
+            if actual[0] is None:
+                lookup += 1
+                continue
+            expected = outcome(lambda word=text: cls.parse(word))
+            if actual != expected:
+                raise AssertionError((cls.name, text, actual, expected))
+            accepted += 1
+    print(
+        f"{cls.name} {len(names)} names, {accepted} matched, "
+        f"{grammar} grammar declines, {lookup} lookup declines"
+    )
+    if accepted == 0 or accepted + grammar + lookup != 4 * len(names):
+        raise AssertionError("incomplete registry sweep")
+
+
 if __name__ == "__main__":
     generator = random.Random(2992026)
     for fmt in (Generic, FITS):
         exercise(generator, fmt)
+    for fmt in (Generic, FITS):
+        sweep(fmt)

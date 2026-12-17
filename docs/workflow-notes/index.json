@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "77912eff86112faeb78d307ecc5e32d69a19e8ad5f1b4cb09550bbba4b233347",
+    "sha256": "0ed74668ff46b9a94470894991ad7a9b1eda9bc3eac78d14a5f35c8ab0502836",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -225,7 +225,8 @@
       "path": "docs/benchmarks/development272/measurements.json",
       "sha256": "d9cb9cf5888516d62937eac18cfbc211e705189812d2c61bb385350747768b36",
       "individual_sha256": "b4c6b8b694b79785c3d38f9773016177dbdafcce9414c00ceefdb1ec8be96f4f",
-      "grid_sha256": "f86b3b9ecbd419aa5bfd4f54b8e48c205acb0c5f37be931419e58e769fd822e9"
+      "grid_sha256": "f86b3b9ecbd419aa5bfd4f54b8e48c205acb0c5f37be931419e58e769fd822e9",
+      "unit_sha256": "4ffd17e4094cfb1307ca696acaaf115edd92f1c3314260b1974d3f898819891e"
     },
     "lensing": {
       "notebook.json": "6794e90b8a4bbfcfbb2c4d6e8e0703ea807e24d192b56a0481f156f8529ba0e8",

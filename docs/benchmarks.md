@@ -3,6 +3,16 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Unit parsing and FITS metadata
+
+The [unit study](benchmarks/development299/README.md) tests 102 examples
+from downstream source code, one to 17 real Kepler files and the full
+546,856-row SDSS DR12Q superset. Its [report](benchmarks/development299/REPORT.md)
+compares the complete Lightkurve transit notebook with two stock runs
+and the same release with the unit scope off. The
+[proof obligations](benchmarks/development299/PROOF.md) cover the
+suggestion filter, registry changes and limits of the grammar.
+
 ## Display intervals on full detector frames
 
 The [Palomar and Photutils experiment](benchmarks/development296/README.md)

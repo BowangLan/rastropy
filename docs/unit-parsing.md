@@ -47,6 +47,11 @@ Custom units, fractional exponents and unsupported formats can go through
 Astropy. Changes to enabled names between calls are respected. There is
 no cache of parsed units.
 
+In the [paired study](benchmarks/development299/REPORT.md), reading 17
+Kepler FITS tables took 340 ms with the scope and 388 ms without it.
+The SDSS read and the incremental effect on the full Lightkurve notebook
+were inconclusive.
+
 Read the [contract and proof obligations](benchmarks/development299/PROOF.md)
 for exact limits and the [experiment design](benchmarks/development299/METHOD.md)
 for the workloads. The [survey of downstream callers](benchmarks/development229/SURVEY.md)

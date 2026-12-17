@@ -1,2 +1,4 @@
 generic 4155 accepted of 5000, all match
 fits 2646 accepted of 5000, all match
+generic 4655 names, 16696 matched, 888 grammar declines, 1036 lookup declines
+fits 766 names, 2976 matched, 4 grammar declines, 84 lookup declines
