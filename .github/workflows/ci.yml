@@ -27,6 +27,18 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify unit parsing against Astropy and check the candidate filter bounds
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development299
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/grammar.py" | cmp - "$study/grammar.txt"
+          for arm in stock scope; do
+            uv run --locked --no-sync python -B "$study/upstream.py" "$arm"
+          done
       - name: Compare Astropy FITS tables and check Kepler and HESS measurements
         if: matrix.python == '3.12'
         run: |

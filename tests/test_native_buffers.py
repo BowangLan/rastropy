@@ -475,6 +475,9 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "day_scalar",  # Three floats and an operation code.
         "LensWorkers",  # Only the worker count.
         "UnitNamespace",  # Only accepts dicts, as checked below.
+        "unit_candidates",  # Text and a list of lowercased names.
+        "unit_expression",  # Text and a format flag.
+        "unit_keys_match",  # Two tuples, compared by object identity.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
@@ -487,6 +490,22 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+@pytest.mark.parametrize(
+    "function,arguments",
+    [
+        (_native.unit_candidates, ("ms", ["m", "s"])),
+        (_native.unit_expression, ("m / s", False)),
+        (_native.unit_keys_match, (("m", "s"), ("s", "m"))),
+    ],
+)
+@pytest.mark.parametrize("position", [0, 1])
+def test_unit_text_bindings_reject_array_arguments(function, arguments, position):
+    args = list(arguments)
+    args[position] = unaligned(np.arange(16, dtype=np.float64))
+    with pytest.raises(TypeError):
+        function(*args)
 
 
 @pytest.mark.parametrize("position", range(4))

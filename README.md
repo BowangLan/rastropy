@@ -364,6 +364,11 @@ The [ten-project results](docs/workflow-notes/project-results.json)
 keep both the original dependency failure and the later qualifying
 lensing result with compatible versions.
 
+For compound unit strings or repeated FITS unit warnings, use
+[`rastropy.accelerate_unit_parsing()`](docs/unit-parsing.md) around
+the loop, or run `uv run python -m rastropy --scope unit-parsing --audit analysis.py`.
+The scope preserves Astropy's `Unit` class and reads the live registry on every parse.
+
 When a solver keeps constructing equivalent units, wrap its loop in
 [`rastropy.reuse_unit_systems()`](docs/unit-systems.md). This reuses Astropy's
 SI and CGS searches and keeps its quantity arithmetic. See the

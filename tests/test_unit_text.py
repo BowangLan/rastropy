@@ -271,3 +271,73 @@ def test_scope_backend_disable_thread_and_unwind(monkeypatch):
     assert Generic._do_parse == original
     with rt.accelerate_unit_parsing():
         assert Generic._do_parse == original
+
+
+@pytest.mark.parametrize(
+    "text,fmt", [("pixels", "fits"), ("kilomters", "generic"), ("m/s/kg", "generic")]
+)
+def test_warning_promoted_to_error_on_repeated_calls(text, fmt):
+    def failure():
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            with pytest.raises(u.UnitsWarning) as raised:
+                u.Unit(text, format=fmt, parse_strict="warn")
+        error = raised.value
+        return type(error), error.args, type(error.__cause__), type(error.__context__)
+
+    expected = failure()
+    with rt.accelerate_unit_parsing(), rt.capture_dispatch() as calls:
+        assert failure() == failure() == expected
+        if text != "m/s/kg":
+            assert calls[("units.suggest", "rust", "same registry")] == 1
+
+
+def test_disabled_name_changes_a_compound_unit_and_restores_it():
+    original = observe("m / s", "generic")
+    with u.set_enabled_units([u.m]):
+        missing = observe("m / s", "generic")
+    assert missing[0][0] is ValueError
+    with rt.accelerate_unit_parsing(), rt.capture_dispatch() as calls:
+        assert observe("m / s", "generic") == original
+        with u.set_enabled_units([u.m]):
+            assert observe("m / s", "generic") == missing
+            # FITS has its own registry even when Generic cannot see the second.
+            assert u.Unit("m / s", format="fits") == u.m / u.s
+        assert observe("m / s", "generic") == original
+        assert calls[("units.parse", "rust", "generic")] == 2
+        assert calls[("units.parse", "rust", "fits")] == 1
+        assert calls[("units.parse", "astropy", "reference")] == 1
+
+
+def test_scope_releases_changed_bindings_without_overwriting_them(monkeypatch):
+    inherited = Generic._do_parse
+    with monkeypatch.context() as patch:
+        # Install and remove the replacement ourselves because the inherited
+        # descriptor must be visible again after the test.
+        with rt.accelerate_unit_parsing():
+            replacement = classmethod(inherited.__func__)
+            Generic._do_parse = replacement
+        try:
+            assert vars(Generic)["_do_parse"] is replacement
+            with rt.accelerate_unit_parsing():
+                assert vars(Generic)["_do_parse"] is replacement
+        finally:
+            del Generic._do_parse
+        patch.setattr(astropy, "__version__", "future")
+        with rt.accelerate_unit_parsing():
+            assert "_do_parse" not in vars(Generic)
+
+
+def test_suggestion_cache_capacity_and_expiration():
+    with rt.accelerate_unit_parsing(), rt.capture_dispatch() as calls:
+        # A small registry makes filling the bounded cache cheap.
+        with u.set_enabled_units([u.m]):
+            for i in range(129):
+                assert Generic._did_you_mean_units(f"unknown{i}") == ""
+            assert Generic._did_you_mean_units("unknown0") == ""
+            assert Generic._did_you_mean_units("unknown128") == ""
+            assert calls[("units.suggest", "rust", "same registry")] == 1
+            assert calls[("units.suggest", "rust", "character bound")] == 130
+    with u.set_enabled_units([u.m]), rt.accelerate_unit_parsing(), rt.capture_dispatch() as calls:
+        assert Generic._did_you_mean_units("unknown0") == ""
+        assert calls[("units.suggest", "rust", "character bound")] == 1

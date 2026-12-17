@@ -33,7 +33,7 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 34 P rows and 27 R rows in this deliberately selected list.
+There are 42 G rows, 35 P rows and 26 R rows in this deliberately selected list.
 Those are inventory counts, not accelerated-workflow coverage percentages.
 Native paths are numerical implementations with empirical differential evidence;
 none acquires a formal proof of full Astropy equivalence from this inventory.
@@ -74,7 +74,7 @@ not independently test every equivalency, constant, dtype or registry mutation.
 | 1 | `units.Quantity` | G | [Scoped collection of float32/64 measurements](quantity-collection.md) on the shared class. Other construction stays with Astropy. |
 | 2 | `Quantity.to` | P | [Spectral conversions](spectral-units.md) can reach Rust through the shared unit converter. Quantity view creation, metadata and ordinary unit changes stay with Astropy. |
 | 3 | `Quantity.to_value` | P | The same numerical path after reference equivalency resolution. Same-unit views and other equivalencies stay with Astropy. |
-| 4 | `units.Unit` | R | Parsing/custom-unit/error checks; no independently implemented parser. |
+| 4 | `units.Unit` | P | [Scoped parsing](unit-parsing.md) recognizes bounded expressions and prunes spelling suggestions. Astropy retains construction, registry lookup, arithmetic and errors. |
 | 5 | `units.spectral` | R | The factory and cached equivalencies remain Astropy's. [Tests](../tests/test_spectral.py) cover both directions of all ten pairs. |
 | 6 | `units.spectral_density` | R | The original factory builds the equivalencies. The [DESI benchmark](benchmarks/development234/REPORT.md) measures their use. |
 | 7 | `units.dimensionless_angles` | R | No dedicated workflow benchmark or differential grid. |
