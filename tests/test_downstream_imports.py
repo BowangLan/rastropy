@@ -74,6 +74,7 @@ def test_all_available_pinned_imports_resolve_in_fresh_process(tmp_path):
         ("astropy", "nddata"),
         ("astropy.nddata", None),
         ("astropy.nddata", "block_replicate"),
+        ("astropy.nddata.utils", "overlap_slices"),
         ("astropy.table", "vstack"),
         ("astropy.coordinates", "get_sun"),
         ("astropy.coordinates", "get_body"),

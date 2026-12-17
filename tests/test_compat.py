@@ -26,6 +26,7 @@ from rastropy._config import acceleration_enabled, record_dispatch
         "modeling.fitting",
         "nddata",
         "nddata.blocks",
+        "nddata.utils",
         "timeseries",
         "timeseries.downsample",
         "visualization",
@@ -55,6 +56,7 @@ def test_forwarded_modules_preserve_identity(name):
             "search_around_3d",
         },
         "nddata.blocks": {"block_reduce", "block_replicate"},
+        "nddata.utils": {"overlap_slices"},
         "table.table": {"Table", "QTable"},
         "table.operations": {"join", "unique", "vstack"},
         "time.core": {"Time"},
@@ -73,12 +75,17 @@ def test_forwarded_modules_preserve_identity(name):
                 "blocks",
                 "block_reduce",
                 "block_replicate",
+                "utils",
+                "overlap_slices",
             }:
                 assert getattr(actual, attr) is getattr(reference, attr)
         for attr in ("block_reduce", "block_replicate"):
             assert getattr(actual, attr) is getattr(actual.blocks, attr)
             assert getattr(actual, attr) is not getattr(reference, attr)
         assert actual.blocks is importlib.import_module("rastropy.nddata.blocks")
+        assert actual.utils is importlib.import_module("rastropy.nddata.utils")
+        assert actual.overlap_slices is actual.utils.overlap_slices
+        assert actual.overlap_slices.__wrapped__ is reference.overlap_slices
     elif name == "timeseries":
         # This package has an explicit local facade, like its downsample shim.
         # Original scientific classes and the reference module remain shared.

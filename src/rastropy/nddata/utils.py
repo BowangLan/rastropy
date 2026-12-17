@@ -130,9 +130,12 @@ def _scope(photutils=False):
         (_nd, "overlap_slices", _original, scoped),
     ]
     if photutils:
-        from ._centroid import bindings as extra
+        import photutils as package
 
-        bindings.extend(extra(active, _original, scoped))
+        if package.__version__ == "3.1.1":
+            from ._centroid import bindings as extra
+
+            bindings.extend(extra(active, _original, scoped))
     token = _owner.set(identity)
     try:
         for module, name, _, replacement in bindings:

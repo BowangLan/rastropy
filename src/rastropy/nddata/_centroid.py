@@ -61,6 +61,32 @@ def _plain(a, ndim):
     return type(a) is np.ndarray and a.ndim == ndim and a.flags.aligned and a.flags.c_contiguous
 
 
+_SCALARS = (int, float, np.int32, np.int64, np.float64)
+
+
+def _coordinates(p):
+    # Photutils first uses atleast_1d. Accept simple containers only,
+    # avoiding conversion hooks or repeated reads from a user iterator.
+    if type(p) is not np.ndarray:
+        if type(p) in (tuple, list):
+            if len(p) > 4_194_304 or any(type(v) not in _SCALARS for v in p):
+                return None
+        elif type(p) not in _SCALARS:
+            return None
+        try:
+            p = np.atleast_1d(p)
+        except (ValueError, TypeError, OverflowError):
+            return None
+    if (
+        p.ndim > 1
+        or not 1 <= p.size <= 4_194_304
+        or not p.flags.aligned
+        or p.dtype not in (np.float64, np.int32, np.int64)
+    ):
+        return None
+    return np.ascontiguousarray(p, dtype=np.float64)
+
+
 def _batch(
     data, xpos, ypos, box_size=11, footprint=None, mask=None, centroid_func=_COM, kwargs=None
 ):
@@ -74,10 +100,9 @@ def _batch(
         or np.getbufsize() < 8192
     ):
         return None
-    for p in (xpos, ypos):
-        if not _plain(p, 1) or p.dtype not in (np.float64, np.int32, np.int64):
-            return None
-    if not 0 < len(xpos) == len(ypos) <= 4_194_304:
+    xpos = _coordinates(xpos)
+    ypos = _coordinates(ypos)
+    if xpos is None or ypos is None or len(xpos) != len(ypos):
         return None
     if mask is not None:
         if not _plain(mask, 2) or mask.dtype != np.bool_ or mask.shape != data.shape:
@@ -98,9 +123,7 @@ def _batch(
             return None
     if not 1 <= shape[0] * shape[1] <= 4096:
         return None
-    return _native.centroid_stamps(
-        data, xpos.astype(float, copy=False), ypos.astype(float, copy=False), shape, mask, footprint
-    )
+    return _native.centroid_stamps(data, xpos, ypos, shape, mask, footprint)
 
 
 def bindings(active, original, scoped):

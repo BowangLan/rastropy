@@ -207,6 +207,21 @@ def test_delegation(case):
     compare(a, x, y, proposed=False, **opts)
 
 
+@pytest.mark.parametrize(
+    "x,y",
+    [
+        ([25.0], [26.0]),
+        (25, 23),
+        (np.array(5), np.array(0.0)),
+        ((3, 4.0, np.int32(2)), [7, 9.0, np.float64(0.0)]),
+        (np.arange(20)[::-2], np.arange(20.0)[1::2]),
+    ],
+)
+def test_scalar_sequence_and_strided_centers(x, y):
+    data = np.random.default_rng(41).normal(size=(50, 47))
+    compare(data, x, y, box_size=21, mask=np.zeros_like(data, dtype=bool))
+
+
 def test_scope_and_preimported_alias(monkeypatch):
     a = np.ones((16, 16))
     q = np.array([3.0, 8.0])
@@ -240,6 +255,14 @@ def test_scope_and_preimported_alias(monkeypatch):
         raise ZeroDivisionError
     assert before == bindings()
     assert check(alias) == 0
+
+
+def test_unchecked_photutils_version(monkeypatch):
+    monkeypatch.setattr(phot, "__version__", "3.0.0")
+    with rt.accelerate_cutouts(photutils=True):
+        assert pc.centroid_sources is original
+        assert nd.utils.overlap_slices is not geom
+    assert nd.utils.overlap_slices is geom
 
 
 def test_cutoutimage():
