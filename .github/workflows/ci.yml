@@ -125,6 +125,7 @@ jobs:
           bash -n "$study/measure.sh"
           uv run --locked --no-sync ruff check "$study"/*.py examples/ccd_previews.py
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/boundary.py" | cmp - "$study/boundary.txt"
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/report.py" --confirmation | cmp - "$study/HOSTED.md"

@@ -81,7 +81,9 @@ on cold reads, untested images or frequencies in the user population.
 
 From the repository root on Linux with Python 3.12, uv, Node.js and Rust,
 run the following commands. The records and figure checks need no FITS
-files. Run the two upstream test modes in separate processes.
+files. Allow about 1 GiB of available memory for the separate
+[size check](boundary.py), which runs the reference percentile on
+268,435,457 pixels. Run the two upstream test modes in separate processes.
 
 ```bash
 set -euo pipefail
@@ -94,6 +96,7 @@ uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md
 uv run --locked --no-sync python -B "$study/report.py" --confirmation | cmp - "$study/HOSTED.md"
 node "$study/check_chart.mjs"
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+uv run --locked --no-sync python -B "$study/boundary.py" | cmp - "$study/boundary.txt"
 uv run --locked --no-sync python -B -m pytest -q tests/test_image_limits.py tests/test_native_buffers.py
 uv sync --locked --project "$consumer" --python "$PWD/.venv/bin/python"
 py="$consumer/.venv/bin/python"

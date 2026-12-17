@@ -89,6 +89,15 @@ There is no mechanized proof for the Rust or Python program as a whole.
 
 ## Evidence and limits
 
+* The [size check](boundary.py) calls the actual methods on read-only
+  byte arrays at both public cutoffs and one pixel on either side.
+  Five scattered nonzero pixels give known adjacent ranks at the end
+  of the zero background and near the maximum. The [record](boundary.txt)
+  gives the pixel count, selected backend and the little-endian bytes
+  of both binary64 limits. Above 2²⁸ the private kernel must decline
+  and the public path must delegate. Below 2¹⁶ only the public path
+  delegates. These six sizes exercise byte images. Full-size arrays of
+  every representation, including 2 GiB binary64 images, remain untested.
 * The unsigned byte kernel is checked exhaustively for lengths 1 through
   6 over the alphabet {0, 1, 255} with four probability pairs, (0, 1),
   (0.5, 0.5), (0.75, 0.25) and (0.99, 0.01). All 4,368 cases check the
