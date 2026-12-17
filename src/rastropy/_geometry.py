@@ -513,8 +513,14 @@ def scope(workers=None):
 
     products = [(key, f, product(key, f)) for key, (f, *_) in _PRODUCTS.items()]
     pairs = [(kind, to, fr, *conversions(kind, to, fr)) for kind, to, fr in _METHODS]
+    from . import _sky_offsets
+
+    sky = _sky_offsets.SkyCoord
+    offsets = _sky_offsets.wrapper(active, limit, pairs)
     token = _ACTIVE.set(owner)
     try:
+        if _sky_offsets._STANDARD and sky.spherical_offsets_to is _sky_offsets._ORIGINAL:
+            sky.spherical_offsets_to = offsets
         _C.transform = transform
         Angle._wrap_at = wrap
         for key, _, wrapper in products:
@@ -525,6 +531,8 @@ def scope(workers=None):
         yield
     finally:
         _ACTIVE.reset(token)
+        if sky.spherical_offsets_to is offsets:
+            sky.spherical_offsets_to = _sky_offsets._ORIGINAL
         for key, original, wrapper in products:
             if vars(_C).get(key) is wrapper:
                 setattr(_C, key, original)

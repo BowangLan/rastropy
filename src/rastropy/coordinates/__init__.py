@@ -356,6 +356,16 @@ class SkyCoord(_SkyCoord):
         _record("coordinates.SkyCoord.transform_to", "astropy", "outside fast domain")
         return super().transform_to(original_frame, merge_attributes=merge_attributes)
 
+    def spherical_offsets_to(self, tocoord):
+        """Return angular offsets from a fixed direction or matching directions."""
+        from rastropy import _sky_offsets
+
+        if _SkyCoord.spherical_offsets_to is _sky_offsets._ORIGINAL:
+            result = _sky_offsets.run(self, tocoord)
+            if result is not None:
+                return result
+        return super().spherical_offsets_to(tocoord)
+
     def separation(self, other, *, origin_mismatch="warn"):
         left, right = _unit_data(self), _unit_data(other)
         if (

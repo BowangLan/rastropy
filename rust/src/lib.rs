@@ -722,6 +722,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(geometry::wrap_longitudes, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::spherical_rows, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::polar_rows, module)?)?;
+    module.add_function(wrap_pyfunction!(geometry::sky_offsets, module)?)?;
     module.add_function(wrap_pyfunction!(blocks::block_sum, module)?)?;
     module.add_function(wrap_pyfunction!(blocks::block_expand, module)?)?;
     module.add_function(wrap_pyfunction!(vincenty::vincenty_f32, module)?)?;

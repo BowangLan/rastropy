@@ -1,6 +1,9 @@
 //! Catalogue rotations and single-turn longitude normalization.
 //! Keep Python borrows under the GIL. No fused multiply-add.
-use numpy::{PyArray1, PyArray2, PyArrayMethods, PyUntypedArrayMethods};
+use numpy::{
+    ndarray::IxDyn, PyArray1, PyArray2, PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn,
+    PyUntypedArrayMethods,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use std::thread;
@@ -246,6 +249,110 @@ fn polar(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
         z.atan2(planar.sqrt())
     };
     (lon, lat, (planar + z * z).sqrt())
+}
+
+type Offsets<'py> = (Bound<'py, PyArrayDyn<f64>>, Bound<'py, PyArrayDyn<f64>>);
+
+/// Targets in one sky-offset frame or corresponding pairs of directions.
+/// The rotation buffer holds a single 3x3 matrix or four rows of the
+/// original NumPy trigonometric values for all n origins.
+#[pyfunction]
+pub(crate) fn sky_offsets<'py>(
+    py: Python<'py>,
+    lon: PyReadonlyArrayDyn<'py, f64>,
+    lat: PyReadonlyArrayDyn<'py, f64>,
+    rotation: PyReadonlyArrayDyn<'py, f64>,
+    scales: [f64; 2],
+    workers: usize,
+) -> PyResult<Option<Offsets<'py>>> {
+    let n = lon.len();
+    let valid = |v: &PyReadonlyArrayDyn<'_, f64>| {
+        v.is_c_contiguous()
+            && v.dtype().is(numpy::dtype::<f64>(py))
+            && v.data().align_offset(std::mem::align_of::<f64>()) == 0
+    };
+    if !(1..=MAX).contains(&n)
+        || lon.ndim() > 3
+        || lon.shape() != lat.shape()
+        || !valid(&lon)
+        || !valid(&lat)
+        || !valid(&rotation)
+        || !(rotation.shape() == [3, 3] || rotation.shape() == [4, n])
+        || !(1..=8).contains(&workers)
+    {
+        return Err(bad());
+    }
+    let matrix = rotation.as_slice()?;
+    if !crate::short_stack_mad::short_stack_fp_supported()
+        || matrix.iter().any(|v| v.to_bits() & ABS > 1.0_f64.to_bits())
+        || scales
+            .iter()
+            .any(|&s| s != 1.0 && s != 1.0_f64.to_radians())
+    {
+        return Ok(None);
+    }
+    let a = lon.as_slice()?;
+    let b = lat.as_slice()?;
+    let longitude = PyArrayDyn::<f64>::zeros(py, IxDyn(lon.shape()), false);
+    let latitude = PyArrayDyn::<f64>::zeros(py, IxDyn(lon.shape()), false);
+    let chunk = chunk_size(n, workers);
+    {
+        let mut out_lon = longitude.readwrite();
+        let mut out_lat = latitude.readwrite();
+        let lons = out_lon.as_slice_mut()?;
+        let lats = out_lat.as_slice_mut()?;
+        let parts = lons.chunks_mut(chunk).zip(lats.chunks_mut(chunk));
+        if !apply_chunks(chunk, parts, |start, (xx, yy)| {
+            for (j, (ox, oy)) in xx.iter_mut().zip(yy).enumerate() {
+                let i = start + j;
+                if a[i].to_bits() & ABS > 360.0_f64.to_bits()
+                    || b[i].to_bits() & ABS > 90.0_f64.to_bits()
+                {
+                    return false;
+                }
+                let ra = a[i] * scales[0];
+                let dec = b[i] * scales[1];
+                if ra.abs() > std::f64::consts::TAU || dec.abs() > std::f64::consts::FRAC_PI_2 {
+                    return false;
+                }
+                let [x, y, z] = rectangular(ra, dec, 1.0);
+                let row;
+                let m = if matrix.len() == 9 {
+                    matrix
+                } else {
+                    // Ry(-origin.lat) @ Rz(origin.lon). Do not apply
+                    // sequential rotations: that changes the roundings.
+                    let (s, c) = (matrix[i], matrix[n + i]);
+                    let (t, d) = (matrix[2 * n + i], matrix[3 * n + i]);
+                    row = [d * c, d * s, -t, -s, c, 0.0, t * c, t * s, d];
+                    &row
+                };
+                let (theta, phi, _) = polar(
+                    product(&m[0..3], x, y, z),
+                    product(&m[3..6], x, y, z),
+                    product(&m[6..9], x, y, z),
+                );
+                *ox = theta;
+                *oy = phi.to_degrees();
+            }
+            true
+        }) {
+            return Ok(None);
+        }
+        // A direct signed atan2 loses the two separate roundings for
+        // negative longitudes. The early return in wrap is array-wide.
+        use std::f64::consts::{PI, TAU};
+        if !wrap(lons, TAU, TAU) || !wrap(lons, PI, TAU) {
+            return Ok(None);
+        }
+        for x in lons.iter_mut() {
+            *x = x.to_degrees();
+        }
+        if !wrap(lons, 180.0, 360.0) {
+            return Ok(None);
+        }
+    }
+    Ok(Some((longitude, latitude)))
 }
 
 // A WCSLIB row is longitude and latitude in degrees. ICRS needs only the
