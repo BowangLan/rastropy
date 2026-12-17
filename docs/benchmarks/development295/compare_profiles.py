@@ -24,6 +24,7 @@ def run(folder):
     if disable:
         modes["limited"] = disable
     records = {}
+    logarithm = {}
     cpu = next(
         line.split(":", 1)[1].strip()
         for line in Path("/proc/cpuinfo").read_text().splitlines()
@@ -34,6 +35,13 @@ def run(folder):
         env.pop("NPY_DISABLE_CPU_FEATURES", None)
         if flags:
             env["NPY_DISABLE_CPU_FEATURES"] = ",".join(flags)
+        probe = (
+            "import numpy as np; "
+            "print(np.lib.introspect.opt_func_info(func_name='^log10$')['log10']['dd']['current'])"
+        )
+        logarithm[label] = subprocess.check_output(
+            [sys.executable, "-Bs", "-c", probe], env=env, text=True
+        ).strip()
         raw = subprocess.check_output(
             [sys.executable, "-Bs", str(HERE / "distances.py"), str(HERE)], env=env
         )
@@ -59,6 +67,7 @@ def run(folder):
                 diffs,
             )
     doc = dict(
+        logarithm=logarithm,
         cpu=cpu,
         numpy=np.__version__,
         detected=detected,

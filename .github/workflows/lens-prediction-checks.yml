@@ -8,6 +8,10 @@ permissions:
   contents: read
 jobs:
   compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [a, b, c]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -34,6 +38,7 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD"
           uv run --locked --no-sync --project "$CONSUMER" python -Bs "$STUDY/compare_profiles.py" "$RUNNER_TEMP/profile"
       - name: Run installed tests with and without the public data files
+        if: matrix.replica == 'a'
         run: |
           export PYTHONPATH="$PWD/src:$PWD"
           uv run --locked --no-sync --project "$CONSUMER" python -Bs "$STUDY/check_upstream.py" "$RUNNER_TEMP/fixtures"
