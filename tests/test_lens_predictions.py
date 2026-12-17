@@ -306,3 +306,46 @@ def test_native_argument_guards():
     raw = np.zeros(25, dtype="u1")
     with pytest.raises(ValueError, match="aligned"):
         _native.lens_predictions(axis, raw[1:].view("f8"), 0.3, 1.0, 0.1)
+
+
+@pytest.mark.parametrize("side", [-1, 0, 1])
+@pytest.mark.parametrize("floor", [1e-10, 1e-5])
+@pytest.mark.parametrize("field", ["deflector", "anchor", "separation"])
+def test_positive_distance_boundaries(model, monkeypatch, field, floor, side):
+    # Exact knots with power-of-two angular divisors. The seed grid is
+    # replaceable and the candidate reads the same live arrays as SciPy.
+    value = np.nextafter(floor, {-1: 0.0, 0: floor, 1: np.inf}[side])
+    d = 2 * value if field == "deflector" else 2e-9
+    s = d + 4 * value if field == "separation" else 8.0
+    a = 8 * value if field == "anchor" else 12.0
+    f = interp1d([0.0, 1.0, 3.0, 7.0], [0.0, d, s, a], assume_sorted=True)
+    monkeypatch.setattr(model, "_comoving_distance_interpolation_func", f)
+    # Use the rounded separation. Adding a small increment to d may
+    # map adjacent inputs to the same binary64 knot.
+    admitted = min(d / 2, a / 8, (s - d) / 4) >= 1e-10
+    result, warnings_seen = compare(oracle(make(1.0, 3.0), model, pivot=7.0), bool(admitted))
+    assert not warnings_seen
+    assert result[0] == bits(np.float64(max(d * (s / 4) / ((s - d) / 4), 1e-5)))
+    assert result[1] == bits(np.float64(max(d / 2, 1e-5)))
+
+
+def test_user_callback_mutation_and_exception(model):
+    failure = LookupError("after receiving predictions")
+    lens = make()
+    marker = object()
+    seen = []
+
+    def callback(*values, kwargs_source, **kwargs):
+        seen.append((tuple(map(bits, values)), kwargs_source))
+        assert kwargs_source == {}
+        kwargs_source["marker"] = marker
+        raise failure
+
+    lens.hyper_param_likelihood = callback
+    with rt.capture_dispatch() as calls:
+        for scope in (nullcontext, rt.accelerate_lens_predictions):
+            with pytest.raises(LookupError) as caught, scope():
+                lens.lens_log_likelihood(model)
+            assert caught.value is failure
+    assert seen[0] == seen[1] and seen[0][1] is not seen[1][1]
+    assert calls[FAST] == 1

@@ -132,6 +132,35 @@ array data in total. Temporary allocations can increase peak memory.
 Other calls use lenstronomy. See the
 [input limits and parity evidence](benchmarks/development289/PROOF.md).
 
+## Lens predictions during sampling
+
+For hierArc 1.1.2 and lenstronomy 1.14.0, enter
+`rastropy.accelerate_lens_predictions()` around the calls to
+`LensLikelihood.lens_log_likelihood`. The Rust kernel reads the live
+flat grid once per call and reuses the comoving distances. NumPy
+computes the two scalar logarithms. The original hyperparameter
+likelihood still runs, including random draws and user callbacks.
+
+```python
+import rastropy
+from astropy.cosmology import FlatLambdaCDM
+from hierarc.Likelihood.hierarchy_likelihood import LensLikelihood
+from lenstronomy.Cosmo.cosmo_interp import CosmoInterp
+
+grid = CosmoInterp(FlatLambdaCDM(70, 0.3), z_stop=3.0, num_interp=100)
+lens = LensLikelihood(0.35, 1.25, likelihood_type="DdtGaussian",
+                      ddt_mean=2000.0, ddt_sigma=500.0)
+with rastropy.accelerate_lens_predictions():
+    logp = lens.lens_log_likelihood(grid)
+```
+
+For an existing script use `python -m rastropy --scope lens-predictions
+--audit script.py`. Leave Astropy and hierArc imports in place.
+The scope requires positive scalar redshifts inside the grid with
+the lens in front of the source. Unsupported calls go through hierArc.
+See [supported inputs and assumptions](benchmarks/development295/PROOF.md)
+and the [observed lens example](../examples/lens_predictions.py).
+
 ## Scalar queries on lenstronomy grids
 
 For lenstronomy 1.14.0, `accelerate_lensing_distances()` accelerates

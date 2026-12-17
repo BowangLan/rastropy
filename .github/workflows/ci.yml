@@ -415,6 +415,16 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           uv run --no-sync --locked --project "$consumer" python -m pytest -q --tb=short tests/test_lensing_grids.py tests/test_flat_distance.py tests/test_hubble_scales.py tests/test_lensing_distances.py tests/test_lensing_kde.py tests/test_lens_predictions.py
           uv run --no-sync --locked --project "$consumer" python -B docs/benchmarks/development281/lensing_tests.py
+      - name: Check prediction reuse and upstream hierArc behavior
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development295
+          consumer=docs/benchmarks/development275/consumer
+          export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync --project "$consumer" python -Bs "$study/check_upstream.py" "$RUNNER_TEMP/fixtures" --installed-only
+          uv run --no-sync --locked --project "$consumer" --with numpy==2.5.5 --with scipy==1.18.1 python -B -m pytest -q --tb=short tests/test_lens_predictions.py tests/test_lensing_distances.py
       - name: Check lens posterior limits, dependency tests and both lenstronomy interfaces
         if: matrix.python == '3.12'
         run: |
