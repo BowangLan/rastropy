@@ -104,6 +104,36 @@ uv run --locked --no-sync python -m rastropy --scope fits-columns --scope bayesi
 uv run --locked --no-sync python -m rastropy --scope fits --audit examples/hess_table_audit.py "$out" "$out/quality.ecsv"
 ```
 
+## Lightkurve transit notebook
+
+The [separate replay](notebook_check.py) runs the original
+[17 cells](../development215/notebook/exoplanets-identifying-transiting-planet-signals.ipynb)
+in fresh stock and accelerated processes. It supplies the saved search
+result and 17 checked Kepler files. No live query runs. The candidate
+keeps the [existing transit, clipping and binning scopes](../development272/README.md)
+and activates FITS columns around the execution and capture of each cell.
+The check requires the original class bindings after each exit. Cell 8
+used Rust for 34 binary table definitions and Python for 17 record
+definitions. Both period searches used Rust.
+
+The [comparison](notebook.json) matched all 17 cells, including nine
+inline plots, 15,836 numeric array references and 17 object array
+references per process. These include repeated views of the same data.
+The [verifier](../development215/notebook/check_saved.py) checked 539
+unique numerical blobs per process. It compares selected state, warnings,
+standard streams and display data, excluding clocks. This is a parity
+check. Live service responses, unobserved state, other frontends and
+the time for a full transit search with these scopes remain open.
+
+Run the [same check as CI](../../../.github/workflows/lightkurve-fits.yml)
+from the root of the repository. It uses the pinned notebook environment.
+Keep the local output directory to inspect the detailed comparisons.
+
+```sh
+out=$(mktemp -d)
+bash docs/benchmarks/development294/check_notebook.sh "$out/kepler"
+```
+
 ## Interpretation and data credits
 
 The star comes from the [MAST transit tutorial](https://spacetelescope.github.io/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/identifying_transiting_planet_signals.html).

@@ -1,0 +1,217 @@
+{
+  "portable_replay": true,
+  "inline_pngs_reference": 9,
+  "notebook": {
+    "bytes": 24323,
+    "sha256": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4"
+  },
+  "cells": [
+    {
+      "cell": 4,
+      "numeric_arrays": 0,
+      "object_arrays": 0
+    },
+    {
+      "cell": 8,
+      "numeric_arrays": 882,
+      "object_arrays": 2
+    },
+    {
+      "cell": 10,
+      "numeric_arrays": 883,
+      "object_arrays": 1
+    },
+    {
+      "cell": 11,
+      "numeric_arrays": 931,
+      "object_arrays": 1
+    },
+    {
+      "cell": 15,
+      "numeric_arrays": 966,
+      "object_arrays": 1
+    },
+    {
+      "cell": 17,
+      "numeric_arrays": 971,
+      "object_arrays": 1
+    },
+    {
+      "cell": 19,
+      "numeric_arrays": 971,
+      "object_arrays": 1
+    },
+    {
+      "cell": 23,
+      "numeric_arrays": 972,
+      "object_arrays": 1
+    },
+    {
+      "cell": 25,
+      "numeric_arrays": 1020,
+      "object_arrays": 1
+    },
+    {
+      "cell": 27,
+      "numeric_arrays": 1025,
+      "object_arrays": 1
+    },
+    {
+      "cell": 29,
+      "numeric_arrays": 1025,
+      "object_arrays": 1
+    },
+    {
+      "cell": 32,
+      "numeric_arrays": 1025,
+      "object_arrays": 1
+    },
+    {
+      "cell": 34,
+      "numeric_arrays": 1030,
+      "object_arrays": 1
+    },
+    {
+      "cell": 36,
+      "numeric_arrays": 1030,
+      "object_arrays": 1
+    },
+    {
+      "cell": 38,
+      "numeric_arrays": 1035,
+      "object_arrays": 1
+    },
+    {
+      "cell": 39,
+      "numeric_arrays": 1035,
+      "object_arrays": 1
+    },
+    {
+      "cell": 45,
+      "numeric_arrays": 1035,
+      "object_arrays": 1
+    }
+  ],
+  "numeric_array_references_per_role": 15836,
+  "object_array_references_per_role": 17,
+  "unique_numeric_blobs": [
+    539,
+    539
+  ],
+  "candidate_dispatch": {
+    "accepted": 2,
+    "declined": 0,
+    "restored": true
+  },
+  "different_observations": [],
+  "selected_observations_match": true,
+  "full_state_proven": false,
+  "speed_qualified": false,
+  "frontend": {
+    "IPython": "9.19.1",
+    "matplotlib": "3.11.2",
+    "lightkurve": "2.6.0",
+    "numpy": "2.5.5",
+    "astropy": "7.2.4",
+    "active_mime": [
+      "text/plain",
+      "text/html",
+      "text/markdown",
+      "image/svg+xml",
+      "image/png",
+      "application/pdf",
+      "image/jpeg",
+      "text/latex",
+      "application/json",
+      "application/javascript"
+    ]
+  },
+  "fits": [
+    [
+      4,
+      []
+    ],
+    [
+      8,
+      [
+        [
+          "fits.columns",
+          "python",
+          "numeric record",
+          17
+        ],
+        [
+          "fits.columns",
+          "rust",
+          "binary header",
+          34
+        ]
+      ]
+    ],
+    [
+      10,
+      []
+    ],
+    [
+      11,
+      []
+    ],
+    [
+      15,
+      []
+    ],
+    [
+      17,
+      []
+    ],
+    [
+      19,
+      []
+    ],
+    [
+      23,
+      []
+    ],
+    [
+      25,
+      []
+    ],
+    [
+      27,
+      []
+    ],
+    [
+      29,
+      []
+    ],
+    [
+      32,
+      []
+    ],
+    [
+      34,
+      []
+    ],
+    [
+      36,
+      []
+    ],
+    [
+      38,
+      []
+    ],
+    [
+      39,
+      []
+    ],
+    [
+      45,
+      []
+    ]
+  ],
+  "clipping": {
+    "accepted": 1,
+    "declined": 0,
+    "restored": true
+  }
+}

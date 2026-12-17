@@ -40,6 +40,11 @@ alone, giving 253.08× over stock. The additional H.E.S.S. file audit
 examines event and response tables. Both tests are supplementary.
 The original Lightkurve and Gammapy replays still determine their votes.
 
+An [additional notebook check](benchmarks/development294/README.md#lightkurve-transit-notebook)
+applies the column optimization during the original Lightkurve transit
+search. The observed outputs matched across all 17 cells, including nine
+plots. This check contributes evidence on parity only.
+
 ## Gamma-ray spectra
 
 The [sensitivity replay](benchmarks/development292/README.md) follows
