@@ -14,3 +14,11 @@ The images carry IRSA's [public data terms](https://irsa.ipac.caltech.edu/data_u
 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 See also [2MASS acknowledgments](https://irsa.ipac.caltech.edu/data/2MASS/docs/releases/allsky/faq.html).
 This data-only branch keeps the atlas files out of the default source tree.
+
+## Offline replay
+
+The file `sia.xml` is the matching IRSA Simple Image Access response.
+The unmodified [mosaicking guide](https://github.com/astropy/reproject/blob/642008f8454b7dc93a494b07650ea571b086d18a/docs/mosaicking.rst)
+in `guide.rst` is copyright Thomas P. Robitaille, reproduced under the
+[Reproject license](LICENSE.reproject). The target coordinates are already
+embedded in the original benchmark manifest.
