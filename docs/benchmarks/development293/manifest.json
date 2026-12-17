@@ -1,0 +1,121 @@
+{
+  "records": {
+    "large": "d803cb86da34d3a7fa31c02137f8b486b8784cadb34a2ba3e88761d337c00ced",
+    "medium": "e75ab168a81194ce50b6ccb2f91fa4517871764c6f49b18e9d8a27408b9ca7ef",
+    "super": "985bfe735129a2c57f0c595af8736eebe0c40076593412fa1b2fc83e28193c1f"
+  },
+  "sources": {
+    "Cargo.lock": "5efe33099e77e4db90e31611b1af43edd8ead0916f7ee4b6499a12eb269dc4d5",
+    "benchmarks/kepler_clipping.py": "ff59719574e84bf435e0e5effcc8b4a6a825185c4f42813ab10e006b4b710fce",
+    "docs/benchmarks/development293/METHOD.md": "1eeb3f7e7991d965cbc3341383a7122841c27a885dfcb75d87e97563bc3207cc",
+    "docs/benchmarks/development293/measure.sh": "a9466e701a0d389172ad0f9e3ba44736ec09b8e0da7f624c478127bd17d0f2ec",
+    "docs/benchmarks/development293/run.py": "3979701742306e8646f32bc071330e5847eee2841fdd4eb466e35a124c65d131",
+    "examples/kepler_blocks.py": "da173cc9229f4ad61306ac52c9b1a2871558c7e97810ec4bd75a8ce7e75e6dd7",
+    "rust/src/lib.rs": "2631e112e024d540da60da4ef8ecfa319d22a1a0bb616e50d64edadbe7939f3d",
+    "rust/src/measure_blocks.rs": "a4c536ff8b4a6b85b51cdc626a6a4c84b2e53cd5d4ea756a7b3b5b0e7c421ab0",
+    "src/rastropy/_config.py": "f7b62f8aee4e53ce9d64e57b3dcf35917fe5dacf12aea0113b99a24786045fb8",
+    "src/rastropy/stats/_events.py": "9ac92741231cb73aac982e8eff4b8644a3f92dc64f63895b9f419f86854fc911",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  },
+  "stock": {
+    "large": {
+      "ecsv": "b7a53f7b62a9886e8accd64a83bac155145122b89bcbd02a78b4985ee20ad2c9",
+      "edges": [
+        "<f8",
+        90,
+        8,
+        1287,
+        "5924d8027e0f1ba4c12e1f6e5b02e520bc901c986475ee797e41ddd484224acd"
+      ],
+      "series": [
+        [
+          "<f8",
+          16554,
+          8,
+          1283,
+          "72d6087269d3a01dbbfe9b6ce06e566a79c6db1b9428d0c0573140c3e44abcb3"
+        ],
+        [
+          "<f8",
+          16554,
+          8,
+          1283,
+          "e96115c71f637f126630bbaec1c53e1f428b1cb77d7d8fd806dabcc2d1f1f000"
+        ],
+        [
+          "<f8",
+          16554,
+          8,
+          1283,
+          "f4685ad87b78d6e239b60f81310567342645e482a42cbe562d9a644a99317e68"
+        ]
+      ]
+    },
+    "medium": {
+      "ecsv": "1f48c874098467dd80e4985c309d2c5dcf51a29a8ddf7af0f0667db9f6ea6cc7",
+      "edges": [
+        "<f8",
+        36,
+        8,
+        1287,
+        "b2fdeb4a248e40361075ce48392b04008803b7e42056e77396399d268e29e675"
+      ],
+      "series": [
+        [
+          "<f8",
+          5123,
+          8,
+          1283,
+          "f37fe910b92a574ce855175cf5edb56dde8e44a582cf077ca030e369b99452ab"
+        ],
+        [
+          "<f8",
+          5123,
+          8,
+          1283,
+          "6ee4cda5cbe7635d491dad9f2075c6b4a7a9b5ac7937a61a979f6cc7e2025927"
+        ],
+        [
+          "<f8",
+          5123,
+          8,
+          1283,
+          "cd5311d4f76d6fc3fadbae23b82a374060d8d527bd15d627d4c45375e89e79fd"
+        ]
+      ]
+    },
+    "super": {
+      "ecsv": "cdf62db904c01e7add093ae233a21c2677bb706ba0f631e2d8e6a1f613efd60b",
+      "edges": [
+        "<f8",
+        328,
+        8,
+        1287,
+        "6af017243f691f4d43f47618072deec746db4bf176cdf89e4e02e4c48e50a177"
+      ],
+      "series": [
+        [
+          "<f8",
+          58938,
+          8,
+          1283,
+          "19b3c30f6d9decd8a453626bb1e2244a520a73f5762ce6ee24b240c61612149f"
+        ],
+        [
+          "<f8",
+          58938,
+          8,
+          1283,
+          "080627ad7349616d0fc66b0a58ced0b0edc8ae9eea8da4208882a3b592b7c4aa"
+        ],
+        [
+          "<f8",
+          58938,
+          8,
+          1283,
+          "713af006d9b93599fc9a7ab4c87e692e0cc25112d47b087f404e5d3b2dc3e0a9"
+        ]
+      ]
+    }
+  }
+}

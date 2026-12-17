@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kepler-69 • Bayesian Blocks</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,CanvasText);--ink:var(--muted-foreground,GrayText);--line:var(--border,color-mix(in srgb,currentColor 20%,transparent));--fit:var(--chart-2,light-dark(#147561,#65d1b7));--io:var(--chart-1,light-dark(#385fbe,#93b9ff))}
+body{margin:0 auto;max-width:850px}
+h2{font-size:18px;letter-spacing:-.02em;margin:0 0 3px}
+p{margin:0 0 10px;color:var(--ink)}
+header,.flex,.legend{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+header{margin:12px 0}
+select{font:inherit;color:inherit;background:var(--secondary,Canvas);padding:5px 8px;border-radius:var(--radius,6px);border:1px solid var(--line);max-width:100%}
+label{display:flex;align-items:center;gap:7px}
+small{font-size:12px;color:var(--ink)}
+.legend{justify-content:flex-start;margin:13px 0 8px;font-size:13px}
+article{border-top:1px solid var(--line);padding:10px 0 12px;font-variant-numeric:tabular-nums}
+article b{font-size:15px}
+.row{--color:var(--io);margin-top:9px}
+.row.fit{--color:var(--fit)}
+.name{font-weight:600;color:var(--color)}
+strong{font-size:15px}
+.track{position:relative;height:16px;margin:4px 3px;border-radius:3px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.axis{position:relative;height:24px;margin:4px 3px 0;color:var(--ink);font-size:12px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.band,.dot,.tick{position:absolute;display:block}
+.band{height:4px;background:var(--color);top:6px;border-radius:4px;min-width:1px}
+.dot{top:3px;width:10px;height:10px;background:var(--color);border-radius:50%;transform:translateX(-50%)}
+.tick{top:0;bottom:0;border-left:1px dashed var(--ink)}
+.note{border-top:1px solid var(--line);font-size:12px;padding-top:8px}
+@media(max-width:460px){:root{font-size:13px}article b{font-size:14px}.flex small{font-size:11.5px}header{gap:8px}.row{margin-top:10px}}
+</style>
+<main>
+<h2>Kepler-69 light curve</h2>
+<p>Bayesian Blocks on measured flux · 12 paired rounds per size</p>
+<header>
+<label>Clock <select id="clock"><option value="wall">Wall time</option><option value="cpu">Process CPU</option></select></label>
+<label>Compare <select id="comparison"><option value="speed">Astropy / Rastropy</option><option value="control">Astropy / repeat</option></select></label>
+</header>
+<section id="chart" aria-live="polite"></section>
+<p class="note" id="note"></p>
+</main>
+<script type="application/json" id="records">[{"tier":"medium","quarters":2,"n":5123,"candidates":13125126,"edges":36,"peak":81916,"timings":{"whole":{"wall":{"ms":[358.732536,359.2901625,13.3173135],"speed":[27.120867468374502,26.75914920444909,27.402420705872437],"control":[0.9975657707999808,0.9942704471353785,1.0037372343908089],"stable":true,"status":"Faster"},"cpu":{"ms":[358.702435,359.211116,13.3166745],"speed":[27.118453089668094,26.756800052355963,27.398932295669038],"control":[0.9976336100599299,0.9942613799357203,1.0037027468778215],"stable":true,"status":"Faster"}},"fit":{"wall":{"ms":[347.1111885,347.874904,2.1632195],"speed":[161.25434594121424,160.0751590941921,162.05898010902376],"control":[0.9963527929665499,0.9941517957720576,1.005455089409067],"stable":true,"status":"Clears 100\u00d7"},"cpu":{"ms":[347.0821085,347.7979315,2.1620245],"speed":[161.36299501143856,160.1372691662297,162.08996581604706],"control":[0.9963763588951217,0.9941981080838898,1.0054213075863174],"stable":true,"status":"Clears 100\u00d7"}}}},{"tier":"large","quarters":5,"n":16554,"candidates":137025735,"edges":90,"peak":81888,"timings":{"whole":{"wall":{"ms":[1949.368876,1952.6729725,32.027735],"speed":[60.98277720308007,60.86831849005094,61.18205321980585],"control":[0.99916687003565,0.9958544500845814,1.0037715029518643],"stable":true,"status":"Faster"},"cpu":{"ms":[1949.252005,1952.507731,32.028209],"speed":[60.99269266611972,60.86389813853967,61.176543780287844],"control":[0.9991862341661351,0.9958516790194105,1.0037631371418394],"stable":true,"status":"Faster"}},"fit":{"wall":{"ms":[1925.0087165,1928.183152,7.4021565],"speed":[260.1637466961558,259.9959979623361,260.60649398551413],"control":[0.9993711739979755,0.9956185079903291,1.001678925775023],"stable":true,"status":"Clears 100\u00d7"},"cpu":{"ms":[1924.9029865,1928.0184535,7.4017135],"speed":[260.1624953173058,260.0049583400015,260.60289086140483],"control":[0.9993920155951886,0.995610342907117,1.0016839217120994],"stable":true,"status":"Clears 100\u00d7"}}}},{"tier":"super","quarters":17,"n":58938,"candidates":1736873391,"edges":328,"peak":91488,"timings":{"whole":{"wall":{"ms":[20221.8145775,20234.474134,149.268004],"speed":[135.68958413692096,132.345593632744,136.136067635191],"control":[0.9993219556189173,0.9973416087428701,1.0024801976177216],"stable":true,"status":"Clears 100\u00d7"},"cpu":{"ms":[20220.7736055,20231.1083705,149.2586265],"speed":[135.6616865341722,132.3527795292522,136.129022717256],"control":[0.9994974037121429,0.997344289907311,1.002276042797485],"stable":true,"status":"Clears 100\u00d7"}},"fit":{"wall":{"ms":[20113.10315,20126.2021445,41.0809335],"speed":[489.8550765501492,488.30315746926397,491.88374353303846],"control":[0.9993205089851127,0.9974504523998675,1.0025431728420444],"stable":true,"status":"Clears 100\u00d7"},"cpu":{"ms":[20112.068379,20123.4422845,41.0809755],"speed":[489.8219988506572,488.38945651124504,491.89140277945205],"control":[0.9994968444591159,0.9974528881742205,1.0023381161475702],"stable":true,"status":"Clears 100\u00d7"}}}}]</script>
+<script>
+const byId = id => document.getElementById(id)
+const records = JSON.parse(byId("records").textContent)
+const ms = t => t>=1000 ? (t/1000).toFixed(3)+" s" : t.toFixed(2)+" ms"
+function draw(){
+ const key=byId("clock").value, mode=byId("comparison").value
+ const speed=mode==="speed"
+ const ticks=speed?[1,10,100,1000]:[.9,.95,1,1.05,1.1]
+ const pos=x=>Math.min(100,Math.max(0,speed?100*Math.log10(x)/3:500*(x-.9)))
+ const marker=x=>'<i class="tick" style="left:'+pos(x)+'%"></i>'
+ const marks=speed?marker(100):marker(.95)+marker(1.05)
+ const axis=ticks.map(x=>'<span style="left:'+pos(x)+'%">'+x+'×</span>').join("")
+ const panels=records.map(d=>{
+  const details=["whole","fit"].map(s=>{
+   const m=d.timings[s][key], [mid,lo,hi]=m[mode]
+   const status=speed?m.status:(m.stable?"Stable":"Unstable")
+   const title=s==="whole"?"FITS to ECSV":"Segmentation"
+   const from=ms(m.ms[0]), to=ms(m.ms[speed?2:1])
+   const label=x=>x.toFixed(speed?2:3)
+   return '<div class="row '+s+'"><div class="flex"><span class="name">'+title+'</span><strong>'+label(mid)+'×</strong></div>'+
+     '<div class="track" aria-hidden="true">'+marks+'<i class="band" style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i><i class="dot" style="left:'+pos(mid)+'%"></i></div>'+
+     '<div class="flex"><small>'+from+' → '+to+'</small><small>'+label(lo)+'–'+label(hi)+'× · '+status+'</small></div></div>'
+  }).join("")
+  return '<article><div class="flex"><b>'+d.quarters+' quarters</b><small>'+d.n.toLocaleString('en-US')+' points · '+d.edges+' edges</small></div>'+details+'</article>'
+ }).join("")
+ byId("chart").innerHTML='<div class="legend">'+(speed?'Speedup · logarithmic scale · dashed target at 100×':'Stock timing ratio · dashed limits at 0.95× and 1.05×')+'</div><div class="axis">'+axis+'</div>'+panels
+ byId("note").textContent="The dot marks the median paired ratio. The line and printed range give its 95% bootstrap interval. Times are separate medians. The three sizes use overlapping data from one star."
+}
+byId("clock").onchange=byId("comparison").onchange=draw
+draw()
+</script>
+</html>

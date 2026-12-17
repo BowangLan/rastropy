@@ -77,6 +77,31 @@ These are conditional mathematical arguments. The Rust and NumPy
 builds, compiler behavior and environment assumptions have empirical
 checks, without a machine-checked equivalence proof.
 
+### Independent checks
+
+[Three solver queries](prove.py) check the split identity after clearing
+positive denominators, the strict discard implication given the stated
+error bounds and an analytic oracle for the largest admitted inputs.
+Each checks that the premises are satisfiable and the negated conclusion
+is unsatisfiable. The solver works over real arithmetic. The floating-point
+error assumptions and their relationship to the executable remain separate.
+
+The [boundary exercise](qualify.py) uses unit weights, alternating 0
+and 1, and penalty 1/64. In a block of length m ≥ 2 with h ones,
+splitting into singletons increases unpenalized fitness by
+h(m − h)/(2m) ≥ (m − 1)/8. The extra penalty is only (m − 1)/64.
+The singleton path has exact binary64 sums and scores at all tested
+sizes. For any alternative last block both sums and the squared count
+are exact. Division and the two following operations cost less than
+10⁻⁸ in absolute error for m ≤ 2,000,000. The smallest strict margin
+exceeds 0.1. Thus the N-slot backtracking rule predicts all returned
+edges independently of the kernel.
+
+[Recorded checks](limits.txt) compare this oracle with both Astropy and
+Rastropy at 32, 33, 512 and 513 observations. At 1,999,999 and 2,000,000
+only the oracle and Rastropy run. At 2,000,001 the check verifies dispatch
+rejection without attempting Astropy's quadratic fit.
+
 ## Observable behavior and limits
 
 * Astropy validates once. Its zero addition to x can change signed

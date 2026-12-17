@@ -27,6 +27,17 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Kepler point measurements, pruning and paired timing records
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development293
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/kepler_blocks.py
+          uv run --locked --no-sync python -B "$study/qualify.py" | cmp - "$study/limits.txt"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Verify Gammapy ON/OFF trials, fit state and failure recovery
         if: matrix.python == '3.12'
         run: |

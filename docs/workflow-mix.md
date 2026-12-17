@@ -23,6 +23,16 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Changes in brightness
+
+The [Kepler-69 analysis](benchmarks/development293/README.md) uses
+the same star as the selected Lightkurve tutorial. It fits Gaussian
+Bayesian Blocks to differential flux. Reading all 17 quarters through
+export of the fitted edges ran 135.69× faster, with a 95% interval
+of 132.35–136.14×. The smaller overlapping series measured 27.12×
+and 60.98×. This analysis answers a separate question from periodic
+transit detection. Lightkurve retains its original weight and outcome.
+
 ## Gamma-ray spectra
 
 The [sensitivity replay](benchmarks/development292/README.md) follows

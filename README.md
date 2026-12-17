@@ -352,9 +352,10 @@ It also missed the preregistered stock-control limit.
 
 For light curves with uncertainties, the [Kepler example](examples/kepler_blocks.py)
 uses `bayesian_blocks(time, flux, error, fitness="measures")`. Run it
-with `--scope bayesian-blocks`. See the
-[supported domain](docs/robust-statistics.md#flux-measurements-with-uncertainties)
-and [measurement protocol](docs/benchmarks/development293/METHOD.md).
+with `--scope bayesian-blocks`. The [Kepler-69 benchmark](docs/benchmarks/development293/README.md)
+measured **135.69×** from FITS input to ECSV output on 17 quarters.
+The two smaller selections reached 27.12× and 60.98×. See the
+[supported domain](docs/robust-statistics.md#flux-measurements-with-uncertainties).
 
 For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`
 accelerates eligible `bayesian_blocks` and `histogram(bins="blocks")` calls

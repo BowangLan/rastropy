@@ -3,6 +3,17 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Kepler-69 change points
+
+The [Gaussian Bayesian Blocks benchmark](benchmarks/development293/README.md)
+measures FITS reading through ECSV output and the nested segmentation
+on 2, 5 and 17 quarters. The full series has 58,938 measurements and
+more than 1.7 billion candidate intervals in the stock search.
+The [timings](benchmarks/development293/REPORT.md) include two stock
+controls, paired intervals and process memory. See the
+[pruning argument and boundary checks](benchmarks/development293/PROOF.md)
+for a separate two-million-point analytic case.
+
 ## H.E.S.S. Crab spectral analysis
 
 The [Gammapy study](benchmarks/development292/README.md) follows the original

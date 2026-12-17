@@ -19,6 +19,18 @@ scopes relevant to your script. Each retains its own requirements for
 dependencies, Python, array layouts, threading, state and supported
 inputs. Selecting a scope can increase startup time on short jobs.
 
+For [Kepler-69 change points](benchmarks/development293/README.md),
+the script reads chronological FITS quarters and writes an ECSV file
+of block boundaries. Supply a fresh output filename.
+
+```sh
+uv run python -m rastropy --scope bayesian-blocks --audit examples/kepler_blocks.py "$KEPLER_DIR" edges.ecsv
+```
+
+The example uses Astropy's `fitness="measures"`. The dispatch audit
+reports `measures` when the [Gaussian search](robust-statistics.md#flux-measurements-with-uncertainties)
+ran in Rust. A different eligible mode uses event counts.
+
 The names in `--help` map to the public Python context managers.
 For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
 `tables` opens `accelerate_tables()` and `reuse-unit-systems` opens
