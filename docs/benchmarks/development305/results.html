@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MJD to JD · NANOGrav time columns</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1a3043,#e4eff9));
+  --quiet:var(--muted-foreground,light-dark(#4d6376,#b2c0cf));
+  --line:var(--border,light-dark(#dae3eb,#425564));
+  --met:var(--chart-2,light-dark(#00745d,#72dfbe));
+  --point:var(--chart-1,light-dark(#295bad,#9cbdff));
+  --warn:var(--warning-foreground,light-dark(#8a4a0a,#f1b97c));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header, .split, .readout{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{border-radius:var(--radius,8px);font:inherit;background:var(--card,Canvas);color:inherit;max-width:100%;font-weight:600;padding:5px 9px;border:1px solid var(--line)}
+select:focus-visible{outline:2px solid var(--ring,var(--point));outline-offset:2px}
+#legend, .readout, footer, #ticks{color:var(--quiet);font-size:12px}
+#ticks, .bar{position:relative;margin:0 23px}
+#ticks{height:21px}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+h3{font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin:7px 0 4px;color:var(--quiet)}
+article{border-top:1px solid var(--line);padding:4px 0}
+.split b{font-size:14px}
+.split span{font-size:13px}
+.bar{height:24px;color:var(--point)}
+.bar::before{content:"";position:absolute;left:0;right:0;top:12px;border-top:1px solid var(--line)}
+.tick{position:absolute;top:3px;height:19px;border-left:1px dashed var(--line)}
+.goal{color:var(--met);font-weight:700;border-color:var(--met)}
+.interval,.point,.fill{position:absolute;background:currentColor;top:10px;height:4px;min-width:2px}
+.fill{height:6px;top:9px;opacity:0.2;border-radius:3px}
+.point{height:10px;width:10px;top:7px;border-radius:50%;transform:translateX(-50%)}
+strong{font-size:14px;color:var(--point)}
+.readout{justify-content:flex-start}
+.readout b{margin-left:auto}
+.hit .bar,.hit strong,.hit .readout b{color:var(--met)}
+.noisy .bar,.noisy strong,.noisy .readout b{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding-top:8px}
+#note{color:var(--ink);font-weight:600;margin-bottom:4px}
+@media(max-width:500px){
+  select{width:100%}
+  header{gap:6px}
+  .split span{font-size:12px}
+  .split b{font-size:13px}
+  .readout{gap:2px 8px}
+  .readout b{margin-left:0}
+  .readout span{font-size:11.5px}
+  .bar,#ticks{margin:0 19px}
+}
+</style>
+<header>
+<select id="view" aria-label="Comparison">
+  <option value="pair">Stock / accelerated</option>
+  <option value="control">Stock / repeat stock</option>
+</select>
+<select id="edition" aria-label="Implementation">
+  <option value="direct">Direct output</option>
+  <option value="earlier">Earlier version</option>
+</select>
+</header>
+<div id="legend"></div>
+<div id="ticks" aria-hidden="true"></div>
+<main id="rows" aria-live="polite"></main>
+<footer><div id="note"></div>One CPU per task · 12 paired rounds · 95% bootstrap intervals</footer>
+<script type="application/json" id="data">{"direct":[{"clocks":{"cpu":{"control":38.4440705,"current":0.666197,"stock":38.7493895},"wall":{"control":38.4489325,"current":0.663851,"stock":38.745096}},"control":{"high":1.0223411075027444,"low":0.9796671798371615,"median":1.0066704643731694},"label":"8,192 dates","model":"INTEL(R) XEON(R) PLATINUM 8573C","pair":{"high":59.48954833925509,"low":56.78183777646366,"median":58.235855375632255},"peak":126.71875,"stable":true,"task":"medium","verdict":"Gain","warmup":{"control":38.1475,"current":516.486513,"stock":38.390489}},{"clocks":{"cpu":{"control":729.328791,"current":6.653897,"stock":730.8737035},"wall":{"control":729.3582805,"current":6.650302,"stock":730.9049965}},"control":{"high":1.0043964610946747,"low":0.9975743057639048,"median":1.002501711653403},"label":"131,072 dates","model":"AMD EPYC 7763 64-Core Processor","pair":{"high":110.8067306009519,"low":109.14189741264686,"median":109.75047610764403},"peak":141.64453125,"stable":true,"task":"large","verdict":"At least 100\u00d7","warmup":{"control":730.078716,"current":514.995494,"stock":735.33902}},{"clocks":{"cpu":{"control":2972.59419,"current":25.528487,"stock":2976.414976},"wall":{"control":2972.991118,"current":25.521576,"stock":2976.7798315}},"control":{"high":1.0077911769330508,"low":0.9819680078129172,"median":0.9989257492661159},"label":"829,357 observed dates","model":"AMD EPYC 9V45 96-Core Processor","pair":{"high":117.97263540207021,"low":115.24187219095592,"median":116.73818494747846},"peak":278.05078125,"stable":true,"task":"full","verdict":"At least 100\u00d7","warmup":{"control":3079.482276,"current":402.645762,"stock":3048.721565}},{"clocks":{"cpu":{"control":23750.247344,"current":196.5715415,"stock":23779.7163935},"wall":{"control":23771.458351,"current":196.568486,"stock":23809.0255695}},"control":{"high":1.006011577848088,"low":0.998086115776249,"median":1.0032984255850073},"label":"4,146,785 dates \u00b7 repeated","model":"AMD EPYC 7763 64-Core Processor","pair":{"high":121.72022244505598,"low":120.1697263397366,"median":120.95152108432279},"peak":976.99609375,"stable":true,"task":"super","verdict":"At least 100\u00d7","warmup":{"control":23607.97268,"current":730.862749,"stock":23852.464127}},{"clocks":{"cpu":{"control":717.45143,"current":9.478091,"stock":714.5877615},"wall":{"control":717.5089825,"current":9.473016,"stock":714.64044}},"control":{"high":1.0065168114118161,"low":0.9916268324658921,"median":0.9960709402293306},"label":"131,072 dates \u00b7 Unicode","model":"AMD EPYC 7763 64-Core Processor","pair":{"high":76.43376040165896,"low":74.63346700187668,"median":75.65699755922319},"peak":143.19921875,"stable":true,"task":"unicode","verdict":"Gain","warmup":{"control":714.593041,"current":566.959819,"stock":726.657775}},{"clocks":{"cpu":{"control":3654.116437,"current":66.551222,"stock":3662.385545},"wall":{"control":3654.3888405,"current":66.550932,"stock":3663.041584}},"control":{"high":1.0088886331314448,"low":0.9963377866050689,"median":1.0018656031161808},"label":"829,357 dates \u00b7 file I/O","model":"AMD EPYC 9V74 80-Core Processor","pair":{"high":55.400894354439636,"low":54.70183819758401,"median":55.00171664290261},"peak":302.4453125,"stable":true,"task":"file","verdict":"Gain","warmup":{"control":3661.633164,"current":485.139533,"stock":3702.578829}}],"earlier":[{"clocks":{"cpu":{"control":47.79639,"current":0.72372,"stock":47.6627815},"wall":{"control":47.791802,"current":0.720523,"stock":47.657171}},"control":{"high":1.0157095479604283,"low":0.9792482113406669,"median":1.0088082030974164},"label":"8,192 dates","model":"AMD EPYC 7763 64-Core Processor","pair":{"high":67.04859444934212,"low":62.662395785262106,"median":66.09915851297544},"peak":126.83203125,"stable":true,"task":"medium","verdict":"Gain","warmup":{"control":46.561166,"current":542.658688,"stock":47.219578}},{"clocks":{"cpu":{"control":574.4335975,"current":5.7167345,"stock":576.2103825},"wall":{"control":574.4727315,"current":5.7128245,"stock":576.252276}},"control":{"high":1.013419777237674,"low":0.990032421960984,"median":1.0030555742762517},"label":"131,072 dates","model":"AMD EPYC 9V74 80-Core Processor","pair":{"high":102.63921947639797,"low":99.29755902263871,"median":100.72974487371526},"peak":140.89453125,"stable":true,"task":"large","verdict":"Gain","warmup":{"control":573.75805,"current":425.283196,"stock":572.646859}},{"clocks":{"cpu":{"control":4711.787781,"current":43.475407,"stock":4728.9754365},"wall":{"control":4715.1474065,"current":43.4695765,"stock":4731.4080885}},"control":{"high":1.0168148225135434,"low":0.9965057775739479,"median":1.0040534086844584},"label":"829,357 observed dates","model":"AMD EPYC 7763 64-Core Processor","pair":{"high":109.88278434856886,"low":107.76571976831465,"median":108.89178614414419},"peak":279.0859375,"stable":true,"task":"full","verdict":"At least 100\u00d7","warmup":{"control":4732.958412,"current":562.39563,"stock":4828.007019}},{"clocks":{"cpu":{"control":19690.387563,"current":218.094559,"stock":20004.207001},"wall":{"control":19696.5102655,"current":218.085593,"stock":20011.94904}},"control":{"high":1.0258714626356138,"low":0.9986501626127832,"median":1.016239510517471},"label":"4,146,785 dates \u00b7 repeated","model":"INTEL(R) XEON(R) PLATINUM 8573C","pair":{"high":92.26843952496043,"low":90.33179157164173,"median":91.14056014502683},"peak":978.640625,"stable":true,"task":"super","verdict":"Gain","warmup":{"control":21156.796094,"current":818.421811,"stock":21938.444989}},{"clocks":{"cpu":{"control":451.370863,"current":6.8530595,"stock":452.8503435},"wall":{"control":451.392856,"current":6.8462485,"stock":452.851277}},"control":{"high":1.0041605251480594,"low":0.9906903019578133,"median":1.0002350424426436},"label":"131,072 dates \u00b7 Unicode","model":"AMD EPYC 9V45 96-Core Processor","pair":{"high":67.2824698603853,"low":65.41142494453675,"median":66.19020557126234},"peak":149.52734375,"stable":true,"task":"unicode","verdict":"Gain","warmup":{"control":456.769203,"current":361.745972,"stock":459.623662}},{"clocks":{"cpu":{"control":4752.418543,"current":72.9664355,"stock":4740.6475625},"wall":{"control":4753.151422,"current":72.9684705,"stock":4742.288519}},"control":{"high":1.0045330229666787,"low":0.9858821007489393,"median":0.9977681264942471},"label":"829,357 dates \u00b7 file I/O","model":"AMD EPYC 9V74 80-Core Processor","pair":{"high":65.31074694604165,"low":64.10340554651964,"median":64.90758563190298},"peak":300.31640625,"stable":true,"task":"file","verdict":"Gain","warmup":{"control":4861.755632,"current":624.794203,"stock":4741.469034}}]}</script>
+<script>
+const el=id=>document.getElementById(id)
+const records=JSON.parse(el('data').textContent)
+const fmt=t=>t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(2)+' ms'
+function draw(){
+  const view=el('view').value
+  const ctl=view==='control'
+  const data=records[el('edition').value]
+  const bounds=ctl?[0.94,1.06]:[0.8,125]
+  const lo=Math.log2(Math.min(bounds[0],...data.map(r=>r[view].low*0.995)))
+  const hi=Math.log2(Math.max(bounds[1],...data.map(r=>r[view].high*1.005)))
+  const x=t=>100*(Math.log2(t)-lo)/(hi-lo)
+  const labels=ctl?[1,0.95,1.05,0.98,1.02]:[1,10,100,3,30]
+  const ticks=[]
+  for(const v of labels) if(ticks.every(w=>Math.abs(x(w)-x(v))>16)) ticks.push(v)
+  el('ticks').innerHTML=ticks.sort((a,b)=>a-b).map(t=>`<span class="${t===100?'goal':''}" style="left:${x(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="tick ${t===100?'goal':''}" style="left:${x(t)}%"></i>`).join('')
+  el('legend').textContent='NANOGrav 15-year dates · median speedup · log scale'
+  el('rows').innerHTML=data.map(r=>{
+    const w=r.clocks.wall, m=r[view].median, p=r[view]
+    const a='stock', b=ctl?'control':'current'
+    const status=ctl?(r.stable?'Stable':'Unstable'):r.verdict
+    const cls=!r.stable?'noisy':!ctl && p.low>=100?'hit':''
+    const readout=`95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×`
+    const ci=`<i class="interval" style="left:${x(p.low)}%;width:${x(p.high)-x(p.low)}%"></i>`
+    const group={medium:'MJD to JD in memory · bytes',unicode:'Unicode and file conversion'}[r.task]
+    const heading=group?`<h3>${group}</h3>`:''
+    return `${heading}<article class="${cls}">
+<div class="split"><b>${r.label}</b><span>${fmt(w[a])} → ${fmt(w[b])}</span></div>
+<div class="bar" aria-hidden="true">${marks}<i class="fill" style="left:${Math.min(x(1),x(m))}%;width:${Math.abs(x(1)-x(m))}%"></i>${ci}<i class="point" style="left:${x(m)}%"></i></div>
+<div class="readout"><strong>${m.toFixed(ctl?3:2)}×</strong><span>${readout}</span><b>${status}</b></div></article>`
+  }).join('')
+  el('note').textContent=ctl?'A stable control requires the whole interval inside 0.95× to 1.05×.':'The largest input repeats the NANOGrav column five times. Only the file case includes reading and writing.'
+
+}
+el('view').onchange=el('edition').onchange=draw
+draw()
+</script>
+</html>

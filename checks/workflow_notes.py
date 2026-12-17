@@ -31,6 +31,10 @@ def links(tracked):
     n = 0
     paths = [
         *(
+            BENCH / "development305" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development304" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),

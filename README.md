@@ -140,7 +140,10 @@ Of the 103 entries in the [API inventory](docs/api-inventory.md), 42 have
 a guarded native path, 42 can use native work for part of the operation,
 and 19 delegate entirely to Astropy. For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
-text input and output while retaining Astropy's two-part storage. The
+text input and output while retaining Astropy's two-part storage.
+On 829,357 [NANOGrav timestamps](docs/benchmarks/development305/README.md)
+the warm conversion from MJD to JD text measured 116.74× in memory
+and 55.00× including local file I/O. The
 [WCS measurements](docs/benchmarks/development304/REPORT.md) illustrate
 the difference. Constructing a WCS from a TESS header was 10.23× faster.
 A complete TESS footprint export was 2.73× faster.

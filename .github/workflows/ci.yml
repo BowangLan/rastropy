@@ -27,6 +27,22 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Julian date rounding, observed decimal epochs and both timing records
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development305
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/julian_dates.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/qualify.py"
+          archive=573979ccfd47d451c4e2d722a2e37d422617586b
+          git fetch --no-tags --depth=1 https://github.com/BowangLan/rastropy.git "$archive"
+          git cat-file blob "$archive:mjd.gz" > "$RUNNER_TEMP/mjd.gz"
+          uv run --locked --no-sync python -B "$study/qualify.py" --observed "$RUNNER_TEMP/mjd.gz" | cmp - "$study/observed.json"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Check FITS image headers, SIP arrays and observed WCS runs
         if: matrix.python == '3.12'
         run: |

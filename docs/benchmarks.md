@@ -3,6 +3,14 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## High-precision decimal times
+
+The [NANOGrav study](benchmarks/development305/README.md) compares
+parsing MJD and exporting JD without collapsing the date into a single
+float. See the [two campaigns](benchmarks/development305/REPORT.md)
+for byte strings, Unicode, local file I/O and a capacity test on
+4.15 million rows. All cases validate both parts of every Julian date.
+
 ## Celestial image headers
 
 The [WCS study](benchmarks/development304/README.md) covers TAN, SIN

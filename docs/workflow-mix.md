@@ -23,6 +23,17 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Precision timing
+
+The [survey of public projects](benchmarks/development229/SURVEY.md)
+found `time.Time` in four of the ten inspected packages. The specific
+need for decimal epochs is illustrated by the [NANOGrav 15-year timing
+release](https://doi.org/10.5281/zenodo.8104459) and [PINT's day
+conventions](https://nanograv-pint.readthedocs.io/en/latest/_autosummary/pint.pulsar_mjd.html).
+The [decimal conversion study](benchmarks/development305/README.md)
+tests an extracted column outside leap days. It supplies no evidence
+about the prevalence of that particular format and adds no project vote.
+
 ## Time indices and light curves
 
 [Astropy time-series access](https://docs.astropy.org/en/stable/timeseries/data_access.html)

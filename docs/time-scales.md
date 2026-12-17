@@ -121,7 +121,7 @@ computes `(jd1 - 2400000.5) + jd2` in that order. Both components
 must have matching ordinary array layouts as above and every word
 must be zero or have magnitude in [2⁻²⁰⁰, 2⁴³). The result uses the
 usual format cache. Its key includes the subformat and configured
-mask representation. Astropy handles other output subformats,
+mask representation. Astropy handles decimal objects, extended floats,
 masked components and unsupported formats. A cached read can return
 the very same array, so use `.copy()` before editing numerical output.
 
