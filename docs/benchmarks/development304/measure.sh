@@ -33,6 +33,15 @@ py="$out/tools/bin/python"
 if [[ "$task" == mosaic || "$task" == tiles ]]; then
     UV_PROJECT_ENVIRONMENT="$out/consumer" uv sync --locked --project "$consumer" --python "$py"
     py="$out/consumer/bin/python"
+    atlas=a4b82afb9b8337309500cc6892267709d8d50b4e
+    if ! git cat-file -e "$atlas^{commit}" 2>/dev/null; then
+        git fetch --no-tags --depth=1 https://github.com/BowangLan/rastropy.git "$atlas"
+    fi
+    mkdir -p "$out/inputs"
+    for i in {0..7}; do
+        git cat-file blob "$atlas:$i.fits.gz" > "$out/inputs/$i.fits.gz"
+    done
+    # prepare() rechecks sizes and SHA-256 against the original IRSA manifest.
     PYTHONPATH="$root" "$py" -Bs -m benchmarks.m17 "$out/inputs" --download
 fi
 "$out/tools/bin/maturin" build --release --locked --interpreter "$py" --out "$out/wheels"

@@ -48,6 +48,12 @@ Pass script arguments after the filename. Omit `--audit` for the script's
 usual output. The [script guide](docs/scripts.md) includes a runnable
 [SDSS example](examples/sdss_trend.py), combined scopes and limitations.
 
+For existing scripts that create many `astropy.wcs.WCS` objects from
+celestial image headers, use `--scope wcs-headers`. The
+[TESS footprint example](examples/tess_footprints.py) writes sky
+corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
+describes supported TAN, TAN-SIP and SIN images.
+
 ## Try a catalog calculation
 
 ```python

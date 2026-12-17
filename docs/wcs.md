@@ -5,13 +5,42 @@ For repeated reprojections with the original Astropy class see
 WCSLIB results. The subclass discussed below also has an independent
 numerical TAN implementation.
 
-`rastropy.wcs.WCS` subclasses Astropy's WCS. The header parser, original WCSLIB
-parameter object, metadata, FITS generation, distortion machinery and public
+`rastropy.wcs.WCS` subclasses Astropy's WCS. The original WCSLIB
+parameter object, metadata, FITS generation, distortion iteration and public
 argument conversion remain Astropy's implementations. Other public exports,
 including the `_wcs` extension and exception classes, are reference objects.
 Exact WCS class identity and pickle bytes therefore differ. Importing this
 subclass leaves Astropy untouched. [Deep copying](frame-copies.md) has a
 separate optimization and an optional scope for original Astropy imports.
+
+## Reading image headers
+
+The local constructor prepares supported two-axis TAN, SIN and TAN-SIP
+headers in Rust. For existing code, keep the original class and use a scope.
+
+```python
+from astropy.io import fits
+from astropy.wcs import WCS
+from rastropy import accelerate_wcs_headers, capture_dispatch
+
+with fits.open("image.fits") as hdus:
+    with capture_dispatch() as calls, accelerate_wcs_headers():
+        w = WCS(hdus[1].header, fobj=hdus)
+        corners = w.calc_footprint(center=False)
+print(calls)
+```
+
+Use the main thread and Astropy 7.2.4. The scope temporarily replaces the
+initializer and restores it at exit. Only its owning context dispatches.
+The Rust scanner prepares two distinct byte streams and optional SIP arrays.
+Astropy still verifies the original Header and handles fixes, WCSLIB
+parsing, transformations and unsupported inputs. No WCS or matrix is reused.
+Unknown keywords, nonstandard values, lookup tables, inconsistent SIP and
+axis selection options delegate. The [test suite](../tests/test_wcs_headers.py)
+and [measurement design](benchmarks/development304/METHOD.md) distinguish
+constructor work from the cost of a complete image pipeline.
+
+## Transform methods
 
 The transform optimizations target the numerical hooks behind `all_pix2world` and `all_world2pix`.
 This retains the reference's Nx2 and broadcast x/y argument forms, origin

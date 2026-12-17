@@ -32,6 +32,15 @@ files in chronological order and writes a new ECSV file.
 uv run python -m rastropy --scope time-order --scope index-lookup --audit examples/kepler_time_lookup.py "$KEPLER_DIR"/*_llc.fits --output events.ecsv
 ```
 
+Use `--scope wcs-headers` for [celestial image headers](wcs.md#reading-image-headers).
+The following example takes a new output filename and one or more TESS
+full-frame images. It records the four sky corners of each science and
+uncertainty extension. The script also works on its own.
+
+```sh
+uv run python -m rastropy --scope wcs-headers --audit examples/tess_footprints.py sky.ecsv "$TESS_DIR"/*_ffic.fits
+```
+
 For [TESS frame sequences](benchmarks/development302/README.md),
 `--scope photutils-centroids` enables the standard center-of-mass
 callback in `photutils.centroids.centroid_sources`. The catalog path
@@ -86,6 +95,7 @@ For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
 | `tables-aggregate` | `accelerate_tables(aggregate=True)` |
 | `photutils-gaussians` | `accelerate_gaussians(photutils=True)` |
 | `photutils-centroids` | `accelerate_cutouts(photutils=True)` |
+| [`wcs-headers`](wcs.md#reading-image-headers) | `accelerate_wcs_headers()` |
 | [`reproject`](wcs-reuse.md) | `reuse_pixel_mappings(reproject=True)` |
 | [`reproject-mappings`](wcs-reuse.md#project-a-grid-once) | `accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20)` |
 

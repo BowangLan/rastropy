@@ -19,6 +19,16 @@ do
 done
 ```
 
+The first [public run](https://github.com/BowangLan/rastropy/actions/runs/50102482885)
+timed out on both archive downloads before those measurements began.
+Its four completed tasks predate the warning guard and are excluded.
+The complete rerun uses the [pinned public tiles](https://github.com/BowangLan/rastropy/tree/a4b82afb9b8337309500cc6892267709d8d50b4e)
+from the [2MASS All-Sky Atlas Image Service](https://doi.org/10.26131/IRSA121).
+These images came from the Two Micron All Sky Survey by the University of
+Massachusetts and IPAC at Caltech, supported by NASA and NSF. Caltech
+operates the NASA/IPAC Infrared Science Archive under contract to NASA.
+The original manifest remains authoritative for every data digest.
+
 Stock and control use the unchanged Astropy class. Current uses
 `rastropy.accelerate_wcs_headers()` with ordinary Astropy imports.
 All clocks include scope entry and restoration. The warm-up checks native

@@ -12,7 +12,7 @@ from contextvars import Context
 import numpy as np
 import pytest
 from astropy.io import fits
-from astropy.wcs import WCS
+from astropy.wcs import WCS, FITSFixedWarning
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -233,6 +233,38 @@ def test_core_failures_and_nonstandard_calls():
         with r.capture_dispatch() as calls:
             assert outcome(Local, h, **options) == outcome(WCS, h, **options)
         assert not calls
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("RADECSYS", "FK5"),
+        ("PC001001", 1),
+        ("CRVAL1", "unknown"),
+        ("DATE-OBS", 3),
+        ("CUNIT1", 0),
+        ("CROTA2", False),
+        ("TIMESYS", 0),
+    ],
+)
+def test_rejected_core_card_preserves_warning_origin_and_module_filter(key, value):
+    h = image("TAN")
+    h[key] = value
+    assert r._native.wcs_header(h.tostring().encode()) is None
+    records = []
+    for cls, ctx in [(WCS, nullcontext), (Local, nullcontext), (WCS, r.accelerate_wcs_headers)]:
+        with ctx(), r.capture_dispatch() as calls, warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            cls(h)
+            records.append([(w.filename, w.lineno, w.category, str(w.message)) for w in caught])
+            warnings.filterwarnings(
+                "error", category=FITSFixedWarning, module=r"^astropy\.wcs\.wcs$"
+            )
+            with pytest.raises(FITSFixedWarning) as error:
+                cls(h)
+            assert records[-1][0][3] == str(error.value)
+            assert not calls
+    assert records[0] == records[1] == records[2]
 
 
 def test_noncanonical_raw_and_size_cap():

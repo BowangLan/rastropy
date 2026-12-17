@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
-      - name: Compare the scoped and stock operations under matched affinity
+      - name: Compare scoped and stock operations with verified archive inputs
         run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/wcs-header"
       - name: Record checksums and public measurements
         if: always()

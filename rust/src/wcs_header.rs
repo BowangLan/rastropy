@@ -55,6 +55,57 @@ fn number(token: &str) -> Option<f64> {
     x.is_finite().then_some(x)
 }
 
+// WCSLIB reports rejected cards at the Python call site. Let Astropy
+// originate the warning (and apply its module filters) for unknown names,
+// deprecated spellings and incompatible types. Do not change global filters.
+#[rustfmt::skip]
+fn standard_field(key: &str, token: &str) -> bool {
+    match key {
+        "CTYPE1P" | "CTYPE2P" | "CUNIT1P" | "CUNIT2P" | "WCSNAMEP"
+        | "CUNIT1" | "CUNIT2" | "CNAME1" | "CNAME2" | "WCSNAME" | "RADESYS"
+        | "DATE-OBS" | "DATE-END" | "DATE-BEG" | "DATE-AVG" | "DATEREF"
+        | "TIMESYS" | "TIMEUNIT" | "TREFPOS" | "TREFDIR" | "PLEPHEM"
+            => token.starts_with('\''),
+        "WCSAXESP" => token == "2",
+        "CRPIX1P" | "CRPIX2P" | "CRVAL1P" | "CRVAL2P" | "CDELT1P" | "CDELT2P"
+        | "CRVAL1" | "CRVAL2" | "CDELT1" | "CDELT2" | "CROTA2"
+        | "CD1_1" | "CD1_2" | "CD2_1" | "CD2_2" | "PC1_1" | "PC1_2" | "PC2_1" | "PC2_2"
+        | "EQUINOX" | "LONPOLE" | "LATPOLE" | "MJD-OBS" | "MJD-AVG" | "MJD-BEG" | "MJD-END"
+        | "MJDREF" | "TIMEDEL" | "TIMEPIXR" | "TELAPSE" | "TSTART" | "TSTOP" | "XPOSURE"
+        | "OBSGEO-X" | "OBSGEO-Y" | "OBSGEO-Z" | "TIMSYER" | "TIMRDER" | "TIMEOFFS"
+            => number(token).is_some(),
+        // Structural, instrument, observing and pipeline metadata. DQUALITY
+        // is a flag in TESS images. DQj distortion records remain excluded.
+        "SIMPLE" | "XTENSION" | "BITPIX" | "EXTEND" | "BLOCKED" | "EXTNAME" | "EXTVER"
+        | "PCOUNT" | "GCOUNT" | "INHERIT" | "BSCALE" | "BZERO" | "BUNIT" | "BLANK"
+        | "CHECKSUM" | "DATASUM" | "DATAMIN" | "DATAMAX" | "ORIGIN" | "OBJECT" | "DATE"
+        | "AUTHOR" | "OBSERVER" | "TELESCOP" | "INSTRUME" | "EXPTIME" | "EXPOSURE" | "FILTER"
+        | "GAIN" | "AIRMASS" | "FILENAME" | "BMAJ" | "BMIN" | "BPA" | "CAMERA" | "CCD"
+        | "KEPLERID" | "NPIXMISS" | "NPIXSAP" | "RA_OBJ" | "DEC_OBJ" | "BJDREFI" | "BJDREFF"
+        | "BACKAPP" | "BARYCORR" | "BFROWE" | "BFROWS" | "BTC_PIX1" | "BTC_PIX2" | "DQUALITY"
+        | "DEADAPP" | "DEADC" | "DEC_NOM" | "FRAMETIM" | "FXDOFF" | "IMAGTYPE" | "INT_TIME"
+        | "LIVETIME" | "NREADOUT" | "NUM_FRM" | "RA_NOM" | "READTIME" | "ROLL_NOM" | "SCIROWE"
+        | "SCIROWS" | "SIMDATA" | "SMROWE" | "SMROWS" | "TASSIGN" | "TIERRELA" | "TIMEREF"
+        | "TMOFST43" | "VIGNAPP" | "VROWE" | "VROWS"
+        | "AMASS_FC" | "BASE" | "CALID" | "DAYNUM" | "DXFS" | "DYFS" | "FN_PRFX" | "FOCUS"
+        | "ICSVERSN" | "IS_OFF1" | "IS_OFF2" | "MAGZP" | "NUMFRMS" | "ORDATE" | "PIXNAM"
+        | "POSITNID" | "RF_NLID" | "SCANDIR" | "SCANNO" | "SCHEDVER" | "SCRIPTFN" | "SCRPTVER"
+        | "SEESH" | "SKIPRDOS" | "SKYSIG" | "SKYVAL" | "STRIP_ID" | "TELNAME" | "TIMER0"
+        | "TIMER1" | "TIMER2" | "TYPE" | "USXREF" | "USYREF" | "UT" | "UT_DATE" | "UT_OFF1"
+        | "WAVEF_P" | "XS_OFF1" | "XS_OFF2" => true,
+        _ => match key.as_bytes() {
+            [b'Q', b'T', a, b, c, d] => [a,b,c,d].iter().all(|x| x.is_ascii_digit()),
+            [.., b'A'..=b'D'] if matches!(&key[..key.len()-1],
+                "GAIN" | "LVCE" | "LVCS" | "MEANBLC" | "READNOI" | "SCCE"
+                | "SCCS" | "SCICOLH" | "TVCE" | "TVCS") => true,
+            [.., b'_', b'S' | b'E', b'O', b'S'] => matches!(&key[..key.len()-4],
+                "AIRT" | "AM" | "ARYT" | "BAR" | "DATE" | "DEC" | "GRP2" | "HA"
+                | "HUM" | "RA" | "SEE" | "ST" | "TELT" | "UT" | "WDIR" | "WSPD" | "ZD"),
+            _ => false,
+        }
+    }
+}
+
 fn plan(raw: &[u8]) -> Option<Plan> {
     if !(CARD..=MAX).contains(&raw.len()) || !raw.iter().all(|b| (32..=126).contains(b)) {
         return None;
@@ -89,18 +140,12 @@ fn plan(raw: &[u8]) -> Option<Plan> {
                 .all(|b| matches!(b,b'A'..=b'Z'|b'0'..=b'9'|b'-'|b'_'))
             || &card[8..10] != "= "
             || !seen.insert(key)
-            || matches!(key, "END" | "CONTINUE" | "HIERARCH" | "AXISCORR")
-            // DQUALITY in mission images is a flag, not a DQj distortion record.
-            || ["CPDIS", "CPERR", "CQDIS", "CQERR", "D2IM", "PV", "PS", "DET2IM"]
-                .iter()
-                .any(|p| key.starts_with(p))
-            || matches!(key.as_bytes(), [b'D', b'P' | b'Q', b'0'..=b'9', ..])
         {
             return None;
         }
         let token = value(&card[10..])?;
         match key {
-            "NAXIS" | "WCSAXES" if token != "2" => return None,
+            "NAXIS" | "WCSAXES" if token == "2" => {}
             "NAXIS1" | "NAXIS2" => {
                 let n = token.parse::<i32>().ok()?;
                 if n <= 0 {
@@ -108,13 +153,12 @@ fn plan(raw: &[u8]) -> Option<Plan> {
                 }
                 sizes[usize::from(key == "NAXIS2")] = Some(i64::from(n));
             }
-            other if other.starts_with("NAXIS") && other != "NAXIS" => return None,
             "CTYPE1" | "CTYPE2" => {
                 ctype[usize::from(key == "CTYPE2")] =
                     Some(token.strip_prefix('\'')?.strip_suffix('\'')?.trim_end());
             }
             "CRPIX1" | "CRPIX2" => center[usize::from(key == "CRPIX2")] = Some(number(token)?),
-            "A_DMAX" | "B_DMAX" => {}
+            "A_DMAX" | "B_DMAX" if number(token).is_some() => {}
             _ => {
                 if let Some((name, suffix)) = key.split_once('_') {
                     if let Some(k) = NAMES.iter().position(|s| *s == name) {
@@ -141,6 +185,9 @@ fn plan(raw: &[u8]) -> Option<Plan> {
                         }
                         continue;
                     }
+                }
+                if !standard_field(key, token) {
+                    return None;
                 }
             }
         }
