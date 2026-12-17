@@ -10,6 +10,7 @@ mod convolution;
 mod coordinates;
 mod cosmology;
 mod cosmology_realization;
+mod cube_moments;
 mod default_mean;
 mod distance_scales;
 mod ecsv;
@@ -564,6 +565,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(uncertainty::independent_stddev, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
+    module.add_function(wrap_pyfunction!(cube_moments::cube_moment, module)?)?;
     module.add_function(wrap_pyfunction!(unit_text::unit_expression, module)?)?;
     module.add_function(wrap_pyfunction!(unit_text::unit_candidates, module)?)?;
     module.add_function(wrap_pyfunction!(unit_text::unit_keys_match, module)?)?;

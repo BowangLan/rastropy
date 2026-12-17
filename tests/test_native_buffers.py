@@ -189,6 +189,7 @@ def native_cases():
             _native.block_expand,
             [np.arange(8, dtype="u1"), np.zeros(32, dtype="u1"), [1, 2, 2], [1, 2, 2], 2],
         ),
+        (_native.cube_moment, [np.zeros((4, 64), dtype="u1"), np.arange(4.0), 1.0, 0, 0, 1]),
         (_native.vincenty_f32, [x.astype("f4")] * 6),
         (_native.vincenty_f64, [x] * 6),
         (_native.finite_sky_catalog, [x, x]),
@@ -398,6 +399,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 continue
             if function in (
                 _native.reproject_sample,
+                _native.cube_moment,
                 _native.independent_stddev,
                 _native.day_scaled,
                 _native.delta_fields,

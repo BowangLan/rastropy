@@ -56,6 +56,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_quantities",
     "accelerate_sigma_clip",
     "accelerate_spectral",
+    "accelerate_spectral_cube",
     "accelerate_table_sort",
     "accelerate_tables",
     "accelerate_uncertainties",
@@ -336,6 +337,18 @@ def accelerate_spectral():
     equivalencies and Quantity return types, including downstream aliases.
     """
     from ._spectral import scope
+
+    return scope()
+
+
+def accelerate_spectral_cube():
+    """Stream velocity-axis moments on standard masked SpectralCube data.
+
+    Requires spectral-cube 0.7.0. Use on the main thread around existing
+    moment, moment0, moment1, moment2 and linewidth calls. The original
+    package retains its projection, unit, WCS and warning handling.
+    """
+    from ._cube_moments import scope
 
     return scope()
 
