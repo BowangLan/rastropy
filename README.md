@@ -364,6 +364,14 @@ The [ten-project results](docs/workflow-notes/project-results.json)
 keep both the original dependency failure and the later qualifying
 lensing result with compatible versions.
 
+For [time-series indexing](docs/benchmarks/development303/README.md), use
+`uv run python -m rastropy --scope time-order --scope index-lookup --audit analysis.py`.
+The [Kepler example](examples/kepler_time_lookup.py) retrieves observations
+by timestamp. On 17 quarters, 2,088 exact event lookups with full row
+retrieval measured 246× on an existing index. Including FITS input and ECSV
+output measured 19.7×. Select by mask when the event flags are already
+aligned with the table. See the [measurements](docs/benchmarks/development303/REPORT.md).
+
 For [TESS source positions](docs/benchmarks/development302/README.md), use
 `uv run python -m rastropy --scope photutils-centroids --audit analysis.py`.
 The [example](examples/tess_centroids.py) follows candidate peaks across

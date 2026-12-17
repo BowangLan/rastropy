@@ -23,6 +23,15 @@ For an [emcee lens sampler](lens-ensembles.md), use `--scope lens-ensembles`
 on its own. The example compares 32 scores from the same published
 distance samples, including a byte comparison of both saved files.
 
+For [time-indexed light curves](benchmarks/development303/README.md), use
+`--scope time-order` around construction and `--scope index-lookup` for
+`loc` and `loc_indices`. This example takes the original Kepler-69 FITS
+files in chronological order and writes a new ECSV file.
+
+```sh
+uv run python -m rastropy --scope time-order --scope index-lookup --audit examples/kepler_time_lookup.py "$KEPLER_DIR"/*_llc.fits --output events.ecsv
+```
+
 For [TESS frame sequences](benchmarks/development302/README.md),
 `--scope photutils-centroids` enables the standard center-of-mass
 callback in `photutils.centroids.centroid_sources`. The catalog path

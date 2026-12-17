@@ -16,6 +16,16 @@ classes also accelerate eligible single-key calls directly. Default
 quicksort requests retain Astropy's ordering. See the [domain, algorithm
 and tests](benchmarks/development259/PROOF.md).
 
+## Exact times and windows
+
+Use `accelerate_index_lookup()` for scalar timestamps, lists of scalar
+times, and inclusive windows on a single ordinary Time index. It works
+with `loc` and `loc_indices` on existing Astropy Table, QTable, TimeSeries
+and BinnedTimeSeries objects. A missing time delegates the batch to Astropy.
+`accelerate_time_order()` can also speed initial time index construction
+when the dates are already chronological. The [Kepler example](benchmarks/development303/README.md)
+and [contract](benchmarks/development303/PROOF.md) cover both scopes.
+
 ## Batch lookup by observation ID
 
 Build the index once and request many IDs together. The same code works

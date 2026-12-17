@@ -27,6 +27,24 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify split-date searches, order checks and Kepler measurements
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development303
+          bash -n "$study/measure.sh"
+          bash -n "$study/construct.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/kepler_time_lookup.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/numerics.py"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
+          out=$(mktemp -d)
+          for arm in stock scope; do
+            uv run --locked --no-sync python -B "$study/upstream.py" "$arm" "$out/$arm.json"
+          done
+          cmp "$out/stock.json" "$out/scope.json"
       - name: Verify TESS positions, cutout bounds and upstream Photutils outcomes
         if: matrix.python == '3.12'
         run: |

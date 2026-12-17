@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-series indexing and Kepler photometry</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1a3043,#e4eff9));
+  --quiet:var(--muted-foreground,light-dark(#4d6376,#b2c0cf));
+  --line:var(--border,light-dark(#dae3eb,#425564));
+  --met:var(--chart-2,light-dark(#00745d,#72dfbe));
+  --point:var(--chart-1,light-dark(#295bad,#9cbdff));
+  --warn:var(--warning-foreground,light-dark(#8a4a0a,#f1b97c));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header, .split, .readout{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{border-radius:var(--radius,8px);font:inherit;background:var(--card,Canvas);color:inherit;max-width:100%;font-weight:600;padding:5px 9px;border:1px solid var(--line)}
+select:focus-visible{outline:2px solid var(--ring,var(--point));outline-offset:2px}
+#legend, .readout, footer, #ticks{color:var(--quiet);font-size:12px}
+#ticks, .bar{position:relative;margin:0 23px}
+#ticks{height:21px}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+h3{font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin:7px 0 4px;color:var(--quiet)}
+article{border-top:1px solid var(--line);padding:4px 0}
+.split b{font-size:14px}
+.split span{font-size:13px}
+.bar{height:24px;color:var(--point)}
+.bar::before{content:"";position:absolute;left:0;right:0;top:12px;border-top:1px solid var(--line)}
+.tick{position:absolute;top:3px;height:19px;border-left:1px dashed var(--line)}
+.goal{color:var(--met);font-weight:700;border-color:var(--met)}
+.interval,.point,.fill{position:absolute;background:currentColor;top:10px;height:4px;min-width:2px}
+.fill{height:6px;top:9px;opacity:0.2;border-radius:3px}
+.point{height:10px;width:10px;top:7px;border-radius:50%;transform:translateX(-50%)}
+strong{font-size:14px;color:var(--point)}
+.readout{justify-content:flex-start}
+.readout b{margin-left:auto}
+.hit .bar,.hit strong,.hit .readout b{color:var(--met)}
+.noisy .bar,.noisy strong,.noisy .readout b{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding-top:8px}
+#note{color:var(--ink);font-weight:600;margin-bottom:4px}
+@media(max-width:500px){
+  select{width:100%}
+  .split span{font-size:12px}
+  .split b{font-size:13px}
+  .readout{gap:2px 8px}
+  .readout b{margin-left:0}
+  .readout span{font-size:11.5px}
+  .bar,#ticks{margin:0 19px}
+}
+</style>
+<header>
+<select id="view" aria-label="Comparison">
+  <option value="pair">Stock / accelerated</option>
+  <option value="control">Stock / repeat stock</option>
+  <option value="direct">Direct mask / accelerated</option>
+</select>
+<span id="legend"></span>
+</header>
+<div id="ticks" aria-hidden="true"></div>
+<main id="rows" aria-live="polite"></main>
+<footer><div id="note"></div>Single CPU · 12 balanced rounds · Each job ran on a separate host. Kepler event lists overlap. The 1.05M and 16.8M cases are simulated.</footer>
+<script type="application/json" id="data">[{"clocks":{"cpu":{"control":854.152025,"current":3.394967,"stock":856.2191975},"wall":{"control":854.2614735,"current":3.3911675,"stock":856.2849135}},"control":{"high":1.0018922032745248,"low":0.9984066941874377,"median":1.0000820567030537},"direct":null,"label":"661 events \u00b7 5 quarters","model":"INTEL(R) XEON(R) PLATINUM 8573C","pair":{"high":253.681942471478,"low":247.93632587821708,"median":252.70949542653733},"peak":82.0546875,"stable":true,"task":"medium","verdict":"At least 100\u00d7"},{"clocks":{"cpu":{"control":2618.127002,"current":10.641646,"stock":2615.5271225},"wall":{"control":2618.3537195,"current":10.635603,"stock":2615.776006}},"control":{"high":1.0029140730326942,"low":0.9960277237862849,"median":0.9985612801865165},"direct":null,"label":"2,088 events \u00b7 17 quarters","model":"AMD EPYC 9V74 80-Core Processor","pair":{"high":273.5465542517967,"low":231.23994199087974,"median":245.96398756445421},"peak":93.9765625,"stable":true,"task":"large","verdict":"At least 100\u00d7"},{"clocks":{"cpu":{"control":1806.9238955,"current":6.0217985,"stock":1805.466553},"wall":{"control":1807.301845,"current":6.018664,"stock":1805.6509195}},"control":{"high":1.0029293342903904,"low":0.9954637181959525,"median":1.0000839164994564},"direct":null,"label":"1,024 keys \u00b7 16.8M simulated rows","model":"AMD EPYC 9V74 80-Core Processor","pair":{"high":301.48237242716266,"low":293.0656253767948,"median":300.23533269835104},"peak":1244.2734375,"stable":true,"task":"super","verdict":"At least 100\u00d7"},{"clocks":{"cpu":{"control":787.235704,"current":20.8282715,"stock":785.380153},"wall":{"control":787.276225,"current":20.8228245,"stock":785.441908}},"control":{"high":1.0098199861315384,"low":0.992116582462161,"median":0.9982063509397463},"direct":null,"label":"465 desaturation windows","model":"AMD EPYC 9V45 96-Core Processor","pair":{"high":37.7776576585825,"low":36.730220019166566,"median":37.18276093393243},"peak":90.765625,"stable":true,"task":"windows","verdict":"Gain"},{"clocks":{"cpu":{"control":1944.113833,"current":98.9742855,"direct":76.1350825,"stock":1955.0691375},"wall":{"control":1944.2884465,"current":98.9825025,"direct":76.138092,"stock":1955.2757235}},"control":{"high":1.017288986039616,"low":0.9937493163996058,"median":1.0075367491988498},"direct":{"high":0.7993271153005945,"low":0.7601927425990167,"median":0.7808017908194609},"label":"17 FITS files to ECSV","model":"AMD EPYC 9V45 96-Core Processor","pair":{"high":20.240374644638464,"low":19.211780334563546,"median":19.73003651914332},"peak":99.20703125,"stable":true,"task":"export","verdict":"Gain"},{"clocks":{"cpu":{"control":6.58883678125,"current":1.2485299375,"stock":6.587493484375},"wall":{"control":6.589056265625,"current":1.24836121875,"stock":6.5883681875}},"control":{"high":1.0040723663255129,"low":0.9958425231948321,"median":1.000039710414145},"direct":null,"label":"Kepler \u00b7 Sampled","model":"Intel(R) Xeon(R) 6973P-C","pair":{"high":5.344024329551466,"low":5.126329522849916,"median":5.26913398298551},"peak":125.8984375,"stable":true,"task":"sampled","verdict":"Gain"},{"clocks":{"cpu":{"control":6.740875921875,"current":0.82560390625,"stock":6.767964390625},"wall":{"control":6.741757046875,"current":0.825713625,"stock":6.768652328125}},"control":{"high":1.0189595590521718,"low":0.9951505737512986,"median":1.0032649976519532},"direct":null,"label":"Kepler \u00b7 Binned","model":"AMD EPYC 9V45 96-Core Processor","pair":{"high":8.36944390715084,"low":7.915521423500172,"median":8.231002543535627},"peak":128.421875,"stable":true,"task":"binned","verdict":"Gain"},{"clocks":{"cpu":{"control":126.54698816666667,"current":23.314668666666666,"stock":126.789699},"wall":{"control":126.55768483333333,"current":23.312471833333333,"stock":126.79725966666666}},"control":{"high":1.0102032113061028,"low":0.9958580010724111,"median":1.0036546731541918},"direct":null,"label":"1.05M ordered simulated rows","model":"INTEL(R) XEON(R) PLATINUM 8573C","pair":{"high":5.462070468384212,"low":5.414789833395818,"median":5.4487038812123805},"peak":239.6796875,"stable":true,"task":"million","verdict":"Gain"},{"clocks":{"cpu":{"control":183.37268933333334,"current":184.05903016666664,"stock":183.85245183333333},"wall":{"control":183.38065866666668,"current":184.06610966666665,"stock":183.85792333333333}},"control":{"high":1.0075913555223075,"low":0.9966620195994463,"median":0.9996420566561763},"direct":null,"label":"1.05M shuffled simulated rows","model":"Intel(R) Xeon(R) 6975P-C","pair":{"high":1.0028995095248376,"low":0.9928794945140849,"median":0.9987127704666197},"peak":240.29296875,"stable":true,"task":"shuffled","verdict":"Inconclusive"}]</script>
+<script>
+const el=id=>document.getElementById(id)
+const records=JSON.parse(el('data').textContent)
+const fmt=t=>t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(2)+' ms'
+function draw(){
+  const view=el('view').value
+  const ctl=view==='control'
+  const alt=view==='direct'
+  const data=records.filter(r=>r[view])
+  const bounds=alt?[0.5,1.2]:ctl?[0.94,1.06]:[0.8,400]
+  const lo=Math.log2(Math.min(bounds[0],...data.map(r=>r[view].low*0.995)))
+  const hi=Math.log2(Math.max(bounds[1],...data.map(r=>r[view].high*1.005)))
+  const x=t=>100*(Math.log2(t)-lo)/(hi-lo)
+  const labels=ctl?[1,0.95,1.05,0.98,1.02]:alt?[1,0.5,0.6,0.75,1.2]:[1,10,100,3,30,300]
+  const ticks=[]
+  for(const v of labels) if(ticks.every(w=>Math.abs(x(w)-x(v))>16)) ticks.push(v)
+  el('ticks').innerHTML=ticks.sort((a,b)=>a-b).map(t=>`<span class="${t===100?'goal':''}" style="left:${x(t)}%">${t}×</span>`).join('')
+  const marks=ticks.map(t=>`<i class="tick ${t===100?'goal':''}" style="left:${x(t)}%"></i>`).join('')
+  el('legend').textContent='Paired median and 95% interval · Log scale'
+  el('rows').innerHTML=data.map(r=>{
+    const w=r.clocks.wall, m=r[view].median, p=r[view]
+    const a=alt?view:'stock', b=ctl?'control':'current'
+    const status=alt?'':ctl?(r.stable?'Stable':'Unstable'):r.verdict
+    const cls=!alt && !r.stable?'noisy':!ctl && !alt && p.low>=100?'hit':''
+    const readout=`95% CI ${p.low.toFixed(2)}–${p.high.toFixed(2)}×`
+    const ci=`<i class="interval" style="left:${x(p.low)}%;width:${x(p.high)-x(p.low)}%"></i>`
+    const group={medium:'Exact timestamps on an existing index',windows:'Binned times and export',export:alt?'FITS input through ECSV output':null,sampled:'Time per constructor'}[r.task]
+    const heading=group?`<h3>${group}</h3>`:''
+    return `${heading}<article class="${cls}">
+<div class="split"><b>${r.label}</b><span>${fmt(w[a])} → ${fmt(w[b])}</span></div>
+<div class="bar" aria-hidden="true">${marks}<i class="fill" style="left:${Math.min(x(1),x(m))}%;width:${Math.abs(x(1)-x(m))}%"></i>${ci}<i class="point" style="left:${x(m)}%"></i></div>
+<div class="readout"><strong>${m.toFixed(ctl?3:2)}×</strong><span>${readout}</span><b>${status}</b></div></article>`
+  }).join('')
+  el('note').textContent=alt?'Direct masking wins when row positions are already known. Both methods wrote identical ECSV files.':ctl?'The repeat interval must fit within 0.95× to 1.05× for a stable control.':'The export includes reading, indexing, event selection and writing. Index construction was measured separately in a later commit.'
+
+}
+el('view').onchange=draw
+draw()
+</script>
+</html>

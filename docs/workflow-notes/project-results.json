@@ -628,6 +628,68 @@
           "units.suggest|rust|character bound": 3,
           "units.suggest|rust|same registry": 150
         }
+      },
+      "time_indices": {
+        "project_votes": 0,
+        "relationship": "Kepler-69 time indexing and event recovery, with separate simulated stress cases. These tasks omit the selected transit search.",
+        "lookup_commit": "c38b5abb645333a6242be19ae69f70e15dea0907",
+        "construction_commit": "5b06e3b84f0e07027c11cc87489db9669dc4fb36",
+        "results": {
+          "medium": {
+            "measurements": "docs/benchmarks/development303/medium.json",
+            "paired_ratio": 252.70949542653733,
+            "control_ratio": 1.0000820567030537,
+            "decision": "At least 100×"
+          },
+          "large": {
+            "measurements": "docs/benchmarks/development303/large.json",
+            "paired_ratio": 245.96398756445421,
+            "control_ratio": 0.9985612801865165,
+            "decision": "At least 100×"
+          },
+          "super": {
+            "measurements": "docs/benchmarks/development303/super.json",
+            "paired_ratio": 300.23533269835104,
+            "control_ratio": 1.0000839164994564,
+            "decision": "At least 100×"
+          },
+          "windows": {
+            "measurements": "docs/benchmarks/development303/windows.json",
+            "paired_ratio": 37.18276093393243,
+            "control_ratio": 0.9982063509397463,
+            "decision": "Gain"
+          },
+          "export": {
+            "measurements": "docs/benchmarks/development303/export.json",
+            "paired_ratio": 19.73003651914332,
+            "control_ratio": 1.0075367491988498,
+            "decision": "Gain"
+          },
+          "sampled": {
+            "measurements": "docs/benchmarks/development303/sampled.json",
+            "paired_ratio": 5.26913398298551,
+            "control_ratio": 1.000039710414145,
+            "decision": "Gain"
+          },
+          "binned": {
+            "measurements": "docs/benchmarks/development303/binned.json",
+            "paired_ratio": 8.231002543535627,
+            "control_ratio": 1.0032649976519532,
+            "decision": "Gain"
+          },
+          "million": {
+            "measurements": "docs/benchmarks/development303/million.json",
+            "paired_ratio": 5.4487038812123805,
+            "control_ratio": 1.0036546731541918,
+            "decision": "Gain"
+          },
+          "shuffled": {
+            "measurements": "docs/benchmarks/development303/shuffled.json",
+            "paired_ratio": 0.9987127704666197,
+            "control_ratio": 0.9996420566561763,
+            "decision": "Inconclusive"
+          }
+        }
       }
     },
     {

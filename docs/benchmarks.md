@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Time-series event matching
+
+The [Kepler time index study](benchmarks/development303/README.md) measures
+point retrieval, windows around desaturations, and FITS-to-ECSV export.
+The [results](benchmarks/development303/REPORT.md) include direct masking,
+repeated stock controls and separately measured construction of sampled
+and binned series. A simulated 16.8-million-row event stream tests sparse
+lookup. A shuffled simulation tests fallback.
+
 ## TESS centroid tracking and detector cutouts
 
 The [TESS study](benchmarks/development302/README.md) compares prepared

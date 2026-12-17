@@ -33,7 +33,11 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 38 P rows and 23 R rows in this deliberately selected list.
+There are 42 G rows, 40 P rows and 21 R rows in this deliberately selected list.
+The sampled and binned time-series constructors now use one shared
+[order check](benchmarks/development303/README.md) when building a new
+time index. Both retain reference class identity and metadata. Neither
+`Time.argsort` nor the related lookup properties add a new row.
 `Cutout2D` uses the new [scoped interval calculation](benchmarks/development302/README.md)
 twice per supported cutout. It stays a reference class. Neither the
 underlying `overlap_slices` helper nor the downstream Photutils centroid
@@ -379,8 +383,8 @@ evidence. See the [observed searches](benchmarks/development237/REPORT.md).
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 98 | `timeseries.TimeSeries` | R | Reference time-indexed container and metadata. |
-| 99 | `timeseries.BinnedTimeSeries` | R | Reference binned-time state; no native implementation. |
+| 98 | `timeseries.TimeSeries` | P | [Chronological time index](benchmarks/development303/PROOF.md) during construction via `accelerate_time_order()`. Astropy retains the container and metadata. |
+| 99 | `timeseries.BinnedTimeSeries` | P | Same guarded order check during bin-start indexing. Astropy retains bin semantics, column and index state. |
 | 100 | `timeseries.aggregate_downsample` | P | Original bins/classes with guarded gap/index and explicit reductions; current `accelerate_binning_pipeline(mean=True)` adds default-mean preparation. [Contract](default-mean.md). Historical201/202 evidence is separate; 204 adds typed/integer-SIMD mapping ; development205 repairs extra input-bootstrap state and adds 16 cold-process regressions. Current core750pass/1strict-state failure; private allocation experiments remain diagnostic. [Production evidence](benchmarks/development205/REPORT.md); [development207 specialization](benchmarks/development207/REPORT.md) and [development206 history](benchmarks/development206/REPORT.md) add no production API or coverage vote. |
 | 101 | `timeseries.LombScargle` | P | Original class with [scoped power and autopower](lomb-scargle.md). Model selection, fit diagnostics and false-alarm estimates remain upstream. |
 | 102 | `LombScargle.power` | G | [Regular-grid interpolation and multi-harmonic systems](lomb-scargle.md). Other methods delegate. [Differential tests](../tests/test_lomb_scargle.py). |

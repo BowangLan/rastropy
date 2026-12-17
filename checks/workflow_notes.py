@@ -262,6 +262,7 @@ def reports(tracked):
     project = next(p for p in projects if p["id"] == "lightkurve-kepler69-transits")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_kepler(tracked, edition["kepler"], project, selected)
+    check_time_indices(tracked, edition["time_indices"], project)
     project = next(p for p in projects if p["id"] == "lenstronomy-cosmographic-posteriors")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_lensing(tracked, edition["lensing"], project, selected)
@@ -438,6 +439,41 @@ def check_ensembles(tracked, edition, project, selected, *, vector=False):
         check(project["qualified_100x_vote"] is (stable and score["low"] >= 100), "ensemble vote")
     else:
         check(score["low"] < 100, "historical ensemble study")
+
+
+def check_time_indices(tracked, edition, project):
+    """Verify event retrieval and construction without adding a transit vote."""
+    from statistics import median
+
+    experiment = project["time_indices"]
+    check(experiment["project_votes"] == 0, "time index vote")
+    lookup = {"medium", "large", "super", "windows", "export"}
+    builds = {"sampled", "binned", "million", "shuffled"}
+    check(set(edition) == set(experiment["results"]) == lookup | builds, "time index jobs")
+    for task, expected in edition.items():
+        result = experiment["results"][task]
+        path = BENCH / "development303" / f"{task}.json"
+        check(ROOT / result["measurements"] == path and path in tracked, "time index path")
+        check(sha(path) == expected, "time index checksum")
+        data = load(path)
+        commit = "lookup_commit" if task in lookup else "construction_commit"
+        check(data["host"]["revision"] == experiment[commit], "time index source")
+        check(data["complete"] and data["task"] == task, "time index task")
+        groups = data["rounds"]
+        check([r["index"] for r in groups] == list(range(13)), "time index rounds")
+        arms = {"stock", "control", "current"} | ({"direct"} if task == "export" else set())
+        first = groups[0]["samples"]
+        hits = {"windows": 465, "shuffled": 0}.get(task, data.get("builds", 1))
+        check(sum(first["current"]["calls"].values()) == hits, "time index dispatch")
+        for group in groups:
+            check(set(group["samples"]) == arms, "time index methods")
+            for visit in group["samples"].values():
+                check(visit["observed"] == first["stock"]["observed"], "time index outputs")
+                check(visit["restored"] and not visit["warnings"], "time index effects")
+        rounds = [g["samples"] for g in groups[1:]]
+        for key, arm in (("paired_ratio", "current"), ("control_ratio", "control")):
+            ratio = median(row["stock"]["wall"] / row[arm]["wall"] for row in rounds)
+            check(result[key] == ratio, "time index " + key)
 
 
 def check_kepler(tracked, edition, project, selected):

@@ -23,6 +23,15 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Time indices and light curves
+
+[Astropy time-series access](https://docs.astropy.org/en/stable/timeseries/data_access.html)
+and [table indexing](https://docs.astropy.org/en/stable/table/indexing.html)
+motivate exact time matching and inclusive windows. The [Kepler study](benchmarks/development303/README.md)
+draws event times from the same 17 quarters as the Lightkurve project.
+These experiments measure index construction, lookup and export. They
+do not run the selected transit notebook and add no project votes.
+
 ## Source centroids and cutouts
 
 The [Photutils centroid implementation](https://github.com/astropy/photutils/blob/3.1.1/photutils/centroids/core.py)

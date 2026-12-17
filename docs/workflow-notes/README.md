@@ -9,6 +9,10 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [Kepler indexing measurements](../benchmarks/development303/REPORT.md)
+use observed event lists, an export pipeline and simulated scale tests.
+They add no votes to the Lightkurve transit workflow.
+
 The [TESS measurements](../benchmarks/development302/REPORT.md) compare
 center-of-mass tracking and image cutouts with the original functions.
 They stay separate from the selected Photutils aperture workflow.
