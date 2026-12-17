@@ -63,6 +63,7 @@ mod metadata_copy;
 mod nan_segmented;
 mod parquet;
 mod polynomial;
+mod quadrature;
 mod quantity;
 mod robust;
 mod segmented_biweight;
@@ -554,6 +555,8 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_xy, module)?)?;
+    module.add_function(wrap_pyfunction!(quadrature::gaussian_nodes, module)?)?;
+    module.add_function(wrap_pyfunction!(quadrature::gaussian_integrals, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;

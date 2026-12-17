@@ -38,6 +38,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_flat_models",
     "accelerate_frame_copies",
     "accelerate_gammapy_sensitivity",
+    "accelerate_gaussian_integration",
     "accelerate_gaussians",
     "accelerate_geometry",
     "accelerate_hubble_scales",
@@ -337,6 +338,17 @@ def accelerate_spectral():
     equivalencies and Quantity return types, including downstream aliases.
     """
     from ._spectral import scope
+
+    return scope()
+
+
+def accelerate_gaussian_integration():
+    """Batch Gaussian kernel and source integration with Astropy's original models.
+
+    Covers mode="integrate" in discretize_model and Gaussian kernels.
+    Adaptive bins, unsupported grids and other models use SciPy.
+    """
+    from ._quadrature import scope
 
     return scope()
 

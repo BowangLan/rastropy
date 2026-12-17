@@ -7,39 +7,7 @@
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1, PyUntypedArrayMethods};
 use pyo3::prelude::*;
 
-const NODES: [f64; 11] = [
-    0.9956571630258081,
-    0.9739065285171717,
-    0.9301574913557082,
-    0.8650633666889845,
-    0.7808177265864169,
-    0.6794095682990244,
-    0.5627571346686047,
-    0.4333953941292472,
-    0.2943928627014602,
-    0.14887433898163122,
-    0.0,
-];
-const GAUSS: [f64; 5] = [
-    0.06667134430868814,
-    0.1494513491505806,
-    0.21908636251598204,
-    0.26926671930999635,
-    0.29552422471475287,
-];
-const KRONROD: [f64; 11] = [
-    0.011694638867371874,
-    0.032558162307964725,
-    0.054755896574351995,
-    0.07503967481091996,
-    0.0931254545836976,
-    0.10938715880229764,
-    0.12349197626206584,
-    0.13470921731147334,
-    0.14277593857706009,
-    0.14773910490133849,
-    0.1494455540029169,
-];
+use crate::quadrature::{positive_panel, NODES};
 
 const MAX_SIZE: usize = 4_000_000;
 
@@ -73,44 +41,13 @@ impl Model {
         let center = 0.5 * (a + b);
         let half = 0.5 * (b - a);
         let mid = self.integrand::<ABSORPTION>(center);
-        Self::reduce(half, mid, |i| {
+        positive_panel(half, mid, |i| {
             let delta = half * NODES[i];
             (
                 self.integrand::<ABSORPTION>(center - delta),
                 self.integrand::<ABSORPTION>(center + delta),
             )
         })
-    }
-
-    fn reduce(half: f64, mid: f64, evaluate: impl Fn(usize) -> (f64, f64)) -> (f64, f64, f64) {
-        let mut pairs = [(0.0, 0.0); 10];
-        let mut low = 0.0;
-        let mut high = KRONROD[10] * mid;
-        // Accumulate the embedded Gaussian rule first, then the extra
-        // nodes. Keep both sums in the reference order without contraction.
-        for i in [1, 3, 5, 7, 9, 0, 2, 4, 6, 8] {
-            let (left, right) = evaluate(i);
-            pairs[i] = (left, right);
-            let total = left + right;
-            high += KRONROD[i] * total;
-            if i % 2 == 1 {
-                low += GAUSS[i / 2] * total;
-            }
-        }
-        let mean = high * 0.5;
-        let mut spread = KRONROD[10] * (mid - mean).abs();
-        for (w, (l, r)) in KRONROD.iter().zip(pairs) {
-            spread += w * ((l - mean).abs() + (r - mean).abs());
-        }
-        spread *= half;
-        let area = high * half;
-        // Both integrands are positive on the admitted domain, so resabs == area.
-        let mut error = ((high - low) * half).abs();
-        if spread != 0.0 && error != 0.0 {
-            error = spread * (200.0 * error / spread).powf(1.5).min(1.0);
-        }
-        error = error.max((50.0 * f64::EPSILON) * area);
-        (area, error, spread)
     }
 
     fn accepted(area: f64, error: f64, spread: f64) -> bool {
@@ -266,7 +203,7 @@ impl LensGrid {
         };
         Some(self.panels.iter().map(move |p| {
             let (area, error, spread) =
-                Model::reduce(p.half, model.integrand_at_cube(p.mid), |i| {
+                positive_panel(p.half, model.integrand_at_cube(p.mid), |i| {
                     let (a, b) = p.pairs[i];
                     (model.integrand_at_cube(a), model.integrand_at_cube(b))
                 });

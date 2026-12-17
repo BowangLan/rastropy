@@ -99,6 +99,8 @@ def native_cases():
     return [
         (_native.gaussian_xy, [np.zeros((2, 2)), np.ones((2, 2)), [0.0, 0.0, 0.5, 0.0, 0.5]]),
         (_native.gaussian_stamps, [stamp, 2, 2]),
+        (_native.gaussian_nodes, [np.arange(4.0)]),
+        (_native.gaussian_integrals, [np.linspace(0.1, 0.9, 21).reshape(1, 21)]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
         (_native.reflected_median_info, [np.ones((3, 3)), 3]),
@@ -400,6 +402,8 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
             if function in (
                 _native.reproject_sample,
                 _native.cube_moment,
+                _native.gaussian_nodes,
+                _native.gaussian_integrals,
                 _native.independent_stddev,
                 _native.day_scaled,
                 _native.delta_fields,
