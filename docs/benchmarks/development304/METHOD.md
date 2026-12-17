@@ -29,6 +29,13 @@ Massachusetts and IPAC at Caltech, supported by NASA and NSF. Caltech
 operates the NASA/IPAC Infrared Science Archive under contract to NASA.
 The original manifest remains authoritative for every data digest.
 
+The [first comparison using those tiles](https://github.com/BowangLan/rastropy/actions/runs/50104035278)
+predates the `TIMEPIXR` bounds and isolated `WCSNAMEP` check. Keep its
+results separately for replication. Repeat all six jobs on the guarded
+version after a keyword sweep in a separate process. Use the later version
+for the main result, regardless of which runs are faster. Apply the same
+paired decision rule to both and compare the output digests across runs.
+
 Stock and control use the unchanged Astropy class. Current uses
 `rastropy.accelerate_wcs_headers()` with ordinary Astropy imports.
 All clocks include scope entry and restoration. The warm-up checks native

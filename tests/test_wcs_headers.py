@@ -245,10 +245,14 @@ def test_core_failures_and_nonstandard_calls():
         ("CUNIT1", 0),
         ("CROTA2", False),
         ("TIMESYS", 0),
+        ("TIMEPIXR", -0.1),
+        ("TIMEPIXR", 1.25),
+        ("WCSNAMEP", "PHYSICAL"),
     ],
 )
 def test_rejected_core_card_preserves_warning_origin_and_module_filter(key, value):
-    h = image("TAN")
+    # The alternative name only warns when it cannot inherit image axes.
+    h = fits.Header({"CTYPE1": "RA---TAN", "CTYPE2": "DEC--TAN", "CRPIX1": 1, "CRPIX2": 1})
     h[key] = value
     assert r._native.wcs_header(h.tostring().encode()) is None
     records = []
@@ -265,6 +269,17 @@ def test_rejected_core_card_preserves_warning_origin_and_module_filter(key, valu
             assert records[-1][0][3] == str(error.value)
             assert not calls
     assert records[0] == records[1] == records[2]
+
+
+@pytest.mark.parametrize("position", [0, 0.5, 1])
+def test_valid_time_pixel_and_physical_axes(position):
+    h = image()
+    h["TIMEPIXR"] = position
+    h["WCSNAMEP"] = "PHYSICAL"
+    h["WCSAXESP"] = 2
+    with r.capture_dispatch() as calls:
+        assert state(WCS(h)) == state(Local(h))
+    assert calls["wcs.init", "rust", "SIP"] == 1
 
 
 def test_noncanonical_raw_and_size_cap():

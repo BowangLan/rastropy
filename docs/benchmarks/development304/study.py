@@ -40,7 +40,7 @@ STATIC = (
     ".github/workflows/wcs-header.yml",
     *(
         f"docs/benchmarks/development304/{s}"
-        for s in ("measure.sh", "study.py", "run.py", "mosaic.py", "METHOD.md")
+        for s in ("measure.sh", "study.py", "run.py", "mosaic.py", "METHOD.md", "keywords.py")
     ),
 )
 SOURCE = (

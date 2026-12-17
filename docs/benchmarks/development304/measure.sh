@@ -55,4 +55,5 @@ if [[ "$task" == mosaic ]]; then
     cpu=$("$py" -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
 fi
 export PYTHONPATH="$out/site:$root"
+taskset -c "$cpu" "$py" -Bs "$study/keywords.py"
 exec taskset -c "$cpu" "$py" -Bs "$study/run.py" "$out" "$task"

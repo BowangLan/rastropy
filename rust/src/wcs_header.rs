@@ -67,11 +67,12 @@ fn standard_field(key: &str, token: &str) -> bool {
         | "TIMESYS" | "TIMEUNIT" | "TREFPOS" | "TREFDIR" | "PLEPHEM"
             => token.starts_with('\''),
         "WCSAXESP" => token == "2",
+        "TIMEPIXR" => number(token).is_some_and(|v| (0.0..=1.0).contains(&v)),
         "CRPIX1P" | "CRPIX2P" | "CRVAL1P" | "CRVAL2P" | "CDELT1P" | "CDELT2P"
         | "CRVAL1" | "CRVAL2" | "CDELT1" | "CDELT2" | "CROTA2"
         | "CD1_1" | "CD1_2" | "CD2_1" | "CD2_2" | "PC1_1" | "PC1_2" | "PC2_1" | "PC2_2"
         | "EQUINOX" | "LONPOLE" | "LATPOLE" | "MJD-OBS" | "MJD-AVG" | "MJD-BEG" | "MJD-END"
-        | "MJDREF" | "TIMEDEL" | "TIMEPIXR" | "TELAPSE" | "TSTART" | "TSTOP" | "XPOSURE"
+        | "MJDREF" | "TIMEDEL" | "TELAPSE" | "TSTART" | "TSTOP" | "XPOSURE"
         | "OBSGEO-X" | "OBSGEO-Y" | "OBSGEO-Z" | "TIMSYER" | "TIMRDER" | "TIMEOFFS"
             => number(token).is_some(),
         // Structural, instrument, observing and pipeline metadata. DQUALITY
@@ -193,6 +194,10 @@ fn plan(raw: &[u8]) -> Option<Plan> {
         }
         probe.extend_from_slice(bytes);
         final_header.extend_from_slice(bytes);
+    }
+    // An orphan alternative name warns at the Wcsprm call site.
+    if seen.contains("WCSNAMEP") && !seen.contains("WCSAXESP") {
+        return None;
     }
     let dimensions = match sizes {
         [Some(x), Some(y)] => [x, y],
