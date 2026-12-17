@@ -180,8 +180,15 @@ from a field center or between matched catalogs. In a
 [ZTF study](docs/benchmarks/development307/README.md) of up to 4,339,839
 objects, prepared matched offsets ran **2.45×** and **2.11×** faster on
 the two smaller samples. The largest sample had an unstable control for
-that operation. Including catalog construction and nearest-neighbor
-matching, only the medium sample cleared the 5% improvement threshold.
+that operation. In that earlier build, only the medium sample cleared
+the 5% improvement threshold for the full calculation.
+
+The geometry scope now also handles [first-time neighbor searches](docs/sky-search.md#first-match-on-large-catalogs).
+In the [follow-up benchmark](docs/benchmarks/development308/README.md),
+the full calculation including catalog construction, matching, selection
+and offsets ran **1.45× to 1.51×** as fast as stock across all three cuts.
+SciPy retains the public tree and resolves close ties. No cached-query
+gain over stock met the same rule.
 
 The [Fermi LAT study](docs/benchmarks/development276/README.md) checked
 624 table copies across three sizes up to 3,776,789 events. All passed

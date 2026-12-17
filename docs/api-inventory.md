@@ -124,7 +124,7 @@ writes the canonical Astropy tag and restores a reference object.
 | 14 | `SkyCoord.position_angle` | G | Same-frame direction catalogs, 256≤N≤32,768; degenerate orientation guard. |
 | 15 | `coordinates.angular_separation` | G | Bounded finite float64 angular inputs, broadcast 256≤N≤131,072; unitless radians or ordinary angular quantities. |
 | 16 | `coordinates.position_angle` | G | Corresponding angular domain, 256≤N≤32,768; poorly conditioned cases use reference arithmetic. |
-| 17 | `SkyCoord.match_to_catalog_sky` | G | [Repeated direction matches](sky-search.md#nearest-neighbor-matching) can use Rust to check finite columns and skip catalog conversion. SciPy retains neighbor selection and tie order. |
+| 17 | `SkyCoord.match_to_catalog_sky` | G | [Fresh direction matches](sky-search.md#first-match-on-large-catalogs) can use a temporary Rust index. SciPy resolves close ties. [Repeated queries](sky-search.md#repeated-matches) can skip catalog conversion. |
 | 18 | `coordinates.search_around_sky` | G | [Sparse angular search](sky-search.md) on same-frame ICRS and Galactic catalogs with scalar or per-source radii. Also supports physical-distance searches. |
 | 19 | `coordinates.concatenate` | G | [Homogeneous ICRS and Galactic directions](coordinate-batches.md). The original helper retains warning and representation behavior. |
 | 20 | `EarthLocation.from_geodetic` | R | Reference geodesy; no native implementation or dedicated benchmark. |

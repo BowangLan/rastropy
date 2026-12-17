@@ -287,6 +287,9 @@ The [ZTF matched-position study](benchmarks/development307/README.md)
 uses the Astropy matching and offsets guide. It measures a catalog task
 and two components on overlapping data. All are supplementary. No size,
 component or downstream test adds a project vote.
+The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
+the same sources, data cuts and one-way selection. It separately checks
+cached and uncached matching and has the same zero additional weight.
 
 The [CCDProc detector noise study](benchmarks/development306/README.md)
 reran all 31 guide statements. Both new Rust operations ran once per

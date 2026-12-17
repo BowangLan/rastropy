@@ -8,6 +8,42 @@ Both return Astropy's `CoordinateMatchResult`. Choose one interface for
 repeated calls. By default the method uses `_kdtree_sky` and the function
 uses `kdtree_sky`, so switching between them can build a second tree.
 
+### First match on large catalogs
+
+For existing Astropy code use `rastropy.accelerate_geometry()` around
+the SkyCoord method. The Rastropy SkyCoord method and the local
+`rastropy.coordinates.match_coordinates_sky` function also work directly.
+The scope leaves the standalone Astropy function unchanged.
+
+```python
+import numpy as np
+from astropy.coordinates import SkyCoord
+import rastropy
+
+ra = np.linspace(15.0, 16.0, 100_000)
+dec = np.full_like(ra, 38.0)
+red = SkyCoord(ra, dec, unit="deg")
+green = SkyCoord(ra, dec + 0.0001, unit="deg")
+with rastropy.accelerate_geometry(workers=2):
+    indices, separations, chords = green.match_to_catalog_sky(red)
+assert np.array_equal(indices, np.arange(len(red)))
+```
+
+For rank one, use direction-only ICRS or Galactic catalogs in the
+same frame. Both lengths must be 8,192 to 5,000,000 inclusive, with
+at most four times as many reference rows as queries. The inputs are
+ordinary 1D float32 or float64 angles. See the
+[complete conditions](benchmarks/development308/PROOF.md).
+
+Astropy builds and installs its usual SciPy KDTree. Rust uses the
+catalog positions and row order to construct temporary bounding boxes
+for the first query. The extra index costs memory and ends with the
+call. Close ties go back to SciPy using that same tree. Repeated
+queries with a cached tree skip the new index. The [ZTF measurements](benchmarks/development308/README.md)
+separate these cases and report peak memory.
+
+### Repeated matches
+
 ```python
 import numpy as np
 import astropy.units as u
@@ -24,7 +60,7 @@ assert row.tolist() == [202, 303] and (angle < 1 * u.arcsec).all()
 print(routes)
 ```
 
-The initial lookup runs Astropy, including building SciPy's KDTree.
+In this small example Astropy handles the initial lookup and builds SciPy's KDTree.
 Repeated calls on eligible direction data skip conversion of the entire
 catalog to obtain its Cartesian unit. SciPy still selects each neighbor.
 Rust scans ordinary mutable angle columns for nonfinite values before

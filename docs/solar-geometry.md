@@ -111,8 +111,9 @@ these settings, as well as valid storage and buffer lifetimes.
 
 ## Scope and limits
 
-The scope temporarily changes up to ten class bindings in the process,
-including [SkyCoord angular offsets](coordinates.md#angular-offsets). The
+The scope temporarily changes up to eleven class bindings in the process,
+including [SkyCoord angular offsets](coordinates.md#angular-offsets)
+and [fresh catalog matches](sky-search.md#first-match-on-large-catalogs). The
 owning main-thread context selects Rust. Other threads use Astropy.
 Nested scopes restore the original methods on exit, including after
 exceptions, unless another caller has replaced them. Saved bound methods

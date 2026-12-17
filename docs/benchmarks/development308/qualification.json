@@ -1,0 +1,33 @@
+{
+  "calls": [
+    {
+      "fingerprint": "ae51d8bbc1a8c006eda502b1493f9de0fd8e0be9f1340051233c58c098f68bfb",
+      "nodes": 3037,
+      "size": 8191
+    },
+    {
+      "fingerprint": "1948eaf2acc84eebcfce8494e38f20848d504ff3bdf12b3500ec9b0f6ef99a55",
+      "nodes": 3079,
+      "size": 8192
+    },
+    {
+      "fingerprint": "b25cd343a2a4d8f8242a25f26edf9626000c70c2a7b3475f7c8c1fa7e552282d",
+      "nodes": 3041,
+      "size": 8193
+    },
+    {
+      "fingerprint": "1bda9747468f06c19bb7d601d0b10d4ed9816e0f908b751a506f4e695cbdfee5",
+      "nodes": 2307485,
+      "size": 5000000
+    },
+    {
+      "fingerprint": "fea398cbd631cd96ec7f8fc55f1fdaad074b5bf676d6852bd533b553270867f5",
+      "nodes": 2306919,
+      "size": 5000001
+    }
+  ],
+  "lattice": {
+    "rows": 2193750,
+    "ties": 458028
+  }
+}

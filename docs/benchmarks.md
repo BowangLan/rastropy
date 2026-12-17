@@ -455,6 +455,13 @@ file case includes the FITS read and CCDData construction in the clock.
 
 ## Sky separation and field selection
 
+The [fresh-tree study](benchmarks/development308/README.md) repeats
+the full ZTF task with Rust nearest-neighbor queries. It separately
+times prepared coordinates with and without a cached SciPy tree. The
+[comparison](benchmarks/development308/REPORT.md) and
+[interactive chart](benchmarks/development308/results.html) include
+both previous-build and stock controls. See [tie and cache checks](benchmarks/development308/PROOF.md).
+
 The [ZTF astrometric study](benchmarks/development307/README.md)
 starts from 65,536 to 4,339,839 measured positions. It times the
 complete in-memory match and residual calculation, then isolates
