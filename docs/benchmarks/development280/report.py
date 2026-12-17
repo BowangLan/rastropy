@@ -47,7 +47,10 @@ def digest(x):
 def audit_plan(task, plan):
     host = plan["host"]
     build = plan["build"]
-    require(plan["task"] == task and plan["sources"] == sources(), "source or task")
+    expected = sources()
+    if host["revision"] == "1829c0e35a4ef49107c7edc07e9f2740311b202b":
+        expected["Cargo.lock"] = sha(HERE.parent / "builds/5efe330/Cargo.lock.txt")
+    require(plan["task"] == task and plan["sources"] == expected, "source or task")
     require(
         host["environment"] == ENV
         and host["schedule"] == sha(PREVIOUS / "schedule.py")

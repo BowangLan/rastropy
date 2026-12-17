@@ -102,7 +102,9 @@ def verify():
     manifest = load(HERE / "manifest.json")
     # Registration changes independently as new native functions arrive.
     for name, expected in manifest["sources"].items():
-        if name != "rust/src/lib.rs":
+        if name == "Cargo.lock":
+            need(digest(HERE.parent / "builds/5efe330/Cargo.lock.txt") == expected, name)
+        elif name != "rust/src/lib.rs":
             need(digest(ROOT / name) == expected, name)
     checks = 0
     for tier in TIERS:

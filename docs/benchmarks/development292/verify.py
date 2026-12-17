@@ -89,6 +89,8 @@ def check_worker(row, role, phase, info, stock):
 
 def release_sources(first):
     files = sources()
+    for key in ("Cargo.lock", "Cargo.toml"):
+        files[key] = sha(HERE.parent / "builds/5efe330" / (key + ".txt"))
     # Shared registration files at both recorded commits. The later
     # PointMeasures binding changes these independently of the Crab kernel.
     files["rust/src/lib.rs"] = "5e26b69df5149c13cd648d96e2ef42eb06cd7c53ef2addd821bf78a7946a6db5"

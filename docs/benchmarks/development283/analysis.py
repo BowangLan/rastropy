@@ -44,7 +44,13 @@ def common(record):
         and host["schedule"] == sha(HERE.parent / "development275/schedule.py"),
         "run identity",
     )
-    require(record["sources"] == inputs() and record["kernels"] == KERNELS, "sources")
+    expected = inputs()
+    if host["revision"] in (
+        "f98796e50211d567e3ab8478598fbbc24af523b4",
+        "0d744027ad259754af6e5754aba3495a7a150755",
+    ):
+        expected["Cargo.lock"] = sha(HERE.parent / "builds/5efe330/Cargo.lock.txt")
+    require(record["sources"] == expected and record["kernels"] == KERNELS, "sources")
     for field in ("native", "wheels"):
         values = record[field]
         require(

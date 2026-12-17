@@ -1,0 +1,28 @@
+[package]
+name = "rastropy-native"
+version = "0.13.0"
+edition = "2021"
+rust-version = "1.74"
+license = "BSD-3-Clause"
+description = "Conservative Rust kernels for rastropy"
+
+[lib]
+name = "_native"
+path = "rust/src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Maturin enables pyo3/extension-module for wheels and editable installs.
+# Native test executables need PyO3's normal libpython linkage.
+pyo3 = "0.27"
+numpy = "0.27"
+rustfft = "6.4"
+libdeflate-sys = "=1.27.1"
+ryu = "1.0"
+itoa = "1.0"
+snap = "=1.1.2"
+parquet-format-safe = "=0.2.4"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

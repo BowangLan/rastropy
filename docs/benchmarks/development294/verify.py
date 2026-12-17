@@ -151,7 +151,9 @@ def main():
     manifest = load(HERE / "manifest.json")
     for path, sha in manifest["sources"].items():
         # Registration and unrelated features can evolve after the timed commit.
-        if path not in ("rust/src/lib.rs", "src/rastropy/_fits_image.py"):
+        if path == "Cargo.lock":
+            need(digest(HERE.parent / "builds/5efe330/Cargo.lock.txt") == sha, path)
+        elif path not in ("rust/src/lib.rs", "src/rastropy/_fits_image.py"):
             need(digest(ROOT / path) == sha, path)
     count = 0
     for tier in SIZES:

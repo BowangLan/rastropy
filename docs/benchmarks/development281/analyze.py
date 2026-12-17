@@ -27,7 +27,10 @@ TASKS = ("lens", "desi", "sdss", "all")
 def validate_plan(task, plan):
     h = plan["host"]
     b = plan["build"]
-    require(plan["task"] == task and plan["sources"] == sources(), "task or sources")
+    expected = sources()
+    if h["revision"] == "a502f2a22b5bfbda3292949a73b84b3f7cad1b6a":
+        expected["Cargo.lock"] = sha(HERE.parent / "builds/5efe330/Cargo.lock.txt")
+    require(plan["task"] == task and plan["sources"] == expected, "task or sources")
     require(
         h["environment"] == ENV
         and h["schedule"] == sha(prior.PREVIOUS / "schedule.py")

@@ -8,7 +8,7 @@ from itertools import pairwise, permutations
 from pathlib import Path
 
 import numpy as np
-from run import ARMS, CASES, HERE, SEED, encode, require, schedule, sources, validate
+from run import ARMS, CASES, HERE, SEED, encode, require, schedule, sha, sources, validate
 
 KERNELS = {
     "previous": "e0644da1939daa37925f1c90257c53cd564823be2c09973d2259a9c1a7e66e73",
@@ -79,7 +79,10 @@ def check_plan(plan):
         "machine identity",
     )
     require(plan["environment"] == ENV and plan["python"] == "3.12.16", "runtime")
-    require(plan["sources"] == sources(), "source mismatch")
+    expected = sources()
+    if plan["revision"] == "3095f1d12cfa49ceea44b6f02e8a21094424ca5c":
+        expected["Cargo.lock"] = sha(HERE.parent / "builds/5efe330/Cargo.lock.txt")
+    require(plan["sources"] == expected, "source mismatch")
     builds = plan["builds"]
     require(builds.keys() == KERNELS.keys(), "missing build")
     for arm, row in builds.items():

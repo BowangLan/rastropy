@@ -35,7 +35,7 @@ def clean(monkeypatch):
         assert emcee.EnsembleSampler.compute_log_prob is original
 
 
-def make(n=256, count=32, lenses=1):
+def make(n=256, count=32, lenses=1, repeat_redshifts=False):
     rng = np.random.default_rng(765)
     kwargs = [
         dict(
@@ -46,7 +46,8 @@ def make(n=256, count=32, lenses=1):
             ddt_samples=rng.normal(2100.0, 1200.0, n),
             bandwidth=2,
         )
-        for i in range(lenses)
+        for index in range(lenses)
+        for i in [index % 4 if repeat_redshifts else index]
     ]
     bounds = dict(
         kwargs_lower_cosmo=dict(h0=1, om=0),
@@ -135,6 +136,81 @@ def test_bounds_rejections_and_reversed_proposals():
     compare(s, p[::-1].copy(), 3)
     compare(s, p[1::3].copy(), fast=False)
     compare(s, np.full((1025, 2), -1.0), fast=False)
+
+
+@pytest.mark.parametrize("n", [1024, 1025])
+def test_mask_rank_at_batch_limit(n):
+    # Keep the same proposals in the same four positions across the cutoff.
+    p = np.full((n, 2), -1.0)
+    p[[0, 127, 128, 1023]] = coords(4)
+    compare(make(), p, workers=8, fast=n == 1024)
+
+
+def test_all_rows_at_batch_limit():
+    # Compare to one direct evaluation per distinct row and independently
+    # advance RandomState for each repetition. No new proposal is drawn.
+    s = make(lenses=2)
+    p = np.tile(coords(8), (128, 1))
+    np.random.normal()
+    before = np.random.get_state()
+    scores, blob = s.compute_log_prob(p[:8])
+    assert blob is None and np.isfinite(scores).all()
+    for _ in range((1024 - 8) * 2):
+        np.random.normal(1, 0)
+        np.random.normal(loc=1, scale=0)
+    expected = state(np.random.get_state())
+    np.random.set_state(before)
+    with rt.capture_dispatch() as calls, rt.accelerate_lens_ensembles(workers=7):
+        (output, blob), messages, observed = observe(s, p)
+    assert calls == {FAST: 1}
+    assert observed == expected and not messages and blob is None
+    assert output == bits(np.tile(scores, 128))
+
+
+@pytest.mark.parametrize("lenses", [4, 5, 32, 33])
+def test_eviction_and_lens_limit(lenses):
+    # Vary the samples while keeping all densities away from underflow.
+    s = make(lenses=lenses, repeat_redshifts=True)
+    p = coords(3)
+    with rt.accelerate_lens_ensembles(workers=3):
+        first = compare(s, p, fast=lenses <= 32)[0]
+        _, _, pdf = data(s)
+        pdf.dataset[0] += 15
+        assert compare(s, p, fast=lenses <= 32)[0] != first
+
+
+def test_many_lenses_with_underflow():
+    # Several distant lenses lie outside the sample support. Defer the
+    # entire batch and preserve overflow warnings and infinite totals.
+    (output, blob), messages, _ = compare(make(lenses=32), coords(3), workers=3, fast=False)
+    assert output == bits(np.full(3, -np.inf)) and blob is None
+    assert any("divide by zero" in message for _, message in messages)
+
+
+def test_mixed_proposals_on_both_sides_of_limits():
+    s = make()
+    p = np.array([[70, 0], [70, 1], [200, 0.3], [69, 0.35]], dtype="f8")
+    lo = np.nextafter(p, -np.inf)
+    hi = np.nextafter(p, np.inf)
+    coords_with_edges = np.vstack((lo, p, hi))
+    compare(s, coords_with_edges, workers=5)
+    with np.errstate(over="raise"):
+        compare(s, coords_with_edges, fast=False)
+
+
+def test_pool_map_is_observable():
+    visited = []
+
+    class Pool:
+        def map(self, fn, values):
+            visited.append(bits(values))
+            return list(map(fn, values))
+
+    s = make()
+    s.pool = Pool()
+    p = coords(3)
+    compare(s, p, workers=2, fast=False)
+    assert visited == [bits(p), bits(p)]
 
 
 def test_live_sample_factor_weight_and_lens_updates_in_one_scope():
