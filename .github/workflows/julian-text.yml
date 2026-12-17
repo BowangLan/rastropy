@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
-      - name: Compare original and scoped Astropy time conversions
+      - name: Compare original and scoped Astropy time conversions with direct NumPy outputs
         run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/julian-text"
       - name: Record checksums and public measurements
         if: always()

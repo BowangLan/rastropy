@@ -86,4 +86,4 @@ def render(a, b, name, subfmt):
     data, used = result
     # np.vectorize returns a writable owner of the narrowest common dtype.
     dtype = np.dtype(f"{'U' if wide else 'S'}{used}")
-    return data[:, :used].view(dtype).reshape(a.shape).copy()
+    return data.astype(dtype, copy=False)

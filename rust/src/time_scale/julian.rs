@@ -2,7 +2,8 @@
 use super::{arrays, checked, split_day, Pair, MJD_ZERO};
 use crate::short_stack_mad::short_stack_fp_supported;
 use numpy::{
-    ndarray::IxDyn, Element, PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn, PyUntypedArrayMethods,
+    ndarray::IxDyn, Element, PyArrayDyn, PyArrayMethods, PyFixedString, PyFixedUnicode,
+    PyReadonlyArrayDyn, PyUntypedArrayMethods,
 };
 use pyo3::{exceptions::PyValueError, prelude::*};
 
@@ -113,8 +114,14 @@ fn parse(row: &[u8], mjd: bool) -> Option<(f64, f64)> {
 fn read<const WIDE: bool>(row: &[u8], mjd: bool) -> Option<(f64, f64)> {
     let mut ascii = [0; 32];
     let mut text = if WIDE {
+        let mut union = 0_u32;
         for (dst, ch) in ascii.iter_mut().zip(row.chunks_exact(4)) {
-            *dst = u32::from_ne_bytes(ch.try_into().ok()?).try_into().ok()?;
+            let code = u32::from_ne_bytes(ch.try_into().ok()?);
+            union |= code;
+            *dst = code as u8;
+        }
+        if union > 127 {
+            return None;
         }
         &ascii[..row.len() / 4]
     } else {
@@ -212,19 +219,22 @@ fn write_fraction<T: From<u8>>(out: &mut [T], n: u64) {
     four(&mut out[12..], lo % 10000);
 }
 
-fn render<T: Element + From<u8> + Copy + PartialEq>(
+// Allocate the final fixed-string dtype in NumPy, retaining its normal
+// ownership and strides. Only all-short columns need narrowing in Python.
+fn render<T: Element, U: From<u8> + Copy + PartialEq, const WIDTH: usize>(
     py: Python<'_>,
+    dims: &[usize],
     a: &[f64],
     b: &[f64],
-    mjd: bool,
+    as_row: impl Fn(&mut T) -> &mut [U; WIDTH],
 ) -> PyResult<Option<(Py<PyAny>, usize)>> {
-    let whole = if mjd { 5 } else { 7 };
-    let width = whole + 17;
-    let out = PyArrayDyn::<T>::zeros(py, IxDyn(&[a.len(), width]), false);
+    let mjd = WIDTH == 22;
+    let whole = WIDTH - 17;
+    let out = PyArrayDyn::<T>::zeros(py, IxDyn(dims), false);
     let mut used = whole + 2;
     {
         let mut buffer = out.readwrite();
-        let rows = buffer.as_slice_mut()?.chunks_exact_mut(width);
+        let rows = buffer.as_slice_mut()?.iter_mut().map(as_row);
         for ((row, &day), &frac) in rows.zip(a).zip(b) {
             let bits = frac.to_bits() & (u64::MAX >> 1);
             if !(2410001_f64.to_bits()..=2499999_f64.to_bits()).contains(&day.to_bits())
@@ -256,7 +266,7 @@ fn render<T: Element + From<u8> + Copy + PartialEq>(
             four(&mut row[whole - 4..], suffix % 10_000);
             row[whole] = b'.'.into();
             write_fraction(&mut row[whole + 1..], f);
-            let mut end = width;
+            let mut end = WIDTH;
             while end > whole + 2 && row[end - 1] == b'0'.into() {
                 end -= 1;
                 row[end] = 0.into();
@@ -288,10 +298,12 @@ pub fn julian_render(
     if !short_stack_fp_supported() {
         return Ok(None);
     }
-    if wide {
-        render::<u32>(py, a.as_slice()?, b.as_slice()?, mjd)
-    } else {
-        render::<u8>(py, a.as_slice()?, b.as_slice()?, mjd)
+    let (dims, a, b) = (a.shape(), a.as_slice()?, b.as_slice()?);
+    match (wide, mjd) {
+        (true, true) => render(py, dims, a, b, |v: &mut PyFixedUnicode<22>| &mut v.0),
+        (true, false) => render(py, dims, a, b, |v: &mut PyFixedUnicode<24>| &mut v.0),
+        (false, true) => render(py, dims, a, b, |v: &mut PyFixedString<22>| &mut v.0),
+        (false, false) => render(py, dims, a, b, |v: &mut PyFixedString<24>| &mut v.0),
     }
 }
 

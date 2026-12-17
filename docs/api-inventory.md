@@ -33,7 +33,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 41 P rows and 20 R rows in this deliberately selected list.
+There are 42 G rows, 42 P rows and 19 R rows in this deliberately selected list.
+The `Time.jd` property counts as partial because the standard float result
+uses Astropy, while explicit text output can use native formatting.
 The sampled and binned time-series constructors now use one shared
 [order check](benchmarks/development303/README.md) when building a new
 time index. Both retain reference class identity and metadata. Neither
@@ -150,15 +152,15 @@ datetime64 scope temporarily wraps original format methods.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 23 | `time.Time(...)` | G | [Rust datetime64 conversion](time.md#reading-datetime64-arrays) to two-part Julian dates with active ERFA UTC day lengths and [guarded splitting of JD or MJD columns](time-scales.md#repeated-exposures). |
+| 23 | `time.Time(...)` | G | [Rust datetime64 conversion](time.md#reading-datetime64-arrays) to two-part Julian dates with active ERFA UTC day lengths and guarded splitting of [numeric](time-scales.md#repeated-exposures) or [text](time-scales.md#julian-dates-in-text-columns) JD and MJD columns. |
 | 24 | `time.TimeDelta(...)` | P | The original class can use Rust for two-part day and second arithmetic in the [time scope](time-scales.md). |
 | 25 | `Time.utc` | G | TT or TAI to UTC with three inverse iterations and live ERFA leap checks. See the [Fermi study](benchmarks/development235/REPORT.md). |
 | 26 | `Time.tai` | G | Eligible UTC or TT batches to TAI, with separate normalization of the Julian day. |
 | 27 | `Time.tt` | G | Eligible TAI or UTC arrays to TT. The UTC route retains both hops before normalization. |
 | 28 | `Time.tdb` | G | [Repeated exposures](time-scales.md#repeated-exposures) from UTC, TAI, TT or TCG. Rust indexes exact date pairs. Astropy and ERFA evaluate the model at the geocenter or a single location. |
-| 29 | `Time.jd` | R | Reference two-part time storage and conversion. |
-| 30 | `Time.mjd` | G | [Single-pass float64 output](time-scales.md#modified-julian-dates) from ordinary two-part times. The reference handles other subformats, masks and unsupported buffers. |
-| 31 | `Time.to_value` | P | Guarded ISO/ISOT/YDAY strings and direct datetime64 counts for ≥256 finite ordinary values; reference ERFA fields, subformat/precision/cache and failure behavior. Other formats remain reference. |
+| 29 | `Time.jd` | P | [JD text output](time-scales.md#julian-dates-in-text-columns) with `out_subfmt="str"` or `"bytes"`. The default float result uses Astropy. |
+| 30 | `Time.mjd` | G | [Single-pass float64 output](time-scales.md#modified-julian-dates) and [fixed decimal text](time-scales.md#julian-dates-in-text-columns) from ordinary two-part times. Astropy handles other subformats, masks and unsupported buffers. |
+| 31 | `Time.to_value` | P | Guarded ISO/ISOT/YDAY strings and direct datetime64 counts for ≥256 finite ordinary values. [JD and MJD text](time-scales.md#julian-dates-in-text-columns) and float MJD have separate guards. |
 | 32 | `Time.iso` | P | Same guarded formatting route; exact Unicode/precision/subformat checks, not an independent calendar implementation. |
 | 33 | `Time.isot` | P | Same route, including leap-second and warning-count differential tests. |
 | 34 | `Time.datetime64` | P | ERFA plus direct exact integer counts and inferred D/m/ns dtype; wrap/NaT and leap-error fallback/precision-state tests apply. |

@@ -332,3 +332,27 @@ def test_public_example(tmp_path):
     with pytest.raises(ValueError, match="22-byte"):
         export(source, target)
     assert target.read_bytes() == ref
+
+
+@pytest.mark.skipif(not ACTIVE, reason="native Julian text profile")
+@pytest.mark.parametrize(
+    ("wide", "mjd"), [(True, True), (True, False), (False, True), (False, False)]
+)
+def test_native_owner_and_subsequent_narrowing(wide, mjd):
+    a = np.full((16, 256), 2455150.0)
+    b = np.full_like(a, 1e-16)
+    name = "mjd" if mjd else "jd"
+    sub = "str" if wide else "bytes"
+    for part in (b, np.zeros_like(b)):
+        raw, used = _native.julian_render(a, part, wide, mjd)
+        assert raw.shape == a.shape and raw.base is None and raw.flags.owndata
+        oracle = Time(a, part, format="jd").to_value(name, sub)
+        assert raw.dtype.kind == oracle.dtype.kind
+        assert raw.dtype.itemsize == (22 if mjd else 24) * (4 if wide else 1)
+        assert oracle.dtype.itemsize == used * (4 if wide else 1)
+        narrowed = raw.astype(oracle.dtype, copy=False)
+        assert (narrowed is raw) == (part is b)
+        assert array(narrowed) == array(oracle)
+        assert not np.shares_memory(raw, a)
+        raw.flat[0] = "abc"
+        assert a.flat[0] == 2455150.0

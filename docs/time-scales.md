@@ -131,6 +131,38 @@ materialization. Both native input strategies share the input key.
 High-cardinality arrays can use these even when scale conversion
 stays with Astropy.
 
+## Julian dates in text columns
+
+Keep high-precision decimal dates as strings until `Time` has split
+them into two floating-point parts. Converting a whole date to a single
+float can discard timing information.
+
+```python
+import numpy as np
+from astropy.time import Time
+import rastropy
+
+dates = np.array(["59000.0000000000000001", "59000.5000000000000000"] * 4096)
+with rastropy.accelerate_time_scales():
+    times = Time(dates, format="mjd", scale="utc")
+    jd = times.to_value("jd", subfmt="str")
+    assert jd is times.to_value("jd", subfmt="str")
+assert jd[:2].tolist() == ["2459000.5000000000000001", "2459001.0"]
+```
+
+The local `rastropy.time.Time` also uses this path. Set `out_subfmt="str"`
+or `"bytes"` for text through `.value`, `.jd` and `.mjd`. Each output
+is a writable cached array. Audit keys use `time.input` or `time.output`
+with `jd.text` or `mjd.text`. Default float output keeps its usual semantics.
+
+On the locked Python 3.12 profile, eligible arrays contain 4,096 to
+16,777,216 unmasked elements. Input accepts ASCII digits in byte or
+Unicode arrays, with up to 19 places after the decimal point. The
+[domain and checks](benchmarks/development305/PROOF.md) cover the
+allowed date ranges, inherited decimal settings and fallback behavior.
+For file input see the [column example](../examples/julian_dates.py)
+and [NANOGrav data preparation](benchmarks/development305/METHOD.md).
+
 ## Observer corrections
 
 At a single observing site many sources can share an exposure time.
