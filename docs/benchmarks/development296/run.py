@@ -105,7 +105,7 @@ def visit(task, arm, folder, context, audit=False):
         if task == "bitmap":
             require(status is None, "converter status")
         else:
-            output["cuts"] = cuts
+            output["cuts"] = [list(pair) for pair in cuts]
         target.unlink()
     return dict(
         task=task,
