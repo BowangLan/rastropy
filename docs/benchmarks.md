@@ -14,6 +14,14 @@ Astropy's full-resolution FITS-to-PNG converter. See the [timing tables](benchma
 
 ## Strong lens predictions and cosmological sampling
 
+The [shared-grid study](benchmarks/development298/README.md) compares
+two Rust builds of the same emcee scope on the original notebook and
+three public H0LiCOW distance chains. It records which vector width
+each CPU supports. The [report](benchmarks/development298/REPORT.md)
+separates full workflows from the sampling stage and accounts for file
+parsing. The [numerical checks](benchmarks/development298/PROOF.md)
+cover quadrature reuse, ordered sums and exponential rounding.
+
 The [emcee study](benchmarks/development297/README.md) compares a
 batch of independent cosmology proposals with stock and six individual
 accelerators. The [report](benchmarks/development297/REPORT.md) includes

@@ -74,9 +74,17 @@ the timed job. Astroplan keeps its original weight and no speed vote.
 
 The original project list now has execution evidence for each project,
 including partial and adapted cases. The lensing and cube workflows
-each retain one tenth of the engineering denominator. Neither qualifies
-for a speed vote.
+each retain one tenth of the engineering denominator. The lensing
+notebook is the first qualifying 100× result.
 
+* With [shared grids and ordered vector sums](benchmarks/development298/README.md)
+  the complete three-lens notebook measured 104.280× over stock on
+  one CPU (95% interval 103.104–105.081×). The stock control interval
+  was 0.989–1.003×. Each of the five audit runs agreed on 200 sampler
+  moves and both random states. All 55 runs agreed on recorded outputs.
+  The separate four-CPU run, inner sampling clock and three distance
+  scans add no votes. The score covers this downstream scope, CPU
+  and dependency set. It does not predict performance on other hosts.
 * With [independent emcee proposals](benchmarks/development297/README.md)
   the complete notebook ran 50.171× faster on one CPU (95% interval
   48.606–51.814×). The separate four-CPU comparison measured 94.842×
@@ -508,9 +516,10 @@ The initial project-balanced 90% engineering target means nine of these ten
 project workflows meeting the declared conditions. This is an operational test
 denominator for the user's requested broad scope. It does **not** establish a
 population-weighted 90% claim, which remains unverified alongside the full
-performance objective. No project above has yet earned full-state replay
-equivalence or a qualified speed result under this profile. Controlled
-Photutils and CCDProc experiments agree on their declared observations.
+performance objective. The [current results](workflow-notes/project-results.json)
+have **one qualifying speed result out of ten**. None has established
+full-state equivalence. Controlled Photutils and CCDProc experiments
+agree on their declared observations.
 
 The [additional cosmology call-site check](workflow-notes/cosmology.md)
 finds vector ages in Synference and catalog distances in GraphWeb_DESI, alongside
@@ -675,8 +684,8 @@ The [complete prepared-recipe timing](workflow-notes/photutils-whole09.md) and
 [four-shape, two-boundary scaling matrix](workflow-notes/gaussian-scaling09.md)
 retain every planned result. All their predeclared A/A screens fail, so no speed
 gain is demonstrated. The generated large grids are synthetic and add no project
-votes. Private or excluded state remains unproved; the released runtime and
-zero qualified project votes are unchanged.
+votes. Private or excluded state remains unproved. The studies leave
+the Photutils vote unchanged.
 
 The [public Gaussian scope](gaussians.md) now batches both source catalogs in
 the [controlled aperture guide](benchmarks/development266/README.md).
@@ -841,7 +850,7 @@ The [latest comparison](benchmarks/development283/README.md) measured
 observations matched across all 36 processes. The independent
 [four-field survey](benchmarks/development283/HOLDOUT.md) reached
 100× on three sizes of a short-window search. The survey and nested
-cell measurements add no votes. The project count stays at zero of ten.
+cell measurements add no votes. Lightkurve remains below the target.
 The [reference comparison](benchmarks/development283/PARITY.md) shows
 how input rounding affected trial times and selected periods.
 
@@ -859,8 +868,7 @@ recorded scientific comparison matched. The median process took
 97.94 s with Astropy and 62.36 s with Rastropy. The two Astropy runs
 failed the control stability check, so the speed comparison remains
 inconclusive. The 32 ZTF searches in that study test sparse sampling
-and receive no additional weight. The project count stays at zero of ten
-with a qualified 100× gain.
+and receive no additional weight.
 
 The [previous Lightkurve timing study](benchmarks/development215/REPORT.md)
 compares all 17 cells against two fresh Astropy controls in five measured
@@ -877,7 +885,7 @@ the same three scatter callbacks on masked ZTF DR24 magnitudes. On
 PyArrow read cleared 100× at the lower confidence bound. Using a
 different reader as well cleared the same threshold. The medium and
 large controls failed. These are configurations of one composed task
-on overlapping samples. The ten-project score remains **0 of 10**.
+on overlapping samples. They add no project votes.
 
 The [DR24 variability study](benchmarks/development273/README.md)
 combines public survey flags with grouped scatter estimates. It tests a

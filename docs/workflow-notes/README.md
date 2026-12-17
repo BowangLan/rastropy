@@ -4,9 +4,10 @@ The [workflow guide](../workflow-mix.md) describes the original ten
 projects and the [results snapshot](project-results.json) records the
 scientific progress, comparisons, native dispatch and speed evidence for
 each. The engineering target is nine qualifying projects out of ten.
-The snapshot has zero qualifying speed votes. A project with several
-input sizes still counts once. The number of people who use each
-workflow is unknown.
+The [three-lens notebook](../benchmarks/development298/README.md) gives
+the snapshot **one qualifying speed vote out of ten**. A project with
+several input sizes still counts once. The number of people who use
+each workflow is unknown. Full-state equivalence remains unproved.
 
 The [parallel M17 replay](../benchmarks/development290/README.md)
 and [FITS sampling study](../benchmarks/development291/README.md)
@@ -39,7 +40,12 @@ that notebook on one CPU and separately on four CPUs. Its five
 audit visits compare all 200 moves, including accepted walkers and
 both random states. The index pins its [raw observations](../benchmarks/development297/notebook.json)
 and [paired intervals](../benchmarks/development297/results.html).
-Only the complete single-CPU result enters the existing project vote.
+The [next comparison](../benchmarks/development298/README.md) runs the same
+emcee scope with two Rust builds. The [records](../benchmarks/development298/notebook.json)
+and [intervals](../benchmarks/development298/results.html) update the
+same project. Only the complete single-CPU result against stock enters
+its vote. The other sizes, parallel settings and sampling clock
+provide diagnostics.
 The [stock replays](../benchmarks/development281/README.md#reproducibility-across-machines)
 check how the log probabilities vary across machines. Supplemental
 catalog calculations and repeated notebook runs add no project votes.

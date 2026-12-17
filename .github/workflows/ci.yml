@@ -448,7 +448,7 @@ jobs:
           for mode in stock scope; do
             uv run --locked --no-sync --project "$consumer" python -Bs "$study/upstream.py" "$mode"
           done
-      - name: Check shared panel arithmetic, vector offsets and exponential scale words
+      - name: Verify shared grids, vector densities and the comparison of both release builds
         if: matrix.python == '3.12'
         run: |
           study=docs/benchmarks/development298
@@ -457,6 +457,9 @@ jobs:
           uv run --locked --no-sync ruff check "$study"/*.py
           uv run --locked --no-sync python -B "$study/table.py" | cmp - rust/src/lens_ensemble/exp_table.rs
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/summarize.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Verify ensemble ordering, CPU replays and the complete cosmology measurements
         if: matrix.python == '3.12'
         run: |

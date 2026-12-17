@@ -157,6 +157,10 @@ def links(tracked):
         BENCH / "development297/PROOF.md",
         BENCH / "development297/REPORT.md",
         BENCH / "development297/METHOD.md",
+        BENCH / "development298/README.md",
+        BENCH / "development298/PROOF.md",
+        BENCH / "development298/REPORT.md",
+        BENCH / "development298/METHOD.md",
         BENCH / "development290/README.md",
         BENCH / "development290/REPORT.md",
         BENCH / "development290/METHOD.md",
@@ -241,6 +245,7 @@ def reports(tracked):
     check_lensing(tracked, edition["lensing"], project, selected)
     check_distance_replays(tracked, edition["distance_replays"], project, selected)
     check_ensembles(tracked, edition["ensembles"], project, selected)
+    check_ensembles(tracked, edition["vector_ensembles"], project, selected, vector=True)
     return len(editions), votes
 
 
@@ -331,17 +336,21 @@ def check_distance_replays(tracked, edition, project, selected):
         check(not summary["full_state_proven"], "distance parity scope")
 
 
-def check_ensembles(tracked, edition, project, selected):
+def check_ensembles(tracked, edition, project, selected, *, vector=False):
     """Check the same notebook, including the single-CPU restriction on scoring."""
     from statistics import median
 
-    root = BENCH / "development297"
-    record = project["ensembles"]
+    root = BENCH / ("development298" if vector else "development297")
+    record = project["vector_ensembles" if vector else "ensembles"]
     path = root / "notebook.json"
     check(path in tracked and sha(path) == edition["notebook"], "ensemble archive")
     check(ROOT / record["path"] == path, "ensemble record")
     doc = load(path)
     check(record["revision"] == doc["host"]["revision"], "ensemble revision")
+    if vector:
+        check(record["previous_revision"] == doc["before_revision"], "previous build")
+        check(record["density_lanes"] == doc["lanes"] in (1, 4, 8), "lane count")
+        check(doc["before_binary"] != doc["binary"], "distinct builds")
     audit, *rounds = doc["rounds"]
     stock = audit["entries"]["stock"]
     check(stock["input"] == selected["recipe"]["source"]["sha256"], "same notebook")
@@ -358,9 +367,17 @@ def check_ensembles(tracked, edition, project, selected):
             cpus = doc["group"] if arm == "parallel" else doc["host"]["cpus"]
             check(row["cpus"] == cpus and row["gate"] is (group is audit), "parallel budget")
             check(row["result"] == stock["result"] and row["restored"], "ensemble outcomes")
+            if vector:
+                accelerated = arm in ("serial", "parallel")
+                expected = doc["lanes"] if accelerated else 1 if arm == "previous" else None
+                binary = doc["binary"] if accelerated else None
+                if arm == "previous":
+                    binary = doc["before_binary"]
+                check(row["configuration"] == arm and row["native"] == binary, "ensemble build")
+                check(row["density_lanes"] == expected, "ensemble vector width")
             if group is audit:
                 check(row["trace"] == stock["trace"], "ensemble moves")
-                if arm in ("serial", "parallel"):
+                if arm in ("serial", "parallel") or (vector and arm == "previous"):
                     check(row["calls"] == {op: 401}, "ensemble dispatch")
             else:
                 times[arm].append(row["wall"])
@@ -389,7 +406,16 @@ def check_ensembles(tracked, edition, project, selected):
     check(score["ratio"] == ratios["stock_serial"] and score["low"] <= score["ratio"], "score")
     stable = control["low"] >= 0.95 and control["high"] <= 1.05
     check(stable is full["stable"], "ensemble control")
-    check(project["qualified_100x_vote"] is (stable and score["low"] >= 100), "ensemble vote")
+    if vector:
+        intervals = {}
+        for (a, b), result in zip(pairs, full["pairs"], strict=True):
+            key = a + "_" + b
+            check(result["low"] <= ratios[key] == result["ratio"] <= result["high"], key)
+            intervals[key] = [result["low"], result["high"]]
+        check(record["paired_95_interval"] == intervals, "ensemble intervals")
+        check(project["qualified_100x_vote"] is (stable and score["low"] >= 100), "ensemble vote")
+    else:
+        check(score["low"] < 100, "historical ensemble study")
 
 
 def check_kepler(tracked, edition, project, selected):

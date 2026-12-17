@@ -3,10 +3,10 @@
   "engineering_denominator": 10,
   "engineering_target": 9,
   "weights_are_population_estimates": false,
-  "qualified_project_speed_votes": 0,
+  "qualified_project_speed_votes": 1,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates. Development 292 replays the Gammapy tutorial with scoped ON/OFF predictions.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates. Development 292 replays the Gammapy tutorial with scoped ON/OFF predictions. Developments 295, 297 and 298 compare prediction reuse, ensemble proposals and shared grids on the original three-lens notebook. Only the latest full single-CPU measurement against stock enters the existing lenstronomy vote.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -630,10 +630,10 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "The 1.14.1 profile retains the AttributeError and a separate adapted run. With lenstronomy 1.14.0 and hierArc 1.1.2 the three-lens notebook completes without a KDE alias, including 100 walkers, both 100-step phases and the corner plot.",
-      "parity": "All 55 ensemble visits matched stock on the saved observations. The five audits compared the grids, lens terms, 200 accepted-mask and chain transitions, move RNG and global RNG. Cross-machine rounding and hidden state remain outside the guarantee.",
-      "native_dispatch": "The serial and parallel audits each dispatched 401 emcee calls, evaluating 17,939 in-bounds proposals and 53,817 density terms. The separate comparison arm used six existing scopes. These are alternative ways to accelerate one downstream notebook.",
-      "end_to_end_speed": "Stock divided by one ensemble worker measured 50.171× [48.606, 51.814]. Six scopes divided by one worker measured 2.827× [2.774, 2.903]. Stock divided by the control measured 1.001× [0.953, 1.020]. The control was stable. The separate parallel ratio over stock was 94.842× [89.972, 96.568]. Only the complete single-CPU notebook can earn the existing project vote.",
-      "qualified_100x_vote": false,
+      "parity": "All 55 visits in the shared-grid study matched stock on the saved observations. The five audits compared the grids, lens terms, 200 accepted-mask and chain transitions, move RNG and global RNG. Cross-machine rounding and hidden state remain outside the guarantee.",
+      "native_dispatch": "The previous, serial and parallel audits each dispatched 401 emcee calls, evaluating 17,939 in-bounds proposals and 53,817 density terms. The old and new Rust builds use the same ensemble scope on the same downstream notebook.",
+      "end_to_end_speed": "Stock divided by one ensemble worker measured 104.280× [103.104, 105.081]. Previous build divided by the new one-worker build measured 1.964× [1.960, 1.966]. Stock divided by the control measured 1.000× [0.989, 1.003]. The control was stable. The separate parallel ratio over stock was 141.456× [140.807, 143.736]. Only the complete single-CPU notebook can earn the existing project vote.",
+      "qualified_100x_vote": true,
       "supplement": "docs/benchmarks/development264/lensing/README.md",
       "controlled_replay": {
         "path": "docs/benchmarks/development275/README.md",
@@ -733,6 +733,50 @@
           "stock_parallel": 94.8421579292159,
           "serial_parallel": 1.8971588104250032,
           "stock_control": 1.00108715405523
+        }
+      },
+      "vector_ensembles": {
+        "density_lanes": 8,
+        "previous_revision": "a13bf974ec0cd4f4bd0a30e4d419d7f9255328ae",
+        "path": "docs/benchmarks/development298/notebook.json",
+        "revision": "96c07897e5f2b8b5b7d4a09a2e0ab3b204eb8c93",
+        "rounds": 10,
+        "full_state_proven": false,
+        "median_elapsed_s": {
+          "stock": 182.1869734905,
+          "control": 181.7345087555,
+          "previous": 3.4320583935,
+          "serial": 1.750527242,
+          "parallel": 1.2776446375
+        },
+        "median_paired_ratio": {
+          "stock_serial": 104.28004366086189,
+          "previous_serial": 1.964429444413999,
+          "stock_parallel": 141.45614433421662,
+          "serial_parallel": 1.3678866670228267,
+          "stock_control": 0.9996170058457869
+        },
+        "paired_95_interval": {
+          "stock_serial": [
+            103.1042854006789,
+            105.08096985828271
+          ],
+          "previous_serial": [
+            1.9601937948223018,
+            1.9661264673797163
+          ],
+          "stock_parallel": [
+            140.80674822220124,
+            143.73576033306512
+          ],
+          "serial_parallel": [
+            1.3515728129520244,
+            1.3750418603859533
+          ],
+          "stock_control": [
+            0.989403920219663,
+            1.0031952632505732
+          ]
         }
       }
     }

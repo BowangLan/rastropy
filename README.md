@@ -6,6 +6,9 @@ Rastropy accelerates selected Astropy operations with Rust, PyO3 and NumPy.
 It retains Astropy classes and methods where possible and delegates unsupported
 inputs to the installed Astropy. This is an experimental package. **The goal
 of 100× faster execution for 90% of astronomy workflows remains unproven.**
+One of the [ten selected workflows](docs/workflow-mix.md) has cleared the
+100× threshold on one CPU, a three-lens cosmology notebook. The selection
+gives each project equal weight. Actual usage frequencies are unknown.
 
 ## Install with uv
 
@@ -299,12 +302,13 @@ had unstable stock controls.
 
 For two-parameter hierArc cosmology sampling in emcee, use
 [`--scope lens-ensembles`](docs/lens-ensembles.md) on its own.
-In a [complete three-lens notebook](docs/benchmarks/development297/README.md),
-one worker reduced the median elapsed time from 134.09 s to 2.71 s.
-The paired gain was **50.17×** over stock. With four CPUs the paired
-gain was **94.84×**. Both stayed below 100×. The
-[timings](docs/benchmarks/development297/REPORT.md) also cover three
-public distance chains with up to 3.63 million samples.
+In the [complete three-lens notebook](docs/benchmarks/development298/README.md),
+one worker reduced median elapsed time from 182.19 s to 1.75 s,
+including simulation and rendering. The paired speedup was **104.28×**
+(95% interval 103.10–105.08×) on an AMD EPYC 9V74 with eight vector
+lanes. Four CPUs measured 141.46×. The [timings](docs/benchmarks/development298/REPORT.md)
+also cover three public chains with up to 3.63 million samples. Those
+scans measured 3.00–7.93× on one CPU including file parsing.
 
 For repeated [flat cosmology construction](docs/cosmology.md#constructing-many-flat-models),
 use `--scope flat-models`. Add [`--scope hubble-scales`](docs/cosmology.md#lazy-hubble-quantities)
@@ -357,7 +361,8 @@ Both studies report adaptations and check the application outputs.
 Open the [interactive timing report](docs/benchmarks/development264/results.html)
 from a local checkout to inspect individual runs.
 The [ten-project results](docs/workflow-notes/project-results.json)
-still have zero qualifying 100× workflows.
+keep both the original dependency failure and the later qualifying
+lensing result with compatible versions.
 
 When a solver keeps constructing equivalent units, wrap its loop in
 [`rastropy.reuse_unit_systems()`](docs/unit-systems.md). This reuses Astropy's
