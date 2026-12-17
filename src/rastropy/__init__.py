@@ -33,6 +33,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_ecsv",
     "accelerate_fits",
     "accelerate_fits_bits",
+    "accelerate_fits_columns",
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
@@ -208,12 +209,19 @@ def accelerate_ecsv():
 
 
 def accelerate_fits():
-    """Accelerate FITS headers, pseudo-integer images, checksums, text and bit arrays.
+    """Accelerate FITS headers, columns, integer images, checksums, text and bit arrays.
 
     Include lazy data access and close in the main-thread context. Works
     with existing Astropy HDU classes, functions and CCDData readers.
     """
     from ._fits_image import scope
+
+    return scope()
+
+
+def accelerate_fits_columns():
+    """Batch fixed numeric column definitions, retaining Astropy's FITS objects."""
+    from ._fits_columns import scope
 
     return scope()
 

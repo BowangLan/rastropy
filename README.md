@@ -350,6 +350,10 @@ The [solar ephemeris table](docs/benchmarks/development262/EPHEMERIS.md#results)
 follow-up clocked 23.48 ms versus about 6.2 seconds for 65,536 rows.
 It also missed the preregistered stock-control limit.
 
+For binary FITS tables with numeric columns, use
+[`accelerate_fits_columns()`](docs/fits-columns.md) around existing Astropy
+reads. It also runs inside `accelerate_fits()` and eligible local Table reads.
+
 For light curves with uncertainties, the [Kepler example](examples/kepler_blocks.py)
 uses `bayesian_blocks(time, flux, error, fitness="measures")`. Run it
 with `--scope bayesian-blocks`. The [Kepler-69 benchmark](docs/benchmarks/development293/README.md)

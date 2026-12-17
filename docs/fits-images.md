@@ -33,13 +33,15 @@ in ADU. Pass a new buffer or an explicit destination for each write.
 The main-thread context temporarily installs wrappers on Astropy's
 Header class and private HDU methods. It also includes the table contexts
 [`accelerate_fits_text()`](fits-text.md) and
-[`accelerate_fits_bits()`](fits-bits.md). Astropy continues to
+[`accelerate_fits_bits()`](fits-bits.md) as well as
+[`accelerate_fits_columns()`](fits-columns.md). Astropy continues to
 control file opening, lazy loads, data caching, WCS, units, header
 updates, extension order, padding, warnings, checksum encoding and close.
 
 | Operation | Eligible work in Rust |
 |---|---|
 | Header parsing | Scan consecutive printable ASCII card images and identify ordinary keywords. Astropy parses ambiguous keys, comments and values. |
+| Binary table fields | Decode fixed numeric column definitions and stage string values. Astropy checks formats and owns arrays and listeners. |
 | Read pixels | Apply the FITS zero offset and swap byte order in one pass for unsigned 16, 32 and 64-bit data or signed bytes. |
 | Write pixels | Create a big-endian storage buffer from the corresponding physical integers. |
 | Loaded image DATASUM | Sum storage words directly from integer or 32/64-bit float images, including read-only arrays. |

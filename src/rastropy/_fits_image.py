@@ -19,6 +19,7 @@ from astropy.io.fits.hdu.base import _ValidHDU
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
 from ._fits_bits import scope as bit_scope
+from ._fits_columns import scope as column_scope
 from ._fits_text import scope as text_scope
 
 _Image = image._ImageBaseHDU
@@ -334,5 +335,5 @@ def _image_scope():
 
 @contextmanager
 def scope():
-    with bit_scope(), text_scope(), _image_scope():
+    with bit_scope(), text_scope(), column_scope(), _image_scope():
         yield

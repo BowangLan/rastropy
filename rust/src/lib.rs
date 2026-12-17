@@ -38,6 +38,7 @@ mod asimov;
 mod cosmology_zero_tail;
 mod exposure;
 mod fits_bits;
+mod fits_columns;
 mod fits_image;
 mod fits_text;
 mod fixed_width;
@@ -672,6 +673,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
+    module.add_function(wrap_pyfunction!(fits_columns::fits_column_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_image_sum, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_pixels, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_decode_owned, module)?)?;
