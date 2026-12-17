@@ -92,7 +92,11 @@ uv run --locked --no-sync python -B "$study/analysis.py" --folder "$out"
 
 To check inputs, table state and the H.E.S.S. product independently,
 run the first command below after setting the data path. Add
-`--repeat-kepler-fits` to recompute the stock edges at all three sizes.
+`--repeat-kepler-fits` to recompute the stock edges at all three sizes,
+as in the [live regression test](../../../.github/workflows/lightkurve-fits.yml).
+This comparison uses the same JSON representation for live and archived
+array shapes and strides. It checks the values, layout, edge and file
+hashes at every size.
 The last two commands demonstrate the scopes on unmodified Astropy imports.
 The standalone H.E.S.S. example uses filename order. The benchmark reads
 the four Crab observations first to keep the smaller samples nested.

@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/lightkurve-fits.yml'
       - 'docs/benchmarks/development294/*notebook*'
+      - 'docs/benchmarks/development294/reference.py'
       - 'src/rastropy/_fits_columns.py'
       - 'rust/src/fits_columns.rs'
 permissions:
@@ -24,6 +25,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Compare all 17 Lightkurve cells and confirm FITS dispatch
         run: bash "$STUDY/check_notebook.sh" "$RUNNER_TEMP/notebook"
+      - name: Recompute stock Kepler fits and HESS tables at all three sizes
+        env:
+          PYTHONPATH: .
+          KEPLER_DIR: docs/benchmarks/development209/raw/kepler69-acquisition209/mastDownload/Kepler/kplr008692861_lc_Q011111111111111111
+        run: uv run --locked --no-sync python -B "$STUDY/reference.py" "$KEPLER_DIR" "$RUNNER_TEMP/reference" --repeat-kepler-fits
       - name: Show the comparison or failure diagnostics
         if: always()
         run: |

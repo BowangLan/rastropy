@@ -47,7 +47,10 @@ def main():
             for tier in SIZES:
                 paths = inputs(args.kepler, args.folder, tier)["kepler"]
                 sample = trial("kepler", paths, Path(tmp) / "stock.ecsv", "A", bindings(), True)
-                require(sample["output"] == prior_product(tier), "changed Kepler solution")
+                # The live arrays report shape and strides as tuples. Encode
+                # them exactly as run.py does when it archives an operation.
+                recorded = json.loads(json.dumps(sample["output"], allow_nan=False))
+                require(recorded == prior_product(tier), f"changed Kepler solution at {tier}")
     print(json.dumps({k: v["observed"] for k, v in local.items()}, sort_keys=True))
 
 
