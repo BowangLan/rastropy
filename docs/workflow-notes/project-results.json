@@ -251,9 +251,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "All 36 full-guide processes matched the original six array digests and three rendered files. Hidden state and universal numerical equivalence remain open.",
-      "native_dispatch": "Eight parallel projections, sixteen hits on checked mappings and 24 Rust image sampling calls in the complete guide.",
-      "end_to_end_speed": "Paired ratios of 2.105× over stock and 1.081× over mapping alone in eight rounds. Stable stock control. Below 100×.",
+      "parity": "All 52 visits in the final campaign matched the recorded science products, outputs, render hashes, RNG and service requests. Hidden state and universal equivalence remain open.",
+      "native_dispatch": "80 Rust WCS header preparations, eight parallel projections, sixteen hits on checked mappings and 24 Rust image sampling calls in the complete guide.",
+      "end_to_end_speed": "12 paired rounds. Stock / combined 2.476× (gain). Adding header preparation to mapping and sampling 1.040× (inconclusive). Below 100×.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -476,6 +476,113 @@
             "decision": "Stable"
           }
         ]
+      },
+      "wcs_headers": {
+        "relationship": "One replay of the selected M17 guide with header preparation added to existing projection and interpolation scopes. Other cases prepare individual headers or export sky footprints and add no votes.",
+        "results": {
+          "kepler": {
+            "measurements": "docs/benchmarks/development304/kepler.json",
+            "commit": "18075365bc480605573279a42371a60e17b8c100",
+            "selected_guide": false,
+            "pair": {
+              "median": 4.336093538589641,
+              "low": 4.309151556859005,
+              "high": 4.478680597674716
+            },
+            "control": {
+              "median": 1.0151653094644706,
+              "low": 0.9981878117769751,
+              "high": 1.0324063100232954
+            },
+            "decision": "Gain"
+          },
+          "tiles": {
+            "measurements": "docs/benchmarks/development304/tiles.json",
+            "commit": "18075365bc480605573279a42371a60e17b8c100",
+            "selected_guide": false,
+            "pair": {
+              "median": 5.034634292533227,
+              "low": 5.022433093904244,
+              "high": 5.049396254093253
+            },
+            "control": {
+              "median": 1.0007194932028987,
+              "low": 0.9930117934269836,
+              "high": 1.00202026360021
+            },
+            "decision": "Gain"
+          },
+          "tess": {
+            "measurements": "docs/benchmarks/development304/tess.json",
+            "commit": "18075365bc480605573279a42371a60e17b8c100",
+            "selected_guide": false,
+            "pair": {
+              "median": 10.230432742448505,
+              "low": 10.063805798027259,
+              "high": 10.30827172216615
+            },
+            "control": {
+              "median": 1.0009973220110067,
+              "low": 0.9976072876258619,
+              "high": 1.005729897676171
+            },
+            "decision": "Gain"
+          },
+          "raw": {
+            "measurements": "docs/benchmarks/development304/raw.json",
+            "commit": "18075365bc480605573279a42371a60e17b8c100",
+            "selected_guide": false,
+            "pair": {
+              "median": 8.484232570523172,
+              "low": 8.451047930896424,
+              "high": 8.614029136686206
+            },
+            "control": {
+              "median": 0.9961105857832622,
+              "low": 0.9909731423371584,
+              "high": 1.009514558007375
+            },
+            "decision": "Gain"
+          },
+          "export": {
+            "measurements": "docs/benchmarks/development304/export.json",
+            "commit": "18075365bc480605573279a42371a60e17b8c100",
+            "selected_guide": false,
+            "pair": {
+              "median": 2.7334944758733837,
+              "low": 2.727737604254576,
+              "high": 2.748675688878236
+            },
+            "control": {
+              "median": 1.0007998372425666,
+              "low": 0.9983953556610221,
+              "high": 1.0025329452015583
+            },
+            "decision": "Gain"
+          },
+          "mosaic": {
+            "measurements": "docs/benchmarks/development304/mosaic.json",
+            "commit": "da37724b8800895a599e0324ccb302de1576158b",
+            "selected_guide": true,
+            "pair": {
+              "median": 2.476167208194536,
+              "low": 2.4666447759359222,
+              "high": 2.4910788220042512
+            },
+            "control": {
+              "median": 0.9999889984339474,
+              "low": 0.9959719084617729,
+              "high": 1.005364316694294
+            },
+            "decision": "Gain",
+            "previous": {
+              "median": 1.03970263079795,
+              "low": 1.0360935257801793,
+              "high": 1.0467631621342324
+            },
+            "increment": "Inconclusive"
+          }
+        }
       }
     },
     {

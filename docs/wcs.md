@@ -37,7 +37,7 @@ Astropy still verifies the original Header and handles fixes, WCSLIB
 parsing, transformations and unsupported inputs. No WCS or matrix is reused.
 Unknown keywords, nonstandard values, lookup tables, inconsistent SIP and
 axis selection options delegate. The [test suite](../tests/test_wcs_headers.py)
-and [measurement design](benchmarks/development304/METHOD.md) distinguish
+and [measurements](benchmarks/development304/REPORT.md) distinguish
 constructor work from the cost of a complete image pipeline.
 
 ## Transform methods

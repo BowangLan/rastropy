@@ -9,6 +9,11 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [WCS measurements](../benchmarks/development304/REPORT.md) repeat
+the selected Reproject guide with header preparation enabled and
+compare against projection plus interpolation alone. The results for
+single headers and FITS footprints add no project votes.
+
 The [Kepler indexing measurements](../benchmarks/development303/REPORT.md)
 use observed event lists, an export pipeline and simulated scale tests.
 They add no votes to the Lightkurve transit workflow.

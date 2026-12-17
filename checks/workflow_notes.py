@@ -30,6 +30,10 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        *(
+            BENCH / "development304" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
         BENCH / "development302/README.md",
         BENCH / "development302/PROOF.md",
         BENCH / "development302/REPORT.md",
@@ -253,6 +257,7 @@ def reports(tracked):
     )
     check_m17_parallel(tracked, edition, project)
     check_m17_parallel(tracked, edition, project, sampling=True)
+    check_m17_headers(tracked, edition["wcs_headers"], project)
     project = next(p for p in projects if p["project"] == "Gammapy")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_crab(tracked, edition["crab_sensitivity"], project, selected)
@@ -922,6 +927,48 @@ def check_m17_parallel(tracked, edition, project, *, sampling=False):
         ratio = median(x / y for x, y in zip(times[a], times[b], strict=True))
         check(estimate["low"] <= estimate["ratio"] == ratio <= estimate["high"], "M17 ratio")
     check(result["intervals"][0]["ratio"] < 100 and not project["qualified_100x_vote"], "M17 vote")
+
+
+def check_m17_headers(tracked, edition, project):
+    """Only the complete eight-image guide contributes to the Reproject result."""
+    from statistics import median
+
+    source = project["wcs_headers"]
+    study = BENCH / "development304"
+    cases = {"kepler", "tiles", "tess", "raw", "export", "mosaic"}
+    check(set(edition) == set(source["results"]) == cases, "WCS measurements")
+    for task, h in edition.items():
+        path = study / (task + ".json")
+        info = source["results"][task]
+        check(path in tracked and path == ROOT / info["measurements"], "WCS result path")
+        check(sha(path) == h, "WCS checksum")
+        data = load(path)
+        check(data["host"]["revision"] == info["commit"] and data["complete"], "WCS source")
+        guide = task == "mosaic"
+        check(data["task"] == task and info["selected_guide"] is guide, "WCS workflow")
+        arms = {"stock", "control", "current"} | ({"previous"} if guide else set())
+        rows = [r["samples"] for r in data["rounds"]]
+        check(len(rows) == 13 and all(set(r) == arms for r in rows), "WCS rounds")
+        expected = rows[0]["stock"]["observed"]
+        check(
+            all(v["observed"] == expected and v["restored"] for r in rows for v in r.values()),
+            "WCS outputs or restoration",
+        )
+        for k, a, b in [
+            ("pair", "stock", "current"),
+            ("control", "stock", "control"),
+            *([("previous", "previous", "current")] if guide else []),
+        ]:
+            ratio = median(r[a]["wall"] / r[b]["wall"] for r in rows[1:])
+            check(
+                info[k]["median"] == ratio and info[k]["low"] <= ratio <= info[k]["high"],
+                "WCS paired ratio",
+            )
+        if guide:
+            reference = load(BENCH / "development290/super.json")["reference"]["mosaic"]
+            check(data["reference"] == reference, "archived M17 outcome")
+            check(rows[0]["current"]["calls"] == {"wcs.init|rust|image": 80}, "WCS dispatch")
+            check(info["pair"]["low"] < 100 and not project["qualified_100x_vote"], "WCS vote")
 
 
 def check_specutils(tracked, edition, spec, selected):

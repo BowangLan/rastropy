@@ -844,6 +844,15 @@ Peak RSS through the guide was 793 MiB with either accelerated
 configuration and 699 MiB with stock. This is the same Reproject
 entry and still contributes zero qualifying projects.
 
+The [header preparation replay](benchmarks/development304/REPORT.md)
+adds 80 Rust WCS constructions in the same eight-tile guide. All 52
+visits matched the archived products. Median elapsed time fell from
+13.09 seconds in stock Astropy to 5.26 seconds with header preparation,
+projection and interpolation enabled. The paired ratio was 2.476× (2.467–2.491). Against
+projection and sampling alone, the ratio was 1.040× (1.036–1.047),
+below the prespecified 1.05× threshold. This leaves Reproject below
+100×. The Kepler and TESS header cases and footprint export add no votes.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

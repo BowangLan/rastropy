@@ -3,6 +3,14 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Celestial image headers
+
+The [WCS study](benchmarks/development304/README.md) covers TAN, SIN
+and TAN-SIP headers, a TESS footprint export and the complete M17 mosaic.
+The [results](benchmarks/development304/REPORT.md) compare header preparation
+on its own and in a pipeline with projection and interpolation enabled.
+The pinned replay script verifies the original public data before timing.
+
 ## Time-series event matching
 
 The [Kepler time index study](benchmarks/development303/README.md) measures

@@ -252,7 +252,7 @@ stay the same.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 51 | `wcs.WCS(...)` | P | [Header preparation](benchmarks/development304/METHOD.md) for standard 2D TAN, SIN and TAN-SIP images. Both core WCSLIB parses and Astropy's Sip object remain. |
+| 51 | `wcs.WCS(...)` | P | [Header preparation](benchmarks/development304/README.md) for standard 2D TAN, SIN and TAN-SIP images. Both core WCSLIB parses and Astropy's Sip object remain. |
 | 52 | `WCS.all_pix2world` | G |≥8,192 finite float64 points, standard 2D TAN/degree geometry, bounded linear scales and field; per-call current WCSLIB coefficients. Sensitive/projection/distortion cases delegate. |
 | 53 | `WCS.all_world2pix` | G | Corresponding guarded inverse with stricter minimum-scale domain; SIP iteration and NoConvergence state remain reference. |
 | 54 | `WCS.pixel_to_world` | P | Inherited high-level object construction can consume a guarded native TAN value transform; reference coordinate classes preserved. |
