@@ -12,6 +12,11 @@ The [catalog sorting extension](table.md#sorting-catalogs) adds a guarded
 `Table.argsort` and partially accelerates `Table.sort` through it, including
 QTable. These methods are outside the frozen 103-entry count.
 
+The [jackknife extension](statistics.md#delete-one-jackknife) provides
+one more public function outside this count. The six supported NumPy
+statistics share a row-reduction implementation and contribute no
+additional entries to the original inventory.
+
 [Coordinate and WCS copying](frame-copies.md) accelerates internal work
 in existing callers of `copy.deepcopy`. The Rust helper copies a bounded
 representation dictionary, and a separate Python hook initializes the WCS

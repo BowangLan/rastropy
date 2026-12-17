@@ -11,6 +11,15 @@ uv run python -m rastropy --scope observing --scope time-scales --audit my_surve
 uv run python -m rastropy --help
 ```
 
+For [jackknife uncertainty estimates](statistics.md#delete-one-jackknife),
+the [SDSS example](../examples/sdss_jackknife.py) reads the
+[DR12Q superset](https://data.sdss.org/sas/dr12/boss/qso/DR12Q/Superset_DR12Q.fits)
+and writes a new table. The medium cut uses 7,441 measurements.
+
+```sh
+uv run python -m rastropy --scope jackknife --audit examples/sdss_jackknife.py Superset_DR12Q.fits estimates.ecsv --tier medium
+```
+
 Give each scope once, before the filename. The command enters scopes
 from left to right. It exits them in reverse order, including on a Python
 exception or `SystemExit`. A failed entry unwinds previously entered

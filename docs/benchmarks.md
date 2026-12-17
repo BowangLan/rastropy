@@ -3,6 +3,14 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Jackknife uncertainty estimates
+
+The [SDSS study](benchmarks/development309/README.md) compares a
+complete FITS-to-ECSV redshift analysis with independent estimates
+of a mean, median and standard deviation. It includes two stock
+processes and a streaming NumPy implementation. The [report](benchmarks/development309/REPORT.md)
+records both time and peak process memory.
+
 ## High-precision decimal times
 
 The [NANOGrav study](benchmarks/development305/README.md) compares

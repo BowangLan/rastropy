@@ -125,6 +125,36 @@ If you plan to edit an indexed key after reordering, see the
 [copy and reindex example](docs/benchmarks/development259/CHECKS.md#editing-a-reordered-table).
 Astropy 7.2.4 can retain a reference to the earlier table's column.
 
+## Estimate uncertainty without a dense resampling table
+
+For a one-dimensional array of measurements, the
+[jackknife implementation](docs/statistics.md#delete-one-jackknife)
+computes means, sums, medians, variances and standard deviations in
+linear space. Default variance and standard deviation still require
+quadratic work. To keep Astropy imports, use `--scope jackknife` or
+retrieve the function inside the scope.
+
+```python
+import numpy as np
+from astropy import stats
+import rastropy
+
+offsets = np.random.default_rng(9).normal(size=2048)
+with rastropy.accelerate_jackknife(), rastropy.capture_dispatch() as calls:
+    estimate, bias, error, interval = stats.jackknife_stats(offsets, np.mean)
+print(estimate, error, interval, calls)
+```
+
+Check dispatch on a bounded sample first. Unsupported statistics,
+data types and runtimes use Astropy, which can allocate a very large
+matrix. The [SDSS example](examples/sdss_jackknife.py) and
+[measurements](docs/benchmarks/development309/README.md) cover
+spectral redshift differences from FITS input through ECSV export.
+The 283,225-observation analysis ran **42.75×** as fast as Astropy
+on one CPU. Prepared means and medians exceeded 100× at all three
+sizes. The complete analysis also estimates standard deviations and
+includes the input and output files.
+
 ## What is covered
 
 | Area | Interfaces and limits |

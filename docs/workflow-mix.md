@@ -23,6 +23,16 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Resampling survey measurements
+
+The [Astropy jackknife example](https://docs.astropy.org/en/stable/api/astropy.stats.jackknife_stats.html)
+uses a mean. The [astroML confidence estimates lesson](https://www.astroml.org/astroML-notebooks/chapter4/astroml_chapter4_Confidence_estimates.html)
+uses a standard deviation. The [SDSS study](benchmarks/development309/README.md)
+uses both and a median to summarize measured redshift differences.
+It exercises a separate analysis with the same survey family as Specutils.
+It adds no benchmark votes and provides no estimate of the frequency
+of jackknife use.
+
 ## Precision timing
 
 The [survey of public projects](benchmarks/development229/SURVEY.md)

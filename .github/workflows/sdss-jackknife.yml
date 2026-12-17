@@ -1,9 +1,6 @@
 name: SDSS jackknife estimates and intervals
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/sdss-jackknife.yml']
 permissions:
   contents: read
 
@@ -20,7 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 95f48385673f1e18fbfb50c2d7c01c40b09bdbb0
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
@@ -31,13 +27,6 @@ jobs:
           git rev-parse HEAD
           sha256sum "$STUDY/METHOD.md" "$STUDY/run.py" "$STUDY/measure.sh" \
             rust/src/jackknife.rs src/rastropy/stats/jackknife.py examples/sdss_jackknife.py
-      - name: Fetch the same catalog from the SDSS mirror
-        run: |
-          path="$RUNNER_TEMP/Superset_DR12Q.fits"
-          curl --proto '=https' --retry 3 --connect-timeout 30 --max-time 480 -fsSL \
-            https://dev-mirror.sdss.org/sas/dr12/boss/qso/DR12Q/Superset_DR12Q.fits -o "$path"
-          echo "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84  $path" | sha256sum -c -
-          echo "SDSS_SUPERSET=$path" >> "$GITHUB_ENV"
       - name: Compare stock, control, streaming NumPy and the Rust wheel
         run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/jackknife" "${{ matrix.task }}"
       - name: Record checksums and public measurements

@@ -1,0 +1,28 @@
+{
+  "large": {
+    "file": "1ff688f7cb545649d9b4dd210cd5e6b633b2e2f3e9d7d8d7c37e67a9ee5f51f3",
+    "job": 154744234738,
+    "job_output": "cc615d24321e0f81e16ea107d8698c481baab44652fc552640d8610d99df1794",
+    "local": "e6e75480a69036efdf64f55f31a0069ab4231be13588b25a655033b8167ae7c6"
+  },
+  "launcher": "28290266d40fe0947cd05dd14ab7e9d9f941f689",
+  "measured": "95f48385673f1e18fbfb50c2d7c01c40b09bdbb0",
+  "medium": {
+    "file": "100407eab9a832f53a70458f5925c9caf91133e33ba3c861cc47182f3f38af45",
+    "job": 154744235590,
+    "job_output": "56e95d29072b25e94aa44cbe63b219454b9c96b4ef07d6b4becdbab88eca73c9",
+    "local": "64fa9ca2dd845e93923b1933ff11ed9b0443129c5b2467dc83fd638146cc575f"
+  },
+  "run": "https://github.com/BowangLan/rastropy/actions/runs/50178310473",
+  "super": {
+    "file": "0860ee9a7e68a1ffb9ebe991f502cbc191c0b1f8913397357a877514bbf32cc4",
+    "job": 154744235562,
+    "job_output": "40de9d97e721cba06f9f129cf68716c6bd7e2330eb50d7be9ea47f1ae30eeb9a",
+    "local": "c6096b8600a26246ceaa53d21d8c5b3df497646eb54de712a0a7bebe0962bd62"
+  },
+  "support": {
+    "local.json": "4e10aec6b3fe55c135d877066b494a6c29ec950ccede6d8b596bb04dbb2c175c",
+    "qualification.json": "d7b49c3b7364800a7b660234e519da7f4675f00d578aff7af5e870597cd3198b",
+    "upstream.json": "14428522e5636f8db1ef5e0f11251732f7e3361a25ad75f1ab38b019931d0f13"
+  }
+}

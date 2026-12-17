@@ -1,0 +1,585 @@
+{
+  "large": {
+    "gate": {
+      "mean": {
+        "raw": "c0adbee9e397453f00000000000000003efedc1d5c4e453f1cb7f862752a44bf4e093b9b1ead5f3f",
+        "strides": [
+          8
+        ]
+      },
+      "median": {
+        "raw": "31251b6f36a61ebfb93c3c3e0f10163f7f4f24fa1f89d43e731dc06b199520bf7c0fb6063a221cbf",
+        "strides": [
+          8
+        ]
+      },
+      "std": {
+        "raw": "a14c806edc92a33f005326f0ca3d62bfc75d2ed2fee5893fa6d39b5de4888b3f2cd2cce2bf21b03f",
+        "strides": [
+          8
+        ]
+      },
+      "survey": {
+        "fields": [
+          [
+            "z_min",
+            "<f8",
+            "185f10d244d288384cd98d82c0eb4b2131fb785365860c13c3fe1ae2ca877a27"
+          ],
+          [
+            "z_max",
+            "<f8",
+            "35c18a1a4a4e66c7212f578c3e02200ff1e100a84168b0f197017f311cc3d109"
+          ],
+          [
+            "n",
+            "<i8",
+            "50ae88cd2b63d481db53b5534f668188e294671056d338a87dba58b2e92c93f8"
+          ],
+          [
+            "statistic",
+            "<U6",
+            "002bee2b608fb9bcca6aaac870565fa77900c2ef56253fc4575e4b37576e8ad3"
+          ],
+          [
+            "estimate",
+            "<f8",
+            "5ee7b3f5b1cad0cc593c52bf9c4d17251412587bc7bd1b8de3b2767959f9e674"
+          ],
+          [
+            "bias",
+            "<f8",
+            "da6e4174144c6bec72566b4cf37149e9a6e7fc71c7b8bf25d12cd2aae5696a61"
+          ],
+          [
+            "stderr",
+            "<f8",
+            "7fd7e7f16e149a1a2f6d033ea6748260a183ffaeefc714727ab16084a6eddeea"
+          ],
+          [
+            "lower95",
+            "<f8",
+            "30282977b81fbe688f2f637c80808191f2bba525b8d5549f3a05c20bdae3ea46"
+          ],
+          [
+            "upper95",
+            "<f8",
+            "69f7d3f126954dd36b26e085f70008b48ad9f787353f4575c1b3aace1d272f50"
+          ]
+        ],
+        "metadata": {
+          "residual": "(Z_PIPE - Z_VI) / (1 + Z_VI)"
+        },
+        "rows": 24,
+        "table": "0fc636961a05bed11b42bbb728003d249771b47e18288600594f5a36e5b82d26"
+      }
+    },
+    "profile": {
+      "astropy": "fdf9be606aeda33953e3b6c15d64184eeac640f0a12412b89ab0b8d1b1771f15",
+      "host": {
+        "cpus": [
+          1
+        ],
+        "environment": {
+          "MKL_NUM_THREADS": "1",
+          "MPLBACKEND": "Agg",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RAYON_NUM_THREADS": "1",
+          "SOURCE_DATE_EPOCH": "1483228800",
+          "TZ": "UTC"
+        },
+        "model": "AMD EPYC Processor (with IBPB)",
+        "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+        "python": "3.12.16",
+        "revision": "95f48385673f1e18fbfb50c2d7c01c40b09bdbb0",
+        "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6"
+      },
+      "inputs": "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84",
+      "residual": "2e87faef1e154e652cbbb35a82057637969d6cc3c0175a40e245b877d6daa5de",
+      "short": "7bf491a9dbe88c99fe0c5bb868c3c7a5f7897d6b1e5591f390c07b6a16184077",
+      "sizes": [
+        6425,
+        6888,
+        7441,
+        7130,
+        6952,
+        6830,
+        6788,
+        6573
+      ],
+      "versions": [
+        "7.2.4",
+        "2.5.5",
+        "1.18.1"
+      ],
+      "z": "2f7e515dd3ad34d3785375019693588cb97aecdd01c0cf3ead42d52c510aa808"
+    },
+    "workers": {
+      "current": {
+        "binary": "1e1fe2c6754d374f319b9c045246ce2ac640b19670bff15349ace43a703c1841",
+        "result": "88c21efe9d0e15ad7c4f12e1141f20965eed7ee6e0a8779f2751240e3d882d65"
+      },
+      "stock": {
+        "binary": null,
+        "result": "88c21efe9d0e15ad7c4f12e1141f20965eed7ee6e0a8779f2751240e3d882d65"
+      },
+      "stream": {
+        "binary": null,
+        "result": "88c21efe9d0e15ad7c4f12e1141f20965eed7ee6e0a8779f2751240e3d882d65"
+      }
+    }
+  },
+  "medium": {
+    "gate": {
+      "mean": {
+        "raw": "0f1b60d866ae523f000000000090b83c4a4b9ad30696543ffbca3b25a9aa55bf8c00fe6abb836d3f",
+        "strides": [
+          8
+        ]
+      },
+      "median": {
+        "raw": "498f2a3e6375383ffaa265ef76d039bf1e4d45cf09f9eb3ec9abaa39c8be363fc972aa42fe2b3a3f",
+        "strides": [
+          8
+        ]
+      },
+      "std": {
+        "raw": "a3591368fc26ab3fc089373b91556abf0478e63fdb47923f528122319f79923f4eb9ca9b9488b63f",
+        "strides": [
+          8
+        ]
+      },
+      "survey": {
+        "fields": [
+          [
+            "z_min",
+            "<f8",
+            "5040cb11f4db103f495d6e2df041315884a5e2c4d6d82f9404086868ed7bf86b"
+          ],
+          [
+            "z_max",
+            "<f8",
+            "182ab7bce116b57e8b44726a03eda1a659ebe48ea748c50c71309526f26564e6"
+          ],
+          [
+            "n",
+            "<i8",
+            "03db9829dec1b6427ab9938b9e9fe48670a653f827e5ff49d7fa8343324883c2"
+          ],
+          [
+            "statistic",
+            "<U6",
+            "8c00dc4f0e13b21d3e51684ed1761bf161835e7ef59312b589598f32c6c57c6e"
+          ],
+          [
+            "estimate",
+            "<f8",
+            "1c64f1d3937a11539620c0c5ef027db6f5ce2e0993dc5adf7c69d2cd27b4cbf2"
+          ],
+          [
+            "bias",
+            "<f8",
+            "74c6e78ca4f15726283555c578e9767655955968660ff4ec8a0a7382c979940a"
+          ],
+          [
+            "stderr",
+            "<f8",
+            "ae005bdc6be205dcc66f800599aac054bf3ab33dcf3b8135c0d39f9662c49f0c"
+          ],
+          [
+            "lower95",
+            "<f8",
+            "4910869766fcb94cdaf6e3403e6019b6c5ecedc7ad6cb1d2cd531e43ec0b5eba"
+          ],
+          [
+            "upper95",
+            "<f8",
+            "ea96993b7e1d9af9623ad9951a9c87d97ff95b821efebb33e881db5e78d04036"
+          ]
+        ],
+        "metadata": {
+          "residual": "(Z_PIPE - Z_VI) / (1 + Z_VI)"
+        },
+        "rows": 3,
+        "table": "cf163e364516c6351666ed73bab34456c45135803c31818edac33c489a21a6c2"
+      }
+    },
+    "profile": {
+      "astropy": "fdf9be606aeda33953e3b6c15d64184eeac640f0a12412b89ab0b8d1b1771f15",
+      "host": {
+        "cpus": [
+          1
+        ],
+        "environment": {
+          "MKL_NUM_THREADS": "1",
+          "MPLBACKEND": "Agg",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RAYON_NUM_THREADS": "1",
+          "SOURCE_DATE_EPOCH": "1483228800",
+          "TZ": "UTC"
+        },
+        "model": "AMD EPYC Processor (with IBPB)",
+        "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+        "python": "3.12.16",
+        "revision": "95f48385673f1e18fbfb50c2d7c01c40b09bdbb0",
+        "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6"
+      },
+      "inputs": "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84",
+      "residual": "ede6969a95bcaaff2cd4c72ee871d6b305ba54e555d9686343d525654767dd18",
+      "short": "bcfe6e18d78aa6277993d63da74cfe04dc762087bf89f20ded415383943c249e",
+      "sizes": [
+        7441
+      ],
+      "versions": [
+        "7.2.4",
+        "2.5.5",
+        "1.18.1"
+      ],
+      "z": "882932594d31e4d03d207193af54f8e6a9432723605cc6cb27ddba43f1cc5ab7"
+    },
+    "workers": {
+      "current": {
+        "binary": "1e1fe2c6754d374f319b9c045246ce2ac640b19670bff15349ace43a703c1841",
+        "result": "372acea9db29f8c634912c48c9659f4c92ef6c29bcc38012435fbccb8cc232ff"
+      },
+      "stock": {
+        "binary": null,
+        "result": "372acea9db29f8c634912c48c9659f4c92ef6c29bcc38012435fbccb8cc232ff"
+      },
+      "stream": {
+        "binary": null,
+        "result": "372acea9db29f8c634912c48c9659f4c92ef6c29bcc38012435fbccb8cc232ff"
+      }
+    }
+  },
+  "super": {
+    "gate": {
+      "mean": {
+        "raw": "3d1468c3af65423f0000000000000000310cebeb14d5353fe084a95a1afc17bf8bac126971e5533f",
+        "strides": [
+          8
+        ]
+      },
+      "median": {
+        "raw": "322510a57df4273f58103980486728bfc6db6225b7f5cd3eb4c14b2e9c09273fb088d41b5fdf283f",
+        "strides": [
+          8
+        ]
+      },
+      "std": {
+        "raw": "b8320fb0ae469e3f0084bbd47f414bbf081ef00554497c3fc6a4e42a7f6a903f55e09c1a6f11a63f",
+        "strides": [
+          8
+        ]
+      },
+      "survey": {
+        "fields": [
+          [
+            "z_min",
+            "<f8",
+            "9e5606f4be0b20c486ba851831ca33d47a43c5fdfbc1cf3a3bfefac9bbf39f72"
+          ],
+          [
+            "z_max",
+            "<f8",
+            "51817acd331ea8b83ad5c69b625dc4bfbf6b3058b81ce9f3f4d7d0caf1bbed68"
+          ],
+          [
+            "n",
+            "<i8",
+            "feadc9ba4188f203591235c35964d6076e35804c41b1c7929ede4d4bd8e7945a"
+          ],
+          [
+            "statistic",
+            "<U6",
+            "b41279d1d7046aaf740581c42d8579c81ef574a495b8a83d0a6231fe0accda8a"
+          ],
+          [
+            "estimate",
+            "<f8",
+            "468716dcd4cf3cc9332731a799ac37b21aa05b2de69d5c408ff9ff793a069c04"
+          ],
+          [
+            "bias",
+            "<f8",
+            "d7b0803a8f57d9cedf9ff745e5f23acf200d18512ec07e39390b532fc120e68d"
+          ],
+          [
+            "stderr",
+            "<f8",
+            "50689e8e6461007bb9a8fc79efd35270c1c3b21d6e81f9ab9c5fa95aed3bce74"
+          ],
+          [
+            "lower95",
+            "<f8",
+            "3c5db5bc8bcefc80e8a4d5bd3b488b3d42a28589c1107688a3e6b6bd35c35c01"
+          ],
+          [
+            "upper95",
+            "<f8",
+            "d9b6f61d0d53a3e07d0308f60c7fc512871c7995fcdf722e4d0464dba9f7a56c"
+          ]
+        ],
+        "metadata": {
+          "residual": "(Z_PIPE - Z_VI) / (1 + Z_VI)"
+        },
+        "rows": 597,
+        "table": "de7aa371875d6d00317286e9bbb2c450b8f2f23bbde211e871f1b3d87af743ea"
+      }
+    },
+    "profile": {
+      "astropy": "fdf9be606aeda33953e3b6c15d64184eeac640f0a12412b89ab0b8d1b1771f15",
+      "host": {
+        "cpus": [
+          1
+        ],
+        "environment": {
+          "MKL_NUM_THREADS": "1",
+          "MPLBACKEND": "Agg",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "PYTHONHASHSEED": "0",
+          "RAYON_NUM_THREADS": "1",
+          "SOURCE_DATE_EPOCH": "1483228800",
+          "TZ": "UTC"
+        },
+        "model": "AMD EPYC Processor (with IBPB)",
+        "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+        "python": "3.12.16",
+        "revision": "95f48385673f1e18fbfb50c2d7c01c40b09bdbb0",
+        "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6"
+      },
+      "inputs": "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84",
+      "residual": "762799888960bd9b953c506cb0b90296a3d5fd9220e88ec0ee785ae3b3e0c56d",
+      "short": "ede6969a95bcaaff2cd4c72ee871d6b305ba54e555d9686343d525654767dd18",
+      "sizes": [
+        2,
+        13,
+        5,
+        13,
+        44,
+        40,
+        60,
+        83,
+        96,
+        110,
+        142,
+        163,
+        214,
+        272,
+        314,
+        409,
+        421,
+        481,
+        545,
+        611,
+        699,
+        881,
+        1017,
+        1213,
+        1533,
+        2012,
+        2508,
+        2854,
+        3015,
+        3063,
+        2941,
+        2995,
+        3155,
+        2832,
+        2651,
+        1996,
+        1657,
+        1407,
+        1281,
+        1241,
+        1201,
+        1038,
+        1027,
+        964,
+        930,
+        905,
+        886,
+        969,
+        889,
+        984,
+        956,
+        977,
+        945,
+        967,
+        1026,
+        1035,
+        1109,
+        1117,
+        1202,
+        1331,
+        1421,
+        1535,
+        1518,
+        1570,
+        1479,
+        1429,
+        1289,
+        1299,
+        1229,
+        1240,
+        1093,
+        1376,
+        1425,
+        1301,
+        1341,
+        1347,
+        1380,
+        1548,
+        1586,
+        1648,
+        1679,
+        1755,
+        2193,
+        2399,
+        3302,
+        4519,
+        5855,
+        6425,
+        6888,
+        7441,
+        7130,
+        6952,
+        6830,
+        6788,
+        6573,
+        6083,
+        5700,
+        5418,
+        4880,
+        4828,
+        4682,
+        4496,
+        4178,
+        3841,
+        3611,
+        3413,
+        3153,
+        2835,
+        2685,
+        2522,
+        2368,
+        2312,
+        2140,
+        2137,
+        2124,
+        2014,
+        1983,
+        1947,
+        2021,
+        1934,
+        1838,
+        1845,
+        1709,
+        1650,
+        1549,
+        1595,
+        1479,
+        1387,
+        1309,
+        1195,
+        1098,
+        1026,
+        919,
+        740,
+        621,
+        512,
+        387,
+        386,
+        332,
+        308,
+        347,
+        363,
+        395,
+        433,
+        432,
+        415,
+        410,
+        382,
+        389,
+        363,
+        336,
+        337,
+        256,
+        284,
+        233,
+        200,
+        193,
+        153,
+        174,
+        128,
+        140,
+        135,
+        107,
+        105,
+        96,
+        75,
+        53,
+        54,
+        64,
+        56,
+        58,
+        43,
+        48,
+        36,
+        33,
+        36,
+        25,
+        28,
+        23,
+        21,
+        27,
+        30,
+        20,
+        29,
+        17,
+        26,
+        23,
+        16,
+        19,
+        16,
+        23,
+        22,
+        11,
+        19,
+        13,
+        13,
+        10,
+        6,
+        6
+      ],
+      "versions": [
+        "7.2.4",
+        "2.5.5",
+        "1.18.1"
+      ],
+      "z": "d0ffaf8ca7f44e07fb39b250b56e02a0981746f1994ee9f63b33a9e8f727a76d"
+    },
+    "workers": {
+      "current": {
+        "binary": "1e1fe2c6754d374f319b9c045246ce2ac640b19670bff15349ace43a703c1841",
+        "result": "113b65e8c5d4017c304508576f05b29c6e4662476e68cc1f1041391c2308764c"
+      },
+      "stock": {
+        "binary": null,
+        "result": "113b65e8c5d4017c304508576f05b29c6e4662476e68cc1f1041391c2308764c"
+      },
+      "stream": {
+        "binary": null,
+        "result": "113b65e8c5d4017c304508576f05b29c6e4662476e68cc1f1041391c2308764c"
+      }
+    }
+  }
+}

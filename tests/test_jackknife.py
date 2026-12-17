@@ -95,6 +95,24 @@ def test_deep_exports_scope_and_aliases():
     assert events[(OP, "rust", "mean")] == int(PINNED)
 
 
+@native
+def test_astroml_confidence_example_keeps_random_state():
+    """Seed and estimator from astroML's chapter 4 confidence estimates."""
+    x = np.random.RandomState(0).standard_normal(1000)
+    before = observe(x)
+    rng = np.random.get_state()
+    expected = original(x, np.std)
+    with rt.capture_dispatch() as calls, rt.accelerate_jackknife():
+        result = stock.jackknife_stats(x, np.std)
+    assert observe(result) == observe(expected)
+    assert result[0] == np.float64(0.9877692831445253)
+    assert calls[(OP, "rust", "std")] == 1
+    assert observe(x) == before
+    after = np.random.get_state()
+    assert rng[0] == after[0] and rng[2:] == after[2:]
+    assert np.array_equal(rng[1], after[1])
+
+
 def test_foreign_patches_preserved(monkeypatch):
     def foreign(*args):
         return "patch"

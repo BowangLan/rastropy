@@ -13,11 +13,20 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_TH
 cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
 mkdir -p "$out"
 file=${SDSS_SUPERSET:-"$out/Superset_DR12Q.fits"}
-if [[ ! -e "$file" ]]; then
-  curl --proto '=https' --retry 3 --max-time 300 -fsSL \
-    https://data.sdss.org/sas/dr12/boss/qso/DR12Q/Superset_DR12Q.fits -o "$file"
+checksum=199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84
+if [[ ! -e "$file" && -z "${SDSS_SUPERSET:-}" ]]; then
+  partial=$(mktemp "$out/superset.XXXXXXXX")
+  trap 'rm -f "$partial"' EXIT
+  for host in dev-mirror.sdss.org data.sdss.org; do
+    url="https://$host/sas/dr12/boss/qso/DR12Q/Superset_DR12Q.fits"
+    if curl --proto '=https' --retry 2 --connect-timeout 15 --max-time 480 -fsSL "$url" -o "$partial" &&
+       echo "$checksum  $partial" | sha256sum -c -; then
+      mv "$partial" "$file"
+      break
+    fi
+  done
 fi
-echo "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84  $file" | sha256sum -c -
+echo "$checksum  $file" | sha256sum -c -
 uv sync --locked --python 3.12.16 --no-install-project
 py=$root/.venv/bin/python
 .venv/bin/maturin build --locked --release --interpreter "$py" --out "$out/wheel"

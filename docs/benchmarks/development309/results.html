@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS · Redshift uncertainty</title>
+<style>
+:root {color-scheme:light dark;--tone:var(--foreground,light-dark(#192639,#edf2f9));--quiet:var(--muted-foreground,light-dark(#495969,#acb9cb));--rule:var(--border,light-dark(#d6e0eb,#374657));--gain:var(--chart-1,light-dark(#046f66,#57d6bd));--neutral:var(--chart-2,light-dark(#405fbb,#a0bbff));--attention:var(--warning,light-dark(#995016,#fac16f))}
+*{box-sizing:border-box}
+body{color:var(--tone);margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:930px;margin:auto}
+header,section,.axis{display:grid;grid-template-columns:minmax(149px,1.15fr) minmax(130px,2fr) 216px;gap:15px;align-items:center}
+header{padding-block:4px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+select{font:inherit;color:inherit;border-radius:var(--radius,8px);border:1px solid var(--rule);padding:6px;max-width:100%;background:var(--card,light-dark(#f6f9fc,#222c39))}
+h2{font-size:14px;margin:13px 0 3px;font-weight:650}
+section{border-top:1px solid var(--rule);padding:6px 0;--mark:var(--neutral)}
+section.gain{--mark:var(--gain)}
+section.check{--mark:var(--attention)}
+.meter,.axis div{position:relative;display:block;height:34px}
+.meter{background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.line,.dot,.band,.tick{position:absolute}
+.tick{top:7px;transform:translateX(-50%)}
+.line{top:0;height:100%;border-left:1px solid var(--rule)}
+.line.equal{border-color:var(--quiet);border-left-style:dashed}
+.band{top:14px;height:6px;min-width:1px;border-radius:4px;background:var(--mark);opacity:.6}
+.dot{width:11px;height:11px;transform:translateX(-50%);background:var(--mark);top:11.5px;border-radius:50%}
+strong{font-size:16px;color:var(--mark)}
+small,footer,.axis{font-size:12px;color:var(--quiet)}
+small{display:block}
+.right{text-align:right}
+footer{margin-top:12px;line-height:1.55}
+.state{font-size:12px;color:var(--mark);margin-right:7px}
+#note{margin:0;font-size:13px}
+@media(max-width:629px){
+section,.axis{grid-template-columns:1fr 1fr;gap:3px}
+.meter,.axis div{grid-column:1/3;grid-row:2}
+.meter{height:22px}
+.band{top:8px}.dot{top:5.5px}
+section{padding-block:6px}
+.axis{margin:6px 0 0}
+.axis div{height:24px}.tick{top:1px}
+.state{display:block}.right{white-space:nowrap}
+}
+</style></head>
+<body><main>
+<header><label for="compare"><b>SDSS redshift uncertainties</b></label>
+<select id="compare">
+<option value="0">Astropy ÷ Rastropy</option>
+<option value="1">Streaming NumPy ÷ Rastropy</option>
+<option value="2">Stock ÷ stock control</option>
+</select></header>
+<p id="note"></p>
+<div id="axis" class="axis"></div>
+<div id="cases" aria-live="polite"></div>
+<footer>Points mark median paired ratios on a log scale. Bars show 95% bootstrap intervals and can be narrower than a point. Times are medians of visit averages. The dashed line marks equal times. The survey uses 1, 8 and 199 redshift bins. Prepared calls use one sample. Intervals for the two stock processes must stay within 0.95–1.05× for a speed verdict.</footer>
+</main>
+<script id="records" type="application/json">[{"case":"survey","pairs":[{"decision":"Faster","high":9.702859140519603,"low":9.331514868101404,"ratio":9.590451878362677},{"decision":"Faster","high":7.655540210205041,"low":7.410642534707126,"ratio":7.541920811514552},{"decision":"Stable","high":1.0017811771246978,"low":0.9957438930425904,"ratio":0.9986008929923113}],"rounds":16,"seconds":{"control":0.5956293395,"current":0.062085846,"stock":0.5952114225,"stream":0.4687158525},"stable":true,"tier":"medium"},{"case":"survey","pairs":[{"decision":"Faster","high":26.65827175921751,"low":26.32806441698301,"ratio":26.53312689596119},{"decision":"Faster","high":20.470804835207115,"low":20.18812739855386,"ratio":20.2790674965799},{"decision":"Stable","high":1.0024618637766367,"low":0.9920373736078021,"ratio":0.9952023895793589}],"rounds":12,"seconds":{"control":4.039961372,"current":0.1522968915,"stock":4.0290278225,"stream":3.095919213},"stable":true,"tier":"large"},{"case":"survey","pairs":[{"decision":"Faster","high":43.32063498943831,"low":41.83672119362775,"ratio":42.746577825077395},{"decision":"Faster","high":37.20686911094826,"low":35.81824406047453,"ratio":36.63504266893273},{"decision":"Stable","high":0.9939112949718263,"low":0.9854089384584533,"ratio":0.991720952303186}],"rounds":8,"seconds":{"control":20.4631591225,"current":0.474760957,"stock":20.289014406,"stream":17.398530072},"stable":true,"tier":"super"},{"case":"mean","pairs":[{"decision":"Faster","high":192.47809361909285,"low":188.74067027833323,"ratio":190.73390653487684},{"decision":"Faster","high":138.5310541336768,"low":136.22615243031964,"ratio":137.53447869878846},{"decision":"Stable","high":1.0209708366771242,"low":1.0058060212576896,"ratio":1.009495766495721}],"rounds":16,"seconds":{"control":0.0110758,"current":5.88185859375e-05,"stock":0.011201192,"stream":0.008121408},"stable":true,"tier":"medium"},{"case":"mean","pairs":[{"decision":"Faster","high":312.172230074956,"low":308.0877492764219,"ratio":309.3009903117549},{"decision":"Faster","high":200.1030874221965,"low":197.43364595815984,"ratio":198.50333533886126},{"decision":"Stable","high":1.00258878361762,"low":0.9846076599211522,"ratio":0.9887952067458913}],"rounds":12,"seconds":{"control":0.027174313,"current":8.69923671875e-05,"stock":0.0268998,"stream":0.017288391},"stable":true,"tier":"large"},{"case":"mean","pairs":[{"decision":"Faster","high":538.6571416748526,"low":513.3827340570416,"ratio":519.1985053084212},{"decision":"Faster","high":304.69672166361937,"low":295.1060166580763,"ratio":301.35373351964256},{"decision":"Stable","high":1.0293003279871584,"low":0.9688999630187414,"ratio":0.9849135477422323}],"rounds":8,"seconds":{"control":0.125118129,"current":0.0002376883203125,"stock":0.123846146,"stream":0.071518847},"stable":true,"tier":"super"},{"case":"median","pairs":[{"decision":"Faster","high":582.9589618212926,"low":568.1850380529453,"ratio":579.3408702482527},{"decision":"Faster","high":511.93863337936466,"low":497.9600002573395,"ratio":508.26433906602756},{"decision":"Stable","high":1.0154301999907762,"low":1.0045445845445364,"ratio":1.0114419837296063}],"rounds":16,"seconds":{"control":0.026750237,"current":4.66219296875e-05,"stock":0.027057787,"stream":0.0237825815},"stable":true,"tier":"medium"},{"case":"median","pairs":[{"decision":"Faster","high":1343.3335256563466,"low":1324.967326817745,"ratio":1337.0060307139822},{"decision":"Faster","high":1184.1429975875992,"low":1161.4392899921438,"ratio":1177.2056338110642},{"decision":"Stable","high":0.9943378130500398,"low":0.9826292042626557,"ratio":0.9876150197534728}],"rounds":12,"seconds":{"control":0.0831073565,"current":6.12021328125e-05,"stock":0.0820016655,"stream":0.072005018},"stable":true,"tier":"large"},{"case":"median","pairs":[{"decision":"Faster","high":3689.02229271103,"low":3593.586737535258,"ratio":3637.2080774662863},{"decision":"Faster","high":3312.879976149682,"low":3241.660494214043,"ratio":3273.471667959636},{"decision":"Stable","high":1.022907573136428,"low":1.0040087172710197,"ratio":1.01373252517844}],"rounds":8,"seconds":{"control":0.5024495205,"current":0.0001405040078125,"stock":0.5109655975,"stream":0.4599084265},"stable":true,"tier":"super"},{"case":"std","pairs":[{"decision":"Faster","high":29.12302542902301,"low":28.092007706699583,"ratio":28.58378525848434},{"decision":"Faster","high":24.735171152631963,"low":24.027986687944132,"ratio":24.660467745706917},{"decision":"Stable","high":1.0115750183070344,"low":1.0023062560968246,"ratio":1.00801133447244}],"rounds":16,"seconds":{"control":0.02063167,"current":0.000721318,"stock":0.0208011915,"stream":0.017794442},"stable":true,"tier":"medium"},{"case":"std","pairs":[{"decision":"Faster","high":18.349165897513092,"low":18.027877482692034,"ratio":18.28684483372356},{"decision":"Faster","high":14.962668469871446,"low":14.531375138239834,"ratio":14.807349074997092},{"decision":"Stable","high":0.9980853791686276,"low":0.9793930606208499,"ratio":0.9854553808388388}],"rounds":12,"seconds":{"control":0.0486086345,"current":0.0026381325,"stock":0.0478701275,"stream":0.0388605055},"stable":true,"tier":"large"},{"case":"std","pairs":[{"decision":"Faster","high":13.03053270510463,"low":12.618882140459839,"ratio":12.782957773912171},{"decision":"Faster","high":10.377184720158283,"low":10.11266357135799,"ratio":10.213305969363635},{"decision":"Stable","high":0.9883830487406969,"low":0.9698736043473584,"ratio":0.984613920455556}],"rounds":8,"seconds":{"control":0.2259250175,"current":0.0172749265,"stock":0.2204489455,"stream":0.1771441615},"stable":true,"tier":"super"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('records').textContent)
+const time = s => s>=1 ? s.toFixed(2)+' s' : (s*1000).toFixed(2)+' ms'
+function show(){
+  const j=Number(el('compare').value)
+  const [a,b]=[['stock','current'],['stream','current'],['stock','control']][j]
+  el('note').textContent=[
+    'Above 1× favors Rastropy. Each survey run reads FITS, estimates three statistics per bin and writes ECSV.',
+    'The streaming baseline calls NumPy once per deletion and keeps only the individual estimates.',
+    'Two independent stock processes. A stable control has its entire interval between 0.95× and 1.05×.'
+  ][j]
+  const ticks=[[1,10,100,1000],[1,10,100,1000],[0.95,1,1.05]][j]
+  const least=Math.min(...data.map(d=>d.pairs[j].low),...ticks)
+  const most=Math.max(...data.map(d=>d.pairs[j].high),...ticks)
+  const log=x=>Math.log(x)
+  const pos=x=>6+88*(log(x)-log(least))/(log(most)-log(least))
+  const lines=ticks.map(x=>'<i class="line'+(x===1?' equal':'')+'" style="left:'+pos(x)+'%"></i>').join('')
+  el('axis').innerHTML='<span>Rows · time per call</span><div>'+ticks.map(x=>'<span class="tick" style="left:'+pos(x)+'%">'+x+'×</span>').join('')+'</div><span class="right">Ratio · 95% interval</span>'
+  let html='',prev=''
+  for(const d of data){
+    if(d.case!==prev)html+='<h2>'+({survey:'Complete survey analysis',mean:'Prepared mean',median:'Prepared median',std:'Prepared standard deviation'})[d.case]+'</h2>'
+    prev=d.case
+    const p=d.pairs[j], mark=pos(p.ratio), l=pos(p.low), w=pos(p.high)-l
+    const status=!d.stable&&j!==2?'Unstable control':p.decision
+    const cls={Faster:'gain',Stable:'gain',Inconclusive:'neutral'}[status]||'check'
+    const label=(d.case==='survey'?{medium:'7,441',large:'55,027',super:'283,225'}:{medium:'1,573',large:'3,067',super:'7,441'})[d.tier]+' spectra'
+    html+='<section class="'+cls+'"><div>'+label+'<small>'+time(d.seconds[a])+' → '+time(d.seconds[b])+'</small></div>'+
+      '<div class="meter" aria-hidden="true">'+lines+'<i class="band" style="left:'+l+'%;width:'+w+'%"></i><i class="dot" style="left:'+mark+'%"></i></div>'+
+      '<div class="right"><span class="state">'+status+'</span><strong>'+p.ratio.toFixed(j===2?3:2)+'×</strong><small>'+p.low.toFixed(j===2?3:2)+'–'+p.high.toFixed(j===2?3:2)+'</small></div></section>'
+  }
+  el('cases').innerHTML=html
+}
+el('compare').onchange=show
+show()
+</script></body></html>

@@ -1,5 +1,44 @@
 # Statistics contract
 
+## Delete-one jackknife
+
+`rastropy.stats.jackknife_stats` supports the six NumPy statistics
+`mean`, `average`, `sum`, `median`, `std` and `var`. Pass the function
+itself. A lambda, a partial function or a custom statistic uses Astropy.
+
+```python
+import numpy as np
+from rastropy import capture_dispatch
+from rastropy.stats import jackknife_stats
+
+residuals = np.random.default_rng(7).normal(size=2048)
+with capture_dispatch() as calls:
+    estimate, bias, error, interval = jackknife_stats(residuals, np.mean)
+print(estimate, error, interval, calls)
+```
+
+To keep existing imports, use `--scope jackknife` in the
+[script launcher](scripts.md) or look up `astropy.stats.jackknife_stats`
+inside `with rastropy.accelerate_jackknife():`. An existing local
+reference to the Astropy function keeps the original behavior.
+
+Use the locked Linux x86-64 profile with Astropy 7.2.4 and NumPy 2.5.5,
+a plain one-dimensional ndarray of finite float32, float64 or integer
+measurements and the default floating-point settings. The maximum length
+is 16,777,216 for the first four statistics and 65,536 for `std` or `var`.
+The [numerical contract](benchmarks/development309/PROOF.md) lists
+magnitude limits and other conditions. All six accelerated paths need
+linear space. Variance and standard deviation retain quadratic work.
+
+**Check eligibility before processing large inputs.** Unsupported calls
+fall back to Astropy and may allocate an n by n − 1 float64 matrix.
+For example, 50,000 measurements would require about 18.6 GiB for the
+matrix alone. Requesting `jackknife_resampling` directly always returns
+the original dense resamples. The [SDSS study](benchmarks/development309/README.md)
+shows how to check dispatch on a bounded sample.
+
+## Clipping and robust summaries
+
 `rastropy.stats` preserves Astropy exports. `SigmaClip`, `SigmaClippedStats` and
 unimplemented functions remain reference objects. An explicit
 [original class scope](sigma-clip.md) can accelerate global clipping and
