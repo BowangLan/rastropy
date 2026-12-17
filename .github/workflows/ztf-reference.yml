@@ -1,0 +1,44 @@
+name: ZTF stock separation controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ztf-reference.yml']
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONHASHSEED: '0'
+      TZ: UTC
+      MPLBACKEND: Agg
+      SOURCE_DATE_EPOCH: '1483228800'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      RAYON_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Install only the reference dependencies
+        run: uv sync --locked --python 3.12.16 --extra benchmark-data --no-install-project
+      - name: Compare the two NumPy CPU settings in fresh Astropy processes
+        run: |
+          export PYTHONPATH="$PWD"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" .venv/bin/python -B docs/benchmarks/development307/reference.py \
+            "$RUNNER_TEMP/control" "$RUNNER_TEMP/inputs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-control
+          path: |
+            ${{ runner.temp }}/control/reference.json
+            ${{ runner.temp }}/control/medium.npy
+            ${{ runner.temp }}/control/large.npy
+            ${{ runner.temp }}/control/super.npy
