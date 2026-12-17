@@ -1,0 +1,39 @@
+name: Check lens predictions and hierArc data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lens-prediction-checks.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      STUDY: docs/benchmarks/development295
+      CONSUMER: docs/benchmarks/development275/consumer
+      PYTHONHASHSEED: "0"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      RAYON_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and install locked environments
+        run: |
+          uv sync --locked --python 3.12.16 --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
+          uv sync --locked --project "$CONSUMER" --python "$PWD/.venv/bin/python"
+      - name: Compare stock and native predictions across numerical profiles
+        run: |
+          export PYTHONPATH="$PWD/src:$PWD"
+          uv run --locked --no-sync --project "$CONSUMER" python -Bs "$STUDY/compare_profiles.py" "$RUNNER_TEMP/profile"
+      - name: Run installed tests with and without the public data files
+        run: |
+          export PYTHONPATH="$PWD/src:$PWD"
+          uv run --locked --no-sync --project "$CONSUMER" python -Bs "$STUDY/check_upstream.py" "$RUNNER_TEMP/fixtures"

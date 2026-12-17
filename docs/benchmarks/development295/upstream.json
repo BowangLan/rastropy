@@ -1,0 +1,435 @@
+{
+ "installed": {
+  "dispatch": {
+   "hierarc.LensLikelihood.lens_log_likelihood:hierarc:reference": 8,
+   "hierarc.LensLikelihood.lens_log_likelihood:rust:flat distance grid": 3
+  },
+  "observations": {
+   "cosmo_likelihood.test_cosmo_instance": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "cosmo_likelihood.test_kde_likelihood_integration": {
+    "exception": [
+     "FileNotFoundError",
+     "[Errno 2] No such file or directory: '<site>/hierarc/Data/Planck/base/plikHM_TTTEEE_lowl_lowE/base_plikHM_TTTEEE_lowl_lowE.paramnames'"
+    ],
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "cosmo_likelihood.test_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "ac4fa19b030931f07165de050cde65e73ad0c9f7e2e484dd5252409be367d02c",
+     8,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "cosmo_likelihood.test_oLCDM_init": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "cosmo_likelihood.test_sne_likelihood_integration": {
+    "exception": [
+     "FileNotFoundError",
+     "[Errno 2] No such file or directory: '<site>/hierarc/Data/SNe/pantheon_binned_lcparam_DS17f.txt'"
+    ],
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "hierarchy_likelihood.test_lens_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "90fcf263787e5554e8a44caa4bccb6262d2980a63735bbcfe92c24f3e70dc652",
+     308,
+     1,
+     "-0x1.0edffe16208d1p-1"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_double_source_plane": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     180,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     200,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_num_data": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     180,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   }
+  }
+ },
+ "restored": {
+  "dispatch": {
+   "hierarc.LensLikelihood.lens_log_likelihood:hierarc:reference": 8,
+   "hierarc.LensLikelihood.lens_log_likelihood:rust:flat distance grid": 3
+  },
+  "observations": {
+   "cosmo_likelihood.test_cosmo_instance": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "cosmo_likelihood.test_kde_likelihood_integration": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "ResourceWarning",
+      "unclosed file <_io.TextIOWrapper name='<site>/hierarc/Data/Planck/base/plikHM_TTTEEE_lowl_lowE/base_plikHM_TTTEEE_lowl_lowE.paramnames' mode='r' encoding='UTF-8'>"
+     ]
+    ]
+   },
+   "cosmo_likelihood.test_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "ac4fa19b030931f07165de050cde65e73ad0c9f7e2e484dd5252409be367d02c",
+     8,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "cosmo_likelihood.test_oLCDM_init": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "cosmo_likelihood.test_sne_likelihood_integration": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "50b16cd22e24ad66da642b936bb386921f095e68723550e086dd9f4929cd572b",
+     620,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   },
+   "hierarchy_likelihood.test_lens_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "90fcf263787e5554e8a44caa4bccb6262d2980a63735bbcfe92c24f3e70dc652",
+     308,
+     1,
+     "-0x1.0edffe16208d1p-1"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_double_source_plane": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     180,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_log_likelihood": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     200,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": [
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ],
+     [
+      "FutureWarning",
+      "Passing 'z' as keyword is deprecated since version 7.0 and will stop working in a future release. Pass it positionally to suppress this warning."
+     ]
+    ]
+   },
+   "lens_sample_likelihood.test_num_data": {
+    "exception": null,
+    "rng": [
+     "MT19937",
+     "5c0c232d129841f416e9388b366ce1ab361e1287799f88e47bcb9dc939eabf99",
+     180,
+     0,
+     "0x0.0p+0"
+    ],
+    "warnings": []
+   }
+  }
+ }
+}
