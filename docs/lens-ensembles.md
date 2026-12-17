@@ -19,7 +19,19 @@ Use the ensemble scope on its own. The default is one worker. Set
 worker threads. The permitted range is 1 through 8. Scope entry
 builds the pool and exit clears its cache, so keep a single scope
 around the sampling loop. Use one thread for BLAS to reproduce the
-[experiment](benchmarks/development297/METHOD.md).
+[experiment](benchmarks/development298/METHOD.md).
+
+The scope shares quadrature nodes within a batch. For a scan at fixed
+matter fraction, it also reuses the unscaled integrals. Each Hubble
+constant still has its own running distance sum.
+
+Even one worker can evaluate several density queries per instruction.
+On supported Linux x86-64 systems the Rust code first compares its
+exponential against the system function. It uses a scalar implementation
+when the CPU or math library is unsuitable. The [numerical checks](benchmarks/development298/PROOF.md)
+explain where rounding differences could still affect an inference.
+Compare a representative chain with acceleration disabled before
+relying on a new environment.
 
 For an existing script with the optional dependencies installed, run
 
@@ -84,5 +96,5 @@ The [example](../examples/lens_ensemble.py) writes a new NumPy file.
 The columns are H₀ in km/s/Mpc, Ωₘ and log likelihood. For the two
 larger inputs use `large` and `RXJ1131` or `super` and `PG1115` in
 place of `medium` and `J1206`, with a fresh output directory.
-The [protocol](benchmarks/development297/METHOD.md) explains why the
+The [protocol](benchmarks/development298/METHOD.md) explains why the
 complete benchmark includes parsing the data.

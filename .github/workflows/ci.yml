@@ -448,6 +448,15 @@ jobs:
           for mode in stock scope; do
             uv run --locked --no-sync --project "$consumer" python -Bs "$study/upstream.py" "$mode"
           done
+      - name: Check shared panel arithmetic, vector offsets and exponential scale words
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development298
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/table.py" | cmp - rust/src/lens_ensemble/exp_table.rs
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Verify ensemble ordering, CPU replays and the complete cosmology measurements
         if: matrix.python == '3.12'
         run: |

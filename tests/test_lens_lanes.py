@@ -90,6 +90,33 @@ def test_exponential_rounding_edges(workers):
         assert actual.tobytes() == reference(p, w, q, diag).tobytes()
 
 
+def test_all_exponential_table_transitions():
+    # Bracket every half-integer reduction threshold for -512 < x <= 0.
+    # The multiply used to check the bracket rounds once, so strict
+    # inequalities also put the exact product on the corresponding side.
+    step = float.fromhex("0x1.71547652b82fep+7")
+    thresholds = np.arange(round(512 * step)) + 0.5
+    assert len(thresholds) == 94548
+    radii = np.sqrt(2 * thresholds / step)
+    lo, hi = np.nextafter(radii, 0), np.nextafter(radii, np.inf)
+    below, above = np.nextafter(lo, 0), np.nextafter(hi, np.inf)
+    assert np.all(below * below / 2 * step < thresholds)
+    assert np.all(above * above / 2 * step > thresholds)
+    # An exactly unit normalization and a single nonzero weight make the
+    # returned density the actual exponential, including its last bit.
+    p = np.zeros((128, 2))
+    w = np.zeros(128)
+    w[0] = 1
+    pool = native.LensWorkers(1)
+    values = np.stack((below, lo, radii, hi, above), axis=1).ravel()
+    for start in range(0, len(values), 1024):
+        x = values[start : start + 1024]
+        q = np.column_stack((x, np.zeros(len(x))))
+        expected = np.array([math.exp(-(v * v) / 2) for v in x.tolist()])
+        actual = native.ensemble_density(p, w, q, [1 / math.tau, 1.0], pool)
+        assert actual.tobytes() == expected.tobytes()
+
+
 @pytest.mark.parametrize("distance", [38.0, 39.0, 1e60, np.inf, np.nan])
 def test_any_bad_density_declines_the_batch(distance):
     p = np.zeros((128, 2))
