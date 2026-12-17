@@ -6,6 +6,11 @@ can remove a Python loop over sources. The grid path keeps Astropy's input
 and output processing. Fitting, integration, photometry, plotting and file
 I/O are separate costs.
 
+For `discretize_method="integrate"`, use the separate
+[Gaussian integration scope](convolution.md#integrated-gaussians).
+The [M67 example](benchmarks/development301/README.md) compares
+rendering and aperture measurements on the same observed plate.
+
 ## Evaluate a model
 
 ```python

@@ -51,6 +51,43 @@
           "previous_current": 1.0052877213763711,
           "stock_control": 0.9982936017377816
         }
+      },
+      "integrated_gaussians": {
+        "project_votes": 0,
+        "relationship": "Separate operations. Artificial stars and the M67 smoothing filter use Photutils. The SDSS smoothing comparison uses Astropy alone. None runs the selected guides.",
+        "timed_commit": "f42246ce92dd1873172905b1632974b60ce36c66",
+        "results": {
+          "medium": {
+            "measurements": "docs/benchmarks/development301/medium.json",
+            "paired_ratio": 470.92448779092547,
+            "control_ratio": 0.9978172266687079,
+            "decision": "At least 100×"
+          },
+          "large": {
+            "measurements": "docs/benchmarks/development301/large.json",
+            "paired_ratio": 1318.8588395415397,
+            "control_ratio": 1.0029586494083622,
+            "decision": "At least 100×"
+          },
+          "super": {
+            "measurements": "docs/benchmarks/development301/super.json",
+            "paired_ratio": 2321.651146698626,
+            "control_ratio": 0.997870741910184,
+            "decision": "At least 100×"
+          },
+          "field": {
+            "measurements": "docs/benchmarks/development301/field.json",
+            "paired_ratio": 23.29197228341895,
+            "control_ratio": 1.000798736800934,
+            "decision": "Gain"
+          },
+          "spectrum": {
+            "measurements": "docs/benchmarks/development301/spectrum.json",
+            "paired_ratio": 2.9042609019712513,
+            "control_ratio": 1.0021885644372974,
+            "decision": "Gain"
+          }
+        }
       }
     },
     {

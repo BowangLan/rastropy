@@ -1,8 +1,37 @@
 # Convolution compatibility contract
 
-`rastropy.convolution` accelerates `convolve` and
-`interpolate_replace_nans`. The signatures match Astropy.
-`convolve_fft`, kernel classes and other public exports remain reference objects.
+`rastropy.convolution` accelerates `convolve`, `interpolate_replace_nans`
+and `discretize_model`. The signatures match Astropy.
+`convolve_fft` and kernel classes remain reference objects.
+
+## Integrated Gaussians
+
+For integration over detector pixels, `rastropy.convolution.discretize_model`
+and `rastropy.convolution.utils.discretize_model` select a guarded Rust
+path automatically on supported models. Existing imports and the original
+kernel classes work inside `rastropy.accelerate_gaussian_integration()`.
+
+```python
+from astropy.convolution import Gaussian1DKernel, Gaussian2DKernel
+from astropy.modeling.models import Gaussian2D
+from rastropy import accelerate_gaussian_integration
+from rastropy.convolution import discretize_model
+
+psf = Gaussian2D(1.0, 0.32, -0.25, 1.2, 0.9, 0.3)
+pixels = discretize_model(psf, (-4, 5), (-4, 5), mode="integrate")
+with accelerate_gaussian_integration():
+    spectrum_kernel = Gaussian1DKernel(2, mode="integrate")
+    image_kernel = Gaussian2DKernel(1.1, mode="integrate")
+```
+
+Only the integration method changes. Center, linear and oversampled
+models keep Astropy's own implementation. Rust constructs the 21-point
+quadrature nodes and reduces each panel. Astropy evaluates the model.
+If a panel requires subdivision the complete request uses SciPy. The
+[M67 and SDSS study](benchmarks/development301/README.md) compares
+all three sampling choices used in the experiment. The
+[supported domain](benchmarks/development301/PROOF.md) describes
+the pinned wheels, input bounds and unresolved numerical assumptions.
 
 ## Interpolating missing pixels
 

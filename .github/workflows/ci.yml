@@ -27,6 +27,34 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify Gaussian pixel integration, model edge cases and M67 and SDSS results
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development301
+          consumer=docs/benchmarks/development266/consumer
+          bash -n "$study/measure.sh"
+          bash -n "$study/compare.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/m67_artificial_stars.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/cpu_report.py" | cmp - "$study/CPU.md"
+          node "$study/check_chart.mjs"
+          uv run --locked --no-sync python -B "$study/check_models.py"
+          uv run --locked --no-sync python -B "$study/check_nodes.py"
+          NPY_DISABLE_CPU_FEATURES=X86_V4 uv run --locked --no-sync python -B "$study/check_nodes.py"
+          out=$(mktemp -d)
+          for arm in stock scope; do
+            uv run --locked --no-sync python -B "$study/upstream.py" "$arm" "$out/$arm.json"
+          done
+          cmp "$out/stock.json" "$out/scope.json"
+          UV_PROJECT_ENVIRONMENT="$out/consumer" uv sync --locked --project "$consumer" --python "$PWD/.venv/bin/python"
+          cp -R src/rastropy "$out/rastropy"
+          lib=$(uv run --locked --no-sync python -B -c 'from rastropy import _native; print(_native.__file__)')
+          cp -f "$lib" "$out/rastropy/"
+          PYTHONPATH="$out:$PWD" "$out/consumer/bin/python" -Bs "$study/check_models.py" --photutils
+          PYTHONPATH="$out:$PWD" "$out/consumer/bin/python" -Bs "$study/check_example.py"
       - name: Verify spectral moments, upstream outcomes and HI4PI observations
         if: matrix.python == '3.12'
         run: |

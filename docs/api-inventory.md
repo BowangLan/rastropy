@@ -33,7 +33,11 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 35 P rows and 26 R rows in this deliberately selected list.
+There are 42 G rows, 37 P rows and 24 R rows in this deliberately selected list.
+The two Gaussian kernel classes share one [integration implementation](benchmarks/development301/README.md).
+Both count as partial because only construction with `mode="integrate"`
+can use the new scope. The separate `discretize_model` entry point stays
+outside this fixed list.
 Those are inventory counts, not accelerated-workflow coverage percentages.
 Native paths are numerical implementations with empirical differential evidence;
 none acquires a formal proof of full Astropy equivalence from this inventory.
@@ -289,8 +293,8 @@ parity is tolerance-based; the documented error budget is not a formal bound.
 | --- | --- | --- | --- |
 | 70 | `convolution.convolve` | G | Real 1D–3D arrays, odd kernels with ≥81 elements and array×kernel work≥2,000,000; finite signed/Ricker filters use L1/condition guards. NaN interpolation remains nonnegative-only; explicit filling can use signed kernels. |
 | 71 | `convolution.convolve_fft` | R | Original FFT implementation; independent production baseline must remain visible in performance comparisons. |
-| 72 | `convolution.Gaussian2DKernel` | R | Original kernel construction; passing its array to local `convolve` can accelerate that separate operation. |
-| 73 | `convolution.Gaussian1DKernel` | R | Original kernel construction; no native constructor. |
+| 72 | `convolution.Gaussian2DKernel` | P | [Scoped pixel integration](convolution.md#integrated-gaussians) can use Rust for the initial nested quadrature. Astropy retains construction and normalization. |
+| 73 | `convolution.Gaussian1DKernel` | P | [Scoped bin integration](convolution.md#integrated-gaussians) uses the same panel rule. Adaptive integration and the default center sampling remain with the original libraries. |
 | 74 | `convolution.interpolate_replace_nans` | G | [Sparse direct interpolation](convolution.md#interpolating-missing-pixels) for plain float32/64 spectra, images and cubes with supported nonnegative kernels. Other callbacks use Astropy. |
 
 ## Cosmology — 12 entries

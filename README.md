@@ -364,6 +364,14 @@ The [ten-project results](docs/workflow-notes/project-results.json)
 keep both the original dependency failure and the later qualifying
 lensing result with compatible versions.
 
+For pixel-integrated Gaussian models, use
+[`rastropy.convolution.discretize_model`](docs/convolution.md#integrated-gaussians)
+or `uv run python -m rastropy --scope gaussian-integration --audit analysis.py`.
+The [artificial-star example](examples/m67_artificial_stars.py) reads the
+M67 plate and measures aperture increments at known positions. See
+[the results](docs/benchmarks/development301/REPORT.md) for timings and
+the numerical differences from center sampling and oversampling.
+
 For a velocity cube, wrap `moment0`, `moment1` and `linewidth_sigma` in
 [`rastropy.accelerate_spectral_cube()`](docs/benchmarks/development300/README.md)
 or run `uv run python -m rastropy --scope spectral-cube --audit analysis.py`.

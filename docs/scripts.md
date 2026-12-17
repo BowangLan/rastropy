@@ -23,6 +23,16 @@ For an [emcee lens sampler](lens-ensembles.md), use `--scope lens-ensembles`
 on its own. The example compares 32 scores from the same published
 distance samples, including a byte comparison of both saved files.
 
+For [artificial stars on the M67 plate](benchmarks/development301/README.md),
+`--scope gaussian-integration` batches Gaussian pixel integrals requested
+by Photutils and Astropy. The audit should show four `first panel` calls
+for the four-source example on the tested runtime. Other sampling methods
+leave this code idle.
+
+```sh
+uv run --with photutils==3.1.1 python -m rastropy --scope gaussian-integration --audit examples/m67_artificial_stars.py M6707HH.fits --count 4
+```
+
 For [CCD previews](image-limits.md), the FITS scope reads each image
 and the display scope computes percentile limits on the full detector.
 The [example](../examples/ccd_previews.py) needs Matplotlib and Pillow.

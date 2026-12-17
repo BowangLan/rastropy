@@ -9,6 +9,11 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [integrated Gaussian measurements](../benchmarks/development301/REPORT.md)
+include artificial stars on the M67 plate and two smoothing operations.
+These experiments exercise a separate sampling option. The original
+aperture and spectroscopy guides still determine their project results.
+
 The [spectral moments study](../benchmarks/development300/README.md)
 keeps the H I analysis and the Herschel variant under the same
 spectral-cube entry. The [records](../benchmarks/development300/REPORT.md)

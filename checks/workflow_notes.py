@@ -30,6 +30,11 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        BENCH / "development301/README.md",
+        BENCH / "development301/PROOF.md",
+        BENCH / "development301/CPU.md",
+        BENCH / "development301/REPORT.md",
+        BENCH / "development301/METHOD.md",
         BENCH / "development300/README.md",
         BENCH / "development300/PROOF.md",
         BENCH / "development300/REPORT.md",
@@ -222,6 +227,7 @@ def reports(tracked):
     radio = next(p for p in projects if p["project"] == "spectral-cube")
     check_radio(tracked, edition["radio_moments"], radio)
     photo = next(p for p in projects if p["project"] == "photutils")
+    check_integration(tracked, edition["gaussian_integration"], photo)
     check_aperture(tracked, edition["aperture"], photo)
     check_display(tracked, edition["display"], photo)
     ccd = next(p for p in projects if p["project"] == "ccdproc")
@@ -1015,6 +1021,41 @@ def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False):
         point = median(x / y for x, y in zip(times[a], times[b], strict=True))
         check(ratio["low"] <= point == ratio["ratio"] <= ratio["high"], "paired guide ratio")
     check(result["ratios"][0]["low"] < 100 and not ccd["qualified_100x_vote"], "CCD target")
+
+
+def check_integration(tracked, edition, photo):
+    """Keep a separate sampling method outside the selected aperture guide."""
+    from statistics import median
+
+    folder = BENCH / "development301"
+    experiments = photo["integrated_gaussians"]
+    check(experiments["project_votes"] == 0 and not photo["qualified_100x_vote"], "M67 vote")
+    check(edition == load(folder / "pins.json"), "Gaussian measurement pins")
+    check(set(edition) == {"medium", "large", "super", "field", "spectrum"}, "Gaussian tasks")
+    check(set(experiments["results"]) == set(edition), "Gaussian result set")
+    for task, expected in edition.items():
+        path = folder / f"{task}.json"
+        check(path in tracked and sha(path) == expected, "Gaussian archive")
+        data = load(path)
+        check(data["complete"] and data["task"] == task, "Gaussian task identity")
+        check(experiments["timed_commit"] == data["host"]["revision"], "Gaussian source")
+        item = experiments["results"][task]
+        check(ROOT / item["measurements"] == path, "Gaussian path")
+        rounds = data["rounds"]
+        check([r["index"] for r in rounds] == list(range(13)), "Gaussian visits")
+        validation = rounds[0]["samples"]
+        calls = validation["current"]["calls"]
+        count = {"medium": 4, "large": 16, "super": 64}.get(task, 1)
+        check(sum(calls.values()) == count, "Gaussian dispatches")
+        for r in rounds:
+            for arm in ("stock", "control", "current"):
+                sample = r["samples"][arm]
+                check(sample["observed"] == validation["stock"]["observed"], "Gaussian parity")
+                check(sample["restored"] and sample["wall"] > 0, "Gaussian observation")
+        times = [r["samples"] for r in rounds[1:]]
+        for name, arm in (("paired_ratio", "current"), ("control_ratio", "control")):
+            value = median(r["stock"]["wall"] / r[arm]["wall"] for r in times)
+            check(value == item[name], "Gaussian " + name)
 
 
 def check_aperture(tracked, edition, photo):

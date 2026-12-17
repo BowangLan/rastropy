@@ -23,6 +23,18 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Artificial stars and Gaussian filters
+
+The [public call survey](benchmarks/development229/SURVEY.md) found
+`Gaussian1DKernel` in three projects. The Photutils source uses
+[`discretize_model` for source rendering](https://github.com/astropy/photutils/blob/08f0104dacaf205a85692ec64367ff4b861e9981/photutils/datasets/images.py).
+The [M67 and SDSS study](benchmarks/development301/README.md) tests
+the explicitly requested integrated mode. It includes real inputs
+and artificial sources. Neither the repeated sampling of one plate
+nor the separate smoothing tasks count as runs of the selected
+Photutils or Specutils guide. Their measured speedups leave the
+ten-project denominator and votes unchanged.
+
 ## Changes in brightness
 
 In the [unit parsing replay](benchmarks/development299/README.md), all 17

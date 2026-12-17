@@ -3,6 +3,17 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Integrated Gaussian sources and filters
+
+The [M67 and SDSS study](benchmarks/development301/README.md) measures
+injection and aperture photometry of 4, 16 and 64 artificial stars on
+a digitized sky plate. Two other jobs read and smooth the complete
+image and a spectrum. The [report](benchmarks/development301/REPORT.md)
+compares identical integrated models with a second stock run. Center
+sampling and oversampling have their own error measurements. See the
+[proof obligations](benchmarks/development301/PROOF.md) for the conditions
+under which the first quadrature panel can be used.
+
 ## Spectral moments and rendering
 
 The [HI4PI study](benchmarks/development300/README.md) reads a real
