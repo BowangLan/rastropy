@@ -64,6 +64,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Astropy attribution
 -------------------
+The jackknife summary in src/rastropy/stats/jackknife.py follows
+astropy/stats/jackknife.py from Astropy 7.2.4.
 The catalogue preparation and result conventions in src/rastropy/coordinates/matching.py
 follow astropy/coordinates/matching.py from Astropy 7.2.4.
 The Rust Box Least Squares search in rust/src/bls.rs follows the algorithm

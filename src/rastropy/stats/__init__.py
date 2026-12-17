@@ -458,6 +458,7 @@ _GROUPED_SIGMA_CALLBACK = (
 # The canonical deep modules below reexport these same guarded wrapper objects.
 from ._histogram import calculate_bin_edges as calculate_bin_edges  # noqa: E402
 from ._histogram import histogram as histogram  # noqa: E402
+from .jackknife import jackknife_stats as jackknife_stats  # noqa: E402
 from .robust import bayesian_blocks as bayesian_blocks  # noqa: E402
 from .robust import biweight_location as biweight_location  # noqa: E402
 from .robust import biweight_midvariance as biweight_midvariance  # noqa: E402
@@ -474,3 +475,4 @@ _bind_exports(__name__, "sigma_clipping", ("sigma_clip", "sigma_clipped_stats"))
 _bind_exports(__name__, "funcs", ("median_absolute_deviation", "mad_std"))
 _bind_exports(__name__, "biweight", ("biweight_location", "biweight_midvariance", "biweight_scale"))
 _bind_exports(__name__, "histogram", ("histogram", "calculate_bin_edges"))
+_bind_exports(__name__, "jackknife", ("jackknife_stats",))

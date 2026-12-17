@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_lensing_kde",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
+    "accelerate_jackknife",
     "accelerate_lomb_scargle",
     "accelerate_metadata_copies",
     "accelerate_observing",
@@ -116,6 +117,13 @@ def accelerate_observing():
 def accelerate_bayesian_blocks():
     """Prune event and Gaussian point-measure searches on existing Astropy imports."""
     from .stats._events import scope
+
+    return scope()
+
+
+def accelerate_jackknife():
+    """Accelerate supported statistics looked up inside this main-thread scope."""
+    from .stats.jackknife import scope
 
     return scope()
 

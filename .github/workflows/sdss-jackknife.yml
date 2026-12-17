@@ -1,0 +1,63 @@
+name: SDSS jackknife estimates and intervals
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sdss-jackknife.yml']
+permissions:
+  contents: read
+
+jobs:
+  uncertainty:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [medium, large, super]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development309
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Record the checkout and check benchmark inputs before building
+        run: |
+          git diff --exit-code HEAD
+          git rev-parse HEAD
+          sha256sum "$STUDY/METHOD.md" "$STUDY/run.py" "$STUDY/measure.sh" \
+            rust/src/jackknife.rs src/rastropy/stats/jackknife.py examples/sdss_jackknife.py
+      - name: Compare stock, control, streaming NumPy and the Rust wheel
+        run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/jackknife" "${{ matrix.task }}"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/jackknife" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1]) / "records"
+          records = {}
+          for name in ("medium", "large", "super"):
+              path = root / (name + ".json")
+              if path.is_file():
+                  records[name] = json.loads(path.read_bytes())
+          data = json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+          print("JACKKNIFE_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("JACKKNIFE_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdss-jackknife-${{ matrix.task }}
+          path: ${{ runner.temp }}/jackknife/records/*.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.task == 'medium'
+        with:
+          name: sdss-jackknife-release
+          path: ${{ runner.temp }}/jackknife/wheel/*.whl
