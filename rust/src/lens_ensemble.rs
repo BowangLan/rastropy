@@ -7,6 +7,11 @@ use numpy::{
 };
 use pyo3::{exceptions::PyValueError, prelude::*};
 
+#[cfg(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"))]
+mod exp_table;
+#[cfg(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"))]
+mod lanes;
+
 const MAX_PROPOSALS: usize = 1024;
 const MAX_LENSES: usize = 32;
 pub(crate) const MAX_WORKERS: usize = 8;
@@ -17,6 +22,8 @@ type Output<'py> = PyResult<Option<Bound<'py, PyArray1<f64>>>>;
 #[pyclass(frozen, module = "rastropy._native")]
 pub struct LensWorkers {
     count: usize,
+    #[pyo3(get)]
+    density_lanes: usize,
     pid: u32,
     pool: Option<rayon_core::ThreadPool>,
 }
@@ -38,8 +45,13 @@ impl LensWorkers {
                     .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?,
             )
         };
+        #[cfg(not(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu")))]
+        let density_lanes = 1;
+        #[cfg(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"))]
+        let density_lanes = lanes::select();
         Ok(Self {
             count,
+            density_lanes,
             pid: std::process::id(),
             pool,
         })
@@ -54,6 +66,20 @@ fn map_rows(
     workers: &LensWorkers,
     fill: impl Fn(usize, &mut [f64]) -> Option<()> + Sync,
 ) -> Option<Vec<f64>> {
+    map_chunks(n, width, workers, |start, chunk| {
+        for (j, row) in chunk.chunks_exact_mut(width).enumerate() {
+            fill(start + j, row)?;
+        }
+        Some(())
+    })
+}
+
+fn map_chunks(
+    n: usize,
+    width: usize,
+    workers: &LensWorkers,
+    fill: impl Fn(usize, &mut [f64]) -> Option<()> + Sync,
+) -> Option<Vec<f64>> {
     if !(1..=MAX_PROPOSALS).contains(&n) || workers.pid != std::process::id() {
         return None;
     }
@@ -63,10 +89,7 @@ fn map_rows(
         if !crate::short_stack_mad::short_stack_fp_supported() {
             return None;
         }
-        for (j, row) in chunk.chunks_exact_mut(width).enumerate() {
-            fill(i * rows + j, row)?;
-        }
-        Some(())
+        fill(i * rows, chunk)
     };
     if n <= rows {
         run(0, &mut out)?;
@@ -120,10 +143,12 @@ pub fn ensemble_grids<'py>(
     {
         return Ok(None);
     }
+    let Some(plan) = crate::flat_distance::LensGrid::new(&x, &proposals) else {
+        return Ok(None);
+    };
     let result = map_rows(n, x.len() + m * 4, workers, |i, row| {
-        let y = crate::flat_distance::lens_grid(&x, proposals[2 * i], proposals[2 * i + 1])?;
         let (grid, predictions) = row.split_at_mut(x.len());
-        grid.copy_from_slice(&y);
+        plan.fill(proposals[2 * i], proposals[2 * i + 1], grid)?;
         for (z, p) in zs.chunks_exact(3).zip(predictions.chunks_exact_mut(4)) {
             let (delay, d, lum, pivot) =
                 crate::distance_scales::predict(&x, grid, z[0], z[1], z[2])?;
@@ -170,8 +195,15 @@ pub fn ensemble_density<'py>(
     if !valid_samples(p, w, diag) || !q.iter().all(|v| v.abs() <= 1e60) {
         return Ok(None);
     }
-    let result = map_rows(n, 1, workers, |i, row| {
-        row[0] = ordered_sum::<true>(p, w, [q[2 * i], q[2 * i + 1]], diag)?;
+    let result = map_chunks(n, 1, workers, |start, chunk| {
+        let queries = &q[2 * start..2 * (start + chunk.len())];
+        #[cfg(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"))]
+        if workers.density_lanes > 1 && chunk.len() >= 3 {
+            return lanes::density(workers.density_lanes, p, w, queries, diag, chunk);
+        }
+        for (xy, v) in queries.chunks_exact(2).zip(chunk) {
+            *v = ordered_sum::<true>(p, w, [xy[0], xy[1]], diag)?;
+        }
         Some(())
     });
     Ok(result.map(|v| v.into_pyarray(py)))

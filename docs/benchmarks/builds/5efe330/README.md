@@ -2,7 +2,7 @@
 
 The lockfile in [this measured revision](https://github.com/BowangLan/rastropy/commit/faf0fbbb1fb3a4ceb55d6fd20f3c041a046992d9)
 is identical to the one in ten measured revisions across studies
-278–281, 283 and 292–294. Study 292 also records the manifest. These
+278–281, 283 and 292–294. Study 292 also records the manifest and build script. These
 snapshots let offline checks compare recorded hashes against actual
 file contents after the addition of Rayon. Only historical records
 use these copies. The measurement drivers still hash the live build
@@ -19,5 +19,6 @@ done
 for r in 58446a60 faf0fbbb
 do
     git show "$r:Cargo.toml" | cmp - "$d/Cargo.toml.txt"
+    git show "$r:build.rs" | cmp - "$d/build.rs.txt"
 done
 ```

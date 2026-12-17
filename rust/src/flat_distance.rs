@@ -51,12 +51,17 @@ struct Model {
 
 impl Model {
     #[inline]
+    fn integrand_at_cube(self, cube: f64) -> f64 {
+        (cube * self.matter + self.omega_lambda).powf(std::hint::black_box(-0.5))
+    }
+
+    #[inline]
     fn integrand<const ABSORPTION: bool>(self, z: f64) -> f64 {
         // Both the Cython callback and Python's float exponentiation use
         // pow. In particular, x*x*x and 1/sqrt(x) round differently.
         let t = 1.0 + z;
         let cube = t.powf(std::hint::black_box(3.0));
-        let inv = (cube * self.matter + self.omega_lambda).powf(std::hint::black_box(-0.5));
+        let inv = self.integrand_at_cube(cube);
         if ABSORPTION {
             t.powf(std::hint::black_box(2.0)) * inv
         } else {
@@ -68,15 +73,23 @@ impl Model {
         let center = 0.5 * (a + b);
         let half = 0.5 * (b - a);
         let mid = self.integrand::<ABSORPTION>(center);
+        Self::reduce(half, mid, |i| {
+            let delta = half * NODES[i];
+            (
+                self.integrand::<ABSORPTION>(center - delta),
+                self.integrand::<ABSORPTION>(center + delta),
+            )
+        })
+    }
+
+    fn reduce(half: f64, mid: f64, evaluate: impl Fn(usize) -> (f64, f64)) -> (f64, f64, f64) {
         let mut pairs = [(0.0, 0.0); 10];
         let mut low = 0.0;
         let mut high = KRONROD[10] * mid;
         // Accumulate the embedded Gaussian rule first, then the extra
         // nodes. Keep both sums in the reference order without contraction.
         for i in [1, 3, 5, 7, 9, 0, 2, 4, 6, 8] {
-            let delta = half * NODES[i];
-            let left = self.integrand::<ABSORPTION>(center - delta);
-            let right = self.integrand::<ABSORPTION>(center + delta);
+            let (left, right) = evaluate(i);
             pairs[i] = (left, right);
             let total = left + right;
             high += KRONROD[i] * total;
@@ -100,10 +113,15 @@ impl Model {
         (area, error, spread)
     }
 
+    fn accepted(area: f64, error: f64, spread: f64) -> bool {
+        let tolerance = 1.49e-8 * area.max(1.0);
+        error == 0.0 || (error < 0.999999 * tolerance && error != spread)
+    }
+
     fn integral<const ABSORPTION: bool>(self, a: f64, b: f64) -> Option<f64> {
         let (area, error, spread) = self.panel::<ABSORPTION>(a, b);
         let tolerance = 1.49e-8 * area.max(1.0);
-        if error == 0.0 || (error < 0.999999 * tolerance && error != spread) {
+        if Self::accepted(area, error, spread) {
             return Some(area);
         }
         // Preserve the original branch near the tolerance boundary and
@@ -178,16 +196,107 @@ fn calculate(mut z: Vec<f64>, model: Model, hubble_mpc: Option<f64>) -> Option<V
     Some(z)
 }
 
-pub(crate) fn lens_grid(z: &[f64], h0: f64, matter: f64) -> Option<Vec<f64>> {
-    let (_, scale, _) = crate::distance_scales::hubble_scales(h0)?;
-    calculate(
-        z.to_vec(),
-        Model {
+/// One immutable grid per batch. Each panel stores the rounded cubes of
+/// the same 21 nodes as Model::panel. No cosmology-dependent data is
+/// retained between calls, even when the original NumPy object is reused.
+struct Panel {
+    half: f64,
+    mid: f64,
+    pairs: [(f64, f64); 10],
+}
+
+pub(crate) struct LensGrid {
+    panels: Vec<Panel>,
+    shared: Option<(u64, Vec<f64>)>,
+}
+
+impl LensGrid {
+    pub(crate) fn new(z: &[f64], proposals: &[f64]) -> Option<Self> {
+        if !crate::short_stack_mad::short_stack_fp_supported()
+            || !(17..=4096).contains(&z.len())
+            || z[0].to_bits() != 0
+            || !z
+                .windows(2)
+                .all(|p| p[1] <= 12. && (1e-9..=0.25).contains(&(p[1] - p[0])))
+        {
+            return None;
+        }
+        let cube = |t: f64| (1. + t).powf(std::hint::black_box(3.0));
+        let panels = z
+            .windows(2)
+            .map(|p| {
+                let center = 0.5 * (p[0] + p[1]);
+                let half = 0.5 * (p[1] - p[0]);
+                Panel {
+                    half,
+                    mid: cube(center),
+                    pairs: std::array::from_fn(|i| {
+                        let delta = half * NODES[i];
+                        (cube(center - delta), cube(center + delta))
+                    }),
+                }
+            })
+            .collect::<Vec<_>>();
+        let mut grid = Self {
+            panels,
+            shared: None,
+        };
+        // A fixed matter fraction is common in Hubble-constant scans.
+        // Only share unscaled areas. Distributing H0 over a prefix sum
+        // would change the rounding of individual distances.
+        let first = *proposals.get(1)?;
+        if proposals.len() > 2
+            && proposals
+                .chunks_exact(2)
+                .all(|q| q[1].to_bits() == first.to_bits())
+        {
+            let areas = grid.areas(first)?.collect::<Option<Vec<_>>>()?;
+            grid.shared = Some((first.to_bits(), areas));
+        }
+        Some(grid)
+    }
+
+    fn areas(&self, matter: f64) -> Option<impl Iterator<Item = Option<f64>> + '_> {
+        if !(0.0..=1.0).contains(&matter) {
+            return None;
+        }
+        let model = Model {
             matter,
-            omega_lambda: 1.0 - matter,
-        },
-        Some(scale),
-    )
+            omega_lambda: 1. - matter,
+        };
+        Some(self.panels.iter().map(move |p| {
+            let (area, error, spread) =
+                Model::reduce(p.half, model.integrand_at_cube(p.mid), |i| {
+                    let (a, b) = p.pairs[i];
+                    (model.integrand_at_cube(a), model.integrand_at_cube(b))
+                });
+            Model::accepted(area, error, spread).then_some(area)
+        }))
+    }
+
+    pub(crate) fn fill(&self, h0: f64, matter: f64, out: &mut [f64]) -> Option<()> {
+        let (_, scale, _) = crate::distance_scales::hubble_scales(h0)?;
+        if !(1_000.0..=300_000.0).contains(&scale) || out.len() != self.panels.len() + 1 {
+            return None;
+        }
+        out[0] = 0.0;
+        let mut distance = 0.;
+        if let Some((key, areas)) = &self.shared {
+            if *key != matter.to_bits() {
+                return None;
+            }
+            for (slot, area) in out[1..].iter_mut().zip(areas) {
+                distance += scale * area;
+                *slot = distance;
+            }
+        } else {
+            for (slot, area) in out[1..].iter_mut().zip(self.areas(matter)?) {
+                distance += scale * area?;
+                *slot = distance;
+            }
+        }
+        Some(())
+    }
 }
 
 #[pyfunction]
