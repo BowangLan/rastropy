@@ -30,6 +30,10 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        BENCH / "development300/README.md",
+        BENCH / "development300/PROOF.md",
+        BENCH / "development300/REPORT.md",
+        BENCH / "development300/METHOD.md",
         DOCS / "unit-parsing.md",
         BENCH / "development299/README.md",
         BENCH / "development299/PROOF.md",
@@ -215,6 +219,8 @@ def reports(tracked):
     check(record["qualified_project_speed_votes"] == votes, "project votes")
     check(record["overall_100x_for90percent_achieved"] is (votes >= 9), "outcome")
     edition = next(item for item in editions if item["file"] == "project-results.json")
+    radio = next(p for p in projects if p["project"] == "spectral-cube")
+    check_radio(tracked, edition["radio_moments"], radio)
     photo = next(p for p in projects if p["project"] == "photutils")
     check_aperture(tracked, edition["aperture"], photo)
     check_display(tracked, edition["display"], photo)
@@ -520,6 +526,56 @@ def check_kepler(tracked, edition, project, selected):
         ratio = median(g[numerator]["elapsed_ns"] / g[denominator]["elapsed_ns"] for g in timed)
         check(ratio == units[key], f"Kepler unit {key}")
     check(units["paired_ratio"] < 100 and not project["qualified_100x_vote"], "Kepler vote")
+
+
+def check_radio(tracked, hashes, project):
+    """Bind both adaptations and the three overlapping map tasks to one entry."""
+    from statistics import median
+
+    study = BENCH / "development300"
+    guides = project["moment_replay"]
+    check(set(guides) == {"tutorial", "hhli"}, "radio guides")
+    check(set(hashes) == set(guides) | {"medium", "large", "super"}, "radio jobs")
+    check(hashes == load(study / "pins.json"), "radio pins")
+    check(not project["qualified_100x_vote"], "adapted radio workflows")
+    for task, expected in hashes.items():
+        path = study / f"{task}.json"
+        check(path in tracked and sha(path) == expected, "radio archive " + task)
+        data = load(path)
+        check(data["complete"] and data["task"] == task, "radio job")
+        guide = task in guides
+        arms = {"stock", "control", "current"} | ({"previous"} if guide else set())
+        methods = {"guide"} if guide else {"auto", "slice", "ray"}
+        rounds = data["rounds"]
+        check([g["index"] for g in rounds] == list(range(9 if guide else 13)), "radio rounds")
+        reference = rounds[0]["samples"]["stock"]["rows"]
+        for i, group in enumerate(rounds):
+            check(sorted(group["order"]) == sorted(arms), "radio schedule")
+            check(set(group["samples"]) == arms, "radio arms")
+            for sample in group["samples"].values():
+                check(sample["gate"] is (i == 0), "radio audit")
+                check(set(sample["rows"]) == methods, "radio methods")
+                for key, row in sample["rows"].items():
+                    check(row["digest"] == reference[key]["digest"], "radio observations")
+                    check(row["restored"] and row["ns"]["total"] > 0, "radio state")
+        if not guide:
+            continue
+        item = guides[task]
+        check(ROOT / item["measurements"] == path, "radio tutorial archive")
+        check(item["timed_commit"] == data["host"]["revision"], "radio revision")
+        times = [
+            {k: s["rows"]["guide"]["ns"]["total"] for k, s in g["samples"].items()}
+            for g in rounds[1:]
+        ]
+        check(len(times) == item["rounds"], "radio scored rounds")
+        seconds = {k: median(t[k] for t in times) / 1e9 for k in arms}
+        check(seconds == item["median_wall_s"], "radio wall time")
+        for field, a, b in (
+            ("paired_ratio", "stock", "current"),
+            ("incremental_ratio", "previous", "current"),
+            ("control_ratio", "stock", "control"),
+        ):
+            check(median(t[a] / t[b] for t in times) == item[field], "radio " + field)
 
 
 def check_astroplan(tracked, edition, project, selected):

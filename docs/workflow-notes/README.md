@@ -9,6 +9,12 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [spectral moments study](../benchmarks/development300/README.md)
+keeps the H I analysis and the Herschel variant under the same
+spectral-cube entry. The [records](../benchmarks/development300/REPORT.md)
+distinguish the time to make three maps from the time to execute and
+draw the tutorial. Neither adaptation includes the original ESA query.
+
 The [unit parsing comparison](../benchmarks/development299/README.md)
 adds a replay of the same Lightkurve program on one CPU. The ledger
 preserves the earlier grid measurements and records the

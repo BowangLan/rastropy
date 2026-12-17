@@ -435,11 +435,41 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "Pinned H I notebook through cell 28 and a separate HHLI map variant. The ESA archive redirected to maintenance. Original downloads and map calibration remain unverified.",
-      "parity": "Both variants matched across 16 observations each, including arrays, masks, WCS headers, warning text and RGBA plots. Full state unresolved.",
-      "native_dispatch": "73 Quantity stack and 53 FITS header calls for H I. With the HHLI map, 151 and 71 respectively.",
-      "end_to_end_speed": "Median of six warm pairs for each variant. H I 1.332× and H I with HHLI 1.003×. Shared host.",
+      "parity": "The initial 16 observations per variant and all 72 new tutorial visits matched their respective references, including arrays, masks, WCS headers, warnings and RGBA plots. The H I warning list differed between hosts. Full state unresolved.",
+      "native_dispatch": "73 Quantity stack and 53 FITS header calls for H I. With the HHLI map, 151 and 71 respectively. Each new scoped validation run also used Rust for the two spectral moments.",
+      "end_to_end_speed": "Earlier six warm pairs on a shared host measured 1.332× for H I and 1.003× with HHLI. Eight new paired rounds per variant in fresh processes measured 0.984× on GitHub and 1.082× locally with HHLI. The H I change was inside the 5% threshold. The HHLI control was unstable. Both variants omit the original archive query.",
       "qualified_100x_vote": false,
-      "supplement": "docs/benchmarks/development264/radio/README.md"
+      "supplement": "docs/benchmarks/development264/radio/README.md",
+      "moment_replay": {
+        "tutorial": {
+          "measurements": "docs/benchmarks/development300/tutorial.json",
+          "timed_commit": "10b4d1cd4f6e3cc90bbe61ce3e6c61273f763411",
+          "rounds": 8,
+          "median_wall_s": {
+            "stock": 0.3119584895,
+            "control": 0.312161742,
+            "previous": 0.325129272,
+            "current": 0.317632177
+          },
+          "paired_ratio": 0.9835430506099501,
+          "incremental_ratio": 1.0248262984730063,
+          "control_ratio": 0.998346146661863
+        },
+        "hhli": {
+          "measurements": "docs/benchmarks/development300/hhli.json",
+          "timed_commit": "10b4d1cd4f6e3cc90bbe61ce3e6c61273f763411",
+          "rounds": 8,
+          "median_wall_s": {
+            "stock": 15.2656619015,
+            "control": 13.850089851,
+            "previous": 15.335154757,
+            "current": 14.1807807815
+          },
+          "paired_ratio": 1.0821534257637513,
+          "incremental_ratio": 1.0866343787138186,
+          "control_ratio": 1.0984193614296138
+        }
+      }
     },
     {
       "id": "sunpy_aia_differential_rotation_reprojection",

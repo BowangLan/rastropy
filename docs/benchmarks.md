@@ -3,6 +3,16 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Spectral moments and rendering
+
+The [HI4PI study](benchmarks/development300/README.md) reads a real
+survey cube and makes integrated intensity, velocity and linewidth maps.
+The [timings](benchmarks/development300/REPORT.md) cover 489,516 to
+10,125,000 voxels and two adaptations of the Learn Astropy tutorial.
+The [method](benchmarks/development300/METHOD.md) compares each summation
+strategy with its own reference. The [proof](benchmarks/development300/PROOF.md)
+separates bounds on arithmetic and indexing from observed parity.
+
 ## Unit parsing and FITS metadata
 
 The [unit study](benchmarks/development299/README.md) tests 102 examples

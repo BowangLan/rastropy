@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "0ed74668ff46b9a94470894991ad7a9b1eda9bc3eac78d14a5f35c8ab0502836",
+    "sha256": "b479d4e5d64849d9cedc3928fa2f89afbc7d95a539db7cbf17bd7db48df0f91e",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -284,6 +284,13 @@
     "vector_ensembles": {
       "notebook": "696cd6070794a3701cee0f5bd5ad317460617f9cfafaff241a9a8644ba05d0fb",
       "chart": "9fffd13c54de288f32298ac547c607c3f150185d6dfe919f64854da306642acb"
+    },
+    "radio_moments": {
+      "hhli": "ff2e11d38e25c756c3a948793b15d92c815ed3d8b9e1424a39dcd63859958231",
+      "large": "ab92ce6116382d98b47fcdaf2b53d2bcaed571d368f9db56d26831f03dca7bd0",
+      "medium": "4f84b90446d9ac4b1078d16155e0fa64674f7ac21dba4a0cfd2fa1a393116ba8",
+      "super": "041d5437b07b8664438847d33b8f2fd27703bb9dd33defcbeba38a8b2be05726",
+      "tutorial": "e236cae110f34df552e2fad95217bad92ce2ac29517deae37170c425d686372e"
     }
   }
 ]

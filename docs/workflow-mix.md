@@ -140,6 +140,11 @@ notebook is the first qualifying 100× result.
 * [FITS-cube analysis](benchmarks/development264/radio/README.md)
   covers the original H I data and an explicit IRSA map variant. ESA
   archive access and the original infrared calibration remain open.
+  The [spectral moments replay](benchmarks/development300/README.md)
+  times those same adaptations with and without Rust integration along
+  the velocity axis. The separate three-map calculation measured 5.11×
+  on the full cube with automatic selection. All three sizes overlap
+  and remain part of this one project.
 
 The [observations manifest](benchmarks/development264/observations.json)
 ties the 10 process records to the measured build. The automated

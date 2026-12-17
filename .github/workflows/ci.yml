@@ -27,6 +27,29 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify spectral moments, upstream outcomes and HI4PI observations
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development300
+          radio=docs/benchmarks/development264/radio
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/hi4pi_moments.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
+          uv sync --locked --project "$radio" --python "$PWD/.venv/bin/python"
+          site=$(mktemp -d)
+          cp -R src/rastropy "$site/rastropy"
+          lib=$(uv run --locked --no-sync python -B -c 'from rastropy import _native; print(_native.__file__)')
+          cp -f "$lib" "$site/rastropy/"
+          export PYTHONPATH="$site:$PWD"
+          uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_cube_moments.py
+          for arm in stock scope; do
+            uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 --with pytest-astropy-header==0.2.2 python -B "$study/upstream.py" "$arm" "$site/$arm.json"
+          done
+          cmp "$site/stock.json" "$site/scope.json"
       - name: Verify unit parsing against Astropy and check the candidate filter bounds
         if: matrix.python == '3.12'
         run: |

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectral moments on the HI4PI observation</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="stage" aria-label="Method or tutorial">
+<option value="auto">HI4PI · Automatic</option>
+<option value="slice">HI4PI · By channel</option>
+<option value="ray">HI4PI · By sightline</option>
+<option value="guide">Rendered tutorials</option>
+</select>
+<select id="clock" aria-label="Measurement boundary">
+<option value="total">End to end</option>
+<option value="reductions" id="inner">Map computation</option>
+<option value="hi" id="early">H I analysis</option>
+<option value="render_exit" id="draw">Final rendering</option>
+</select>
+<select id="compare" aria-label="Timing comparison">
+<option value="0">Stock / accelerated</option>
+<option value="1" id="previous">Add moment scope</option>
+<option value="2">Stock / repeat stock</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired median and 95% interval</span><span>One CPU · log scale · 1× means equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"clock":"total","pairs":[{"decision":"Inconclusive","high":0.9943373294793808,"low":0.9782113056087588,"ratio":0.9835430506099501},{"decision":"Inconclusive","high":1.0361698409355555,"low":1.0212672859444285,"ratio":1.0248262984730063},{"decision":"Stable","high":1.0015006202564154,"low":0.9970097639582438,"ratio":0.998346146661863}],"phase":"guide","seconds":{"control":0.312161742,"current":0.317632177,"previous":0.325129272,"stock":0.3119584895},"stable":true,"task":"tutorial","title":"H I through the velocity plot"},{"clock":"hi","pairs":[{"decision":"Inconclusive","high":1.0043798720647517,"low":0.9797665945032744,"ratio":0.9877316243424201},{"decision":"Inconclusive","high":1.0602317699068924,"low":1.037611197118208,"ratio":1.0448841939809506},{"decision":"Stable","high":1.011137336078694,"low":0.9960860129480856,"ratio":1.0002059577626485}],"phase":"guide","seconds":{"control":0.1638801245,"current":0.1666924815,"previous":0.173979924,"stock":0.16418045},"stable":true,"task":"tutorial","title":"H I through the velocity plot"},{"clock":"render_exit","pairs":[{"decision":"Inconclusive","high":0.9840134441270024,"low":0.976190504839008,"ratio":0.9823829809425835},{"decision":"Inconclusive","high":1.0097169621130995,"low":0.9984755669229337,"ratio":1.0008121119007654},{"decision":"Stable","high":1.0020149958940796,"low":0.9919947422839663,"ratio":0.9981705928722474}],"phase":"guide","seconds":{"control":0.1483045515,"current":0.1508546795,"previous":0.1512658415,"stock":0.147934641},"stable":true,"task":"tutorial","title":"H I through the velocity plot"},{"clock":"total","pairs":[{"decision":"Unstable control","high":1.202351868027378,"low":0.9812470733508626,"ratio":1.0821534257637513},{"decision":"Unstable control","high":1.1844639364301932,"low":0.9914463254986503,"ratio":1.0866343787138186},{"decision":"Unstable","high":1.1481089209078625,"low":0.977674575539879,"ratio":1.0984193614296138}],"phase":"guide","seconds":{"control":13.850089851,"current":14.1807807815,"previous":15.335154757,"stock":15.2656619015},"stable":false,"task":"hhli","title":"H I and Herschel comparison"},{"clock":"hi","pairs":[{"decision":"Unstable control","high":1.2031759140298903,"low":0.9229769025665144,"ratio":1.0028686139501968},{"decision":"Unstable control","high":1.3560919713161024,"low":0.9497885158071472,"ratio":1.2355563808441916},{"decision":"Unstable","high":1.106814839263359,"low":0.8981390125636539,"ratio":0.9506987928179844}],"phase":"guide","seconds":{"control":0.752564898,"current":0.6961529065,"previous":0.789302616,"stock":0.699269753},"stable":false,"task":"hhli","title":"H I and Herschel comparison"},{"clock":"render_exit","pairs":[{"decision":"Unstable control","high":1.217826122957163,"low":1.0055406264495184,"ratio":1.0591241030776155},{"decision":"Unstable control","high":1.2736534343598491,"low":0.9565714995332341,"ratio":1.1230383488639855},{"decision":"Unstable","high":1.1536082943475,"low":0.9787246093213143,"ratio":1.0749049116918237}],"phase":"guide","seconds":{"control":10.44029377,"current":10.4599939255,"previous":11.6062359595,"stock":11.486780977},"stable":false,"task":"hhli","title":"H I and Herschel comparison"},{"clock":"total","pairs":[{"decision":"Gain","high":1.6552848740017538,"low":1.615945603592725,"ratio":1.6446322739244001},null,{"decision":"Stable","high":1.0024025912769177,"low":0.9703385091679162,"ratio":0.9851763892645133}],"phase":"auto","seconds":{"control":0.0527336195,"current":0.031788094,"stock":0.051711196},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":2.656709719367762,"low":2.598342114634932,"ratio":2.6312363053444945},null,{"decision":"Stable","high":1.0016930533946309,"low":0.9652333547436089,"ratio":0.9851485675670795}],"phase":"auto","seconds":{"control":0.038345378,"current":0.0144170195,"stock":0.037669203},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":1.4709306567195126,"low":1.401141073364168,"ratio":1.4445308901157086},null,{"decision":"Stable","high":1.0207790915013901,"low":0.9759059430113992,"ratio":0.9928958120548794}],"phase":"slice","seconds":{"control":0.038416761,"current":0.0264839035,"stock":0.0381358175},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":1.887040812643658,"low":1.8113830026742854,"ratio":1.8409570596605755},null,{"decision":"Stable","high":1.0244405418748426,"low":0.9728517519224964,"ratio":0.9965592630194671}],"phase":"slice","seconds":{"control":0.025900346,"current":0.0138874675,"stock":0.0255520165},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":3.270196849613582,"low":3.144822141472585,"ratio":3.2476120912795015},null,{"decision":"Stable","high":1.0231845943560132,"low":0.9796260145021861,"ratio":0.9979687223419076}],"phase":"ray","seconds":{"control":0.0869888955,"current":0.0272363875,"stock":0.087146508},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":5.175953789891457,"low":4.921136189491595,"ratio":5.155427936310451},null,{"decision":"Stable","high":1.024885388369969,"low":0.980051468864193,"ratio":0.9947653090979709}],"phase":"ray","seconds":{"control":0.0746010155,"current":0.0147162815,"stock":0.074736493},"stable":true,"task":"medium","title":"489,516 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":2.374905180092429,"low":2.267316506494768,"ratio":2.3102848780501706},null,{"decision":"Stable","high":1.0103102228238061,"low":0.996596517435203,"ratio":1.0011665039908126}],"phase":"auto","seconds":{"control":0.159059579,"current":0.0683018315,"stock":0.159449664},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":3.0334838150723145,"low":2.9010764860241767,"ratio":2.953186371058962},null,{"decision":"Stable","high":1.0092540918414414,"low":0.9939886997519103,"ratio":1.001355819006385}],"phase":"auto","seconds":{"control":0.1424994365,"current":0.0478295835,"stock":0.14319479},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":1.5272775230470936,"low":1.498184079623576,"ratio":1.5079163280891095},null,{"decision":"Stable","high":1.0059515740603295,"low":0.9858550603048457,"ratio":0.9948777063684613}],"phase":"slice","seconds":{"control":0.092602291,"current":0.0609215045,"stock":0.0924464645},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":1.6844382779149483,"low":1.655852465564152,"ratio":1.6622509159519212},null,{"decision":"Stable","high":1.0072658765596278,"low":0.9904951353509994,"ratio":0.9967936455916178}],"phase":"slice","seconds":{"control":0.077654903,"current":0.0466161625,"stock":0.0776138395},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":9.85449057411535,"low":9.376232314041243,"ratio":9.559565950007988},null,{"decision":"Stable","high":1.0032634647858756,"low":0.9965901327189672,"ratio":0.9994115455213858}],"phase":"ray","seconds":{"control":0.940599396,"current":0.0983039995,"stock":0.9388584425},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":11.425113817008263,"low":10.822223842538394,"ratio":11.023397348576474},null,{"decision":"Stable","high":1.0034789246058486,"low":0.9965185202868052,"ratio":0.9993345571929115}],"phase":"ray","seconds":{"control":0.926068728,"current":0.0840049375,"stock":0.9239284055},"stable":true,"task":"large","title":"5,085,000 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":5.165243345541847,"low":5.0666428455076264,"ratio":5.105236225098432},null,{"decision":"Stable","high":1.0161614639293766,"low":0.9970796301951936,"ratio":1.0071978283681875}],"phase":"auto","seconds":{"control":0.4508109565,"current":0.088914369,"stock":0.45354678},"stable":true,"task":"super","title":"10,125,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":6.247999451892991,"low":6.116374153816256,"ratio":6.160616262442935},null,{"decision":"Stable","high":1.015956521939251,"low":0.9967887072318086,"ratio":1.0074397732532223}],"phase":"auto","seconds":{"control":0.4371630395,"current":0.071431818,"stock":0.439868771},"stable":true,"task":"super","title":"10,125,000 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":1.8429936018900477,"low":1.8111436439987934,"ratio":1.827350045153764},null,{"decision":"Stable","high":1.0005994416044441,"low":0.9869554586780397,"ratio":0.9922075525735234}],"phase":"slice","seconds":{"control":0.1554214195,"current":0.084286427,"stock":0.154400046},"stable":true,"task":"super","title":"10,125,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":1.9839805758665454,"low":1.9450755555456887,"ratio":1.9640117908791608},null,{"decision":"Stable","high":0.9998883376394401,"low":0.9856915196395337,"ratio":0.9927820619952901}],"phase":"slice","seconds":{"control":0.1433622845,"current":0.072308132,"stock":0.1425200595},"stable":true,"task":"super","title":"10,125,000 voxels"},{"clock":"total","pairs":[{"decision":"Gain","high":9.443279072941769,"low":9.22043986049122,"ratio":9.32301858202718},null,{"decision":"Stable","high":1.0026155487939121,"low":0.9942960416410358,"ratio":1.0007085694338242}],"phase":"ray","seconds":{"control":0.9272720865,"current":0.0991128365,"stock":0.9287623375},"stable":true,"task":"super","title":"10,125,000 voxels"},{"clock":"reductions","pairs":[{"decision":"Gain","high":10.583048611684152,"low":10.325082124932973,"ratio":10.425484811840196},null,{"decision":"Stable","high":1.0026362214271662,"low":0.9942247523993265,"ratio":1.0006417062251791}],"phase":"ray","seconds":{"control":0.9154240615,"current":0.0873332365,"stock":0.9170167025},"stable":true,"task":"super","title":"10,125,000 voxels"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const stage=el('stage').value
+  const guide=stage==='guide'
+  el('previous').disabled=!guide
+  el('inner').disabled=guide
+  el('early').disabled=el('draw').disabled=!guide
+  if(!guide && el('compare').value==='1') el('compare').value='0'
+  if(guide ? el('clock').value==='reductions' : ['hi','render_exit'].includes(el('clock').value))
+    el('clock').value='total'
+  const clock=el('clock').value
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=records.filter(r=>r.phase===stage && r.clock===clock)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(1.06,...bounds)*1.06)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3,4,5,6,8,12,16,20,50,80,0.8,0.7]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':(p.decision==='Gain'||p.decision==='At least 100×')?'gain':''
+    return `<article class="${r.task==='tutorial'?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  const details={
+    total:guide?'Includes reading, plotting and drawing. The infrared comparison uses a substitute Herschel map.':'From FITS reading to three maps of integrated intensity, velocity and line width.',
+    reductions:'Three map calculations on the selected cube. File access, cropping and unit conversion are excluded.',
+    hi:'The H I analysis through the position–velocity plot, before the final drawing pass.',
+    render_exit:'Final drawing of the figures and scope exit. The infrared comparison draws six figures.'
+  }
+  const caveat= j===2 ? 'A speed claim requires the control interval to fit inside 0.95–1.05×.' :
+    j===1 ? 'Both arms use five earlier scopes. Only the second adds the Rust moment calculation.' :
+    guide ? 'The accelerated tutorials use six scopes. Each job has eight rounds.' :
+    'The volumes overlap. Each has twelve rounds. '+(stage==='auto'?'Automatic selection uses the cube method.':'')
+  el('note').textContent=details[clock]+' '+caveat
+}
+el('clock').onchange=draw
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

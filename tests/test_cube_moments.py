@@ -129,6 +129,38 @@ def test_nan_spectrum_or_cancellation(kind, how, order):
     assert any(k[1] == "rust" for k in calls) is hit
 
 
+@pytest.mark.parametrize("how", ["cube", "slice", "ray"])
+@pytest.mark.parametrize("order", range(3))
+def test_mask_wcs_failure_cache_and_recovery(how, order):
+    def attempt(active):
+        cube = make_cube()
+        mask = cube._mask
+        mask._wcs_whitelist.clear()
+        good = mask._wcs
+        mask._wcs = good.deepcopy()
+        mask._wcs.wcs.crpix[0] += 2
+        before = array(cube._data)
+        hooks = tuple(getattr(_moments, name) for name in engine._METHODS)
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            with pytest.raises(ValueError, match="WCS does not match mask WCS") as caught:
+                with rt.accelerate_spectral_cube() if active else nullcontext():
+                    cube.moment(order=order, how=how)
+            error = (type(caught.value), caught.value.args)
+            messages = [(w.category, str(w.message), w.filename, w.lineno) for w in seen]
+        assert hooks == tuple(getattr(_moments, name) for name in engine._METHODS)
+        assert array(cube._data) == before and not mask._wcs_whitelist
+        failed = cache(cube)
+        mask._wcs = good
+        products, counts = run(cube, how, order, active)
+        assert cube._wcs in mask._wcs_whitelist
+        if active:
+            assert counts[f"spectral_cube.moment_{how}wise", "rust", str(order)] == 2
+        return error, messages, failed, products
+
+    assert attempt(True) == attempt(False)
+
+
 def test_unusual_inputs_and_progress_defer(monkeypatch):
     cube = make_cube()
     assert engine._eligible(cube, 0, 0, False, 0)

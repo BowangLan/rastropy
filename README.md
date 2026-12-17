@@ -364,6 +364,15 @@ The [ten-project results](docs/workflow-notes/project-results.json)
 keep both the original dependency failure and the later qualifying
 lensing result with compatible versions.
 
+For a velocity cube, wrap `moment0`, `moment1` and `linewidth_sigma` in
+[`rastropy.accelerate_spectral_cube()`](docs/benchmarks/development300/README.md)
+or run `uv run python -m rastropy --scope spectral-cube --audit analysis.py`.
+The [HI4PI example](examples/hi4pi_moments.py) uses the optional
+`spectral-cube==0.7.0` package. Reading the full 10.1-million-voxel
+observation and making three maps measured 5.11× with automatic method
+selection. The [rendered tutorial](docs/benchmarks/development300/REPORT.md)
+showed no clear gain.
+
 For compound unit strings or repeated FITS unit warnings, use
 [`rastropy.accelerate_unit_parsing()`](docs/unit-parsing.md) around
 the loop, or run `uv run python -m rastropy --scope unit-parsing --audit analysis.py`.
