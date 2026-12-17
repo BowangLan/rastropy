@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy display limits on Palomar images</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px} select{flex:1 1 auto}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 24px}
+.rail{margin:0 24px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:645px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="run" aria-label="Choose the measurements">
+<option value="confirmation">Hosted follow-up</option>
+<option value="initial">First measurements</option>
+</select>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / both scopes</option>
+<option value="1">Previous / both scopes</option>
+<option value="2">Stock / repeat stock</option>
+</select>
+<select id="stage" aria-label="Choose complete workflows or individual stages">
+<option value="complete">Full workflow</option>
+<option value="inner">Display limits only</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired median and 95% interval</span><span>20 guide rounds · 12 detector rounds · log scale</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">{"initial":[{"title":"Photutils guide · hosted","task":"guide","phase":"complete","pairs":[{"ratio":1.1312079779778377,"low":1.121611360609013,"high":1.1362179753656478,"decision":"Faster"},{"ratio":1.0052877213763711,"low":0.9967983719622332,"high":1.0067160465264764,"decision":"Inconclusive"},{"ratio":0.9982936017377816,"low":0.992750292888674,"high":1.0025985048773216,"decision":"Stable"}],"rounds":20,"stable":true,"seconds":{"stock":0.470280478,"control":0.470787121,"previous":0.417050917,"current":0.4175630685}},{"title":"Photutils guide · local","task":"replica","phase":"complete","pairs":[{"ratio":1.0314350850709149,"low":0.9687817461997157,"high":1.106543789955928,"decision":"Unstable control"},{"ratio":1.0618653113168213,"low":0.9119701173954842,"high":1.1942739391436494,"decision":"Unstable control"},{"ratio":0.9617739524594603,"low":0.91218873986799,"high":1.0238709322987045,"decision":"Unstable"}],"rounds":20,"stable":false,"seconds":{"stock":1.003731037,"control":1.0437774855,"previous":1.0628487675,"current":0.994121549}},{"title":"VV124 · one exposure","task":"medium","phase":"complete","pairs":[{"ratio":3.1696206056746252,"low":1.9461502859810325,"high":3.6756423493949004,"decision":"Unstable control"},{"ratio":3.2311051323939854,"low":2.0573942207087144,"high":3.61981237687124,"decision":"Unstable control"},{"ratio":0.8923033588832712,"low":0.7980794480749909,"high":1.0856639114097395,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":0.243246725,"control":0.2734465645,"previous":0.2495581585,"current":0.091158412}},{"title":"Flats and science · 8 frames","task":"large","phase":"complete","pairs":[{"ratio":2.262828262079621,"low":1.4053442884437461,"high":2.463768920908798,"decision":"Unstable control"},{"ratio":2.683070813243031,"low":2.202105442734394,"high":3.4769286215772697,"decision":"Unstable control"},{"ratio":1.0128289587638584,"low":0.9168802831576572,"high":1.1637350238456075,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":1.915156615,"control":1.9219397315,"previous":2.3421422415,"current":0.9283901525}},{"title":"All 24 detector frames","task":"super","phase":"complete","pairs":[{"ratio":3.44552269353256,"low":3.1872925012936273,"high":3.832035267328597,"decision":"Unstable control"},{"ratio":4.055459339433762,"low":3.7294100608866287,"high":4.431391324796499,"decision":"Unstable control"},{"ratio":0.9758225696131897,"low":0.8714517584962568,"high":1.039311551441917,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":4.3285369675,"control":4.598092588,"previous":5.751922889,"current":1.3112545995}},{"title":"Row correction · 8 frames","task":"overscan","phase":"complete","pairs":[{"ratio":2.2914201698826058,"low":2.097394973342902,"high":2.441227866518938,"decision":"Unstable control"},{"ratio":2.025338604530771,"low":1.8302922193796443,"high":2.076979303105782,"decision":"Unstable control"},{"ratio":1.015202179426876,"low":0.9959266626219409,"high":1.0623922904814451,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":3.396718709,"control":3.3386756085,"previous":3.047356934,"current":1.500139692}},{"title":"Full-resolution FITS to PNG","task":"bitmap","phase":"complete","pairs":[{"ratio":1.0822108980928147,"low":0.9676974517112569,"high":1.1221300487413668,"decision":"Unstable control"},{"ratio":1.0415471030645835,"low":0.9979818088855057,"high":1.1879991950275595,"decision":"Unstable control"},{"ratio":0.9670403852628497,"low":0.8850814052352511,"high":1.0329007654440345,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":3.305303679,"control":3.454851688,"previous":3.344351821,"current":3.203201808}},{"title":"VV124 · one exposure","task":"medium","phase":"inner","pairs":[{"ratio":11.617026423943155,"low":9.869177317231186,"high":13.099371639256919,"decision":"Unstable control"},{"ratio":15.024032384269168,"low":12.443530024931391,"high":15.704920986896465,"decision":"Unstable control"},{"ratio":0.9173870558534469,"low":0.7547948158528752,"high":1.0214158756150196,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":0.131706983,"control":0.1535721155,"previous":0.1788418385,"current":0.0117550205}},{"title":"Flats and science · 8 frames","task":"large","phase":"inner","pairs":[{"ratio":9.32589821038167,"low":7.71772844031856,"high":11.04976207273981,"decision":"Unstable control"},{"ratio":14.141260749585616,"low":11.060019620416966,"high":17.273872186000816,"decision":"Unstable control"},{"ratio":0.9985153009466922,"low":0.9403584382681072,"high":1.08720018139213,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":0.9513714375,"control":1.0208891325,"previous":1.3727699605,"current":0.1078609895}},{"title":"All 24 detector frames","task":"super","phase":"inner","pairs":[{"ratio":11.344816407072797,"low":10.106109319714301,"high":12.537392498843426,"decision":"Unstable control"},{"ratio":15.539330212057978,"low":14.117129989394558,"high":16.13543037943405,"decision":"Unstable control"},{"ratio":0.9728738882206509,"low":0.9260503041897021,"high":1.0330349319480514,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":2.9204575765,"control":3.0601341565,"previous":4.0211570155,"current":0.253510604}},{"title":"Row correction · 8 frames","task":"overscan","phase":"inner","pairs":[{"ratio":3.606060432217831,"low":3.49138916560786,"high":3.9006497797364847,"decision":"Unstable control"},{"ratio":3.6601380742627345,"low":3.3829794454946356,"high":3.791133096009527,"decision":"Unstable control"},{"ratio":1.0398657899219903,"low":0.9307682411118774,"high":1.1028357807593316,"decision":"Unstable"}],"rounds":12,"stable":false,"seconds":{"stock":1.929326085,"control":1.9934461295,"previous":1.9609388345,"current":0.543790904}}],"confirmation":[{"title":"Photutils guide · hosted","task":"guide","phase":"complete","pairs":[{"ratio":1.1486701710799299,"low":1.1458754975126129,"high":1.152753763448255,"decision":"Faster"},{"ratio":1.0038028854141352,"low":1.0023040356481001,"high":1.0056133549624215,"decision":"Inconclusive"},{"ratio":0.9991226111261946,"low":0.9974682472569898,"high":1.003279766326017,"decision":"Stable"}],"rounds":20,"stable":true,"seconds":{"stock":0.4677162765,"control":0.467313126,"previous":0.4083220045,"current":0.4068138515}},{"title":"VV124 · one exposure","task":"medium","phase":"complete","pairs":[{"ratio":2.461475985769862,"low":2.434757171570718,"high":2.6098239878983787,"decision":"Faster"},{"ratio":2.4779759525057257,"low":2.4610409096685393,"high":2.6120930588850726,"decision":"Faster"},{"ratio":0.995956509956951,"low":0.9822690101372511,"high":1.0025624778178894,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":0.0915944315,"control":0.092173514,"previous":0.093047848,"current":0.037497689}},{"title":"Flats and science · 8 frames","task":"large","phase":"complete","pairs":[{"ratio":2.330069356848405,"low":2.3247637260911995,"high":2.338286963982693,"decision":"Faster"},{"ratio":2.3546567667024796,"low":2.345826296778577,"high":2.361251589830908,"decision":"Faster"},{"ratio":1.0001408348250909,"low":0.999430305607163,"high":1.0014085315673145,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":0.6899963185,"control":0.6900006325,"previous":0.696464913,"current":0.2958970215}},{"title":"All 24 detector frames","task":"super","phase":"complete","pairs":[{"ratio":3.7850733270289654,"low":3.772004951022609,"high":3.8296326226859776,"decision":"Faster"},{"ratio":3.807740443477849,"low":3.79252241191108,"high":3.8364608798684587,"decision":"Faster"},{"ratio":1.0002296860976934,"low":0.9976527535704616,"high":1.0023607789234046,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":2.130879045,"control":2.129463249,"previous":2.139973448,"current":0.561774204}},{"title":"Row correction · 8 frames","task":"overscan","phase":"complete","pairs":[{"ratio":1.611160388177871,"low":1.60771979922455,"high":1.6163358355500803,"decision":"Faster"},{"ratio":1.5323206165866567,"low":1.5257854897384537,"high":1.5353402506096154,"decision":"Faster"},{"ratio":0.9993909231098832,"low":0.9979105312380255,"high":1.0005851167521467,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":1.025727872,"control":1.0262197145,"previous":0.975148299,"current":0.636650598}},{"title":"Full-resolution FITS to PNG","task":"bitmap","phase":"complete","pairs":[{"ratio":1.0337711545456185,"low":1.0333467851378906,"high":1.0350577850324072,"decision":"Inconclusive"},{"ratio":1.0332893692888796,"low":1.0316108563085171,"high":1.034075370594979,"decision":"Inconclusive"},{"ratio":0.9997564920159487,"low":0.9982991260864995,"high":1.0005488755275156,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":1.647527038,"control":1.647926923,"previous":1.6460304355,"current":1.5930953665}},{"title":"VV124 · one exposure","task":"medium","phase":"inner","pairs":[{"ratio":14.446529603397991,"low":14.370072570930247,"high":14.456770850831063,"decision":"Faster"},{"ratio":15.187119112929786,"low":15.145453764136743,"high":15.24843135121487,"decision":"Faster"},{"ratio":0.9980084402120774,"low":0.9784874101820213,"high":1.0024088221650902,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":0.056313946,"control":0.05641266,"previous":0.0594531875,"current":0.0039083295}},{"title":"Flats and science · 8 frames","task":"large","phase":"inner","pairs":[{"ratio":13.388457156107243,"low":13.357704374774627,"high":13.410695020688388,"decision":"Faster"},{"ratio":13.99279044735659,"low":13.938747240387343,"high":14.031370509306974,"decision":"Faster"},{"ratio":1.0001840583253823,"low":0.9984342953832228,"high":1.0011998999903091,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":0.4047711485,"control":0.4049287675,"previous":0.4225357675,"current":0.030232566}},{"title":"All 24 detector frames","task":"super","phase":"inner","pairs":[{"ratio":16.004481423847565,"low":15.91505532828031,"high":16.08338022260316,"decision":"Faster"},{"ratio":16.38353259128705,"low":16.27759745384023,"high":16.477215804225352,"decision":"Faster"},{"ratio":1.0002705877913183,"low":0.9987056880568655,"high":1.001079565461045,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":1.608948663,"control":1.60856176,"previous":1.64705278,"current":0.100499874}},{"title":"Row correction · 8 frames","task":"overscan","phase":"inner","pairs":[{"ratio":2.1292104629054767,"low":2.127536175472107,"high":2.1327136942548437,"decision":"Faster"},{"ratio":2.1006333767681196,"low":2.0967816317002717,"high":2.1019362530037236,"decision":"Faster"},{"ratio":0.9998487599360404,"low":0.9987221122936958,"high":1.0007321194698569,"decision":"Stable"}],"rounds":12,"stable":true,"seconds":{"stock":0.6545572125,"control":0.6545085455,"previous":0.6454305755,"current":0.307282144}}]}</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const rows=records[el('run').value]
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.phase===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(j===0?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${['guide','replica'].includes(r.task)?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'The stock comparison interval must stay within 0.95–1.05× to support a speed claim. Times within a row are medians. A ratio of 1× means equal time.' :
+   el('stage').value==='complete' ?
+   (el('run').value==='confirmation'?'The follow-up used one hosted CPU. The first local runs had unstable stock controls. ':'Only the first hosted guide counts toward the 100× goal. ')+'Previous accelerates Gaussian models for the guide or FITS reads for the detector files. The second scope adds display percentiles.' :
+   'Time to construct simple_norm on full frames, summed over all images. The second scope selects percentile ranks in Rust. File reading and PNG writing are outside this clock.'
+}
+el('run').onchange=draw
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

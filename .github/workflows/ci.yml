@@ -117,6 +117,18 @@ jobs:
           study=docs/benchmarks/development282
           PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/domain.py" | cmp - "$study/domain.json"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
+      - name: Check image interval proofs, detector previews and Photutils timing records
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development296
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/ccd_previews.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/report.py" --confirmation | cmp - "$study/HOSTED.md"
+          node "$study/check_chart.mjs"
       - name: Verify lens prediction records and the timing report
         if: matrix.python == '3.12'
         run: |

@@ -681,6 +681,13 @@ timestamps and deterministic rendering leave the natural replay and full
 object-state questions open. Larger SDSS map renders measure one component
 and contribute no project votes.
 
+The [new aperture replay](benchmarks/development296/README.md) includes
+display percentiles on the same 35 blocks. The hosted comparison
+measured 1.131× over stock (95% interval 1.122–1.136×) with a stable
+stock control. Relative to Gaussian rendering alone the ratio was
+1.005× (0.997–1.007×). Both configurations include plotting and table
+output. The local repeat and Palomar detector previews add no votes.
+
 The [M17 reference preparation](workflow-notes/reproject-m17-preparation09.md)
 now retains the selected 29-unit source, a separate locked 44-distribution
 `uv` environment identity and a bounded metadata-extraction proposal. Thirteen

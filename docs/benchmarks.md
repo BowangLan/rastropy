@@ -3,6 +3,15 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Display intervals on full detector frames
+
+The [Palomar and Photutils experiment](benchmarks/development296/README.md)
+measures the complete aperture guide and an independent replica,
+contact sheets made from 1, 8 and 24 exposures, overscan correction and
+Astropy's full-resolution FITS-to-PNG converter. See the [timing tables](benchmarks/development296/REPORT.md),
+[rank selection proof obligations](benchmarks/development296/PROOF.md) and
+[example commands](image-limits.md).
+
 ## Strong lens predictions and cosmological sampling
 
 The [hierArc study](benchmarks/development295/README.md) times a

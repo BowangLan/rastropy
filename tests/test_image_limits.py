@@ -4,6 +4,7 @@ import inspect
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import Context, copy_context
+from itertools import product
 
 import numpy as np
 import pytest
@@ -177,6 +178,51 @@ def test_live_input_and_output_aliasing():
         assert bits(calculated) == bits(result)
 
 
+@pytest.mark.parametrize("failure", ["integer", "readonly", "shape"])
+def test_output_buffer_failure_and_recovery(failure):
+    data = np.arange(65536, dtype=">u2").reshape(256, 256)
+    original = bits(data)
+    interval = Percentile(95)
+
+    def exercise():
+        shape = (255, 256) if failure == "shape" else data.shape
+        out = np.full(shape, 17, dtype="i4" if failure == "integer" else "f4")
+        out.flags.writeable = failure != "readonly"
+        before = bits(out)
+        error = observe(lambda: interval(data, out=out))
+        assert error[0][0] is (TypeError if failure == "integer" else ValueError)
+        assert bits(out) == before
+        valid = np.zeros_like(data, dtype="f4")
+        assert interval(data, out=valid) is valid
+        assert bits(data) == original
+        return error, bits(valid)
+
+    expected = exercise()
+    with rt.capture_dispatch() as calls, rt.accelerate_image_limits():
+        assert exercise() == expected
+    assert calls[FAST] == 2
+
+
+@pytest.mark.parametrize("code", ["<f4", ">f4", "<f8", ">f8"])
+def test_unaligned_subnormal_limits_and_reversed_percentiles(code):
+    # A contiguous view can start on an odd byte. The ordering must work
+    # down to the smallest positive and negative subnormal for each width.
+    tiny = np.finfo(code).smallest_subnormal
+    frame = bytearray(1 + 65536 * np.dtype(code).itemsize)
+    data = np.ndarray((256, 256), buffer=frame, dtype=code, offset=1)
+    data[::2] = tiny
+    data[1::2] = -tiny
+    data[0, :2] = [np.nan, np.inf]
+    assert not data.flags.aligned
+    interval = Asymmetric(100, 0)
+    result, messages = compare(interval, data)
+    assert not messages
+    assert tuple(x[-1] for x in result) == (np.float64(tiny).tobytes(), np.float64(-tiny).tobytes())
+    interval.lower_percentile = 0
+    interval.upper_percentile = 100
+    assert compare(interval, data)[0] == result[::-1]
+
+
 def test_nesting_threads_overrides_and_exception_restoration(monkeypatch):
     a = np.arange(65536, dtype=np.uint16)
     interval = Percentile(90)
@@ -213,6 +259,38 @@ def test_malformed_native_requests():
         _native.image_limit_ranks(b[::2], "u1", True, [0.0, 1.0])
 
 
+def test_exhaustive_small_unsigned_rank_pairs():
+    # The native kernel accepts short buffers even though the public scope
+    # delegates those images. Include both endpoints and a repeated rank.
+    checked = 0
+    for n in range(1, 7):
+        for pixels in product((0, 1, 255), repeat=n):
+            data = np.array(pixels, dtype="u1")
+            ordered = sorted(pixels)
+            for q in ((0.0, 1.0), (0.5, 0.5), (0.75, 0.25), (0.99, 0.01)):
+                expected = []
+                for p in q:
+                    pos = int((n - 1) * p)
+                    expected.extend((ordered[pos], ordered[min(pos + 1, n - 1)]))
+                count, brackets = _native.image_limit_ranks(data, "u1", True, q)
+                assert count == n
+                assert list(brackets) == expected
+                checked += 1
+            assert data.tobytes() == bytes(pixels)
+    assert checked == 4368
+
+
+@pytest.mark.parametrize("code", ["<f4", ">f8"])
+def test_sparse_finite_sample_and_interpolation_boundaries(code):
+    rng = np.random.default_rng(20261217)
+    data = np.full(65536, np.nan, dtype=code)
+    for n in [*range(1, 17), 31, 32, 33, 255, 256, 257]:
+        data[:n] = rng.choice([-2.0, -0.25, 0.0, 1.0, 123.0], size=n)
+        rank = 100.0 * (n // 2) / max(1, n - 1)
+        compare(Asymmetric(np.nextafter(rank, 100.0), np.nextafter(rank, 0.0)), data)
+        compare(Asymmetric(99.5, 0.5), data)
+
+
 @pytest.mark.parametrize("n", [262143, 262144, 262145, 1048576])
 @pytest.mark.parametrize("code", ["<f8", ">f8"])
 def test_concentrated_float_keys(n, code):
@@ -231,3 +309,52 @@ def test_random_finite_keys_and_sentinels():
         a[:4] = [np.nextafter(0.0, 1.0), -np.inf, np.nan, 0]
         for low, high in ((0.0, 100.0), (5.25, 95), (90.75, 20.25)):
             compare(Asymmetric(low, high), a)
+
+
+@pytest.mark.parametrize("clip", [True, False])
+@pytest.mark.parametrize("initial", [None, -2.0])
+def test_image_normalize_callbacks_and_limit_reuse(clip, initial):
+    pytest.importorskip("matplotlib")
+    from astropy.visualization import ImageNormalize, SqrtStretch
+
+    data = np.linspace(-5, 9, 65536).reshape(256, 256)
+
+    def exercise():
+        changes = []
+        norm = ImageNormalize(
+            interval=Percentile(95), stretch=SqrtStretch(), vmin=initial, clip=clip
+        )
+        norm.callbacks.connect("changed", lambda: changes.append((norm.vmin, norm.vmax)))
+        norm.autoscale_None(data)
+        first = norm(data)
+        norm.autoscale_None(data * 10)
+        second = norm(data * 10)
+        norm.vmax = None
+        norm.autoscale_None(data + 5)
+        return changes, bits(first.data), bits(first.mask), bits(second.data), bits(second.mask)
+
+    expected = exercise()
+    with rt.capture_dispatch() as calls, rt.accelerate_image_limits():
+        assert exercise() == expected
+    assert len(expected[0]) == (4 if initial is None else 3)
+    assert calls[FAST] == 2
+
+
+def test_replacement_owner_survives_scope_exit():
+    original = Asymmetric.get_limits
+    data = np.arange(65536)
+    interval = Percentile(90)
+
+    def replacement(self, values):
+        return (10, 20)
+
+    try:
+        with rt.accelerate_image_limits():
+            retained = interval.get_limits
+            Asymmetric.get_limits = replacement
+            with rt.capture_dispatch() as calls:
+                assert retained(data) == original(interval, data)
+            assert not calls
+        assert interval.get_limits(data) == (10, 20)
+    finally:
+        Asymmetric.get_limits = original

@@ -19,6 +19,15 @@ scopes relevant to your script. Each retains its own requirements for
 dependencies, Python, array layouts, threading, state and supported
 inputs. Selecting a scope can increase startup time on short jobs.
 
+For [CCD previews](image-limits.md), the FITS scope reads each image
+and the display scope computes percentile limits on the full detector.
+The [example](../examples/ccd_previews.py) needs Matplotlib and Pillow.
+It writes a new file and prints the limits for each input.
+
+```sh
+uv run --with matplotlib --with pillow python -m rastropy --scope fits --scope image-limits --audit examples/ccd_previews.py sheet.png science1.fits science2.fits
+```
+
 For [Kepler-69 change points](benchmarks/development294/README.md),
 the script reads chronological FITS quarters and writes an ECSV file
 of block boundaries. Supply a fresh output filename.

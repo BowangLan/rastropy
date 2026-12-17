@@ -1,0 +1,196 @@
+{
+  "reason": "Stock warm-up compared live limit tuples to JSON lists. No detector timing round was scored.",
+  "revision": "95d5b221af51bbad8a60aad6aac8add8d373e897",
+  "traceback": [
+    "  File \"docs/benchmarks/development296/run.py\", line 176, in <module>",
+    "    main(sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve(), *sys.argv[4:])",
+    "  File \"docs/benchmarks/development296/run.py\", line 164, in main",
+    "    check(task, name, row, expected, False)",
+    "  File \"docs/benchmarks/development296/study.py\", line 80, in check",
+    "    require(",
+    "  File \"docs/benchmarks/development275/schedule.py\", line 20, in require",
+    "    raise ValueError(message)",
+    "ValueError: parity"
+  ],
+  "visits": {
+    "control": {
+      "identity": {
+        "affinity": [
+          0
+        ],
+        "binary": "fa534f73b1a8ec522ef27b29abe34fea1c188e9b6a6c8b2aeafe4b70109f7ce3",
+        "versions": {
+          "astropy": "7.2.4",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.5",
+          "photutils": "3.1.1",
+          "pillow": "13.0.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "row": {
+        "arm": "control",
+        "audit": true,
+        "calls": {},
+        "cpu": 481378243,
+        "inner": 426939730,
+        "output": {
+          "cuts": [
+            [
+              1111.0,
+              5758.0
+            ]
+          ],
+          "dimensions": [
+            260,
+            516
+          ],
+          "mode": "L",
+          "pixels": "9cd73ab89109f6517c00c6c69605ec85d3ec029d76ba4ecd5119e9843d414163",
+          "png": "134be4dc8171522634d657d3d693c65a1426c720545875618fe2fe8c51ed131d"
+        },
+        "restored": true,
+        "rss": 144596,
+        "task": "medium",
+        "wall": 1403186865,
+        "warnings": []
+      }
+    },
+    "current": {
+      "identity": {
+        "affinity": [
+          0
+        ],
+        "binary": "fa534f73b1a8ec522ef27b29abe34fea1c188e9b6a6c8b2aeafe4b70109f7ce3",
+        "versions": {
+          "astropy": "7.2.4",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.5",
+          "photutils": "3.1.1",
+          "pillow": "13.0.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "row": {
+        "arm": "current",
+        "audit": true,
+        "calls": {
+          "fits.header:rust:card images": 1,
+          "fits.scale:rust:private read": 1,
+          "visualization.AsymmetricPercentileInterval.get_limits:rust:": 1
+        },
+        "cpu": 212614882,
+        "inner": 15207303,
+        "output": {
+          "cuts": [
+            [
+              1111.0,
+              5758.0
+            ]
+          ],
+          "dimensions": [
+            260,
+            516
+          ],
+          "mode": "L",
+          "pixels": "9cd73ab89109f6517c00c6c69605ec85d3ec029d76ba4ecd5119e9843d414163",
+          "png": "134be4dc8171522634d657d3d693c65a1426c720545875618fe2fe8c51ed131d"
+        },
+        "restored": true,
+        "rss": 136936,
+        "task": "medium",
+        "wall": 268209116,
+        "warnings": []
+      }
+    },
+    "previous": {
+      "identity": {
+        "affinity": [
+          0
+        ],
+        "binary": "fa534f73b1a8ec522ef27b29abe34fea1c188e9b6a6c8b2aeafe4b70109f7ce3",
+        "versions": {
+          "astropy": "7.2.4",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.5",
+          "photutils": "3.1.1",
+          "pillow": "13.0.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "row": {
+        "arm": "previous",
+        "audit": true,
+        "calls": {
+          "fits.header:rust:card images": 1,
+          "fits.scale:rust:private read": 1
+        },
+        "cpu": 396174086,
+        "inner": 441303860,
+        "output": {
+          "cuts": [
+            [
+              1111.0,
+              5758.0
+            ]
+          ],
+          "dimensions": [
+            260,
+            516
+          ],
+          "mode": "L",
+          "pixels": "9cd73ab89109f6517c00c6c69605ec85d3ec029d76ba4ecd5119e9843d414163",
+          "png": "134be4dc8171522634d657d3d693c65a1426c720545875618fe2fe8c51ed131d"
+        },
+        "restored": true,
+        "rss": 169060,
+        "task": "medium",
+        "wall": 746539824,
+        "warnings": []
+      }
+    },
+    "stock": {
+      "identity": {
+        "affinity": [
+          0
+        ],
+        "binary": "fa534f73b1a8ec522ef27b29abe34fea1c188e9b6a6c8b2aeafe4b70109f7ce3",
+        "versions": {
+          "astropy": "7.2.4",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.5",
+          "photutils": "3.1.1",
+          "pillow": "13.0.0",
+          "scipy": "1.18.1"
+        }
+      },
+      "row": {
+        "arm": "stock",
+        "audit": true,
+        "calls": {},
+        "cpu": 1012534433,
+        "inner": 185039751,
+        "output": {
+          "cuts": [
+            [
+              1111.0,
+              5758.0
+            ]
+          ],
+          "dimensions": [
+            260,
+            516
+          ],
+          "mode": "L",
+          "pixels": "9cd73ab89109f6517c00c6c69605ec85d3ec029d76ba4ecd5119e9843d414163",
+          "png": "134be4dc8171522634d657d3d693c65a1426c720545875618fe2fe8c51ed131d"
+        },
+        "restored": true,
+        "rss": 155468,
+        "task": "medium",
+        "wall": 1975494210,
+        "warnings": []
+      }
+    }
+  }
+}

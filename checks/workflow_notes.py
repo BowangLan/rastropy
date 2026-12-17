@@ -37,6 +37,13 @@ def links(tracked):
         DOCS / "gaussians.md",
         BENCH / "development266/README.md",
         BENCH / "development266/REPORT.md",
+        DOCS / "image-limits.md",
+        BENCH / "development296/README.md",
+        BENCH / "development296/METHOD.md",
+        BENCH / "development296/PROOF.md",
+        BENCH / "development296/REPORT.md",
+        BENCH / "development296/CONFIRMATION.md",
+        BENCH / "development296/HOSTED.md",
         DOCS / "ccdproc-spatial.md",
         BENCH / "development267/README.md",
         BENCH / "development267/REPORT.md",
@@ -196,6 +203,7 @@ def reports(tracked):
     edition = next(item for item in editions if item["file"] == "project-results.json")
     photo = next(p for p in projects if p["project"] == "photutils")
     check_aperture(tracked, edition["aperture"], photo)
+    check_display(tracked, edition["display"], photo)
     ccd = next(p for p in projects if p["project"] == "ccdproc")
     selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
@@ -858,6 +866,59 @@ def check_aperture(tracked, edition, photo):
     check(abs(a / b - 1) > 0.05 and item["aa_screen"] == "failed", "aperture stability")
     check(item["performance_verdict"] == result["verdict"] == "inconclusive", "aperture verdict")
     check(recipe["project_votes"] == 0 and not photo["qualified_100x_vote"], "aperture vote")
+
+
+def check_display(tracked, edition, photo):
+    """Only the hosted Photutils replay counts toward the selected project."""
+    from statistics import median
+
+    result = photo["display"]
+    path = BENCH / "development296/guide.json"
+    check(path in tracked and ROOT / result["path"] == path, "display path")
+    check(sha(path) == edition["hosted"], "guide pin")
+    replica = path.with_name("replica.json")
+    check(replica in tracked and sha(replica) == edition["replica"], "local guide pin")
+    run = load(path)
+    old = load(ROOT / photo["controlled_replay"]["measurements"])
+    (guide,) = [v for v in old["records"] if v["case"] == "photutils_aperture"]
+    check(run["inputs"] == {"aperture.rst": guide["fixture"]["guide_sha256"]}, "guide source")
+    check(run["host"]["revision"] == result["revision"], "guide revision")
+    calls = run["audit"]["current"]["calls"]
+    check(
+        calls["photutils.datasets.make_model_image:rust:ordered Gaussian stamps"] == 2,
+        "guide image count",
+    )
+    check(
+        calls["visualization.AsymmetricPercentileInterval.get_limits:rust:"] == 1,
+        "guide percentile count",
+    )
+    ref = run["audit"]["stock"]["output"]
+    check(len(ref) == 28 and ref == load(replica)["audit"]["stock"]["output"], "render match")
+    warm, *rounds = run["rounds"]
+    check(len(rounds) == result["rounds"] == 20, "display rounds")
+    times = {k: [] for k in ("stock", "control", "previous", "current")}
+    for group in ({"entries": run["audit"]}, warm, *rounds):
+        check(group["entries"].keys() == times.keys(), "display configurations")
+        for row in group["entries"].values():
+            check(
+                row["output"] == ref and row["restored"] and not row["warnings"], "display parity"
+            )
+    for group in rounds:
+        for arm, row in group["entries"].items():
+            times[arm].append(row["wall"])
+    check(
+        result["median_elapsed_s"] == {k: median(v) / 1e9 for k, v in times.items()},
+        "display times",
+    )
+    for a, b in (("stock", "current"), ("previous", "current"), ("stock", "control")):
+        ratio = median(x / y for x, y in zip(times[a], times[b], strict=True))
+        check(result["median_paired_ratio"][a + "_" + b] == ratio, "display ratios")
+    check(
+        result["median_paired_ratio"]["stock_current"] < 100
+        and not photo["qualified_100x_vote"]
+        and not result["full_state_proven"],
+        "display vote",
+    )
 
 
 def calls():

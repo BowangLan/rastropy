@@ -14,9 +14,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "All 35 original units executed, including the independent plot with four file renders, with fixed datetime and rendering inputs.",
-      "parity": "All 28 controlled observations agree. Natural date and artifact differences remain in the earlier experiment. Full object state remains unverified.",
-      "native_dispatch": "Two ordered Gaussian catalog renders per candidate call.",
-      "end_to_end_speed": "Inconclusive. The two stock medians failed the 5% stability screen.",
+      "parity": "All 28 fields match within and across the two controlled display jobs. Full object state is unverified. The first uncontrolled run preserves its natural time and artifact differences.",
+      "native_dispatch": "Each display audit with both scopes recorded two ordered Gaussian catalog renders and one exact percentile interval.",
+      "end_to_end_speed": "The hosted 35-block replay measured 1.131× over stock [1.122, 1.136] with a stable control. Compared with Gaussian rendering alone the ratio was 1.005× [0.997, 1.007]. The local repeat and previous study had unstable controls. Detector tasks carry no extra votes.",
       "qualified_100x_vote": false,
       "historical_uncontrolled": {
         "scientific_execution": "all35 selected source units executed; both reference and candidate; preserved0.6 profile",
@@ -34,6 +34,23 @@
         "aa_ratio": 0.9086784192445528,
         "speedup": 1.1616647190127878,
         "verdict": "inconclusive"
+      },
+      "display": {
+        "path": "docs/benchmarks/development296/guide.json",
+        "revision": "95d5b221af51bbad8a60aad6aac8add8d373e897",
+        "rounds": 20,
+        "full_state_proven": false,
+        "median_elapsed_s": {
+          "control": 0.470787121,
+          "current": 0.4175630685,
+          "previous": 0.417050917,
+          "stock": 0.470280478
+        },
+        "median_paired_ratio": {
+          "stock_current": 1.1312079779778377,
+          "previous_current": 1.0052877213763711,
+          "stock_control": 0.9982936017377816
+        }
       }
     },
     {

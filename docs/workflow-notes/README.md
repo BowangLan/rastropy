@@ -38,10 +38,13 @@ The [stock replays](../benchmarks/development281/README.md#reproducibility-acros
 check how the log probabilities vary across machines. Supplemental
 catalog calculations and repeated notebook runs add no project votes.
 
-The Photutils entry retains the original uncontrolled result and adds a
-[controlled 35-block replay](../benchmarks/development266/README.md). Its
-timing remains inconclusive. The index also pins the [paired samples and
-output hashes](../benchmarks/development266/measurements.json).
+The Photutils entry preserves the original uncontrolled result and the
+[inconclusive 35-block replay](../benchmarks/development266/README.md).
+The [follow-up](../benchmarks/development296/README.md) measures both
+Gaussian rendering and display percentiles. The index pins the
+[hosted timing](../benchmarks/development296/guide.json) and
+[local repeat](../benchmarks/development296/replica.json). Only the
+hosted result contributes to the existing project entry.
 
 The CCDProc entry retains the previous dispatch and adds two series
 of the [31-statement reduction guide](../benchmarks/development267/README.md).

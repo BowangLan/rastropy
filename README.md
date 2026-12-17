@@ -282,9 +282,20 @@ batches Gaussian sources while preserving catalog order. An [SDSS density
 map](docs/benchmarks/development266/REPORT.md) with 8,192 sources took
 4.70 s with stock Photutils and 19.17 ms with the scope. The full
 105,783-source map ran 110.70× faster and used an extra 85.4 MiB of
-peak process memory. The complete
-[aperture guide](docs/benchmarks/development266/README.md) also measures
-photometry and four file renders. Its timing was inconclusive.
+peak process memory. The first [aperture guide](docs/benchmarks/development266/README.md)
+timing was inconclusive. A [follow-up](docs/benchmarks/development296/README.md)
+with 20 balanced rounds measured 1.131× over stock for the complete guide
+including photometry and four file renders. The additional percentile
+scope had no conclusive effect on that small image.
+
+For detector images, use [`--scope image-limits`](docs/image-limits.md)
+with Astropy's `PercentileInterval`, `AsymmetricPercentileInterval` or
+`simple_norm`. The [CCD preview example](examples/ccd_previews.py)
+computes the cuts on every pixel before generating thumbnails.
+On [24 Palomar exposures](docs/benchmarks/development296/HOSTED.md),
+the FITS and display scopes reduced median contact sheet time from
+2.13 s to 0.56 s on a hosted CPU. The [local timings](docs/benchmarks/development296/REPORT.md)
+had unstable stock controls.
 
 For repeated [flat cosmology construction](docs/cosmology.md#constructing-many-flat-models),
 use `--scope flat-models`. Add [`--scope hubble-scales`](docs/cosmology.md#lazy-hubble-quantities)
