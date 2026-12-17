@@ -668,6 +668,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(time_scale::exposure_values, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::mjd_parts, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::mjd_values, module)?)?;
+    module.add_function(wrap_pyfunction!(time_scale::julian::julian_parse, module)?)?;
+    module.add_function(wrap_pyfunction!(time_scale::julian::julian_render, module)?)?;
     module.add_function(wrap_pyfunction!(time_scale::day_parts, module)?)?;
     module.add_function(wrap_pyfunction!(
         time_scale::arithmetic::day_scalar,

@@ -476,8 +476,8 @@ class Time(_Time):
 
     @_wraps(_Time.to_value)
     def to_value(self, format, subfmt="*"):
-        if type(self) is Time and type(format) is str and format == "mjd":
-            result = _scales.mjd_output(self, subfmt)
+        if type(self) is Time and type(format) is str and format in ("mjd", "jd"):
+            result = _scales.julian_output(self, format, subfmt)
             if result is not None:
                 return result
         return super().to_value(format, subfmt)

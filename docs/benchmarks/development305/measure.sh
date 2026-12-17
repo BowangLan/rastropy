@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+study=docs/benchmarks/development305
+task=$1
+out=$(realpath -m "$2")
+unset PYTHONOPTIMIZE PYTHONPATH RASTROPY_DISABLE_ACCELERATION UV_PROJECT_ENVIRONMENT PYO3_PYTHON
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1 PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+export MPLCONFIGDIR="$out/mpl"
+git diff --exit-code HEAD -- src rust build.rs Cargo.toml Cargo.lock uv.lock pyproject.toml "$study" examples/julian_dates.py
+mkdir -p "$out"
+test ! -e "$out/site"
+
+archive=573979ccfd47d451c4e2d722a2e37d422617586b
+if ! git cat-file -e "$archive^{commit}" 2>/dev/null; then
+    git fetch --no-tags --depth=1 https://github.com/BowangLan/rastropy.git "$archive"
+fi
+git cat-file blob "$archive:mjd.gz" > "$out/mjd.gz"
+UV_PROJECT_ENVIRONMENT="$out/tools" uv sync --locked --no-install-project --python 3.12.16
+py="$out/tools/bin/python"
+"$out/tools/bin/maturin" build --release --locked --interpreter "$py" --out "$out/wheels"
+uv pip install --no-deps --target "$out/site" --link-mode copy "$out"/wheels/*.whl
+cmp "$out/site/rastropy/"*.so <(unzip -p "$out/wheels/"*.whl 'rastropy/*.so')
+for f in _config _compat __init__ time/__init__ time/_scales time/_julian; do
+    cmp "$out/site/rastropy/$f.py" "src/rastropy/$f.py"
+done
+cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
+export PYTHONPATH="$out/site:$root"
+exec taskset -c "$cpu" "$py" -Bs "$study/run.py" "$out" "$task"

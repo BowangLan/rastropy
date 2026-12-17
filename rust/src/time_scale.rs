@@ -10,6 +10,7 @@ use std::collections::HashMap;
 
 type Pair<'py> = (Bound<'py, PyArrayDyn<f64>>, Bound<'py, PyArrayDyn<f64>>);
 pub(crate) mod arithmetic;
+pub(crate) mod julian;
 
 const MAX: usize = 1 << 26;
 const TT: f64 = 32.184 / 86400.0;

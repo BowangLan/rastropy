@@ -229,6 +229,8 @@ def native_cases():
         (_native.exposure_values, [np.arange(256, dtype="u2"), jd1, jd2, jd2]),
         (_native.mjd_parts, [jd1]),
         (_native.mjd_values, [jd1, jd2]),
+        (_native.julian_parse, [jd1.view("u1").reshape(-1, 8), False, False]),
+        (_native.julian_render, [jd1, jd2, True, False]),
         (_native.sparse_radius_pairs, [np.repeat(x, 3), np.repeat(x, 3), x * 0.001, ids, True]),
         (_native.sky_collect, [[], (), 0]),
         (_native.sky_degree_words, [x.view("u8"), x.view("u8"), False]),

@@ -16,6 +16,8 @@ from astropy.utils import iers
 from rastropy import _native
 from rastropy._config import acceleration_enabled, record_dispatch
 
+from . import _julian
+
 _ORIGINAL = Time._set_scale
 _OPERATORS = (Time.__add__, Time.__sub__)
 _DELTA = (TimeDelta.__new__, TimeDelta.__init__, TimeDelta._get_time_fmt)
@@ -200,18 +202,19 @@ def _format_split():
 def julian_input(a, b, name, scale, precision, in_subfmt, out_subfmt, mask):
     """Normal single-column JD/MJD input after Astropy's array and mask handling."""
     owner = _OWNER.get()
+    text = type(a) is np.ndarray and a.dtype.kind in "SU"
     if (
         type(name) is not str
         or name not in ("jd", "mjd")
         or b is not None
         or mask is not False
-        or not _batch(a)
+        or (text and not (1 <= a.ndim <= 6 and a.size >= _MIN))
+        or (not text and not _batch(a))
         or (scale is not None and (type(scale) is not str or scale not in formats.TIME_SCALES))
         or (precision is not None and (type(precision) is not int or not 0 <= precision <= 9))
         or type(in_subfmt) is not str
         or type(out_subfmt) is not str
-        or in_subfmt != "*"
-        or out_subfmt != "*"
+        or (not text and (in_subfmt != "*" or out_subfmt != "*"))
         or not _enabled()
         or (
             Time._get_time_fmt is not _GET_FORMAT
@@ -227,6 +230,15 @@ def julian_input(a, b, name, scale, precision, in_subfmt, out_subfmt, mask):
     current = (cls._check_val_type, cls._check_scale, cls.set_jds, cls.subfmts)
     if any(x is not y for x, y in zip(current, _JULIAN_METHODS[cls], strict=True)):
         return None
+    if text:
+        if getattr(cls._select_subfmts, "__func__", None) is not _SELECT:
+            return None
+        parts = _julian.parts(a, name, in_subfmt, out_subfmt)
+        if parts is None:
+            return None
+        result = cls(*parts, scale, precision, in_subfmt, out_subfmt, from_jd=True)
+        record_dispatch("time.input", "rust", name + ".text")
+        return result
     if (
         name == "mjd"
         and _MJD_PARTS is not None
@@ -253,10 +265,18 @@ def julian_input(a, b, name, scale, precision, in_subfmt, out_subfmt, mask):
     return result
 
 
-def mjd_output(obj, subfmt):
-    """Match the float MJD branch of TimeBase.to_value, including cache keys."""
+def julian_output(obj, name, subfmt):
+    """Match text JD/MJD and float MJD in TimeBase.to_value, including cache keys."""
+    if (
+        name == "jd"
+        and subfmt is not None
+        and type(subfmt) is str
+        and subfmt not in ("str", "bytes")
+    ):
+        return None
     source = vars(obj).get("_time")
-    cls = _FORMATS["mjd"]
+    cls = _FORMATS[name]
+    method = _MJD_METHOD if name == "mjd" else _NUMERIC_METHOD
     owner = _OWNER.get()
     if (
         _MJD_VALUES is None
@@ -273,10 +293,10 @@ def mjd_output(obj, subfmt):
         or "to_value" in vars(source)
         or type(obj.format) is not str
         or Time.FORMATS.get(obj.format) is not type(source)
-        or Time.FORMATS.get("mjd") is not cls
-        or cls is not formats.TimeMJD
-        or cls.to_value is not _MJD_METHOD
-        or getattr(vars(cls).get("value"), "fget", None) is not _MJD_METHOD
+        or Time.FORMATS.get(name) is not cls
+        or cls is not (formats.TimeMJD if name == "mjd" else formats.TimeJD)
+        or cls.to_value is not method
+        or getattr(cls.value, "fget", None) is not method
         or formats.TimeNumeric.to_value is not _NUMERIC_METHOD
         or cls.subfmts is not _JULIAN_METHODS[cls][3]
         or getattr(cls._select_subfmts, "__func__", None) is not _SELECT
@@ -289,24 +309,29 @@ def mjd_output(obj, subfmt):
         subfmt = obj.out_subfmt
         if type(subfmt) is not str:
             return None
-        if obj.format != "mjd":
+        if obj.format != name:
             subfmt = cls._get_allowed_subfmt(subfmt)
-    if subfmt not in ("*", "float"):
+    text = subfmt in ("str", "bytes")
+    if text and (
+        hasattr(cls, "unit") or "unit" in vars(source) or "_select_subfmts" in vars(source)
+    ):
+        return None
+    if not text and (name != "mjd" or subfmt not in ("*", "float")):
         return None
     cache = obj.cache["format"]
-    key = ("mjd", subfmt, core.conf.masked_array_type)
+    key = (name, subfmt, core.conf.masked_array_type)
     cached = cache.get(key)
     if cached is not None:
         return cached
-    result = _MJD_VALUES(a, b)
+    result = _julian.render(a, b, name, subfmt) if text else _MJD_VALUES(a, b)
     if result is None:
         return None
     # Cross-format access links the source to a temporary replica even
     # when no computation on that replica is necessary.
-    tm = obj if obj.format == "mjd" else obj.replicate(format="mjd")
+    tm = obj if obj.format == name else obj.replicate(format=name)
     value = tm._shaped_like_input(result)
     cache[key] = value
-    record_dispatch("time.output", "rust", "mjd")
+    record_dispatch("time.output", "rust", name + ".text" if text else name)
     return value
 
 
@@ -847,10 +872,10 @@ def scope():
         if (
             type(self) is Time
             and type(format) is str
-            and format == "mjd"
+            and format in ("mjd", "jd")
             and _active_split() is split
         ):
-            result = mjd_output(self, subfmt)
+            result = julian_output(self, format, subfmt)
             if result is not None:
                 return result
         return _TO_VALUE(self, format, subfmt)
