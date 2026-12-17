@@ -2,13 +2,56 @@
 
 # Rastropy
 
-Rastropy accelerates selected Astropy operations with Rust, PyO3 and NumPy.
-It retains Astropy classes and methods where possible and delegates unsupported
-inputs to the installed Astropy. This is an experimental package. **The goal
-of 100× faster execution for 90% of astronomy workflows remains unproven.**
-One of the [ten selected workflows](docs/workflow-mix.md) has cleared the
-100× threshold on one CPU, a three-lens cosmology notebook. The selection
-gives each project equal weight. Actual usage frequencies are unknown.
+Rastropy runs selected Astropy operations in Rust through PyO3 and NumPy.
+Keep your Astropy imports and wrap the calls you want to accelerate in
+a `with` block. Unsupported inputs go to the installed Astropy.
+
+[Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
+
+## Astropy vs. Rastropy
+
+For a TESS image header, `WCS(header)` took **8.286 ms with Astropy**
+and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
+distortion coefficients. Astropy still constructs the sky projection.
+
+```python
+from astropy.wcs import WCS
+import rastropy
+
+# Use the same astropy.io.fits.Header for both calls.
+original = WCS(header)                  # Stock Astropy
+with rastropy.accelerate_wcs_headers():
+    accelerated = WCS(header)           # Same call with Rastropy
+```
+
+**Shorter bars mean less time.** Compare the two bars within each row.
+The last two rows show the same 1,048,576 simulated timestamps in different
+orders. Shuffling them makes Rastropy fall back to Astropy.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
+  <img src="assets/method-timings.svg" alt="Paired speedups over stock Astropy. TESS WCS 10.23×, Kepler indexed lookup 245.96×, NANOGrav date conversion 116.74×, SDSS jackknife mean 519.20×, ordered TimeSeries 5.45× and shuffled TimeSeries 1.00× with no clear gain.">
+</picture>
+
+### How much faster is the whole job?
+
+A Kepler lookup ran **245.96×** as fast on an existing index. Reading
+17 FITS files, building the series, retrieving the events and writing
+ECSV ran **19.73×** as fast. Each job below includes local file I/O.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/file-timings-mobile.svg">
+  <img src="assets/file-timings.svg" alt="File-to-file speedups over stock Astropy. TESS sky footprints 2.73×, Kepler event selection 19.73×, NANOGrav date conversion 55.00× and SDSS jackknife estimates 42.75×.">
+</picture>
+
+Each speedup is the median of paired runs after warm-up on one CPU.
+The [benchmark guide](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
+links the calls, input sizes, measured revisions and confidence intervals.
+
+Rastropy is experimental. **One of the [ten selected project workflows](docs/workflow-mix.md)
+has cleared 100× on one CPU**, a three-lens cosmology notebook. The examples
+above are separate measurements. The projects have equal weight and actual
+usage frequencies are unknown. The 100× goal for 90% of workflows remains unproven.
 
 ## Install with uv
 

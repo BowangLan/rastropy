@@ -3,6 +3,87 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Astropy methods and Rastropy scopes
+
+Use the same input and the same Astropy import for both runs. The second
+call below uses Rust to locate exact matches in an existing index. Astropy
+still selects and returns the rows.
+
+```python
+from astropy.time import Time
+from astropy.timeseries import TimeSeries
+import rastropy as rt
+
+t = Time([59000, 59001, 59001, 59002], format="mjd", scale="tdb")
+series = TimeSeries(time=t, data={"flux": [1., 3., 2., 4.]})
+keys = [t[3], t[1]]
+
+original = series.loc[keys]
+with rt.accelerate_index_lookup(), rt.capture_dispatch() as calls:
+    accelerated = series.loc[keys]
+assert list(original["flux"]) == list(accelerated["flux"]) == [4., 3., 2.]
+print(calls)
+```
+
+`capture_dispatch()` makes it possible to check which implementation ran.
+The [Kepler example](../examples/kepler_time_lookup.py) uses survey files.
+The same pattern works with these other scopes. Use functions such as
+`stats.jackknife_stats` through their module inside the scope so an earlier
+local import does not bypass the replacement.
+
+| Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
+|---|---|---|
+| `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
+| `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
+| `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
+| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
+| `TimeSeries(time=t)` | [`accelerate_time_order()`](benchmarks/development303/ORDER.md) | Check chronological order to avoid sorting |
+
+### In-memory operations
+
+The links in both tables lead to the measurements behind the
+[README charts](../README.md#astropy-vs-rastropy). Times are medians per
+operation in milliseconds. The final column gives the median paired
+speedup and its 95% bootstrap interval.
+
+| Input and operation | Astropy (ms) | Rastropy (ms) | Speedup [95% interval] |
+|---|---:|---:|---:|
+| [TESS · one TAN-SIP header](benchmarks/development304/REPORT.md#time-per-constructor) | 8.286 | 0.807 | 10.230× [10.064, 10.308] |
+| [Kepler · 2,088 event times](benchmarks/development303/REPORT.md#retrieval-and-export) | 2,615.776 | 10.636 | 245.964× [231.240, 273.547] |
+| [NANOGrav · 829,357 MJD byte strings to JD](benchmarks/development305/REPORT.md#direct-numpy-output) | 2,976.780 | 25.522 | 116.738× [115.242, 117.973] |
+| [SDSS · jackknife mean of 7,441 residuals](benchmarks/development309/REPORT.md#mean) | 123.846 | 0.238 | 519.199× [513.383, 538.657] |
+| [TimeSeries · 1,048,576 ordered simulated times](benchmarks/development303/REPORT.md#time-per-constructor) | 126.797 | 23.312 | 5.449× [5.415, 5.462] |
+| [TimeSeries · the same times shuffled](benchmarks/development303/REPORT.md#time-per-constructor) | 183.858 | 184.066 | 0.999× [0.993, 1.003] |
+
+The shuffled data triggers Astropy's sort. The interval spans 1× and the
+timing difference is inconclusive.
+
+### How much of the gain survives file I/O?
+
+| Complete local job | Astropy (ms) | Rastropy (ms) | Speedup [95% interval] |
+|---|---:|---:|---:|
+| [TESS · ten FITS images to 80 sky corners](benchmarks/development304/REPORT.md#time-per-complete-operation) | 164.655 | 60.184 | 2.733× [2.728, 2.749] |
+| [Kepler · 17 FITS files to event ECSV](benchmarks/development303/REPORT.md#retrieval-and-export) | 1,955.276 | 98.983 | 19.730× [19.212, 20.240] |
+| [NANOGrav · 829,357 dates in ASCII files](benchmarks/development305/REPORT.md#direct-numpy-output) | 3,663.042 | 66.551 | 55.002× [54.702, 55.401] |
+| [SDSS · 283,225 spectra in 199 bins](benchmarks/development309/REPORT.md#fits-through-ecsv) | 20,289.014 | 474.761 | 42.747× [41.837, 43.321] |
+
+TESS reads the headers and skips the image pixels. Kepler includes
+building the series and event list. If the flags already identify the
+rows, direct masking was faster still at 76 ms versus 99 ms with scoped
+lookup. SDSS reads the full 546,856-row catalog and estimates a mean,
+median and standard deviation in each retained bin before writing ECSV.
+
+These are warm runs on one logical CPU per benchmark. SDSS used eight
+paired rounds and the others used twelve. Ratios are computed within
+rounds before taking the median, so dividing the displayed times can
+give a slightly different answer. Studies used different runners and
+source revisions. Compare each row against its own baseline. The rows
+add no votes to the [ten-project comparison](workflow-mix.md).
+
+Rebuild the figures from the saved rounds with
+`uv run --locked python scripts/benchmark_charts.py`.
+Use `--check` to verify them without changing any files.
+
 ## Jackknife uncertainty estimates
 
 The [SDSS study](benchmarks/development309/README.md) compares a

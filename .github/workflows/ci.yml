@@ -21,6 +21,11 @@ jobs:
         run: uv run --locked --no-sync python -I -B docs/benchmarks/development285/qualification.py --large
       # Archived experiment sources retain their original bytes and diagnostics.
       - run: uv run --no-sync ruff check src tests benchmarks checks docs/generate_report.py docs/scan_cosmology.py docs/verify_release.py
+      - name: Verify README charts and timing tables against saved paired rounds
+        if: matrix.python == '3.12'
+        run: |
+          uv run --locked --no-sync ruff check scripts/benchmark_charts.py
+          uv run --locked --no-sync python scripts/benchmark_charts.py --check
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short
