@@ -19,6 +19,7 @@ mod epoch_rows;
 mod event_blocks;
 mod flat_distance;
 mod flat_model;
+mod image_limits;
 mod interpolate;
 mod lensing_kde;
 mod measure_blocks;
@@ -705,6 +706,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
+    module.add_function(wrap_pyfunction!(image_limits::image_limit_ranks, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lens_predictions, module)?)?;
     module.add_function(wrap_pyfunction!(lensing_kde::lensing_kde, module)?)?;
     module.add_function(wrap_pyfunction!(

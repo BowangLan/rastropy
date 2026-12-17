@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_gaussians",
     "accelerate_geometry",
     "accelerate_hubble_scales",
+    "accelerate_image_limits",
     "accelerate_lensing",
     "accelerate_lensing_distances",
     "accelerate_lens_predictions",
@@ -473,6 +474,13 @@ def accelerate_gammapy_sensitivity():
 def accelerate_lensing_distances():
     """Accelerate scalar angular diameter queries on lenstronomy flat distance grids."""
     from ._lensing_distances import scope
+
+    return scope()
+
+
+def accelerate_image_limits():
+    """Compute exact display percentiles for Astropy visualization intervals."""
+    from ._image_limits import scope
 
     return scope()
 
