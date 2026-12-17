@@ -140,6 +140,25 @@ def native_cases():
         (_native.flat_distance_grid, [np.linspace(0, 1, 32), 0.3, 0.7, None]),
         (_native.lensing_distance, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7]),
         (_native.lens_predictions, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7, 0.1]),
+        (
+            _native.ensemble_grids,
+            [
+                np.linspace(0, 1, 32),
+                np.array([[70.0, 0.3]]),
+                np.array([[0.3, 0.7, 0.1]]),
+                _native.LensWorkers(1),
+            ],
+        ),
+        (
+            _native.ensemble_density,
+            [
+                np.ones((128, 2)),
+                np.ones(128) / 128,
+                np.ones((3, 2)),
+                [1.0, 1.0],
+                _native.LensWorkers(1),
+            ],
+        ),
         (_native.image_limit_ranks, [np.arange(32, dtype="u1"), "u2", True, [0.1, 0.9]]),
         (_native.lensing_samples_match, [np.zeros((2, 128), np.uint8), bytes(256)]),
         (_native.asimov_counts, [np.ones(8), np.ones(8), np.ones(2), 1.25]),
@@ -454,6 +473,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
     assert covered == exported - {
         "build_info",
         "day_scalar",  # Three floats and an operation code.
+        "LensWorkers",  # Only the worker count.
         "UnitNamespace",  # Only accepts dicts, as checked below.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.

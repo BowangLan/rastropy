@@ -55,7 +55,7 @@ fn evaluate(x: &[f64], y: &[f64], a: f64, b: f64) -> Option<f64> {
     Some(dc / (1.0 + b))
 }
 
-fn predict(
+pub(crate) fn predict(
     x: &[f64],
     y: &[f64],
     lens: f64,

@@ -22,6 +22,7 @@ ryu = "1.0"
 itoa = "1.0"
 snap = "=1.1.2"
 parquet-format-safe = "=0.2.4"
+rayon-core = "=1.12.1"
 
 [profile.release]
 lto = "thin"

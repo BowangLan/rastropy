@@ -4,18 +4,19 @@ use numpy::{PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMe
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
-fn density(points: &[f64], weights: &[f64], query: [f64; 2], diag: [f64; 2]) -> Option<f64> {
-    if points.len() != 2 * weights.len()
-        || !diag.iter().all(|x| (1e-12..=1e12).contains(x))
-        || !query.iter().all(|v| v.abs() <= 1e60)
-    {
-        return None;
-    }
+pub(crate) fn ordered_sum<const VALIDATED: bool>(
+    points: &[f64],
+    weights: &[f64],
+    query: [f64; 2],
+    diag: [f64; 2],
+) -> Option<f64> {
     // Divide sequentially, just as in the two-dimensional reference.
     let norm = (1.0 / std::f64::consts::TAU) / diag[0] / diag[1];
     let mut value = 0.0;
     for (pair, &w) in points.chunks_exact(2).zip(weights) {
-        if !(0.0..=1.0).contains(&w) || !(pair[0].abs() <= 1e60 && pair[1].abs() <= 1e60) {
+        if !VALIDATED
+            && (!(0.0..=1.0).contains(&w) || !(pair[0].abs() <= 1e60 && pair[1].abs() <= 1e60))
+        {
             return None;
         }
         let dx = pair[0] - query[0];
@@ -26,6 +27,23 @@ fn density(points: &[f64], weights: &[f64], query: [f64; 2], diag: [f64; 2]) -> 
     }
     // Let the reference own log(0), including its warning location.
     (value.is_normal() && value > 0.0).then_some(value)
+}
+
+pub(crate) fn valid_samples(points: &[f64], weights: &[f64], diag: [f64; 2]) -> bool {
+    points.len() == 2 * weights.len()
+        && diag.iter().all(|x| (1e-12..=1e12).contains(x))
+        && weights.iter().all(|w| (0.0..=1.0).contains(w))
+        && points.iter().all(|v| v.abs() <= 1e60)
+}
+
+fn density(points: &[f64], weights: &[f64], query: [f64; 2], diag: [f64; 2]) -> Option<f64> {
+    if points.len() != 2 * weights.len()
+        || !diag.iter().all(|x| (1e-12..=1e12).contains(x))
+        || !query.iter().all(|v| v.abs() <= 1e60)
+    {
+        return None;
+    }
+    ordered_sum::<false>(points, weights, query, diag)
 }
 
 /// Compare the live uint8 view directly with a private immutable snapshot.

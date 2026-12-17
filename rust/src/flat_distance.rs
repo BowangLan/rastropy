@@ -178,6 +178,18 @@ fn calculate(mut z: Vec<f64>, model: Model, hubble_mpc: Option<f64>) -> Option<V
     Some(z)
 }
 
+pub(crate) fn lens_grid(z: &[f64], h0: f64, matter: f64) -> Option<Vec<f64>> {
+    let (_, scale, _) = crate::distance_scales::hubble_scales(h0)?;
+    calculate(
+        z.to_vec(),
+        Model {
+            matter,
+            omega_lambda: 1.0 - matter,
+        },
+        Some(scale),
+    )
+}
+
 #[pyfunction]
 #[pyo3(signature=(redshifts, matter, omega_lambda, hubble_mpc=None))]
 pub fn flat_distance_grid<'py>(

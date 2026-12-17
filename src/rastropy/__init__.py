@@ -45,6 +45,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_lensing",
     "accelerate_lensing_distances",
     "accelerate_lens_predictions",
+    "accelerate_lens_ensembles",
     "accelerate_lensing_kde",
     "accelerate_index_lookup",
     "accelerate_indexed_slicing",
@@ -483,6 +484,18 @@ def accelerate_image_limits():
     from ._image_limits import scope
 
     return scope()
+
+
+def accelerate_lens_ensembles(*, workers=1):
+    """Batch independent emcee proposals for flat hierArc time-delay posteriors.
+
+    Use on the main thread with the standard hierArc 1.1.2 two-parameter
+    model. Rust workers (1 to 8) operate on independent proposals. The
+    sampler, proposal moves, backend and NumPy random state stay in Python.
+    """
+    from ._lens_ensembles import scope
+
+    return scope(workers)
 
 
 def accelerate_lens_predictions():

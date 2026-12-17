@@ -458,6 +458,8 @@ jobs:
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync --project "$consumer" python -Bs "$study/check_upstream.py" "$RUNNER_TEMP/fixtures" --installed-only
           uv run --no-sync --locked --project "$consumer" --with numpy==2.5.5 --with scipy==1.18.1 python -B -m pytest -q --tb=short tests/test_lens_predictions.py tests/test_lensing_distances.py
+          uv run --no-sync --locked --project "$consumer" python -Bs -m pytest -q --tb=short tests/test_lens_ensembles.py
+          uv run --no-sync --locked --project "$consumer" --with numpy==2.5.5 --with scipy==1.18.1 python -Bs -m pytest -q --tb=short tests/test_lens_ensembles.py
       - name: Check lens posterior limits, dependency tests and both lenstronomy interfaces
         if: matrix.python == '3.12'
         run: |

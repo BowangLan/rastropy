@@ -21,6 +21,7 @@ mod flat_distance;
 mod flat_model;
 mod image_limits;
 mod interpolate;
+mod lens_ensemble;
 mod lensing_kde;
 mod measure_blocks;
 mod pnm06a_cache;
@@ -708,6 +709,9 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
     module.add_function(wrap_pyfunction!(image_limits::image_limit_ranks, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lens_predictions, module)?)?;
+    module.add_class::<lens_ensemble::LensWorkers>()?;
+    module.add_function(wrap_pyfunction!(lens_ensemble::ensemble_grids, module)?)?;
+    module.add_function(wrap_pyfunction!(lens_ensemble::ensemble_density, module)?)?;
     module.add_function(wrap_pyfunction!(lensing_kde::lensing_kde, module)?)?;
     module.add_function(wrap_pyfunction!(
         lensing_kde::lensing_samples_match,
