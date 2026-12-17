@@ -283,6 +283,14 @@ releases used for selection. A separate leave-one-project-out
 calculation finds only 61.7% mean coverage for a list selected
 from the other nine. This limits extrapolation to new projects.
 
+The [CCDProc detector noise study](benchmarks/development306/README.md)
+reran all 31 guide statements. Both new Rust operations ran once per
+call. The paired median was 3.550× versus stock (3.495–3.583) with a
+stable control. The 0.995× ratio against the prior build (0.960–1.002)
+was inconclusive. This replaces the earlier guide timing in the project
+summary. CCDProc remains below 100×. The Palomar reductions and isolated
+detector timings carry no additional votes.
+
 The [CCDProc histogram study](benchmarks/development287/README.md)
 repeated the full guide with both scopes. The paired median against
 stock was 3.513× (3.487–3.531) and the control passed. The guide used

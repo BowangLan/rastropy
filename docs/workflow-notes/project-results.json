@@ -145,9 +145,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
-      "parity": "All 396 guide calls on each host matched 62 within-host observations and the warning record. Ten arrays differed between hosts, reproducing two prior stock profiles. Hidden state and arbitrary inputs remain unproved.",
-      "native_dispatch": "Each guide run used one general Rust rank filter and five Rust uncertainty operations. Three uncertainty operations took the reference path. Only the separate Palomar cases used the new histograms.",
-      "end_to_end_speed": "Guide with both scopes measured 3.513× against stock and 1.000× against the earlier release build. Eight balanced blocks of four rounds. Stable stock control. Below 100×.",
+      "parity": "All 396 guide calls matched 62 observations and warnings on the timing host. Earlier stock observations vary between CPU profiles. Hidden state and arbitrary inputs remain unproved.",
+      "native_dispatch": "One noise plane, one general rank filter, one residual mask and five uncertainty operations in Rust per guide run. Three uncertainty operations used the reference path.",
+      "end_to_end_speed": "The complete guide measured 3.550× against stock and 0.995× against the previous build in 32 rounds. Stable control. The change from the previous build was inconclusive. Below 100×.",
       "qualified_100x_vote": false,
       "historical_208": {
         "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
@@ -239,6 +239,38 @@
             "ratio": 0.9979181576139318,
             "low": 0.9967513213223924,
             "high": 1.0000600640062303,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
+      },
+      "noise_replay": {
+        "measurements": "docs/benchmarks/development306/guide.json",
+        "timed_commit": "9c42cbefb6ba90a27dfed5aeaad09464321efd3b",
+        "rounds": 32,
+        "median_seconds": {
+          "stock": 0.09074252583333334,
+          "control": 0.09129375466666666,
+          "previous": 0.025231552166666664,
+          "current": 0.025535938833333337
+        },
+        "ratios": [
+          {
+            "ratio": 3.5503930239050345,
+            "low": 3.494982525692968,
+            "high": 3.5828129294601996,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 0.9948994795038243,
+            "low": 0.9598061549444986,
+            "high": 1.0021115507971596,
+            "decision": "Inconclusive"
+          },
+          {
+            "ratio": 0.9952605530147096,
+            "low": 0.9923998232737715,
+            "high": 0.9975813428537403,
             "decision": "Stable"
           }
         ],

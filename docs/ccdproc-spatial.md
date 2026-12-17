@@ -1,9 +1,46 @@
-# CCDProc spatial medians and cosmic-ray cleaning
+# CCDProc detector noise, spatial medians and cosmic-ray cleaning
 
 The [CCDProc reduction guide](https://ccdproc.readthedocs.io/en/latest/reduction_toolbox.html)
 uses two different approaches to reject cosmic rays. Rastropy accelerates the
 median method. L.A.Cosmic still uses Astro-SCRAPPY. Both run in the
 [guide benchmark](benchmarks/development267/README.md).
+
+## Estimating detector noise
+
+Use [create_deviation](https://docs.astropy.org/projects/ccdproc/en/latest/api/ccdproc.create_deviation.html)
+for a noise estimate from a detector gain and read noise. Call through
+the module inside the scope. Keep the scope open across a sequence of
+frames. Opening both CCDProc and uncertainty scopes for one noise
+estimate slowed the medium [Palomar case](benchmarks/development306/REPORT.md).
+
+```python
+import ccdproc
+import numpy as np
+from astropy import units as u
+from astropy.nddata import CCDData
+import rastropy
+
+raw = CCDData(np.full((512, 544), 900.0), unit=u.adu)
+gain = 1.1 * u.electron / u.adu
+with rastropy.accelerate_ccdproc() as run:
+    result = ccdproc.create_deviation(raw, gain=gain, readnoise=5 * u.electron)
+print(result.uncertainty.array[0, 0], result.unit, run.deviations)
+```
+
+CCDProc retains the original ADU pixels and attaches a standard deviation
+to a copy. The log about replacing negative values appears even for
+positive images unless `disregard_nan=True`. That option changes the
+calculation for negative signals. The `deviations` counter tracks noise
+planes computed in Rust.
+
+The native path handles ordinary CCDData with a native, aligned,
+C-contiguous float64 image of 4,096 through 16,777,216 pixels. Use a
+positive scalar gain and a scalar read noise with consistent units.
+The [exact bounds](benchmarks/development306/PROOF.md) exclude
+nonfinite and extreme inputs. For median cleaning the new Rust step
+requires matching float64 error planes with no zero divisors. Other
+error inputs can still use the accelerated median and original residual
+calculation. CCDProc retains its unit checks, copy and metadata handling.
 
 ## Propagating independent errors
 

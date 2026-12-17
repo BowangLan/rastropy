@@ -199,6 +199,10 @@ def links(tracked):
         BENCH / "development292/REPORT.md",
         BENCH / "development292/METHOD.md",
         BENCH / "development292/PROOF.md",
+        BENCH / "development306/README.md",
+        BENCH / "development306/METHOD.md",
+        BENCH / "development306/REPORT.md",
+        BENCH / "development306/PROOF.md",
         BENCH / "development276/README.md",
         BENCH / "development276/METHOD.md",
         BENCH / "development276/REPORT.md",
@@ -248,6 +252,7 @@ def reports(tracked):
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
     check_ccd_uncertainties(tracked, edition["ccd_uncertainties"], ccd)
     check_ccd_uncertainties(tracked, edition["ccd_palette"], ccd, palette=True)
+    check_ccd_uncertainties(tracked, edition["ccd_noise"], ccd, noise=True)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -1084,13 +1089,18 @@ def check_ccdproc(tracked, edition, ccd, selected):
     check(not ccd["qualified_100x_vote"], "CCD vote")
 
 
-def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False):
+def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False, noise=False):
     from statistics import mean, median
 
-    path = BENCH / ("development287/guide.json" if palette else "development284/guide.json")
+    study, key = "development284", "uncertainty_replay"
+    if palette:
+        study, key = "development287", "palette_replay"
+    if noise:
+        study, key = "development306", "noise_replay"
+    path = BENCH / study / "guide.json"
     check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
     check(sha(path) == edition["sha256"], "CCD follow-up digest")
-    result = ccd["palette_replay" if palette else "uncertainty_replay"]
+    result = ccd[key]
     data = load(path)["guide"]
     check(result["measurements"] == edition["path"], "CCD follow-up link")
     check(result["timed_commit"] == data["host"]["revision"], "CCD build")
@@ -1102,9 +1112,11 @@ def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False):
         batches = [r["arms"][arm]["reduction"] for r in data["samples"]]
         check(all(len(batch) == 3 for batch in batches), "guide batch")
         if arm == "current":
-            expected = (
-                dict(medians=1, errors=[5, 3], palette=0, resolved=0) if palette else [1, 5, 3]
-            )
+            expected = [1, 5, 3]
+            if palette or noise:
+                expected = dict(medians=1, errors=[5, 3], palette=0, resolved=0)
+                if noise:
+                    expected["deviations"] = 1
             check(all(v["route"] == expected for b in batches for v in b), "CCD dispatch")
         times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
         check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")
@@ -1137,7 +1149,7 @@ def check_centroids(tracked, edition, photo):
         groups = data["rounds"]
         check([r["index"] for r in groups] == list(range(13)), "TESS rounds")
         first = groups[0]["samples"]
-        count = {"astropy":16384, "photutils":16384, "series":10}.get(task, 1)
+        count = {"astropy": 16384, "photutils": 16384, "series": 10}.get(task, 1)
         check(sum(first["current"]["calls"].values()) == count, "TESS dispatch")
         arms = {"stock", "control", "current"} | ({"array"} if task in catalog else set())
         for group in groups:
@@ -1147,7 +1159,7 @@ def check_centroids(tracked, edition, photo):
                 check(visit["restored"] and not visit["warnings"], "TESS effects")
         rounds = [g["samples"] for g in groups[1:]]
         for key, arm in (("paired_ratio", "current"), ("control_ratio", "control")):
-            ratio = median(row["stock"]["wall"]/row[arm]["wall"] for row in rounds)
+            ratio = median(row["stock"]["wall"] / row[arm]["wall"] for row in rounds)
             check(result[key] == ratio, "TESS " + key)
 
 

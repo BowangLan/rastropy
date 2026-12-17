@@ -316,3 +316,57 @@ def test_native_rejects_layout_and_domain():
         assert _native.ccd_clean(a, a, err, 1.0, 2, True) is None
         if bad != 0.0:
             assert _native.ccd_deviation(err, 1.0, 25.0, False) is None
+
+
+def test_every_supported_binary_exponent_and_rounding_neighbors():
+    # Exercise both edges of each binade and vary the trailing significand
+    # bits without spending most draws outside the native range.
+    exponents = np.arange(-128, 128)
+    rng = np.random.default_rng(30611)
+    values = rng.uniform(1.0, 2.0, (len(exponents), 128))
+    values[:, :3] = [1.0, np.nextafter(1.0, 2.0), np.nextafter(2.0, 1.0)]
+    pixels = np.ldexp(values, exponents[:, None])
+    pixels[:, 3::4] *= -1
+    src = CCDData(pixels, unit=u.adu)
+    for factor, noise in (
+        (2**-32, 0.0),
+        (float(np.nextafter(2.0**32, 0.0)), 2**-32),
+        (1.7, float(np.nextafter(2.0**32, 0.0))),
+        (1.003, -13.5),
+    ):
+        for discard in (False, True):
+            args = (src, factor * u.electron / u.adu, noise * u.electron, discard)
+            expected = frame(cp.create_deviation(*args))
+            with r.accelerate_ccdproc() as ctx:
+                assert frame(cp.create_deviation(*args)) == expected
+            assert ctx.deviations == 1
+    err = pixels[::-1].copy()
+    median = np.nextafter(pixels, 0.0)
+    median[:, 0] = -pixels[:, 0]
+    for limit in (0.0, -1.0, 2**-128, 1.0, 1e20):
+        clean, mask = _native.ccd_clean(pixels, median, err, limit, 0, True)
+        expected = (pixels - median) / err > limit
+        assert plane(mask) == plane(expected)
+        assert plane(clean) == plane(np.where(expected, median, pixels))
+
+
+@pytest.mark.parametrize("case", ["version", "alias", "foreign_binding", "restoration"])
+def test_deviation_guard_changes_inside_scope(case, monkeypatch):
+    src = CCDData(np.ones((64, 64)), unit=u.adu)
+    original = cp.create_deviation
+    expected = frame(original(src, readnoise=2 * u.adu))
+
+    class Stop(Exception):
+        pass
+
+    with pytest.raises(Stop), r.accelerate_ccdproc() as scope:
+        with monkeypatch.context() as patch:
+            if case == "version":
+                patch.setattr(cp, "__version__", "unsupported")
+            if case == "foreign_binding":
+                patch.setattr(cp.core, "create_deviation", original)
+            func = original if case == "alias" else cp.create_deviation
+            assert frame(func(src, readnoise=2 * u.adu)) == expected
+            raise Stop
+    assert scope.restored and scope.deviations == int(case == "restoration")
+    assert cp.create_deviation is cp.core.create_deviation is original

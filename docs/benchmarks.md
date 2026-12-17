@@ -198,6 +198,15 @@ memory layout and fidelity limits.
 
 ## Spatial medians and cosmic rays
 
+The [detector noise comparison](benchmarks/development306/README.md)
+uses two stock workers and release builds before and after adding Rust
+noise estimation and mask growth. It covers the complete CCDProc guide
+and the same Palomar exposure at three sizes up to 8,586,240 pixels.
+Compare the [paired timings](benchmarks/development306/REPORT.md)
+and [interactive chart](benchmarks/development306/results.html).
+The [arithmetic and indexing checks](benchmarks/development306/PROOF.md)
+separate verified lemmas from empirical numerical parity.
+
 The [CCDProc study](benchmarks/development267/README.md) times every
 statement from the selected reduction guide and a separate pipeline on
 three sizes of an observed Palomar exposure. The

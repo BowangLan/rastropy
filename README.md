@@ -286,15 +286,17 @@ plots and the H-alpha equivalent width. A vectorized NumPy control took
 separate whole fits from individual derivative matrices.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
-accelerates spatial medians and median-based cosmic-ray rejection.
+accelerates detector noise estimation, spatial medians and median-based
+cosmic-ray rejection.
 On large images with recurring detector levels the same scope can use
 [sliding histograms](docs/ccdproc-spatial.md#images-with-repeated-pixel-values).
 It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
-arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development284/README.md)
-ran 3.67× faster with both scopes. The [Palomar measurements](docs/benchmarks/development284/REPORT.md)
-show where the cost of opening both scopes outweighs the gain.
+arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development306/README.md)
+ran 3.55× faster than stock with both scopes. Opening both for just
+one noise estimate slowed the medium Palomar case. See the
+[paired timings](docs/benchmarks/development306/REPORT.md).
 
 For images of crowded fields, [`rastropy.accelerate_gaussians(photutils=True)`](docs/gaussians.md)
 batches Gaussian sources while preserving catalog order. An [SDSS density

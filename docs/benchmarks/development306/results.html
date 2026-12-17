@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDProc · Detector noise and reductions</title>
+<style>
+:root {color-scheme:light dark;--tone:var(--foreground,light-dark(#192639,#edf2f9));--quiet:var(--muted-foreground,light-dark(#495969,#acb9cb));--rule:var(--border,light-dark(#d6e0eb,#374657));--gain:var(--chart-1,light-dark(#046f66,#57d6bd));--neutral:var(--chart-2,light-dark(#405fbb,#a0bbff));--attention:var(--warning,light-dark(#995016,#fac16f))}
+*{box-sizing:border-box}
+body{color:var(--tone);margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:930px;margin:auto}
+header,section,.axis{display:grid;grid-template-columns:minmax(149px,1.15fr) minmax(130px,2fr) 182px;gap:15px;align-items:center}
+header{padding-block:4px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+select{font:inherit;color:inherit;border-radius:var(--radius,8px);border:1px solid var(--rule);padding:6px;max-width:100%;background:var(--card,light-dark(#f6f9fc,#222c39))}
+h2{font-size:14px;margin:13px 0 3px;font-weight:650}
+section{border-top:1px solid var(--rule);padding:8px 0;--mark:var(--neutral)}
+section.gain{--mark:var(--gain)}
+section.check{--mark:var(--attention)}
+.meter,.axis div{position:relative;display:block;height:34px}
+.meter{background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.line,.dot,.band,.tick{position:absolute}
+.tick{top:7px;transform:translateX(-50%)}
+.line{top:0;height:100%;border-left:1px solid var(--rule)}
+.line.equal{border-color:var(--quiet);border-left-style:dashed}
+.band{top:14px;height:6px;min-width:1px;border-radius:4px;background:var(--mark);opacity:.6}
+.dot{width:11px;height:11px;transform:translateX(-50%);background:var(--mark);top:11.5px;border-radius:50%}
+strong{font-size:16px;color:var(--mark)}
+small,footer,.axis{font-size:12px;color:var(--quiet)}
+small{display:block}
+.right{text-align:right}
+footer{margin-top:12px;line-height:1.55}
+.state{font-size:12px;color:var(--mark);margin-right:7px}
+#note{margin:0;font-size:13px}
+@media(max-width:605px){
+section,.axis{grid-template-columns:1fr 1fr;gap:3px}
+.meter,.axis div{grid-column:1/3;grid-row:2}
+.meter{height:22px}
+.band{top:8px}.dot{top:5.5px}
+section{padding-block:6px}
+.axis{margin:6px 0 0}
+.axis div{height:24px}.tick{top:1px}
+.state{display:block}.right{white-space:nowrap}
+}
+</style></head>
+<body><main>
+<header><label for="compare"><b>CCDProc timing comparison</b></label>
+<select id="compare">
+<option value="0">Stock ÷ new build</option>
+<option value="1">Previous ÷ new build</option>
+<option value="2">Stock ÷ stock control</option>
+</select></header>
+<p id="note"></p>
+<div id="axis" class="axis"></div>
+<div id="cases" aria-live="polite"></div>
+<footer>Points mark median paired ratios on a log scale. Bars show 95% bootstrap intervals and can be narrower than a point. Times are medians of visit averages. The dashed line marks equal times. Each dataset ran on a separate worker host. Only the guide counts toward the ten-project target.</footer>
+</main>
+<script id="records" type="application/json">[{"case":"reduction","pairs":[{"decision":"Faster","high":3.5828129294601996,"low":3.494982525692968,"ratio":3.5503930239050345},{"decision":"Inconclusive","high":1.0021115507971596,"low":0.9598061549444986,"ratio":0.9948994795038243},{"decision":"Stable","high":0.9975813428537403,"low":0.9923998232737715,"ratio":0.9952605530147096}],"rounds":32,"seconds":{"control":0.09129375466666666,"current":0.025535938833333337,"previous":0.025231552166666664,"stock":0.09074252583333334},"stable":true,"tier":"guide","title":"CCDProc guide"},{"case":"reduction","pairs":[{"decision":"Faster","high":37.64734601283803,"low":36.83245252031752,"ratio":37.375832654041815},{"decision":"Inconclusive","high":1.0047003149753466,"low":0.9825448732588468,"ratio":0.9967340980818347},{"decision":"Stable","high":1.0031191181513248,"low":0.9991147551410482,"ratio":1.001089295937378}],"rounds":16,"seconds":{"control":0.9181400205,"current":0.0245301955,"previous":0.024530621,"stock":0.9198339645},"stable":true,"tier":"medium","title":"Medium · full reduction"},{"case":"reduction","pairs":[{"decision":"Faster","high":56.63457076391312,"low":55.92145292423425,"ratio":56.53540962449246},{"decision":"Faster","high":1.0728806769496806,"low":1.0529721365982025,"ratio":1.0633857971680807},{"decision":"Stable","high":1.0001043582978242,"low":0.9942403553170069,"ratio":0.9991031644545869}],"rounds":12,"seconds":{"control":8.1284132305,"current":0.1436781745,"previous":0.153178316,"stock":8.1214638855},"stable":true,"tier":"large","title":"Large · full reduction"},{"case":"reduction","pairs":[{"decision":"Faster","high":46.11589838444728,"low":45.82950827447602,"ratio":46.00928559404862},{"decision":"Faster","high":1.0885049901741348,"low":1.0564153979357387,"ratio":1.0751861814296477},{"decision":"Stable","high":1.0052282601832443,"low":0.9987744320102082,"ratio":0.9999006608207939}],"rounds":8,"seconds":{"control":29.125856629,"current":0.6340844995,"previous":0.68219259,"stock":29.1228069295},"stable":true,"tier":"super","title":"Super · full reduction"},{"case":"noise","pairs":[{"decision":"Regression","high":0.7157068310816946,"low":0.6951434325385505,"ratio":0.7050620947506674},{"decision":"Inconclusive","high":1.0310310480424767,"low":1.0099054391187798,"ratio":1.0256379707013688},{"decision":"Stable","high":1.039569485832497,"low":0.9981664973378399,"ratio":1.0084147060096726}],"rounds":16,"seconds":{"control":0.0022010371,"current":0.0031714087000000004,"previous":0.0032393834000000003,"stock":0.0022334404},"stable":true,"tier":"medium","title":"Medium · deviation only"},{"case":"noise","pairs":[{"decision":"Faster","high":1.1115867497399192,"low":1.0960139535578537,"ratio":1.0990265467364824},{"decision":"Faster","high":1.1894993028911323,"low":1.1628370309318607,"ratio":1.1756227195118223},{"decision":"Unstable","high":0.9561347974584885,"low":0.9185112788096337,"ratio":0.9389264423119371}],"rounds":12,"seconds":{"control":0.017710164,"current":0.015057742833333334,"previous":0.017602027166666666,"stock":0.016586158166666667},"stable":false,"tier":"large","title":"Large · deviation only"},{"case":"noise","pairs":[{"decision":"Faster","high":1.1290641903028573,"low":1.1100275337234586,"ratio":1.1219777706665304},{"decision":"Faster","high":1.1577602038993888,"low":1.1223221277216493,"ratio":1.1441375036137922},{"decision":"Stable","high":1.009453409030756,"low":0.9907096108802949,"ratio":1.0017046517534394}],"rounds":8,"seconds":{"control":0.04877750475,"current":0.0437108715,"previous":0.049956705,"stock":0.049011383},"stable":true,"tier":"super","title":"Super · deviation only"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('records').textContent)
+const time = s => s>=1 ? s.toFixed(2)+' s' : (s*1000).toFixed(2)+' ms'
+function show(){
+  const j=Number(el('compare').value)
+  const [a,b]=[['stock','current'],['previous','current'],['stock','control']][j]
+  el('note').textContent=[
+    'Above 1× means the new build ran faster than stock CCDProc. The project threshold is 100×.',
+    'Above 1× means the new build ran faster than the previous build. Both enabled the same two scopes.',
+    'Two independent stock processes. A stable control has its entire interval between 0.95× and 1.05×.'
+  ][j]
+  const ticks=[[1,3,10,30,100],[0.9,1,1.1,1.2],[0.95,1,1.05]][j]
+  const least=Math.min(...data.map(d=>d.pairs[j].low),...ticks)
+  const most=Math.max(...data.map(d=>d.pairs[j].high),...ticks)
+  const log=x=>Math.log(x)
+  const pos=x=>6+88*(log(x)-log(least))/(log(most)-log(least))
+  const lines=ticks.map(x=>'<i class="line'+(x===1?' equal':'')+'" style="left:'+pos(x)+'%"></i>').join('')
+  el('axis').innerHTML='<span>Time per call</span><div>'+ticks.map(x=>'<span class="tick" style="left:'+pos(x)+'%">'+x+'×</span>').join('')+'</div><span class="right">Ratio · 95% interval</span>'
+  let html='',prev=''
+  for(const d of data){
+    if(d.case!==prev)html+='<h2>'+(d.case==='reduction'?'Complete reductions':'Detector noise only')+'</h2>'
+    prev=d.case
+    const p=d.pairs[j], mark=pos(p.ratio), l=pos(p.low), w=pos(p.high)-l
+    const status=!d.stable&&j!==2?'Unstable control':p.decision
+    const cls={Faster:'gain',Stable:'gain',Inconclusive:'neutral'}[status]||'check'
+    const label=d.tier==='guide'?'CCDProc guide':'Palomar · '+d.tier
+    html+='<section class="'+cls+'"><div>'+label+'<small>'+time(d.seconds[a])+' → '+time(d.seconds[b])+'</small></div>'+
+      '<div class="meter" aria-hidden="true">'+lines+'<i class="band" style="left:'+l+'%;width:'+w+'%"></i><i class="dot" style="left:'+mark+'%"></i></div>'+
+      '<div class="right"><span class="state">'+status+'</span><strong>'+p.ratio.toFixed(3)+'×</strong><small>'+p.low.toFixed(3)+'–'+p.high.toFixed(3)+'</small></div></section>'
+  }
+  el('cases').innerHTML=html
+}
+el('compare').onchange=show
+show()
+</script></body></html>
