@@ -63,6 +63,7 @@ mod index_order;
 mod lomb_scargle;
 mod metadata_copy;
 mod nan_segmented;
+mod nearest;
 mod parquet;
 mod polynomial;
 mod quadrature;
@@ -695,6 +696,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(wcs_sample::reproject_sample, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::sparse_radius_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::finite_sky_catalog, module)?)?;
+    module.add_function(wrap_pyfunction!(nearest::nearest_rows, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv::ecsv_rows, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;

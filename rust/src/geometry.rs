@@ -17,7 +17,7 @@ const MIN_ROWS: usize = 1 << 16;
 // The Python owner keeps its GIL and all array borrows until every child
 // joins. Children see only immutable numeric views and disjoint scratch
 // slices. No input copies, callbacks or cross-worker floating-point sums.
-fn chunk_size(n: usize, requested: usize) -> usize {
+pub(crate) fn chunk_size(n: usize, requested: usize) -> usize {
     if requested < 2 || n < 2 * MIN_ROWS || !cfg!(all(target_os = "linux", target_arch = "x86_64"))
     {
         return n;
@@ -27,7 +27,7 @@ fn chunk_size(n: usize, requested: usize) -> usize {
     n.div_ceil(workers)
 }
 
-fn apply_chunks<T: Send>(
+pub(crate) fn apply_chunks<T: Send>(
     chunk: usize,
     mut parts: impl Iterator<Item = T>,
     f: impl Fn(usize, T) -> bool + Sync,

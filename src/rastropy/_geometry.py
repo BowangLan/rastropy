@@ -517,8 +517,26 @@ def scope(workers=None):
 
     sky = _sky_offsets.SkyCoord
     offsets = _sky_offsets.wrapper(active, limit, pairs)
+    original_match = sky.match_to_catalog_sky
+
+    @wraps(original_match)
+    def match_to_catalog_sky(self, catalogcoord, nthneighbor=1):
+        if active() and sky.match_to_catalog_sky is match_to_catalog_sky:
+            from .coordinates.matching import _fresh_match
+
+            result = _fresh_match(self, catalogcoord, nthneighbor, "_kdtree_sky", limit)
+            if result is not None:
+                return result
+        return original_match(self, catalogcoord, nthneighbor=nthneighbor)
+
     token = _ACTIVE.set(owner)
     try:
+        if (
+            getattr(original_match, "__module__", None) == sky.__module__
+            and getattr(getattr(original_match, "__code__", None), "co_name", None)
+            == "match_to_catalog_sky"
+        ):
+            sky.match_to_catalog_sky = match_to_catalog_sky
         if _sky_offsets._STANDARD and sky.spherical_offsets_to is _sky_offsets._ORIGINAL:
             sky.spherical_offsets_to = offsets
         _C.transform = transform
@@ -531,6 +549,8 @@ def scope(workers=None):
         yield
     finally:
         _ACTIVE.reset(token)
+        if sky.match_to_catalog_sky is match_to_catalog_sky:
+            sky.match_to_catalog_sky = original_match
         if sky.spherical_offsets_to is offsets:
             sky.spherical_offsets_to = _sky_offsets._ORIGINAL
         for key, original, wrapper in products:

@@ -5,6 +5,7 @@ See LICENSE for attribution. The spatial hash is local to one call.
 """
 
 import functools
+import sys
 import weakref
 
 import astropy
@@ -60,6 +61,14 @@ _KERNEL = _native.sparse_radius_pairs
 _MATCH = _reference.match_coordinates_sky
 _QUERY = KDTree.query
 _FINITE = _native.finite_sky_catalog
+_NEAREST = getattr(_native, "nearest_rows", None)
+_INIT = KDTree.__init__
+_TRANSFORM = _Original.transform_to
+_NEAREST_NAME = "coordinates.match_coordinates_sky"
+_UTILITY = sys.modules.get("scipy._cyutility")
+_VIEW = getattr(_UTILITY, "memoryview", None)
+# CPython PyBUF_STRIDES | PyBUF_FORMAT | PyBUF_WRITABLE.
+_VIEW_FLAGS = 0x0018 | 0x0004 | 0x0001
 _DIRECTION_UNITS = (*_ANGULAR, u.hourangle)
 _IMMUTABLE = weakref.WeakKeyDictionary()
 
@@ -83,6 +92,110 @@ def _bytes_owner(angle):
     if type(owner) is np.ndarray and type(owner.base) is bytes and len(owner.base) == angle.nbytes:
         return owner.base
     return None
+
+
+def _query_first(tree, flat, workers):
+    # Use only trees just built by the original Astropy helper. Even a
+    # genuine previously cached KDTree can have mutable data and indices.
+    if type(tree) is KDTree and not tree.__dict__ and tree.boxsize is None:
+        result = _NEAREST(np.ascontiguousarray(flat), tree.data, tree.indices, workers)
+        if result is not None:
+            # SciPy squeezes a Cython view of an owning (n, 1) array for
+            # k=1. Preserve even the base chain and exported buffer flags.
+            distances = result[0][:, 0]
+            view = _VIEW(result[1], _VIEW_FLAGS)[:, :]
+            indices = np.asarray(view)[:, 0]
+            uncertain = np.flatnonzero(indices < 0)
+            if len(uncertain):
+                distances[uncertain], indices[uncertain] = tree.query(flat[uncertain], 1)
+                record_dispatch(_NEAREST_NAME, "scipy", "ambiguous nearest rows")
+            record_dispatch(_NEAREST_NAME, "rust", "fresh nearest")
+            return distances, indices
+    record_dispatch(_NEAREST_NAME, "astropy", "reference query")
+    return tree.query(flat, 1)
+
+
+def _fresh_match(query, catalog, rank, key, workers):
+    """Astropy's fresh unit-sphere match, with a private Rust query index."""
+    from . import SkyCoord, _identity_self_transform, _unit_data
+
+    if (
+        not acceleration_enabled()
+        or _NEAREST is None
+        or _VIEW is None
+        or getattr(_UTILITY, "memoryview", None) is not _VIEW
+        or getattr(_native, "nearest_rows", None) is not _NEAREST
+        or type(rank) is not int
+        or rank != 1
+        or not (key is False or (type(key) is str and key))
+        or type(query) not in (SkyCoord, _Original)
+        or type(catalog) not in (SkyCoord, _Original)
+        or query.ndim != 1
+        or catalog.ndim != 1
+        or not 8192 <= query.size <= 5_000_000
+        or not 8192 <= catalog.size <= min(5_000_000, query.size * 4)
+        or key in vars(catalog.frame).get("cache", {})
+        or type(query.frame) is not type(catalog.frame)
+        or astropy.__version__ != "7.2.4"
+        or np.__version__ != "2.5.5"
+        or scipy.__version__ != "1.18.1"
+        or erfa.__version__ != "2.0.1.5"
+        or np.dtype(np.intp) is not np.dtype(np.int64)
+        or np.geterr() != dict(divide="warn", over="warn", under="ignore", invalid="warn")
+        or np.geterrcall() is not None
+        or _reference.match_coordinates_sky is not _MATCH
+        or _reference.match_coordinates_3d is not match_coordinates_3d
+        or _reference._get_cartesian_kdtree is not _TREE
+        or _Original.transform_to is not _TRANSFORM
+        or scipy.spatial.KDTree is not KDTree
+        or KDTree.__init__ is not _INIT
+        or KDTree.query is not _QUERY
+        or not _native.short_stack_fp_supported()
+    ):
+        return None
+    for coord in (query, catalog):
+        columns = _unit_data(coord)
+        if columns is None or vars(coord).keys() - {
+            "_sky_coord_frame",
+            "_extra_frameattr_names",
+            "info",
+        }:
+            return None
+        for angle in columns:
+            if (
+                angle.dtype not in (np.dtype("f4"), np.dtype("f8"))
+                or angle.dtype.metadata is not None
+                or not angle.flags.aligned
+                or not angle.flags.c_contiguous
+                or not _unit_in(angle.unit, _DIRECTION_UNITS)
+                or not np.isfinite(angle.value).all()
+            ):
+                return None
+    if not _identity_self_transform(catalog.frame):
+        return None
+
+    # Keep both transforms, the unit conversion and the actual SciPy tree.
+    # Do not install anything on the caller until separation succeeds.
+    transformed = query.transform_to(catalog, merge_attributes=False)
+    source = transformed.realize_frame(transformed.data.represent_as(UnitSphericalRepresentation))
+    target = catalog.realize_frame(catalog.data.represent_as(UnitSphericalRepresentation))
+    # Astropy materializes the cache dictionary here, before a possible failure.
+    storage = catalog.cache
+    tree = _TREE(target, key)
+    source = source.transform_to(target)
+    unit = target.cartesian.x.unit
+    xyz = source.cartesian.xyz.to(unit)
+    flat = xyz.reshape((3, -1))
+    if np.isnan(flat.value).any():
+        raise ValueError("Matching coordinates cannot contain NaN entries.")
+    distance, idx = _query_first(tree, flat.T, workers)
+    angle = target[idx].separation(source)
+    result = CoordinateMatchResult(
+        idx.reshape(xyz.shape[1:]), angle, distance.reshape(xyz.shape[1:]) * unit
+    )
+    if key:
+        storage[key] = target.cache[key]
+    return result
 
 
 def _cached_sky_tree(query, catalog, k, key):
@@ -153,6 +266,9 @@ def _cached_sky_tree(query, catalog, k, key):
 @functools.wraps(_MATCH, assigned=("__doc__", "__annotations__"))
 def match_coordinates_sky(matchcoord, catalogcoord, nthneighbor=1, storekdtree="kdtree_sky"):
     name = "coordinates.match_coordinates_sky"
+    fresh = _fresh_match(matchcoord, catalogcoord, nthneighbor, storekdtree, 1)
+    if fresh is not None:
+        return fresh
     cached = _cached_sky_tree(matchcoord, catalogcoord, nthneighbor, storekdtree)
     if cached is None:
         record_dispatch(name, "astropy", "reference sky match")
