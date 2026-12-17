@@ -3,6 +3,7 @@
 import z3 as z
 
 from docs.benchmarks.development279.prove import chunks, prove
+from docs.benchmarks.development308.prove_rounding import rounding
 
 
 def index():
@@ -102,3 +103,4 @@ if __name__ == "__main__":
     index()
     boxes()
     candidates()
+    rounding()

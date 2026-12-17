@@ -40,8 +40,9 @@ of the results succeed. The temporary Rust index ends within this call.
 
 ## What is proved
 
-[prove.py](prove.py) checks 21 lemmas, including six [shared worker
-lemmas](../development279/prove.py). Each solver query checks that the
+[prove.py](prove.py) checks 29 lemmas, including six [shared worker
+lemmas](../development279/prove.py) and eight [rounding and search
+lemmas](prove_rounding.py). Each solver query checks that the
 premises have a witness and that a counterexample is unsatisfiable.
 The models use integers and reals.
 
@@ -66,21 +67,61 @@ The models use integers and reals.
   distance at most twice the sum of those two bounds, less than 0.96 E.
   This contradicts its exclusion. One solver inequality also checks
   slack under an assumed relative error of at most 0.001 in complete
-  squared distances. Establishing such an error bound in machine
-  arithmetic is a separate obligation.
+  squared distances. Near zero that assumption can fail. The separate
+  binary64 argument below includes absolute error.
 * The real-arithmetic tie threshold is monotone in the current best
   squared distance. The scan keeps the best ID and a bit indicating
   whether the runner-up exceeds the padded limit. An improved best uses
   the previous best as runner-up. Later near ties clear the bit.
-  Pruned subtrees beyond an earlier limit cannot contain a later
-  winner or near tie. Every ambiguous result is retried in a single
-  SciPy batch in the original query order.
+  The first visited point can be slightly worse than the seed, so the
+  search limit can initially increase. The seed and each later incumbent
+  are actual points. Their padded limits all cover the padded global
+  minimum by monotonicity. Thus a pruned subtree cannot contain a winner
+  or a near tie with the final winner. Every ambiguous result is retried
+  in a single SciPy batch in the original query order.
 
 These are conditional results about the model. The correspondence
 between Rust and the model is reviewed and tested. The code itself
 has no end-to-end formal verification.
 
-## Numerical assumptions and evidence
+## Binary64 bounds
+
+Assume each subtraction, multiplication and addition uses binary64
+round-to-nearest with ties to even, gradual underflow and the written
+evaluation order. The [runtime check](../../../rust/src/short_stack_mad.rs)
+checks Linux x86-64 rounding and exception controls on the calling thread.
+The model assumes workers inherit those controls and operations are
+neither contracted nor reassociated.
+
+Write u = 2⁻⁵³ and t = 2⁻¹⁰⁷⁴. The starting bound for rounding a real
+value x is u |x| + t. In the [binary64 format](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html#610)
+the spacing on a normal interval [2ᵏ, 2ᵏ⁺¹] is 2ᵏ⁻⁵², so half a spacing
+is at most u |x|. Below the smallest normal, half the spacing is t/2.
+All modeled operations have magnitude below 64. The solver assumes this
+rounding bound and uses exact rational values for the stored constants.
+
+* For a true squared Cartesian distance D between input triples, the
+  computed value d differs by at most **64 u D + 256 t**. The argument
+  first bounds one squared difference by 8 u times its exact square
+  plus 16 t, then propagates the errors through both additions.
+* Deterministic nearest rounding preserves order. In each coordinate
+  a clamped box gap is no larger than the absolute displacement to
+  a contained point. Rounding is sign-symmetric, so the inequality
+  survives subtraction, squaring and summing in the same order. This
+  makes the computed box bound safe even for a square rounded to zero.
+* The rounded margin is at least (1 + 9 × 10⁻⁹) d + 9 × 10⁻²⁹¹. Whenever
+  a cached subtree is reused its rounded radius squared is above that
+  absolute floor. The solver combines the error bounds for the old,
+  displacement and competing distances with the squared triangle
+  inequality. Any outside point must be beyond this radius even after
+  rounding. This covers the seed and every possible near tie.
+* When a row is accepted, every other computed squared distance exceeds
+  the padded winner. Under the bounds above, each rival's true squared
+  distance exceeds (1 + 8 × 10⁻⁹) D + 8 × 10⁻²⁹¹. This conclusion
+  concerns the Cartesian inputs after conversion. It does not establish
+  the exact ordering of astronomical positions before that conversion.
+
+## Numerical evidence
 
 The kernel accumulates the three squared differences in coordinate
 order then takes one square root. This follows SciPy's [distance
@@ -106,6 +147,12 @@ caches through first call, reuse and eviction. [Native buffer tests](../../../te
 include unaligned storage. Rust tests check recomputed bounds under a
 permuted order and the all-duplicate work limit.
 
+The small-distance tests span squared chords rounded to zero, subnormal
+and normal results, and both adjacent binary64 values around the square
+root of the absolute tie margin. They compare the native answers with
+enumeration under three catalogue permutations, then exercise 8,192
+public queries with the real SciPy ambiguity path.
+
 [qualify.py](qualify.py) enumerates every unordered triple from the 27
 points in {−1, 0, 1}³, all six permutations and every query in
 {−1, −½, 0, ½, 1}³. The [record](qualification.json) reports
@@ -118,8 +165,8 @@ self-matching an equatorial ring at 8,191, 8,192, 8,193, 5,000,000 and
 and result fingerprints matched stock on the same host. Only the three
 in-range sizes took the Rust query.
 
-Remaining gaps include a floating-point proof covering subnormals and
-every compiler or CPU, conformance of the private Cython interface on
+Remaining gaps include verifying the compiled instructions and worker
+environment, conformance of the private Cython interface on
 alternative wheels, exhaustive state and exception equivalence, and
 unobserved cases of SciPy pruning. Deliberate changes to private internals
 or mutating objects during a call can evade the guards. The earlier

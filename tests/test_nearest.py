@@ -236,6 +236,53 @@ def test_arbitrary_order_with_brute_force_and_uncertainty(seed):
         assert ds[:, 0].tobytes() == np.sqrt(ordered[:, 0]).tobytes()
 
 
+def tiny_angles(groups):
+    # Distinct pairs, including rounded-zero chords and subnormal squares.
+    # The second member of each pair straddles the absolute tie margin.
+    close = [2.0**-1074, 2.0**-538, 2.0**-537, 2.0**-520, 2.0**-500]
+    edge = np.sqrt(1e-290)
+    far = [np.nextafter(edge, 0), edge, np.nextafter(edge, 1), 2 * edge]
+    lon = np.empty(2 * groups)
+    lon[::2] = np.resize(close, groups)
+    lon[1::2] = np.resize(far, groups)
+    lat = np.repeat(np.arange(groups) * (4 * edge), 2)
+    return lon, lat
+
+
+def test_rounded_subnormal_distances_and_ambiguity_across_boxes():
+    lon, lat = tiny_angles(128)
+    catalog = np.column_stack((np.ones_like(lon), lon, lat))
+    query = catalog.copy()
+    query[:, 1] = 0
+    with np.errstate(under="ignore"):
+        squared = ((query[:, None] - catalog) ** 2).sum(axis=2)
+        order = np.argsort(squared, axis=1)
+        first, second = np.take_along_axis(squared, order[:, :2], axis=1).T
+        ambiguous = second <= first * (1 + 1e-8) + 1e-290
+    assert ambiguous.any() and not ambiguous.all()
+    assert np.any(first == 0) and np.any((first > 0) & (first < np.finfo(float).tiny))
+    for perm in (np.arange(len(lat)), np.arange(len(lat))[::-1].copy(), KDTree(catalog).indices):
+        dist, index = _native.nearest_rows(query, catalog, perm, 1)
+        assert np.array_equal(index[:, 0], np.where(ambiguous, -1, order[:, 0]))
+        assert dist[:, 0].tobytes() == np.sqrt(first).tobytes()
+
+
+def test_subnormal_chords_through_public_match():
+    def pair():
+        lon, lat = tiny_angles(4096)
+        return ac.SkyCoord(np.zeros_like(lon), lat, unit=u.rad), ac.SkyCoord(lon, lat, unit=u.rad)
+
+    ref, test = pair(), pair()
+    expected, warnings = evaluate(*ref, 1)
+    with rt.accelerate_geometry(), rt.capture_dispatch() as calls:
+        result, actual_warnings = evaluate(*test, 1)
+    assert calls[EVENT] == calls[RECOVER] == 1
+    assert actual_warnings == warnings
+    compare(result, expected)
+    for x, y in zip(test, ref, strict=True):
+        caches(x, y)
+
+
 def test_refusal_and_malformed_buffers():
     x = np.eye(3)
     for bad in ([-1, 0, 2], [0, 2, 3], [0, 0, 2]):
