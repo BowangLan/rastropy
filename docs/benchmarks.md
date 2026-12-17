@@ -3,6 +3,16 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## Strong lens predictions and cosmological sampling
+
+The [hierArc study](benchmarks/development295/README.md) times a
+three-lens notebook and three scans of published H0LiCOW chains with
+67,570 to 3,626,960 samples. The [report](benchmarks/development295/REPORT.md)
+includes the time left for sampling or scanning under the 100× goal
+after accounting for setup and file parsing. The
+[parity checks](benchmarks/development295/PROOF.md) cover all three
+likelihood inputs, the posterior and CPU-dependent rounding.
+
 ## FITS tables on Kepler and H.E.S.S.
 
 The [numeric column study](benchmarks/development294/README.md) compares

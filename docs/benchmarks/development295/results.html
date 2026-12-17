@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmography with lens predictions</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e3042,#e4f1fa));
+  --quiet:var(--muted-foreground,light-dark(#53647a,#b6c5d8));
+  --line:var(--border,light-dark(#d8e1eb,#455462));
+  --gain:var(--chart-2,light-dark(#007467,#80dec4));
+  --neutral:var(--chart-1,light-dark(#275bb0,#a0baff));
+  --caution:var(--warning-foreground,light-dark(#985015,#ffc680))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+header,.line,.readouts,.legend{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}
+header{margin:4px 0 10px}
+select{background:var(--card,Canvas);color:inherit;border:1px solid var(--line);border-radius:var(--radius,8px);font:inherit;font-weight:600;padding:6px 9px;max-width:100%}
+select:focus-visible{outline:2px solid var(--ring,var(--neutral));outline-offset:2px}
+.legend,.readouts,footer,.ticks{font-size:12px;color:var(--quiet)}
+.legend{width:100%;margin:3px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+#swatch{position:relative;background:var(--neutral);width:23px;height:3px}
+#swatch:before{position:absolute;left:6px;top:-4px;width:11px;height:11px;border-radius:50%;content:"";background:inherit}
+.ticks,.rail{position:relative;margin:0 20px;height:22px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.rail{height:30px;color:var(--neutral)}
+.rail:before{content:"";position:absolute;top:15px;left:0;right:0;border-top:1px solid var(--line)}
+.mark{position:absolute;height:24px;top:3px;border-left:1px dotted var(--line)}
+.mark.base{border-left:1px solid var(--quiet)}
+.whisker,.dot{position:absolute;top:14px;height:3px;min-width:2px;background:currentColor}
+.dot{top:10px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+article{padding:5px 0;border-top:1px solid var(--line)}
+b{font-size:15px}
+.mark.target{border-left:1.5px dashed var(--gain)}
+.ticks span.target,.targetLabel{font-weight:650;color:var(--gain)}
+.reached{color:var(--gain)}
+.reached .dot{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 15%, transparent)}
+.readouts{font-size:13px}
+.readouts em{font-size:14px}
+#axis{margin:0 22px}
+.rail{margin:0 22px}
+@media(min-width:550px){.readouts{justify-content:flex-start;gap:14px}.readouts strong{margin-left:auto}}
+
+#note{font-weight:600;color:var(--ink);margin-bottom:5px}
+em{font-style:normal;font-weight:600}
+.wait{color:var(--caution)}
+.gain{color:var(--gain)}
+footer{margin-top:1px;border-top:1px solid var(--line);padding:10px 0 3px}
+@media(max-width:530px){select{width:100%}.readouts{gap:2px 8px}.readouts strong{flex-basis:100%}.line{font-size:13px}b{font-size:14px}.ticks{font-size:11px}}
+.pipeline + .filter{border-top:2px solid var(--quiet);padding-top:11px}
+@media(max-width:380px){.line span{font-size:12px}}
+</style>
+<header>
+<select id="compare" aria-label="Choose a comparison">
+<option value="0">Stock / six scopes</option>
+<option value="1">Five scopes / six scopes</option>
+<option value="2">Stock / repeat stock</option>
+</select>
+<select id="stage" aria-label="Choose complete workflows or individual stages">
+<option value="complete">Full workflow</option>
+<option value="inner">Sampling or scan after parsing</option>
+</select>
+<div class="legend"><span><i id="swatch"></i>Paired median and 95% interval</span><span>8 rounds · log scale · 1× means equal time</span></div>
+</header>
+<div class="ticks" id="axis" aria-hidden="true"></div>
+<main id="cases" aria-live="polite"></main>
+<footer id="note"></footer>
+<script id="records" type="application/json">[{"phase":"complete","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":14.911517963670258,"low":14.8064530753151,"high":15.145671864690156,"decision":"Faster"},{"ratio":1.355193425027812,"low":1.3392767783871204,"high":1.3714391738606815,"decision":"Faster"},{"ratio":1.0014466099024641,"low":0.9962683412836568,"high":1.0079319582547035,"decision":"Stable"}],"seconds":{"stock":266.9726345975,"control":265.7325172885,"previous":24.10072387,"current":17.846817288},"stable":true},{"phase":"complete","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":4.783062766317919,"low":4.686757524182723,"high":4.816795091427003,"decision":"Faster"},{"ratio":1.029240150833822,"low":0.9759293406948603,"high":1.0368689166061416,"decision":"Inconclusive"},{"ratio":0.9987568070816533,"low":0.9710680819437915,"high":1.0268649060278225,"decision":"Stable"}],"seconds":{"stock":0.4274780975,"control":0.42483536,"previous":0.091656949,"current":0.0899985865},"stable":true},{"phase":"complete","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":2.801693103490928,"low":2.754722283369995,"high":2.8479330400554264,"decision":"Faster"},{"ratio":0.9997579071082421,"low":0.974813168980478,"high":1.0151457221473081,"decision":"Inconclusive"},{"ratio":1.003374051647618,"low":0.9924311894309579,"high":1.0119708934167404,"decision":"Stable"}],"seconds":{"stock":0.9982563525,"control":0.995110705,"previous":0.3573653695,"current":0.3546997565},"stable":true},{"phase":"complete","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":1.9262098053798637,"low":1.9090202551395652,"high":1.9421304622681184,"decision":"Faster"},{"ratio":0.9995099883702271,"low":0.9958142605301676,"high":1.0069892273158092,"decision":"Inconclusive"},{"ratio":1.004247862098739,"low":0.994882954129036,"high":1.0119294841328887,"decision":"Stable"}],"seconds":{"stock":3.773299214,"control":3.7561118,"previous":1.9570091775,"current":1.9562112005},"stable":true},{"phase":"inner","task":"notebook","title":"Three-lens notebook","pairs":[{"ratio":15.055545410811849,"low":14.94669322376349,"high":15.291214084090894,"decision":"Faster"},{"ratio":1.3586165230574982,"low":1.3421668971318068,"high":1.3752973762636278,"decision":"Faster"},{"ratio":1.001439607895707,"low":0.9962813203551503,"high":1.0079259108292626,"decision":"Stable"}],"seconds":{"stock":266.8024552545,"control":265.5621561435,"previous":23.917661773,"current":17.666208698},"stable":true},{"phase":"inner","task":"medium","title":"J1206 · 67,570 samples","pairs":[{"ratio":9.453890125846339,"low":9.26716269680898,"high":9.491841096563004,"decision":"Faster"},{"ratio":1.0662483287384357,"low":1.0159722317362696,"high":1.1018032769299004,"decision":"Faster"},{"ratio":1.000672351858178,"low":0.9709790956442733,"high":1.0267024953965105,"decision":"Stable"}],"seconds":{"stock":0.3931293025,"control":0.391029965,"previous":0.0450885015,"current":0.041622023},"stable":true},{"phase":"inner","task":"large","title":"RXJ1131 · 500,000 samples","pairs":[{"ratio":3.883032557726787,"low":3.775571654012101,"high":3.936942086240894,"decision":"Faster"},{"ratio":1.0087886125177141,"low":0.9718722201352603,"high":1.0356934766467907,"decision":"Inconclusive"},{"ratio":1.0038357728947565,"low":0.9904864389931151,"high":1.018735706705095,"decision":"Stable"}],"seconds":{"stock":0.8827484845,"control":0.8750922775,"previous":0.2309293045,"current":0.226882666},"stable":true},{"phase":"inner","task":"super","title":"PG 1115 · 3,626,960 samples","pairs":[{"ratio":2.4447520290204903,"low":2.4303876968996287,"high":2.467911546640986,"decision":"Faster"},{"ratio":1.0011613444369012,"low":0.9956386492933497,"high":1.004341400356384,"decision":"Inconclusive"},{"ratio":1.0025945775145833,"low":0.9941543000493004,"high":1.0147399250054567,"decision":"Stable"}],"seconds":{"stock":3.0876292565,"control":3.0718518675,"previous":1.2595318325,"current":1.2596489335},"stable":true}]</script>
+<script>
+const el = id => document.getElementById(id)
+const records = JSON.parse(el('records').textContent)
+const fmt = v => v<1 ? (1000*v).toFixed(2)+' ms' : v.toFixed(2)+' s'
+const pairs = [['stock','current'],['previous','current'],['stock','control']]
+function draw(){
+  const rows=records
+  const j=Number(el('compare').value)
+  const [a,b]=pairs[j]
+  const selected=rows.filter(r=>r.phase===el('stage').value)
+  const bounds=selected.flatMap(r=>[r.pairs[j].low,r.pairs[j].high])
+  const low=Math.log2(Math.min(j===0?0.86:0.94,...bounds)*0.98)
+  const high=Math.log2(Math.max(j===0?105:1.06,...bounds)*1.05)
+  const pct = v => 100*(Math.log2(v)-low)/(high-low)
+  const labels=[]
+  for(const tick of [1,100,3,30,10,2,1.5,1.25,1.75,0.9,1.05,0.95,1.1,1.2,0.98,1.02,1.15,1.3]){
+    if(pct(tick)>=0 && pct(tick)<=100 && labels.every(t=>Math.abs(pct(t)-pct(tick))>=16)) labels.push(tick)
+  }
+  const cls=t=>t===100?'target':t===1?'base':''
+  el('axis').innerHTML=labels.map(t=>`<span class="${cls(t)}" style="left:${pct(t)}%">${t}×</span>`).join('')
+  const marks=labels.map(t=>`<i class="mark ${cls(t)}" style="left:${pct(t)}%"></i>`).join('')
+  el('cases').innerHTML=selected.map(r=>{
+    const p=r.pairs[j]
+    const desc=!r.stable && j!==2 ? 'Unstable control' : p.decision
+    const cls=(!r.stable || p.decision==='Regression')?'wait':p.decision==='Faster'?'gain':''
+    return `<article class="${r.task==='notebook'?'pipeline':'filter'}">
+<div class="line"><b>${r.title}</b><span>${fmt(r.seconds[a])} → ${fmt(r.seconds[b])}</span></div>
+<div class="rail${p.low>=100&&r.stable?' reached':''}" aria-hidden="true">${marks}
+<i class="whisker" style="left:${pct(p.low)}%;width:${pct(p.high)-pct(p.low)}%"></i>
+<i class="dot" style="left:${pct(p.ratio)}%"></i></div>
+<div class="readouts"><em>${p.ratio.toFixed(3)}×</em><span>95% CI ${p.low.toFixed(3)}–${p.high.toFixed(3)}×</span>
+<strong class="${cls}">${desc}</strong></div>
+</article>`
+  }).join('')
+  el('note').textContent= j===2 ?
+   'Each task used its own runner. The full stock comparison interval must stay within 0.95–1.05× for a speed claim. Times within a row are medians.' :
+   el('stage').value==='complete' ?
+   'The notebook counts once toward the 100× goal. The three observed lens scans include file reading and 32 predictions. The sixth scope reuses distances inside each hierArc call.' :
+   'The notebook row covers the sampling cell. The lens scans start after reading each file and include the density fit, models, grids and likelihoods. These timings share the same eight rounds.'
+}
+el('stage').onchange=draw
+el('compare').onchange=draw
+draw()
+</script>
+</html>

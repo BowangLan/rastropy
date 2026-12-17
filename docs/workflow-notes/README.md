@@ -27,11 +27,13 @@ separately.
 
 The lensing entry keeps the [first complete replay](../benchmarks/development275/README.md)
 under `controlled_replay`. The [flat model study](../benchmarks/development280/README.md),
-[distance study](../benchmarks/development281/README.md) and
+[distance study](../benchmarks/development281/README.md),
 [posterior density study](../benchmarks/development289/README.md)
+and [prediction study](../benchmarks/development295/README.md)
 repeat the same notebook. The ledger stores paired ratios and wall times
-for each. The final study also checks an ordered trace of all 53,817
-distance and likelihood triples.
+for each. The last two check all 53,817 density queries and results.
+The prediction study also checks all three inputs to each hyperparameter
+likelihood, including the relative distance modulus.
 The [stock replays](../benchmarks/development281/README.md#reproducibility-across-machines)
 check how the log probabilities vary across machines. Supplemental
 catalog calculations and repeated notebook runs add no project votes.

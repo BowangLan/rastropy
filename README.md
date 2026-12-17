@@ -308,6 +308,16 @@ The new scope accelerates lenstronomy. Try the
 [public lens example](docs/scripts.md#two-distances-from-a-lens-posterior)
 to compare the original and accelerated output files.
 
+Add [`--scope lens-predictions`](docs/cosmology.md#lens-predictions-during-sampling)
+to reuse flat-grid distances in hierArc 1.1.2. In a
+[six-scope notebook comparison](docs/benchmarks/development295/README.md),
+median times were 266.97 s for stock, 24.10 s with five scopes and
+17.85 s with six. The paired gain was **14.91× over stock** and **1.36×
+over five scopes**. The new scope had no conclusive effect on three
+complete file-based scans of observed lenses. The
+[timings](docs/benchmarks/development295/REPORT.md) include both
+stock controls, all four tasks and the cost of parsing.
+
 The [previous DESI study](docs/benchmarks/development280/README.md)
 measured a 229.48× gain for constructing models and computing density
 percentiles. Direct NumPy was faster still for densities alone.

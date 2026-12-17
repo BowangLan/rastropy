@@ -77,6 +77,13 @@ including partial and adapted cases. The lensing and cube workflows
 each retain one tenth of the engineering denominator. Neither qualifies
 for a speed vote.
 
+* The [three-lens notebook with distance reuse inside hierArc](benchmarks/development295/README.md)
+  ran 14.912× faster than stock (95% interval 14.806–15.146×) and
+  1.355× faster than the five-scope configuration on the same host.
+  All 36 processes agreed on the recorded outputs. An independent
+  two-process replay also matched all 53,817 predictions and likelihoods.
+  This is one project with six scopes. The additional scans of observed
+  systems carry no votes.
 * The [three-lens notebook with posterior density reuse](benchmarks/development289/README.md)
   ran 11.917× faster than stock (95% interval 11.627–12.175×)
   and 1.529× faster than the four-scope configuration on the same

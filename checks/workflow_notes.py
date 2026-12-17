@@ -141,6 +141,10 @@ def links(tracked):
         BENCH / "development289/PROOF.md",
         DOCS / "scripts.md",
         BENCH / "development289/NUMERICS.md",
+        BENCH / "development295/README.md",
+        BENCH / "development295/METHOD.md",
+        BENCH / "development295/REPORT.md",
+        BENCH / "development295/PROOF.md",
         BENCH / "development290/README.md",
         BENCH / "development290/REPORT.md",
         BENCH / "development290/METHOD.md",
@@ -266,12 +270,13 @@ def check_distance_replays(tracked, edition, project, selected):
         "flat_models": "development280",
         "hubble_and_angular_distances": "development281",
         "posterior_density": "development289",
+        "lens_predictions": "development295",
     }
     results = project["distance_replays"]
     check(studies.keys() == edition.keys() == results.keys(), "distance studies")
     for name, study in studies.items():
         summary = results[name]
-        density = name == "posterior_density"
+        density = name in ("posterior_density", "lens_predictions")
         path = BENCH / study / ("notebook.json" if density else "lens.json")
         check(path in tracked and sha(path) == edition[name], "distance archive")
         check(ROOT / summary["path"] == path.with_name("README.md"), "distance study path")
@@ -285,6 +290,10 @@ def check_distance_replays(tracked, edition, project, selected):
             prefix = "lenstronomy.KDELikelihood.logLikelihood:rust:"
             check(calls[prefix + "prepare"] == 3, "one preparation per lens")
             check(calls[prefix + "reuse"] == 53814, "likelihood reuse count")
+            if name == "lens_predictions":
+                check(stock["trace"]["predictions"]["count"] == 53817, "prediction trace length")
+                key = "hierarc.LensLikelihood.lens_log_likelihood:rust:flat distance grid"
+                check(calls[key] == 53817, "native prediction count")
         times = {arm: [] for arm in ("stock", "control", "previous", "current")}
         for group in (audit, *rounds):
             check(group["entries"].keys() == times.keys(), "distance configurations")

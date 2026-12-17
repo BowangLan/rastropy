@@ -613,9 +613,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "The 1.14.1 profile retains the AttributeError and a separate adapted run. With lenstronomy 1.14.0 and hierArc 1.1.2 the three-lens notebook completes without a KDE alias, including 100 walkers, both 100-step phases and the corner plot.",
-      "parity": "All 36 processes in each distance study match that host’s stock observations. Earlier and later stock hashes differ only in the 10,000 log probabilities. Retained replays show at most two binary64 steps of difference. Full object state remains unverified.",
-      "native_dispatch": "The new audit recorded 17,939 native model constructions, Hubble distances and grids each, plus 215,268 single and 53,817 paired angular distance queries. The density audit also recorded 3 native preparations and 53,814 reuses. Three of five optional scopes target lenstronomy.",
-      "end_to_end_speed": "The five-scope notebook measured 11.917× over stock with a 95% paired bootstrap interval of 11.627–12.175×. The four-scope to five-scope ratio was 1.529×. The stock control was stable (0.996–1.046×). Separate DESI, SDSS and H0LiCOW calculations add no votes.",
+      "parity": "All 36 processes in each distance study match the stock observations within the job. The six-scope audit checks all three likelihood inputs as well as the density query and result. A separate two-process replay compares against local stock. Stock log probabilities and moduli may differ across machines. Full object state remains unverified.",
+      "native_dispatch": "The six-scope audit recorded 17,939 native model constructions, Hubble distances and grids each. The hierArc scope made 53,817 native predictions in place of 215,268 single and 53,817 paired angular queries. The density scope made 3 preparations and 53,814 reuses. Four scopes target downstream packages.",
+      "end_to_end_speed": "Stock divided by six scopes measured 14.912× [14.806, 15.146]. Five divided by six scopes measured 1.355× [1.339, 1.371]. Stock divided by control measured 1.001× [0.996, 1.008]. The control passed. The earlier five-scope study gave 11.917× over its stock. DESI, SDSS and H0LiCOW scans add no votes.",
       "qualified_100x_vote": false,
       "supplement": "docs/benchmarks/development264/lensing/README.md",
       "controlled_replay": {
@@ -679,6 +679,22 @@
             "stock_current": 11.916800283443976,
             "previous_current": 1.5290628935700563,
             "stock_control": 1.0087695029975519
+          }
+        },
+        "lens_predictions": {
+          "path": "docs/benchmarks/development295/README.md",
+          "rounds": 8,
+          "full_state_proven": false,
+          "median_elapsed_s": {
+            "stock": 266.9726345975,
+            "control": 265.7325172885,
+            "previous": 24.10072387,
+            "current": 17.846817288
+          },
+          "median_paired_ratio": {
+            "stock_current": 14.911517963670258,
+            "previous_current": 1.355193425027812,
+            "stock_control": 1.0014466099024641
           }
         }
       }
