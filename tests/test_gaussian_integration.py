@@ -210,6 +210,47 @@ def test_nodes_and_embedded_sums_against_scipy():
         assert got[0].tobytes() == np.float64(value).tobytes()
 
 
+def test_adaptive_boundary_against_actual_quadpack():
+    # Track both accepted and subdivided integrals. Equal values alone
+    # would not show whether a native decision incorrectly skipped refinement.
+    accepted = subdivided = 0
+    for offset in (0.0, 0.137, 0.48):
+        for sigma in np.geomspace(0.022, 0.5, 42):
+            g = Gaussian1D(1.7, offset, sigma)
+            ref, _, status = integrate.quad(g, -0.5, 0.5, full_output=1)
+            got = engine._batch(g, (0, 1))
+            if status["last"] > 1:
+                subdivided += 1
+                assert got is None
+            if got is not None:
+                accepted += 1
+                assert status["last"] == 1 and status["neval"] == 21
+                assert got.tobytes() == np.float64(ref).tobytes()
+    assert accepted > 20 and subdivided > 20
+
+
+@pytest.mark.parametrize("narrow", ["x", "y", None])
+def test_nested_adaptive_axis_against_actual_quadpack(narrow):
+    model = Gaussian2D(
+        1.23, 0.17, -0.236, 0.08 if narrow == "x" else 0.87, 0.08 if narrow == "y" else 0.93
+    )
+    inner = []
+
+    def integrate_y(x):
+        value, _, status = integrate.quad(lambda y: model(x, y), -0.5, 0.5, full_output=1)
+        inner.append(status["last"])
+        return value
+
+    result, _, outer = integrate.quad(integrate_y, -0.5, 0.5, full_output=1)
+    assert (outer["last"] > 1) == (narrow == "x")
+    assert (max(inner) > 1) == (narrow == "y")
+    got = engine._batch(model, (0, 1), (0, 1))
+    if narrow is None:
+        assert got is not None and got.tobytes() == np.float64(result).tobytes()
+    else:
+        assert got is None
+
+
 @pytest.mark.parametrize("bad", [0, -1, np.nan, np.inf, 1e-241, 1e101])
 def test_decline_whole_batch(bad):
     v = np.exp(-(_native.gaussian_nodes(np.arange(3.0)) ** 2)).reshape(3, 21)

@@ -1,0 +1,43 @@
+name: Gaussian arithmetic across NumPy targets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gaussian-arithmetic.yml']
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STUDY: docs/benchmarks/development301
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare two NumPy execution targets on the same CPU
+        run: bash "$STUDY/compare.sh" "$RUNNER_TEMP/arithmetic"
+      - name: Publish digests and difference statistics
+        run: |
+          python3 -IS - "$RUNNER_TEMP/arithmetic" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          pair = {k: json.loads((path / (k + ".json")).read_bytes()) for k in ("default", "reduced")}
+          data = json.dumps(pair, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+          (path / "cpu.json").write_bytes(data)
+          print("CPU_PAIR_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("CPU_PAIR_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gaussian-arithmetic
+          path: ${{ runner.temp }}/arithmetic/cpu.json

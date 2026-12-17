@@ -20,6 +20,7 @@ from rastropy._config import acceleration_enabled, record_dispatch
 from ._interpolate import interpolate_replace_nans as interpolate_replace_nans
 
 _reference_convolve = _astropy.convolve
+_reference_discretize = _astropy.discretize_model
 _STANDARD_KERNEL_TYPES = frozenset(
     value
     for value in vars(_astropy).values()
@@ -298,5 +299,23 @@ def convolve(*args, **kwargs):
     return _convolve_implementation(*args, **kwargs)
 
 
-# Load the canonical shim and restore the public callable/module collision.
+@_wraps(_reference_discretize)
+def discretize_model(*args, **kwargs):
+    # Leave argument validation, including invalid mode/ndim combinations,
+    # at Astropy's public boundary. Only integration needs the optional scope.
+    mode = args[3] if len(args) > 3 else kwargs.get("mode")
+    if type(mode) is str and mode == "integrate" and acceleration_enabled():
+        from astropy.modeling.models import Gaussian1D, Gaussian2D
+
+        model = args[0] if args else kwargs.get("model")
+        if type(model) is Gaussian1D or type(model) is Gaussian2D:
+            from rastropy import accelerate_gaussian_integration
+
+            with accelerate_gaussian_integration():
+                return _reference_discretize(*args, **kwargs)
+    return _reference_discretize(*args, **kwargs)
+
+
+# Load the canonical shims and restore the public callable/module collision.
 _bind_exports(__name__, "convolve", ("convolve", "convolve_fft", "interpolate_replace_nans"))
+_bind_exports(__name__, "utils", ("discretize_model",))
