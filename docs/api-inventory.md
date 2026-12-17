@@ -33,7 +33,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 42 P rows and 19 R rows in this deliberately selected list.
+There are 43 G rows, 42 P rows and 18 R rows in this deliberately selected list.
+The [offset study](benchmarks/development307/README.md) moves row 22
+from reference to guarded native after Astropy has initialized the frame.
 The `Time.jd` property counts as partial because the standard float result
 uses Astropy, while explicit text output can use native formatting.
 The sampled and binned time-series constructors now use one shared
@@ -127,7 +129,7 @@ writes the canonical Astropy tag and restores a reference object.
 | 19 | `coordinates.concatenate` | G | [Homogeneous ICRS and Galactic directions](coordinate-batches.md). The original helper retains warning and representation behavior. |
 | 20 | `EarthLocation.from_geodetic` | R | Reference geodesy; no native implementation or dedicated benchmark. |
 | 21 | `SkyCoord.apply_space_motion` | R | Reference motion/time behavior; native rotations explicitly exclude motion data. |
-| 22 | `SkyCoord.spherical_offsets_to` | R | Reference offset-frame behavior; no dedicated workflow benchmark. |
+| 22 | `SkyCoord.spherical_offsets_to` | G | [Fixed or paired offsets](coordinates.md#angular-offsets) in warmed ICRS or Galactic frames, up to 2²⁶ directions. |
 
 ## Time — 12 entries
 

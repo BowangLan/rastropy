@@ -1,0 +1,91 @@
+{
+  "calls": [
+    [
+      "coordinates.Angle._wrap_at",
+      "astropy",
+      "reference",
+      7716
+    ],
+    [
+      "coordinates.CartesianRepresentation.cross",
+      "astropy",
+      "reference",
+      1
+    ],
+    [
+      "coordinates.CartesianRepresentation.dot",
+      "astropy",
+      "reference",
+      1630
+    ],
+    [
+      "coordinates.CartesianRepresentation.norm",
+      "astropy",
+      "reference",
+      674
+    ],
+    [
+      "coordinates.CartesianRepresentation.transform",
+      "astropy",
+      "reference",
+      1090
+    ],
+    [
+      "coordinates.SkyCoord.spherical_offsets_to",
+      "rust",
+      "sky offset frame",
+      11
+    ],
+    [
+      "coordinates.SphericalRepresentation.from_cartesian",
+      "astropy",
+      "reference",
+      143
+    ],
+    [
+      "coordinates.SphericalRepresentation.to_cartesian",
+      "astropy",
+      "reference",
+      456
+    ],
+    [
+      "coordinates.UnitSphericalRepresentation.from_cartesian",
+      "astropy",
+      "reference",
+      1146
+    ],
+    [
+      "coordinates.UnitSphericalRepresentation.to_cartesian",
+      "astropy",
+      "reference",
+      1216
+    ]
+  ],
+  "cases": 1139,
+  "deselected": 1,
+  "excluded": [
+    "astropy/coordinates/tests/test_sky_coord.py::test_constellations_with_nameresolve"
+  ],
+  "files": {
+    "test_angles.py": "83a31f060ccb9ea2d537d2c0b1872484c52db079edaa21dae28034fd88076ec0",
+    "test_frames.py": "fb4e2d2efaa1567fc325ef560e93ea0270a792c8b6002370c1c4e181f95c5ec3",
+    "test_matching.py": "51905f3ca5d8c2ae23fc589ddccf7910615a44cce7cfff6611303719b88737eb",
+    "test_polygon.py": "5e7149af1311b8cf7ff3b5a70f21863cb913975afb83901f3d991b17c854eea4",
+    "test_representation_methods.py": "80274420188452f787fae0a4300a5e8a883288407951c8d903447457d67dc141",
+    "test_separation.py": "4749b7b21979171c5b574e0c2a006bb45001de7e04609982dcc72971a6e5383c",
+    "test_sky_coord.py": "82a1c645dd6adaa357f882164ac9c6e9a8b8b745c495d09317f914859997d6e3",
+    "test_skyoffset_transformations.py": "96bfdf7c634550d0b6b09bb12419bda3730c548ddeed5be8afe9b8798db2ae81",
+    "test_transformations.py": "2d76748481e6d5dd11c50a9e4baa9631439a3e8276662e817fe679c93d07f3f9"
+  },
+  "fingerprint": "03a326cd3e4831583bcb7d80b8eb707d22232b05282816c647f90c558a49e5f9",
+  "skipped": [
+    "astropy/coordinates/tests/test_sky_coord.py::test_units_known_fail",
+    "photutils/aperture/tests/test_polygon.py::TestRegularPolygon::test_matches_regions"
+  ],
+  "suites": 9,
+  "totals": {
+    "passed": 1137,
+    "skipped_or_xfailed": 2
+  },
+  "warnings": 37
+}

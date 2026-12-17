@@ -15,6 +15,39 @@ Astropy. The optional [coordinate scope](coordinate-batches.md) wraps constructi
 NumPy assembly and the frame separation helper. Neither route replaces the frame graph or
 representation registries.
 
+## Angular offsets
+
+For a field center or a pair of matched catalogs, keep Astropy's
+`SkyCoord` and use the geometry scope. A cold call lets Astropy register
+its frame and unit converters. The next eligible call uses Rust.
+
+```python
+from astropy.coordinates import SkyCoord
+import astropy.units as u
+import rastropy
+
+center = SkyCoord(359.99, 15.0, unit="deg")
+stars = SkyCoord([0.01, 359.98], [15.02, 14.90], unit="deg")
+with rastropy.accelerate_geometry():
+    center.spherical_offsets_to(stars[:1])
+    east, north = center.spherical_offsets_to(stars)
+print(east.to(u.arcsec), north.to(u.arcsec))
+```
+
+For catalog residuals, call `first.spherical_offsets_to(second)` with
+matching shapes. Positive components point toward increasing longitude
+and latitude in the local frame. Both results are writable Astropy
+`Angle` objects in degrees. The local `rastropy.coordinates.SkyCoord`
+also selects this path directly. The first call can cost more than a
+subsequent call, so the extra small warmup above is optional.
+
+Use direction-only ICRS or Galactic data in the same frame. Supported
+inputs have ordinary contiguous float32 or float64 angles in degrees
+or radians. Distances, motion, other frames, general broadcasting and
+modified transformation paths retain reference handling. See the
+[full contract](benchmarks/development307/PROOF.md) and the
+[ZTF catalog study](benchmarks/development307/README.md).
+
 ## Repeated observation times
 
 Use `rastropy.coordinates.get_sun(times)` directly, or keep existing Astropy

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZTF · Matching and angular offsets</title>
+<style>
+:root {color-scheme:light dark;--tone:var(--foreground,light-dark(#192639,#edf2f9));--quiet:var(--muted-foreground,light-dark(#495969,#acb9cb));--rule:var(--border,light-dark(#d6e0eb,#374657));--gain:var(--chart-1,light-dark(#046f66,#57d6bd));--neutral:var(--chart-2,light-dark(#405fbb,#a0bbff));--attention:var(--warning,light-dark(#995016,#fac16f))}
+*{box-sizing:border-box}
+body{color:var(--tone);margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:930px;margin:auto}
+header,section,.axis{display:grid;grid-template-columns:minmax(149px,1.15fr) minmax(130px,2fr) 199px;gap:15px;align-items:center}
+header{padding-block:4px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+select{font:inherit;color:inherit;border-radius:var(--radius,8px);border:1px solid var(--rule);padding:6px;max-width:100%;background:var(--card,light-dark(#f6f9fc,#222c39))}
+h2{font-size:14px;margin:13px 0 3px;font-weight:650}
+section{border-top:1px solid var(--rule);padding:6px 0;--mark:var(--neutral)}
+section.gain{--mark:var(--gain)}
+section.check{--mark:var(--attention)}
+.meter,.axis div{position:relative;display:block;height:34px}
+.meter{background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.line,.dot,.band,.tick{position:absolute}
+.tick{top:7px;transform:translateX(-50%)}
+.line{top:0;height:100%;border-left:1px solid var(--rule)}
+.line.equal{border-color:var(--quiet);border-left-style:dashed}
+.band{top:14px;height:6px;min-width:1px;border-radius:4px;background:var(--mark);opacity:.6}
+.dot{width:11px;height:11px;transform:translateX(-50%);background:var(--mark);top:11.5px;border-radius:50%}
+strong{font-size:16px;color:var(--mark)}
+small,footer,.axis{font-size:12px;color:var(--quiet)}
+small{display:block}
+.right{text-align:right}
+footer{margin-top:12px;line-height:1.55}
+.state{font-size:12px;color:var(--mark);margin-right:7px}
+#note{margin:0;font-size:13px}
+@media(max-width:629px){
+section,.axis{grid-template-columns:1fr 1fr;gap:3px}
+.meter,.axis div{grid-column:1/3;grid-row:2}
+.meter{height:22px}
+.band{top:8px}.dot{top:5.5px}
+section{padding-block:6px}
+.axis{margin:6px 0 0}
+.axis div{height:24px}.tick{top:1px}
+.state{display:block}.right{white-space:nowrap}
+}
+</style></head>
+<body><main>
+<header><label for="compare"><b>ZTF catalogue timings</b></label>
+<select id="compare">
+<option value="0">Stock ÷ new build</option>
+<option value="1">Previous ÷ new build</option>
+<option value="2">Stock ÷ stock control</option>
+</select></header>
+<p id="note"></p>
+<div id="axis" class="axis"></div>
+<div id="cases" aria-live="polite"></div>
+<footer>Points mark median paired ratios on a log scale. Bars show 95% bootstrap intervals and can be narrower than a point. Times are medians of visit averages. The dashed line marks equal times. Sizes span 65,536 to 4,339,839 records. The three cuts overlap and have no added weight in the ten-project survey.</footer>
+</main>
+<script id="records" type="application/json">[{"case":"match","pairs":[{"decision":"Faster","high":1.0973390438961756,"low":1.0882342794471165,"ratio":1.0930610564118655},{"decision":"Faster","high":1.0889649821797085,"low":1.0832150993238916,"ratio":1.0874164571836142},{"decision":"Stable","high":1.0215347790642484,"low":1.0096111403882309,"ratio":1.0140057480585702}],"rounds":16,"seconds":{"control":0.054237016,"current":0.0505470485,"previous":0.054695126,"stock":0.0550111125},"stable":true,"tier":"medium","title":"Medium · match and measure"},{"case":"match","pairs":[{"decision":"Inconclusive","high":1.022590036059023,"low":1.0203844869115317,"ratio":1.0211991627772146},{"decision":"Inconclusive","high":1.0270182216998172,"low":1.024298818767108,"ratio":1.0259936917963595},{"decision":"Stable","high":0.9974035818146856,"low":0.9950414395714544,"ratio":0.9962147858010355}],"rounds":12,"seconds":{"control":0.515587187,"current":0.5028605255,"previous":0.515777923,"stock":0.513626258},"stable":true,"tier":"large","title":"Large · match and measure"},{"case":"match","pairs":[{"decision":"Inconclusive","high":1.0677280579653778,"low":1.0334058343759964,"ratio":1.0474336560218815},{"decision":"Inconclusive","high":1.0551001129315518,"low":1.031559183569739,"ratio":1.0489685487410418},{"decision":"Stable","high":1.0128053795960976,"low":0.9877828011652631,"ratio":1.0081766521452846}],"rounds":8,"seconds":{"control":1.9889061365,"current":1.8997448665,"previous":1.9944589645,"stock":2.0039566925},"stable":true,"tier":"super","title":"Super · match and measure"},{"case":"pairs","pairs":[{"decision":"Faster","high":2.48464744934946,"low":2.439375448729866,"ratio":2.453713090775249},{"decision":"Faster","high":2.5163040373884766,"low":2.454344626900326,"ratio":2.5002200335343794},{"decision":"Stable","high":1.0085388897034955,"low":0.9943154741276037,"ratio":1.0019430415817012}],"rounds":16,"seconds":{"control":0.0065271576,"current":0.0026593113,"previous":0.0065748086,"stock":0.0064623623},"stable":true,"tier":"medium","title":"Medium · matched offsets"},{"case":"pairs","pairs":[{"decision":"Faster","high":2.1157071596766626,"low":2.108435092064342,"ratio":2.111378897772434},{"decision":"Faster","high":1.9560911241891168,"low":1.9494335841606456,"ratio":1.9545638823269904},{"decision":"Stable","high":1.007270404774323,"low":1.0053480378704354,"ratio":1.00598926960761}],"rounds":12,"seconds":{"control":0.0525312685,"current":0.02503066225,"previous":0.04893300175,"stock":0.05288405025},"stable":true,"tier":"large","title":"Large · matched offsets"},{"case":"pairs","pairs":[{"decision":"Faster","high":2.159289541113195,"low":2.004972495328617,"ratio":2.0741011803093343},{"decision":"Faster","high":1.8636905341879664,"low":1.7985520659237666,"ratio":1.8480401816037753},{"decision":"Unstable","high":1.043373996570801,"low":0.9249290813660858,"ratio":1.0069117288488632}],"rounds":8,"seconds":{"control":0.2147870255,"current":0.104236995,"previous":0.1931731675,"stock":0.216184178},"stable":false,"tier":"super","title":"Super · matched offsets"},{"case":"field","pairs":[{"decision":"Faster","high":1.64022286427109,"low":1.6155997901780317,"ratio":1.630474105926965},{"decision":"Faster","high":1.2925018698580741,"low":1.2726569697631929,"ratio":1.277765255321387},{"decision":"Stable","high":1.0045521813814828,"low":0.9916606291714846,"ratio":0.9981192048401812}],"rounds":16,"seconds":{"control":0.0097031218,"current":0.0059468295,"previous":0.0075877476,"stock":0.009716309199999999},"stable":true,"tier":"medium","title":"Medium · field offsets"},{"case":"field","pairs":[{"decision":"Faster","high":1.4733104248256603,"low":1.4605010031238386,"ratio":1.4643710810810884},{"decision":"Faster","high":1.2929694388703112,"low":1.287704958420027,"ratio":1.2898528082461922},{"decision":"Stable","high":1.0253424840001808,"low":1.0172894527378975,"ratio":1.0197670799143221}],"rounds":12,"seconds":{"control":0.07697719325,"current":0.0535591345,"previous":0.0690996895,"stock":0.0784529225},"stable":true,"tier":"large","title":"Large · field offsets"},{"case":"field","pairs":[{"decision":"Faster","high":1.5429274688716037,"low":1.4566943778061034,"ratio":1.5049268429551348},{"decision":"Faster","high":1.2738388033449746,"low":1.2344227711755649,"ratio":1.2514626701822276},{"decision":"Stable","high":1.0387826103494624,"low":0.9899579428276123,"ratio":1.004304747016442}],"rounds":8,"seconds":{"control":0.3066991465,"current":0.204993138,"previous":0.2578525935,"stock":0.3083837095},"stable":true,"tier":"super","title":"Super · field offsets"}]</script>
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('records').textContent)
+const time = s => s>=1 ? s.toFixed(2)+' s' : (s*1000).toFixed(2)+' ms'
+function show(){
+  const j=Number(el('compare').value)
+  const [a,b]=[['stock','current'],['previous','current'],['stock','control']][j]
+  el('note').textContent=[
+    'Above 1× means the new build ran faster than stock Astropy. Each size used a separate runner.',
+    'Above 1× means the new build ran faster than the previous build. Both enabled the geometry scope.',
+    'Two independent stock processes. A stable control has its entire interval between 0.95× and 1.05×.'
+  ][j]
+  const ticks=[[1,1.5,2,2.5],[1,1.5,2,2.5],[0.95,1,1.05]][j]
+  const least=Math.min(...data.map(d=>d.pairs[j].low),...ticks)
+  const most=Math.max(...data.map(d=>d.pairs[j].high),...ticks)
+  const log=x=>Math.log(x)
+  const pos=x=>6+88*(log(x)-log(least))/(log(most)-log(least))
+  const lines=ticks.map(x=>'<i class="line'+(x===1?' equal':'')+'" style="left:'+pos(x)+'%"></i>').join('')
+  el('axis').innerHTML='<span>Time per call</span><div>'+ticks.map(x=>'<span class="tick" style="left:'+pos(x)+'%">'+x+'×</span>').join('')+'</div><span class="right">Ratio · 95% interval</span>'
+  let html='',prev=''
+  for(const d of data){
+    if(d.case!==prev)html+='<h2>'+(d.case==='match'?'Match and measure':d.case==='pairs'?'Prepared matched pairs':'Field offsets')+'</h2>'
+    prev=d.case
+    const p=d.pairs[j], mark=pos(p.ratio), l=pos(p.low), w=pos(p.high)-l
+    const status=!d.stable&&j!==2?'Unstable control':p.decision
+    const cls={Faster:'gain',Stable:'gain',Inconclusive:'neutral'}[status]||'check'
+    const label='ZTF · '+d.tier
+    html+='<section class="'+cls+'"><div>'+label+'<small>'+time(d.seconds[a])+' → '+time(d.seconds[b])+'</small></div>'+
+      '<div class="meter" aria-hidden="true">'+lines+'<i class="band" style="left:'+l+'%;width:'+w+'%"></i><i class="dot" style="left:'+mark+'%"></i></div>'+
+      '<div class="right"><span class="state">'+status+'</span><strong>'+p.ratio.toFixed(3)+'×</strong><small>'+p.low.toFixed(3)+'–'+p.high.toFixed(3)+'</small></div></section>'
+  }
+  el('cases').innerHTML=html
+}
+el('compare').onchange=show
+show()
+</script></body></html>

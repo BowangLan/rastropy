@@ -2,7 +2,7 @@
 
 Use `rastropy.accelerate_geometry()` around existing Astropy code or a
 downstream client. This is an opt-in feature. Inside the scope, the public
-classes remain Astropy's. Importing Rastropy alone leaves the nine methods
+classes remain Astropy's. Importing Rastropy alone leaves the methods
 unchanged. To run an existing script, use
 `uv run python -m rastropy --scope geometry --audit script.py`.
 
@@ -111,7 +111,8 @@ these settings, as well as valid storage and buffer lifetimes.
 
 ## Scope and limits
 
-The scope temporarily changes nine class bindings in the process. The
+The scope temporarily changes up to ten class bindings in the process,
+including [SkyCoord angular offsets](coordinates.md#angular-offsets). The
 owning main-thread context selects Rust. Other threads use Astropy.
 Nested scopes restore the original methods on exit, including after
 exceptions, unless another caller has replaced them. Saved bound methods

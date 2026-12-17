@@ -283,6 +283,11 @@ releases used for selection. A separate leave-one-project-out
 calculation finds only 61.7% mean coverage for a list selected
 from the other nine. This limits extrapolation to new projects.
 
+The [ZTF matched-position study](benchmarks/development307/README.md)
+uses the Astropy matching and offsets guide. It measures a catalog task
+and two components on overlapping data. All are supplementary. No size,
+component or downstream test adds a project vote.
+
 The [CCDProc detector noise study](benchmarks/development306/README.md)
 reran all 31 guide statements. Both new Rust operations ran once per
 call. The paired median was 3.550× versus stock (3.495–3.583) with a

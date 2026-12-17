@@ -455,6 +455,14 @@ file case includes the FITS read and CCDData construction in the clock.
 
 ## Sky separation and field selection
 
+The [ZTF astrometric study](benchmarks/development307/README.md)
+starts from 65,536 to 4,339,839 measured positions. It times the
+complete in-memory match and residual calculation, then isolates
+two ways of calling `spherical_offsets_to`. Review the
+[tables](benchmarks/development307/REPORT.md),
+[interactive comparisons](benchmarks/development307/results.html)
+and [stock separation controls](benchmarks/development307/PROOF.md).
+
 The [distance study](benchmarks/development226/REPORT.md) evaluates SDSS,
 H.E.S.S. event lists and ZTF light curves, including a selection that
 inspects 18,700,759 epoch flags. A separate matrix uses 100,000, 1,000,000

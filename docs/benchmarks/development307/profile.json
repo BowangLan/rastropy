@@ -1,0 +1,10 @@
+{
+  "binary": "b1ebc45ff4e1b7768572d5ab8a09e304f930efab607550d3a7f902d0d5b45614",
+  "calls": 3,
+  "match": "0d1d4cfbf8b5187357cc81abec8d7219f59815a3467d96c9136650cb6b27170e",
+  "seconds": {
+    "associate": 2.989825714,
+    "offsets": 0.16782490500000002,
+    "total": 3.1836840740000003
+  }
+}

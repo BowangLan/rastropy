@@ -175,6 +175,14 @@ on viewing-angle grids up to 16,777,216 positions. Outputs matched
 Astropy on each host. The two stock references differed in their
 viewing-angle values and some warnings.
 
+The same geometry scope handles [angular offsets](docs/coordinates.md#angular-offsets)
+from a field center or between matched catalogs. In a
+[ZTF study](docs/benchmarks/development307/README.md) of up to 4,339,839
+objects, prepared matched offsets ran **2.45×** and **2.11×** faster on
+the two smaller samples. The largest sample had an unstable control for
+that operation. Including catalog construction and nearest-neighbor
+matching, only the medium sample cleared the 5% improvement threshold.
+
 The [Fermi LAT study](docs/benchmarks/development276/README.md) checked
 624 table copies across three sizes up to 3,776,789 events. All passed
 the state and isolation checks. **All 12 speed comparisons were
