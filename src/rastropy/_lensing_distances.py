@@ -46,6 +46,13 @@ _ERRORS = dict(divide="warn", over="warn", under="ignore", invalid="warn")
 _ACTIVE = ContextVar("lensing_distances", default=False)
 
 
+def _expected(name):
+    active = _ACTIVE.get()
+    if active and name in active:
+        return active[name]
+    return _ORIGINALS[name]
+
+
 def _standard():
     return (
         _KERNEL is not None
@@ -56,7 +63,7 @@ def _standard():
             type(f) is FunctionType
             and f.__globals__ is vars(module)
             and f.__code__.co_qualname == "CosmoInterp." + k
-            and vars(_OWNER).get(k) is f
+            and vars(_OWNER).get(k) is _expected(k)
             for k, f in _ORIGINALS.items()
         )
     )
@@ -92,7 +99,20 @@ def _fast(pair, args, kwargs):
                 return None
         elif type(z) is not float and type(z) is not np.float64:
             return None
-    state = vars(args[0])
+    grid = _grid(args[0])
+    if grid is None:
+        return None
+    raw = _KERNEL(*grid, *points)
+    if raw is None:
+        return None
+    result = np.asarray(raw).view(u.Quantity)
+    result._unit = _MPC
+    return result
+
+
+def _grid(cosmo):
+    """Inspect the live grid without invoking either angular distance method."""
+    state = vars(cosmo)
     ok = state.get("Ok0")
     f = state.get("_comoving_distance_interpolation_func")
     if (
@@ -128,12 +148,7 @@ def _fast(pair, args, kwargs):
             or not a.flags.c_contiguous
         ):
             return None
-    raw = _KERNEL(x, y, *points)
-    if raw is None:
-        return None
-    result = np.asarray(raw).view(u.Quantity)
-    result._unit = _MPC
-    return result
+    return x, y
 
 
 def _wrapper(name, token):
@@ -169,9 +184,9 @@ def scope():
     ):
         yield
         return
-    token = object()
-    wrappers = {k: _wrapper(k, token) for k in _NAMES}
-    previous = _ACTIVE.set(token)
+    wrappers = {}
+    wrappers.update({k: _wrapper(k, wrappers) for k in _NAMES})
+    previous = _ACTIVE.set(wrappers)
     try:
         for k, fn in wrappers.items():
             setattr(_OWNER, k, fn)

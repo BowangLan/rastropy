@@ -705,6 +705,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
+    module.add_function(wrap_pyfunction!(distance_scales::lens_predictions, module)?)?;
     module.add_function(wrap_pyfunction!(lensing_kde::lensing_kde, module)?)?;
     module.add_function(wrap_pyfunction!(
         lensing_kde::lensing_samples_match,

@@ -21,33 +21,89 @@ pub fn hubble_scales(h0: f64) -> Option<(f64, f64, f64)> {
     ))
 }
 
-fn evaluate(x: &[f64], y: &[f64], a: f64, b: f64) -> Option<f64> {
+fn linear<'a>(x: &'a [f64], y: &'a [f64]) -> Option<impl Fn(f64) -> Option<f64> + 'a> {
     if x.len() != y.len()
         || !(2..=4096).contains(&x.len())
         || x[0] != 0.0
         || x[x.len() - 1] > 12.0
-        || !(0.0..=x[x.len() - 1]).contains(&a)
-        || !(0.0..=x[x.len() - 1]).contains(&b)
         || !x.windows(2).all(|v| v[1] - v[0] >= 1e-10)
         || !y.iter().all(|&v| (0.0..=1e9).contains(&v))
     {
         return None;
     }
-    let at = |z: f64| {
+    Some(move |z: f64| {
+        if !(0.0..=x[x.len() - 1]).contains(&z) {
+            return None;
+        }
         // Last knot <= z. A knot must return its stored bits, even if
         // re-evaluating the adjacent line would round differently.
         let j = x.partition_point(|&v| v <= z) - 1;
         if x[j] == z {
-            y[j]
+            Some(y[j])
         } else {
             let slope = (y[j + 1] - y[j]) / (x[j + 1] - x[j]);
-            slope * (z - x[j]) + y[j]
+            Some(slope * (z - x[j]) + y[j])
         }
-    };
+    })
+}
+
+fn evaluate(x: &[f64], y: &[f64], a: f64, b: f64) -> Option<f64> {
+    let at = linear(x, y)?;
     // The reference skips the first lookup for a zero lower redshift.
     // Negative distances for reversed redshifts are intentional.
-    let dc = if a == 0.0 { at(b) } else { at(b) - at(a) };
+    let dc = if a == 0.0 { at(b)? } else { at(b)? - at(a)? };
     Some(dc / (1.0 + b))
+}
+
+fn predict(
+    x: &[f64],
+    y: &[f64],
+    lens: f64,
+    source: f64,
+    pivot: f64,
+) -> Option<(f64, f64, f64, f64)> {
+    let at = linear(x, y)?;
+    let cd = at(lens)?;
+    let cs = at(source)?;
+    let dd = cd / (1.0 + lens);
+    let ds = cs / (1.0 + source);
+    let da = at(pivot)? / (1.0 + pivot);
+    // Equal or reversed endpoints, including a plateau in a live grid,
+    // go through the original division and warning machinery.
+    let dds = (cs - cd) / (1.0 + source);
+    if !(1e-10..=1e9).contains(&dds) || ![dd, ds, da].iter().all(|v| (1e-10..=1e9).contains(v)) {
+        return None;
+    }
+    // Keep the divisions and the two products in reference order. In
+    // particular, do not cancel either (1+z) against an earlier division.
+    let delay = (1.0 + lens) * dd * ds / dds;
+    let lum = |z: f64, d: f64| (1.0 + z) * (1.0 + z) * d.max(1e-5);
+    Some((
+        delay.max(1e-5),
+        dd.max(1e-5),
+        lum(source, ds),
+        lum(pivot, da),
+    ))
+}
+
+#[pyfunction]
+pub fn lens_predictions(
+    x: PyReadonlyArray1<'_, f64>,
+    y: PyReadonlyArray1<'_, f64>,
+    lens: f64,
+    source: f64,
+    pivot: f64,
+) -> PyResult<Option<(f64, f64, f64, f64)>> {
+    if !crate::short_stack_mad::short_stack_fp_supported()
+        || x.len() > 4096
+        || y.len() != x.len()
+        || !(0.0 < lens && lens < source && pivot > 0.0)
+    {
+        return Ok(None);
+    }
+    let x = crate::owned_f64(&x)?;
+    let y = crate::owned_f64(&y)?;
+    Ok(predict(&x, &y, lens, source, pivot))
 }
 
 #[pyfunction]
@@ -94,6 +150,23 @@ mod tests {
         assert_eq!(evaluate(&x, &y, 2.0, 1.0), Some(-3.0));
         assert_eq!(evaluate(&x, &y, 1.25, 1.0), Some(-0.25));
         assert_eq!(evaluate(&x, &y, 1.75, 1.75), Some(0.0));
+    }
+
+    #[test]
+    fn predictions_preserve_scalar_interpolation_and_clamp_order() {
+        let x = [0.0, 0.5, 1.0, 2.0];
+        let y = [0.0, 1e-6, 1.0, 1.1];
+        let (delay, lens, source, pivot) = predict(&x, &y, 0.5, 1.25, 0.25).unwrap();
+        let dd = evaluate(&x, &y, 0.0, 0.5).unwrap();
+        let ds = evaluate(&x, &y, 0.0, 1.25).unwrap();
+        let dds = evaluate(&x, &y, 0.5, 1.25).unwrap();
+        assert_eq!(delay, (1.5 * dd * ds / dds).max(1e-5));
+        assert_eq!(lens, 1e-5);
+        assert_eq!(source, 2.25 * 2.25 * ds);
+        assert_eq!(pivot, 1.25 * 1.25 * 1e-5);
+        assert_eq!(predict(&x, &y, 0.5, 0.5, 0.25), None);
+        assert_eq!(predict(&x, &y, 1.0, 2.0, 2.1), None);
+        assert_eq!(predict(&x, &y, f64::NAN, 2.0, 0.25), None);
     }
 
     #[test]
