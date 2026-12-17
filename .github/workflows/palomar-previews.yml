@@ -1,0 +1,52 @@
+name: Reproduce the Palomar display timings on one hosted CPU
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/palomar-previews.yml']
+permissions:
+  contents: read
+
+jobs:
+  confirmation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STUDY: docs/benchmarks/development296
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Obtain the original Palomar archive and run all six tasks
+        run: |
+          archive="$RUNNER_TEMP/lfc.tar.bz2"
+          curl -fsSL --proto '=https' --retry 2 \
+            'https://zenodo.org/records/3254683/files/example-cryo-LFC.tar.bz2?download=1' -o "$archive" ||
+            curl -fsSL --proto '=https' --retry 2 \
+            https://zenodo.org/api/records/3254683/files/example-cryo-LFC.tar.bz2/content -o "$archive"
+          bash "$STUDY/measure.sh" "$RUNNER_TEMP/measure" "$archive"
+      - name: Reconstruct limits and thumbnails by sorting the original pixel samples
+        run: |
+          out="$RUNNER_TEMP/measure"
+          PYTHONPATH="$PWD" "$out/consumer/bin/python" -Bs "$STUDY/independent.py" "$out/frames" |
+            cmp - "$STUDY/independent.json"
+      - name: Record all completed tasks including any inconclusive comparisons
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/measure" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for f in sorted(Path(sys.argv[1]).glob("*/result.json")):
+              name, raw = f.parent.name, f.read_bytes()
+              print("PALOMAR_SHA256", name, hashlib.sha256(raw).hexdigest())
+              data = base64.b64encode(gzip.compress(raw, mtime=0)).decode()
+              for i in range(0, len(data), 900):
+                  print("PALOMAR_RECORDS", name, i//900, data[i:i+900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: palomar-confirmation
+          path: ${{ runner.temp }}/measure/*/*.json
