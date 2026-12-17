@@ -40,6 +40,8 @@ and latitude in the local frame. Both results are writable Astropy
 `Angle` objects in degrees. The local `rastropy.coordinates.SkyCoord`
 also selects this path directly. The first call can cost more than a
 subsequent call, so the extra small warmup above is optional.
+Standard coordinate metadata survives copies made with `SkyCoord(existing)`
+and stays untouched during the offset calculation.
 
 Use direction-only ICRS or Galactic data in the same frame. Supported
 inputs have ordinary contiguous float32 or float64 angles in degrees

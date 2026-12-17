@@ -3,6 +3,7 @@
 import sys
 from functools import wraps
 from types import CodeType, FunctionType
+from weakref import ReferenceType
 
 import numpy as np
 from astropy import units as u
@@ -61,10 +62,20 @@ _BINDINGS = tuple(
 
 
 def _directions(coord):
-    if (
-        set(vars(coord)) != {"_extra_frameattr_names", "_sky_coord_frame"}
-        or coord._extra_frameattr_names
-    ):
+    attrs = vars(coord)
+    if attrs.keys() - {"info"} != {"_extra_frameattr_names", "_sky_coord_frame"}:
+        return None
+    # SkyCoord(existing) reads existing.info, creating it on both objects.
+    # Offsets operate on the frames. Never materialize or copy column metadata.
+    if "info" in attrs:
+        info = attrs["info"]
+        if type(info) is not type(vars(type(coord)).get("info")):
+            return None
+        parent = getattr(info, "_parent_ref", None)
+        # Copies can lack a parent until the descriptor is first read.
+        if parent is not None and (type(parent) is not ReferenceType or parent() is not coord):
+            return None
+    if coord._extra_frameattr_names:
         return None
     frame = coord.frame
     if (

@@ -3,6 +3,12 @@
 [Results](REPORT.md) · [Interactive chart](results.html) ·
 [Method fixed before timing](METHOD.md) · [Correctness and limitations](PROOF.md)
 
+Timings refer to the original implementation at `4158895`. A later
+guard also accepts standard coordinate metadata created by
+`SkyCoord(existing)`. Its 19 additional traced calls across the same
+three cuts matched the recorded local results and dispatch decisions.
+No timing claim here covers the additional metadata cases.
+
 The new Rust operation computes angular offsets from one field center
 or between corresponding positions in two catalogues. See
 [how to use it](../../coordinates.md#angular-offsets). The public
@@ -56,6 +62,7 @@ export PYTHONPATH="$PWD/src:$PWD"
 study=docs/benchmarks/development307
 uv run --no-sync python -B "$study/verify.py" --git
 uv run --no-sync python -B "$study/replay.py"
+uv run --no-sync python -B "$study/boundaries.py"
 uv run --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
 node "$study/check_chart.mjs"
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"

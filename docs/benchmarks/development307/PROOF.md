@@ -5,13 +5,21 @@
 Use ordinary unmodified Astropy 7.2.4, NumPy 2.5.5 and PyERFA 2.0.1.5
 on the guarded little-endian profile. The [Python route](../../../src/rastropy/_sky_offsets.py)
 accepts exact Astropy or local SkyCoords containing direction-only ICRS
-or Galactic data in the same frame. No extra attributes, distance,
+or Galactic data in the same frame. No extra frame attributes, distance,
 differentials or nonstandard display representation. The origin is a
 scalar or has the target shape. Target rank is zero through three with
 1 to 2²⁶ elements. Require valid finite directions in ordinary contiguous,
 aligned native float32 or float64 longitude and latitude arrays in degrees
 or radians. Some valid inputs can still fall back, including a float32
 pole whose rounded radians exceed the binary64 pole.
+
+Standard `SkyCoord.info` on the coordinate itself is allowed. Constructing
+a coordinate from an existing one can attach this descriptor's metadata
+to both objects. The route inspects only already-present state. A copied
+info object can lack its weak parent reference until first access.
+Tests cover both states, including names, descriptions and nested metadata,
+by comparing object identity, parent binding, attribute contents and
+cache changes. Extra instance fields still force reference evaluation.
 
 The expected result is a two-element tuple of writable Astropy `Angle`
 views in degrees. Longitude uses the local signed convention with
@@ -89,6 +97,13 @@ worker limits and mutation followed by cache clearing. They test
 cold registration in a fresh interpreter, changed transforms and
 bindings, saved aliases, thread ownership, dispatch disablement and
 scope exit after exceptions.
+
+The [mixed precision check](boundaries.py) varies longitude and latitude
+units and storage widths independently for both endpoints. It checks
+3,072 combinations on 530 targets each, including explicitly rounded
+float32 poles. Of these, 2,560 use the fused kernel and 512 use
+reference handling. The comparison includes warnings and exact
+angle bytes for each call.
 
 Reference cases include incompatible frames and shapes, distance,
 motion, extra attributes, unsupported units, empties, non-finite

@@ -324,3 +324,59 @@ def test_kernel_buffers_and_nonfinite():
         assert _native.sky_offsets(b, a, np.eye(3), [1.0, 1.0], 1) is None
     with pytest.raises(ValueError, match="coordinate buffer"):
         _native.sky_offsets(a, a, np.eye(3), [1.0, 1.0], 9)
+
+
+@pytest.mark.parametrize("frame", ["icrs", "galactic"])
+@pytest.mark.parametrize("paired", [True, False])
+@pytest.mark.parametrize("named", [True, False])
+def test_existing_coordinates_preserve_info(frame, paired, named):
+    def make():
+        a = create(ac.SkyCoord, frame, (8193,) if paired else (), "f8", u.deg, 145)
+        b = create(ac.SkyCoord, frame, (8193,), "f4", u.rad, 69)
+        if named:
+            a.info.name = "origin"
+            b.info.name = "source"
+            b.info.meta = {"bands": ["g", "r"]}
+            b.info.description = "Matched positions"
+        return a, b
+
+    def snapshot(c):
+        info = vars(c)["info"]
+        parent = getattr(info, "_parent_ref", None)
+        assert parent is None or parent() is c
+        return (id(info), id(parent), tuple((k, id(v), repr(v)) for k, v in info._attrs.items()))
+
+    def cases():
+        a, b = make()
+        local_a, local_b = Local(a), Local(b)
+        return (a, b), (local_a, local_b), (a, local_b), (local_a, b)
+
+    original = ac.SkyCoord.spherical_offsets_to
+    for (ref, tgt), (first, second) in zip(cases(), cases(), strict=True):
+        expected = angles(original(ref, tgt))
+        before = snapshot(first), snapshot(second)
+        with rt.capture_dispatch() as calls:
+            if type(first) is ac.SkyCoord:
+                with rt.accelerate_geometry(workers=2):
+                    result = first.spherical_offsets_to(second)
+            else:
+                result = first.spherical_offsets_to(second)
+        assert calls[EVENT] == 1
+        assert angles(result) == expected
+        assert before == (snapshot(first), snapshot(second))
+        assert state(first, second) == state(ref, tgt)
+        assert ac.SkyCoord.spherical_offsets_to is original
+
+
+def test_unknown_instance_state_stays_on_reference():
+    a, b = (
+        create(ac.SkyCoord, "icrs", (), "f8", u.deg, 15),
+        create(ac.SkyCoord, "icrs", (8,), "f8", u.deg, 54),
+    )
+    a.info.name = "origin"
+    b.label = "extra"
+    expected = outcome(a, b)
+    with rt.accelerate_geometry(), rt.capture_dispatch() as calls:
+        assert outcome(a, b) == expected
+    assert calls[EVENT] == 0
+    assert b.label == "extra" and "info" not in vars(b)
