@@ -9,6 +9,10 @@ the snapshot **one qualifying speed vote out of ten**. A project with
 several input sizes still counts once. The number of people who use
 each workflow is unknown. Full-state equivalence remains unproved.
 
+The [TESS measurements](../benchmarks/development302/REPORT.md) compare
+center-of-mass tracking and image cutouts with the original functions.
+They stay separate from the selected Photutils aperture workflow.
+
 The [integrated Gaussian measurements](../benchmarks/development301/REPORT.md)
 include artificial stars on the M67 plate and two smoothing operations.
 These experiments exercise a separate sampling option. The original

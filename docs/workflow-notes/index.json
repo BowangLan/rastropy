@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "0aabd56443e245265b21f80dec6c37abf991ebde45d6c0f730dff2e00dc21014",
+    "sha256": "4c34dd12e203efbba95484da56d92ae272a75c179fefc346609145a50e691edd",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -298,6 +298,15 @@
       "medium": "3f58157de2241b0e7ac367a962a8b481028ee72174b6a2005792ca205a987b05",
       "spectrum": "9809b062b16e847c8dcb3387e8f96355289fbea263eaca9ea22b06ea9a9ba006",
       "super": "3de7cb039fe0cb75499a186a982b81aa79f0c93ab63a2bebe26a7eacb34eae77"
+    },
+    "tess_centroids": {
+      "astropy": "70572fdf46fd152669c3649247c9577e99022ba8d40ce90716775bcb1ca6ed3d",
+      "exposure": "352ff64ab0e7ecfdb3c4bcc05a6f8ff9483cdfa3431ee19e1fa238aeef77dfe4",
+      "large": "63cf3b14e222e1cf194611aa2ae96216bb55f625d8db21802e9e8deef56a1eff",
+      "medium": "8bdc767c2b658ce9f94b799a54d45249f8ec98d0a50280b0f4498659517847fa",
+      "photutils": "a7a912b62428e2c9393d99b74dd8e150f2bb6c81269e0a04edbf946cc07f36af",
+      "series": "d2dca2ac93757eb090aafa6d7c97ad0b9ad86ba28d8a86526abab87ced799c93",
+      "super": "147ebfd002fd52a6553a924b17bdb7473289ed5fd680033eb26133c3d20ef586"
     }
   }
 ]

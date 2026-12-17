@@ -27,6 +27,25 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Verify TESS positions, cutout bounds and upstream Photutils outcomes
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development302
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/tess_centroids.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/audit.py"
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
+          out=$(mktemp -d)
+          with_photutils=(uv run --locked --no-sync --with photutils==3.1.1 --with matplotlib==3.11.2 python -B)
+          "${with_photutils[@]}" -m pytest -q --tb=short tests/test_photutils_centroids.py
+          "${with_photutils[@]}" "$study/check_pixels.py"
+          for arm in stock scope; do
+            "${with_photutils[@]}" "$study/upstream.py" "$arm" "$out/$arm.json"
+          done
+          cmp "$out/stock.json" "$out/scope.json"
       - name: Verify Gaussian pixel integration, model edge cases and M67 and SDSS results
         if: matrix.python == '3.12'
         run: |

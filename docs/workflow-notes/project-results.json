@@ -88,6 +88,55 @@
             "decision": "Gain"
           }
         }
+      },
+      "tess_centroids": {
+        "project_votes": 0,
+        "relationship": "Center-of-mass positions on TESS frames and cutout geometry. None of these workloads runs the selected Photutils aperture guide or Lightkurve transit search.",
+        "timed_commit": "b50feb058d25cb9d673d7dd9271ec47f4a42ceb9",
+        "results": {
+          "medium": {
+            "measurements": "docs/benchmarks/development302/medium.json",
+            "paired_ratio": 123.67242232196035,
+            "control_ratio": 1.00199833594829,
+            "decision": "At least 100×"
+          },
+          "large": {
+            "measurements": "docs/benchmarks/development302/large.json",
+            "paired_ratio": 84.94009157490771,
+            "control_ratio": 0.9995712309234374,
+            "decision": "Gain"
+          },
+          "super": {
+            "measurements": "docs/benchmarks/development302/super.json",
+            "paired_ratio": 247.11724764815585,
+            "control_ratio": 1.0022300714638592,
+            "decision": "At least 100×"
+          },
+          "exposure": {
+            "measurements": "docs/benchmarks/development302/exposure.json",
+            "paired_ratio": 9.08764893224846,
+            "control_ratio": 0.9927767175913962,
+            "decision": "Gain"
+          },
+          "series": {
+            "measurements": "docs/benchmarks/development302/series.json",
+            "paired_ratio": 22.79063313875191,
+            "control_ratio": 0.9965743855023685,
+            "decision": "Gain"
+          },
+          "astropy": {
+            "measurements": "docs/benchmarks/development302/astropy.json",
+            "paired_ratio": 1.649031172200368,
+            "control_ratio": 0.9966098542028693,
+            "decision": "Gain"
+          },
+          "photutils": {
+            "measurements": "docs/benchmarks/development302/photutils.json",
+            "paired_ratio": 1.858077598990631,
+            "control_ratio": 1.0020545070198787,
+            "decision": "Gain"
+          }
+        }
       }
     },
     {

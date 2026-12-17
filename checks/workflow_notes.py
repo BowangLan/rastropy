@@ -30,6 +30,10 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        BENCH / "development302/README.md",
+        BENCH / "development302/PROOF.md",
+        BENCH / "development302/REPORT.md",
+        BENCH / "development302/METHOD.md",
         BENCH / "development301/README.md",
         BENCH / "development301/PROOF.md",
         BENCH / "development301/CPU.md",
@@ -227,6 +231,7 @@ def reports(tracked):
     radio = next(p for p in projects if p["project"] == "spectral-cube")
     check_radio(tracked, edition["radio_moments"], radio)
     photo = next(p for p in projects if p["project"] == "photutils")
+    check_centroids(tracked, edition["tess_centroids"], photo)
     check_integration(tracked, edition["gaussian_integration"], photo)
     check_aperture(tracked, edition["aperture"], photo)
     check_display(tracked, edition["display"], photo)
@@ -1021,6 +1026,42 @@ def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False):
         point = median(x / y for x, y in zip(times[a], times[b], strict=True))
         check(ratio["low"] <= point == ratio["ratio"] <= ratio["high"], "paired guide ratio")
     check(result["ratios"][0]["low"] < 100 and not ccd["qualified_100x_vote"], "CCD target")
+
+
+def check_centroids(tracked, edition, photo):
+    """Validate public observations separately from the aperture guide vote."""
+    from statistics import median
+
+    folder = BENCH / "development302"
+    experiment = photo["tess_centroids"]
+    check(experiment["project_votes"] == 0 and not photo["qualified_100x_vote"], "TESS vote")
+    check(edition == load(folder / "pins.json"), "TESS file checksums")
+    catalog = {"medium", "large", "super"}
+    check(set(edition) == catalog | {"series", "exposure", "astropy", "photutils"}, "TESS jobs")
+    check(set(experiment["results"]) == set(edition), "TESS records")
+    for task, expected in edition.items():
+        result = experiment["results"][task]
+        path = folder / f"{task}.json"
+        check(ROOT / result["measurements"] == path and path in tracked, "TESS path")
+        check(sha(path) == expected, "TESS checksum")
+        data = load(path)
+        check(data["complete"] and data["task"] == task, "TESS task")
+        check(data["host"]["revision"] == experiment["timed_commit"], "TESS code")
+        groups = data["rounds"]
+        check([r["index"] for r in groups] == list(range(13)), "TESS rounds")
+        first = groups[0]["samples"]
+        count = {"astropy":16384, "photutils":16384, "series":10}.get(task, 1)
+        check(sum(first["current"]["calls"].values()) == count, "TESS dispatch")
+        arms = {"stock", "control", "current"} | ({"array"} if task in catalog else set())
+        for group in groups:
+            check(set(group["samples"]) == arms, "TESS methods")
+            for visit in group["samples"].values():
+                check(visit["observed"] == first["stock"]["observed"], "TESS outputs")
+                check(visit["restored"] and not visit["warnings"], "TESS effects")
+        rounds = [g["samples"] for g in groups[1:]]
+        for key, arm in (("paired_ratio", "current"), ("control_ratio", "control")):
+            ratio = median(row["stock"]["wall"]/row[arm]["wall"] for row in rounds)
+            check(result[key] == ratio, "TESS " + key)
 
 
 def check_integration(tracked, edition, photo):

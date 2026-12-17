@@ -3,6 +3,14 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## TESS centroid tracking and detector cutouts
+
+The [TESS study](benchmarks/development302/README.md) compares prepared
+catalogs, FITS-to-position measurements over one and ten exposures, and
+cutout loops using Astropy and Photutils. Its [independent NumPy check](benchmarks/development302/independent.py)
+uses the same integer candidate peaks. The [measurements](benchmarks/development302/REPORT.md)
+include stock controls and keep the workloads separate.
+
 ## Integrated Gaussian sources and filters
 
 The [M67 and SDSS study](benchmarks/development301/README.md) measures

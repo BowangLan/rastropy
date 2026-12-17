@@ -23,6 +23,16 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Source centroids and cutouts
+
+The [Photutils centroid implementation](https://github.com/astropy/photutils/blob/3.1.1/photutils/centroids/core.py)
+uses [Astropy overlap calculations](https://github.com/astropy/photutils/blob/3.1.1/photutils/utils/_overlap.py)
+to locate each stamp. The [TESS study](benchmarks/development302/README.md)
+exercises the original public catalog API on observed frames. The
+prepared catalogs, exposure sequence and cutout loops are related tasks
+on one detector. None executes the aperture photometry guide or runs
+the Kepler transit search. They add no project votes.
+
 ## Artificial stars and Gaussian filters
 
 The [public call survey](benchmarks/development229/SURVEY.md) found

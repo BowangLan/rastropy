@@ -23,6 +23,17 @@ For an [emcee lens sampler](lens-ensembles.md), use `--scope lens-ensembles`
 on its own. The example compares 32 scores from the same published
 distance samples, including a byte comparison of both saved files.
 
+For [TESS frame sequences](benchmarks/development302/README.md),
+`--scope photutils-centroids` enables the standard center-of-mass
+callback in `photutils.centroids.centroid_sources`. The catalog path
+expects the original function to be looked up after entering the scope.
+The [example](../examples/tess_centroids.py) accepts one or more
+camera 4, CCD 3 calibrated full-frame images in chronological order.
+
+```sh
+uv run --with photutils==3.1.1 python -m rastropy --scope photutils-centroids --audit examples/tess_centroids.py "$TESS_DIR"/*_ffic.fits --output positions.npz
+```
+
 For [artificial stars on the M67 plate](benchmarks/development301/README.md),
 `--scope gaussian-integration` batches Gaussian pixel integrals requested
 by Photutils and Astropy. The audit should show four `first panel` calls
@@ -65,6 +76,7 @@ For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
 |---|---|
 | `tables-aggregate` | `accelerate_tables(aggregate=True)` |
 | `photutils-gaussians` | `accelerate_gaussians(photutils=True)` |
+| `photutils-centroids` | `accelerate_cutouts(photutils=True)` |
 | [`reproject`](wcs-reuse.md) | `reuse_pixel_mappings(reproject=True)` |
 | [`reproject-mappings`](wcs-reuse.md#project-a-grid-once) | `accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20)` |
 

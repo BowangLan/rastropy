@@ -33,7 +33,11 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 42 G rows, 37 P rows and 24 R rows in this deliberately selected list.
+There are 42 G rows, 38 P rows and 23 R rows in this deliberately selected list.
+`Cutout2D` uses the new [scoped interval calculation](benchmarks/development302/README.md)
+twice per supported cutout. It stays a reference class. Neither the
+underlying `overlap_slices` helper nor the downstream Photutils centroid
+function adds another entry to the fixed inventory.
 The two Gaussian kernel classes share one [integration implementation](benchmarks/development301/README.md).
 Both count as partial because only construction with `mode="integrate"`
 can use the new scope. The separate `discretize_model` entry point stays
@@ -357,7 +361,7 @@ fixed inventory. The NDData classes, uncertainty machinery, I/O and
 | 93 | `nddata.NDData` | R | Reference container; no independent state machine. |
 | 94 | `CCDData.read` | P | [FITS headers and image loading](fits-images.md). Astropy handles units, WCS, masks and uncertainties. |
 | 95 | `CCDData.write` | P | [FITS image writes](fits-images.md) under the existing CCDData writer, including optional checksums. |
-| 96 | `nddata.Cutout2D` | R | Reference cutout semantics. [WCS copy measurements](benchmarks/development255/REPORT.md) include event-centered cutouts. |
+| 96 | `nddata.Cutout2D` | P | [Scoped interval geometry](benchmarks/development302/REPORT.md) for positive 2D shapes. Astropy owns copying, WCS updates and errors. [WCS copy measurements](benchmarks/development255/REPORT.md) include event-centered cutouts. |
 | 97 | `nddata.block_reduce` | G | [Binning and mask propagation](benchmarks/development227/REPORT.md) on eligible numeric arrays. Custom functions, unsupported layouts and some floating reductions delegate. |
 
 The separate [development208 spatial median experiment](benchmarks/development208/REPORT.md)

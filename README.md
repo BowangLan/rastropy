@@ -364,6 +364,13 @@ The [ten-project results](docs/workflow-notes/project-results.json)
 keep both the original dependency failure and the later qualifying
 lensing result with compatible versions.
 
+For [TESS source positions](docs/benchmarks/development302/README.md), use
+`uv run python -m rastropy --scope photutils-centroids --audit analysis.py`.
+The [example](examples/tess_centroids.py) follows candidate peaks across
+consecutive exposures. `--scope cutouts` selects just the Astropy geometry
+used by `Cutout2D`, `extract_array` and `add_array`. Use
+`from rastropy.nddata import overlap_slices` for a direct import.
+
 For pixel-integrated Gaussian models, use
 [`rastropy.convolution.discretize_model`](docs/convolution.md#integrated-gaussians)
 or `uv run python -m rastropy --scope gaussian-integration --audit analysis.py`.
