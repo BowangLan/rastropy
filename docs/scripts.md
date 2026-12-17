@@ -19,15 +19,17 @@ scopes relevant to your script. Each retains its own requirements for
 dependencies, Python, array layouts, threading, state and supported
 inputs. Selecting a scope can increase startup time on short jobs.
 
-For [Kepler-69 change points](benchmarks/development293/README.md),
+For [Kepler-69 change points](benchmarks/development294/README.md),
 the script reads chronological FITS quarters and writes an ECSV file
 of block boundaries. Supply a fresh output filename.
 
 ```sh
-uv run python -m rastropy --scope bayesian-blocks --audit examples/kepler_blocks.py "$KEPLER_DIR" edges.ecsv
+uv run python -m rastropy --scope fits-columns --scope bayesian-blocks --audit examples/kepler_blocks.py "$KEPLER_DIR" edges.ecsv
 ```
 
-The example uses Astropy's `fitness="measures"`. The dispatch audit
+The audit reports `binary header` for eligible
+[numeric FITS tables](fits-columns.md). The example uses Astropy's
+`fitness="measures"`. The dispatch audit
 reports `measures` when the [Gaussian search](robust-statistics.md#flux-measurements-with-uncertainties)
 ran in Rust. A different eligible mode uses event counts.
 

@@ -187,6 +187,45 @@ def test_malformed_or_ambiguous_values(edit):
         assert calls[HEADER] == 0
 
 
+def test_printable_ascii_and_unusual_column_cards():
+    """Keep lazy caches, warning order, data and failures aligned on awkward cards."""
+    printable = [chr(i) for i in range(32, 127)]
+    units = [c + x for c in printable for x in ("", "a", "  ", "0.1", "/", " : 1")]
+    units.extend("z" + c + "x" for c in printable)
+    units.extend(["a:1", "a.b:1", "aa.b:0.3", " /yes", "t:2e-7", "a'+/ ", "''/", "'x'", "'&'"])
+    variants = {
+        "TUNIT2": units,
+        "TDIM2": [
+            "(0)",
+            "(0,3)",
+            "(1,1)",
+            "(2,4)",
+            "(a,b)",
+            "(3,)",
+            "(,1)",
+            "3,2",
+            "()",
+            "(6)",
+            "(" + "9" * 31 + ")",
+            "(2,3)junk",
+        ],
+        "TDISP1": ["D10.3", "E", "Q", "f", "L", "F0.0", "E0.0e0", "F3.4", "BAD", " "],
+        "TTYPE2": ["0x1", "0", "TIME", "_", "0" * 68, "_" * 68, "0" * 67],
+    }
+    base = make_file("6E", dim="(3,2)")
+    with r.capture_dispatch() as calls:
+        for key, values in variants.items():
+            offset = base.index(f"{key:<8}= ".encode())
+            for value in values:
+                card = f"{key:<8}= '{value}'".ljust(80).encode()
+                assert len(card) == 80
+                raw = base[:offset] + card + base[offset + 80 :]
+                expected = outcome(raw)
+                with r.accelerate_fits_columns():
+                    assert outcome(raw) == expected, (key, value)
+    assert 0 < calls[HEADER] < sum(map(len, variants.values()))
+
+
 @pytest.mark.parametrize(
     "alter",
     [

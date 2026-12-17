@@ -3,6 +3,17 @@
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 
+## FITS tables on Kepler and H.E.S.S.
+
+The [numeric column study](benchmarks/development294/README.md) compares
+two stock calls, a single scope and the combined scopes on the same data.
+It includes a change point fit on up to 17 Kepler quarters and quality
+checks on up to 105 compressed H.E.S.S. observations. The
+[results](benchmarks/development294/REPORT.md) separate the effect of
+faster FITS reading from the cost of fitting. See the
+[protocol](benchmarks/development294/METHOD.md) and
+[input limits](fits-columns.md).
+
 ## Kepler-69 change points
 
 The [Gaussian Bayesian Blocks benchmark](benchmarks/development293/README.md)

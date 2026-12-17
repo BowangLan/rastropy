@@ -353,12 +353,18 @@ It also missed the preregistered stock-control limit.
 For binary FITS tables with numeric columns, use
 [`accelerate_fits_columns()`](docs/fits-columns.md) around existing Astropy
 reads. It also runs inside `accelerate_fits()` and eligible local Table reads.
+The [H.E.S.S. file audit](docs/benchmarks/development294/README.md)
+measured 1.16× with columns alone and 1.18× with the full FITS scope
+across 105 compressed observations.
 
 For light curves with uncertainties, the [Kepler example](examples/kepler_blocks.py)
 uses `bayesian_blocks(time, flux, error, fitness="measures")`. Run it
-with `--scope bayesian-blocks`. The [Kepler-69 benchmark](docs/benchmarks/development293/README.md)
-measured **135.69×** from FITS input to ECSV output on 17 quarters.
-The two smaller selections reached 27.12× and 60.98×. See the
+with `--scope fits-columns --scope bayesian-blocks`. The
+[Kepler-69 benchmark](docs/benchmarks/development294/README.md)
+measured **253.08×** from FITS input to ECSV output on 17 quarters.
+Accelerating the [fit](docs/benchmarks/development293/README.md) alone
+gave 163.90× in the same run. The combined scopes reached 38.16× and
+92.79× on the two smaller selections. See the
 [supported domain](docs/robust-statistics.md#flux-measurements-with-uncertainties).
 
 For unbinned photons, `with rastropy.accelerate_bayesian_blocks():`

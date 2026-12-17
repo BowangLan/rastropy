@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITS columns • Kepler and H.E.S.S.</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,CanvasText);--ink:var(--muted-foreground,GrayText);--line:var(--border,color-mix(in srgb,currentColor 20%,transparent));--fit:var(--chart-2,light-dark(#147561,#65d1b7));--io:var(--chart-1,light-dark(#385fbe,#93b9ff))}
+body{margin:0 auto;max-width:850px}
+h2{font-size:18px;letter-spacing:-.02em;margin:0 0 3px}
+p{margin:0 0 10px;color:var(--ink)}
+header,.flex,.legend{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+header{margin:12px 0}
+select{font:inherit;color:inherit;background:var(--secondary,Canvas);padding:5px 8px;border-radius:var(--radius,6px);border:1px solid var(--line);max-width:100%}
+label{display:flex;align-items:center;gap:7px}
+small{font-size:12px;color:var(--ink)}
+.legend{justify-content:flex-start;margin:13px 0 8px;font-size:13px}
+article{border-top:1px solid var(--line);padding:10px 0 12px;font-variant-numeric:tabular-nums}
+article b{font-size:15px}
+.row{--color:var(--io);margin-top:9px}
+.row.fit{--color:var(--fit)}
+.name{font-weight:600;color:var(--color)}
+strong{font-size:15px}
+.track{position:relative;height:16px;margin:4px 3px;border-radius:3px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.axis{position:relative;height:24px;margin:4px 3px 0;color:var(--ink);font-size:12px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.band,.dot,.tick{position:absolute;display:block}
+.band{height:4px;background:var(--color);top:6px;border-radius:4px;min-width:1px}
+.dot{top:3px;width:10px;height:10px;background:var(--color);border-radius:50%;transform:translateX(-50%)}
+.tick{top:0;bottom:0;border-left:1px dashed var(--ink)}
+.note{border-top:1px solid var(--line);font-size:12px;padding-top:8px}
+@media(max-width:460px){:root{font-size:13px}article b{font-size:14px}.flex small{font-size:11.5px}header{gap:8px}.row{margin-top:10px}}
+
+h3{margin:0 0 2px;font-size:15px}
+article{padding:10px 0 15px}
+.flex{gap:0 6px}
+.track{height:14px;margin:3px 4px}
+.dot{top:2px}
+.band{top:5px}
+label{gap:5px}
+header{justify-content:flex-start}
+.axis{height:18px}
+small{font-variant-numeric:tabular-nums}
+@media(max-width:500px){.flex small{font-size:11px}strong{font-size:14px}}
+</style>
+<main>
+<h2>Reading FITS tables in two astronomy workflows</h2>
+<p>Median speedups and 95% paired intervals · 12 rounds per size</p>
+<header>
+<label>Comparison <select id="pair">
+<option value="AD">Combined vs stock</option>
+<option value="AC">First step vs stock</option>
+<option value="CD">Combined vs first step</option>
+<option value="AB">Stock repeat</option>
+</select></label>
+<label>Clock <select id="clock"><option value="wall">Wall</option><option value="cpu">CPU</option></select></label>
+<label>Kepler <select id="part"><option value="pipeline">Full workflow</option><option value="input">Read stage</option></select></label>
+</header>
+<section id="chart" aria-live="polite"></section>
+<p id="note" class="note"></p>
+</main>
+<script type="application/json" id="records">[{"tier":"medium","quarters":2,"observations":4,"peak":79828,"pipeline":{"wall":{"ms":{"A":357.752076,"B":356.876356,"C":13.4026835,"D":9.359535},"stock":[1.001737419771548,0.9997140403860052,1.0040738319028764],"stable":true,"ratios":{"AD":{"interval":[38.15585080254445,37.0562385828083,40.00805274957184],"status":"Faster"},"AC":{"interval":[26.763180941807946,26.278921797728763,27.454445942880554],"status":"Faster"},"CD":{"interval":[1.4222559581497052,1.3886079195143357,1.5050799552991583],"status":"Faster"}}},"cpu":{"ms":{"A":357.70817,"B":356.82516,"C":13.4030795,"D":9.3597315},"stock":[1.0017156082830116,0.9997213478679934,1.0040240631506445],"stable":true,"ratios":{"AD":{"interval":[38.150796167936946,37.0495333883848,40.00203536633787],"status":"Faster"},"AC":{"interval":[26.759820193862502,26.27588484353718,27.45150924457137],"status":"Faster"},"CD":{"interval":[1.4222012577928724,1.388582983611547,1.5050176671794233],"status":"Faster"}}}},"input":{"wall":{"ms":{"A":9.8183525,"B":9.61481,"C":10.07494,"D":6.0729185},"stock":[1.0300655999662063,0.9905480052566503,1.0600378740507082],"stable":false,"ratios":{"AD":{"interval":[1.58701900641818,1.5521805727352813,1.8377715639566488],"status":"Unstable control"},"AC":{"interval":[0.9733668229206525,0.9349693681955973,1.0813437787605604],"status":"Unstable control"},"CD":{"interval":[1.6617054346247582,1.6018457922517548,1.8031692266423205],"status":"Unstable control"}}},"cpu":{"ms":{"A":9.819606,"B":9.615577,"C":10.0759525,"D":6.073365},"stock":[1.0308198342086485,0.9905519944354273,1.0604669029180445],"stable":false,"ratios":{"AD":{"interval":[1.5870898544586463,1.5522059772103445,1.8371587662909032],"status":"Unstable control"},"AC":{"interval":[0.9734089836579385,0.9349752659380249,1.0813814438899108],"status":"Unstable control"},"CD":{"interval":[1.6616062189261467,1.6014315788818176,1.8029746947612915],"status":"Unstable control"}}}},"audit":{"wall":{"ms":{"A":68.031944,"B":67.7201385,"C":57.96596,"D":56.9636765},"stock":[1.0066247379823938,1.002735223712096,1.0076178061105754],"stable":true,"ratios":{"AD":{"interval":[1.1924527347555158,1.188078495759794,1.1979706434623023],"status":"Faster"},"AC":{"interval":[1.1721488675790432,1.1654291505657803,1.1777450602779465],"status":"Faster"},"CD":{"interval":[1.0174544957265,1.0110172155587172,1.0268536399899713],"status":"Inconclusive"}}},"cpu":{"ms":{"A":68.018723,"B":67.7036545,"C":57.966656,"D":56.95466},"stock":[1.0067413394838334,1.0027908930324316,1.0075376562382978],"stable":true,"ratios":{"AD":{"interval":[1.192298030654731,1.1882065154147976,1.197784864272149],"status":"Faster"},"AC":{"interval":[1.1720717843781499,1.1651004760905526,1.177814870402349],"status":"Faster"},"CD":{"interval":[1.0175326500334774,1.0108969613106331,1.026886310841038],"status":"Inconclusive"}}}}},{"tier":"large","quarters":5,"observations":32,"peak":80668,"pipeline":{"wall":{"ms":{"A":1946.453206,"B":1946.885681,"C":31.486003,"D":20.9642985},"stock":[1.0005060534255157,0.9986516685609435,1.0020774234600904],"stable":true,"ratios":{"AD":{"interval":[92.79454178747204,92.66536032501358,94.22606238137192],"status":"Faster"},"AC":{"interval":[61.78590104708353,61.37596443914712,62.1917771355059],"status":"Faster"},"CD":{"interval":[1.5112725440729928,1.5026344013337898,1.53264597243956],"status":"Faster"}}},"cpu":{"ms":{"A":1946.3028645,"B":1946.713428,"C":31.4814165,"D":20.9640375},"stock":[1.0005113006649062,0.9986663608361044,1.00207427228505],"stable":true,"ratios":{"AD":{"interval":[92.78729861233845,92.6438315295851,94.21899047634639],"status":"Faster"},"AC":{"interval":[61.761063304652026,61.341566985980364,62.18783857416645],"status":"Faster"},"CD":{"interval":[1.5113627428279386,1.502628848921789,1.532656049663906],"status":"Faster"}}}},"input":{"wall":{"ms":{"A":22.7980545,"B":22.723816,"C":22.8827865,"D":12.408196},"stock":[0.9991527181402369,0.9942546703458308,1.0062078873341673],"stable":true,"ratios":{"AD":{"interval":[1.831769660928913,1.8159707114546264,1.9214578639373965],"status":"Faster"},"AC":{"interval":[0.9918116401339233,0.977851132947602,1.023159963252235],"status":"Inconclusive"},"CD":{"interval":[1.8607352646495383,1.8405419548279214,1.9022902433516256],"status":"Faster"}}},"cpu":{"ms":{"A":22.798785,"B":22.724064,"C":22.8789135,"D":12.4043925},"stock":[0.9991411247184065,0.9942472983974697,1.006207956417732],"stable":true,"ratios":{"AD":{"interval":[1.8317677078642234,1.816557221746105,1.921506388218242],"status":"Faster"},"AC":{"interval":[0.9917964536532714,0.9780180535769798,1.0231714335315538],"status":"Inconclusive"},"CD":{"interval":[1.8608484567078947,1.840446423991981,1.9023012716961372],"status":"Faster"}}}},"audit":{"wall":{"ms":{"A":584.3742755,"B":583.914661,"C":505.757844,"D":496.8181345},"stock":[1.0005366114486791,0.9974851740648871,1.0132751663671031],"stable":true,"ratios":{"AD":{"interval":[1.1763468477926766,1.172849889623777,1.206897865088351],"status":"Faster"},"AC":{"interval":[1.1541606959760515,1.1500896844117783,1.1710556460975057],"status":"Faster"},"CD":{"interval":[1.0175385930184042,1.0159656205827479,1.0238648768935548],"status":"Inconclusive"}}},"cpu":{"ms":{"A":584.3428225,"B":583.876171,"C":505.7042065,"D":496.7662965},"stock":[0.9996793197061054,0.9946554641846804,1.0132690323286178],"stable":true,"ratios":{"AD":{"interval":[1.1764233473068861,1.1728057382694668,1.2022681407583122],"status":"Faster"},"AC":{"interval":[1.1541540262743784,1.1500186801050343,1.1671201329219736],"status":"Faster"},"CD":{"interval":[1.0175317304477112,1.0159895206602356,1.023862985651544],"status":"Inconclusive"}}}}},{"tier":"super","quarters":17,"observations":105,"peak":88380,"pipeline":{"wall":{"ms":{"A":17846.1002695,"B":17860.5575545,"C":108.9826355,"D":70.4594645},"stock":[0.9989440516300501,0.997113966939259,1.001446148425385],"stable":true,"ratios":{"AD":{"interval":[253.08154234564765,244.46572807838834,255.41422563640953],"status":"Clears 100\u00d7"},"AC":{"interval":[163.90292553323707,162.86143591805998,164.7369622104797],"status":"Clears 100\u00d7"},"CD":{"interval":[1.5378436767667574,1.4912897621645802,1.5714193837020685],"status":"Faster"}}},"cpu":{"ms":{"A":17842.502918,"B":17855.5219355,"C":108.9823025,"D":70.4505635},"stock":[0.9990096985557448,0.9972411514247184,1.0015450441271394],"stable":true,"ratios":{"AD":{"interval":[253.03037994376135,245.2932306763618,255.39577289021088],"status":"Clears 100\u00d7"},"AC":{"interval":[163.88997634260545,162.84856644035193,164.67848205655838],"status":"Clears 100\u00d7"},"CD":{"interval":[1.5379198474179703,1.5013948807815476,1.5713137829044554],"status":"Faster"}}}},"input":{"wall":{"ms":{"A":78.85234,"B":78.8418875,"C":79.336897,"D":41.041194},"stock":[1.0022614341593181,0.9911829232779337,1.0180665813895855],"stable":true,"ratios":{"AD":{"interval":[1.923986703213631,1.8846294677557105,1.9658598613089118],"status":"Faster"},"AC":{"interval":[0.9974452892906294,0.972393623244433,1.0245650623477243],"status":"Inconclusive"},"CD":{"interval":[1.9199597540080042,1.8924293483027264,1.9767961113271755],"status":"Faster"}}},"cpu":{"ms":{"A":78.848087,"B":78.842378,"C":79.3370295,"D":41.0371755},"stock":[1.0022629503367573,0.9910712520557041,1.0181786467594838],"stable":true,"ratios":{"AD":{"interval":[1.9244044481692657,1.884674982650084,1.9660462088181903],"status":"Faster"},"AC":{"interval":[0.9975179537465699,0.9723407379187441,1.0245654412916694],"status":"Inconclusive"},"CD":{"interval":[1.9201009176117774,1.8928228311063529,1.9766103226961451],"status":"Faster"}}}},"audit":{"wall":{"ms":{"A":1814.467758,"B":1819.269651,"C":1564.172962,"D":1528.806049},"stock":[0.9951774562579017,0.9921433268777224,1.0033612418630398],"stable":true,"ratios":{"AD":{"interval":[1.1843929648132572,1.1762594997549658,1.199808854465377],"status":"Faster"},"AC":{"interval":[1.1601165978799575,1.153641062944733,1.1706294041723138],"status":"Faster"},"CD":{"interval":[1.0252718965466832,1.0104368445651821,1.0271773031328653],"status":"Inconclusive"}}},"cpu":{"ms":{"A":1814.3451925,"B":1819.13074,"C":1564.0589275,"D":1528.7002035},"stock":[0.9951582784369866,0.9921388470273806,1.0033757076979155],"stable":true,"ratios":{"AD":{"interval":[1.1843851823838922,1.1762626497366508,1.1998012191414804],"status":"Faster"},"AC":{"interval":[1.1601075488059431,1.153635632255139,1.1706432982523514],"status":"Faster"},"CD":{"interval":[1.025249497790639,1.0104349954060186,1.027172283923437],"status":"Inconclusive"}}}}}]</script>
+<script>
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el("records").textContent)
+const display=x=> x>=1000?(x/1000).toFixed(3)+" s":x.toFixed(2)+" ms"
+const labels={
+ pipeline:{name:"Kepler-69 · FITS to ECSV",A:"Astropy",B:"Astropy repeat",C:"Faster segmentation",D:"Faster segmentation + columns"},
+ input:{name:"Kepler-69 · reading and normalization",A:"Astropy",B:"Astropy repeat",C:"Standard input",D:"Faster columns"},
+ audit:{name:"H.E.S.S. · observation quality checks",A:"Astropy",B:"Astropy repeat",C:"Faster columns",D:"Full FITS scope"}
+}
+function draw(){
+ const clock=el("clock").value, pair=el("pair").value, control=pair==="AB"
+ const sections=[el("part").value,"audit"]
+ function plot(key){
+  const t=labels[key], hess=key==="audit"
+  const relative=control?[.90,.95,1,1.05,1.10]:key==="pipeline"&&pair!=="CD"?[0,100,200,300]:key==="audit"?[.9,1,1.1,1.2,1.3]:[.8,1,1.4,1.8,2.2]
+  const scale=x=>100*(x-relative[0])/(relative.at(-1)-relative[0])
+  const ticks=relative.map(x=>'<span style="left:'+scale(x)+'%">'+x+'×</span>').join("")
+  const refs=control?[.95,1.05]:relative.at(-1)>100?[100]:[1]
+  const marker=refs.map(x=>'<i class="tick" style="left:'+scale(x)+'%"></i>').join("")
+  const rows=data.map(d=>{
+    const x=d[key][clock]
+    const [mid,lo,hi]=control?x.stock:x.ratios[pair].interval
+    const status=control?(x.stable?"Stable":"Unstable"):x.ratios[pair].status
+    const tag=hess?d.observations+" files":d.quarters+" quarters"
+    const places=v=>v.toFixed(mid>10?2:3)
+    return '<div class="row '+(hess?"fit":"io")+'"><div class="flex"><b>'+tag+'</b><strong class="name">'+places(mid)+'×</strong></div>'+
+      '<div class="track" aria-hidden="true">'+marker+'<i class="band" style="left:'+scale(lo)+'%;width:'+(scale(hi)-scale(lo))+'%"></i><i class="dot" style="left:'+scale(mid)+'%"></i></div>'+
+      '<div class="flex"><small>'+display(x.ms[pair[0]])+' → '+display(x.ms[pair[1]])+'</small><small>'+places(lo)+'–'+places(hi)+'× · '+status+'</small></div></div>'
+  }).join("")
+  return '<article><h3>'+t.name+'</h3><small>'+t[pair[0]]+' → '+t[pair[1]]+'</small><div class="axis">'+ticks+'</div>'+rows+'</article>'
+ }
+ el("chart").innerHTML=sections.map(plot).join("")
+ el("note").textContent="Each panel uses its own linear scale. Dots mark median paired ratios. Times are separate medians. "+(control?"Dashed lines mark the 0.95–1.05× control range.":"Dashed lines mark 100× on the wide scale and 1× elsewhere. An unstable stock control makes the timing inconclusive.")
+}
+for(const id of ["clock","part","pair"]) el(id).onchange=draw
+draw()
+</script>
+</html>

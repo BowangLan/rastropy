@@ -33,6 +33,13 @@ of 132.35–136.14×. The smaller overlapping series measured 27.12×
 and 60.98×. This analysis answers a separate question from periodic
 transit detection. Lightkurve retains its original weight and outcome.
 
+The [paired FITS comparison](benchmarks/development294/README.md)
+adds faster column processing to the same fit. In the 17-quarter job
+it improved elapsed time by a factor of 1.54 over accelerated fitting
+alone, giving 253.08× over stock. The additional H.E.S.S. file audit
+examines event and response tables. Both tests are supplementary.
+The original Lightkurve and Gammapy replays still determine their votes.
+
 ## Gamma-ray spectra
 
 The [sensitivity replay](benchmarks/development292/README.md) follows

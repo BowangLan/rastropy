@@ -93,7 +93,11 @@ memmap updates, listener effects, slicing, copies, pickle behavior,
 warnings, errors and cleanup. [Real-data checks](benchmarks/development294/qualify.py)
 compare every loaded field, metadata and selected cache states. The
 [measurement protocol](benchmarks/development294/METHOD.md) separates
-column work from segmentation and the rest of the workflow.
+column work from segmentation and the rest of the workflow. The
+[boundary tests](benchmarks/development294/limits.py) use empty tables
+to compare up to 999 fields, 16,385 cards and repeats up to 100,000,000.
+The two largest card and repeat counts exercise fallback. These
+checks cover metadata only. See the [results](benchmarks/development294/README.md).
 
 These arguments apply to the restricted mapping and construction rules.
 Complete equivalence of Python, NumPy and Astropy remains empirical.

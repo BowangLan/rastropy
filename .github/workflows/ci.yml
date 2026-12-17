@@ -27,6 +27,21 @@ jobs:
       - name: Portable parity with explicit runtime exclusions
         if: matrix.python != '3.12'
         run: uv run --no-sync python -m pytest tests -q --portable --tb=short
+      - name: Compare Astropy FITS tables and check Kepler and HESS measurements
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development294
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/hess_table_audit.py
+          checks=$(mktemp -d)
+          for arm in stock columns; do
+            uv run --locked --no-sync --with objgraph==3.6.2 --with pandas==3.1.2 python -B "$study/upstream.py" "$arm" "$checks/$arm.json"
+          done
+          cmp "$checks/stock.json" "$checks/columns.json"
+          uv run --locked --no-sync python -B "$study/limits.py" | cmp - "$study/limits.txt"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          node "$study/check_chart.mjs"
       - name: Verify Kepler point measurements, pruning and paired timing records
         if: matrix.python == '3.12'
         run: |
