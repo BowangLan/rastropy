@@ -86,6 +86,7 @@ mod time_text;
 mod timefmt;
 mod uncertainty;
 mod unit_system;
+mod unit_text;
 mod vincenty;
 mod wcs;
 mod wcs_cache;
@@ -563,6 +564,9 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(uncertainty::independent_stddev, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_class::<unit_system::UnitNamespace>()?;
+    module.add_function(wrap_pyfunction!(unit_text::unit_expression, module)?)?;
+    module.add_function(wrap_pyfunction!(unit_text::unit_candidates, module)?)?;
+    module.add_function(wrap_pyfunction!(unit_text::unit_keys_match, module)?)?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
     module.add_function(wrap_pyfunction!(metadata_copy::metadata_copy, module)?)?;
     module.add_function(wrap_pyfunction!(

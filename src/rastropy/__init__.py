@@ -59,6 +59,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_table_sort",
     "accelerate_tables",
     "accelerate_uncertainties",
+    "accelerate_unit_parsing",
     "accelerate_vstack",
     "accelerate_time_scales",
     "accelerate_time_strings",
@@ -426,6 +427,13 @@ def reuse_wcs_transforms(*, max_bytes=640 * 2**20, max_entries=64):
     from .wcs._reuse import GridScope
 
     return GridScope(max_bytes, max_entries)
+
+
+def accelerate_unit_parsing():
+    """Recognize ordinary compound units and speed up unknown-name diagnostics."""
+    from ._unit_text import scope
+
+    return scope()
 
 
 def reuse_unit_systems():
