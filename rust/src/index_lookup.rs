@@ -1,4 +1,4 @@
-//! Bulk integer matches in an existing Astropy SortedArray. Columns are
+//! Integer and Time matches in an existing Astropy SortedArray. Integer columns are
 //! contiguous in the two (width, count) matrices. Never retain an index.
 
 use numpy::{
@@ -150,9 +150,91 @@ pub fn index_lookup<'py>(
     Ok(found.map(|values| values.into_pyarray(py)))
 }
 
+// Reproduce Time._time_comparison with the query on the left. In particular,
+// JD + fraction rounded to a single double is NOT a suitable search key.
+fn distance(q: &[f64], day: f64, fraction: f64) -> Option<f64> {
+    let d = (q[0] - day) + (q[1] - fraction);
+    d.is_finite().then_some(d)
+}
+
+// Use Astropy's precise midpoints for both searches. There is no preprocessing
+// pass over the index, even when looking up one value in a very long exposure log.
+fn bounds(days: &[f64], fractions: &[f64], q: &[f64]) -> Option<[i64; 2]> {
+    let search = |right: bool| {
+        let (mut lo, mut hi) = (0, days.len());
+        while lo < hi {
+            let m = lo + (hi - lo) / 2;
+            let delta = distance(q, days[m], fractions[m])?;
+            if delta > 0.0 || (right && delta == 0.0) {
+                lo = m + 1;
+            } else {
+                hi = m;
+            }
+        }
+        Some(lo)
+    };
+    let lo = search(false)?;
+    let hi = search(true)?;
+    if hi < lo || (lo < days.len() && (distance(q, days[lo], fractions[lo])? == 0.0) != (hi > lo)) {
+        return None;
+    }
+    Some([lo as i64, hi as i64])
+}
+
+#[pyfunction]
+pub fn time_index_bounds<'py>(
+    py: Python<'py>,
+    days: PyReadonlyArray1<'py, f64>,
+    fractions: PyReadonlyArray1<'py, f64>,
+    queries: PyReadonlyArray2<'py, f64>,
+) -> PyResult<Option<Bound<'py, PyArray1<i64>>>> {
+    if !days.is_c_contiguous()
+        || !fractions.is_c_contiguous()
+        || !queries.is_c_contiguous()
+        || days.dtype().is_native_byteorder() != Some(true)
+        || fractions.dtype().is_native_byteorder() != Some(true)
+        || queries.dtype().is_native_byteorder() != Some(true)
+        || days.data().align_offset(std::mem::align_of::<f64>()) != 0
+        || fractions.data().align_offset(std::mem::align_of::<f64>()) != 0
+        || queries.data().align_offset(std::mem::align_of::<f64>()) != 0
+        || days.len() != fractions.len()
+        || queries.shape()[1] != 2
+        || queries.shape()[0] > MAX_REQUESTS
+        || !crate::short_stack_mad::short_stack_fp_supported()
+    {
+        return Ok(None);
+    }
+    let (days, fractions) = (days.as_slice()?, fractions.as_slice()?);
+    let mut out = Vec::new();
+    if out.try_reserve_exact(queries.len()).is_err() {
+        return Ok(None);
+    }
+    for pair in queries.as_slice()?.chunks_exact(2) {
+        let Some(span) = bounds(days, fractions, pair) else {
+            return Ok(None);
+        };
+        out.extend_from_slice(&span);
+    }
+    Ok(Some(out.into_pyarray(py)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn split_dates_preserve_sub_ulp_order_and_equal_noons() {
+        let jd = 2454833.;
+        let tiny = 1e-13;
+        let days = [jd, jd, jd, jd, jd + 1.];
+        let parts = [-tiny, -0., tiny, 0.5, -0.5];
+        assert_eq!(jd + tiny, jd);
+        assert_eq!(bounds(&days, &parts, &[jd, tiny]), Some([2, 3]));
+        assert_eq!(bounds(&days, &parts, &[jd, 0.]), Some([1, 2]));
+        assert_eq!(bounds(&days, &parts, &[jd, 0.5]), Some([3, 5]));
+        assert_eq!(bounds(&days, &parts, &[jd, 0.2]), Some([3, 3]));
+        assert_eq!(bounds(&days, &parts, &[jd, f64::NAN]), None);
+    }
 
     #[test]
     fn interleaved_lower_bounds_cover_every_insertion_position() {

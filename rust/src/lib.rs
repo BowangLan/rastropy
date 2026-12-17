@@ -585,6 +585,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gap_mask::downsample_gap_keep, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::index_dense_relabel, module)?)?;
     module.add_function(wrap_pyfunction!(index_lookup::index_lookup, module)?)?;
+    module.add_function(wrap_pyfunction!(index_lookup::time_index_bounds, module)?)?;
     module.add_function(wrap_pyfunction!(index_order::index_order, module)?)?;
     module.add_function(wrap_pyfunction!(build_info, module)?)?;
     module.add_function(wrap_pyfunction!(

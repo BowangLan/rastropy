@@ -1,4 +1,4 @@
-"""Bulk integer lookup against Astropy's current SortedArray, without a cache."""
+"""Integer and Time lookup against Astropy's current SortedArray, without a cache."""
 
 import sys
 import threading
@@ -13,9 +13,12 @@ from astropy.table import Column, Table, TableColumns
 from astropy.table import index as ix
 from astropy.table import sorted_array as sa
 from astropy.table.column import ColumnInfo
+from astropy.time import Time
 
 from rastropy import _native
 from rastropy._config import acceleration_enabled, record_dispatch
+
+from . import _time_lookup
 
 _GET = ix.TableLoc._get_row_idxs_as_list
 _LOC = Table.loc
@@ -85,7 +88,7 @@ def _plain(column, kinds="iu"):
     )
 
 
-def _engine(indices, index_id):
+def _engine(indices, index_id, column_type=Column, info_type=ColumnInfo):
     if type(index_id) is str:  # legacy syntax, already warned by TableLoc
         index_id = (index_id,)
     if (
@@ -102,9 +105,12 @@ def _engine(indices, index_id):
             or type(entry.index) is not ix.Index
             or type(entry.index.columns) is not list
             or any(
-                type(c) is not Column
-                or type(vars(c).get("_name")) is not str
-                or type(vars(c).get("info")) is not ColumnInfo
+                type(c) is not column_type
+                or type(vars(c).get("info")) is not info_type
+                or type(
+                    vars(c).get("_name") if column_type is Column else c.info._attrs.get("name")
+                )
+                is not str
                 for c in entry.index.columns
             )
             or not vars(entry).keys() <= {"index", "original", "_frozen", "start", "_stop", "step"}
@@ -192,6 +198,14 @@ def _pack(item, columns):
 
 
 def _lookup(proxy, index_id, item, item_is_sequence):
+    if type(item) is slice:
+        first = item.start if item.start is not None else item.stop
+    elif type(item) is list and item:
+        first = item[0]
+    else:
+        first = item
+    if issubclass(type(first), Time) and _ready():
+        return _time_lookup.lookup(proxy, index_id, item, item_is_sequence, type(first))
     if (
         item_is_sequence is not True
         or (type(item) is not np.ndarray and type(item) is not list and type(item) is not Column)
