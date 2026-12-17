@@ -1,0 +1,36 @@
+name: Measure the Photutils guide with Astropy display percentiles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/display-limits.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Measure two stock configurations, Gaussian rendering and both scopes
+        run: GUIDE_ONLY=1 bash docs/benchmarks/development296/measure.sh "$RUNNER_TEMP/measure"
+      - name: Export the timing and parity records
+        run: |
+          python3 -IS - "$RUNNER_TEMP/measure/guide/result.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          raw = Path(sys.argv[1]).read_bytes()
+          print("DISPLAY_SHA256", hashlib.sha256(raw).hexdigest())
+          b = base64.b64encode(gzip.compress(raw, mtime=0)).decode()
+          for i in range(0, len(b), 900):
+              print("DISPLAY_RECORDS", i//900, b[i:i+900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: photutils-guide
+          path: ${{ runner.temp }}/measure/guide/*.json
