@@ -263,6 +263,9 @@ def test_native_build_metadata_and_argument_failures():
     assert info["crate_version"] == __version__
     assert isinstance(info["debug_assertions"], bool)
     assert info["kernel_threads"] == 1
+    assert info["lens_ensemble_default_workers"] == 1
+    assert info["lens_ensemble_max_workers"] == 8
+    assert "lens ensembles" in info["threading"]
     assert info["fast_math"] is False
     assert info["opt_level"] in {"0", "1", "2", "3", "s", "z"}
     nodes = np.array([0.0])

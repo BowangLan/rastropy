@@ -536,10 +536,14 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     info.set_item("profile", env!("RASTROPY_PROFILE"))?;
     info.set_item("opt_level", env!("RASTROPY_OPT_LEVEL"))?;
     info.set_item("target", env!("RASTROPY_TARGET"))?;
+    // Retain the legacy count for serial kernels. A build-level dictionary
+    // cannot report the number of threads used by an individual call.
     info.set_item("kernel_threads", 1)?;
+    info.set_item("lens_ensemble_default_workers", 1)?;
+    info.set_item("lens_ensemble_max_workers", lens_ensemble::MAX_WORKERS)?;
     info.set_item(
         "threading",
-        "single-threaded kernels; GIL released on owned snapshots",
+        "serial kernels, with per-call parallelism for geometry, BLS and lens ensembles",
     )?;
     info.set_item("fast_math", false)?;
     Ok(info)

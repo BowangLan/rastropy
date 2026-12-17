@@ -19,6 +19,10 @@ scopes relevant to your script. Each retains its own requirements for
 dependencies, Python, array layouts, threading, state and supported
 inputs. Selecting a scope can increase startup time on short jobs.
 
+For an [emcee lens sampler](lens-ensembles.md), use `--scope lens-ensembles`
+on its own. The example compares 32 scores from the same published
+distance samples, including a byte comparison of both saved files.
+
 For [CCD previews](image-limits.md), the FITS scope reads each image
 and the display scope computes percentile limits on the full detector.
 The [example](../examples/ccd_previews.py) needs Matplotlib and Pillow.

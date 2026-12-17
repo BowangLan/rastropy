@@ -132,6 +132,15 @@ array data in total. Temporary allocations can increase peak memory.
 Other calls use lenstronomy. See the
 [input limits and parity evidence](benchmarks/development289/PROOF.md).
 
+## Independent proposals in emcee
+
+If the sampler evaluates only the two flat cosmology parameters with
+independent time-delay distance likelihoods, wrap `sampler.run_mcmc`
+in `with rastropy.accelerate_lens_ensembles():`. The scope handles
+the proposal batch together. Use it on its own. See the
+[J1206 example and worker options](lens-ensembles.md) and
+[limits of the parity checks](benchmarks/development297/PROOF.md).
+
 ## Lens predictions during sampling
 
 For hierArc 1.1.2 and lenstronomy 1.14.0, enter

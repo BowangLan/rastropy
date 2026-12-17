@@ -9,7 +9,7 @@ use pyo3::{exceptions::PyValueError, prelude::*};
 
 const MAX_PROPOSALS: usize = 1024;
 const MAX_LENSES: usize = 32;
-const MAX_WORKERS: usize = 8;
+pub(crate) const MAX_WORKERS: usize = 8;
 type Output<'py> = PyResult<Option<Bound<'py, PyArray1<f64>>>>;
 
 /// One bounded pool per Python scope, separate from any application pool.
