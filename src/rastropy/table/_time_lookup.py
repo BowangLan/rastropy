@@ -23,8 +23,16 @@ _FORMATS = {
         formats.TimeISO,
         formats.TimeISOT,
         formats.TimeUnix,
+        formats.TimeUnixTai,
         formats.TimeGPS,
         formats.TimeCxcSec,
+        formats.TimeJulianEpoch,
+        formats.TimeBesselianEpoch,
+        formats.TimeJulianEpochString,
+        formats.TimeBesselianEpochString,
+        formats.TimeDatetime,
+        formats.TimeDatetime64,
+        formats.TimeFITS,
     )
 }
 _OPERATIONS = (

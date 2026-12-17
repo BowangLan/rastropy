@@ -64,6 +64,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_uncertainties",
     "accelerate_unit_parsing",
     "accelerate_vstack",
+    "accelerate_time_order",
     "accelerate_time_scales",
     "accelerate_time_strings",
     "accelerate_transit_search",
@@ -374,6 +375,13 @@ def accelerate_spectral_cube():
     package retains its projection, unit, WCS and warning handling.
     """
     from ._cube_moments import scope
+
+    return scope()
+
+
+def accelerate_time_order():
+    """Detect already ordered split dates during TimeSeries index construction."""
+    from .time._order import scope
 
     return scope()
 

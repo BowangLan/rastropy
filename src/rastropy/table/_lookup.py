@@ -88,6 +88,18 @@ def _plain(column, kinds="iu"):
     )
 
 
+def _known_name(c, column_type, info_type):
+    # TableIndices can inspect unrelated columns while locating the chosen
+    # index. Only permit ordinary Column names or the admitted Time mixin.
+    if type(c) is Column:
+        return type(vars(c).get("_name")) is str and type(vars(c).get("info")) is ColumnInfo
+    return (
+        type(c) is column_type
+        and type(vars(c).get("info")) is info_type
+        and type(c.info._attrs.get("name")) is str
+    )
+
+
 def _engine(indices, index_id, column_type=Column, info_type=ColumnInfo):
     if type(index_id) is str:  # legacy syntax, already warned by TableLoc
         index_id = (index_id,)
@@ -104,15 +116,7 @@ def _engine(indices, index_id, column_type=Column, info_type=ColumnInfo):
             type(entry) is not ix.SlicedIndex
             or type(entry.index) is not ix.Index
             or type(entry.index.columns) is not list
-            or any(
-                type(c) is not column_type
-                or type(vars(c).get("info")) is not info_type
-                or type(
-                    vars(c).get("_name") if column_type is Column else c.info._attrs.get("name")
-                )
-                is not str
-                for c in entry.index.columns
-            )
+            or any(not _known_name(c, column_type, info_type) for c in entry.index.columns)
             or not vars(entry).keys() <= {"index", "original", "_frozen", "start", "_stop", "step"}
             or not vars(entry.index).keys() <= {"engine", "columns", "data"}
         ):
@@ -123,7 +127,11 @@ def _engine(indices, index_id, column_type=Column, info_type=ColumnInfo):
         return None
     # SlicedIndex translates row coordinates for views. Keep its implementation
     # in charge of that, and of any in-progress frozen index rebuild.
-    if selected.original is not True or selected._frozen is not False:
+    if (
+        selected.original is not True
+        or selected._frozen is not False
+        or any(type(c) is not column_type for c in selected.index.columns)
+    ):
         return None
     engine = selected.index.data
     if (

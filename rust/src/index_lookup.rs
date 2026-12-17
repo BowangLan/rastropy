@@ -150,6 +150,41 @@ pub fn index_lookup<'py>(
     Ok(found.map(|values| values.into_pyarray(py)))
 }
 
+// NumPy's stable lexsort keeps every position if these precise pairs are
+// already in nondecreasing order. Do not replace the rounded high part and
+// remainder by (day, fraction) or assume that time stamps are unique.
+fn ordered_times(days: &[f64], fractions: &[f64]) -> bool {
+    let mut previous = (f64::NEG_INFINITY, 0.0);
+    for (&a, &b) in days.iter().zip(fractions) {
+        let high = a + b;
+        let low = (a - high) + b;
+        if !high.is_finite() || !low.is_finite() || (high, low) < previous {
+            return false;
+        }
+        previous = (high, low);
+    }
+    true
+}
+
+#[pyfunction]
+pub fn time_index_ordered(
+    days: PyReadonlyArray1<'_, f64>,
+    fractions: PyReadonlyArray1<'_, f64>,
+) -> PyResult<Option<bool>> {
+    if !days.is_c_contiguous()
+        || !fractions.is_c_contiguous()
+        || days.dtype().is_native_byteorder() != Some(true)
+        || fractions.dtype().is_native_byteorder() != Some(true)
+        || days.data().align_offset(std::mem::align_of::<f64>()) != 0
+        || fractions.data().align_offset(std::mem::align_of::<f64>()) != 0
+        || days.len() != fractions.len()
+        || !crate::short_stack_mad::short_stack_fp_supported()
+    {
+        return Ok(None);
+    }
+    Ok(Some(ordered_times(days.as_slice()?, fractions.as_slice()?)))
+}
+
 // Reproduce Time._time_comparison with the query on the left. In particular,
 // JD + fraction rounded to a single double is NOT a suitable search key.
 fn distance(q: &[f64], day: f64, fraction: f64) -> Option<f64> {
@@ -221,6 +256,17 @@ pub fn time_index_bounds<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ordered_epochs_require_the_residual_and_finite_parts() {
+        let d = 2454833.;
+        let days = [d, d, d, d, d + 1.];
+        assert!(ordered_times(&days, &[-1e-13, -0., 0., 0.5, -0.5]));
+        assert!(!ordered_times(&days, &[1e-13, -0., 0., 0.5, -0.5]));
+        for invalid in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(!ordered_times(&[d], &[invalid]));
+        }
+    }
 
     #[test]
     fn split_dates_preserve_sub_ulp_order_and_equal_noons() {

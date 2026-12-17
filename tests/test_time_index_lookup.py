@@ -256,3 +256,55 @@ def test_scope_restores_after_error_and_never_replaces_classes():
         t = TimeSeries(time=Time([BASE], format="jd"))
         t.loc[Time(BASE + 1, format="jd")]
     assert index.TableLoc._get_row_idxs_as_list is before
+
+
+@pytest.mark.parametrize("fmt", sorted(_time_lookup._FORMATS))
+def test_format_replication_and_cache_invalidation(fmt):
+    results = []
+    for cm in (nullcontext, r.accelerate_index_lookup):
+        base = Time(["2015-01-01", "2016-01-01", "2017-01-01", "2018-01-01"])
+        dates = base.replicate(format=fmt)
+        series = TimeSeries(time=dates)
+        keys = [dates[1], dates[0], dates[1]]
+        # Pre-populate unrelated scale and format caches.
+        _ = keys[0].tt, keys[0].jd
+        snapshots = []
+        with cm(), r.capture_dispatch() as calls:
+            for k in (keys, slice(keys[1], keys[0])):
+                snapshots.append((outcome(lambda: series.loc_indices[k]), tuple(map(state, keys))))
+            keys[0][...] = dates[3]
+            snapshots.append((outcome(lambda: series.loc_indices[keys]), tuple(map(state, keys))))
+        results.append(snapshots)
+    assert results[0] == results[1]
+    assert calls["table.time_lookup", "rust", "window"] == FP
+    assert calls["table.time_lookup", "rust", "points"] == 2 * FP
+
+
+@pytest.mark.parametrize(
+    "mode", ["nonfinite", "unaligned", "strided", "masked", "read_only", "freeze"]
+)
+def test_guarded_storage(mode):
+    results = []
+    for cm in (nullcontext, r.accelerate_index_lookup):
+        times = Time(BASE, np.arange(12) / 128, format="jd")
+        t = TimeSeries(time=times)
+        q = [times[6], times[3]]
+        c = t.indices[0].index.data.cols[0]
+        a = c._time._jd2
+        if mode == "nonfinite":
+            a[6] = np.nan
+        elif mode == "unaligned":
+            v = np.ndarray(a.shape, buffer=bytearray(a.nbytes + 1), dtype=a.dtype, offset=1)
+            v[:] = a
+            c._time._jd2 = v
+        elif mode == "strided":
+            c._time._jd2 = np.repeat(a, 2)[::2]
+        elif mode == "masked":
+            q[0][...] = np.ma.masked
+        elif mode == "read_only":
+            a.flags.writeable = False
+        scope = t.index_mode("freeze") if mode == "freeze" else nullcontext()
+        with cm(), r.capture_dispatch() as calls, scope:
+            results.append(outcome(lambda: t.loc_indices[q]))
+    assert results[0] == results[1]
+    assert sum(calls.values()) == int(FP and mode == "read_only")

@@ -38,7 +38,7 @@ from rastropy._compat import cache_loaded_aliases as _cache_aliases
 from rastropy._config import acceleration_enabled as _enabled
 from rastropy._config import record_dispatch as _record
 
-from . import _objects, _scales, _text
+from . import _objects, _order, _scales, _text
 
 _cache_aliases(_reference)
 __all__ = [name for name in dir(_reference) if not name.startswith("_")]
@@ -432,6 +432,14 @@ class Time(_Time):
             if result is not None:
                 return result
         return super().strftime(format_spec)
+
+    @_wraps(_Time.argsort)
+    def argsort(self, axis=-1, kind="stable"):
+        if type(self) is Time:
+            result = _order.permutation(self, axis)
+            if result is not None:
+                return result
+        return super().argsort(axis, kind)
 
     def __add__(self, other):
         if type(self) is Time:
