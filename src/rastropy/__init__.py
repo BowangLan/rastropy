@@ -187,7 +187,7 @@ def accelerate_uncertainties():
 
 
 def accelerate_ccdproc():
-    """Accelerate CCDProc image stacks, spatial medians and cosmic-ray cleaning.
+    """Accelerate CCDProc stacks, spatial medians, detector noise and cosmic-ray cleaning.
 
     Enter on the main thread with CCDProc installed. The scope includes
     accelerate_sigma_clip and tracks accepted reductions in `combinations`.
@@ -196,6 +196,7 @@ def accelerate_ccdproc():
     `spatial_medians` counts supported median_filter and cosmicray_median
     calls, including the inner array operation for CCDData inputs.
     `palette_medians` counts the subset using compressed histograms.
+    `deviations` counts native noise planes in create_deviation.
     `resolved_windows` counts windows that required exact selection
     from the original pixels because a bin had no unique inverse.
     """

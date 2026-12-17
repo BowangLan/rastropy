@@ -39,6 +39,7 @@ use cosmology_realization_fixtures as fixtures53;
 use cosmology_realization_math as baseline_math;
 use cosmology_realization_simd as baseline_simd;
 mod asimov;
+mod ccd;
 mod cosmology_zero_tail;
 mod exposure;
 mod fits_bits;
@@ -564,6 +565,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
+    module.add_function(wrap_pyfunction!(ccd::ccd_deviation, module)?)?;
+    module.add_function(wrap_pyfunction!(ccd::ccd_clean, module)?)?;
     module.add_function(wrap_pyfunction!(
         spatial_median::reflected_median_info,
         module

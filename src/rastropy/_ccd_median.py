@@ -23,6 +23,7 @@ _DEFAULT = dict(divide="warn", over="warn", under="ignore", invalid="warn")
 _DTYPES = tuple(map(np.dtype, ("i1", "u1", "i2", "u2", "i4", "u4", "f4", "f8")))
 _MEDIAN = ndimage.median_filter
 _MAXIMUM = ndimage.maximum_filter
+_CLEAN = getattr(_native, "ccd_clean", None)
 
 
 def _versions():
@@ -120,6 +121,19 @@ def _cosmic(ccd, error_image=None, thresh=5, mbox=11, gbox=0, rbox=0):
         return None
     median, resolved = out
     error = ccd.std() if error_image is None else error_image
+    if (
+        _CLEAN is not None
+        and getattr(_native, "ccd_clean", None) is _CLEAN
+        and ccd.dtype == np.float64
+        and type(error) is np.ndarray
+        and error.dtype == np.float64
+        and error.flags.aligned
+        and error.flags.c_contiguous
+    ):
+        result = _CLEAN(ccd, median, error, float(thresh), gbox, bool(rbox))
+        if result is not None:
+            record_dispatch("ccdproc.cosmicray_median", "rust", "residual and mask")
+            return result, resolved
     flagged = (ccd - median) / error > thresh
     if gbox > 0:
         flagged = _MAXIMUM(flagged, gbox)
@@ -182,14 +196,19 @@ def _binding(name, implementation, scope, active):
 
 
 def bindings(scope, active):
+    if not _versions():
+        return ()
+    from . import _ccd_deviation
+
+    source = Path(core.__file__).read_bytes()
     if (
-        not _versions()
-        or sha256(Path(core.__file__).read_bytes()).hexdigest() != _CORE_SHA
+        sha256(source).hexdigest() != _CORE_SHA
         or getattr(_MEDIAN, "__module__", None) != "scipy.ndimage._filters"
         or getattr(_MAXIMUM, "__module__", None) != "scipy.ndimage._filters"
     ):
         return ()
     return (
+        *_ccd_deviation.bindings(scope, lambda: active() and _versions(), source),
         *_binding("median_filter", _median, scope, active),
         *_binding("cosmicray_median", _cosmic, scope, active),
     )

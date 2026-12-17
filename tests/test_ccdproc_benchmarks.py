@@ -86,7 +86,12 @@ def test_residual_and_trim_with_both_controls(monkeypatch):
     run.assert_parity(w.controls["single_scipy"](), expected, 0, 0)
     with r.capture_dispatch() as calls:
         run.assert_parity(w.candidate(), expected, 0, 0)
-    assert calls == {("ccdproc.cosmicray_median", "rust", "reflected spatial median"): 1}
+    expected_calls = {("ccdproc.cosmicray_median", "rust", "reflected spatial median"): 1}
+    from rastropy import _native
+
+    if _native.short_stack_fp_supported():
+        expected_calls["ccdproc.cosmicray_median", "rust", "residual and mask"] = 1
+    assert calls == expected_calls
     with r.use_backend("astropy"), pytest.raises(RuntimeError, match="one native"):
         w.candidate()
     assert a.tobytes() == before

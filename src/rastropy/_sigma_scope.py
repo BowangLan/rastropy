@@ -272,6 +272,7 @@ class _SigmaScope:
         self.reductions = self.combinations = 0
         self.fused = 0
         self.spatial_medians = 0
+        self.deviations = 0
         self.palette_medians = 0
         self.resolved_windows = 0
 

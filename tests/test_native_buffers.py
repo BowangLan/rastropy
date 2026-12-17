@@ -106,6 +106,8 @@ def native_cases():
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
         (_native.reflected_median_info, [np.ones((3, 3)), 3]),
+        (_native.ccd_deviation, [np.ones((3, 3)), 1.0, 25.0, False]),
+        (_native.ccd_clean, [np.ones((3, 3)), np.ones((3, 3)), np.ones((3, 3)), 5.0, 5, True]),
         (_native.stddev_factor, [x, True]),
         (_native.independent_stddev, [x, x, x, x, x**4, [16, 16]]),
         (_native.polynomial_jacobian, [np.ones(64), 0, 3, np.ones(64)]),
