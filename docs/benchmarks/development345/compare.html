@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS · Astropy and Rastropy indexed tables</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.examples pre{border-left:3px solid var(--fast)}
+.examples pre:first-child{border-color:var(--ref)}
+pre{margin:0;padding:10px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));font:12px/1.55 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:690px){.examples{grid-template-columns:1fr}}
+@media(max-width:540px){
+ pre{font-size:11.5px;padding:8px}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Catalog size"></nav>
+<aside><span id="targets"></span><label>Compare with
+<select id="against">
+<option value="stock">Astropy</option>
+<option value="previous">Ordered</option>
+</select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<p></p>
+<small>With a prepared index and <code>import rastropy as rt</code></small>
+<div class="examples"><pre></pre><pre></pre></div>
+<small>Shorter is faster. Each pair has its own scale. Times and speedups are medians over 32 paired rounds on four hosts. Intervals are 95% bootstrap estimates for those hosts.</small>
+</section>
+</main>
+<script>
+const inputs=[{"size": "medium", "name": "10,000 rows", "targets": 10000, "bands": 1, "gather": {"label": "Gather rows", "operation": "gather", "stable": true, "control": [0.9928849418175294, 0.9841530037826905, 0.9986347566178257], "ratio": 9.020735672751774, "low": 8.921689832622498, "high": 9.139462409206974, "additional": [1.006550125463359, 0.9967062560409196, 1.0254659855178647], "note": "", "stock": 13.7243605, "repeat": 13.969215, "previous": 1.513406, "scoped": 1.512339}, "rows": [{"label": "Look up names", "operation": "positions", "stable": true, "control": [0.9998800672401402, 0.9963959532788049, 1.0031969795646298], "ratio": 409.9063530608671, "low": 406.6157305019226, "high": 412.71241991952587, "additional": [2.12838422515794, 2.0946506632401474, 2.1363429082348935], "note": "", "stock": 381.661357, "repeat": 380.909003, "previous": 1.9122265, "scoped": 0.915534}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [0.9991398067617266, 0.9970383456293236, 1.0027501709159417], "ratio": 160.19362065866858, "low": 159.37713804760668, "high": 161.7065206302296, "additional": [1.4359561378998675, 1.418068365418546, 1.444979598797945], "note": "", "stock": 395.3549125, "repeat": 394.6662605, "previous": 3.4439395, "scoped": 2.436796}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [0.9985905427588875, 0.9975139854809519, 1.0028540197562656], "ratio": 27.915828886984187, "low": 27.63595616169734, "high": 28.09378069059475, "additional": [1.0770640957844537, 1.0725677998101277, 1.0831858080554029], "note": "", "stock": 407.630265, "repeat": 406.9584, "previous": 15.478048, "scoped": 14.520469}]}, {"size": "large", "name": "105,783 rows", "targets": 105783, "bands": 1, "gather": {"label": "Gather rows", "operation": "gather", "stable": true, "control": [1.0062100397462168, 0.9795366175257989, 1.0230422609067575], "ratio": 12.784171581293123, "low": 12.257564158512784, "high": 13.074061244710697, "additional": [1.0252608470733802, 1.0071190931324292, 1.0572714771191336], "note": "", "stock": 156.3393655, "repeat": 154.5082095, "previous": 12.359057, "scoped": 11.575479}, "rows": [{"label": "Look up names", "operation": "positions", "stable": true, "control": [0.9991239645009558, 0.9960504043013482, 1.0017896101955917], "ratio": 398.7037042748973, "low": 394.6211220983575, "high": 402.7419457824964, "additional": [3.2635040851287145, 3.245215507663046, 3.2697529196964195], "note": "", "stock": 4011.6768565, "repeat": 4009.283321, "previous": 32.339695, "scoped": 9.9083665}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [0.9985295966379126, 0.9952019562239172, 1.001804775622857], "ratio": 183.79845912310316, "low": 177.14048892253692, "high": 189.04957530182355, "additional": [2.007094791434671, 1.9629146984364507, 2.068841726631356], "note": "", "stock": 4183.187143, "repeat": 4171.8520655, "previous": 44.6641395, "scoped": 21.4629665}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [0.9982942949443878, 0.9948787741678196, 1.0019005776402978], "ratio": 75.21340833927647, "low": 74.09573059936272, "high": 76.16186284145104, "additional": [1.4102350858834156, 1.3682339076005277, 1.4249530583615269], "note": "", "stock": 4216.870056, "repeat": 4206.4048475, "previous": 77.981072, "scoped": 54.5915325}]}, {"size": "super", "name": "528,915 rows", "targets": 105783, "bands": 5, "gather": {"label": "Gather rows", "operation": "gather", "stable": true, "control": [1.0036913401999876, 0.9937176027078077, 1.013376251129661], "ratio": 7.617691781090564, "low": 7.48027884687353, "high": 7.8342147153175965, "additional": [0.9737964506180727, 0.9504978080999369, 0.9920430223262878], "note": "", "stock": 842.3873335, "repeat": 838.534424, "previous": 108.3464935, "scoped": 112.1327015}, "rows": [{"label": "Look up names", "operation": "positions", "stable": true, "control": [1.0009692721448156, 0.99821531394811, 1.0038393013727176], "ratio": 143.4179395654815, "low": 135.27434270464695, "high": 149.96200520074188, "additional": [2.963073010471155, 2.903502656229874, 3.148217268849577], "note": "", "stock": 4124.6216385, "repeat": 4130.601694, "previous": 83.287078, "scoped": 26.3401205}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [1.002823932327519, 1.0000460770953032, 1.0062944815054764], "ratio": 35.68771627932855, "low": 34.97018820511355, "high": 36.10218943937325, "additional": [1.3610288443884035, 1.332332476407199, 1.3858869104129543], "note": "", "stock": 4984.076362, "repeat": 4976.75801, "previous": 184.044453, "scoped": 139.7192825}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [1.0020246356584463, 0.9991823421972366, 1.0056427756501423], "ratio": 16.451048689585985, "low": 16.054484152172357, "high": 16.73535839346613, "additional": [1.1930283109409165, 1.1706346350492676, 1.2051521456562584], "note": "", "stock": 5145.601637, "repeat": 5143.6367075, "previous": 348.551263, "scoped": 301.9943785}]}];
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+let selected=inputs[1];
+function element(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+const captions=["Find row numbers in a prepared index","Look up names and gather the rows","Also read, index and write FITS"];
+const notes={
+ stock:"Astropy searches its sorted index once per name. Rust groups equal names in one pass, locates each requested group and returns the rows in the same order.",
+ previous:"Both versions use Rust for selection. Ordered searches the sorted names. The new lookup builds one temporary index of name groups for each call."
+};
+function render(){
+ const d=selected,ref=against.value,label=against.selectedOptions[0].textContent;
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===d.name));
+ document.querySelector("#targets").textContent="SDSS DR7 · "+d.targets.toLocaleString("en-US")+" names · "+d.bands+(d.bands===1?" band":" bands");
+ charts.replaceChildren();
+ for(const [ix,r] of d.rows.entries()){
+  const [ratio,low,high]=ref==="stock"?[r.ratio,r.low,r.high]:r.additional;
+  const article=element(charts,"article"),head=element(article,"header"),left=element(head,"div");
+  element(left,"b",r.label);element(left,"small",captions[ix]);element(head,"strong",r.stable?ratio.toFixed(2)+"×":"—");
+  const max=Math.max(r[ref],r.scoped);
+  for(const [i,ms] of [r[ref],r.scoped].entries()){
+   const bar=element(article,"div",null,"line "+(i?"fast":"ref"));
+   element(bar,"span",i?"Rastropy":label);
+   element(element(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   element(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  let note="Speedup withheld because the Astropy repeat was noisy.";
+  if(r.stable){
+   const change=100*(1-1/ratio);
+   const effect=(low>1&&ratio>1.05)||(high<1&&ratio<0.95)?Math.abs(change).toFixed(1)+(change>0?"% less time":"% more time"):"No clear gain";
+   note=effect+" · interval "+low.toFixed(2)+"–"+high.toFixed(2)+"×";
+  }
+  element(article,"small",note);
+ }
+ const lookup="pos = table.loc_indices[names]",gather="rows = table[pos]";
+ const slicing="with rt.accelerate_indexed_slicing():";
+ const [before,after]=document.querySelectorAll(".examples pre");
+ before.textContent=ref==="stock"?`# Astropy
+${lookup}
+${gather}`:`# Ordered
+with rt.accelerate_index_lookup(
+    dense_names=False
+):
+    ${lookup}
+${slicing}
+    ${gather}`;
+ after.textContent=`# Rastropy
+with rt.accelerate_index_lookup():
+    ${lookup}
+${slicing}
+    ${gather}`;
+ document.querySelector("p").textContent=notes[ref]+" Astropy still builds the returned table.";
+}
+for(const d of inputs)element(nav,"button",d.name).onclick=()=>{selected=d;render()};
+against.onchange=render;render();
+</script></body></html>

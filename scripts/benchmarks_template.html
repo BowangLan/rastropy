@@ -103,6 +103,11 @@ a{color:var(--original)}
   .cols{padding-bottom:5px}
   summary{padding:9px 0;gap:6px 7px}
 }
+@media(max-width:350px){
+  .label b{font-size:12px}
+  .paired code{font-size:11px}
+  .paired code>span{padding:8px}
+}
 @media print{
   header nav,.find{display:none}
   main:not(.is-filtered)>div[hidden]{display:block}

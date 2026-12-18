@@ -23,7 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
-[SDSS name lookup](benchmarks/development335/README.md) and [table construction](benchmarks/development334/README.md),
+[SDSS name lookup](benchmarks/development345/README.md) and [table construction](benchmarks/development334/README.md),
 [SDSS bootstrap estimates](benchmarks/development319/README.md),
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
 [ZTF brightness ranges](benchmarks/development329/README.md),
@@ -77,7 +77,7 @@ local import does not bypass the replacement.
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
-| `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development335/README.md) | Search for catalog names in a batch |
+| `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
 | `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development336/README.md) | Convert a position list once and update the copied index |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
@@ -183,14 +183,19 @@ samples and separate timing protocols.
 
 ## Looking up targets by name
 
-Search the dashboard for `table.loc_indices` to see the
-[lookup alone](benchmarks/development335/README.md) on a prepared
-name index. Search for `table[positions]` for the cost of copying the
-selected rows. The [selection charts](benchmarks/development336/README.md)
-compare both scopes with lookup alone and stock Astropy, including
-the full FITS job. The [report](benchmarks/development336/REPORT.md)
-also measures an explicit conversion to a NumPy array. The
-[example](table.md#batch-lookup-by-catalog-name) uses ordinary Astropy imports.
+Search the dashboard for `grouped names` to see
+[SDSS DR7 across three sizes](benchmarks/development345/README.md).
+The first row of each size times `table.loc_indices[names]`. The
+second also gathers rows. The third includes FITS input, indexing
+and output. Switch the interactive chart to **Ordered** to compare
+the two Rust search algorithms. The
+[report](benchmarks/development345/REPORT.md) includes both clocks and
+all repeat controls. The [example](table.md#batch-lookup-by-catalog-name)
+uses ordinary Astropy imports.
+
+The earlier studies isolate [ordered lookup](benchmarks/development335/README.md)
+and [row gathering](benchmarks/development336/README.md), including an
+explicit conversion to a NumPy array.
 
 ## Constructing catalogs from records
 

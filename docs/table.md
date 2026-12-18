@@ -89,6 +89,16 @@ names of up to 32 characters. Pass text even when FITS stores bytes.
 Astropy treats a raw NumPy byte array differently. Missing names and
 unsupported inputs delegate the full request to Astropy.
 
+For dense requests, Rust builds a temporary hash table of the groups
+of equal names. It compares entire names even on a hash collision.
+This path needs at least 64 requests, at least one request per eight
+index rows and the same storage width of 8–32 characters after conversion.
+The hash table alone uses up to 64 MiB. Smaller batches, mismatched
+widths or excessive collisions can still use the ordered search.
+Use `accelerate_index_lookup(dense_names=False)` to skip the hash table.
+In a dispatch audit, `table.index_lookup.runs` identifies the dense
+algorithm within `table.index_lookup`. Both events refer to one call.
+
 To select a table from those positions, the slicing scope can convert
 the list just once for all columns.
 
@@ -115,8 +125,8 @@ uv run --locked python -m rastropy --scope index-lookup --scope indexed-slicing 
     --audit examples/catalog_names.py selected.fits
 ```
 
-See the [lookup contract](benchmarks/development335/PROOF.md)
-and the [SDSS selection charts](benchmarks/development336/README.md).
+See the [lookup contract](benchmarks/development345/PROOF.md)
+and the [SDSS selection charts](benchmarks/development345/README.md).
 
 ## Batch lookup by observation ID
 

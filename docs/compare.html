@@ -103,6 +103,11 @@ a{color:var(--original)}
   .cols{padding-bottom:5px}
   summary{padding:9px 0;gap:6px 7px}
 }
+@media(max-width:350px){
+  .label b{font-size:12px}
+  .paired code{font-size:11px}
+  .paired code>span{padding:8px}
+}
 @media print{
   header nav,.find{display:none}
   main:not(.is-filtered)>div[hidden]{display:block}
@@ -1218,12 +1223,189 @@ with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="catalogs">
-<p class="hint">The first nine rows include native row gathering. The next nine use only the name search. The final twelve compare table construction.</p>
+<p class="hint">The first nine show dense name lookup, selection and the full FITS job. Earlier studies isolate gathering and search. The last twelve show table creation.</p>
 <div class="cols"><span>SDSS DR7 tables</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
-<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 10,000 rows</small></span>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.23988%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>381.661 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.916 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">409.91×</strong><small><span data-saved="99.8% to 99.8%">406.62–412.71×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers in an existing index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 1.912 ms. Stock repeat interval [0.996, 1.003].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 409.906× · 95% interval [406.616, 412.712] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.61636%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>395.355 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.437 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.4%">160.19×</strong><small><span data-saved="99.4% to 99.4%">159.38–161.71×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers and return the rows with their index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 3.444 ms. Stock repeat interval [0.997, 1.003].</p>
+<small>Paired speedup 160.194× · 95% interval [159.377, 161.707] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.56217%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>407.630 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>14.520 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.92×</strong><small><span data-saved="96.4% to 96.4%">27.64–28.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, build the index, select by name and write FITS. Rust groups matching names once per call. With ordered search (dense_names=False) this took 15.478 ms. Stock repeat interval [0.998, 1.003].</p>
+<small>Paired speedup 27.916× · 95% interval [27.636, 28.094] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.24699%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,011.677 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.908 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.7%">398.70×</strong><small><span data-saved="99.7% to 99.8%">394.62–402.74×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers in an existing index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 32.340 ms. Stock repeat interval [0.996, 1.002].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 398.704× · 95% interval [394.621, 402.742] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.51308%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,183.187 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>21.463 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.5%">183.80×</strong><small><span data-saved="99.4% to 99.5%">177.14–189.05×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers and return the rows with their index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 44.664 ms. Stock repeat interval [0.995, 1.002].</p>
+<small>Paired speedup 183.798× · 95% interval [177.140, 189.050] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.29460%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,216.870 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>54.592 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.7%">75.21×</strong><small><span data-saved="98.7% to 98.7%">74.10–76.16×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, build the index, select by name and write FITS. Rust groups matching names once per call. With ordered search (dense_names=False) this took 77.981 ms. Stock repeat interval [0.995, 1.002].</p>
+<small>Paired speedup 75.213× · 95% interval [74.096, 76.162] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.63861%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,124.622 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>26.340 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.3%">143.42×</strong><small><span data-saved="99.3% to 99.3%">135.27–149.96×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers in an existing index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 83.287 ms. Stock repeat interval [0.998, 1.004].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 143.418× · 95% interval [135.274, 149.962] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.80331%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,984.076 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>139.719 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.2%">35.69×</strong><small><span data-saved="97.1% to 97.2%">34.97–36.10×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find row numbers and return the rows with their index. Rust groups matching names once per call. With ordered search (dense_names=False) this took 184.044 ms. Stock repeat interval [1.000, 1.006].</p>
+<small>Paired speedup 35.688× · 95% interval [34.970, 36.102] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.86898%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,145.602 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>301.994 ms</span>
+</span>
+<span class="gain"><strong data-saved="93.9%">16.45×</strong><small><span data-saved="93.8% to 94.0%">16.05–16.74×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, build the index, select by name and write FITS. Rust groups matching names once per call. With ordered search (dense_names=False) this took 348.551 ms. Stock repeat interval [0.999, 1.006].</p>
+<small>Paired speedup 16.451× · 95% interval [16.054, 16.735] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development345/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:10.45653%"></span></span>
@@ -1235,7 +1417,7 @@ with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
 <span class="gain"><strong data-saved="88.6%">8.76×</strong><small><span data-saved="88.4% to 88.7%">8.59–8.89×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Gather the rows and copy their index from a list of positions. The lookup scope alone took 8.590 ms for this task. With an explicit array it took 1.139 ms. Stock repeat interval [0.990, 1.014].</p><pre><code>original = table[positions]
+<section><p>Gather the rows and copy their index from a list of positions. The ordered lookup scope alone took 8.590 ms for this task. With an explicit array it took 1.139 ms. Stock repeat interval [0.990, 1.014].</p><pre><code>original = table[positions]
 with rastropy.accelerate_indexed_slicing():
     accelerated = table[positions]</code></pre>
 <small>Paired speedup 8.758× · 95% interval [8.589, 8.887] ·
@@ -1244,7 +1426,7 @@ with rastropy.accelerate_indexed_slicing():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 10,000 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.27765%"></span></span>
@@ -1256,14 +1438,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="98.7%">77.89×</strong><small><span data-saved="98.7% to 98.7%">77.08–79.41×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Search for names with accelerate_index_lookup() and gather rows. The lookup scope alone took 10.121 ms for this task. With an explicit array it took 2.652 ms. Stock repeat interval [0.998, 1.005].</p>
+<section><p>Use the earlier ordered name search and gather rows. The ordered lookup scope alone took 10.121 ms for this task. With an explicit array it took 2.652 ms. Stock repeat interval [0.998, 1.005].</p>
 <small>Paired speedup 77.891× · 95% interval [77.084, 79.408] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 10,000 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:4.89529%"></span></span>
@@ -1275,14 +1457,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="95.2%">20.82×</strong><small><span data-saved="95.1% to 95.3%">20.46–21.45×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, use accelerate_index_lookup(), gather and write FITS. The lookup scope alone took 17.906 ms for this task. With an explicit array it took 10.143 ms. Stock repeat interval [0.998, 1.004].</p>
+<section><p>Read, index, use the ordered search, gather and write FITS. The ordered lookup scope alone took 17.906 ms for this task. With an explicit array it took 10.143 ms. Stock repeat interval [0.998, 1.004].</p>
 <small>Paired speedup 20.823× · 95% interval [20.459, 21.446] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 105,783 rows</small></span>
+<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:9.22576%"></span></span>
@@ -1294,7 +1476,7 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="90.6%">10.69×</strong><small><span data-saved="89.8% to 91.3%">9.82–11.56×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Gather the rows and copy their index from a list of positions. The lookup scope alone took 116.464 ms for this task. With an explicit array it took 11.634 ms. Stock repeat interval [0.990, 1.039].</p><pre><code>original = table[positions]
+<section><p>Gather the rows and copy their index from a list of positions. The ordered lookup scope alone took 116.464 ms for this task. With an explicit array it took 11.634 ms. Stock repeat interval [0.990, 1.039].</p><pre><code>original = table[positions]
 with rastropy.accelerate_indexed_slicing():
     accelerated = table[positions]</code></pre>
 <small>Paired speedup 10.687× · 95% interval [9.817, 11.556] ·
@@ -1303,7 +1485,7 @@ with rastropy.accelerate_indexed_slicing():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 105,783 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.53958%"></span></span>
@@ -1315,14 +1497,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="98.4%">62.73×</strong><small><span data-saved="98.3% to 98.4%">60.34–63.61×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Search for names with accelerate_index_lookup() and gather rows. The lookup scope alone took 141.647 ms for this task. With an explicit array it took 36.499 ms. Stock repeat interval [0.995, 1.004].</p>
+<section><p>Use the earlier ordered name search and gather rows. The ordered lookup scope alone took 141.647 ms for this task. With an explicit array it took 36.499 ms. Stock repeat interval [0.995, 1.004].</p>
 <small>Paired speedup 62.726× · 95% interval [60.338, 63.614] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 105,783 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:2.46707%"></span></span>
@@ -1334,14 +1516,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="97.4%">39.01×</strong><small><span data-saved="97.4% to 97.5%">38.44–39.59×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, use accelerate_index_lookup(), gather and write FITS. The lookup scope alone took 162.364 ms for this task. With an explicit array it took 58.402 ms. Stock repeat interval [0.995, 1.004].</p>
+<section><p>Read, index, use the ordered search, gather and write FITS. The ordered lookup scope alone took 162.364 ms for this task. With an explicit array it took 58.402 ms. Stock repeat interval [0.995, 1.004].</p>
 <small>Paired speedup 39.009× · 95% interval [38.442, 39.591] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 528,915 rows</small></span>
+<span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:15.20463%"></span></span>
@@ -1353,7 +1535,7 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="85.2%">6.74×</strong><small><span data-saved="84.2% to 85.9%">6.33–7.07×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Gather the rows and copy their index from a list of positions. The lookup scope alone took 649.428 ms for this task. With an explicit array it took 105.465 ms. Stock repeat interval [0.986, 1.015].</p><pre><code>original = table[positions]
+<section><p>Gather the rows and copy their index from a list of positions. The ordered lookup scope alone took 649.428 ms for this task. With an explicit array it took 105.465 ms. Stock repeat interval [0.986, 1.015].</p><pre><code>original = table[positions]
 with rastropy.accelerate_indexed_slicing():
     accelerated = table[positions]</code></pre>
 <small>Paired speedup 6.742× · 95% interval [6.332, 7.072] ·
@@ -1362,7 +1544,7 @@ with rastropy.accelerate_indexed_slicing():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 528,915 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:5.74847%"></span></span>
@@ -1374,14 +1556,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="93.6%">15.67×</strong><small><span data-saved="93.5% to 93.9%">15.50–16.50×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Search for names with accelerate_index_lookup() and gather rows. The lookup scope alone took 718.103 ms for this task. With an explicit array it took 171.604 ms. Stock repeat interval [0.997, 1.004].</p>
+<section><p>Use the earlier ordered name search and gather rows. The ordered lookup scope alone took 718.103 ms for this task. With an explicit array it took 171.604 ms. Stock repeat interval [0.997, 1.004].</p>
 <small>Paired speedup 15.666× · 95% interval [15.498, 16.501] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS gather · 528,915 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS · prior gather study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:9.36525%"></span></span>
@@ -1393,14 +1575,14 @@ with rastropy.accelerate_indexed_slicing():
 <span class="gain"><strong data-saved="90.0%">9.99×</strong><small><span data-saved="89.7% to 90.2%">9.72–10.25×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, use accelerate_index_lookup(), gather and write FITS. The lookup scope alone took 830.708 ms for this task. With an explicit array it took 287.023 ms. Stock repeat interval [0.997, 1.004].</p>
+<section><p>Read, index, use the ordered search, gather and write FITS. The ordered lookup scope alone took 830.708 ms for this task. With an explicit array it took 287.023 ms. Stock repeat interval [0.997, 1.004].</p>
 <small>Paired speedup 9.987× · 95% interval [9.715, 10.247] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development336/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
 <summary>
-<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:0.70281%"></span></span>
@@ -1413,7 +1595,7 @@ with rastropy.accelerate_indexed_slicing():
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.993, 1.003].</p><pre><code>original = table.loc_indices[names]
-with rastropy.accelerate_index_lookup():
+with rastropy.accelerate_index_lookup(dense_names=False):
     accelerated = table.loc_indices[names]</code></pre>
 <small>Paired speedup 136.849× · 95% interval [135.275, 137.599] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
@@ -1421,7 +1603,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:4.65401%"></span></span>
@@ -1440,7 +1622,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:8.06529%"></span></span>
@@ -1459,7 +1641,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.02411%"></span></span>
@@ -1472,7 +1654,7 @@ with rastropy.accelerate_index_lookup():
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.996, 1.004].</p><pre><code>original = table.loc_indices[names]
-with rastropy.accelerate_index_lookup():
+with rastropy.accelerate_index_lookup(dense_names=False):
     accelerated = table.loc_indices[names]</code></pre>
 <small>Paired speedup 97.097× · 95% interval [96.691, 97.886] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
@@ -1480,7 +1662,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:5.98318%"></span></span>
@@ -1499,7 +1681,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:6.98733%"></span></span>
@@ -1518,7 +1700,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:3.33234%"></span></span>
@@ -1531,7 +1713,7 @@ with rastropy.accelerate_index_lookup():
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns five bands. Stock repeat interval [0.995, 1.003].</p><pre><code>original = table.loc_indices[names]
-with rastropy.accelerate_index_lookup():
+with rastropy.accelerate_index_lookup(dense_names=False):
     accelerated = table.loc_indices[names]</code></pre>
 <small>Paired speedup 33.163× · 95% interval [32.921, 33.548] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
@@ -1539,7 +1721,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:23.71945%"></span></span>
@@ -1558,7 +1740,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior search study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:27.14198%"></span></span>

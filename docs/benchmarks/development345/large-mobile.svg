@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="464" viewBox="0 0 360 464" font-family="Arial, sans-serif" role="img">
+<title>SDSS · 105,783 rows · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">SDSS · 105,783 rows</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Look up names</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Return row numbers</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">398.70×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">99.7% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">4.012 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Ordered</text>
+<rect x="86" y="81" width="1.193" height="13" class="previous"/>
+<circle cx="87.193" cy="87.5" r="3.5" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">0.032 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="0.366" height="13" class="scoped"/>
+<circle cx="86.366" cy="112.5" r="3.5" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.010 s</text>
+</g>
+<g transform="translate(0 182)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Select by name</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Search and gather rows</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">183.80×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">99.5% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">4.183 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Ordered</text>
+<rect x="86" y="81" width="1.580" height="13" class="previous"/>
+<circle cx="87.580" cy="87.5" r="3.5" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">0.045 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="0.759" height="13" class="scoped"/>
+<circle cx="86.759" cy="112.5" r="3.5" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.021 s</text>
+</g>
+<g transform="translate(0 319)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">FITS to FITS</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Read, index, select and write</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">75.21×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">98.7% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">4.217 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Ordered</text>
+<rect x="86" y="81" width="2.737" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">0.078 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="1.916" height="13" class="scoped"/>
+<circle cx="87.916" cy="112.5" r="3.5" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.055 s</text>
+</g>
+</svg>

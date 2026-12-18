@@ -13,6 +13,7 @@ from docs.benchmarks.development341 import analysis as wcs
 from docs.benchmarks.development342 import analysis as quantities
 from docs.benchmarks.development343 import analysis as iteration
 from docs.benchmarks.development344 import analysis as maps
+from docs.benchmarks.development345 import report as dense
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -215,6 +216,8 @@ def item(name, detail, m, extra, study, *, method=False):
     if "scope" in m:
         context = f"{m['scope']}({m.get('arguments', '')})"
         scope = f'<small class="scope">{escape(context)}</small>'
+        if second_scope := m.get("second_scope"):
+            scope += f'<small class="scope">{escape(second_scope)}()</small>'
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
@@ -266,6 +269,30 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    latest = dense.load()
+    for size, n in dense.SIZES.items():
+        for m in dense.rows(latest, size):
+            key = m["operation"]
+            if key == "gather":
+                continue
+            single = key == "positions"
+            m["scope"] = "accelerate_index_lookup"
+            if not single:
+                m["second_scope"] = "accelerate_indexed_slicing"
+            label = "table.loc_indices[names]" if single else m["label"]
+            work = {
+                "positions": "Find row numbers in an existing index.",
+                "selection": "Find row numbers and return the rows with their index.",
+                "fits job": "Read FITS, build the index, select by name and write FITS.",
+            }[key]
+            extra = (
+                f"<p>{work} Rust groups matching names once per call. With ordered search "
+                f"(dense_names=False) this took {m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
+            )
+            yield item(
+                label, f"SDSS DR7 · grouped names · {n:,} rows", m, extra, 345, method=single
+            )
     gathered = gathers.load()
     for size, n in gathers.SIZES.items():
         for m in gathers.rows(gathered, size)[1:]:
@@ -274,18 +301,23 @@ def catalog_rows():
             label = "table[positions]" if single else m["label"]
             notes = {
                 "gather": "Gather the rows and copy their index from a list of positions.",
-                "selection": "Search for names with accelerate_index_lookup() and gather rows.",
-                "fits job": "Read, index, use accelerate_index_lookup(), gather and write FITS.",
+                "selection": "Use the earlier ordered name search and gather rows.",
+                "fits job": "Read, index, use the ordered search, gather and write FITS.",
             }
             extra = (
-                f"<p>{notes[m['operation']]} The lookup scope alone took {m['previous']:,.3f} ms "
+                f"<p>{notes[m['operation']]} The ordered lookup scope alone took "
+                f"{m['previous']:,.3f} ms "
                 f"for this task. With an explicit array it took {m['baseline']:,.3f} ms. "
                 f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
             )
-            yield item(label, f"SDSS gather · {n:,} rows", m, extra, 336, method=single)
+            yield item(
+                label, f"SDSS · prior gather study · {n:,} rows", m, extra, 336, method=single
+            )
     visits = names.load()
     for size, n in names.SIZES.items():
         for m in names.rows(visits, size):
+            # Reproduce the older algorithm under the current defaults.
+            m["arguments"] = "dense_names=False"
             left, right = m["repeat_interval"]
             extra = (
                 f"<p>{m['work']} Only the search uses Rust. Each later time includes "
@@ -296,7 +328,14 @@ def catalog_rows():
             label = m["call"] or (
                 "Gather by name" if m["operation"] == "selection" else "FITS by name"
             )
-            yield item(label, f"SDSS DR7 · {n:,} rows", m, extra, 335, method=bool(m["call"]))
+            yield item(
+                label,
+                f"SDSS · prior search study · {n:,} rows",
+                m,
+                extra,
+                335,
+                method=bool(m["call"]),
+            )
     jobs = catalogs.load()
     for size, n in catalogs.SIZES.items():
         for m in catalogs.rows(jobs, size):
@@ -794,8 +833,8 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "The first nine rows include native row gathering. The next nine use only "
-            "the name search. The final twelve compare table construction.",
+            "The first nine show dense name lookup, selection and the full FITS job. "
+            "Earlier studies isolate gathering and search. The last twelve show table creation.",
             catalog_rows(),
         ),
         panel(

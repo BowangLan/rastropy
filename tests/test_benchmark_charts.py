@@ -39,8 +39,8 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 158
-    assert page.count('<strong data-saved="') == 158 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 167
+    assert page.count('<strong data-saved="') == 167 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
@@ -48,7 +48,7 @@ def test_portable_comparisons():
         ("files", 10),
         ("projects", 10),
         ("fits", 14),
-        ("catalogs", 30),
+        ("catalogs", 39),
         ("bootstrap", 12),
         ("scatter", 19),
         ("positions", 7),
@@ -60,9 +60,9 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 103
+    assert len(examples) == 106
     assert sum("table[positions]" in call for call in examples) == 3
-    assert sum("table.loc_indices[names]" in call for call in examples) == 3
+    assert sum("table.loc_indices[names]" in call for call in examples) == 6
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
     assert sum("accelerate_wcs_copies()" in call for call in examples) == 7
     assert sum("accelerate_gammapy_regions(maps=True)" in call for call in examples) == 4
@@ -94,7 +94,10 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 158
+    assert len(reports) == 167
+    assert reports.count(f"{REPORTS}/development345/REPORT.md") == 9
+    assert page.count("SDSS DR7 · grouped names ·") == 9
+    assert sum("accelerate_index_lookup(dense_names=False)" in e for e in examples) == 3
     assert reports.count(f"{REPORTS}/development339/REPORT.md") == 6
     assert reports.count(f"{REPORTS}/development340/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development336/REPORT.md") == 9
@@ -716,17 +719,31 @@ def test_catalog_lookup_rejects_invalid_measurements(damage):
         report.validate(0, data)
 
 
-def test_sdss_gather_chart_reconstructs_three_comparisons_from_the_same_visits():
-    from docs.benchmarks.development336 import charts, report
+@pytest.mark.parametrize("dense", [False, True])
+def test_sdss_comparisons_reconstruct_paired_results_from_the_same_visits(dense):
+    if dense:
+        from docs.benchmarks.development345 import charts, report
+
+        seed, nrounds = 345202612, 8
+        arms = ("stock", "repeat", "ordered", "rust")
+        labels_ms = ("stock", "repeat", "previous", "scoped")
+    else:
+        from docs.benchmarks.development336 import charts, report
+
+        seed, nrounds = 336202612, 10
+        arms = ("stock", "repeat", "lookup", "manual", "rust")
+        labels_ms = ("stock", "repeat", "previous", "baseline", "scoped")
 
     page = (report.HERE / "compare.html").read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert "table[positions]" in page and "accelerate_indexed_slicing()" in page
+    if dense:
+        assert "table.loc_indices[names]" in page and "dense_names=False" in page
+    else:
+        assert "table[positions]" in page and "accelerate_indexed_slicing()" in page
     groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
     jobs = report.load()
     assert page == charts.interactive(list(charts.panels(jobs)))
-    picked = np.random.default_rng(336202612).integers(10, size=(10000, 4, 10))
-    arms = ("stock", "repeat", "lookup", "manual", "rust")
+    picked = np.random.default_rng(seed).integers(nrounds, size=(10000, 4, nrounds))
     for (size, n), group in zip(report.SIZES.items(), groups, strict=True):
         assert group["name"] == f"{n:,} rows"
         assert group["bands"] == (5 if size == "super" else 1)
@@ -747,61 +764,74 @@ def test_sdss_gather_chart_reconstructs_three_comparisons_from_the_same_visits()
                 )
             times.append(host)
         t = np.asarray(times)
-        assert t.shape == (4, 10, 5, 3)
+        assert t.shape == (4, nrounds, len(arms), 3)
         positions, selection, whole = np.moveaxis(t, -1, 0)
         clocks = (positions, selection - positions, selection, whole)
         labels = []
-        for row, key, samples in zip(
-            [group["lookup"], *group["rows"]], report.TASKS, clocks, strict=True
-        ):
+        if dense:
+            lookup, selection, whole = group["rows"]
+            ordered = [lookup, group["gather"], selection, whole]
+        else:
+            ordered = [group["lookup"], *group["rows"]]
+        for row, key, samples in zip(ordered, report.TASKS, clocks, strict=True):
             assert row["operation"] == key
-            assert [row[k] for k in ("stock", "repeat", "previous", "baseline", "scoped")] == list(
-                np.median(samples, axis=(0, 1)) / 1e6
-            )
+            assert [row[k] for k in labels_ms] == list(np.median(samples, axis=(0, 1)) / 1e6)
             speed = [row["ratio"], row["low"], row["high"]]
-            for a, b, measured in (
-                (0, 1, row["control"]),
-                (0, 4, speed),
-                (2, 4, row["additional"]),
-                (3, 4, row["manual_ratio"]),
-            ):
+            comparisons = [(0, 1, row["control"]), (0, -1, speed), (2, -1, row["additional"])]
+            if not dense:
+                comparisons.append((3, -1, row["manual_ratio"]))
+            for a, b, measured in comparisons:
                 ratios = samples[:, :, a] / samples[:, :, b]
                 boot = np.hstack([ratios[i][picked[:, i]] for i in range(4)])
                 interval = np.percentile(np.median(boot, axis=1), [2.5, 97.5])
-                assert measured == [np.median(ratios), *interval]
                 if b == 1:
-                    assert row["stable"] and 0.95 <= interval[0] <= interval[1] <= 1.05
-            if key != "positions":
+                    assert row["stable"] == (0.95 <= interval[0] <= interval[1] <= 1.05)
+                if b == 1 or row["stable"]:
+                    assert measured == [np.median(ratios), *interval]
+                else:
+                    assert measured == [None] * 3
+            if row["stable"] and key != ("gather" if dense else "positions"):
                 labels.append(f"{row['ratio']:.2f}×")
         for suffix in ("", "-mobile"):
             svg = ElementTree.parse(report.HERE / (size + suffix + ".svg"))
             found = [t.text for t in svg.iter("{http://www.w3.org/2000/svg}text")]
             assert [s for s in found if s.endswith("×")] == labels
-            for source in ("Astropy", "Lookup", "Rastropy"):
+            for source in ("Astropy", "Ordered" if dense else "Lookup", "Rastropy"):
                 assert found.count(source) == 3
         if size == "large":
             home = (OUTPUT.parent.parent / "README.md").read_text()
             section = home.split("## How fast is lookup by catalog name?", 1)[1].split("\n## ", 1)[
                 0
             ]
-            alt = re.search(r'development336/large\.svg" alt="([^"]+)"', section)
+            study = 345 if dense else 336
+            alt = re.search(rf'development{study}/large\.svg" alt="([^"]+)"', section)
             assert alt and re.findall(r"[\d.]+×", alt[1]) == labels
 
 
-def test_sdss_gather_suppresses_all_speedups_on_unstable_repeat():
-    from docs.benchmarks.development336 import report
+@pytest.mark.parametrize("dense", [False, True])
+def test_sdss_comparisons_suppress_all_speedups_on_unstable_repeat(dense):
+    if dense:
+        from docs.benchmarks.development345 import report
+    else:
+        from docs.benchmarks.development336 import report
 
-    samples = np.ones((4, 10, 5))
+    samples = np.ones((4, report.ROUNDS, len(report.ARMS)))
     samples[:, :, 1] = 2
     result = report.metrics(samples, "gather")
     assert not result["stable"]
     assert [result[k] for k in ("ratio", "low", "high")] == [None] * 3
-    assert result["additional"] == result["manual_ratio"] == [None] * 3
+    assert result["additional"] == [None] * 3
+    if not dense:
+        assert result["manual_ratio"] == [None] * 3
 
 
 @pytest.mark.parametrize("damage", ["relabel", "routes", "output", "order", "source", "clock"])
-def test_sdss_gather_rejects_changed_evidence(damage):
-    from docs.benchmarks.development336 import report
+@pytest.mark.parametrize("dense", [False, True])
+def test_sdss_comparisons_reject_changed_evidence(damage, dense):
+    if dense:
+        from docs.benchmarks.development345 import report
+    else:
+        from docs.benchmarks.development336 import report
 
     data = json.loads((report.HERE / "host0.json").read_bytes())
     tier = data["tiers"]["large"]
@@ -809,7 +839,8 @@ def test_sdss_gather_rejects_changed_evidence(damage):
     if damage == "relabel":
         row["relabel"]["list_gathers"] = 0
     elif damage == "routes":
-        del tier["rounds"][0][-1]["routes"]["table.gather|rust|positions"]
+        route = "table.index_lookup.runs|rust|ascii" if dense else "table.gather|rust|positions"
+        del tier["rounds"][0][-1]["routes"][route]
     elif damage == "output":
         row["observed"]["fits"] = "0" * 64
     elif damage == "order":

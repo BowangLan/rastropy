@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS · Astropy and Rastropy indexed tables</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.examples pre{border-left:3px solid var(--fast)}
+.examples pre:first-child{border-color:var(--ref)}
+pre{margin:0;padding:10px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));font:12px/1.55 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:690px){.examples{grid-template-columns:1fr}}
+@media(max-width:540px){
+ pre{font-size:11.5px;padding:8px}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Catalog size"></nav>
+<aside><span id="targets"></span><label>Compare with
+<select id="against">
+<option value="stock">Astropy</option>
+<option value="previous">Ordered</option>
+</select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<p></p>
+<small>With a prepared index and <code>import rastropy as rt</code></small>
+<div class="examples"><pre></pre><pre></pre></div>
+<small>Shorter is faster. Each pair has its own scale. Times and speedups are medians over 32 paired rounds on four hosts. Intervals are 95% bootstrap estimates for those hosts.</small>
+</section>
+</main>
+<script>
+const inputs=RECORDS;
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+let selected=inputs[1];
+function element(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+const captions=["Find row numbers in a prepared index","Look up names and gather the rows","Also read, index and write FITS"];
+const notes={
+ stock:"Astropy searches its sorted index once per name. Rust groups equal names in one pass, locates each requested group and returns the rows in the same order.",
+ previous:"Both versions use Rust for selection. Ordered searches the sorted names. The new lookup builds one temporary index of name groups for each call."
+};
+function render(){
+ const d=selected,ref=against.value,label=against.selectedOptions[0].textContent;
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===d.name));
+ document.querySelector("#targets").textContent="SDSS DR7 · "+d.targets.toLocaleString("en-US")+" names · "+d.bands+(d.bands===1?" band":" bands");
+ charts.replaceChildren();
+ for(const [ix,r] of d.rows.entries()){
+  const [ratio,low,high]=ref==="stock"?[r.ratio,r.low,r.high]:r.additional;
+  const article=element(charts,"article"),head=element(article,"header"),left=element(head,"div");
+  element(left,"b",r.label);element(left,"small",captions[ix]);element(head,"strong",r.stable?ratio.toFixed(2)+"×":"—");
+  const max=Math.max(r[ref],r.scoped);
+  for(const [i,ms] of [r[ref],r.scoped].entries()){
+   const bar=element(article,"div",null,"line "+(i?"fast":"ref"));
+   element(bar,"span",i?"Rastropy":label);
+   element(element(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   element(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  let note="Speedup withheld because the Astropy repeat was noisy.";
+  if(r.stable){
+   const change=100*(1-1/ratio);
+   const effect=(low>1&&ratio>1.05)||(high<1&&ratio<0.95)?Math.abs(change).toFixed(1)+(change>0?"% less time":"% more time"):"No clear gain";
+   note=effect+" · interval "+low.toFixed(2)+"–"+high.toFixed(2)+"×";
+  }
+  element(article,"small",note);
+ }
+ const lookup="pos = table.loc_indices[names]",gather="rows = table[pos]";
+ const slicing="with rt.accelerate_indexed_slicing():";
+ const [before,after]=document.querySelectorAll(".examples pre");
+ before.textContent=ref==="stock"?`# Astropy
+${lookup}
+${gather}`:`# Ordered
+with rt.accelerate_index_lookup(
+    dense_names=False
+):
+    ${lookup}
+${slicing}
+    ${gather}`;
+ after.textContent=`# Rastropy
+with rt.accelerate_index_lookup():
+    ${lookup}
+${slicing}
+    ${gather}`;
+ document.querySelector("p").textContent=notes[ref]+" Astropy still builds the returned table.";
+}
+for(const d of inputs)element(nav,"button",d.name).onclick=()=>{selected=d;render()};
+against.onchange=render;render();
+</script></body></html>

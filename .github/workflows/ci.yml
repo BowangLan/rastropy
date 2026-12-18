@@ -131,7 +131,7 @@ jobs:
         run: |
           export PYTHONPATH="$PWD"
           uv run --locked --no-sync ruff check examples/catalog_names.py
-          for study in docs/benchmarks/development{335,336}; do
+          for study in docs/benchmarks/development{335,336,345}; do
             uv run --locked --no-sync ruff check "$study"/*.py
             uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
             uv run --locked --no-sync python -B "$study/charts.py" --check
