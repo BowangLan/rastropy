@@ -21,6 +21,28 @@ METHODS = [
     ("TimeSeries(time=t)", "1,048,576 ordered times", 303, "million"),
     ("TimeSeries(time=t)", "1,048,576 shuffled times", 303, "shuffled"),
 ]
+# The trace comes from the warm-up visit, excluded from the timing summary.
+# An empty trace is expected when the shuffled dates need Astropy's sort.
+METHOD_SCOPES = {
+    (304, "tess"): ("accelerate_wcs_headers", {"wcs.init|rust|SIP": 20}),
+    (303, "large"): ("accelerate_index_lookup", {"table.time_lookup|rust|points": 1}),
+    (305, "full"): (
+        "accelerate_time_scales",
+        {"time.input|rust|mjd.text": 1, "time.output|rust|jd.text": 1},
+    ),
+    (309, "mean"): ("accelerate_jackknife", {"stats.jackknife_stats|rust|mean": 1}),
+    (303, "million"): ("accelerate_time_order", {"time.argsort|rust|already ordered": 3}),
+    (303, "shuffled"): ("accelerate_time_order", {}),
+}
+FILE_SCOPES = {
+    (304, "export"): METHOD_SCOPES[304, "tess"],
+    (303, "export"): METHOD_SCOPES[303, "large"],
+    (305, "file"): METHOD_SCOPES[305, "full"],
+    (309, "survey"): (
+        "accelerate_jackknife",
+        {f"stats.jackknife_stats|rust|{stat}": 199 for stat in ("mean", "median", "std")},
+    ),
+}
 FILES = [
     ("TESS sky footprints", "10 FITS images → 80 sky corners", 304, "export"),
     ("Kepler event selection", "17 FITS files → 2,088 events", 303, "export"),
@@ -39,17 +61,19 @@ SDSS_STATS = [
 ]
 
 
-def measurements(study, case, tier="super"):
+def measurements(study, case, tier="super", *, scopes=None):
     folder = STUDIES / f"development{study}"
     if study == 309:
         # This campaign kept the warm-up separately and batched each arm independently.
         record = json.loads((folder / f"{tier}.json").read_bytes())[tier]
-        samples = [row["arms"] for row in record["samples"]]
+        warmup = {k: v[case] for k, v in record["warmup"].items()}
+        observed = "output"
+        samples = [{k: v[case] for k, v in row["arms"].items()} for row in record["samples"]]
         if record["tier"] != tier or len(samples) != {"medium": 16, "large": 12, "super": 8}[tier]:
             raise ValueError(f"Incomplete SDSS sample for {tier}")
 
         def elapsed(row):
-            return row[case]["wall"] / row[case]["count"]
+            return row["wall"] / row["count"]
 
         seed = 2842026  # development309/analysis.py
     else:
@@ -58,6 +82,8 @@ def measurements(study, case, tier="super"):
         if not record["complete"] or [r["index"] for r in rounds] != list(range(13)):
             raise ValueError(f"Incomplete study {study}/{case}")
         samples = [r["samples"] for r in rounds[1:]]  # Round zero traced dispatch.
+        warmup = rounds[0]["samples"]
+        observed = "observed"
         batch = len(record["prepared"]) if case == "tess" else record.get("builds", 1)
 
         def elapsed(row):
@@ -65,19 +91,46 @@ def measurements(study, case, tier="super"):
 
         seed = study * 10000 + 2026
 
+    if scopes is not None:
+        scope, calls = scopes[study, case]
+        verify_method(warmup, samples, observed, calls)
+
     def times(arm):
         return np.array([elapsed(row[arm]) for row in samples])
 
     stock, scoped, repeat = map(times, ("stock", "current", "control"))
-    n = len(samples)
+    result = summarize(stock, scoped, repeat, seed)
+    if not result["stable"]:
+        raise ValueError(f"Unstable stock control for {study}/{case}")
+    if scopes is not None:
+        result["scope"] = scope
+        if not calls:
+            result["note"] = "Astropy sort"
+    return result
+
+
+def verify_method(warmup, samples, observed, calls):
+    arms = ("stock", "control", "current")
+    reference = warmup["stock"][observed]
+    for i, visit in enumerate([warmup, *samples]):
+        for arm in arms:
+            row = visit[arm]
+            expected = calls if i == 0 and arm == "current" else {}
+            if row["calls"] != expected:
+                raise ValueError(f"Unexpected {arm} dispatch in visit {i}")
+            if row[observed] != reference or (observed == "observed" and not row["restored"]):
+                raise ValueError(f"Changed {arm} observation or binding in visit {i}")
+
+
+def summarize(stock, scoped, repeat, seed):
+    """Summarize paired nanosecond clocks, retaining uncertainty in the stock repeat."""
+    n = len(stock)
     indices = np.random.default_rng(seed).integers(n, size=(10_000, n))
 
     def interval(ratios):
         return np.percentile(np.median(ratios[indices], axis=1), [2.5, 97.5])
 
-    low, high = interval(stock / repeat)
-    if not 0.95 <= low <= high <= 1.05:
-        raise ValueError(f"Unstable stock control for {study}/{case}")
+    left, right = interval(stock / repeat)
     ratios = stock / scoped
     low, high = interval(ratios)
     return dict(
@@ -86,11 +139,16 @@ def measurements(study, case, tier="super"):
         ratio=median(ratios),
         low=low,
         high=high,
+        stable=bool(0.95 <= left <= right <= 1.05),
+        repeat_interval=[left, right],
     )
 
 
 def chart(title, rows, mobile, *, seconds_at_ms=10000, stock_label="Astropy"):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
+    methods = all("scope" in row for _, _, row in rows)
+    if methods:
+        step = 133 if mobile else 95
     height = 53 + step * len(rows)
     edge = width - margin
     svg = [
@@ -125,12 +183,17 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
     for i, (name, detail, m) in enumerate(rows):
         svg.append(f'<g transform="translate(0 {45 + i * step})">')
         svg.append(f'<path d="M{margin} 0H{edge}" class="rule"/>')
-        label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)
-        label(margin, 44 if mobile else 57, detail, 14 if mobile else 16, "sub")
+        if methods:
+            label(margin, 23 if mobile else 27, name, 15 if mobile else 18, bold=True)
+            label(margin, 44 if mobile else 51, m["scope"] + "()", 14 if mobile else 16, "scoped")
+            label(margin, 65 if mobile else 74, detail, 14 if mobile else 16, "sub")
+        else:
+            label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)
+            label(margin, 44 if mobile else 57, detail, 14 if mobile else 16, "sub")
         note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
         label(
             edge,
-            26 if mobile else 45,
+            26 if mobile else (52 if methods else 45),
             f"{m['ratio']:.2f}×" if m["ratio"] is not None else "—",
             18 if mobile else 23,
             "sub" if note else "",
@@ -138,10 +201,19 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             end=True,
         )
         if note:
-            label(edge, 45 if mobile else 64, note, 13 if mobile else 15, "sub", end=True)
+            label(
+                edge,
+                45 if mobile else (72 if methods else 64),
+                note,
+                13 if mobile else 15,
+                "sub",
+                end=True,
+            )
         longest = max(m["stock"], m["scoped"])
         for j, (key, backend) in enumerate([("stock", stock_label), ("scoped", "Rastropy")]):
             y = (56 if mobile else 20) + j * 25
+            if methods:
+                y += 21 if mobile else 8
             label(margin if mobile else 324, y + 12, backend, 14 if mobile else 17, key)
             bar = (148 if mobile else 220) * m[key] / longest
             start = 86 if mobile else 416
@@ -162,6 +234,9 @@ def check_description(readme, name, rows):
     alt = re.search(rf'src="assets/{name}\.svg" alt="([^"]+)"', readme)
     if not alt or re.findall(r"[\d.]+×", alt[1]) != [f"{m['ratio']:.2f}×" for _, _, m in rows]:
         raise ValueError(f"Check the README alternative text for {name}")
+    for _, _, m in rows:
+        if "scope" in m and m["scope"] not in alt[1]:
+            raise ValueError(f"Missing {m['scope']} in the alternative text for {name}")
 
 
 def check_docs(figures):
@@ -188,13 +263,13 @@ def main():
     parser.add_argument("--check", action="store_true", help="fail on stale figures")
     args = parser.parse_args()
     figures = {}
-    for name, title, cases in [
-        ("method-timings", "In-memory operations", METHODS),
-        ("file-timings", "File to file", FILES),
-        ("sdss-files", "SDSS · FITS to ECSV", SDSS_FILES),
-        ("sdss-stats", "SDSS · 7,441 residuals", SDSS_STATS),
+    for name, title, cases, scopes in [
+        ("method-timings", "Astropy call · Rastropy scope", METHODS, METHOD_SCOPES),
+        ("file-timings", "File to file · Rastropy scope", FILES, FILE_SCOPES),
+        ("sdss-files", "SDSS · FITS to ECSV", SDSS_FILES, None),
+        ("sdss-stats", "SDSS · 7,441 residuals", SDSS_STATS, None),
     ]:
-        rows = [(label, detail, measurements(*key)) for label, detail, *key in cases]
+        rows = [(label, detail, measurements(*key, scopes=scopes)) for label, detail, *key in cases]
         figures[name] = rows
         for mobile in (False, True):
             path = ROOT / "assets" / (name + ("-mobile" if mobile else "") + ".svg")

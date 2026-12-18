@@ -89,6 +89,45 @@ Rebuild the figures from the saved rounds with
 `uv run --locked python scripts/benchmark_charts.py`.
 Use `--check` to verify them without changing any files.
 
+## Make a local comparison
+
+Run the six methods on small synthetic inputs from the repository root.
+The [example inputs](../examples/compare_methods.py) work offline with
+the locked environment installed.
+
+```sh
+uv run --locked --python 3.12 python -m examples.benchmark_methods
+```
+
+Open `benchmark-results/methods/methods.svg` or `methods-mobile.svg`.
+The same directory contains `methods.json` with the input sizes, build
+information, warm-up dispatch counts and all clock readings in nanoseconds.
+The summary gives times in milliseconds and dimensionless ratios.
+`low` and `high` are the 95% bootstrap limits for the speedup.
+Use `--out PATH` to keep runs separate. For just the correctness and
+dispatch checks, run `uv run --locked python examples/compare_methods.py`.
+
+The [benchmark](../examples/benchmark_methods.py) warms up both paths,
+then runs stock Astropy twice and the Rastropy scope once per round.
+Each of the six possible orders occurs four times in a seeded shuffle.
+The clock includes scope entry and exit. Each call uses the same prepared
+inputs. After timing, the benchmark checks dtype, shape and bytes for
+the sky footprint, selected flux, converted dates, jackknife estimates
+or sorted timestamps. These checks cover selected outputs. The dispatch
+trace covers the warm-up only.
+
+Bars show the median of 24 rounds. Each round averages one to twelve
+calls per configuration depending on the example. The speedup is the
+median of the paired ratios. A dash means the 95% bootstrap interval
+for the two stock timings extends outside 0.95–1.05. “No clear gain”
+means the speedup interval includes 1. “No Rust” means the scope
+recorded no native work during warm-up.
+
+The local run shares one Python process and uses your system's thread
+settings. Small inputs can spend more time entering a scope than they
+save. The [published measurements](#in-memory-operations) use larger
+samples and separate timing protocols.
+
 ## Jackknife uncertainty estimates
 
 The [SDSS study](benchmarks/development309/README.md) compares a

@@ -1,5 +1,8 @@
 """Run the README calls on small, offline inputs and show which operations used Rust."""
 
+from collections.abc import Callable
+from typing import NamedTuple
+
 import numpy as np
 from astropy import stats
 from astropy.io import fits
@@ -8,6 +11,13 @@ from astropy.timeseries import TimeSeries
 from astropy.wcs import WCS
 
 import rastropy as rt
+
+
+class Example(NamedTuple):
+    scope: Callable
+    operation: Callable
+    observe: Callable
+    detail: str
 
 
 def cases():
@@ -22,56 +32,72 @@ def cases():
     header["A_1_1"], header["B_1_1"] = 1.25e-8, -1.25e-8
 
     def corners():
-        return WCS(header).calc_footprint()
+        return WCS(header)
 
-    yield rt.accelerate_wcs_headers, corners
+    yield Example(rt.accelerate_wcs_headers, corners, WCS.calc_footprint, "1 TAN-SIP header")
 
     times = Time([59000, 59001, 59001, 59002], format="mjd", scale="tdb")
     series = TimeSeries(time=times, data={"flux": [1.0, 3.0, 2.0, 4.0]})
     keys = [times[3], times[1]]
 
     def flux():
-        return series.loc[keys]["flux"]
+        return series.loc[keys]
 
-    yield rt.accelerate_index_lookup, flux
+    yield Example(rt.accelerate_index_lookup, flux, lambda s: s["flux"], "2 keys · 4 rows")
 
     dates = np.array([f"59000.{i:016d}" for i in range(4096)], dtype="S22")
 
     def julian_dates():
         return Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")
 
-    yield rt.accelerate_time_scales, julian_dates
+    yield Example(rt.accelerate_time_scales, julian_dates, np.asarray, "4,096 decimal dates")
 
     residuals = np.random.default_rng(9).normal(size=512)
 
     def jackknife():
-        estimate, bias, error, interval = stats.jackknife_stats(residuals, np.mean)
+        return stats.jackknife_stats(residuals, np.mean)
+
+    def estimates(result):
+        estimate, bias, error, interval = result
         return np.array([estimate, bias, error, *interval])
 
-    yield rt.accelerate_jackknife, jackknife
+    yield Example(rt.accelerate_jackknife, jackknife, estimates, "512 residuals")
 
     ordered = Time(59000 + np.arange(4096) / 4096, format="mjd", scale="tdb")
     shuffled = ordered[np.random.default_rng(9).permutation(len(ordered))]
 
     def ordered_series():
-        return TimeSeries(time=ordered).iloc[:].time.mjd
+        return TimeSeries(time=ordered)
 
     def shuffled_series():
-        return TimeSeries(time=shuffled).iloc[:].time.mjd
+        return TimeSeries(time=shuffled)
 
-    yield rt.accelerate_time_order, ordered_series
-    yield rt.accelerate_time_order, shuffled_series
+    def times_mjd(result):
+        return result.iloc[:].time.mjd
+
+    yield Example(rt.accelerate_time_order, ordered_series, times_mjd, "4,096 ordered times")
+    yield Example(rt.accelerate_time_order, shuffled_series, times_mjd, "4,096 shuffled times")
+
+
+def check(example, result, stock):
+    observed = np.asarray(example.observe(result))
+    np.testing.assert_array_equal(observed, stock, strict=True)
+    if observed.tobytes() != stock.tobytes():
+        raise AssertionError(f"Different output bytes in {example.operation.__name__}")
+
+
+def warmup(example):
+    stock = np.asarray(example.observe(example.operation())).copy()
+    with example.scope(), rt.capture_dispatch() as calls:
+        result = example.operation()
+    check(example, result, stock)
+    return stock, calls
 
 
 def compare():
-    for scope, operation in cases():
-        stock = np.asarray(operation()).copy()
-        with scope(), rt.capture_dispatch() as calls:
-            scoped = np.asarray(operation())
-        np.testing.assert_array_equal(scoped, stock, strict=True)
-        if scoped.tobytes() != stock.tobytes():
-            raise AssertionError(f"Different output bytes in {operation.__name__}")
-        yield operation.__name__, calls
+    for example in cases():
+        _, calls = warmup(example)
+        yield example.operation.__name__, calls
 
 
 if __name__ == "__main__":

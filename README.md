@@ -12,7 +12,20 @@ Compare [individual methods](#astropy-vs-rastropy), [file-based jobs](#how-much-
 
 ## Astropy vs. Rastropy
 
-For a TESS image header, `WCS(header)` took **8.286 ms with Astropy**
+Each row pairs an **Astropy call** with the **Rastropy scope** that
+accelerates it. The top bar times the original call. The bottom bar
+times the same call inside the scope. Shorter is faster.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
+  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
+</picture>
+
+Compare bars within a row. A dot marks a bar shorter than two pixels.
+The last two rows use the same 1,048,576 simulated timestamps.
+Shuffling them makes Rastropy fall back to Astropy.
+
+For the TESS header, `WCS(header)` took **8.286 ms with Astropy**
 and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
 distortion coefficients. Astropy still constructs the sky projection.
 
@@ -26,24 +39,18 @@ with rastropy.accelerate_wcs_headers():
     accelerated = WCS(header)           # Same call with Rastropy
 ```
 
-**Shorter bars mean less time.** Compare the two bars within each row.
-A dot marks the end of a bar too short to see clearly.
-The last two rows show the same 1,048,576 simulated timestamps in different
-orders. Shuffling them makes Rastropy fall back to Astropy.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
-  <img src="assets/method-timings.svg" alt="Paired speedups over stock Astropy. TESS WCS 10.23×, Kepler indexed lookup 245.96×, NANOGrav date conversion 116.74×, SDSS jackknife mean 519.20×, ordered TimeSeries 5.45× and shuffled TimeSeries 1.00× with no clear gain.">
-</picture>
-
-Try all six rows on [small offline inputs](examples/compare_methods.py)
-from a clone with uv. This checks the selected outputs byte for byte
-and prints which operations used Rust on your machine. Timings in the
-chart use the larger samples shown above.
+**Make a chart on your machine** from a clone with uv. The
+[local benchmark](examples/benchmark_methods.py) uses small synthetic
+inputs, checks selected outputs byte for byte and reports which
+operations used Rust during warm-up.
 
 ```sh
-uv run --locked --python 3.12 python examples/compare_methods.py
+uv run --locked --python 3.12 python -m examples.benchmark_methods
 ```
+
+Open `benchmark-results/methods/methods.svg`. A dash means two stock
+runs differed too much to report a reliable ratio.
+[How the local benchmark works](docs/benchmarks.md#make-a-local-comparison)
 
 <details>
 <summary>Which Rastropy scope runs each Astropy call in the chart?</summary>
@@ -73,7 +80,7 @@ ECSV ran **19.73×** as fast. Each job below includes local file I/O.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/file-timings-mobile.svg">
-  <img src="assets/file-timings.svg" alt="File-to-file speedups over stock Astropy. TESS sky footprints 2.73×, Kepler event selection 19.73×, NANOGrav date conversion 55.00× and SDSS jackknife estimates 42.75×.">
+  <img src="assets/file-timings.svg" alt="File-to-file speedups over stock Astropy. TESS sky footprints with accelerate_wcs_headers 2.73×, Kepler event selection with accelerate_index_lookup 19.73×, NANOGrav date conversion with accelerate_time_scales 55.00× and SDSS estimates with accelerate_jackknife 42.75×.">
 </picture>
 
 Each speedup is the median of paired runs after warm-up on one CPU.

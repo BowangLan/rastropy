@@ -29,8 +29,9 @@ jobs:
       - name: Verify README charts and timing tables against saved paired rounds
         if: matrix.python == '3.12'
         run: |
-          uv run --locked --no-sync ruff check scripts/benchmark_charts.py examples/compare_methods.py
+          uv run --locked --no-sync ruff check scripts/benchmark_charts.py examples/compare_methods.py examples/benchmark_methods.py
           uv run --locked --no-sync python scripts/benchmark_charts.py --check
+          uv run --locked --no-sync python -m examples.benchmark_methods --out "$(mktemp -d)"
           study=docs/benchmarks/development310
           export PYTHONPATH="$PWD"
           uv run --locked --no-sync python -B "$study/verify.py"
