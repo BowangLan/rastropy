@@ -456,6 +456,7 @@ _GROUPED_SIGMA_CALLBACK = (
 )
 
 # The canonical deep modules below reexport these same guarded wrapper objects.
+from ._bootstrap import bootstrap as bootstrap  # noqa: E402
 from ._histogram import calculate_bin_edges as calculate_bin_edges  # noqa: E402
 from ._histogram import histogram as histogram  # noqa: E402
 from .jackknife import jackknife_stats as jackknife_stats  # noqa: E402
@@ -472,7 +473,7 @@ _GROUPED_BIWEIGHT_CALLBACKS = tuple(
 # Preload real canonical modules and refresh only their accelerated exports.
 # The helper also restores histogram's public callable after module loading.
 _bind_exports(__name__, "sigma_clipping", ("sigma_clip", "sigma_clipped_stats"))
-_bind_exports(__name__, "funcs", ("median_absolute_deviation", "mad_std"))
+_bind_exports(__name__, "funcs", ("median_absolute_deviation", "mad_std", "bootstrap"))
 _bind_exports(__name__, "biweight", ("biweight_location", "biweight_midvariance", "biweight_scale"))
 _bind_exports(__name__, "histogram", ("histogram", "calculate_bin_edges"))
 _bind_exports(__name__, "jackknife", ("jackknife_stats",))

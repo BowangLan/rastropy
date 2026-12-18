@@ -21,6 +21,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
     "accelerate_blocks",
+    "accelerate_bootstrap",
     "accelerate_cutouts",
     "accelerate_ccdproc",
     "accelerate_biweight",
@@ -121,6 +122,13 @@ def accelerate_observing():
 def accelerate_bayesian_blocks():
     """Prune event and Gaussian point-measure searches on existing Astropy imports."""
     from .stats._events import scope
+
+    return scope()
+
+
+def accelerate_bootstrap():
+    """Batch eligible astropy.stats.bootstrap draws on the main thread."""
+    from .stats._bootstrap import scope
 
     return scope()
 

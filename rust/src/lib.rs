@@ -6,6 +6,7 @@ mod angle_parse;
 mod apparent;
 mod blocks;
 mod bls;
+mod bootstrap;
 mod convolution;
 mod coordinates;
 mod cosmology;
@@ -722,6 +723,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(sky_search::finite_sky_catalog, module)?)?;
     module.add_function(wrap_pyfunction!(nearest::nearest_rows, module)?)?;
     module.add_function(wrap_pyfunction!(jackknife::jackknife_rows, module)?)?;
+    module.add_function(wrap_pyfunction!(bootstrap::bootstrap_rows, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv::ecsv_rows, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;

@@ -207,6 +207,7 @@ def native_cases():
         (_native.sky_offsets, [x, x, np.eye(3), [1.0, 1.0], 1]),
         (_native.nearest_rows, [np.eye(3), np.eye(3), np.arange(3, dtype=np.int64), 1]),
         (_native.jackknife_rows, [x, False]),
+        (_native.bootstrap_rows, [x, np.arange(64, dtype=np.int64), 8, "median"]),
         (_native.spherical_rows, [x, x, x, [1.0, 1.0], np.empty((256, 3))]),
         (_native.spherical_rows, [x, x, None, [1.0, 1.0], np.empty((256, 3))]),
         (_native.polar_rows, [x, x, x, np.empty(256), np.empty(256), np.empty(256)]),

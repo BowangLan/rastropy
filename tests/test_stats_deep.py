@@ -29,7 +29,7 @@ SOURCE = PACKAGE_ROOT
 NATIVE_SHA256 = INITIAL_NATIVE_SHA256
 EXPORTS = {
     "sigma_clipping": ("sigma_clip", "sigma_clipped_stats"),
-    "funcs": ("median_absolute_deviation", "mad_std"),
+    "funcs": ("median_absolute_deviation", "mad_std", "bootstrap"),
     "biweight": ("biweight_location", "biweight_midvariance", "biweight_scale"),
     "histogram": ("histogram", "calculate_bin_edges"),
 }

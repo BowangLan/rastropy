@@ -70,7 +70,7 @@ def test_extension_deep_aliases_and_class_registries_are_shared():
         for name in vars(original_funcs):
             if name.startswith("__"):
                 continue
-            owner = (local_stats if name in {"mad_std", "median_absolute_deviation"}
+            owner = (local_stats if name in {"mad_std", "median_absolute_deviation", "bootstrap"}
                      else original_funcs)
             assert getattr(local_funcs, name) is getattr(owner, name), name
         after = (original_funcs.__spec__, original_funcs.__loader__, original_funcs.__name__)
