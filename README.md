@@ -91,14 +91,13 @@ to clear 100×. Most gains were smaller. The H I maps took slightly longer.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Stock Astropy versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 3.21×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.19×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. Specutils was inconclusive. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Stock Astropy versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 3.21×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
 astronomy package. The lower bar uses Rastropy to speed up selected
 calls in that same program. Compare bars within a row because hosts and
-versions vary. The two stock runs for Specutils varied too much to
-confirm a gain. The [times, confidence intervals and reports](docs/workflow-timings.md)
+versions vary. The [times, confidence intervals and reports](docs/workflow-timings.md)
 show what each run included.
 
 Rastropy is experimental. The projects have equal weight and actual
@@ -286,8 +285,8 @@ to confirm the remaining gains.
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
 Of the 103 entries in the [API inventory](docs/api-inventory.md), 44 have
-a guarded native path, 43 can use native work for part of the operation,
-and 16 delegate entirely to Astropy. These counts describe available paths.
+a guarded native path, 44 can use native work for part of the operation,
+and 15 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
@@ -491,13 +490,16 @@ reported the same two fits that reached the iteration limit.
 
 The [line-fitting study](docs/benchmarks/development312/README.md)
 shows all three sample sizes, including a broad-profile slowdown in
-the first build. For continuum fits, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
-constructs polynomial derivatives during Astropy least-squares fits.
-The [Specutils guide](docs/benchmarks/development268/README.md) took
-339 ms with stock Astropy and 284 ms with the scope, including both
-plots and the H-alpha equivalent width. A vectorized NumPy control took
-286 ms. The [solar measurements](docs/benchmarks/development268/REPORT.md)
-separate whole fits from individual derivative matrices.
+the first build.
+
+For continuum fits, [`rastropy.accelerate_polynomial_fits(models=True)`](docs/polynomial-fits.md)
+also evaluates polynomials and builds the matrices used by Astropy's
+linear fitter. The [complete Specutils guide](docs/benchmarks/development316/README.md)
+took **163.49 ms with Astropy and 140.98 ms with Rastropy**, including
+both plots and the H-alpha equivalent width. The existing Jacobian
+optimization alone took 140.60 ms. The new option helped more on long
+spectra. [Evaluating a cubic on 4,057,462 solar samples](docs/benchmarks/development316/REPORT.md)
+ran 2.40× as fast as stock.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
 accelerates detector noise estimation, spatial medians and median-based

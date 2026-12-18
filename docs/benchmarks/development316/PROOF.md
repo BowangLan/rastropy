@@ -122,3 +122,42 @@ status flags, wrapper identity or traceback locations.
   not every intermediate array. Their verifiers check consistency and
   reject corrupted records. Cross-host byte identity, unobserved state
   changes and general numerical equivalence of solvers remain unproved.
+
+## Stock solver variation
+
+The two solar campaigns agree across hosts on inputs and on the
+actual basis array bytes for each size. For 262,144 samples, the two
+unmodified Astropy fits produce different coefficient and singular
+value hashes. The fitted values and residual hashes change as well.
+The other two sample sizes agree on the recorded products.
+
+The [diagnostic](diagnostic.py) repeats the large fit in four new
+interpreters per job, with no Rastropy import. It initializes the
+OpenBLAS libraries shipped with NumPy and SciPy separately. The
+[first bit](../development281/blas_probe.py) requests the Haswell path
+for NumPy and the second does the same for SciPy. A zero bit leaves
+selection automatic. Read back both loaded core names and library
+digests, then verify them after solving. A machine already using
+Haswell cannot distinguish the two choices for that library.
+
+On the [AMD EPYC 9V74](libraries/one.json), [AMD EPYC 9V45](libraries/two.json) and
+[Intel Xeon Platinum 8573C](libraries/three.json) runners, automatic
+selection loaded SkylakeX. Holding the machine, installation, inputs
+and CPU features fixed, selecting Haswell for NumPy changed the stock
+result from the [first record](large.json) to the
+[shared-process record](shared/large.json). Selecting Haswell only
+for SciPy left the result unchanged. See
+[all three jobs](https://github.com/BowangLan/rastropy/actions/runs/50224165294).
+
+The maximum absolute coefficient change was 3.1594 × 10⁻¹⁶.
+Evaluating both sets of coefficients on the original grid changed
+228,903 of 262,144 fitted samples by at most 4.4409 × 10⁻¹⁶ in normalized
+flux. The [replay](libraries.py) checks both sets of parameters against
+the archived hashes. With the atlas supplied it reconstructs both
+fitted spectra and residuals and requires identical Astropy and Rust
+predictions for each set of coefficients.
+
+This is a sufficient way to produce both observed results. The original
+timing jobs did not record loaded OpenBLAS core names. A different
+library path in those jobs remains an inference. Every measured visit
+still had to match its own stock reference exactly.

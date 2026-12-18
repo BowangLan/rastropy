@@ -32,7 +32,36 @@ The same scope can surround existing calls to
 Use module imports and fitter instances as usual. An earlier alias of
 the private derivative wrapper itself bypasses the scope.
 
-## Supported calls
+## Evaluating a model and fitting a linear trend
+
+Set `models=True` to also accelerate direct model evaluation and
+`fit_deriv`. The same scope can then help `LinearLSQFitter`. Astropy
+still prepares and maps coordinates, and the least-squares solver
+retains the original weights, constraints, numerical routine and diagnostics.
+
+```python
+import numpy as np
+import rastropy
+from astropy.modeling import fitting, models
+
+x = np.linspace(-1.0, 1.0, 32_768)
+flux = np.cos(x) + 0.03 * x
+with rastropy.accelerate_polynomial_fits(models=True) as scope:
+    trend = fitting.LinearLSQFitter()(models.Chebyshev1D(3), x, flux)
+    residual = flux - trend(x)
+print(scope.bases, scope.evaluations, scope.restored)
+```
+
+The additional paths accept one-dimensional contiguous native float64
+coordinates of magnitude at most 10⁶. Model values require 256 through
+2²⁵ coordinates. A basis has the same minimum and at most 2²⁵ total
+entries. Degrees 1 through 16 are supported for `Polynomial1D`,
+`Chebyshev1D`, `Legendre1D` and `Hermite1D`. The original callbacks
+handle ineligible inputs. The option is off by default. See the
+[exact restrictions](benchmarks/development316/PROOF.md) and
+[measurements on observed spectra](benchmarks/development316/README.md).
+
+## Supported nonlinear Jacobians
 
 * The measured platform is Linux x86-64, Astropy 7.2.4, NumPy 2.5.5 and
   binary64 round-to-nearest arithmetic with default NumPy error handling.

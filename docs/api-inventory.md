@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 44 G rows, 43 P rows and 16 R rows in this deliberately selected list.
+There are 44 G rows, 44 P rows and 15 R rows in this deliberately selected list.
+The [continuum study](benchmarks/development316/README.md) moves row 91
+to partial. The scope builds the basis and leaves the numerical solve to Astropy.
 The [HI4PI study](benchmarks/development315/README.md) moves row 71
 to guarded native for repeated calls through the scoped callback.
 The [solar line study](benchmarks/development312/README.md) moves row 87
@@ -363,9 +365,9 @@ The three partial rows for polynomial fitting share one Jacobian kernel.
 | --- | --- | --- | --- |
 | 87 | `modeling.models.Gaussian1D` | P | [Scoped line evaluation and analytic derivatives](gaussians.md#spectral-lines) for contiguous binary64 coordinates. Astropy handles model construction, units, constraints and fitting. |
 | 88 | `modeling.models.Gaussian2D` | P | [Guarded evaluation](gaussians.md) on dense grids, with construction and fitting still performed by Astropy. |
-| 89 | `modeling.models.Polynomial1D` | P | Original model with a [scoped Jacobian](polynomial-fits.md) in supported nonlinear fits. Direct evaluation stays in Astropy. |
+| 89 | `modeling.models.Polynomial1D` | P | Original model with a [scoped Jacobian, basis and Horner evaluation](polynomial-fits.md). Astropy retains parameter handling and domain mapping. |
 | 90 | `modeling.fitting.LevMarLSQFitter` | P | Guarded polynomial Jacobian. Astropy retains the optimizer, diagnostics and constraint handling. |
-| 91 | `modeling.fitting.LinearLSQFitter` | R | Reference linear solver; underlying numerical libraries already optimized. |
+| 91 | `modeling.fitting.LinearLSQFitter` | P | [Direct basis matrices](benchmarks/development316/PROOF.md) for four polynomial families. Astropy handles weights, masks, constraints, solver selection and diagnostics. |
 | 92 | `modeling.fitting.TRFLSQFitter` | P | Guarded polynomial Jacobian. [Specutils and solar fits](benchmarks/development268/REPORT.md) retain the original solver. |
 
 ## NDData and image utilities — 5 entries

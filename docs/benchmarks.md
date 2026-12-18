@@ -304,7 +304,13 @@ to measure performance when the entire input contributes.
 
 ## Continuum fitting and equivalent width
 
-The [spectroscopy study](benchmarks/development268/README.md) runs all
+The [current comparison](benchmarks/development316/README.md) measures
+32 paired rounds of the complete Specutils guide. Its solar benchmarks
+separate fitting and subtracting a cubic trend from evaluating a model
+and constructing a basis matrix. See the [timings](benchmarks/development316/REPORT.md)
+and [derivation and limits](benchmarks/development316/PROOF.md).
+
+The [earlier spectroscopy study](benchmarks/development268/README.md) runs all
 24 statements of the Specutils SDSS quickstart and compares complete
 solar fits with the cost of their derivative matrices. The
 [timings](benchmarks/development268/REPORT.md) and

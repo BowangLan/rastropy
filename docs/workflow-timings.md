@@ -28,7 +28,7 @@ lensing run and excludes timing for individual steps.
 | [reproject](benchmarks/development311/REPORT.md) | Eight-tile M17 mosaic | 8 | 10.43 s | 5.55 s | 1.876× [1.870, 1.894] | 1.000× [0.996, 1.008] |
 | [Lightkurve](benchmarks/development299/REPORT.md) | Kepler-69 transit search | 8 | 34.09 s | 19.01 s | 1.801× [1.779, 1.807] | 1.001× [0.994, 1.005] |
 | [SunPy](benchmarks/development310/REPORT.md) | Solar image reprojection | 8 | 6.25 s | 4.25 s | 1.475× [1.463, 1.486] | 1.000× [0.991, 1.010] |
-| [Specutils](benchmarks/development268/REPORT.md) | SDSS equivalent width | 21 | 338.54 ms | 283.93 ms | 1.192× [1.114, 1.263] | 1.027× [0.976, 1.114] |
+| [Specutils](benchmarks/development316/REPORT.md) | SDSS equivalent width | 32 | 163.49 ms | 140.98 ms | 1.162× [1.151, 1.171] | 1.020× [1.010, 1.028] |
 | [photutils](benchmarks/development296/REPORT.md) | Aperture photometry | 20 | 470.28 ms | 417.56 ms | 1.131× [1.122, 1.136] | 0.998× [0.993, 1.003] |
 
 ## Adapted or partial runs
@@ -46,11 +46,11 @@ can earn a 100× vote.
 
 ## How to read the uncertainty
 
-The [Specutils report](benchmarks/development268/REPORT.md) predates the
-stricter control rule. It divides the two medians and uses 2,000 paired
-resamples. Its control interval extends past 1.05, so treat its speedup
-as inconclusive here. The other rows use 10,000 resamples of paired
-rounds. The control interval must fit inside 0.95–1.05 to count a gain.
+The [earlier Specutils report](benchmarks/development268/REPORT.md) had
+an unstable stock repeat. The [32-round guide](benchmarks/development316/README.md)
+uses the original SDSS input and both plots. Its stock repeat passed.
+The ten rows use 10,000 bootstrap resamples of paired rounds. The
+stock repeat interval must fit inside 0.95–1.05 to count a gain.
 
 Only the three-lens notebook clears the 100× threshold with a lower
 confidence bound above 100. Each project compares selected observations

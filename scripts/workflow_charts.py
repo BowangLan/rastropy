@@ -18,7 +18,7 @@ PROJECTS = [
     ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 299, "kepler", 8),
     ("SunPy", "Solar image reprojection", 310, "measurements", 8),
-    ("Specutils", "SDSS equivalent width", 268, "measurements", 21),
+    ("Specutils", "SDSS equivalent width", 316, "guide", 32),
     ("photutils", "Aperture photometry", 296, "guide", 20),
     ("Astroplan", "Corrected schedule", 282, "adapted", 8),
     ("spectral-cube", "H I maps only", 300, "tutorial", 8),
@@ -44,13 +44,11 @@ def clocks(study, case, n):
         return
 
     data = load(case)
-    if study == 268:
-        record = data["records"][0]
-        if record["case"] != "specutils_quickstart" or record["status"] != "passed":
-            raise ValueError("Wrong Specutils case")
-        names = ("astropy", "rastropy", "astropy_control")
-        for row in zip(*(record["timings"][k]["seconds"] for k in names), strict=True):
-            yield [t * 1e9 for t in row]
+    if study == 316:
+        if not data["complete"] or data["tier"] != "guide":
+            raise ValueError("Incomplete Specutils quickstart")
+        for row in data["rounds"][1:]:
+            yield [row["samples"][k]["guide"]["wall"] for k in ("stock", "current", "control")]
         return
     if study == 313:
         for row in data["guide"]["samples"]:
@@ -89,17 +87,13 @@ def compare(study, case, n):
         raise ValueError(f"Invalid measurements in {study}")
     stock, scoped, repeat = values.T
     # Preserve each original report's estimator, seed, number of resamples and pairing.
-    seed = 20261215 if study == 268 else SEED_STUDY.get(study, study) * 10000 + 2026
-    idx = np.random.default_rng(seed).integers(n, size=(2000 if study == 268 else 10000, n))
+    seed = SEED_STUDY.get(study, study) * 10000 + 2026
+    idx = np.random.default_rng(seed).integers(n, size=(10000, n))
 
     def ratio(b):
-        if study == 268:
-            point = np.median(stock) / np.median(b)
-            draws = np.median(stock[idx], axis=1) / np.median(b[idx], axis=1)
-        else:
-            paired = stock / b
-            point = np.median(paired)
-            draws = np.median(paired[idx], axis=1)
+        paired = stock / b
+        point = np.median(paired)
+        draws = np.median(paired[idx], axis=1)
         return map(float, [point, *np.percentile(draws, [2.5, 97.5])])
 
     speed, low, high = ratio(scoped)
@@ -279,11 +273,11 @@ can earn a 100× vote.
 
 ## How to read the uncertainty
 
-The [Specutils report](benchmarks/development268/REPORT.md) predates the
-stricter control rule. It divides the two medians and uses 2,000 paired
-resamples. Its control interval extends past 1.05, so treat its speedup
-as inconclusive here. The other rows use 10,000 resamples of paired
-rounds. The control interval must fit inside 0.95–1.05 to count a gain.
+The [earlier Specutils report](benchmarks/development268/REPORT.md) had
+an unstable stock repeat. The [32-round guide](benchmarks/development316/README.md)
+uses the original SDSS input and both plots. Its stock repeat passed.
+The ten rows use 10,000 bootstrap resamples of paired rounds. The
+stock repeat interval must fit inside 0.95–1.05 to count a gain.
 
 Only the three-lens notebook clears the 100× threshold with a lower
 confidence bound above 100. Each project compares selected observations
@@ -317,7 +311,7 @@ def main():
         alt = ", ".join(f"{r['name']} {r['ratio']:.2f}×" for r in rows)
         if alt not in readme or not all(str(f.relative_to(ROOT)) in readme for f in files):
             raise SystemExit("Update README project chart, alternative text and details link")
-        if [r["name"] for r in rows if not r["stable"]] != ["Specutils"]:
+        if not all(r["stable"] for r in rows):
             raise SystemExit("Review stock controls and annotations")
 
 

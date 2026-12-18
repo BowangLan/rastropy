@@ -940,7 +940,14 @@ verified extension-event failure mode. The invalid first profile remains
 rejected. The retained work-context breakdown includes native work and supplies
 no removable-work estimate, speedup or additional workflow vote.
 
-The [current Specutils study](benchmarks/development268/README.md)
+The [current Specutils study](benchmarks/development316/README.md)
+runs the 24 selected statements with the same SDSS spectrum. The 32
+paired rounds passed the stock repeat check and measured 1.162× with
+a 95% interval of 1.151–1.171×. Adding polynomial evaluation to the
+nonlinear Jacobian optimization had no clear effect on this guide.
+The solar linear fits remain separate. The selection and vote are unchanged.
+
+The [earlier Specutils study](benchmarks/development268/README.md)
 runs all 24 selected statements using the cached SDSS observation,
 two PNG renders and the original equivalent-width expression. The
 21-round comparison measured 1.19× against stock Astropy. A vectorized

@@ -36,6 +36,21 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Verify the SDSS guide and both solar fitting experiments
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development316
+          export PYTHONPATH="$PWD/src:$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/followup.py"
+          uv run --locked --no-sync python -B "$study/libraries.py"
+          uv run --locked --no-sync python -B "$study/followup.py" --report | cmp - "$study/shared/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --locked --no-sync python -B "$study/audit.py" --large | cmp - "$study/limits.json"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Verify HI4PI smoothing and FFT reuse
         if: matrix.python == '3.12'
         run: |
@@ -109,6 +124,19 @@ jobs:
           do
             uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B "$study/upstream.py" "$arm" "$out"
           done
+      - name: Compare polynomial models on installed Astropy and Specutils cases
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development316
+          consumer=docs/benchmarks/development268/consumer
+          export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          out=$(mktemp -d)
+          for arm in stock current
+          do
+            uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B "$study/upstream.py" "$arm" "$out"
+          done
+          cmp "$out/current.json" "$study/upstream.json"
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short
