@@ -10,8 +10,10 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
-[SDSS bootstrap estimates](benchmarks/development319/README.md) and
-[ZTF and Kepler light curves](benchmarks/development321/README.md). Search all tabs by name, even inside collapsed examples. For example,
+[SDSS bootstrap estimates](benchmarks/development319/README.md),
+[ZTF and Kepler light curves](benchmarks/development321/README.md) and
+[SkyCoord target lists](benchmarks/development323/README.md). Search all tabs
+by name, even inside collapsed examples. For example,
 `TESS WCS` finds both the header constructor and the file job. Press
 Escape in the search box to return to the previous tab. Expand a row with
 Enter or Space to see the matching code or measurement details.
@@ -48,6 +50,7 @@ local import does not bypass the replacement.
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
+| `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development323/README.md) | Parse fixed-point positions from a list of strings |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
@@ -103,7 +106,7 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run the six methods on small synthetic inputs from the repository root.
+Run the seven examples on small synthetic inputs from the repository root.
 The [example inputs](../examples/compare_methods.py) work offline with
 the locked environment installed.
 
@@ -124,8 +127,8 @@ then runs stock Astropy twice and the Rastropy scope once per round.
 Each of the six possible orders occurs four times in a seeded shuffle.
 The clock includes scope entry and exit. Each call uses the same prepared
 inputs. After timing, the benchmark checks dtype, shape and bytes for
-the sky footprint, selected flux, converted dates, jackknife estimates
-or sorted timestamps. These checks cover selected outputs. The dispatch
+the sky footprint, selected flux, converted dates, jackknife estimates,
+sorted timestamps or parsed coordinate pairs. These checks cover selected outputs. The dispatch
 trace covers the warm-up only.
 
 Bars show the median of 24 rounds. Each round averages one to twelve

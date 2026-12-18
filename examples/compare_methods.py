@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 import numpy as np
 from astropy import stats
+from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.time import Time
 from astropy.timeseries import TimeSeries
@@ -77,6 +78,16 @@ def cases():
 
     yield Example(rt.accelerate_time_order, ordered_series, times_mjd, "4,096 ordered times")
     yield Example(rt.accelerate_time_order, shuffled_series, times_mjd, "4,096 shuffled times")
+
+    lines = [f"{ra:.8f} -27.50000000" for ra in np.linspace(12.0, 16, 1024)]
+
+    def positions():
+        return SkyCoord(lines, unit="deg")
+
+    def degrees(coords):
+        return np.column_stack((coords.ra.deg, coords.dec.deg))
+
+    yield Example(rt.accelerate_angle_parsing, positions, degrees, "1,024 decimal pairs")
 
 
 def check(example, result, stock):

@@ -14,6 +14,8 @@ from scripts.benchmark_charts import (
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
+from scripts.position_charts import CALL, STAGES
+from scripts.position_charts import rows as position_measurements
 from scripts.scatter_charts import rows as scatter_measurements
 from scripts.workflow_charts import elapsed, projects
 
@@ -173,6 +175,26 @@ def scatter_rows():
             yield item(name, detail, m, f"<p>{note} {control}</p>", 321, method=section != "total")
 
 
+def position_rows():
+    for stage in STAGES:
+        for label, detail, m in position_measurements(stage):
+            method = stage == "constructor"
+            name = CALL if method else "ZTF · File to file"
+            note = (
+                "Parse ZTF decimal coordinates from a list of strings already in memory."
+                if method
+                else "Read the ZTF target list, build SkyCoord, transform to Galactic coordinates "
+                "and write the result. Reading numeric columns with NumPy and using "
+                f"stock Astropy took {m['numeric']:,.3f} ms for the same job."
+            )
+            low, high = m["repeat_interval"]
+            info = (
+                f"<p>{note} {m['rounds']} rounds. Stock / repeat "
+                f"{m['control']:.3f}× [{low:.3f}, {high:.3f}].</p>"
+            )
+            yield item(name, f"{label} · {detail}", m, info, 323, method=method)
+
+
 def panel(key, heading, hint, rows):
     footer = "Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals."
     if key == "projects":
@@ -218,6 +240,13 @@ def render():
             "Light curves",
             "Compare the ZTF reduction with the file job, then Kepler binning on two hosts.",
             scatter_rows(),
+        ),
+        panel(
+            "positions",
+            "ZTF target lists",
+            "The first three rows time SkyCoord. The next three include reading, "
+            "transforming and writing the same positions. Open those rows for numeric input times.",
+            position_rows(),
         ),
     ]
     return TEMPLATE.read_text().replace("<!-- comparisons -->", "\n".join(panels))

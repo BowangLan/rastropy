@@ -5,6 +5,7 @@ import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from contextvars import Context
+from fractions import Fraction
 
 import numpy as np
 import pytest
@@ -333,9 +334,16 @@ def test_decimal_native_bounds_and_fraction_oracle():
             sign = "-" if places < 12 or major < 100 else ""
             rows.append(f"{major}.{f:0{places}d} {sign}{major % 90}.{f:0{places}d}")
     assert max(map(len, rows)) == 32
+    compare(rows, {"unit": "deg"}, True, route=DECIMAL)
     words = np.array(rows, dtype="U32").view(np.uint32).reshape(-1, 32)
     ra, dec = parse(words)
-    truth = np.array([r.split() for r in rows], dtype=float)
+
+    # Round the exact rational, restoring the sign that Fraction erases on zero.
+    def value(text):
+        magnitude = float(abs(Fraction(text)))
+        return -magnitude if text.startswith("-") else magnitude
+
+    truth = np.array([[value(t) for t in r.split()] for r in rows])
     assert ra.tobytes() == truth[:, 0].tobytes()
     assert dec.tobytes() == truth[:, 1].tobytes()
     words.fill(0)
@@ -345,3 +353,12 @@ def test_decimal_native_bounds_and_fraction_oracle():
     assert parse(np.zeros((1, 33), np.uint32)) is None
     with pytest.raises(ValueError):
         parse(words[::-1])
+
+
+def test_decimal_width_and_container_boundaries():
+    single = "359.999999999999 -89.999999999999"
+    assert len(single) == 33
+    compare([single] * 256, {"unit": "deg"}, True, False, DECIMAL)
+    for length, accepted in [(255, False), (256, True)]:
+        compare(["0.00 +1.0"] * length, {"unit": "deg"}, True, accepted, DECIMAL)
+    compare(np.full(256, "1.2 -3.4")[::-1], {"unit": "deg"}, False, False, DECIMAL)

@@ -1,4 +1,4 @@
-"""Generate local comparison charts from the six offline README examples."""
+"""Generate local comparison charts from the offline README examples."""
 
 import argparse
 import json
@@ -15,6 +15,7 @@ import numpy as np
 from examples.compare_methods import cases, check, warmup
 from rastropy import _native
 from scripts.benchmark_charts import METHOD_SCOPES, METHODS, chart, summarize
+from scripts.position_charts import CALL, SCOPE
 
 SEED = 3172026
 ARMS = ("stock", "scoped", "repeat")
@@ -26,6 +27,7 @@ REPS = {
     "jackknife": 2,
     "ordered_series": 12,
     "shuffled_series": 12,
+    "positions": 1,
 }
 
 
@@ -90,9 +92,11 @@ def main():
     records, rows = [], []
     print("Synthetic inputs · milliseconds per call · 24 rounds")
     print(f"{'Example':20} {'Astropy':>10} {'Rastropy':>10} {'Speedup':>9}   Warm-up")
-    for example, (name, _, study, key) in zip(cases(), METHODS, strict=True):
+    labels = [(label, METHOD_SCOPES[study, key][0]) for label, _, study, key in METHODS]
+    labels.append((CALL, SCOPE))
+    for example, (name, scope) in zip(cases(), labels, strict=True):
         record = measure(example)
-        if record["scope"] != METHOD_SCOPES[study, key][0]:
+        if record["scope"] != scope:
             raise ValueError(f"Scope mismatch for {name}")
         m = comparison(record)
         record["method"] = name

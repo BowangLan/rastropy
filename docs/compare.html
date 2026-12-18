@@ -114,6 +114,7 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="projects">Projects</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
+<button aria-pressed="false" aria-controls="positions">Sky positions</button>
 </nav>
 <div class="controls">
   <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
@@ -995,6 +996,132 @@ with rastropy.accelerate_downsampling():
     accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
 <small>Speedup withheld because the two original runs disagreed ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="positions">
+<p class="hint">The first three rows time SkyCoord. The next three include reading, transforming and writing the same positions. Open those rows for numeric input times.</p>
+<div class="cols"><span>ZTF target lists</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>SkyCoord(lines, unit=&quot;deg&quot;)</b><small class="scope">accelerate_angle_parsing()</small><small>8,192 positions · ICRS decimal degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.24296%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>308.849 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>6.927 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.7%">44.37×</strong><small><span data-saved="97.7% to 97.8%">43.99–45.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Parse ZTF decimal coordinates from a list of strings already in memory. 16 rounds. Stock / repeat 0.993× [0.992, 0.999].</p><pre><code>original = SkyCoord(lines, unit=&quot;deg&quot;)
+with rastropy.accelerate_angle_parsing():
+    accelerated = SkyCoord(lines, unit=&quot;deg&quot;)</code></pre>
+<small>Paired speedup 44.367× · 95% interval [43.986, 45.182] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord(lines, unit=&quot;deg&quot;)</b><small class="scope">accelerate_angle_parsing()</small><small>65,536 positions · ICRS decimal degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.49901%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,541.306 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>38.094 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.5%">66.43×</strong><small><span data-saved="98.5% to 98.5%">65.79–67.22×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Parse ZTF decimal coordinates from a list of strings already in memory. 12 rounds. Stock / repeat 0.997× [0.988, 1.012].</p><pre><code>original = SkyCoord(lines, unit=&quot;deg&quot;)
+with rastropy.accelerate_angle_parsing():
+    accelerated = SkyCoord(lines, unit=&quot;deg&quot;)</code></pre>
+<small>Paired speedup 66.429× · 95% interval [65.790, 67.221] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord(lines, unit=&quot;deg&quot;)</b><small class="scope">accelerate_angle_parsing()</small><small>262,144 positions · ICRS decimal degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.34743%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>17.182 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.232 s</span>
+</span>
+<span class="gain"><strong data-saved="98.7%">74.34×</strong><small><span data-saved="98.6% to 98.7%">73.33–74.86×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Parse ZTF decimal coordinates from a list of strings already in memory. 8 rounds. Stock / repeat 1.005× [0.998, 1.017].</p><pre><code>original = SkyCoord(lines, unit=&quot;deg&quot;)
+with rastropy.accelerate_angle_parsing():
+    accelerated = SkyCoord(lines, unit=&quot;deg&quot;)</code></pre>
+<small>Paired speedup 74.336× · 95% interval [73.329, 74.863] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · File to file</b><small class="scope">accelerate_angle_parsing()</small><small>8,192 positions · ICRS text → Galactic text</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.55443%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>319.551 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>17.749 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.4%">17.97×</strong><small><span data-saved="94.4% to 94.5%">17.75–18.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF target list, build SkyCoord, transform to Galactic coordinates and write the result. Reading numeric columns with NumPy and using stock Astropy took 11.097 ms for the same job. 16 rounds. Stock / repeat 0.993× [0.992, 0.999].</p>
+<small>Paired speedup 17.972× · 95% interval [17.749, 18.105] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · File to file</b><small class="scope">accelerate_angle_parsing()</small><small>65,536 positions · ICRS text → Galactic text</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.81268%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,603.049 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>99.246 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.2%">26.14×</strong><small><span data-saved="96.2% to 96.2%">26.02–26.45×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF target list, build SkyCoord, transform to Galactic coordinates and write the result. Reading numeric columns with NumPy and using stock Astropy took 68.811 ms for the same job. 12 rounds. Stock / repeat 0.997× [0.988, 1.012].</p>
+<small>Paired speedup 26.145× · 95% interval [26.024, 26.451] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · File to file</b><small class="scope">accelerate_angle_parsing()</small><small>262,144 positions · ICRS text → Galactic text</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.40990%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>17.547 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.598 s</span>
+</span>
+<span class="gain"><strong data-saved="96.6%">29.34×</strong><small><span data-saved="96.5% to 96.6%">28.98–29.47×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF target list, build SkyCoord, transform to Galactic coordinates and write the result. Reading numeric columns with NumPy and using stock Astropy took 401.670 ms for the same job. 8 rounds. Stock / repeat 1.005× [0.998, 1.017].</p>
+<small>Paired speedup 29.344× · 95% interval [28.975, 29.467] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development323/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

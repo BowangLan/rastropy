@@ -8,9 +8,9 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 [Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 
-Compare [individual methods](#astropy-vs-rastropy), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
+Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 42 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 48 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Search across all tabs by method,
 scope, survey or project. Select **Show time saved** to switch
 from speedup to the percentage of runtime saved. Open any row for the
@@ -74,6 +74,7 @@ block. The links explain which inputs can use Rust.
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | Look up times in a prebuilt index |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | Compute leave-one-out means |
+| `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
 
 To see which calls used Rust or fell back, add
@@ -163,6 +164,32 @@ celestial image headers, use `--scope wcs-headers`. The
 [TESS footprint example](examples/tess_footprints.py) writes sky
 corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
 describes supported TAN, TAN-SIP and SIN images.
+
+## How fast is SkyCoord on text?
+
+For 262,144 ZTF positions, `SkyCoord` took **17.182 s with Astropy**
+and **0.232 s with Rastropy**. Rust reads decimal right ascension and
+declination. Astropy still builds the coordinate object.
+
+```python
+from astropy.coordinates import SkyCoord
+import rastropy
+
+# One string per position, such as "13.98378400 -27.63908200".
+original = SkyCoord(lines, unit="deg")
+with rastropy.accelerate_angle_parsing():
+    accelerated = SkyCoord(lines, unit="deg")
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development323/ztf-positions-mobile.svg">
+  <img src="docs/benchmarks/development323/ztf-positions.svg" alt="SkyCoord with accelerate_angle_parsing ran 74.34× as fast as Astropy on decimal ZTF positions. The file job including transformation to Galactic coordinates ran 29.34× as fast.">
+</picture>
+
+The file job includes reading text, transforming to Galactic coordinates
+and writing the results. It took **0.598 s** with Rastropy. If you can
+read this file as numeric columns, NumPy and stock Astropy completed the
+same job in **0.402 s**. See [all three input sizes and both approaches](docs/benchmarks/development323/README.md).
 
 ## How fast is a variability search?
 

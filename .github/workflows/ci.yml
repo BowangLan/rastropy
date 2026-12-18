@@ -38,6 +38,16 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Check SkyCoord timings and decimal position charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development323
+          export PYTHONPATH="$PWD/src:$PWD"
+          uv run --locked --no-sync ruff check "$study"/*.py scripts/position_charts.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B -m scripts.position_charts --check
       - name: Verify ZTF and Kepler scatter, archive observations and charts
         if: matrix.python == '3.12'
         run: |

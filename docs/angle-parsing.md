@@ -85,6 +85,13 @@ The strings `deg` and `hourangle` are also accepted with the ordinary
 registry. This path runs on the main thread. Declined calls pass the
 original arguments through to Astropy.
 
+* Decimal pairs such as `13.98378400 -27.63908200` use degrees on both
+  axes. Separate the two fields by one ASCII space. Each field needs 1–3
+  digits before the point and 1–12 after it. A leading plus is optional.
+  Declination can have a minus, including on zero. Require 0 ≤ RA < 360
+  and −90 ≤ Dec ≤ 90. Use `SkyCoord(lines, unit="deg")` inside the scope.
+  See [timings and sample code](benchmarks/development323/README.md) and
+  [the decimal conversion argument](benchmarks/development323/PROOF.md).
 * Compact names start with `J`, include six or seven longitude digits,
   then a mandatory declination sign and six latitude digits. Either field
   can include a decimal point and one or two additional digits.

@@ -7,6 +7,7 @@ import erfa
 import numpy as np
 import pytest
 from astropy import stats
+from astropy.coordinates import Angle, SkyCoord
 from astropy.time import Time
 from astropy.wcs import WCS
 
@@ -21,18 +22,25 @@ ROUTES = {
     "jackknife": {"stats.jackknife_stats"},
     "ordered_series": {"time.argsort"},
     "shuffled_series": set(),
+    "positions": {"coordinates.SkyCoord.__init__"},
 }
 
 
 @pytest.mark.parametrize("backend", ["auto", "astropy"])
 def test_chart_examples(backend, monkeypatch):
     monkeypatch.delenv("RASTROPY_DISABLE_ACCELERATION", raising=False)
-    original = WCS.__init__, Time.argsort, stats.jackknife_stats
+    original = WCS.__init__, Time.argsort, stats.jackknife_stats, Angle.__new__, SkyCoord.__init__
     with rt.use_backend(backend):
         observed = {
             name: {op for op, used, _ in calls if used == "rust"} for name, calls in compare()
         }
-    assert (WCS.__init__, Time.argsort, stats.jackknife_stats) == original
+    assert (
+        WCS.__init__,
+        Time.argsort,
+        stats.jackknife_stats,
+        Angle.__new__,
+        SkyCoord.__init__,
+    ) == original
     assert list(observed) == list(ROUTES)
     if backend == "astropy":
         assert not any(observed.values())

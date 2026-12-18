@@ -20,21 +20,24 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 42
-    assert page.count('<strong data-saved="') == 42 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 5
+    assert page.count("<details>") == 48
+    assert page.count('<strong data-saved="') == 48 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 6
+    assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
         ("files", 4),
         ("projects", 10),
         ("bootstrap", 12),
         ("scatter", 10),
+        ("positions", 6),
     ):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 22
+    assert len(examples) == 25
+    assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
     assert sum("accelerate_tables(aggregate=True)" in call for call in examples) == 3
     assert sum("aggregate_downsample(" in call for call in examples) == 4
     assert sum("stats.bootstrap(" in call for call in examples) == 9
@@ -45,7 +48,7 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 42
+    assert len(reports) == 48
     for url in reports:
         assert url.startswith(REPORTS + "/")
         assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
