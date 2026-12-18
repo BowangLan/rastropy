@@ -619,3 +619,61 @@ def test_ascii_kernel_shape_and_output_guards():
     assert out.tolist() == [1, 2, 0]
     out[:] = -1
     assert rows.tolist() == [0, 1, 2, 3]
+
+
+@pytest.mark.parametrize("dtype", ["S8", "U8"])
+def test_text_assignment_rebuild_and_first_missing_key(dtype):
+    def run(scope):
+        t = Table(
+            dict(name=np.array([f"s{i}" for i in range(40)], dtype=dtype), value=np.arange(40))
+        )
+        t.add_index("name")
+        labels = [f"s{i}" for i in range(31, -1, -1)]
+        updated = [f"new{i}" for i in range(32)]
+        results = []
+        with scope(), r.capture_dispatch() as calls:
+            old = t.loc_indices
+            replacement = list(zip(updated, range(32), strict=True))
+            if dtype == "S8":
+                # Astropy 7.2.4 can fail updating a byte index after decoding
+                # one scalar to str. Match the exception and post-failure state.
+                failure = observe(lambda: t.loc.__setitem__(labels, replacement))
+                assert failure[0][0] is ValueError
+                return [(failure, signature(t), observe(lambda: old[labels]))], calls
+            t.loc[labels] = replacement
+            results.append((signature(t), signature(old[updated])))
+            missing = updated + ["bad", "other"]
+            before = signature(t)
+            with pytest.raises(KeyError) as error:
+                t.loc[missing] = [("unused", -1)] * len(missing)
+            assert error.value.args == ("No matches found for key bad",)
+            assert signature(t) == before
+            results.append((observe(lambda: t.loc[labels]), signature(t)))
+        return results, calls
+
+    expected, _ = run(nullcontext)
+    actual, calls = run(r.accelerate_index_lookup)
+    assert actual == expected
+    assert hits(calls, "ascii") >= (1 if dtype == "S8" else 2)
+
+
+@pytest.mark.parametrize("width", [2, 3, 4])
+@pytest.mark.parametrize("count", [7, 8, 9, 15, 16, 17, 65])
+def test_interleaved_first_column_matches_a_full_scan(width, count):
+    rng = np.random.default_rng(33512 + count)
+    # The second column restarts on every change of the leading key.
+    records = sorted(map(tuple, rng.integers(-2, 3, size=(153, width))))
+    labels = rng.permutation(len(records)).astype("i8")
+    matrix = np.ascontiguousarray(np.array(records, dtype="i8").T)
+    query = np.ascontiguousarray(matrix[:, rng.integers(len(records), size=count)])
+    find = impl._native.index_lookup
+    got = find(matrix, labels, query)
+    expected = [
+        label
+        for key in query.T
+        for row, label in zip(records, labels, strict=True)
+        if row == tuple(key)
+    ]
+    np.testing.assert_array_equal(got, expected)
+    query[0, -1] = 3
+    assert find(matrix, labels, query) is None

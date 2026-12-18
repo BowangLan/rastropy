@@ -66,6 +66,39 @@ and BinnedTimeSeries objects. A missing time delegates the batch to Astropy.
 when the dates are already chronological. The [Kepler example](benchmarks/development303/README.md)
 and [contract](benchmarks/development303/PROOF.md) cover both scopes.
 
+## Batch lookup by catalog name
+
+Read a FITS table as usual, add an index and supply a list of at least
+32 text names or a NumPy Unicode array. Each target returns all its
+bands in the order stored by the index.
+
+```python
+from astropy.table import Table
+import rastropy
+
+catalog = Table.read("photometry.fits")
+catalog.add_index("name")
+with rastropy.accelerate_index_lookup():
+    positions = catalog.loc_indices[names]
+    selected = catalog.loc[names]
+```
+
+Use either line inside the scope. The first gives row numbers, the second
+a table. Both use the same Rust lookup on supported fixed-width ASCII
+names of up to 32 characters. Pass text even when FITS stores bytes.
+Astropy treats a raw NumPy byte array differently. Missing names and
+unsupported inputs delegate the full request to Astropy.
+
+Run the [offline example](../examples/catalog_names.py) with its
+original Astropy imports. The audit should show one Rust call for ASCII.
+
+```sh
+uv run --locked python -m rastropy --scope index-lookup --audit examples/catalog_names.py selected.fits
+```
+
+See the [input rules, proof and limitations](benchmarks/development335/PROOF.md)
+and the [SDSS protocol](benchmarks/development335/METHOD.md).
+
 ## Batch lookup by observation ID
 
 Build the index once and request many IDs together. The same code works
