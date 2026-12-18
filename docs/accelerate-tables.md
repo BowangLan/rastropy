@@ -35,6 +35,7 @@ column mask. For [sigma-clipped statistics](grouped-statistics.md#sigma-clipped-
 use `aggregate=True` with table groups. The independent `columns=True` option
 enables `column.groups.aggregate(sigma_clipped_stats)` on eligible columns.
 For plain floating columns it also supports
+[`np.nanmin` and `np.nanmax`](grouped-statistics.md#brightness-ranges) and
 [`np.nanstd` and `np.nanvar`](grouped-statistics.md#scatter-with-missing-visits).
 On masked floating columns it also supports `np.std`, `np.var`, their
 `np.ma` counterparts, `median_absolute_deviation` and `mad_std`.
@@ -61,9 +62,11 @@ monkeypatches during an active scope are unsupported. Input arrays and metadata
 must remain stable during each call, including against foreign native writers.
 Re-entering a fresh scope reads the source bytes again. A bounded cache of
 12 parsed files uses path and complete bytes as its key. It stores read-only
-descriptors of compiled functions and literal defaults. Live binding, code
-and default comparisons still run on each entry. The first call in a new
-process pays for parsing. The cache holds no user columns or reduction results.
+descriptors of compiled functions and literal defaults. A second cache
+keeps up to four sets of reducer declarations keyed by complete source
+bytes. Each entry compares the live bindings, code, defaults and guard
+values again. The first call in a new process pays for parsing.
+Neither cache holds user columns or reduction results.
 
 This is an explicit scoped change to class method descriptors. Class identity
 is preserved, while method identity, stack inspection, warning source locations

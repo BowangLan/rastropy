@@ -118,9 +118,11 @@ def _function_state(value):
     return None
 
 
-def _guard_literals(module):
-    """Admit configured reducer guards against this installation's source."""
+@functools.lru_cache(maxsize=4)
+def _guard_declarations(data):
+    """Only source-derived immutable values can be shared between scopes."""
     names = {
+        "_BATCHED_NAN",
         "_DEFAULT_ERRORS",
         "_MIN_GROUPS",
         "_MAX_GROUP_ROWS",
@@ -129,7 +131,7 @@ def _guard_literals(module):
     }
     expected = {}
     functions = None
-    for node in ast.parse(Path(module.__file__).read_bytes()).body:
+    for node in ast.parse(data).body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id in names:
@@ -149,14 +151,24 @@ def _guard_literals(module):
                         root = owner.value if masked else owner
                         if not isinstance(root, ast.Name) or root.id != "np":
                             raise RuntimeError("segmented function guard drift")
-                        functions.append((masked, function.attr, ast.literal_eval(label)))
-    if set(expected) != names or any(
-        _literal_state(vars(module).get(name, _MISSING)) != state
-        for name, state in expected.items()
-    ):
+                        name = ast.literal_eval(label)
+                        if type(name) is not str:
+                            raise RuntimeError("segmented function guard drift")
+                        functions.append((masked, function.attr, name))
+    if set(expected) != names:
+        raise RuntimeError("segmented guard literal drift")
+    if functions is None:
+        raise RuntimeError("segmented function guard drift")
+    return tuple(expected.items()), tuple(functions)
+
+
+def _guard_literals(module):
+    """Re-read source bytes and compare every live binding on each entry."""
+    expected, functions = _guard_declarations(Path(module.__file__).read_bytes())
+    if any(_literal_state(vars(module).get(name, _MISSING)) != state for name, state in expected):
         raise RuntimeError("segmented guard literal drift")
     actual = vars(module).get("_FUNCTIONS")
-    if functions is None or type(actual) is not tuple or len(actual) != len(functions):
+    if type(actual) is not tuple or len(actual) != len(functions):
         raise RuntimeError("segmented function guard drift")
     numpy_functions = {}
     for pair, (masked, name, label) in zip(actual, functions):
@@ -338,6 +350,8 @@ class _TableAccelerationScope:
                 "_metadata_safe",
                 "_plain_metadata",
                 "_FUNCTIONS",
+                "_EXTREMA",
+                "_BATCHED_NAN",
                 "_DEFAULT_ERRORS",
                 "_MIN_GROUPS",
                 "_MAX_GROUP_ROWS",

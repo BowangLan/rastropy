@@ -8,6 +8,7 @@ from astropy import stats
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astropy.io import fits
+from astropy.table import Table
 from astropy.time import Time
 from astropy.timeseries import TimeSeries
 from astropy.wcs import WCS
@@ -20,6 +21,10 @@ class Example(NamedTuple):
     operation: Callable
     observe: Callable
     detail: str
+    options: dict | None = None
+
+    def context(self):
+        return self.scope(**(self.options or {}))
 
 
 def cases():
@@ -98,6 +103,30 @@ def cases():
 
     yield Example(rt.accelerate_angle_parsing, latitude_cut, np.asarray, "512 names · |b| ≥ 45°")
 
+    mag = np.random.default_rng(9).normal(18, 0.2, 4096).astype("f4")
+    mag[::5] = np.nan
+    visits = Table({"id": np.repeat(np.arange(256), 16), "mag": mag})
+    visits["mag"].unit = "mag"
+    grouped = visits.group_by("id")
+
+    def minimum():
+        return grouped.groups.aggregate(np.nanmin)
+
+    def maximum():
+        return grouped.groups.aggregate(np.nanmax)
+
+    def scatter():
+        return grouped.groups.aggregate(np.nanstd)
+
+    for callback in (minimum, maximum, scatter):
+        yield Example(
+            rt.accelerate_tables,
+            callback,
+            Table.as_array,
+            "256 sources · 4,096 visits",
+            {"aggregate": True},
+        )
+
 
 def check(example, result, stock):
     observed = np.asarray(example.observe(result))
@@ -108,7 +137,7 @@ def check(example, result, stock):
 
 def warmup(example):
     stock = np.asarray(example.observe(example.operation())).copy()
-    with example.scope(), rt.capture_dispatch() as calls:
+    with example.context(), rt.capture_dispatch() as calls:
         result = example.operation()
     check(example, result, stock)
     return stock, calls

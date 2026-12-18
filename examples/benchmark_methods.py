@@ -29,6 +29,9 @@ REPS = {
     "shuffled_series": 12,
     "positions": 1,
     "latitude_cut": 1,
+    "minimum": 1,
+    "maximum": 1,
+    "scatter": 1,
 }
 
 
@@ -43,7 +46,7 @@ def schedule():
 def visit(example, reference, arm):
     # Include entry and restoration. Assess the result outside the clock.
     start = perf_counter_ns()
-    with example.scope() if arm == "scoped" else nullcontext():
+    with example.context() if arm == "scoped" else nullcontext():
         result = example.operation()
     elapsed = perf_counter_ns() - start
     check(example, result, reference)
@@ -61,6 +64,7 @@ def measure(example):
     return {
         "case": name,
         "scope": example.scope.__name__,
+        "options": example.options or {},
         "input": example.detail,
         "warmup_calls": {"|".join(key): n for key, n in calls.items()},
         "rounds_ns": samples,
@@ -76,6 +80,9 @@ def comparison(record):
         raise ValueError("Expected complete batches of positive elapsed times")
     m = summarize(*times.mean(axis=2), SEED)
     m["scope"] = record["scope"]
+    if record.get("options"):
+        args = ", ".join(f"{key}={value!r}" for key, value in record["options"].items())
+        m["scope_label"] = f"{m['scope']}({args})"
     native = any(key.split("|")[1] == "rust" for key in record["warmup_calls"])
     if not m["stable"]:
         m["note"] = "Noisy repeat"
@@ -96,6 +103,9 @@ def main():
     labels = [(label, METHOD_SCOPES[study, key][0]) for label, _, study, key in METHODS]
     labels.append((CALL, SCOPE))
     labels.append(("SkyCoord · Galactic cut", SCOPE))
+    labels.extend(
+        (f"groups.aggregate(np.{op})", "accelerate_tables") for op in ("nanmin", "nanmax", "nanstd")
+    )
     for example, (name, scope) in zip(cases(), labels, strict=True):
         record = measure(example)
         if record["scope"] != scope:

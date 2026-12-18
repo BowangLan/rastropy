@@ -8,6 +8,11 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 ## Astropy methods and Rastropy scopes
 
+The [README overview](../README.md#astropy-vs-rastropy) puts the call and
+file-job ratios on one logarithmic axis. Each step means a tenfold
+speedup over stock Astropy on that task. The detailed time charts use
+linear bars within each row.
+
 Open [the four-survey comparison](quick-compare.html) locally to see
 the Astropy call, its Rastropy scope and a related file-based job.
 Choose TESS, Kepler, NANOGrav or SDSS. Each speedup compares two runs
@@ -116,9 +121,11 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run the eight examples on small synthetic inputs from the repository root.
-The last two compare decimal positions and a Galactic latitude cut on
-compact names. The local clocks include entering and leaving the scope.
+Run the eleven examples on small synthetic inputs from the repository root.
+The last three measure minimum, maximum and standard deviation on the
+same grouped magnitude column with missing visits. The local clocks
+include entering and leaving the scope. The checks compare source IDs and
+values against Astropy after each call.
 The [example inputs](../examples/compare_methods.py) work offline with
 the locked environment installed.
 
@@ -140,8 +147,9 @@ Each of the six possible orders occurs four times in a seeded shuffle.
 The clock includes scope entry and exit. Each call uses the same prepared
 inputs. After timing, the benchmark checks dtype, shape and bytes for
 the sky footprint, selected flux, converted dates, jackknife estimates,
-sorted timestamps or parsed coordinate pairs. These checks cover selected outputs. The dispatch
-trace covers the warm-up only.
+sorted timestamps, parsed coordinates, latitude selection and grouped
+measurements. These checks cover selected outputs. The dispatch trace
+covers the warm-up only.
 
 Bars show the median of 24 rounds. Each round averages one to twelve
 calls per configuration depending on the example. The speedup is the

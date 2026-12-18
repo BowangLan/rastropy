@@ -29,7 +29,7 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import warnings
-from types import FunctionType
+from types import FunctionType, MappingProxyType
 
 import astropy
 import numpy as np
@@ -67,8 +67,8 @@ _FUNCTIONS = (
     (np.nanstd, "nanstd"),
     (np.nanvar, "nanvar"),
 )
-_EXTREMA = {"nanmin": (np.nanmin, np.amin), "nanmax": (np.nanmax, np.amax)}
-_BATCHED_NAN = ("nanstd", "nanvar", *_EXTREMA)
+_EXTREMA = MappingProxyType({"nanmin": (np.nanmin, np.amin), "nanmax": (np.nanmax, np.amax)})
+_BATCHED_NAN = ("nanstd", "nanvar", "nanmin", "nanmax")
 _MIN_GROUPS = 128
 _MAX_GROUP_ROWS = 4096
 _DEFAULT_ERRORS = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}

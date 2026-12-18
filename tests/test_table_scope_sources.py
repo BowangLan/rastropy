@@ -71,3 +71,43 @@ def test_parse_cache_bounded_read_only_and_reused():
             defaults["test", 1] = None
     assert parse.cache_info().currsize == parse.cache_info().maxsize == 12
     parse.cache_clear()
+
+
+def test_literal_cache_uses_source_bytes_and_rechecks_live_values(tmp_path, monkeypatch):
+    import os
+
+    path = tmp_path / "grouped.py"
+    raw = Path(grouped.__file__).read_bytes()
+    path.write_bytes(raw)
+    stamp = path.stat()
+    monkeypatch.setattr(grouped, "__file__", str(path))
+    parse = _table_scope._guard_declarations
+    parse.cache_clear()
+    for _ in range(2):
+        with accelerate_tables(aggregate=True):
+            pass
+    assert parse.cache_info().hits == parse.cache_info().misses == 1
+    with monkeypatch.context() as patch:
+        patch.setattr(grouped, "_BATCHED_NAN", ("nanmin",))
+        with pytest.raises(RuntimeError, match="guard literal drift"):
+            with accelerate_tables(aggregate=True):
+                pytest.fail("cached declarations must not admit changed bindings")
+    changed = raw.replace(b"_MIN_GROUPS = 128", b"_MIN_GROUPS = 129")
+    assert changed != raw and len(changed) == len(raw)
+    path.write_bytes(changed)
+    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    with pytest.raises(RuntimeError, match="guard literal drift"):
+        with accelerate_tables(aggregate=True):
+            pytest.fail("changed source with equal timestamp and length")
+    assert parse.cache_info().misses == 2
+    path.write_bytes(raw)
+    with accelerate_tables(aggregate=True):
+        pass
+    for i in range(5):
+        literals, callbacks = parse(raw + f"\n# revision {i}\n".encode())
+        with pytest.raises(TypeError):
+            literals[0][1] = None
+        with pytest.raises(TypeError):
+            callbacks[-1][2] = None
+    assert parse.cache_info().currsize == parse.cache_info().maxsize == 4
+    parse.cache_clear()

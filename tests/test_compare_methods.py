@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from astropy import stats
 from astropy.coordinates import Angle, SkyCoord
+from astropy.table.groups import TableGroups
 from astropy.time import Time
 from astropy.wcs import WCS
 
@@ -24,12 +25,16 @@ ROUTES = {
     "shuffled_series": set(),
     "positions": {"coordinates.SkyCoord.__init__"},
     "latitude_cut": {"coordinates.SkyCoord.__init__"},
+    "minimum": {"table.groups.aggregate"},
+    "maximum": {"table.groups.aggregate"},
+    "scatter": {"table.groups.aggregate"},
 }
 
 
 @pytest.mark.parametrize("backend", ["auto", "astropy"])
 def test_chart_examples(backend, monkeypatch):
     monkeypatch.delenv("RASTROPY_DISABLE_ACCELERATION", raising=False)
+    aggregate = TableGroups.aggregate
     original = WCS.__init__, Time.argsort, stats.jackknife_stats, Angle.__new__, SkyCoord.__init__
     with rt.use_backend(backend):
         observed = {
@@ -42,6 +47,7 @@ def test_chart_examples(backend, monkeypatch):
         Angle.__new__,
         SkyCoord.__init__,
     ) == original
+    assert TableGroups.aggregate is aggregate
     assert list(observed) == list(ROUTES)
     if backend == "astropy":
         assert not any(observed.values())
