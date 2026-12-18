@@ -780,6 +780,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         fits_header_copy::fits_header_copy,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(
+        fits_header_copy::fits_header_compact,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(wcs_header::wcs_header, module)?)?;
     module.add_function(wrap_pyfunction!(fits_columns::fits_column_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_image_sum, module)?)?;

@@ -38,6 +38,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_cards",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
+    "accelerate_fits_header_edits",
     "accelerate_fits_tables",
     "accelerate_fits_text",
     "accelerate_flat_models",
@@ -311,6 +312,17 @@ def accelerate_fits_bits():
 def accelerate_fits_header_copies():
     """Batch shallow copies of ordinary FITS cards and rebuild their keyword indices."""
     from ._fits_header_copy import scope
+
+    return scope()
+
+
+def accelerate_fits_header_edits():
+    """Compact ordinary FITS headers during strip, slice and wildcard deletion.
+
+    Use on the main thread with exclusive access to the headers. Also covers
+    structural stripping when a new HDU reuses an existing table header.
+    """
+    from ._fits_header_edits import scope
 
     return scope()
 

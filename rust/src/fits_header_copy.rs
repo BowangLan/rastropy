@@ -95,3 +95,228 @@ mod tests {
         }
     }
 }
+// Strip removes only the first occurrence of each structural keyword.
+// In particular THEAP without a suffix and TTYPE01 are not in the loops.
+fn structural(key: &str, axes: usize, fields: usize) -> bool {
+    if matches!(
+        key,
+        "SIMPLE"
+            | "XTENSION"
+            | "BITPIX"
+            | "NAXIS"
+            | "EXTEND"
+            | "PCOUNT"
+            | "GCOUNT"
+            | "GROUPS"
+            | "BSCALE"
+            | "BZERO"
+            | "TFIELDS"
+    ) {
+        return true;
+    }
+    let base = key.trim_end_matches(|b: char| b.is_ascii_digit());
+    let count = match base {
+        "NAXIS" => axes,
+        "TFORM" | "TSCAL" | "TZERO" | "TNULL" | "TTYPE" | "TUNIT" | "TDISP" | "TDIM" | "THEAP"
+        | "TBCOL" => fields,
+        _ => return false,
+    };
+    let suffix = &key[base.len()..];
+    !suffix.starts_with('0') && suffix.parse::<usize>().is_ok_and(|n| n <= count)
+}
+
+// Return the number of survivors and replace each keep marker by its exclusive
+// rank. A removed card keeps the sentinel at every stage.
+const REMOVED: usize = usize::MAX;
+fn rank(rows: &mut [usize]) -> usize {
+    let mut next = 0;
+    for item in rows {
+        if *item != REMOVED {
+            *item = next;
+            next += 1;
+        }
+    }
+    next
+}
+
+/// One compaction for a standard Header. Validate the complete old index and
+/// stage all survivors before changing any caller-owned list. Keep the GIL.
+#[pyfunction]
+#[pyo3(signature=(cards, indices, kind, axes, fields, selection=None))]
+pub fn fits_header_compact<'py>(
+    py: Python<'py>,
+    cards: &Bound<'py, PyList>,
+    indices: &Bound<'py, PyDict>,
+    kind: &Bound<'py, PyType>,
+    axes: usize,
+    fields: usize,
+    selection: Option<Vec<usize>>,
+) -> PyResult<Option<usize>> {
+    use pyo3::types::PyInt;
+    let n = cards.len();
+    if !(16..=262_144).contains(&n)
+        || !cards.is_exact_instance_of::<PyList>()
+        || indices.len() > n
+        || axes > 999
+        || fields > 999
+    {
+        return Ok(None);
+    }
+    let strip = selection.is_none();
+    let mut rows = vec![0usize; n];
+    if let Some(positions) = selection {
+        for at in positions {
+            if at >= n || rows[at] == REMOVED {
+                return Ok(None);
+            }
+            rows[at] = REMOVED;
+        }
+    }
+    let keyword = pyo3::intern!(py, "_keyword");
+    let field = pyo3::intern!(py, "_field_specifier");
+    let mut groups = Vec::with_capacity(indices.len());
+    let mut original = Vec::with_capacity(n);
+    let mut seen = vec![false; n];
+    for (key, value) in indices.iter() {
+        let (Ok(s), Ok(items)) = (
+            key.cast_exact::<PyString>(),
+            value.cast_into_exact::<PyList>(),
+        ) else {
+            return Ok(None);
+        };
+        let Ok(name) = s.to_str() else {
+            return Ok(None);
+        };
+        if !normalized(name) || items.is_empty() || items.len() > n - original.len() {
+            return Ok(None);
+        }
+        let start = original.len();
+        for position in items.iter() {
+            let Ok(num) = position.cast_exact::<PyInt>() else {
+                return Ok(None);
+            };
+            let Ok(i) = num.extract::<usize>() else {
+                return Ok(None);
+            };
+            if i >= n || seen[i] || (original.len() > start && i <= original[original.len() - 1]) {
+                return Ok(None);
+            }
+            let card = cards.get_item(i)?;
+            if !card.get_type().is(kind) {
+                return Ok(None);
+            }
+            let Ok(actual) = card.getattr(keyword) else {
+                return Ok(None);
+            };
+            if !actual
+                .cast_exact::<PyString>()
+                .is_ok_and(|v| v.to_str().is_ok_and(|x| x == name))
+                || !card.getattr(field).is_ok_and(|v| v.is_none())
+            {
+                return Ok(None);
+            }
+            seen[i] = true;
+            original.push(i);
+        }
+        if strip && structural(name, axes, fields) {
+            rows[original[start]] = REMOVED;
+        }
+        groups.push((key, items, start..original.len()));
+    }
+    if original.len() != n {
+        return Ok(None);
+    }
+    let keep = rank(&mut rows);
+    if keep == n {
+        return Ok(Some(0));
+    }
+    let survivors = PyList::empty(py);
+    for (card, &to) in cards.iter().zip(&rows) {
+        if to != REMOVED {
+            survivors.append(card)?;
+        }
+    }
+    let mut edits = Vec::with_capacity(groups.len());
+    for (key, items, range) in groups {
+        let old = &original[range];
+        if rows[*old.last().unwrap()] == *old.last().unwrap() {
+            continue;
+        }
+        let mut shifted = Vec::new();
+        for &i in old {
+            if rows[i] != REMOVED {
+                shifted.push(rows[i]);
+            }
+        }
+        let replacement = if shifted.is_empty() {
+            None
+        } else {
+            Some(PyList::new(py, shifted)?)
+        };
+        edits.push((key, items, replacement));
+    }
+    for (key, items, replace) in edits {
+        if let Some(new) = replace {
+            items.set_slice(0, items.len(), &new)?;
+        } else {
+            items.del_slice(0, items.len())?;
+            indices.del_item(key)?;
+        }
+    }
+    cards.set_slice(0, n, &survivors)?;
+    Ok(Some(n - keep))
+}
+
+#[cfg(test)]
+mod compaction_tests {
+    use super::*;
+    #[test]
+    fn first_match_names() {
+        for fields in [0, 1, 2, 98, 99, 100, 998, 999] {
+            for n in 0..=1000 {
+                for base in [
+                    "TFORM", "TSCAL", "TZERO", "TNULL", "TTYPE", "TUNIT", "TDISP", "TDIM", "THEAP",
+                    "TBCOL",
+                ] {
+                    assert_eq!(
+                        structural(&format!("{base}{n}"), 2, fields),
+                        n > 0 && n <= fields
+                    );
+                    assert!(!structural(&format!("{base}0{n}"), 2, fields));
+                }
+                assert_eq!(
+                    structural(&format!("NAXIS{n}"), 2, fields),
+                    n == 1 || n == 2
+                );
+            }
+        }
+        for name in [
+            "THEAP", "TDIM", "TTYPE", "NAXIS-1", "TTYPE+1", "BUNIT", "TCTYP1", "TFORM1A",
+        ] {
+            assert!(!structural(name, 999, 999));
+        }
+    }
+    #[test]
+    fn all_small_removals() {
+        for len in 0..=15 {
+            for pattern in 0..(1u32 << len) {
+                let mut rows: Vec<_> = (0..len)
+                    .map(|i| if (pattern >> i) & 1 == 1 { REMOVED } else { 0 })
+                    .collect();
+                let count = rank(&mut rows);
+                assert_eq!(count, len - pattern.count_ones() as usize);
+                for (i, &r) in rows.iter().enumerate() {
+                    let deleted = (pattern & ((1 << i) - 1)).count_ones() as usize;
+                    assert_eq!(
+                        r,
+                        if (pattern >> i) & 1 == 1 {
+                            REMOVED
+                        } else {
+                            i - deleted
+                        }
+                    );
+                }
+            }
+        }
+    }
+}
