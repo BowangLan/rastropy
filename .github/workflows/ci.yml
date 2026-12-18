@@ -623,7 +623,7 @@ jobs:
           uv sync --locked --project "$study/consumer" --python 3.12.16
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_grid.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_flux.py tests/test_gammapy_joint.py tests/test_gammapy_models.py tests/test_gammapy_batch.py tests/test_gammapy_regions.py
+          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_grid.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_flux.py tests/test_gammapy_joint.py tests/test_gammapy_models.py tests/test_gammapy_batch.py tests/test_gammapy_regions.py tests/test_gammapy_maps.py
           fit=docs/benchmarks/development317
           python_fit="$study/consumer/.venv/bin/python"
           "$python_fit" -B examples/gammapy_flux.py

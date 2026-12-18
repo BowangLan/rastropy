@@ -97,6 +97,21 @@ def _standard():
     )
 
 
+def _plain_intact(kinds):
+    return all(
+        t.__new__ is object.__new__
+        and t.__getattribute__ is object.__getattribute__
+        and t.__reduce__ is object.__reduce__
+        and t.__reduce_ex__ is object.__reduce_ex__
+        and t.__getstate__ is object.__getstate__
+        and not hasattr(t, "__getnewargs__")
+        and not hasattr(t, "__getnewargs_ex__")
+        and not hasattr(t, "__setstate__")
+        and not hasattr(t, "__deepcopy__")
+        for t in kinds
+    )
+
+
 def _intact():
     return (
         all(getattr(obj, name, None) is value for obj, name, value in _BINDINGS)
@@ -106,18 +121,7 @@ def _intact():
         )
         and all(_DISPATCH.get(t) is fn for t, fn in _CONTAINERS.items())
         and all(t not in _DISPATCH and t not in copy.dispatch_table for t in _TYPES)
-        and all(
-            t.__new__ is object.__new__
-            and t.__getattribute__ is object.__getattribute__
-            and t.__reduce__ is object.__reduce__
-            and t.__reduce_ex__ is object.__reduce_ex__
-            and t.__getstate__ is object.__getstate__
-            and not hasattr(t, "__getnewargs__")
-            and not hasattr(t, "__getnewargs_ex__")
-            and not hasattr(t, "__setstate__")
-            and not hasattr(t, "__deepcopy__")
-            for t in _PLAIN
-        )
+        and _plain_intact(_PLAIN)
         and all(
             t.__new__ is dict.__new__
             and not hasattr(t, "__setstate__")

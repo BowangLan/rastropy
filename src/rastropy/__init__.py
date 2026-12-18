@@ -623,13 +623,18 @@ def accelerate_gammapy_covariance(*, shared_model=False):
     return scope(shared_model=shared_model)
 
 
-def accelerate_gammapy_regions():
+def accelerate_gammapy_regions(*, maps=False):
     """Copy celestial circles and their coordinate caches during Gammapy 2.2 slices.
 
     Use on the main thread with standard Astropy, regions and copy protocols.
     Give the scope exclusive access to the map geometry and its nested state.
+    Set maps=True to include ordinary RegionNDMap copies with numeric axes.
+    Use unmodified copy protocols and no callbacks that inspect the memo.
     """
-    from ._gammapy_regions import scope
+    if maps:
+        from ._gammapy_maps import scope
+    else:
+        from ._gammapy_regions import scope
 
     return scope()
 

@@ -2,6 +2,7 @@
 //! Validate the whole graph before invoking any Python copy operation.
 //! Nodes are numbered by identity in postorder, never by equality.
 
+use numpy::{PyUntypedArray, PyUntypedArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PySet, PyString, PyTuple, PyType};
 use std::collections::HashMap;
@@ -43,6 +44,7 @@ struct Plan<'a, 'py> {
     default: &'a Obj<'py>,
     operators: &'a Bound<'py, PyTuple>,
     abc: &'a Obj<'py>,
+    map_arrays: Option<&'a Bound<'py, PyTuple>>,
     seen: HashMap<usize, usize>,
     ops: Vec<Op<'py>>,
 }
@@ -166,6 +168,31 @@ impl<'py> Plan<'_, 'py> {
                 return Ok(None);
             };
             Op::Plain(t, i)
+        } else if self.map_arrays.is_some_and(|types| member(&t, types)) {
+            // Rank zero or one makes ndarray.copy() and deepcopy's order=K
+            // equivalent. Neither can recurse into a numeric element. All
+            // reads (including strided/unaligned inputs) stay in NumPy.
+            let array = x.cast::<PyUntypedArray>()?;
+            if array.ndim() > 1
+                || array.len() > MAX_NODES
+                || !(array.dtype().is(numpy::dtype::<f64>(x.py()))
+                    || array.dtype().is(numpy::dtype::<f32>(x.py())))
+            {
+                return Ok(None);
+            }
+            if !x.is_exact_instance_of::<PyUntypedArray>() {
+                let attrs = state(&x)?;
+                if attrs.len() != 1
+                    || !attrs.iter().all(|(k, v)| {
+                        k.cast_exact::<PyString>()
+                            .is_ok_and(|key| key.to_string_lossy() == "_unit")
+                            && member(&v.get_type(), self.units)
+                    })
+                {
+                    return Ok(None);
+                }
+            }
+            Op::Array(x)
         } else if member(&t, self.angles) {
             // Quantity.__deepcopy__ calls self.copy(). Astropy retains the unit
             // and longitude wrap angle through its normal array finalizer.
@@ -225,6 +252,16 @@ impl<'py> Plan<'_, 'py> {
             };
             copies.push(value);
         }
+        if self.map_arrays.is_some() {
+            // The owning geometry keeps every source alive. Continue with
+            // Python's deepcopy in this memo so aliases across the prefix
+            // and the ordinary WCS copy resolve to the very same objects.
+            let memo = PyDict::new(py);
+            for (&source, &i) in &self.seen {
+                memo.set_item(source, &copies[i])?;
+            }
+            return Ok(Some(memo.into_any()));
+        }
         Ok(copies.pop())
     }
 }
@@ -241,10 +278,12 @@ type Kinds<'py> = (
 );
 
 #[pyfunction]
+#[pyo3(signature = (root, kinds, *, map_arrays=None))]
 pub fn region_copy<'py>(
     py: Python<'py>,
     root: Obj<'py>,
     kinds: &Bound<'py, PyTuple>,
+    map_arrays: Option<&Bound<'py, PyTuple>>,
 ) -> PyResult<Option<Obj<'py>>> {
     let (plain, angles, units, meta, default, operators, abc, new): Kinds<'py> = kinds.extract()?;
     let mut plan = Plan {
@@ -255,10 +294,21 @@ pub fn region_copy<'py>(
         default: &default,
         operators: &operators,
         abc: &abc,
+        map_arrays,
         seen: HashMap::new(),
         ops: Vec::new(),
     };
-    if !member(&root.get_type(), &plain) || plan.visit(root, 0)?.is_none() {
+    if map_arrays.is_some() {
+        let parts = root.cast_exact::<PyTuple>()?;
+        if parts.len() != 3 {
+            return Ok(None);
+        }
+        for part in parts.iter() {
+            if plan.visit(part, 0)?.is_none() {
+                return Ok(None);
+            }
+        }
+    } else if !member(&root.get_type(), &plain) || plan.visit(root, 0)?.is_none() {
         return Ok(None);
     }
     plan.execute(py, &new)
