@@ -161,7 +161,7 @@ def accelerate_frame_copies():
 
 
 def accelerate_column_sort():
-    """Use stable numeric Column.argsort on original Astropy tables and indices."""
+    """Use stable numeric and byte string ordering on Astropy tables and indices."""
     from .table._order import scope
 
     return scope()

@@ -1,4 +1,4 @@
-"""Stable numeric Column permutations and single-key index construction."""
+"""Stable numeric and byte string Column permutations and single-key index construction."""
 
 import threading
 from contextlib import contextmanager
@@ -21,6 +21,7 @@ _COLUMN = np.ndarray.argsort
 _TABLE = Table.argsort
 _ADD = Table.add_index
 _KERNEL = getattr(_native, "index_order", None)
+_BYTE_KERNEL = getattr(_native, "index_byte_order", None)
 _CONTEXT = ContextVar("rastropy_column_sort", default=None)
 _MIN = 4096
 _MAX = 32_000_000
@@ -70,15 +71,43 @@ def _stable(options):
     )
 
 
+def _byte_order(col):
+    if not (
+        type(_BYTE_KERNEL) is BuiltinFunctionType
+        and _BYTE_KERNEL.__self__ is _native
+        and _BYTE_KERNEL.__name__ == "index_byte_order"
+        and getattr(_native, "index_byte_order", None) is _BYTE_KERNEL
+        and 1 <= col.itemsize <= 64
+        and col.itemsize <= col.strides[0] <= 4096
+        and _lookup._plain(col, "S", strided=True)
+    ):
+        return None
+    # Expand just the last axis for packed names. For S1 the new axis
+    # would retain a zero stride, so normalize that case separately.
+    array = col.view(np.ndarray)
+    if col.itemsize == 1:
+        keys = np.ascontiguousarray(array.view(np.uint8)).reshape(-1, 1)
+    else:
+        keys = array[:, None].view(np.uint8)
+    result = np.zeros_like(col, dtype=np.intp, order="C", subok=True)
+    if not _BYTE_KERNEL(keys, result.view(np.ndarray)):
+        return None  # discard a partial permutation, original input untouched
+    record_dispatch("column.argsort", "rust", "bytes")
+    return result
+
+
 def _attempt(col):
     if (
         type(col) is not Column
         or col.ndim != 1
         or not _MIN <= len(col) <= _MAX
         or not _ready()
-        or not _lookup._plain(col, "iuf")
         or "argsort" in vars(col)
     ):
+        return None
+    if col.dtype.kind == "S":
+        return _byte_order(col)
+    if not _lookup._plain(col, "iuf"):
         return None
     array = col.view(np.ndarray)
     width = 0

@@ -399,7 +399,7 @@ class Table(_REFERENCE_TABLE):
         return _lookup.TableLocIndices(self)
 
     def argsort(self, keys=None, kind=None, reverse=False):
-        """Return Astropy's row permutation, accelerating ordinary numeric records."""
+        """Return Astropy's row permutation, accelerating eligible numeric and byte keys."""
         if type(self) in (Table, QTable):
             result = _order.single(self, keys, kind, reverse)
             if result is not None:

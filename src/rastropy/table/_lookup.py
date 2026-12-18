@@ -71,7 +71,7 @@ def _ready():
     )
 
 
-def _plain(column, kinds="iu"):
+def _plain(column, kinds="iu", *, strided=False):
     if type(column) is not Column:
         return False
     state = vars(column)
@@ -82,7 +82,7 @@ def _plain(column, kinds="iu"):
         and column.dtype.kind in kinds
         and column.dtype.metadata is None
         and column.flags.aligned
-        and column.flags.c_contiguous
+        and (strided or column.flags.c_contiguous)
         and type(state.get("indices")) is list
         and not state["indices"]
         and ("_meta" not in state or (type(state["_meta"]) is dict and not state["_meta"]))

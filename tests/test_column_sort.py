@@ -624,3 +624,108 @@ def test_cooperative_subclass_keeps_next_descriptor():
     with r.accelerate_column_sort():
         assert x.argsort(kind="stable") == ref
         assert Custom.argsort is Alternate.argsort
+
+
+def byte_column(n=4096, width=19, gap=56, seed=319, shuffle=False):
+    rng = np.random.default_rng(seed)
+    # Generate arbitrary bytes, including embedded NULs and high bytes.
+    a = np.frombuffer(rng.bytes(n * width), dtype=f"S{width}").copy()
+    if width >= 3:
+        a[:10] = [b"a\0z", b"a", b"", b"a\0\xff", b"a\0\x01"] * 2
+    if not shuffle:
+        a.sort(kind="stable")
+        for i in range(0, n - 4, 47):
+            a[i : i + 4] = a[i : i + 4][::-1]
+    packed = np.zeros((n, width + gap), np.uint8)
+    packed[:, gap:] = a.view("u1").reshape(n, width)
+    return Column(packed[:, gap:].view(a.dtype)[:, 0], name="key", copy=False)
+
+
+@pytest.mark.parametrize("width,gap", [(1, 0), (1, 6), (3, 4093), (8, 2), (19, 56), (64, 0)])
+@pytest.mark.parametrize("form", ["stable", "flag", "readonly", "numpy"])
+def test_byte_order_storage_and_padding(width, gap, form):
+    a, b = (byte_column(width=width, gap=gap) for _ in range(2))
+    if form == "readonly":
+        a.flags.writeable = b.flags.writeable = False
+
+    def sort(col):
+        if form == "flag":
+            return col.argsort(axis=0, stable=True)
+        if form == "numpy":
+            return np.argsort(col, kind="mergesort")
+        return col.argsort(kind="stable")
+
+    expected = sort(a)
+    with r.accelerate_column_sort(), r.capture_dispatch() as calls:
+        actual = sort(b)
+    assert calls == {("column.argsort", "rust", "bytes"): 1}
+    assert signature(actual) == signature(expected)
+    assert signature(a) == signature(b)
+    assert actual.base is None and not np.shares_memory(actual, b)
+    actual[0] = -1
+    assert signature(a) == signature(b)
+
+
+@pytest.mark.parametrize("cls", [Table, QTable, rt.Table, rt.QTable])
+@pytest.mark.parametrize("unique", [True, False])
+@pytest.mark.parametrize("shuffle", [True, False])
+def test_byte_index_after_edits_and_failed_insert(cls, unique, shuffle):
+    a = np.array([f"J{i:08d}" for i in range(4100)], dtype="S19")
+    a[2:8] = a[2:8][::-1]
+    if not unique:
+        a = np.repeat(a, 2)
+    if shuffle:
+        np.random.default_rng(20).shuffle(a)
+
+    def run(kind, scope):
+        raw = np.zeros(len(a), dtype=[("visit", ">i8"), ("name", "S19")])
+        raw["name"], raw["visit"] = a, np.arange(len(a))
+        t = kind(raw, copy=False)
+        with scope(), r.capture_dispatch() as calls:
+            assert t.add_index("name", unique=unique) is None
+        states = [index_state(t)]
+        assert t.indices[0] is t["name"].indices[0]
+        assert not np.shares_memory(t.indices[0].index.data.cols[0], t["name"])
+        states.append(event(lambda: t.loc_indices[a[::117]]))
+        states.append(event(lambda: t.loc_indices[b"unknown"]))
+        states.append(event(lambda: t.add_row([700, a[10]])))
+        states.append(index_state(t))
+        # Astropy 7.2.4 compares decoded scalar strings to raw bytes
+        # during replacement. Preserve the exception and post-error state.
+        states.append(event(lambda: t["name"].__setitem__(3, b"ABC")))
+        states.append(index_state(t))
+        t.remove_row(12)
+        states.append(index_state(t))
+        with t.index_mode("freeze"):
+            t["name"][4] = b"DEF"
+        states.append(event(lambda: t.loc_indices[[b"ABC", b"DEF"]]))
+        states.append(index_state(t))
+        t.remove_indices("name")
+        states.append(index_state(t))
+        return states, calls
+
+    expected, _ = run(QTable if issubclass(cls, QTable) else Table, nullcontext)
+    actual, calls = run(cls, r.accelerate_column_sort if cls in (Table, QTable) else nullcontext)
+    assert hits(calls) == int(not shuffle)
+    assert actual == expected
+
+
+@pytest.mark.parametrize("kind", ["small", "wide", "stride", "negative", "random", "meta", "quick"])
+def test_byte_order_declines(kind):
+    def run(scope):
+        c = byte_column(
+            n=4095 if kind == "small" else 4096,
+            width=65 if kind == "wide" else 19,
+            gap=4078 if kind == "stride" else 4,
+            shuffle=kind == "random",
+        )
+        if kind == "negative":
+            c = c[::-1]
+        if kind == "meta":
+            c.meta["nested"] = [1, 2]
+        with scope(), r.capture_dispatch() as calls:
+            result = c.argsort(kind="quicksort" if kind == "quick" else "stable")
+        assert not calls
+        return signature(c), signature(result)
+
+    assert run(nullcontext) == run(r.accelerate_column_sort)

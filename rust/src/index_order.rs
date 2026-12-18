@@ -1,9 +1,10 @@
-//! Stable positions for ordinary numeric columns, with no cached table state.
+//! Stable positions for numeric and fixed-width byte columns, with no cached table state.
 //! Keep Python's Column allocation and finalization separate from the permutation.
 
 use crate::table::compact_run_starts;
 use numpy::{
-    PyArray1, PyArrayDescrMethods, PyArrayMethods, PyReadonlyArray1, PyUntypedArrayMethods,
+    PyArray1, PyArrayDescrMethods, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2,
+    PyUntypedArrayMethods,
 };
 use pyo3::{exceptions::PyValueError, prelude::*};
 
@@ -171,9 +172,118 @@ pub fn index_order<'py>(
     )))
 }
 
+// Only move a row past strictly greater keys. Bound the work on arbitrary
+// input by charging one shift per row plus a small allowance for early ties.
+// The caller discards this private scratch buffer on a decline.
+fn byte_order(keys: numpy::ndarray::ArrayView2<'_, u8>, out: &mut [i64]) -> bool {
+    let mut shifts = 0;
+    for (i, key) in keys.outer_iter().enumerate() {
+        let key = key.as_slice().unwrap(); // unit inner stride checked at entry
+        let mut pos = i;
+        while pos > 0 {
+            let prev = out[pos - 1];
+            if keys.row(prev as usize).as_slice().unwrap() <= key {
+                break;
+            }
+            shifts += 1;
+            if shifts > i + 64 {
+                return false;
+            }
+            out[pos] = prev;
+            pos -= 1;
+        }
+        out[pos] = i as i64;
+    }
+    true
+}
+
+#[pyfunction]
+pub fn index_byte_order<'py>(
+    keys: PyReadonlyArray2<'py, u8>,
+    output: &Bound<'py, PyArray1<i64>>,
+) -> PyResult<bool> {
+    let n = keys.shape()[0];
+    let width = keys.shape()[1];
+    let stride = keys.strides()[0];
+    if !(1..=MAX_ROWS).contains(&n)
+        || !(1..=64).contains(&width)
+        || !(width as isize..=4096).contains(&stride)
+        || keys.strides()[1] != 1
+        || output.len() != n
+    {
+        return Ok(false);
+    }
+    if !output.is_c_contiguous()
+        || output.dtype().is_native_byteorder() != Some(true)
+        || output.data().align_offset(std::mem::align_of::<i64>()) != 0
+    {
+        return Err(PyValueError::new_err(
+            "expected aligned contiguous native index output",
+        ));
+    }
+    // Include gaps between fields in the overlap check. Distinct buffer
+    // owners can expose the same allocation to NumPy.
+    let start = keys.data() as usize;
+    let dest = output.data() as usize;
+    let Some(span) = n
+        .checked_mul(stride as usize)
+        .filter(|&v| v <= isize::MAX as usize)
+    else {
+        return Ok(false);
+    };
+    if dest < start.saturating_add(span - stride as usize + width)
+        && start < dest.saturating_add(n * std::mem::size_of::<i64>())
+    {
+        return Err(PyValueError::new_err("overlapping index arrays"));
+    }
+    let mut result = output.try_readwrite()?;
+    Ok(byte_order(keys.as_array(), result.as_slice_mut()?))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stable_bytes_exhaustive() {
+        use numpy::ndarray::Array2;
+        // Three prefix-related keys with padding, embedded zero and high bit.
+        let alphabet = [[0, 0, 0], [0, 0, 255], [128, 0, 0]];
+        for n in 1..=9 {
+            for mut v in 0..3usize.pow(n as u32) {
+                let mut data = Array2::zeros((n, 3));
+                for mut row in data.outer_iter_mut() {
+                    row.as_slice_mut()
+                        .unwrap()
+                        .copy_from_slice(&alphabet[v % 3]);
+                    v /= 3;
+                }
+                let mut out = vec![-1; n];
+                assert!(byte_order(data.view(), &mut out));
+                let mut expected: Vec<_> = (0..n as i64).collect();
+                expected.sort_by_key(|&i| [data[(i as usize, 0)], data[(i as usize, 2)]]);
+                assert_eq!(out, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn byte_shift_limit() {
+        use numpy::ndarray::Array2;
+        for extra in [0, 1] {
+            // Twelve reversed rows require 66 shifts. Inserting row
+            // 12 past ten more equals its budget. Eleven exceeds it.
+            let mut a: Vec<_> = (1u8..=12).rev().collect();
+            a.push(2 - extra);
+            let data = Array2::from_shape_vec((a.len(), 1), a).unwrap();
+            assert_eq!(
+                byte_order(data.view(), &mut vec![0; data.nrows()]),
+                extra == 0
+            );
+        }
+        let data = Array2::from_shape_fn((1000, 1), |(i, _)| (255 - i % 256) as u8);
+        assert!(!byte_order(data.view(), &mut vec![0; data.nrows()]));
+    }
 
     fn check(keys: &[i64]) -> &'static str {
         let mut actual = vec![-1; keys.len()];

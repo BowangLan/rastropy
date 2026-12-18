@@ -261,6 +261,7 @@ def native_cases():
         (_native.time_index_bounds, [jd1, jd2, np.column_stack((jd1, jd2))]),
         (_native.time_index_ordered, [jd1, jd2]),
         (_native.index_order, [ids, np.zeros_like(ids), 0]),
+        (_native.index_byte_order, [np.zeros((len(ids), 3), "u1"), np.zeros_like(ids)]),
         (_native.delta_objects, [jd1, jd2]),
         (_native.delta_fields, [np.full(256, dt.timedelta(seconds=1))]),
         (_native.time_objects, [*calendar[:3], np.column_stack(calendar[3:]), True]),
@@ -840,6 +841,7 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
                     _native.fits_decode,
                     _native.fits_pixels,
                     _native.index_order,
+                    _native.index_byte_order,
                 )
             )
             or (i == 4 and function in (_native.cartesian_rows, _native.spherical_rows))
@@ -938,3 +940,20 @@ def test_composite_grouping_empty_has_exact_intp_output(key_count):
     order, boundaries = _native.table_group_indices_multi(np.empty((key_count, 0), dtype=np.uint64))
     assert order.shape == boundaries.shape == (0,)
     assert order.dtype == boundaries.dtype == np.dtype(np.intp)
+
+
+def test_index_byte_order_declines_bad_layouts_and_rejects_overlap():
+    kernel = _native.index_byte_order
+    raw = np.zeros((100, 16), "u1")
+    out = np.full(100, -1, "i8")
+    for bad in (raw[::-1], raw[:, ::2], raw[:, :0], np.broadcast_to(raw[:1], raw.shape)):
+        assert kernel(bad, out) is False
+    assert kernel(raw, out[:99]) is False
+    with pytest.raises((ValueError, TypeError)):
+        kernel(raw, out.astype(">i8"))
+    with pytest.raises(ValueError, match="overlapping"):
+        kernel(raw[:, 8:], raw.view("i8").ravel()[:100])
+    out.flags.writeable = False
+    with pytest.raises((ValueError, TypeError, RuntimeError)):
+        kernel(raw, out)
+    assert (out == -1).all()
