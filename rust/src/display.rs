@@ -159,11 +159,13 @@ fn index(x: f64, n: usize) -> usize {
 }
 
 #[pyfunction]
+#[pyo3(signature = (values, lut, byte_output, bounds=None))]
 pub(crate) fn display_colors<'py>(
     py: Python<'py>,
     values: PyReadonlyArray2<'py, f64>,
     lut: PyReadonlyArray2<'py, u8>,
     byte_output: bool,
+    bounds: Option<[f64; 2]>,
 ) -> PyResult<Option<Py<PyAny>>> {
     use numpy::PyArrayDescrMethods;
     if !values.is_c_contiguous()
@@ -183,6 +185,11 @@ pub(crate) fn display_colors<'py>(
     if !short_stack_fp_supported() {
         return Ok(None);
     }
+    if let Some([low, span]) = bounds {
+        if !low.is_finite() || low.abs() > 1e100 || !(1e-100..=1e100).contains(&span) {
+            return Ok(None);
+        }
+    }
     let n = rows - 3;
     let src = values.as_slice()?;
     let mut bad = false;
@@ -200,8 +207,16 @@ pub(crate) fn display_colors<'py>(
             {
                 let mut output = dst.try_readwrite()?;
                 let pixels = output.as_slice_mut()?.chunks_exact_mut(4);
-                for (color, &value) in pixels.zip(src) {
-                    color.copy_from_slice(&table[index(value, n)]);
+                if let Some([low, span]) = bounds {
+                    // Match Normalize's two separate in-place ufuncs. Multiplying by
+                    // the reciprocal can move a sample to the next palette entry.
+                    for (color, &value) in pixels.zip(src) {
+                        color.copy_from_slice(&table[index((value - low) / span, n)]);
+                    }
+                } else {
+                    for (color, &value) in pixels.zip(src) {
+                        color.copy_from_slice(&table[index(value, n)]);
+                    }
                 }
             }
             Ok(Some(dst.into_any().unbind()))

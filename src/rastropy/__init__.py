@@ -716,15 +716,17 @@ def accelerate_plot_legends():
     return scope()
 
 
-def accelerate_image_rendering():
+def accelerate_image_rendering(*, fused=False):
     """Accelerate linear and square-root image normalization and color lookup.
 
     Use with the pinned Matplotlib stack on the main thread. Covers eligible
     two-dimensional ImageNormalize and Matplotlib colormap calls in the scope.
+    Set fused=True to also combine Matplotlib's plain linear Normalize and
+    color lookup on finite unmasked float64 images with a ready palette.
     """
     from ._image_rendering import scope
 
-    return scope()
+    return scope(fused=fused)
 
 
 def accelerate_image_limits():

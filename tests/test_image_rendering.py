@@ -261,3 +261,56 @@ def test_encoded_figure(dpi):
     with rt.capture_dispatch() as counts, rt.accelerate_image_rendering():
         assert draw() == expected
     assert counts
+
+
+def _colorizer(n=256, lo=0.0, hi=1.0, name="viridis"):
+    from matplotlib.colorizer import Colorizer
+    from matplotlib.colors import Normalize
+
+    palette = (
+        mpl.colormaps[name]
+        .resampled(n)
+        .with_extremes(under="red", over="green", bad=(0.1, 0.5, 0.7, 0.25))
+    )
+    palette.get_bad()
+    return Colorizer(cmap=palette, norm=Normalize(lo, hi))
+
+
+def _compare_colors(c, x, **kw):
+    expected = observe(c.to_rgba, x, **kw)
+    with rt.capture_dispatch() as calls, rt.accelerate_image_rendering(fused=True):
+        assert observe(c.to_rgba, x, **kw) == expected
+    return calls
+
+
+@pytest.mark.parametrize("n", [1, 3, 255, 256, 257, 65536])
+@pytest.mark.parametrize("lo,hi", [(-13.5, 17.75), (600.0, 800.0), (0.0, 1.0), (-1e-101, 1e-100)])
+@pytest.mark.parametrize("byte", [True, False])
+@pytest.mark.parametrize("name", ["viridis", "coolwarm"])
+def test_fused_colors(n, lo, hi, byte, name):
+    c = _colorizer(n, lo, hi, name)
+    edges = lo + np.arange(n + 1) / n * (hi - lo)
+    x = np.concatenate(
+        [
+            np.nextafter(edges, -np.inf),
+            edges,
+            np.nextafter(edges, np.inf),
+            [-1e150, 1e150, -0.0, 0.0, np.finfo(float).tiny],
+        ]
+    )
+    x = np.resize(x, (max(64, (len(x) + 63) // 64), 64))
+    if name == "viridis":
+        x = np.ma.asarray(x)
+    x.flags.writeable = False
+    raw = x.tobytes()
+    assert _compare_colors(c, x, bytes=byte) == {
+        ("matplotlib.Colorizer.to_rgba", "rust", "bytes" if byte else "float"): 1
+    }
+    assert x.tobytes() == raw and not x.flags.writeable
+
+
+def test_fused_invalid_native_bounds():
+    x = np.zeros((64, 64))
+    lut = np.zeros((4, 32), np.uint8)
+    for low, span in ((np.nan, 1), (1, np.inf), (0, -1), (0, 0), (0, 1e-101), (1e101, 1)):
+        assert display._PAINT(x, lut, False, [low, span]) is None

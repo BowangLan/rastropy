@@ -37,6 +37,8 @@ _FILES = (
 _METHODS = (
     (_NORMALIZE, mpl_normalize, "ImageNormalize.__call__"),
     (_COLORS, colors, "Colormap.__call__"),
+    (colors.Normalize.__call__, colors, "Normalize.__call__"),
+    (colors.Normalize.process_value, colors, "Normalize.process_value"),
     (_LINEAR.__call__, stretch, "LinearStretch.__call__"),
     (_SQRT.__call__, stretch, "SqrtStretch.__call__"),
     (_NORM._set_limits, mpl_normalize, "ImageNormalize._set_limits"),
@@ -46,13 +48,14 @@ _CODES = tuple(getattr(f, "__code__", None) for f, _, _ in _METHODS)
 _BINDINGS = tuple(
     (owner, k, getattr(owner, k))
     for owner, keys in (
+        (colors.Normalize, ("__call__", "process_value", "clip", "vmin", "vmax")),
         (_LINEAR, ("__call__",)),
         (_SQRT, ("__call__",)),
         (_NORM, ("_set_limits", "vmin", "vmax", "clip")),
         (_MAPS[0], ("_get_rgba_and_mask", "_ensure_inited", "_init")),
         (_MAPS[1], ("_get_rgba_and_mask", "_ensure_inited", "_init")),
         (np, ("array", "subtract", "true_divide", "clip", "sqrt", "multiply")),
-        (np.ma, ("array", "is_masked", "MaskedArray")),
+        (np.ma, ("array", "is_masked", "MaskedArray", "asarray", "getmask")),
         (np.ma.MaskedArray, ("filled", "mask", "data")),
         (stretch, ("_prepare",)),
     )
@@ -157,7 +160,7 @@ def _scale(obj, x, clip=None, invalid=None):
     return np.ma.array(data, mask=mask)
 
 
-def _paint(obj, x, alpha=None, bytes=False):
+def _paint(obj, x, alpha=None, bytes=False, *, bounds=None):
     if (
         type(obj) not in _MAPS
         or alpha is not None
@@ -188,17 +191,102 @@ def _paint(obj, x, alpha=None, bytes=False):
         if not (np.all(lut >= 0.0) and np.all(lut <= 1.0)):
             return None
         lut = (lut * 255).astype(np.uint8)
-    rgba = _PAINT(a, lut.view(np.uint8), bytes)
+    if bounds is None:
+        rgba = _PAINT(a, lut.view(np.uint8), bytes)
+    else:
+        rgba = _PAINT(a, lut.view(np.uint8), bytes, bounds)
     if rgba is None:
         return None
     if np.ma.is_masked(x):
         rgba[x.mask] = lut[-1]
-    record_dispatch("matplotlib.Colormap", "rust", "bytes" if bytes else "float")
+    method = "matplotlib.Colormap" if bounds is None else "matplotlib.Colorizer.to_rgba"
+    record_dispatch(method, "rust", "bytes" if bytes else "float")
     return rgba
 
 
+def _linear(obj, x, alpha=None, bytes=False, norm=True):
+    if norm is not True or alpha is not None or type(bytes) is not bool:
+        return None
+    if type(x) is not np.ndarray and (
+        type(x) is not np.ma.MaskedArray or x.mask is not np.ma.nomask
+    ):
+        return None
+    scale, palette = vars(obj).get("_norm"), vars(obj).get("_cmap")
+    if (
+        type(scale) is not colors.Normalize
+        or "process_value" in vars(scale)
+        or scale.clip is not False
+        or type(palette) not in _MAPS
+        or type(palette).__call__ is not _CMAP.__call__
+        or vars(palette).get("_isinit") is not True
+    ):
+        return None
+    lo, hi = scale.vmin, scale.vmax
+    if any(type(v) not in (float, np.float64) or not -1e100 <= v <= 1e100 for v in (lo, hi)):
+        return None
+    span = float(hi) - float(lo)
+    if not 1e-100 <= span <= 1e100:
+        return None
+    return _paint(palette, x, bytes=bytes, bounds=(lo, span))
+
+
 @contextmanager
-def scope():
+def _linear_scope(active, enabled):
+    # Older Matplotlib installations do not have Colorizer. Keep the original
+    # display scope usable independently of this additional entry point.
+    if not enabled or "bounds" not in (getattr(_PAINT, "__text_signature__", "") or ""):
+        yield
+        return
+    from matplotlib import colorizer
+
+    cls = colorizer.Colorizer
+    original = cls.to_rgba
+    try:
+        valid = hashlib.sha256(Path(colorizer.__file__).read_bytes()).hexdigest() == (
+            "f96873348d3e895b9cb46ef61d29fa0a19b2eb4f28d2ad890762d80b76b77868"
+        )
+    except (OSError, TypeError, AttributeError):
+        valid = False
+    if (
+        not valid
+        or type(original) is not FunctionType
+        or (
+            original.__globals__ is not vars(colorizer)
+            or original.__qualname__ != "Colorizer.to_rgba"
+        )
+    ):
+        yield
+        return
+    norm, cmap = cls.norm, cls.cmap
+    code = original.__code__
+
+    @wraps(original)
+    def convert(*args, **kw):
+        if (
+            len(args) == 2
+            and type(args[0]) is cls
+            and kw.keys() <= {"bytes", "norm", "alpha"}
+            and cls.to_rgba is convert
+            and original.__code__ is code
+            and active()
+            and cls.norm is norm
+            and cls.cmap is cmap
+        ):
+            result = _linear(*args, **kw)
+            if result is not None:
+                return result
+        return original(*args, **kw)
+
+    cls.to_rgba = convert
+    try:
+        yield
+    finally:
+        if cls.to_rgba is convert:
+            cls.to_rgba = original
+
+
+@contextmanager
+def scope(*, fused=False):
     if (
         threading.current_thread() is not threading.main_thread()
         or _OWNER.get() is not None
@@ -247,7 +335,8 @@ def scope():
     try:
         _NORM.__call__ = normalize
         _CMAP.__call__ = colors_for
-        yield
+        with _linear_scope(active, fused is True):
+            yield
     finally:
         _OWNER.reset(token)
         if _NORM.__call__ is normalize:
