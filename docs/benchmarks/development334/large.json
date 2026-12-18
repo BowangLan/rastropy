@@ -1,0 +1,698 @@
+{
+  "info": {
+    "cpus": [
+      0
+    ],
+    "model": "AMD EPYC 9V45 96-Core Processor",
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "python": "3.12.16",
+    "revision": "718fb2656f135fb3c535d7ed1e494efaf46b2723",
+    "environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "MPLBACKEND": "Agg",
+      "TZ": "UTC",
+      "SOURCE_DATE_EPOCH": "1483228800"
+    },
+    "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "job": "50304461505",
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "native": "9935e51d0a6456c4a150a00d9539723894b3055570ae033de0a7e70b1ea9386e",
+    "inputs": "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db",
+    "size": "large",
+    "rows": 105783,
+    "sources": {
+      ".github/workflows/sdss-rows.yml": "9f6e0fb8cc690965b35093e2ec1cef9f3f240065e4ab1cd81858d4bbb1b2b0cc",
+      "docs/benchmarks/development334/measure.py": "2bdfc9f8fca5b2c69d14a600f8b627b471bc724756440f28745db15c73c0e8bc",
+      "docs/benchmarks/development334/METHOD.md": "c09c9e451db53a07faad12fae0b60f3956b86a5aca78118f2050d8cf2339aa35",
+      "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+      "benchmarks/sky_search.py": "d9a6cd7d77614af4b8f7f2292fac572f99de968fed6d57c15d504455a156d61d",
+      "src/rastropy/__init__.py": "9a159ca923b8adab226102ffa867276980b919fd1fd7951edbcdc76aa89128eb",
+      "src/rastropy/table/__init__.py": "d0da00225988e839c53f347217831a6a493c88f94a13e7331c1d8bfc4100b5ec",
+      "src/rastropy/table/_rows.py": "d224a2b46ea396a92a9315e167ca2ef410dace29accf7aeaaf142a7582af3dbd",
+      "src/rastropy/_config.py": "f7b62f8aee4e53ce9d64e57b3dcf35917fe5dacf12aea0113b99a24786045fb8",
+      "rust/src/lib.rs": "eacd5f5ed47fca8ef33ffee7c75e7aa439e0b22ef2d832c30a0390b2d2c51891",
+      "rust/src/table_rows.rs": "c0081546bfb500add3b2a8b76772f0865147270678829159a4db50e9be866b72",
+      "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+      "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+      "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+      "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+    },
+    "source_fits": "3abf0d72c423b1f62e7b0f6769c4172e047b2868f77a53b0112d9e720d1c70a2"
+  },
+  "rounds": [
+    [
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            845004805,
+            844928340
+          ],
+          "fits job": [
+            963415886,
+            963335734
+          ],
+          "sequences": [
+            43499276,
+            43498576
+          ],
+          "dictionaries": [
+            92905974,
+            92905337
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 193096
+      },
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            846908171,
+            846788254
+          ],
+          "fits job": [
+            974390538,
+            974269215
+          ],
+          "sequences": [
+            41552135,
+            41552713
+          ],
+          "dictionaries": [
+            90942438,
+            90928268
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 198304
+      },
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            97258567,
+            97257020
+          ],
+          "fits job": [
+            224277697,
+            224273659
+          ],
+          "sequences": [
+            5661212,
+            5660435
+          ],
+          "dictionaries": [
+            7759802,
+            7759687
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {
+          "table.rows|rust|indexed rows": 1,
+          "table.rows|rust|sequences": 1,
+          "table.rows|rust|dictionaries": 1
+        },
+        "peak_kib": 198304
+      }
+    ],
+    [
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            776972877,
+            776845547
+          ],
+          "fits job": [
+            893999593,
+            893871140
+          ],
+          "sequences": [
+            41202127,
+            41185636
+          ],
+          "dictionaries": [
+            91485296,
+            91493411
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202144
+      },
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            775788394,
+            775730410
+          ],
+          "fits job": [
+            899306984,
+            899239736
+          ],
+          "sequences": [
+            42980394,
+            42951923
+          ],
+          "dictionaries": [
+            90725271,
+            90709211
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202144
+      },
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            39651974,
+            39652649
+          ],
+          "fits job": [
+            163553592,
+            163540189
+          ],
+          "sequences": [
+            5776146,
+            5775787
+          ],
+          "dictionaries": [
+            7580512,
+            7580560
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202144
+      }
+    ],
+    [
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            803857249,
+            803771615
+          ],
+          "fits job": [
+            936013945,
+            935926581
+          ],
+          "sequences": [
+            41589692,
+            41588977
+          ],
+          "dictionaries": [
+            90395538,
+            90395243
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202172
+      },
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            41618225,
+            41602088
+          ],
+          "fits job": [
+            161888046,
+            161870879
+          ],
+          "sequences": [
+            5507642,
+            5505925
+          ],
+          "dictionaries": [
+            7160289,
+            7160623
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202172
+      },
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            844019361,
+            843855428
+          ],
+          "fits job": [
+            975212537,
+            975046876
+          ],
+          "sequences": [
+            42228403,
+            42226969
+          ],
+          "dictionaries": [
+            88166822,
+            88149283
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202204
+      }
+    ],
+    [
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            782563552,
+            782502714
+          ],
+          "fits job": [
+            902305088,
+            902235937
+          ],
+          "sequences": [
+            43403212,
+            43385357
+          ],
+          "dictionaries": [
+            88536969,
+            88535789
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202216
+      },
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            827790368,
+            827691063
+          ],
+          "fits job": [
+            963505443,
+            963395404
+          ],
+          "sequences": [
+            46164799,
+            46163933
+          ],
+          "dictionaries": [
+            87747280,
+            87746571
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202216
+      },
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            43902734,
+            43902249
+          ],
+          "fits job": [
+            170568014,
+            170198123
+          ],
+          "sequences": [
+            5528483,
+            5527977
+          ],
+          "dictionaries": [
+            7348322,
+            7348683
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202216
+      }
+    ],
+    [
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            873450699,
+            869628075
+          ],
+          "fits job": [
+            1015606940,
+            1011684405
+          ],
+          "sequences": [
+            40757790,
+            40742724
+          ],
+          "dictionaries": [
+            88778523,
+            88776698
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202252
+      },
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            42511029,
+            42511153
+          ],
+          "fits job": [
+            177843247,
+            177830599
+          ],
+          "sequences": [
+            5312859,
+            5311955
+          ],
+          "dictionaries": [
+            7024845,
+            7024339
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202252
+      },
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            843363892,
+            843203086
+          ],
+          "fits job": [
+            978030427,
+            977867565
+          ],
+          "sequences": [
+            41920277,
+            41920222
+          ],
+          "dictionaries": [
+            90094939,
+            90093693
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202268
+      }
+    ],
+    [
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            35669116,
+            35669656
+          ],
+          "fits job": [
+            167651243,
+            167638063
+          ],
+          "sequences": [
+            5601272,
+            5599835
+          ],
+          "dictionaries": [
+            7425828,
+            7425268
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202268
+      },
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            909023599,
+            908242301
+          ],
+          "fits job": [
+            1039766000,
+            1038969696
+          ],
+          "sequences": [
+            40859760,
+            40858397
+          ],
+          "dictionaries": [
+            87658411,
+            87625572
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202368
+      },
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            863082169,
+            862977038
+          ],
+          "fits job": [
+            991699270,
+            991577058
+          ],
+          "sequences": [
+            41743962,
+            41742727
+          ],
+          "dictionaries": [
+            94798700,
+            94798001
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202368
+      }
+    ],
+    [
+      {
+        "arm": "rust",
+        "ns": {
+          "indexed rows": [
+            46409555,
+            46408308
+          ],
+          "fits job": [
+            186671737,
+            186669096
+          ],
+          "sequences": [
+            5861263,
+            5861274
+          ],
+          "dictionaries": [
+            7675405,
+            7674780
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202368
+      },
+      {
+        "arm": "repeat",
+        "ns": {
+          "indexed rows": [
+            789310993,
+            789025037
+          ],
+          "fits job": [
+            929789571,
+            929401609
+          ],
+          "sequences": [
+            44049422,
+            44049489
+          ],
+          "dictionaries": [
+            91173233,
+            91070572
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202368
+      },
+      {
+        "arm": "stock",
+        "ns": {
+          "indexed rows": [
+            857398523,
+            857322050
+          ],
+          "fits job": [
+            997326572,
+            997233818
+          ],
+          "sequences": [
+            40742885,
+            40742455
+          ],
+          "dictionaries": [
+            89071248,
+            89001324
+          ]
+        },
+        "observed": {
+          "input": "cf9d152ec22eaf0a6a152a6444d90ef71a7274ba79a1772b0b0ae1e32194e7d4",
+          "indexed rows": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "fits": "16bfa006358ab035df26af29b2825450757e0bbe57505bbcbc2492ff967eb8ca",
+          "sequences": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1",
+          "dictionaries": "19ff1ab80a1fec150d36299fbfc262e481c76bacf990153e62800842ea862fe1"
+        },
+        "routes": {},
+        "peak_kib": 202368
+      }
+    ]
+  ]
+}
