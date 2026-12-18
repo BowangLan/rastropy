@@ -38,6 +38,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_cards",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
+    "accelerate_fits_tables",
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
@@ -271,7 +272,7 @@ def accelerate_ecsv():
 
 
 def accelerate_fits():
-    """Accelerate FITS headers, columns, integer images, checksums, text and bit arrays.
+    """Accelerate FITS headers, columns, table output, integer images, checksums, text and bits.
 
     Include lazy data access and close in the main-thread context. Works
     with existing Astropy HDU classes, functions and CCDData readers.
@@ -308,6 +309,13 @@ def accelerate_fits_bits():
 def accelerate_fits_header_copies():
     """Batch shallow copies of ordinary FITS cards and rebuild their keyword indices."""
     from ._fits_header_copy import scope
+
+    return scope()
+
+
+def accelerate_fits_tables():
+    """Pack plain scalar binary FITS tables in Rust during Table.write."""
+    from ._fits_pack import scope
 
     return scope()
 
