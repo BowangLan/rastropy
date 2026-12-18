@@ -100,7 +100,7 @@ function render(){
   element(article,"small",note);
  }
  const lookup="pos = table.loc_indices[names]",gather="rows = table[pos]";
- const slicing="with rt.accelerate_indexed_slicing():";
+ const slicing="with rt.accelerate_indexed_slicing(\n    records=False\n):";
  const [before,after]=document.querySelectorAll(".examples pre");
  before.textContent=ref==="stock"?`# Astropy
 ${lookup}

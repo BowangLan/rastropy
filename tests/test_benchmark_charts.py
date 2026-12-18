@@ -61,6 +61,8 @@ def test_portable_comparisons():
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
     assert len(examples) == 113
+    assert page.count('class="scope">accelerate_indexed_slicing(records=False)') == 15
+    assert page.count('class="scope">accelerate_indexed_slicing()') == 9
     assert sum("table[positions]" in call for call in examples) == 6
     assert sum("accelerate_indexed_slicing(records=False)" in e for e in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 6
@@ -744,7 +746,8 @@ def test_sdss_comparisons_reconstruct_paired_results_from_the_same_visits(dense)
     if dense:
         assert "table.loc_indices[names]" in page and "dense_names=False" in page
     else:
-        assert "table[positions]" in page and "accelerate_indexed_slicing()" in page
+        assert "table[positions]" in page and "accelerate_index_lookup(dense_names=False)" in page
+    assert "records=False" in page
     groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
     jobs = report.load()
     assert page == charts.interactive(list(charts.panels(jobs)))

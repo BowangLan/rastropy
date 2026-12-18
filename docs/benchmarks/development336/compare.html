@@ -109,9 +109,11 @@ function render(){
 ${raw}
 
 # Rastropy
-with rt.accelerate_indexed_slicing():
+with rt.accelerate_indexed_slicing(
+    records=False
+):
     selected = table[positions]`;
- document.querySelector("p").textContent=notes[ref]+" The last two timings include name lookup. Rastropy uses accelerate_index_lookup() for that step.";
+ document.querySelector("p").textContent=notes[ref]+" The last two timings include name lookup. Rastropy uses accelerate_index_lookup(dense_names=False) for that step.";
 }
 for(const d of inputs)element(nav,"button",d.name).onclick=()=>{selected=d;render()};
 against.onchange=render;render();

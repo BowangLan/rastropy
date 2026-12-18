@@ -12,6 +12,10 @@ with only the name search accelerated.
 
 ## Which calls change?
 
+This example uses the current switches for the algorithms measured
+here. The [packed row comparison](../development347/README.md) uses
+the new default for slicing.
+
 ```python
 from astropy.table import Table
 import rastropy
@@ -24,9 +28,9 @@ positions = table.loc_indices[names]
 original = table[positions]
 
 # Rastropy
-with rastropy.accelerate_index_lookup():
+with rastropy.accelerate_index_lookup(dense_names=False):
     positions = table.loc_indices[names]
-with rastropy.accelerate_indexed_slicing():
+with rastropy.accelerate_indexed_slicing(records=False):
     selected = table[positions]
 ```
 

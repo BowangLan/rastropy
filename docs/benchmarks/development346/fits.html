@@ -106,7 +106,9 @@ rows = t[pos]`;
  const select=`${base}
 with rt.accelerate_index_lookup():
     pos = t.loc_indices[names]
-with rt.accelerate_indexed_slicing():
+with rt.accelerate_indexed_slicing(
+    records=False
+):
     rows = t[pos]`;
  const [before,after]=document.querySelectorAll(".examples pre");
  before.textContent="# "+label+"\n"+(job?(ref==="stock"?stock:select)+"\n":"")+"rows.write(path)";

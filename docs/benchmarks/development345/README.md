@@ -12,6 +12,10 @@ with Rastropy**. Returning an indexed table took **4.183 s** and
 
 ## What changes in my code?
 
+This example uses the current switches for the algorithms measured
+here. The [packed row comparison](../development347/README.md) uses
+the new default for slicing.
+
 ```python
 from astropy.table import Table
 import rastropy
@@ -26,7 +30,7 @@ original = table[positions]
 # Same calls with Rastropy
 with rastropy.accelerate_index_lookup():
     positions = table.loc_indices[names]
-with rastropy.accelerate_indexed_slicing():
+with rastropy.accelerate_indexed_slicing(records=False):
     selected = table[positions]
 ```
 

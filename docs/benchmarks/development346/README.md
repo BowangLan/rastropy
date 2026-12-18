@@ -9,6 +9,10 @@ job with Rust lookup and slicing alone.
 
 ## Which calls change?
 
+This example uses the current switches for the algorithms measured
+here. The [packed row comparison](../development347/README.md) uses
+the new default for slicing.
+
 ```python
 from astropy.table import Table
 import rastropy as rt
@@ -24,7 +28,7 @@ rows.write("original.fits")
 # Same calls with Rastropy
 with rt.accelerate_index_lookup():
     pos = t.loc_indices[names]
-with rt.accelerate_indexed_slicing():
+with rt.accelerate_indexed_slicing(records=False):
     rows = t[pos]
 with rt.accelerate_fits_tables():
     rows.write("accelerated.fits")

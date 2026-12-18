@@ -1024,7 +1024,7 @@ with rastropy.accelerate_fits_tables():
 <span class="gain"><strong data-saved="95.9%">24.52×</strong><small><span data-saved="95.8% to 96.0%">23.94–24.75×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 8.275 ms. 10,000 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.988, 1.005].</p>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(records=False). Without the new writer the job took 8.275 ms. 10,000 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.988, 1.005].</p>
 <small>Paired speedup 24.516× · 95% interval [23.940, 24.750] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
@@ -1043,7 +1043,7 @@ with rastropy.accelerate_fits_tables():
 <span class="gain"><strong data-saved="98.6%">69.23×</strong><small><span data-saved="98.5% to 98.6%">67.95–71.89×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 33.339 ms. 105,783 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.993, 1.003].</p>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(records=False). Without the new writer the job took 33.339 ms. 105,783 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.993, 1.003].</p>
 <small>Paired speedup 69.230× · 95% interval [67.954, 71.886] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
@@ -1062,7 +1062,7 @@ with rastropy.accelerate_fits_tables():
 <span class="gain"><strong data-saved="92.7%">13.61×</strong><small><span data-saved="92.4% to 92.7%">13.24–13.78×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 217.956 ms. 105,783 targets · five bands. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.995, 1.007].</p>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(records=False). Without the new writer the job took 217.956 ms. 105,783 targets · five bands. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.995, 1.007].</p>
 <small>Paired speedup 13.615× · 95% interval [13.241, 13.784] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
@@ -1567,7 +1567,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:0.61636%"></span></span>
@@ -1586,7 +1586,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:3.56217%"></span></span>
@@ -1626,7 +1626,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:0.51308%"></span></span>
@@ -1645,7 +1645,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.29460%"></span></span>
@@ -1685,7 +1685,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:2.80331%"></span></span>
@@ -1704,7 +1704,7 @@ with rastropy.accelerate_index_lookup():
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS DR7 · grouped names · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:5.86898%"></span></span>
@@ -1744,7 +1744,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 10,000 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.27765%"></span></span>
@@ -1763,7 +1763,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 10,000 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:4.89529%"></span></span>
@@ -1803,7 +1803,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 105,783 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:1.53958%"></span></span>
@@ -1822,7 +1822,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 105,783 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 105,783 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:2.46707%"></span></span>
@@ -1862,7 +1862,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 528,915 rows</small></span>
+<span class="label"><b>Select by name</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:5.74847%"></span></span>
@@ -1881,7 +1881,7 @@ with rastropy.accelerate_indexed_slicing(records=False):
 </details>
 <details>
 <summary>
-<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small>SDSS · prior gather study · 528,915 rows</small></span>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_indexed_slicing(records=False)</small><small class="scope">accelerate_index_lookup(dense_names=False)</small><small>SDSS · prior gather study · 528,915 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:9.36525%"></span></span>

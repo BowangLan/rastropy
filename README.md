@@ -424,7 +424,8 @@ table. Including FITS input, index construction and output gives **75.21×**.
 Rastropy’s earlier Rust binary search. **Rastropy** now groups equal
 names once per call and finds each group by its full name. Both Rust
 versions convert the position list once for all columns. Astropy
-constructs the returned table.
+constructs the returned table. The example uses `records=False` to
+reproduce the column slicing used for these measurements.
 
 ```python
 import rastropy
@@ -438,7 +439,7 @@ original = table[positions]                   # 4.183 s including lookup
 # Same calls with Rastropy
 with rastropy.accelerate_index_lookup():
     positions = table.loc_indices[names]      # 9.908 ms
-with rastropy.accelerate_indexed_slicing():
+with rastropy.accelerate_indexed_slicing(records=False):
     selected = table[positions]               # 21.463 ms including lookup
 ```
 

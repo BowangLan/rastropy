@@ -219,7 +219,8 @@ def item(name, detail, m, extra, study, *, method=False):
         context = f"{m['scope']}({m.get('arguments', '')})"
         scope = f'<small class="scope">{escape(context)}</small>'
         if second_scope := m.get("second_scope"):
-            scope += f'<small class="scope">{escape(second_scope)}()</small>'
+            arg = m.get("second_arguments", "")
+            scope += f'<small class="scope">{escape(second_scope)}({escape(arg)})</small>'
         if third_scope := m.get("third_scope"):
             scope += f'<small class="scope">{escape(third_scope)}()</small>'
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
@@ -308,6 +309,7 @@ def catalog_rows():
             m["scope"] = "accelerate_index_lookup"
             if not single:
                 m["second_scope"] = "accelerate_indexed_slicing"
+                m["second_arguments"] = "records=False"
             label = "table.loc_indices[names]" if single else m["label"]
             work = {
                 "positions": "Find row numbers in an existing index.",
@@ -328,6 +330,9 @@ def catalog_rows():
             single = m["operation"] == "gather"
             m["scope"] = "accelerate_indexed_slicing"
             m["arguments"] = "records=False"
+            if not single:
+                m["second_scope"] = "accelerate_index_lookup"
+                m["second_arguments"] = "dense_names=False"
             label = "table[positions]" if single else m["label"]
             notes = {
                 "gather": "Gather the rows and copy their index from a list of positions.",
@@ -473,7 +478,7 @@ def fits_rows():
                 label = "FITS to FITS"
                 note = (
                     "Read, index, select and write FITS. Both Rust configurations use "
-                    "accelerate_index_lookup() and accelerate_indexed_slicing(). "
+                    "accelerate_index_lookup() and accelerate_indexed_slicing(records=False). "
                     f"Without the new writer the job took {m['previous']:,.3f} ms."
                 )
             detail = f"SDSS DR7 · {m['name']}"
