@@ -101,6 +101,7 @@ mod wcs;
 mod wcs_cache;
 mod wcs_header;
 mod wcs_sample;
+mod wstat;
 
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
 use pyo3::exceptions::PyValueError;
@@ -598,6 +599,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(asimov::asimov_counts, module)?)?;
+    module.add_function(wrap_pyfunction!(wstat::wstat_profile, module)?)?;
     module.add_function(wrap_pyfunction!(
         gammapy_covariance::covariance_update,
         module

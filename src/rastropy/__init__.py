@@ -39,6 +39,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_flat_models",
     "accelerate_frame_copies",
     "accelerate_gammapy_covariance",
+    "accelerate_gammapy_fits",
     "accelerate_gammapy_sensitivity",
     "accelerate_gaussian_integration",
     "accelerate_gaussians",
@@ -555,6 +556,17 @@ def accelerate_gammapy_covariance():
     installation, import machinery and working directory fixed in the scope.
     """
     from ._gammapy_covariance import scope
+
+    return scope()
+
+
+def accelerate_gammapy_fits():
+    """Accelerate WStat trials in synchronous Gammapy 2.2 spectrum fits.
+
+    Use on the main thread with exclusive access to the fitted datasets
+    and no callbacks. The response and ON/OFF maps must stay fixed.
+    """
+    from ._gammapy_fits import scope
 
     return scope()
 
