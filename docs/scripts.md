@@ -257,6 +257,25 @@ To run the [Crab analysis](benchmarks/development317/METHOD.md) with
 all three optimizations, add `--scope gammapy-fits` to the covariance
 command above, before the script name.
 
+### Sharing a spectral model
+
+When several ON/OFF spectra share one `SkyModel` with a single scale
+parameter, `datasets.models` can use Rust to copy the shared variance.
+In Python use `with rastropy.accelerate_gammapy_covariance(shared_model=True):`.
+On the command line, `gammapy-shared-model` includes covariance block
+acceleration. This is the configuration in the
+[complete Crab analysis](benchmarks/development320/README.md).
+
+```sh
+uv run python -m rastropy --scope gammapy-sensitivity --scope gammapy-shared-model \
+  --scope gammapy-fits --audit spectral_analysis.py
+```
+
+Look for `gammapy.Datasets.models` with reason `shared variance` in the
+audit output. The getter can replace the child covariance arrays and
+update the normalization error. See [supported inputs and state checks](benchmarks/development320/PROOF.md)
+before enabling the option.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

@@ -110,8 +110,15 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [WStat fit replay](benchmarks/development317/README.md) supplies the
+The [shared model replay](benchmarks/development320/README.md) supplies the
 Gammapy measurement in the [ten project comparison](workflow-timings.md).
+On the same four H.E.S.S. observations the complete analysis ran
+6.191× as fast as stock (95% interval 6.156–6.265×) and 1.186× as fast
+as the prior three scopes. All eight jobs matched their local stock
+observations. Only the complete tutorial counts toward the goal.
+
+The [previous WStat fit replay](benchmarks/development317/README.md)
+measured the effect of adding WStat to the earlier scopes.
 Eight jobs ran the complete tutorial with the original packages twice,
 the sensitivity and covariance scopes together, and all three scopes.
 The speedup was 5.201× over stock (95% interval 5.101–5.294×) and

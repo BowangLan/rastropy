@@ -75,6 +75,17 @@ jobs:
           uv run --locked --no-sync python -B "$study/charts.py" --check
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/upstream.py" "$(mktemp -d)" | sed -n '/^{$/,$p' | cmp - "$study/upstream.json"
+      - name: Verify shared model reads and the H.E.S.S. joint scans
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development320
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Verify the Crab fits and ON/OFF profile scans
         if: matrix.python == '3.12'
         run: |
@@ -397,9 +408,10 @@ jobs:
           uv sync --locked --project "$study/consumer" --python 3.12.16
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py
+          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_models.py
           fit=docs/benchmarks/development317
           python_fit="$study/consumer/.venv/bin/python"
+          "$python_fit" -B docs/benchmarks/development320/verify.py --direct
           "$python_fit" -B "$fit/qualify.py" | cmp - "$fit/numeric.json"
           out=$(mktemp -d)
           "$python_fit" -B examples/gammapy_profile.py > "$out/stock"

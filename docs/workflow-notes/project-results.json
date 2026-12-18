@@ -6,7 +6,7 @@
   "qualified_project_speed_votes": 1,
   "passing_full_state_project_replays": 0,
   "overall_100x_for90percent_achieved": false,
-  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates. Development 292 replays the Gammapy tutorial with scoped ON/OFF predictions. Developments 295, 297 and 298 compare prediction reuse, ensemble proposals and shared grids on the original three-lens notebook. Only the latest full single-CPU measurement against stock enters the existing lenstronomy vote. Development 314 adds covariance updates to the same Gammapy tutorial and compares both scopes with sensitivity alone in eight paired jobs. Development 317 adds the Gammapy WStat fit scope to the same four-observation analysis. Development 318 adds WCSAxes overlays to the same H I tutorial and Herschel variant.",
+  "scope": "One vote per original project. The initial ledger supplies the historical outcomes. Development 264 adds partial and adapted replays for spectral-cube and lenstronomy. Development 266 adds a controlled warm Photutils guide replay. Development 267 measures two series of the original CCDProc reduction guide with reproducible random inputs. Development 268 replays the Specutils guide with two PNG renders and the original SDSS spectrum. Development 269 replays the selected Reproject M17 guide with all eight original 2MASS tiles and three renders. Development 272 replays the 17 Kepler-69 cells in the selected Lightkurve notebook with the original FITS files. Development 275 runs the full lensing notebook with compatible dependencies and explicit scopes. Developments 280, 281 and 289 repeat that notebook with flat models, Hubble scales, angular distances and finally a two-distance density. They keep one project vote. Development 290 measures serial and parallel M17 mosaics with the same release wheel and two stock processes per round. Development 291 measures Rust FITS interpolation in the same M17 guide and samples the original exposures at the archived coordinates. Development 292 replays the Gammapy tutorial with scoped ON/OFF predictions. Developments 295, 297 and 298 compare prediction reuse, ensemble proposals and shared grids on the original three-lens notebook. Only the latest full single-CPU measurement against stock enters the existing lenstronomy vote. Development 314 adds covariance updates to the same Gammapy tutorial and compares both scopes with sensitivity alone in eight paired jobs. Development 317 adds the Gammapy WStat fit scope to the same four-observation analysis. Development 318 adds WCSAxes overlays to the same H I tutorial and Herschel variant. Development 320 adds shared model reads to the same Gammapy workflow.",
   "projects": [
     {
       "id": "photutils_local_background_aperture",
@@ -1337,6 +1337,77 @@
           1.0026598926521955,
           1.000266531659705,
           1.0131766201116617
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "incremental": "Faster"
+      },
+      "shared_model_replay": {
+        "measurements": "docs/benchmarks/development320/digests.json",
+        "timed_commit": "acddab646fbb6cb7188076499d632bd7cb1201ae",
+        "run": "50240304122",
+        "rounds": 8,
+        "full_state_proven": false,
+        "native": [
+          21940,
+          21940,
+          22636,
+          21940,
+          21940,
+          22636,
+          21940,
+          22636
+        ],
+        "reference": [
+          936,
+          936,
+          928,
+          936,
+          936,
+          928,
+          936,
+          928
+        ],
+        "shared": [
+          15072,
+          15072,
+          15129,
+          15072,
+          15072,
+          15129,
+          15072,
+          15129
+        ],
+        "delegated": [
+          6685,
+          6685,
+          7144,
+          6685,
+          6685,
+          7144,
+          6685,
+          7144
+        ],
+        "median_seconds": {
+          "stock": 108.662428151,
+          "control": 108.522145223,
+          "previous": 20.9922772125,
+          "current": 17.576662586
+        },
+        "stock": [
+          6.191259680023908,
+          6.155989743840534,
+          6.264536090593191
+        ],
+        "extra": [
+          1.1861741381695512,
+          1.1473450070976015,
+          1.2098147279123665
+        ],
+        "control": [
+          0.9987334773519672,
+          0.9959608365278171,
+          1.005875295953777
         ],
         "stable": true,
         "decision": "Faster",

@@ -283,12 +283,13 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
-The [fit charts](benchmarks/development317/README.md) compare all 107
-statements on four observations. The complete tutorial took 108.40 s
-with Gammapy 2.2 and 20.77 s with all three scopes. A second chart
-isolates `Fit.stat_profile` with `accelerate_gammapy_fits()` over 12
-values. It distinguishes the six observed bins from the larger tiled
-stress tests. Try the [offline example](scripts.md#scanning-a-spectral-normalization)
+The [Crab charts](benchmarks/development320/README.md) compare all 107
+statements on four observations. The complete tutorial took 108.66 s
+with Gammapy 2.2 and 17.58 s with Rastropy. Separate charts show
+`Datasets.models` and `Fit.stat_profile` on tiled spectra through
+1,048,576 bins. See the [shared model option](scripts.md#sharing-a-spectral-model)
+and the [earlier fit study](benchmarks/development317/README.md).
+Try the [offline example](scripts.md#scanning-a-spectral-normalization)
 and inspect the [trial checks](benchmarks/development317/PROOF.md).
 
 The [first Gammapy study](benchmarks/development292/README.md) follows the original

@@ -103,7 +103,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 5.20×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 6.19×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -412,21 +412,21 @@ for the assumptions and the limits of the solver and graph tests.
 
 ### Where did Gammapy save time?
 
-The [H.E.S.S. Crab tutorial](docs/benchmarks/development317/README.md)
-took **108.40 s with stock Gammapy and 20.77 s with Rastropy**.
+The [H.E.S.S. Crab tutorial](docs/benchmarks/development320/README.md)
+took **108.66 s with stock Gammapy and 17.58 s with Rastropy**.
 Most of the savings came from estimating the flux in two sets of
 energy bins. The first row includes both rows below it.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development317/tutorial-mobile.svg">
-  <img src="docs/benchmarks/development317/tutorial.svg" alt="Stock Gammapy versus three Rastropy scopes. Full tutorial 5.20×, both flux estimates 7.50× and remaining time 1.13×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development320/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development320/tutorial.svg" alt="Stock Gammapy versus Rastropy. Full tutorial 6.19×, both flux estimates 9.95× and remaining time 1.12×.">
 </picture>
 
 This compares complete Gammapy 2.2 runs on four real observations.
-The [fit scope](docs/scripts.md#scanning-a-spectral-normalization)
-added **1.62×** over the [sensitivity and covariance scopes](docs/benchmarks/development314/README.md)
-in the same eight jobs. See [how `Fit.stat_profile` scales](docs/benchmarks/development317/README.md#how-does-a-12-value-scan-scale)
-and [which inputs use Rust](docs/benchmarks/development317/PROOF.md).
+The [shared model option](docs/scripts.md#sharing-a-spectral-model)
+added **1.19×** over the [previous scopes](docs/benchmarks/development317/README.md)
+in the same eight jobs. See [how `Datasets.models` and `Fit.stat_profile` scale](docs/benchmarks/development320/README.md#how-does-it-scale)
+and [which inputs use Rust](docs/benchmarks/development320/PROOF.md).
 
 ### Catalogs, exposure windows and transit predictions
 

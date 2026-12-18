@@ -1,0 +1,93 @@
+{
+  "binary": "cbce42472b56eaf68b265a7bc25de7fde95522377509e1f68d291f5e252b5d6c",
+  "cases": {
+    "4": 15129
+  },
+  "dispatch": {
+    "gammapy.Covariance.get_subcovariance|rust|": 10296,
+    "gammapy.Covariance.set_subcovariance|rust|": 36540,
+    "gammapy.Datasets.models|gammapy|reference": 7402,
+    "gammapy.Datasets.models|rust|shared variance": 15129,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|gammapy|reference": 82,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|normalization": 4518,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|gammapy|reference": 932,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|rust|profile": 22976
+  },
+  "fits": [
+    86.11856659141594,
+    8.19809348750123
+  ],
+  "trace": "73a01ab431d9db9a2129d4c254e8131e44d5426ffe8d5faddc2c1348042675d8",
+  "warnings": [
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ]
+  ]
+}
