@@ -146,6 +146,11 @@ jobs:
           cmp "$out/stock.fits" "$out/both.fits"
           grep -Fq '"backend": "rust", "reason": "ascii", "calls": 1}' "$out/both"
           grep -Fq '"backend": "rust", "reason": "positions", "calls": 1}' "$out/both"
+          uv run --locked --no-sync python -B examples/catalog_names.py "$out/loc.fits" --direct
+          uv run --locked --no-sync python -B -m rastropy --scope index-lookup --scope indexed-slicing --audit examples/catalog_names.py "$out/direct.fits" --direct 2> "$out/direct"
+          cmp "$out/stock.fits" "$out/loc.fits"
+          cmp "$out/loc.fits" "$out/direct.fits"
+          grep -Fq '"backend": "rust", "reason": "array", "calls": 1}' "$out/direct"
       - name: Verify SDSS row construction, FITS file observations and paired clocks
         if: matrix.python == '3.12'
         run: |

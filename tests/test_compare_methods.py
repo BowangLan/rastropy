@@ -16,6 +16,7 @@ import rastropy as rt
 from examples.compare_methods import compare
 from rastropy import _native
 
+DIRECT = {"table.index_lookup", "table.index_lookup.rows", "table.gather.records"}
 ROUTES = {
     "corners": {"wcs.init"},
     "flux": {"table.time_lookup"},
@@ -32,6 +33,9 @@ ROUTES = {
     "minimum": {"table.groups.aggregate"},
     "maximum": {"table.groups.aggregate"},
     "scatter": {"table.groups.aggregate"},
+    "catalog_names": DIRECT | {"table.index_lookup.runs"},
+    "native_ids": DIRECT,
+    "fits_ids": DIRECT,
 }
 
 

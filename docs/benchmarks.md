@@ -137,14 +137,20 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run fifteen examples on small synthetic inputs from the repository root.
+Run eighteen examples on small synthetic inputs from the repository root.
 Four calls use a 256² grid with missing positions outside a disk. They
 measure the same operations as the [solar study](benchmarks/development330/README.md).
 Each call has its own scope here. Packed norms stay with Astropy.
-The last three measure minimum, maximum and standard deviation on the
+The next three measure minimum, maximum and standard deviation on the
 same grouped magnitude column with missing visits. The local clocks
 include entering and leaving the scope. The checks compare source IDs and
 values against Astropy after each call.
+
+The last three examples select the same 5,120 rows on indexes of
+names, native integers and FITS-order integers. The local
+`catalog_selection()` helper combines `accelerate_index_lookup()`
+with `accelerate_indexed_slicing()`. Each visit checks the returned
+record bytes and copied index against the expected row order.
 The [example inputs](../examples/compare_methods.py) work offline with
 the locked environment installed.
 

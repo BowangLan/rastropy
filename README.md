@@ -74,7 +74,7 @@ with rastropy.accelerate_wcs_headers():
     accelerated = WCS(header)           # Same call with Rastropy
 ```
 
-**Chart 15 calls on your machine** from a clone with uv. The
+**Chart 18 calls on your machine** from a clone with uv. The
 [local benchmark](examples/benchmark_methods.py) uses small synthetic
 inputs, checks selected outputs byte for byte and reports which
 operations used Rust during warm-up.
@@ -83,7 +83,9 @@ operations used Rust during warm-up.
 uv run --locked --python 3.12 python -m examples.benchmark_methods
 ```
 
-Open `benchmark-results/methods/methods.svg`. A dash means two stock
+Open `benchmark-results/methods/methods.svg`. The last three rows
+compare the same 5,120 measurements by name and by integer ID in
+two byte orders. A dash means two stock
 runs differed too much to report a reliable ratio.
 [How the local benchmark works](docs/benchmarks.md#make-a-local-comparison)
 

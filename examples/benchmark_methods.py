@@ -36,6 +36,9 @@ REPS = {
     "minimum": 1,
     "maximum": 1,
     "scatter": 1,
+    "catalog_names": 1,
+    "native_ids": 1,
+    "fits_ids": 1,
 }
 
 
@@ -119,6 +122,7 @@ def main():
     labels.extend(
         (f"groups.aggregate(np.{op})", "accelerate_tables") for op in ("nanmin", "nanmax", "nanstd")
     )
+    labels.extend((f"table.loc[{key}]", "catalog_selection") for key in ("names", "ids", "ids"))
     for example, (name, scope) in zip(cases(), labels, strict=True):
         record = measure(example)
         if record["scope"] != scope:

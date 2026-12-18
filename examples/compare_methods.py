@@ -1,6 +1,7 @@
 """Run the README calls on small, offline inputs and show which operations used Rust."""
 
 from collections.abc import Callable
+from contextlib import contextmanager
 from typing import NamedTuple
 
 import numpy as np
@@ -25,6 +26,13 @@ class Example(NamedTuple):
 
     def context(self):
         return self.scope(**(self.options or {}))
+
+
+@contextmanager
+def catalog_selection():
+    """Enable both public scopes needed for a direct Table.loc selection."""
+    with rt.accelerate_index_lookup(), rt.accelerate_indexed_slicing():
+        yield
 
 
 def cases():
@@ -168,6 +176,47 @@ def cases():
             "256 sources · 4,096 visits",
             {"aggregate": True},
         )
+
+    # Each query selects the same five bands for each of 1,024 objects.
+    # Keep the other fields identical when changing integer byte order.
+    ids = np.random.default_rng(348).permutation(1024)
+    names = np.array([f"source-{i:05}" for i in range(len(ids))])
+    order = np.argsort(ids)
+    labels = (5 * order[:, None] + np.arange(5)).ravel()
+
+    def catalog(key, dtype):
+        data = np.empty(len(ids) * 5, dtype=[("name", "S12"), ("row_id", dtype), ("band", "u1")])
+        data["name"] = np.repeat(names, 5)
+        data["row_id"] = np.repeat(np.arange(len(ids)), 5)
+        data["band"] = np.tile(np.arange(5), len(ids))
+        table = Table(data, copy=False)
+        table.add_index(key)
+        return table
+
+    by_name = catalog("name", ">i8")
+    by_native = catalog("row_id", "=i8")
+    by_fits = catalog("row_id", ">i8")
+    targets = names[ids]
+
+    def catalog_names():
+        return by_name.loc[targets]
+
+    def native_ids():
+        return by_native.loc[ids]
+
+    def fits_ids():
+        return by_fits.loc[ids]
+
+    def photometry(result):
+        np.testing.assert_array_equal(result.indices[0].data.row_index, labels)
+        return result.as_array(keep_byteorder=True)
+
+    for op, detail in (
+        (catalog_names, "Names"),
+        (native_ids, "Native IDs"),
+        (fits_ids, "FITS IDs"),
+    ):
+        yield Example(catalog_selection, op, photometry, f"{detail} · 5,120 rows")
 
 
 def check(example, result, stock):
