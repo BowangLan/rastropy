@@ -27,16 +27,26 @@ FILES = [
     ("NANOGrav timestamps", "829,357 dates · MJD → JD", 305, "file"),
     ("SDSS jackknife estimates", "283,225 spectra → 199 bins", 309, "survey"),
 ]
+SDSS_FILES = [
+    ("7,441 spectra", "1 redshift bin", 309, "survey", "medium"),
+    ("55,027 spectra", "8 redshift bins", 309, "survey", "large"),
+    ("283,225 spectra", "199 redshift bins", 309, "survey", "super"),
+]
+SDSS_STATS = [
+    ("Mean", "np.mean", 309, "mean", "super"),
+    ("Median", "np.median", 309, "median", "super"),
+    ("Standard deviation", "np.std", 309, "std", "super"),
+]
 
 
-def measurements(study, case):
+def measurements(study, case, tier="super"):
     folder = STUDIES / f"development{study}"
     if study == 309:
         # This campaign kept the warm-up separately and batched each arm independently.
-        record = json.loads((folder / "super.json").read_bytes())["super"]
+        record = json.loads((folder / f"{tier}.json").read_bytes())[tier]
         samples = [row["arms"] for row in record["samples"]]
-        if len(samples) != 8:
-            raise ValueError("Incomplete SDSS sample")
+        if record["tier"] != tier or len(samples) != {"medium": 16, "large": 12, "super": 8}[tier]:
+            raise ValueError(f"Incomplete SDSS sample for {tier}")
 
         def elapsed(row):
             return row[case]["wall"] / row[case]["count"]
@@ -79,7 +89,7 @@ def measurements(study, case):
     )
 
 
-def chart(title, rows, mobile, *, seconds_at_ms=10000):
+def chart(title, rows, mobile, *, seconds_at_ms=10000, stock_label="Astropy"):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     height = 53 + step * len(rows)
     edge = width - margin
@@ -130,7 +140,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         if note:
             label(edge, 45 if mobile else 64, note, 13 if mobile else 15, "sub", end=True)
         longest = max(m["stock"], m["scoped"])
-        for j, (key, backend) in enumerate([("stock", "Astropy"), ("scoped", "Rastropy")]):
+        for j, (key, backend) in enumerate([("stock", stock_label), ("scoped", "Rastropy")]):
             y = (56 if mobile else 20) + j * 25
             label(margin if mobile else 324, y + 12, backend, 14 if mobile else 17, key)
             bar = (148 if mobile else 220) * m[key] / longest
@@ -146,6 +156,14 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
     return "\n".join([*svg, "</svg>", ""])
 
 
+def check_description(readme, name, rows):
+    if f'srcset="assets/{name}-mobile.svg"' not in readme:
+        raise ValueError(f"Missing mobile figure for {name}")
+    alt = re.search(rf'src="assets/{name}\.svg" alt="([^"]+)"', readme)
+    if not alt or re.findall(r"[\d.]+×", alt[1]) != [f"{m['ratio']:.2f}×" for _, _, m in rows]:
+        raise ValueError(f"Check the README alternative text for {name}")
+
+
 def check_docs(figures):
     readme = (ROOT / "README.md").read_text()
     guide = (ROOT / "docs/benchmarks.md").read_text()
@@ -153,11 +171,9 @@ def check_docs(figures):
     cells = [line.split(") | ", 1)[1] for line in section.splitlines() if line.startswith("| [")]
     expected = []
     for name, rows in figures.items():
-        if f'srcset="assets/{name}-mobile.svg"' not in readme:
-            raise ValueError(f"Missing mobile figure for {name}")
-        alt = re.search(rf'src="assets/{name}\.svg" alt="([^"]+)"', readme)
-        if not alt or re.findall(r"[\d.]+×", alt[1]) != [f"{m['ratio']:.2f}×" for _, _, m in rows]:
-            raise ValueError(f"Check the README alternative text for {name}")
+        check_description(readme, name, rows)
+        if name.startswith("sdss-"):
+            continue
         for _, _, m in rows:
             expected.append(
                 f"{m['stock']:,.3f} | {m['scoped']:,.3f} | "
@@ -175,12 +191,16 @@ def main():
     for name, title, cases in [
         ("method-timings", "In-memory operations", METHODS),
         ("file-timings", "File to file", FILES),
+        ("sdss-files", "SDSS · FITS to ECSV", SDSS_FILES),
+        ("sdss-stats", "SDSS · 7,441 residuals", SDSS_STATS),
     ]:
-        rows = [(label, detail, measurements(s, c)) for label, detail, s, c in cases]
+        rows = [(label, detail, measurements(*key)) for label, detail, *key in cases]
         figures[name] = rows
         for mobile in (False, True):
             path = ROOT / "assets" / (name + ("-mobile" if mobile else "") + ".svg")
-            content = chart(title, rows, mobile).encode()
+            content = chart(
+                title, rows, mobile, seconds_at_ms=0 if name == "sdss-files" else 10000
+            ).encode()
             if args.check:
                 if path.read_bytes() != content:
                     raise SystemExit(

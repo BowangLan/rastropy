@@ -36,6 +36,26 @@ orders. Shuffling them makes Rastropy fall back to Astropy.
   <img src="assets/method-timings.svg" alt="Paired speedups over stock Astropy. TESS WCS 10.23×, Kepler indexed lookup 245.96×, NANOGrav date conversion 116.74×, SDSS jackknife mean 519.20×, ordered TimeSeries 5.45× and shuffled TimeSeries 1.00× with no clear gain.">
 </picture>
 
+<details>
+<summary>Which Rastropy scope runs each Astropy call in the chart?</summary>
+
+Keep the original call inside the corresponding `with rastropy.…():`
+block. The links explain which inputs can use Rust.
+
+| Original call | Rastropy scope | Work done in Rust |
+|---|---|---|
+| `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | Prepare the image header |
+| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | Look up times in a prebuilt index |
+| `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
+| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | Compute leave-one-out means |
+| `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
+
+To see which calls used Rust or fell back, add
+`rastropy.capture_dispatch() as calls` to the `with` statement and
+inspect `calls` afterward. See the [Kepler lookup example](docs/benchmarks.md#astropy-methods-and-rastropy-scopes).
+
+</details>
+
 ### How much faster is the whole job?
 
 A Kepler lookup ran **245.96×** as fast on an existing index. Reading
@@ -50,7 +70,8 @@ ECSV ran **19.73×** as fast. Each job below includes local file I/O.
 Each speedup is the median of paired runs after warm-up on one CPU.
 The [benchmark guide](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 links the calls, input sizes, measured revisions and confidence intervals.
-For an image example, [compare the complete mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
+Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale) or
+[compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 
 ### How fast are the ten projects?
 
@@ -63,8 +84,9 @@ to clear 100×. Most gains were smaller. The H I maps took slightly longer.
   <img src="assets/workflow-timings.svg" alt="Stock Astropy versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 2.50×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.19×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. Specutils was inconclusive. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
-Each row compares the same program with and without Rastropy. The top
-bar shows stock time. Compare bars within a row because hosts and
+The top bar shows the program using unmodified Astropy and the original
+astronomy package. The lower bar uses Rastropy to speed up selected
+calls in that same program. Compare bars within a row because hosts and
 versions vary. The two stock runs for Specutils varied too much to
 confirm a gain. The [times, confidence intervals and reports](docs/workflow-timings.md)
 show what each run included.
@@ -212,10 +234,35 @@ data types and runtimes use Astropy, which can allocate a very large
 matrix. The [SDSS example](examples/sdss_jackknife.py) and
 [measurements](docs/benchmarks/development309/README.md) cover
 spectral redshift differences from FITS input through ECSV export.
-The 283,225-observation analysis ran **42.75×** as fast as Astropy
-on one CPU. Prepared means and medians exceeded 100× at all three
-sizes. The complete analysis also estimates standard deviations and
-includes the input and output files.
+
+### How does the SDSS job scale?
+
+Each run reads the same 546,856-row FITS file, selects the spectra shown
+below and writes an ECSV table. Each redshift bin gets three jackknife
+estimates. On the largest selection the median time fell from **20.29 s
+to 0.475 s**. Each size ran on a separate host with one CPU.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/sdss-files-mobile.svg">
+  <img src="assets/sdss-files.svg" alt="SDSS FITS to ECSV compared with Astropy. For 7,441 spectra 9.59×, 55,027 spectra 26.53× and 283,225 spectra 42.75×.">
+</picture>
+
+**Why does the statistic matter?** On one prepared bin, changing only
+the second argument of `stats.jackknife_stats` changes the speedup
+substantially. Rust finds the middle values once and reuses them for
+every median. The standard deviation still needs a pass over the
+remaining values for every deletion.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/sdss-stats-mobile.svg">
+  <img src="assets/sdss-stats.svg" alt="Jackknife speedups over Astropy for 7,441 prepared SDSS residuals. Mean 519.20×, median 3637.21×, standard deviation 12.78×.">
+</picture>
+
+The [hosted measurements](docs/benchmarks/development309/REPORT.md)
+include repeated stock runs and confidence intervals. An independent
+[local run](docs/benchmarks/development309/validation/REPORT.md) confirmed
+the largest file job at 41.92×. Its other stock repeats varied too much
+to confirm the remaining gains.
 
 ## What is covered
 
