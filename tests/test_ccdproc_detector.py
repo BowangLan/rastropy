@@ -345,3 +345,25 @@ def test_sparse_revisits_match_each_reference_iteration(dtype, persistent):
         assert result == expected and before == state((x, mask))
         assert run.detectors == 1 and run.detector_iterations == min(passes, n)
         assert run.restored and ac.detect_cosmics is original
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_disjoint_clusters_and_overlapping_repair_windows(seed):
+    rng = np.random.default_rng(331000 + seed)
+    h, w = rng.integers(135, 203), rng.integers(280, 433)
+    x = rng.normal(450, 4, (h, w)).astype("f4" if seed % 2 else "f8")
+    # The same neighborhood can cross a tile edge and a cell corner.
+    # Small changes in exclusion order then affect the second-pass mean.
+    for y, j in [(48, 128), (96, 256), (h - 7, w - 8), (6, 6)]:
+        dy, dx = rng.integers(-5, 6, (2, 24))
+        x[y + dy, j + dx] = rng.uniform(950, 53000, 24)
+    mask = rng.random(x.shape) < 0.001
+    before = state((x, mask))
+    options = dict(inmask=mask, gain=1.11, readnoise=4.75, sigclip=4.5)
+    for n in (1, 2, 4):
+        expected = original(x, niter=n, **options)
+        assert 0 < expected[0].sum() < x.size / 50
+        with rt.accelerate_ccdproc(fused_lacosmic=True) as run:
+            actual = ac.detect_cosmics(x, niter=n, **options)
+        assert state(actual) == state(expected)
+        assert run.detectors == 1 and run.restored and state((x, mask)) == before

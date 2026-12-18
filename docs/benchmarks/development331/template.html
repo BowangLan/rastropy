@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDProc and Rastropy on the same images</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --text:var(--foreground,light-dark(#142537,#ecf1fb));
+ --faint:var(--muted-foreground,light-dark(#50647a,#adbed0));
+ --rule:var(--border,light-dark(#d6dee7,#394959));
+ --tint:var(--secondary,light-dark(#ebf1fa,#242f3e));
+ --old:var(--chart-2,light-dark(#476890,#a6c7ef));
+ --new:var(--chart-1,light-dark(#b2204a,#fd90ac));
+ --earlier:var(--chart-4,light-dark(#6d519b,#ceb7fd));
+ --mid:var(--chart-3,light-dark(#097565,#55d4b9));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--text);font:14px/1.45 var(--font-sans,system-ui,sans-serif);
+ font-variant-numeric:tabular-nums;max-width:820px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{cursor:pointer;padding:7px 2px;font:inherit;font-size:13px;color:inherit;
+ border:1px solid var(--rule);border-radius:var(--radius,7px);background:transparent}
+button[aria-pressed="true"]{font-weight:650;background:var(--tint);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--mid));outline-offset:1px}
+#saved{white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+b{font-size:16px} strong{font-size:26px;letter-spacing:-.7px;white-space:nowrap}
+small{display:block;font-size:12px;color:var(--faint)}
+.row{display:grid;grid-template-columns:154px minmax(40px,1fr) 99px;
+ align-items:center;gap:10px;height:39px;border-top:1px solid var(--rule)}
+.row span:last-child{text-align:right;font-weight:550}
+.bar{height:12px;background:var(--tint);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:12px;border-radius:3px}
+#compare{font-size:13px;line-height:1.45;padding:12px 0 6px;border-top:1px solid var(--rule)}
+#ci{line-height:1.5;min-height:36px}
+#compare{min-height:54px}
+label{color:var(--faint);font-size:13px}
+select{background:transparent;color:var(--text);border:1px solid var(--rule);
+ padding:5px 8px;border-radius:var(--radius,6px);font:inherit}
+option{background:var(--background,light-dark(white,#172031))}
+.settings{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row[data-selected=true]{font-weight:650}
+code{font:12px/1.4 var(--font-mono,monospace);overflow-wrap:anywhere}
+pre{white-space:pre-wrap;padding:10px;background:var(--code-background,var(--tint));border-radius:var(--radius,7px);margin:10px 0 4px}
+@media(max-width:370px){#compare{min-height:90px}}
+@media(max-width:500px){
+ nav{grid-template-columns:1fr 1fr} .row{font-size:13px;height:45px;
+ grid-template-columns:122px minmax(35px,1fr) 80px;gap:6px}
+ b{font-size:14px}strong{font-size:22px}header{margin:12px 0}
+}
+</style></head><body><main>
+<nav aria-label="Choose a workload">
+<button data-key="medium" aria-pressed="false">512 × 544</button>
+<button data-key="large" aria-pressed="false">1,536 × 1,568</button>
+<button data-key="super" aria-pressed="true">Full frame</button>
+<button data-key="guide" aria-pressed="false">Reduction guide</button>
+</nav>
+<div class="settings">
+<label for="reference">Compare Rastropy with</label>
+<select id="reference"><option value="0">Stock CCDProc</option><option value="1">Default filters</option><option value="2">Previous Rust</option></select>
+</div>
+<section aria-live="polite">
+<header><div><b id="task"></b><small id="context"></small></div>
+<div style="text-align:right"><strong id="gain"></strong><small id="saved"></small></div></header>
+<div id="plotted"></div><div id="compare"></div><small id="ci"></small>
+<pre><code id="example"></code></pre></section></main>
+<script>
+const data = RECORDS;
+const el = id => document.getElementById(id);
+function show(key){
+ const d=data[key], guide=key==="guide";
+ for (const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ el("task").textContent=guide?"CCDProc reduction guide":"Palomar cosmic-ray cleaning";
+ el("context").textContent=d.title+" · "+d.rounds+" paired rounds on one CPU";
+ const ref=Number(el("reference").value), ratio=d.pairs[ref];
+ const items=[["stock","Stock CCDProc","old"],["previous","Default filters","mid"],["baseline","Previous Rust","earlier"],["current","Rastropy fused","new"]];
+ const max=Math.max(...items.map(([k])=>d.seconds[k]));
+ const time=s=>max>=1?s.toFixed(3)+" s":(s*1000).toFixed(2)+" ms";
+ el("gain").textContent=d.stable?ratio.ratio.toFixed(ratio.ratio<1?3:2)+"×":"—";
+ const saved=100*(1-1/ratio.ratio);
+ el("saved").textContent=d.stable?Math.abs(saved).toFixed(1)+(saved>=0?"% saved":"% longer"):"Noisy repeat";
+ el("plotted").innerHTML=items.map(([k,label,color],i)=>`<div class="row" data-selected="${i===ref||i===3}"><span>${label}</span>
+  <span class="bar" aria-hidden="true"><i style="background:var(--${color});width:${100*d.seconds[k]/max}%"></i></span>
+  <span>${time(d.seconds[k])}</span></div>`).join("");
+ const note=[
+    "CCDProc normally uses Astro-SCRAPPY. The fused option runs the detector and repairs in Rust.",
+    "The default accelerates median filters. Fusion also moves detection and repair into Rust.",
+    "Both Rust builds use the fused option. The earlier build revisited tiles around all past hits."
+ ][ref];
+ el("compare").textContent=note+" "+(guide?"The guide needs one pass, so there is no second pass to shorten.":"Rust checks only affected regions after the first of four passes.");
+ const digits=ratio.high-ratio.low<0.02?3:2;
+ const interval=ratio.low.toFixed(digits)+"–"+ratio.high.toFixed(digits)+"×";
+ el("ci").textContent="Median time per call · shorter is faster. "+(d.stable?
+   "Paired ratio for "+items[ref][1]+" / fused, 95% interval "+interval+".":"Repeat timings were unstable. Speedups withheld.");
+ const lines=guide?[
+    "with (",
+    "    rp.accelerate_ccdproc(",
+    "        fused_lacosmic=True",
+    "    ),",
+    "    rp.accelerate_uncertainties(",
+    "        ccd_arithmetic=True",
+    "    ),",
+    "):",
+    "    # Run the 31 guide statements",
+    "    ..."
+ ]:[
+    "clean = ccdproc.cosmicray_lacosmic",
+    "opts = dict(sigclip=5, gain=1.1,",
+    "            readnoise=5.0)",
+    "original = clean(ccd, **opts)",
+    "with rp.accelerate_ccdproc(",
+    "    fused_lacosmic=True",
+    "):",
+    "    fused = clean(ccd, **opts)"
+ ];
+ el("example").textContent=["import rastropy as rp",...lines].join("\n");
+}
+el("reference").onchange=()=>show(document.querySelector('button[aria-pressed="true"]').dataset.key);
+for(const b of document.querySelectorAll("button")) b.onclick=()=>show(b.dataset.key);
+show("super");
+</script></body></html>

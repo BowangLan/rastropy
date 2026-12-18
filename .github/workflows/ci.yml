@@ -173,12 +173,14 @@ jobs:
         if: matrix.python == '3.12'
         run: |
           export PYTHONPATH="$PWD/src:$PWD"
-          for study in docs/benchmarks/development{325,326,327,328}; do
+          for study in docs/benchmarks/development{325,326,327,328,331}; do
             uv run --locked --no-sync ruff check scripts/ccd_charts.py "$study"/*.py
             uv run --locked --no-sync python -B "$study/verify.py"
             uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           done
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B docs/benchmarks/development328/prove.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B docs/benchmarks/development331/prove.py
+          uv run --locked --no-sync python -B docs/benchmarks/development331/panel.py | cmp - docs/benchmarks/development331/compare.html
           uv run --locked --no-sync python -B docs/benchmarks/development328/panel.py | cmp - docs/benchmarks/development328/compare.html
           uv run --locked --no-sync python -B docs/benchmarks/development326/panel.py | cmp - docs/benchmarks/development326/compare.html
           uv run --locked --no-sync python -B -m scripts.ccd_charts --check

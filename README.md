@@ -9,6 +9,30 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 
 ## Astropy vs. Rastropy
 
+### How fast is each Astropy call?
+
+Each pair runs **the same call on the same input**. Blue shows stock
+Astropy. Red shows the call inside the named Rastropy scope. Shorter
+bars mean less time. The caption explains which part ran in Rust.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
+  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
+</picture>
+
+Compare bars within each row. A dot marks a bar under two pixels.
+A 10× speedup saves 90% of the original time. The last two rows show
+why the input matters. For shuffled timestamps, Rastropy delegates
+sorting to Astropy and the speedup disappears.
+
+**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
+or [all 96 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+and open the saved HTML in a browser. Both work offline. In the full
+[dashboard](docs/compare.html), search by method, scope, survey or project.
+Expand a result for code, timings and a link to the study.
+
+### What changes in my code?
+
 **Kepler event lookup ran 245.96× as fast.** Both calls select the same
 2,088 events from a time series with a prepared index.
 [Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/table/index.py#L1155-L1207)
@@ -28,28 +52,6 @@ The [full Kepler job](#how-much-faster-is-the-whole-job) reads 17 FITS
 files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
-
-### How fast is each Astropy call?
-
-Each pair times **the same Python call on the same data**. The top bar
-is stock Astropy. The bottom bar uses the Rastropy scope printed under
-the call. Shorter is faster.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
-  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
-</picture>
-
-Compare within a row. A dot marks a bar shorter than two pixels.
-Time saved comes from the paired speedup. For example, 10× saves 90%
-of the original time. Shuffling the same 1,048,576 timestamps makes
-Rastropy fall back to Astropy’s sort, with no clear gain.
-
-**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 96 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
-and open the saved HTML in a browser. Both work offline. In the full
-[dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for code, timings and a link to the study.
 
 Jump to [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
@@ -270,10 +272,10 @@ cosmic-ray filters.
 
 ## How fast is cosmic-ray removal?
 
-The full Palomar frame took **12.96 s with CCDProc**, **1.68 s with
-Rastropy's default filters** and **0.37 s with the optional Rust
-detector**. All three used the same 8.59 million pixels in memory on
-one CPU and returned identical cleaned pixels and masks.
+**45.47× as fast as stock on the full Palomar exposure.** CCDProc
+took **14.49 s** to clean 8.59 million pixels. Rastropy took **1.98 s**
+with its default filters and **319.39 ms** with the optional Rust detector.
+All three returned identical cleaned pixels and masks on one CPU.
 
 ```python
 import ccdproc
@@ -286,18 +288,26 @@ with rastropy.accelerate_ccdproc(fused_lacosmic=True):
 ```
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development326/detector-mobile.svg">
-  <img src="docs/benchmarks/development326/detector.svg" alt="CCDProc versus accelerate_ccdproc with fused_lacosmic=True. Cosmic-ray cleaning ran 34.62× as fast on 512 by 544 pixels, 33.27× on 1,536 by 1,568 and 34.82× on the full Palomar frame. The complete reduction guide ran 5.57× as fast as stock.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development331/regions-mobile.svg">
+  <img src="docs/benchmarks/development331/regions.svg" alt="Stock CCDProc versus Rastropy filters and the fused Rust detector. With accelerate_ccdproc(fused_lacosmic=True), cosmic-ray removal ran 45.29× as fast as stock on 512 by 544 pixels, 48.60× on 1,536 by 1,568 and 45.47× on the full Palomar frame. The reduction guide ran 6.92× as fast as stock but took longer than with the default filters.">
 </picture>
 
-The optional detector computes the Laplacian without allocating the
-enlarged images. Peak memory fell from 691.5 to 377.5 MiB on the full
-frame. On the small guide image, **the default was faster**. The 31
-statements took 18.41 ms with the default and 19.23 ms with fusion on
-that host. The [ten-project chart](#how-fast-are-the-ten-projects)
-uses the [default detector with CCD arithmetic](docs/benchmarks/development328/README.md).
-See the [three-way comparison](docs/benchmarks/development326/README.md)
-and [supported detector settings](docs/ccdproc-spatial.md#tiled-detector).
+**CCDProc** uses the original Astro-SCRAPPY detector. **Filters** runs
+its median filters in Rust. **Fused** also runs detection and repairs
+in Rust. After the first pass, Rust revisits only regions where a hit
+could affect the result. On the full frame this ran **1.49×** as fast as
+the earlier Rust detector. Peak process memory was 708.1 MiB
+for stock and 377.2 MiB for the fused run.
+
+**Use the default filters for the small guide example.** It needs
+one pass. The 31 statements took 11.84 ms with the default filters,
+11.77 ms with the previous fused build and 13.05 ms with the new one.
+The [project chart](#how-fast-are-the-ten-projects) uses the
+[default detector with CCD arithmetic](docs/benchmarks/development328/README.md).
+
+[Compare image sizes and Rust versions](docs/benchmarks/development331/README.md) ·
+[Timing intervals and memory](docs/benchmarks/development331/REPORT.md) ·
+[Supported settings](docs/ccdproc-spatial.md#tiled-detector)
 
 ## How fast is a variability search?
 

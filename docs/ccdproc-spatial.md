@@ -39,9 +39,9 @@ dtype. See [assumptions and validation](benchmarks/development325/PROOF.md).
 
 To run the entire detector in Rust for larger images, set
 `fused_lacosmic=True`. The existing scope without this option is still
-the default. In the [paired guide comparison](benchmarks/development326/REPORT.md)
-the default finished sooner on the 100 × 232 example. The new option
-benefited the larger Palomar images.
+the default. In the [paired guide comparison](benchmarks/development331/REPORT.md)
+the default finished sooner on the 100 × 232 example. The larger
+Palomar images used four detector passes and benefited from fusion.
 
 ```python
 import ccdproc
@@ -86,8 +86,15 @@ Rust filters. A disabled backend runs the original paths.
   median hooks. Avoid fully masked images because the reference sky
   selection requires a nonempty population.
 
-See [derivations and open questions](benchmarks/development326/PROOF.md)
-and the [recorded workloads](benchmarks/development326/README.md).
+The fused detector checks the full image once. After a pass with hits,
+Rust encloses the affected areas in rectangles. It includes each hit,
+the two-pixel repair radius and the eight-pixel range of the next
+detection. All rectangles read the same input image before any repair.
+A repeated hit still counts, even if it was already in the mask.
+
+See the [scheduling argument](benchmarks/development331/PROOF.md),
+[original detector derivation](benchmarks/development326/PROOF.md)
+and [recorded workloads](benchmarks/development331/README.md).
 
 ## Estimating detector noise
 

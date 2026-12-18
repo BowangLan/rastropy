@@ -11,6 +11,7 @@ from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
 
 HERE = STUDIES / "development325"
 FUSED = STUDIES / "development326"
+REGIONS = STUDIES / "development331"
 ARITHMETIC = STUDIES / "development327"
 TILED = STUDIES / "development328"
 TILED_ROUNDS = dict(guide=40, medium=20, large=20, super=10)
@@ -47,7 +48,9 @@ def measure(doc, case, *, fused=False, arithmetic=False, tiled=False):
                 token = {
                     "current": [1, 1 if tier == "guide" else 4, 0],
                     "previous": [0, 0, 5 if tier == "guide" else 17],
-                }.get(arm)
+                }.get("current" if arm == "baseline" and tiled else arm)
+                if tiled and tier == "guide" and token:
+                    token.extend([14, 8, 15, 0, 0])
             if arithmetic:
                 ops = {"calibrate": 2, "copy": 0, "reduction": 14}.get(case, 1)
                 propagated = 8 if case == "reduction" else ops
@@ -84,7 +87,7 @@ def measure(doc, case, *, fused=False, arithmetic=False, tiled=False):
         m["baseline"] = float(np.median(baseline)) / 1e6
         if m["stable"]:
             change = summarize(baseline, current, baseline, SEED)
-            m["change"] = (change["ratio"], change["low"], change["high"])
+            m["revision" if fused else "change"] = (change["ratio"], change["low"], change["high"])
     if not m["stable"]:
         m.update(note="Noisy repeat", ratio=None)
     return m
@@ -104,19 +107,25 @@ def arithmetic_rows(case, *, tiled=True):
 
 
 def rows(case):
-    if case == "fused":
+    if case in ("fused", "regions"):
+        adaptive = case == "regions"
+        folder = REGIONS if adaptive else FUSED
         for tier, shape in SIZES.items():
-            doc = json.loads((FUSED / f"{tier}.json").read_bytes())
+            doc = json.loads((folder / f"{tier}.json").read_bytes())
             if doc["tier"] != tier:
                 raise ValueError("Wrong detector input")
-            yield "cosmicray_lacosmic", f"Palomar · {shape}", measure(doc, "clean", fused=True)
-        guide = json.loads((FUSED / "guide.json").read_bytes())
+            yield (
+                "cosmicray_lacosmic",
+                f"Palomar · {shape}",
+                measure(doc, "clean", fused=True, tiled=adaptive),
+            )
+        guide = json.loads((folder / "guide.json").read_bytes())
         if guide["tier"] != "guide":
             raise ValueError("Wrong guide input")
         yield (
             "Full CCDProc guide",
             "31 statements · 100 × 232",
-            measure(guide, "reduction", fused=True),
+            measure(guide, "reduction", fused=True, tiled=adaptive),
         )
         return
     label = "cosmicray_lacosmic" if case == "clean" else "Internal median · 7 pixels"
@@ -167,29 +176,40 @@ def main():
     arithmetic_figures(check, tiled=False)
     arithmetic_figures(check, tiled=True)
     for case, name, title in (
+        ("regions", "regions", "CCDProc vs. Rastropy"),
         ("fused", "detector", "Tiled cosmic-ray detection"),
         ("clean", "palomar", "Cosmic-ray cleaning"),
         ("filter7", "median", "Separable median"),
     ):
-        folder = FUSED if case == "fused" else HERE
+        folder = {"regions": REGIONS, "fused": FUSED}.get(case, HERE)
         points = list(rows(case))
         for mobile in (False, True):
             path = folder / (name + ("-mobile" if mobile else "") + ".svg")
             stock = "CCDProc" if case != "filter7" else "Original"
-            content = chart(title, points, mobile, stock_label=stock).encode()
+            options = (
+                dict(
+                    previous_label="Filters",
+                    scoped_label="Fused",
+                    show_saved=True,
+                    seconds_at_ms=1000,
+                )
+                if case == "regions"
+                else {}
+            )
+            content = chart(title, points, mobile, stock_label=stock, **options).encode()
             if not check:
                 path.write_bytes(content)
             elif path.read_bytes() != content:
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            for page_dir in [folder, ROOT] if case == "fused" else [folder]:
+            for page_dir in [folder, ROOT] if case == "regions" else [folder]:
                 page = (page_dir / "README.md").read_text()
                 alt = re.search(rf'src="[^"]*{name}\.svg" alt="([^"]+)"', page)
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
                 if (
                     not alt
                     or SCOPE not in alt[1]
-                    or (case == "fused" and "fused_lacosmic=True" not in alt[1])
+                    or (case in ("fused", "regions") and "fused_lacosmic=True" not in alt[1])
                     or re.findall(r"[\d.]+×", alt[1]) != ratios
                     or f"{name}-mobile.svg" not in page
                 ):

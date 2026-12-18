@@ -8,10 +8,12 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 ## Astropy methods and Rastropy scopes
 
-The [README overview](../README.md#astropy-vs-rastropy) puts the call and
-file-job ratios on one logarithmic axis. Each step means a tenfold
-speedup over stock Astropy on that task. The detailed time charts use
-linear bars within each row.
+The [README comparison](../README.md#astropy-vs-rastropy) shows the
+Astropy method, the corresponding Rastropy scope and the work Rust
+performed. Each pair of time bars uses its own linear scale.
+The [survey chart](../README.md#how-much-faster-is-the-whole-job)
+puts the call and file-job ratios on one logarithmic axis. Each step
+means a tenfold speedup over stock Astropy on that task.
 
 Open [the four-survey comparison](quick-compare.html) locally to see
 the Astropy call, its Rastropy scope and a related file-based job.
@@ -25,7 +27,7 @@ between methods, file-based jobs, ten projects,
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
 [ZTF brightness ranges](benchmarks/development329/README.md),
 [CCD arithmetic](benchmarks/development328/README.md),
-[cosmic-ray cleaning](benchmarks/development326/README.md) and
+[cosmic-ray cleaning](benchmarks/development331/README.md) and
 [ZTF positions and SDSS quasar names](benchmarks/development324/README.md). Search all tabs
 by name, even inside collapsed examples. For example,
 `TESS WCS` finds both the header constructor and the file job. Press
@@ -427,6 +429,15 @@ The [input contract](polynomial-fits.md) explains the recurrence,
 memory layout and fidelity limits.
 
 ## Spatial medians and cosmic rays
+
+The [adaptive detector comparison](benchmarks/development331/README.md)
+shows how long CCDProc takes on three Palomar fields and a full
+reduction guide. Open the [interactive chart](benchmarks/development331/compare.html)
+locally and change the reference to stock CCDProc, the default Rastropy
+filters or the prior Rust detector. All clocks in one row come from the
+same host. The [paired results](benchmarks/development331/REPORT.md)
+include an independent repeat of stock. Only the guide counts toward the
+project target.
 
 The [tiled detector study](benchmarks/development326/README.md) uses
 the same exposure, reference package and reduction guide. Its

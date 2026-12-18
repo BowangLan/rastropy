@@ -382,25 +382,27 @@ def detector_arithmetic():
 
 
 def ccd_rows():
-    for label, detail, m in ccd_measurements("fused"):
+    for label, detail, m in ccd_measurements("regions"):
         guide = label == "Full CCDProc guide"
         description = (
-            "Both Rastropy runs also use accelerate_uncertainties(). "
-            "Projects uses the default detector and optional arithmetic on another host."
+            "All Rastropy runs also use accelerate_uncertainties(ccd_arithmetic=True). "
+            "The Projects tab uses the default detector on another host."
             if guide
-            else "All four iterations, mask expansion and repair run in Rust. "
+            else "Rust detects and repairs cosmic rays in four passes. "
             "The exposure is in memory before timing."
         )
         info = (
             f"<p>{description} With fusion off, the same build took {m['previous']:,.3f} ms. "
-            f"{m['rounds']} paired rounds."
+            f"Earlier fused Rust took {m['baseline']:,.3f} ms. {m['rounds']} paired rounds."
         )
         if m["stable"]:
             ratio, lo, hi = m["change"]
             info += f" Default / fused {ratio:.3f}× [{lo:.3f}, {hi:.3f}]."
             if hi < 1:
                 info += " The default was faster."
-        yield item(label, detail, m, info + "</p>", 326, method=not guide)
+            ratio, lo, hi = m["revision"]
+            info += f" Earlier / current fused {ratio:.3f}× [{lo:.3f}, {hi:.3f}]."
+        yield item(label, detail, m, info + "</p>", 331, method=not guide)
     for case in ("clean", "filter7"):
         method = case == "clean"
         note = (
@@ -489,7 +491,7 @@ def render():
         panel(
             "ccd",
             "CCDProc and Astro-SCRAPPY",
-            "The first four rows use detector fusion. Open a row for the default time on the "
+            "The first four rows use fusion. Expand for default and prior Rust times on the "
             "same host. The remaining rows come from an earlier study of median filters.",
             ccd_rows(),
         ),

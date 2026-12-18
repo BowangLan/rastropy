@@ -35,6 +35,15 @@ METHOD_SCOPES = {
     (303, "million"): ("accelerate_time_order", {"time.argsort|rust|already ordered": 3}),
     (303, "shuffled"): ("accelerate_time_order", {}),
 }
+# Captions describe only the work recorded in the verified dispatch traces above.
+METHOD_WORK = {
+    (304, "tess"): "Rust prepares FITS cards and SIP coefficients",
+    (303, "large"): "Rust looks up all 2,088 times in one call",
+    (305, "full"): "Rust parses MJD text and formats JD text",
+    (309, "mean"): "Rust computes the leave-one-out means",
+    (303, "million"): "Rust checks order so Astropy can skip sorting",
+    (303, "shuffled"): "Astropy sorts the shuffled times",
+}
 FILE_SCOPES = {
     (304, "export"): METHOD_SCOPES[304, "tess"],
     (303, "export"): METHOD_SCOPES[303, "large"],
@@ -161,6 +170,9 @@ def chart(
     methods = all("scope" in row for _, _, row in rows)
     if methods:
         step = 133 if mobile else 95
+    captions = methods and all("work" in row for _, _, row in rows)
+    if mobile and captions:
+        step += 21
     arms = [("stock", stock_label), ("scoped", scoped_label)]
     if previous_label:
         arms.insert(1, ("previous", previous_label))
@@ -227,6 +239,14 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         else:
             label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)
             label(margin, 44 if mobile else 57, detail, 14 if mobile else 16, "sub")
+        if captions:
+            label(
+                margin if mobile else 324,
+                86 if mobile else 24,
+                m["work"],
+                14 if mobile else 15,
+                "sub",
+            )
         note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
         if show_saved and not note and m["ratio"] and m["ratio"] > 1:
             note = f"{100 * (1 - 1 / m['ratio']):.1f}% saved"
@@ -242,7 +262,9 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         if note:
             label(
                 edge,
-                45 if mobile else (72 if methods else 64),
+                45
+                if mobile
+                else (77 if captions or (previous_label and show_saved) else 72 if methods else 64),
                 note,
                 13 if mobile else 15,
                 "sub",
@@ -253,6 +275,8 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             y = (56 if mobile else 20) + j * 25
             if methods:
                 y += 21 if mobile else 8
+            if captions:
+                y += 21 if mobile else 9
             label(margin if mobile else 324, y + 12, backend, 14 if mobile else 17, key)
             bar = (148 if mobile else 220) * m[key] / longest
             start = 86 if mobile else 416
@@ -412,12 +436,15 @@ def main():
             path.write_bytes(content)
     figures = {}
     for name, title, cases, scopes in [
-        ("method-timings", "Astropy call · Rastropy scope", METHODS, METHOD_SCOPES),
+        ("method-timings", "Astropy vs. Rastropy", METHODS, METHOD_SCOPES),
         ("file-timings", "File to file · Rastropy scope", FILES, FILE_SCOPES),
         ("sdss-files", "SDSS · FITS to ECSV", SDSS_FILES, None),
         ("sdss-stats", "SDSS · 7,441 residuals", SDSS_STATS, None),
     ]:
         rows = [(label, detail, measurements(*key, scopes=scopes)) for label, detail, *key in cases]
+        if name == "method-timings":
+            for (*_, study, case), (_, _, row) in zip(cases, rows, strict=True):
+                row["work"] = METHOD_WORK[study, case]
         figures[name] = rows
         for mobile in (False, True):
             path = ROOT / "assets" / (name + ("-mobile" if mobile else "") + ".svg")

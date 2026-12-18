@@ -84,7 +84,8 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development328/REPORT.md") == 14
     assert page.count("Prior CCD mode took") == 14
     assert sum("ccd_arithmetic=True" in call for call in examples) == 12
-    assert reports.count(f"{REPORTS}/development326/REPORT.md") == 4
+    assert reports.count(f"{REPORTS}/development331/REPORT.md") == 4
+    assert page.count("Earlier fused Rust took") == 4
     for url in reports:
         assert url.startswith(REPORTS + "/")
         assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
@@ -410,3 +411,66 @@ def test_solar_comparison_rejects_a_changed_archive(tmp_path, monkeypatch):
     monkeypatch.setattr(solar, "HERE", tmp_path)
     with pytest.raises(ValueError, match="Changed solar observations"):
         solar.measure()
+
+
+def test_readme_pairs_the_original_method_with_verified_rust_work_or_fallback():
+    from scripts.benchmark_charts import METHOD_SCOPES, METHOD_WORK, METHODS, ROOT, measurements
+
+    assert METHOD_WORK.keys() == METHOD_SCOPES.keys()
+    for suffix in ("", "-mobile"):
+        chart = ElementTree.parse(ROOT / f"assets/method-timings{suffix}.svg")
+        groups = chart.findall("{*}g")
+        for group, (call, _, study, case) in zip(groups, METHODS, strict=True):
+            label, dispatch = METHOD_SCOPES[study, case]
+            values = measurements(study, case, scopes=METHOD_SCOPES)
+            text = [node.text for node in group.findall("{*}text")]
+            assert call in text and f"{label}()" in text
+            caption = METHOD_WORK[study, case]
+            assert caption in text and caption.startswith("Rust " if dispatch else "Astropy ")
+            assert all("|rust|" in k for k in dispatch)
+            for arm, name in (("stock", "Astropy"), ("scoped", "Rastropy")):
+                assert text[text.index(name) + 1] == f"{values[arm]:,.3f} ms"
+            assert f"{values['ratio']:.2f}×" in text
+
+
+@pytest.mark.parametrize("tier", ["medium", "large", "super", "guide"])
+def test_detector_chart_checks_three_references_and_matches_the_interactive_panel(tier):
+    from scripts.ccd_charts import REGIONS, measure
+
+    html = (REGIONS / "compare.html").read_text()
+    panel = json.loads(html.split("const data = ", 1)[1].split(";\n", 1)[0])[tier]
+    assert "<script src=" not in html and "<link " not in html
+    raw = json.loads((REGIONS / f"{tier}.json").read_bytes())
+    case = "reduction" if tier == "guide" else "clean"
+    result = measure(raw, case, fused=True, tiled=True)
+
+    def times(arm):
+        return np.array(
+            [np.mean([x["wall"] for x in row["arms"][arm][case]]) for row in raw["samples"]]
+        )
+
+    current = times("current")
+    assert result["stable"] == panel["stable"]
+    assert result["rounds"] == panel["rounds"]
+    for arm in ("stock", "previous", "baseline", "current"):
+        m = np.median(times(arm))
+        assert m / 1e9 == panel["seconds"][arm]
+        assert m / 1e6 == result["scoped" if arm == "current" else arm]
+    if result["stable"]:
+        comparisons = [
+            (result["ratio"], result["low"], result["high"]),
+            result["change"],
+            result["revision"],
+        ]
+        for i, name in enumerate(("stock", "previous", "baseline")):
+            assert comparisons[i][0] == np.median(times(name) / current)
+            assert comparisons[i] == tuple(panel["pairs"][i][k] for k in ("ratio", "low", "high"))
+    else:
+        assert result["ratio"] is None and "revision" not in result
+    for row in raw["samples"]:
+        for x in row["arms"]["control"][case]:
+            x["wall"] = 1
+    assert measure(raw, case, fused=True, tiled=True)["ratio"] is None
+    raw["samples"][0]["arms"]["baseline"][case][0]["route"] = []
+    with pytest.raises(ValueError, match="dispatch"):
+        measure(raw, case, fused=True, tiled=True)
