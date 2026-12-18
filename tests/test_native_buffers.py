@@ -182,6 +182,16 @@ def native_cases():
         ),
         (_native.cartesian_rows, [x, x, x, np.eye(3).ravel().tolist(), np.empty((256, 3))]),
         (_native.cartesian_product, [x, x, x, x, x, x, np.empty(256), "dot"]),
+        (
+            _native.cartesian_translate,
+            [
+                [x, x, x],
+                [np.ones(1) for _ in range(3)],
+                [np.empty(256) for _ in range(3)],
+                [1.0, 0.5, 2.0],
+                False,
+            ],
+        ),
         (_native.wrap_longitudes, [x.copy(), 180.0, 360.0]),
         (_native.sky_offsets, [x, x, np.eye(3), [1.0, 1.0], 1]),
         (_native.nearest_rows, [np.eye(3), np.eye(3), np.arange(3, dtype=np.int64), 1]),
@@ -405,6 +415,15 @@ def native_cases():
 def test_every_native_input_array_is_checked_before_forming_a_slice(function, args):
     function(*args)  # Ensure unrelated invalid fixture data cannot mask a guard.
     for index, value in enumerate(args):
+        if function is _native.cartesian_translate and index < 3:
+            # Triples are passed as one argument. Check all nine component buffers.
+            for axis, coordinate in enumerate(value):
+                invalid = args.copy()
+                invalid[index] = value.copy()
+                invalid[index][axis] = unaligned(coordinate)
+                with pytest.raises(ValueError, match="invalid coordinate buffer"):
+                    function(*invalid)
+            continue
         if isinstance(value, np.ndarray) and value.dtype.alignment > 1:
             invalid = args.copy()
             invalid[index] = unaligned(value)
@@ -644,6 +663,14 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
     readonly = []
     saved = []
     for i, argument in enumerate(args):
+        if function is _native.cartesian_translate and i < 3:
+            components = [a.copy() for a in argument]
+            if i < 2:
+                for component in components:
+                    component.flags.writeable = False
+                    saved.append((component, component.copy()))
+            readonly.append(components)
+            continue
         if (
             (
                 i == 1
