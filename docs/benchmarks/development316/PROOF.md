@@ -118,9 +118,19 @@ status flags, wrapper identity or traceback locations.
   entries into Astropy's original `_wrap_deriv` with Python 3.12's
   `sys.monitoring` in both processes. Every delegated call must reach
   that function, and the number of entries plus the native Jacobian
-  count must equal the local stock count. The archive still fixes all
-  native counts, restoration, test outcomes, warnings, source hashes
-  and versions. These checks cover aggregate calls across four test
+  count must equal the local stock count. The only eligible nonlinear
+  case in these test files is a weighted `Polynomial1D` of degree two
+  on 10,000 points. The monitor identifies those requests in stock
+  Astropy from the arguments, requires a positive count, and checks
+  that Rust handles that many Jacobians with no matching fallback.
+  The archive fixes the other native counts, restoration, test
+  outcomes, warnings, source hashes and versions.
+
+  For example, setting `OPENBLAS_CORETYPE=Nehalem` in both processes
+  gave 4,673 derivative calls, including 25 eligible quadratics.
+  With `OPENBLAS_CORETYPE=Haswell` the same host requested 4,694
+  derivatives including 26 eligible quadratics. Both runs passed the
+  same 310 tests. These checks cover aggregate calls across four test
   modules. They cannot establish equality of every fitted parameter.
 * The [isolated workers](run.py) and [shared process](shared.py) check
   the final product of every batch, observations and input state on

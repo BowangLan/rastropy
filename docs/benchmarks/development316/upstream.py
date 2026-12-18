@@ -24,17 +24,26 @@ def original_derivatives():
     monitor = sys.monitoring
     code = _NonLinearLSQFitter._wrap_deriv.__code__
     tool = next(i for i in range(6) if monitor.get_tool(i) is None)
-    total = 0
+    counts = {"total": 0, "quadratic": 0}
 
     def entered(function, offset):
-        nonlocal total
-        total += 1
+        counts["total"] += 1
+        # In these pinned tests the only native nonlinear case is a weighted
+        # quadratic on 10,000 points. Identify it from stock inputs alone.
+        args = sys._getframe(1).f_locals
+        if (
+            type(args["model"]) is Polynomial1D
+            and args["model"].degree == 2
+            and args["x"].shape == (10_000,)
+            and type(args["weights"]) is np.ndarray
+        ):
+            counts["quadratic"] += 1
 
     monitor.use_tool_id(tool, "specutils-derivative-count")
     try:
         monitor.register_callback(tool, monitor.events.PY_START, entered)
         monitor.set_local_events(tool, code, monitor.events.PY_START)
-        yield lambda: total
+        yield counts
     finally:
         monitor.set_local_events(tool, code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
@@ -45,10 +54,15 @@ def check_replay(current, stock_count, original_count):
     # Optimizers can request a different number of derivatives on another CPU.
     # Each request here must either run in Rust or reach the original method.
     counters = current["counters"]
-    require(counters["fallbacks"] == original_count, "delegated derivatives")
-    require(counters["matrices"] + original_count == stock_count, "total derivatives")
+    require(original_count["quadratic"] == 0, "missed weighted quadratic")
+    require(counters["matrices"] == stock_count["quadratic"] > 0, "native derivatives")
+    require(counters["fallbacks"] == original_count["total"], "delegated derivatives")
+    require(
+        counters["matrices"] + counters["fallbacks"] == stock_count["total"], "total derivatives"
+    )
     expected = json.loads(Path(__file__).with_name("upstream.json").read_bytes())
-    expected["counters"]["fallbacks"] = original_count
+    expected["counters"]["fallbacks"] = original_count["total"]
+    expected["counters"]["matrices"] = stock_count["quadratic"]
     require(current == expected, "changed upstream outcomes or native dispatch")
 
 
@@ -118,10 +132,10 @@ def run(mode, output):
             fallbacks=scope.fallbacks,
             restored=scope.restored,
         )
-        check_replay(record, json.loads(counts.read_bytes()), entries())
+        check_replay(record, json.loads(counts.read_bytes()), entries)
         print("Verified derivative calls", record["counters"])
     else:
-        counts.write_text(json.dumps(entries()) + "\n")
+        counts.write_text(json.dumps(entries) + "\n")
     (output / f"{mode}.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
 
 
