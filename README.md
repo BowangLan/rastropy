@@ -9,34 +9,22 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 
 ## Astropy vs. Rastropy
 
-Looking up 2,088 Kepler events with `series.loc[keys]` took **2.62 s
-with Astropy and 10.64 ms with Rastropy**.
-Reading 17 FITS files, building the time series, selecting those events
-and writing the result ran **19.73× as fast**.
+**Kepler event lookup ran 245.96× as fast.** Both calls select the same
+2,088 events from a time series with a prepared index. Rust finds the
+matching rows and Astropy builds the result.
 
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/survey-speedups-mobile.svg">
-  <img src="assets/survey-speedups.svg" alt="Rastropy speedups over Astropy for the call alone and a related file job. TESS WCS with accelerate_wcs_headers 10.23× and 2.73×. Kepler series.loc with accelerate_index_lookup 245.96× and 19.73×. NANOGrav Time with accelerate_time_scales 116.74× and 55.00×. SDSS jackknife mean with accelerate_jackknife 519.20× and 42.75×.">
-</picture>
+```python
+import rastropy
 
-**Each step to the right is a tenfold speedup.** Each dot compares the
-[same Astropy call](#how-fast-is-each-astropy-call) with and without
-the Rastropy scope. Each square compares a [related file job](#how-much-faster-is-the-whole-job)
-including I/O. The two benchmarks use separate runs and can have different
-inputs. [One of ten selected projects](#how-fast-are-the-ten-projects)
+original = series.loc[keys]             # Astropy       2.62 s
+with rastropy.accelerate_index_lookup():
+    accelerated = series.loc[keys]      # Rastropy     10.64 ms
+```
+
+The [full Kepler job](#how-much-faster-is-the-whole-job) reads 17 FITS
+files, builds the series, selects events and writes ECSV. It ran
+**19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
-
-**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 81 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
-and open the saved HTML in a browser. Both work offline. In the full
-[dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for code, timings and a link to the study.
-
-Jump to [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
-
-For [light curves with missing visits](#how-fast-is-a-variability-search),
-the grouped calculation reached 168.73× on 15.9 million ZTF visits.
-The full file job reached 16.89×.
 
 ### How fast is each Astropy call?
 
@@ -53,6 +41,18 @@ Compare within a row. A dot marks a bar shorter than two pixels.
 Time saved comes from the paired speedup. For example, 10× saves 90%
 of the original time. Shuffling the same 1,048,576 timestamps makes
 Rastropy fall back to Astropy’s sort, with no clear gain.
+
+**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
+or [all 81 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+and open the saved HTML in a browser. Both work offline. In the full
+[dashboard](docs/compare.html), search by method, scope, survey or project.
+Expand a result for code, timings and a link to the study.
+
+Jump to [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+
+For [light curves with missing visits](#how-fast-is-a-variability-search),
+the grouped calculation reached 168.73× on 15.9 million ZTF visits.
+The full file job reached 16.89×.
 
 For the TESS header, `WCS(header)` took **8.286 ms with Astropy**
 and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
@@ -106,9 +106,19 @@ inspect `calls` afterward. See the [Kepler lookup example](docs/benchmarks.md#as
 
 ### How much faster is the whole job?
 
-Each job includes local file I/O. The Kepler job reads 17 FITS files,
-builds the time series, retrieves the events and writes ECSV. The
-method and file benchmarks are separate runs on different hosts.
+**Dots show the call alone. Squares show the job with file I/O.**
+Each step to the right is a tenfold speedup. The two benchmarks use
+separate runs on different hosts and can have different inputs.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/survey-speedups-mobile.svg">
+  <img src="assets/survey-speedups.svg" alt="Rastropy speedups over Astropy for the call alone and a related file job. TESS WCS with accelerate_wcs_headers 10.23× and 2.73×. Kepler series.loc with accelerate_index_lookup 245.96× and 19.73×. NANOGrav Time with accelerate_time_scales 116.74× and 55.00×. SDSS jackknife mean with accelerate_jackknife 519.20× and 42.75×.">
+</picture>
+
+### How long does each file job take?
+
+Compare the bars within each row. Each pair reads the same local files
+and writes the same output format.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/file-timings-mobile.svg">

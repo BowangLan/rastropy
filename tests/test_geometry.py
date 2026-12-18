@@ -5,6 +5,7 @@ import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from contextvars import Context, copy_context
+from itertools import permutations, product
 
 import numpy as np
 import pytest
@@ -89,6 +90,28 @@ def components(size=N, unit=u.m, layout="split", dtype="f8"):
         return C(q, xyz_axis=-1, copy=False)
     parts = q.T if layout != "reverse" else q[::-1].T
     return C(*parts, copy=layout == "split")
+
+
+@pytest.mark.parametrize("order", tuple(permutations(range(3))))
+@pytest.mark.parametrize("signs", tuple(product((-1.0, 1.0), repeat=3)))
+def test_packed_axis_changes_against_erfa(order, signs):
+    # All triples over a 16-word alphabet, including partial missing rows.
+    tiny = np.finfo(np.float64).smallest_subnormal
+    lower = np.finfo(np.float64).tiny
+    limit = 2.0**400
+    missing = np.uint64(0xFFF8000000001234).view("f8")
+    alphabet = [-0.0, 0.0, missing, np.pi]
+    for bound in (tiny, lower, 0.5, 1.0, np.nextafter(limit, 0.0), limit):
+        alphabet.extend((-bound, bound))
+    data = np.indices((16,) * 3).reshape(3, -1).T
+    packed = np.ascontiguousarray(np.asarray(alphabet)[data])
+    packed.flags.writeable = False
+    rep = C(u.Quantity(packed, u.m, copy=False), xyz_axis=-1, copy=False)
+    # get_xyz(-1) still uses the original cache.
+    rep._x = np.zeros(N) * u.km
+    matrix = np.full((3, 3), -0.0)
+    matrix[np.arange(3), order] = signs
+    rotation(rep, matrix, True)
 
 
 @pytest.mark.parametrize("unit", [u.one, u.m, u.pc, u.au, u.km / u.s])

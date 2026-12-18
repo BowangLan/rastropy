@@ -107,17 +107,20 @@ these settings, as well as valid storage and buffer lifetimes.
   with three plain Quantity or Distance components of equal shape and identical unit
   object, no differentials and a plain aligned 3×3 float64 or integer array. Integer matrix elements
   must have magnitude at most 2^53. Each
-  component may have stride 8 or 24 bytes. A representation constructed
-  from a single packed array that retains its own cached xyz storage
-  delegates. Matrix entries must be finite. Absolute finite values up to
+  component may have stride 8 or 24 bytes. The packed layout described
+  under spherical conversion also works. Astropy reads its cached xyz
+  array for rotations and vector products. Rust reads that same array.
+  Exact axis permutations with optional sign flips skip zero terms.
+  Even the smallest nonzero tilt keeps the full matrix calculation.
+  Matrix entries must be finite. Absolute finite values up to
   2^400 are accepted. A triple may contain quiet NaNs of one bit pattern.
-* **Norm, dot and cross products.** Use separate components as for
-  rotation. For binary operations supply another plain Cartesian
+* **Norm, dot and cross products.** Use separate or packed components
+  as for rotation. For binary operations supply another plain Cartesian
   representation of identical shape. The vectors can have different
   units. When either contains a Distance, the binary path requires
   both units to be among m, km, au, pc, kpc and Mpc. The bound of
   2^400 and one quiet NaN pattern apply across both vectors per row.
-  Broadcasts, differentials, cached xyz storage and additional
+  Broadcasts, differentials, other packed layouts and extra
   instance attributes delegate to Astropy.
 * **Wrapping.** The destination must be an exact Angle or Longitude with
   writable, contiguous storage. Supported units are degrees, radians and
