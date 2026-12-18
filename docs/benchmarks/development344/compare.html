@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · Map copies</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:clamp(12px,3vw,26px)}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{line-height:1.45;font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Crab spectrum</b><nav aria-label="Workload"><button aria-pressed="true">Tutorial</button><button aria-pressed="false">Map copies</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Gammapy + Astropy</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · Map copies</span></div>
+<section aria-live="polite"></section>
+<pre aria-label="Same call in both implementations"></pre>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      96.0825736485,
+      96.1871241465,
+      9.738250124,
+      9.608482392
+    ],
+    "control": [
+      0.9986652070479474,
+      0.9876229297240902,
+      1.011562385509868
+    ],
+    "stable": true,
+    "stock": [
+      9.904644533895402,
+      9.677844229820156,
+      10.259830340270682
+    ],
+    "extra": [
+      1.0145146326642762,
+      0.9987206320163791,
+      1.0243105074660792
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      88.763460772,
+      88.8579893685,
+      5.656449745,
+      5.535346937
+    ],
+    "control": [
+      0.9983143047436617,
+      0.9880001039083784,
+      1.0118584349718538
+    ],
+    "stable": true,
+    "stock": [
+      15.938272781336629,
+      15.383095310543892,
+      16.631688665619922
+    ],
+    "extra": [
+      1.0249559412617053,
+      1.013024474059648,
+      1.035736331025845
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      1.4718939405,
+      1.4782059855,
+      1.1827085485,
+      1.3797922775
+    ],
+    "control": [
+      1.00084761518205,
+      0.990023380384802,
+      1.0040890821782704
+    ],
+    "stable": true,
+    "stock": [
+      1.0064828762193367,
+      0.9234339310987761,
+      1.1542859690966651
+    ],
+    "extra": [
+      0.8191121641228043,
+      0.7864711234325236,
+      0.8835303748376039
+    ],
+    "decision": "Inconclusive",
+    "incremental": "Slower"
+  },
+  {
+    "times": [
+      0.0781742305,
+      0.0772004235,
+      0.0630803135,
+      0.05029229
+    ],
+    "control": [
+      1.0031001488625066,
+      0.9776229491640704,
+      1.016785823940293
+    ],
+    "stable": true,
+    "stock": [
+      1.5097213028198153,
+      1.4673582585267235,
+      1.5881780766364075
+    ],
+    "extra": [
+      1.2601735315731588,
+      1.2367386322802594,
+      1.3282445429823713
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.5976156495,
+      0.599182559,
+      0.495683406,
+      0.3914148145
+    ],
+    "control": [
+      1.006458582059508,
+      0.9789948662711773,
+      1.031922380190218
+    ],
+    "stable": true,
+    "stock": [
+      1.5293739684383056,
+      1.497322577468093,
+      1.6320348579205917
+    ],
+    "extra": [
+      1.2708809527162663,
+      1.2557868633648719,
+      1.3354311277228015
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      4.7429976635,
+      4.783058509,
+      3.92789184,
+      3.1313320565
+    ],
+    "control": [
+      1.007524993257105,
+      0.9652434920628941,
+      1.0306513756486164
+    ],
+    "stable": true,
+    "stock": [
+      1.530431392576406,
+      1.5022235263392956,
+      1.6084877901677914
+    ],
+    "extra": [
+      1.2723916351029165,
+      1.2436208027880395,
+      1.344634291310425
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · 4 observations"],
+  ["Both estimators", "Included in the full tutorial"],
+  ["Energy slices", "41 calls inside the estimators"],
+  ["256 copies", "4 maps × 64 batches"],
+  ["2,048 copies", "4 maps × 512 batches"],
+  ["16,384 copies", "4 maps × 4,096 batches"],
+];
+const views = document.querySelectorAll("nav");
+let scan = false, usePrior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const prior = usePrior;
+  const stock = "Gammapy + Astropy";
+  views[1].querySelector("button").textContent = stock;
+  const info = scan
+    ? "Each batch copies four one-bin H.E.S.S. count maps. Gammapy calls Python deepcopy. Rust copies the region and energy axis. Previous Rastropy already accelerates WCS and region slicing."
+    : "Previous Rastropy already speeds up spectrum fitting, region slicing and WCS copies. Map copies are the only change. The full tutorial includes both estimators and all 41 energy selections.";
+  document.querySelector("footer").textContent = info + " Shorter bars are faster. Ratios show paired medians and 95% bootstrap intervals across eight hosts.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(Boolean(i) === (j ? prior : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : stock;
+  document.querySelector("#original").textContent = baseline;
+  const code = document.querySelector("pre");
+  code.hidden = !scan;
+  code.textContent = (prior
+    ? "with rastropy.accelerate_gammapy_regions(), rastropy.accelerate_wcs_copies():\n    previous = counts.copy()"
+    : "original = counts.copy()") +
+    "\nwith rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():\n    accelerated = counts.copy()";
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 3) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val < 1 ? (1000*val).toFixed(2) + " ms" : val.toFixed(3) + " s"}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else scan = Boolean(i);
+    show();
+  });
+}));
+show();
+</script></body></html>

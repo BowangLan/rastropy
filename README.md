@@ -26,10 +26,11 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 155 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 158 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for code, timings and a link to the study.
+Expand a result for timings and a link to the study. In 103 examples,
+blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
 
@@ -178,7 +179,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.94×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.90×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -855,23 +856,48 @@ with rastropy.accelerate_wcs_copies():
 
 ### Where did Gammapy save time?
 
-The full 107-statement tutorial took **110.71 s with Gammapy and Astropy**,
-**11.44 s with the previous scopes** and **11.24 s with WCS copies added**.
-The median paired speedup over stock was **9.94×** (95% interval 9.84–10.01×).
+The H.E.S.S. Crab spectrum tutorial ran **9.90× as fast** with Rastropy
+(95% interval 9.68–10.26×). All 107 statements took **96.08 s** with
+Gammapy and Astropy, **9.74 s** with the earlier Rastropy settings and
+**9.61 s** with map copies enabled.
+The map option alone had **no clear effect** on the full analysis
+(1.015×, 95% interval 0.999–1.024×).
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development341/tutorial-mobile.svg">
-  <img src="docs/benchmarks/development341/tutorial.svg" alt="Gammapy with Astropy, earlier scopes and Rastropy with WCS copies. Full tutorial 9.94×, Both estimators 15.71×, Energy slices 1.23×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development344/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development344/tutorial.svg" alt="Gammapy with Astropy, earlier Rastropy and Rastropy with map copies. Full tutorial 9.90×, Both estimators 15.94×, Energy slices 1.01×.">
 </picture>
 
-The previous scopes already accelerate spectrum fitting, covariance,
-sensitivity and region copies. The red bars add WCS copies.
-Adding the WCS scope gave **1.025×** over the previous configuration
-(95% interval 1.018–1.029×). That falls below the study’s 5% threshold.
-Within the tutorial, the 41 energy selections improved by **1.067×**.
+The 41 energy selections inside the two estimators took **22% more time**
+with the map option than with the earlier settings (0.819×, 95% interval
+0.786–0.884×). The option stays off by default. If energy selection
+dominates your work, keep `maps=False`.
 
-[See all three comparisons](docs/benchmarks/development341/README.md#what-changes-for-a-full-spectrum-analysis)
-or [inspect the paired clocks](docs/benchmarks/development341/REPORT.md).
+**What changed in `RegionNDMap.copy()`?** Gammapy copies each map’s
+geometry with Python. [Rust](rust/src/region_copy.rs) now copies the
+sky region and energy axis together. Gammapy still builds the result.
+
+```python
+import rastropy
+
+original = counts.copy()
+with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():
+    accelerated = counts.copy()
+```
+
+For **16,384** calls to `RegionNDMap.copy()`, time fell from **4.743 s**
+with Gammapy and Astropy to **3.131 s** with Rastropy. That’s **1.53×**
+as fast (95% interval 1.50–1.61×). The previous copy settings took
+**3.928 s**, so the map option alone gave **1.27×** (1.24–1.34×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development344/copies-mobile.svg">
+  <img src="docs/benchmarks/development344/copies.svg" alt="Gammapy with Astropy, earlier Rastropy and Rastropy with map copies. 256 copies 1.51×, 2,048 copies 1.53×, 16,384 copies 1.53×.">
+</picture>
+
+The batches repeat four observed count maps. They measure copy volume
+separately from the full analysis. [Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development344/compare.html) ·
+[See all timings](docs/benchmarks/development344/REPORT.md) · [Review the checks](docs/benchmarks/development344/PROOF.md)
 
 <details>
 <summary>Earlier measurement of sky region copies</summary>

@@ -82,6 +82,12 @@ summary{grid-template-columns:minmax(0,1fr) 96px 12px;gap:7px 8px;padding:12px 0
 header{margin-bottom:9px}
 footer{padding-top:8px}
 pre{padding:8px 10px;background:var(--soft);border-radius:var(--corner);white-space:pre-wrap;margin:8px 0;line-height:1.4}
+pre.paired{background:transparent;padding:0;white-space:normal}
+.paired code{display:grid;gap:7px}
+.paired code>span{border-left:3px solid var(--accent);border-radius:0 var(--corner) var(--corner) 0;background:var(--soft);padding:9px 12px;line-height:1.5;white-space:pre-wrap}
+.paired code>span:first-child{--accent:var(--original)}
+.paired code>span:last-child{--accent:var(--rust)}
+.paired code>span::before{content:attr(data-label);display:block;color:var(--accent);font:600 12px/1.5 var(--font-sans,system-ui,sans-serif);margin-bottom:4px}
 a{color:var(--original)}
 [hidden],.controls label[hidden]{display:none}
 @media(max-width:634px){
@@ -142,6 +148,19 @@ const main = document.querySelector("main");
 const search = document.getElementById("query");
 const clear = document.getElementById("clear");
 const statusLine = document.getElementById("matches");
+// Keep one copyable Python example. The labels use the colors of the bars.
+for (const code of main.querySelectorAll("pre code")) {
+  const [original, ...rest] = code.textContent.split("\n");
+  if (!original.startsWith("original = ") || !rest[0]?.startsWith("with rastropy.")) continue;
+  const parts = [original, rest.join("\n")].map((text, index) => {
+    const block = document.createElement("span");
+    block.dataset.label = index ? "Same call with Rastropy" : "Original call";
+    block.textContent = text;
+    return block;
+  });
+  code.parentElement.classList.add("paired");
+  code.replaceChildren(parts[0], "\n", parts[1]);
+}
 const panels = Array.from(buttons, button => {
   const pane = document.getElementById(button.getAttribute("aria-controls"));
   const rows = Array.from(pane.querySelectorAll("details"), row => {

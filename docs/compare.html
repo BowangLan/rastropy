@@ -82,6 +82,12 @@ summary{grid-template-columns:minmax(0,1fr) 96px 12px;gap:7px 8px;padding:12px 0
 header{margin-bottom:9px}
 footer{padding-top:8px}
 pre{padding:8px 10px;background:var(--soft);border-radius:var(--corner);white-space:pre-wrap;margin:8px 0;line-height:1.4}
+pre.paired{background:transparent;padding:0;white-space:normal}
+.paired code{display:grid;gap:7px}
+.paired code>span{border-left:3px solid var(--accent);border-radius:0 var(--corner) var(--corner) 0;background:var(--soft);padding:9px 12px;line-height:1.5;white-space:pre-wrap}
+.paired code>span:first-child{--accent:var(--original)}
+.paired code>span:last-child{--accent:var(--rust)}
+.paired code>span::before{content:attr(data-label);display:block;color:var(--accent);font:600 12px/1.5 var(--font-sans,system-ui,sans-serif);margin-bottom:4px}
 a{color:var(--original)}
 [hidden],.controls label[hidden]{display:none}
 @media(max-width:634px){
@@ -134,8 +140,8 @@ a{color:var(--original)}
   <button type="button" id="clear" hidden>Clear</button>
 </aside>
 <div id="methods">
-<p class="hint">The lower bar uses the scope shown under each call. Open a row for Python code.</p>
-<div class="cols"><span>Astropy call</span><span>Median elapsed time</span>
+<p class="hint">Open a row to see the original call and all active Rastropy scopes.</p>
+<div class="cols"><span>Astropy or Gammapy call</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
@@ -324,6 +330,69 @@ with rastropy.accelerate_wcs_copies():
     accelerated = [w.deepcopy() for w in systems]</code></pre>
 <small>Paired speedup 2.107× · 95% interval [1.974, 2.258] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>RegionNDMap.copy()</b><small class="scope">accelerate_gammapy_regions(maps=True)</small><small>Gammapy · 256 copies · 4 maps</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:64.33359%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>78.174 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>50.292 ms</span>
+</span>
+<span class="gain"><strong data-saved="33.8%">1.51×</strong><small><span data-saved="31.9% to 37.0%">1.47–1.59×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy four H.E.S.S. count maps 64 times each. Gammapy calls Python deepcopy. Rust copies the sky region and energy axis. Both copy scopes are active. With WCS and region slicing alone, the same batch took 63.080 ms. Stock repeat interval 1.003× [0.978, 1.017].</p><pre><code>original = [m.copy() for m in systems]
+with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():
+    accelerated = [m.copy() for m in systems]</code></pre>
+<small>Paired speedup 1.510× · 95% interval [1.467, 1.588] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development344/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>RegionNDMap.copy()</b><small class="scope">accelerate_gammapy_regions(maps=True)</small><small>Gammapy · 2,048 copies · 4 maps</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:65.49608%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>597.616 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>391.415 ms</span>
+</span>
+<span class="gain"><strong data-saved="34.6%">1.53×</strong><small><span data-saved="33.2% to 38.7%">1.50–1.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy four H.E.S.S. count maps 512 times each. Gammapy calls Python deepcopy. Rust copies the sky region and energy axis. Both copy scopes are active. With WCS and region slicing alone, the same batch took 495.683 ms. Stock repeat interval 1.006× [0.979, 1.032].</p><pre><code>original = [m.copy() for m in systems]
+with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():
+    accelerated = [m.copy() for m in systems]</code></pre>
+<small>Paired speedup 1.529× · 95% interval [1.497, 1.632] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development344/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>RegionNDMap.copy()</b><small class="scope">accelerate_gammapy_regions(maps=True)</small><small>Gammapy · 16,384 copies · 4 maps</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:66.02011%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,742.998 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3,131.332 ms</span>
+</span>
+<span class="gain"><strong data-saved="34.7%">1.53×</strong><small><span data-saved="33.4% to 37.8%">1.50–1.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy four H.E.S.S. count maps 4,096 times each. Gammapy calls Python deepcopy. Rust copies the sky region and energy axis. Both copy scopes are active. With WCS and region slicing alone, the same batch took 3,927.892 ms. Stock repeat interval 1.008× [0.965, 1.031].</p><pre><code>original = [m.copy() for m in systems]
+with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():
+    accelerated = [m.copy() for m in systems]</code></pre>
+<small>Paired speedup 1.530× · 95% interval [1.502, 1.608] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development344/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -697,20 +766,20 @@ with rastropy.accelerate_quantities():
 <span class="label"><b>Gammapy</b><small>Crab gamma-ray spectrum</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:10.15380%"></span></span>
+<span class="line fast"><span style="width:10.00023%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>110.71 s</span>
-<span class="fast"><span class="sr">Rastropy </span>11.24 s</span>
+<span class="stock"><span class="sr">Original </span>96.08 s</span>
+<span class="fast"><span class="sr">Rastropy </span>9.61 s</span>
 </span>
-<span class="gain"><strong data-saved="89.9%">9.94×</strong><small><span data-saved="89.8% to 90.0%">9.84–10.01×</span></small></span>
+<span class="gain"><strong data-saved="89.9%">9.90×</strong><small><span data-saved="89.7% to 90.3%">9.68–10.26×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>The tutorial runs sensitivity, covariance, WStat, spectrum fitting, region copies and WCS copies together. The example shows the two copy scopes during energy selection. 8 paired rounds. Original / repeat 0.996× [0.989, 1.008].</p><p>For the energy selection step alone, use the same observations and bounds.</p><pre><code>original = datasets.slice_by_energy(low, high)
-with rastropy.accelerate_gammapy_regions(), rastropy.accelerate_wcs_copies():
+<section><p>The full tutorial includes sensitivity, covariance, WStat, spectrum fits and copies of sky regions, WCS and maps. Enabling maps=True had no clear effect on the full tutorial. Its 41 energy selections took 22% longer than with the previous settings. 8 paired rounds. Original / repeat 0.999× [0.988, 1.012].</p><p>These are the copy settings used during energy selection.</p><pre><code>original = datasets.slice_by_energy(low, high)
+with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_copies():
     accelerated = datasets.slice_by_energy(low, high)</code></pre>
-<small>Paired speedup 9.944× · 95% interval [9.840, 10.005] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<small>Paired speedup 9.905× · 95% interval [9.678, 10.260] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development344/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -3352,6 +3421,19 @@ const main = document.querySelector("main");
 const search = document.getElementById("query");
 const clear = document.getElementById("clear");
 const statusLine = document.getElementById("matches");
+// Keep one copyable Python example. The labels use the colors of the bars.
+for (const code of main.querySelectorAll("pre code")) {
+  const [original, ...rest] = code.textContent.split("\n");
+  if (!original.startsWith("original = ") || !rest[0]?.startsWith("with rastropy.")) continue;
+  const parts = [original, rest.join("\n")].map((text, index) => {
+    const block = document.createElement("span");
+    block.dataset.label = index ? "Same call with Rastropy" : "Original call";
+    block.textContent = text;
+    return block;
+  });
+  code.parentElement.classList.add("paired");
+  code.replaceChildren(parts[0], "\n", parts[1]);
+}
 const panels = Array.from(buttons, button => {
   const pane = document.getElementById(button.getAttribute("aria-controls"));
   const rows = Array.from(pane.querySelectorAll("details"), row => {

@@ -177,3 +177,49 @@ def test_callbacks_cycles_and_failures():
     for active in (False, True):
         with pytest.raises(ValueError, match="Can't copy and change data size"):
             run(m, active, geom=spectrum(3).geom)
+
+
+def partitions(n):
+    """Restricted growth strings enumerate equality relations once each."""
+    if n == 1:
+        yield (0,)
+        return
+    for labels in partitions(n - 1):
+        for label in range(max(labels) + 2):
+            yield (*labels, label)
+
+
+def test_all_alias_relations_across_region_axes_and_wcs():
+    # Five slots straddle two Rust roots and the Python WCS continuation.
+    # A sixth reference in map metadata must use an independent copy memo.
+    cases = set(partitions(5))
+    assert len(cases) == 52  # Bell(5)
+
+    def view(m):
+        g = m.geom
+        return [*g.region.meta["tag"], g.axes[0].a, g.axes[0].b, g.wcs._init_kwargs["test"]]
+
+    def relation(items):
+        return [[x is y for x in items] for y in items]
+
+    with rt.capture_dispatch() as dispatch, rt.accelerate_gammapy_regions(maps=True):
+        for labels in sorted(cases):
+            m = spectrum()
+            # All values are equal so implementing the plan by equality would fail.
+            pool = [np.array([0.125, 1.0]) for _ in range(5)]
+            values = [pool[i] for i in labels]
+            m.geom.region.meta["tag"] = values[:2]
+            m.geom.axes[0].a, m.geom.axes[0].b = values[2:4]
+            m.geom.wcs._init_kwargs["test"] = values[4]
+            m.meta["again"] = values[0]
+            with rt.use_backend("astropy"):
+                reference = m.copy()
+            actual = m.copy()
+            assert relation(view(actual)) == relation(view(reference)) == relation(values)
+            for clone in (reference, actual):
+                first = view(clone)[0]
+                first[0] = -1
+                assert clone.meta["again"][0] == 0.125
+                assert [a[0] for a in view(clone)] == [-1 if i == 0 else 0.125 for i in labels]
+            assert all(a[0] == 0.125 for a in values)
+    assert dispatch[impl._OP, "rust", "geometry"] == len(cases)

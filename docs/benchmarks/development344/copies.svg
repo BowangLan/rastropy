@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="362" viewBox="0 0 900 362" font-family="Arial, sans-serif" role="img">
+<title>RegionNDMap.copy() · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">RegionNDMap.copy()</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">256 copies</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">4 H.E.S.S. maps × 64</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.51×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">33.8% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">78.174 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="177.522" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">63.080 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="141.534" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">50.292 ms</text>
+</g>
+<g transform="translate(0 148)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">2,048 copies</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">4 H.E.S.S. maps × 512</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.53×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">34.6% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">597.616 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="182.476" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">495.683 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="144.091" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">391.415 ms</text>
+</g>
+<g transform="translate(0 251)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">16,384 copies</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">4 H.E.S.S. maps × 4,096</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.53×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">34.7% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">4.743 s</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="182.192" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">3.928 s</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="145.244" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">3.131 s</text>
+</g>
+</svg>

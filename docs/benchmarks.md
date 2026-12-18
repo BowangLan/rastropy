@@ -368,6 +368,13 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
+The [Gammapy count map charts](benchmarks/development344/README.md)
+time `RegionNDMap.copy()` on four observed spectra and the complete Crab
+tutorial. [Switch baselines](benchmarks/development344/compare.html)
+to isolate `accelerate_gammapy_regions(maps=True)` from the existing
+region and WCS scopes. The [audit](benchmarks/development344/PROOF.md)
+checks aliasing, projection probes, arrays and mutation.
+
 The [WCS copy charts](benchmarks/development341/README.md) time
 `WCS.deepcopy()` in batches of 256, 2,048 and 16,384 requests on four
 H.E.S.S. projections. The [offline comparison](benchmarks/development341/compare.html)

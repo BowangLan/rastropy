@@ -201,6 +201,16 @@ jobs:
           done
           uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
           grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
+      - name: Check the H.E.S.S. map copy timings, tutorial outputs and figures
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development344
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
       - name: Verify WCS copies, the paired Crab tutorial and the complete four-node corpus
         if: matrix.python == '3.12'
         run: |

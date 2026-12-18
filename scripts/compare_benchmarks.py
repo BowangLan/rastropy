@@ -12,6 +12,7 @@ from docs.benchmarks.development339 import analysis as fits
 from docs.benchmarks.development341 import analysis as wcs
 from docs.benchmarks.development342 import analysis as quantities
 from docs.benchmarks.development343 import analysis as iteration
+from docs.benchmarks.development344 import analysis as maps
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -64,8 +65,9 @@ DETAILS = {
         "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
-        "The tutorial runs sensitivity, covariance, WStat, spectrum fitting, region copies "
-        "and WCS copies together. The example shows the two copy scopes during energy selection."
+        "The full tutorial includes sensitivity, covariance, WStat, spectrum fits and copies "
+        "of sky regions, WCS and maps. Enabling maps=True had no clear effect on the full "
+        "tutorial. Its 41 energy selections took 22% longer than with the previous settings."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -554,6 +556,34 @@ def wcs_rows():
         )
 
 
+def map_rows():
+    for n, values in maps.scales():
+        base, _, prior, current = values["times"]
+        ratio, lo, hi = values["stock"]
+        result = dict(
+            scope="accelerate_gammapy_regions",
+            arguments="maps=True",
+            stock=1000 * base,
+            scoped=1000 * current,
+            low=lo,
+            high=hi,
+            ratio=ratio if values["stable"] else None,
+            stable=values["stable"],
+        )
+        note = (
+            f"<p>Copy four H.E.S.S. count maps {n // 4:,} times each. "
+            "Gammapy calls Python deepcopy. Rust copies the sky region and energy axis. "
+            "Both copy scopes are active. With WCS and region slicing alone, "
+            f"the same batch took {prior * 1000:,.3f} ms. "
+            f"Stock repeat interval {maps.interval(values['control'])}.</p>"
+            "<pre><code>original = [m.copy() for m in systems]\n"
+            "with rastropy.accelerate_gammapy_regions(maps=True), "
+            "rastropy.accelerate_wcs_copies():\n"
+            "    accelerated = [m.copy() for m in systems]</code></pre>"
+        )
+        yield item("RegionNDMap.copy()", f"Gammapy · {n:,} copies · 4 maps", result, note, 344)
+
+
 def project_rows():
     for m in projects():
         name = m["name"]
@@ -564,9 +594,10 @@ def project_rows():
         )
         if name == "Gammapy":
             extra += (
-                "<p>For the energy selection step alone, use the same observations and bounds.</p>"
+                "<p>These are the copy settings used during energy selection.</p>"
                 "<pre><code>original = datasets.slice_by_energy(low, high)\n"
-                "with rastropy.accelerate_gammapy_regions(), rastropy.accelerate_wcs_copies():\n"
+                "with rastropy.accelerate_gammapy_regions(maps=True), "
+                "rastropy.accelerate_wcs_copies():\n"
                 "    accelerated = datasets.slice_by_energy(low, high)</code></pre>"
             )
         yield item(name, m["detail"], m, extra, m["study"])
@@ -731,11 +762,12 @@ def render():
     panels = [
         panel(
             "methods",
-            "Astropy call",
-            "The lower bar uses the scope shown under each call. Open a row for Python code.",
+            "Astropy or Gammapy call",
+            "Open a row to see the original call and all active Rastropy scopes.",
             [
                 *astropy_rows(True),
                 *wcs_rows(),
+                *map_rows(),
                 *iteration_rows("iteration"),
                 *quantity_rows("collect"),
             ],

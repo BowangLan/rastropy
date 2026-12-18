@@ -1,0 +1,20 @@
+{
+  "arrays": 21033,
+  "copies": 3395,
+  "graph_nodes": 645644,
+  "memo_entries": 219672,
+  "native": "e89287c16ce70820218fda68ea6f05d1d5c07d93c0d6379755af6d02d2f1cd0f",
+  "observer": "5c9beb46db9a44d4676246f2740208427423cc791e80ff501f41be912b6021e2",
+  "projections": 1,
+  "records_sha256": "539454f65ed6c0f4b138cb956641dbce96cf0e5d99b5227b44d7a91f9ad5f19e",
+  "statements": {
+    "63": 140,
+    "67": 7,
+    "71": 1924,
+    "82": 24,
+    "85": 10,
+    "102": 114,
+    "104": 1176
+  },
+  "warnings_sha256": "3792a80324f1233f7f77149c97cc7f6913a447353ac1e7d04e6447ffad38963c"
+}

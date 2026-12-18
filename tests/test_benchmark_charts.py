@@ -39,12 +39,12 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 155
-    assert page.count('<strong data-saved="') == 155 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 158
+    assert page.count('<strong data-saved="') == 158 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 15),
+        ("methods", 18),
         ("files", 10),
         ("projects", 10),
         ("fits", 14),
@@ -60,13 +60,15 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 100
+    assert len(examples) == 103
     assert sum("table[positions]" in call for call in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
-    assert sum("accelerate_gammapy_regions()" in call for call in examples) == 1
-    assert sum("accelerate_wcs_copies()" in call for call in examples) == 4
-    assert page.count(f"{REPORTS}/development341/REPORT.md") == 4
+    assert sum("accelerate_wcs_copies()" in call for call in examples) == 7
+    assert sum("accelerate_gammapy_regions(maps=True)" in call for call in examples) == 4
+    assert sum("m.copy() for m in systems" in call for call in examples) == 3
+    assert page.count(f"{REPORTS}/development341/REPORT.md") == 3
+    assert page.count(f"{REPORTS}/development344/REPORT.md") == 4
     assert page.count(f"{REPORTS}/development342/REPORT.md") == 6
     assert page.count(f"{REPORTS}/development343/REPORT.md") == 6
     assert sum("accelerate_quantities()" in call for call in examples) == 6
@@ -86,12 +88,13 @@ def test_portable_comparisons():
         source = unescape(example)
         compile(source, "<chart>", "exec")
         original, scope, accelerated = source.splitlines()
+        assert original.startswith("original = ")
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 155
+    assert len(reports) == 158
     assert reports.count(f"{REPORTS}/development339/REPORT.md") == 6
     assert reports.count(f"{REPORTS}/development340/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development336/REPORT.md") == 9
@@ -995,8 +998,9 @@ def test_fits_charts_use_the_same_paired_clocks_as_the_archives():
             ]
 
 
-def test_wcs_comparison_checks_all_four_arms_and_nested_timings():
-    folder = OUTPUT.parent / "benchmarks" / "development341"
+@pytest.mark.parametrize("study", [341, 344])
+def test_crab_comparison_checks_all_four_arms_and_nested_timings(study):
+    folder = OUTPUT.parent / "benchmarks" / f"development{study}"
     page = (folder / "compare.html").read_text()
     assert "<script src=" not in page and "<link " not in page
     data = page.split('<script id="measurements" type="application/json">')[1]
@@ -1041,6 +1045,9 @@ def test_wcs_comparison_checks_all_four_arms_and_nested_timings():
     home = (OUTPUT.parent.parent / "README.md").read_text()
     for doc in (home, (folder / "README.md").read_text()):
         assert "accelerate_wcs_copies()" in doc
+        if study == 344:
+            assert "accelerate_gammapy_regions(maps=True)" in doc
+            assert "RegionNDMap.copy()" in doc
         assert "copies-mobile.svg" in doc
         for row in rows[3:]:
             if row["stable"]:
