@@ -253,6 +253,10 @@ def native_cases():
             ],
         ),
         (_native.index_lookup, [ids[None, :], ids, ids[None, :]]),
+        (
+            _native.index_lookup_ascii,
+            [np.full((len(ids), 2), 65, dtype="u1"), ids, np.array([[65, 65]], "u1"), False, False],
+        ),
         (_native.time_index_bounds, [jd1, jd2, np.column_stack((jd1, jd2))]),
         (_native.time_index_ordered, [jd1, jd2]),
         (_native.index_order, [ids, np.zeros_like(ids), 0]),

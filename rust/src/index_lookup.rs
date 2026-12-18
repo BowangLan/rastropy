@@ -1,4 +1,4 @@
-//! Integer and Time matches in an existing Astropy SortedArray. Integer columns are
+//! Integer, ASCII and Time matches in an existing Astropy SortedArray. Integer columns are
 //! contiguous in the two (width, count) matrices. Never retain an index.
 
 use numpy::{
@@ -85,9 +85,9 @@ fn matches(
             let key = requests[col * count + j];
             let begin = col * n;
             let segment = &keys[begin + lo..begin + hi];
-            let first = if width == 1 && j < count - count % LANES {
+            let first = if col == 0 && j < count - count % LANES {
                 if j % LANES == 0 {
-                    starts = lower_bounds(keys, &requests[j..j + LANES]);
+                    starts = lower_bounds(&keys[..n], &requests[j..j + LANES]);
                 }
                 starts[j % LANES]
             } else {
@@ -147,6 +147,98 @@ pub fn index_lookup<'py>(
         keys.shape()[0],
         MAX_MATCHES,
     );
+    Ok(found.map(|values| values.into_pyarray(py)))
+}
+
+// A byte string or little-endian UCS-4 row, padded only at the right.
+// ASCII leaves the sign bit of every big-endian word clear. Compare the
+// resulting columns with the existing exact integer prefix search.
+fn ascii_words(data: &[u8], stride: usize, unicode: bool, width: usize) -> Option<Vec<i64>> {
+    let unit = if unicode { 4 } else { 1 };
+    if !(1..=MAX_WIDTH).contains(&width)
+        || stride == 0
+        || stride % unit != 0
+        || stride / unit > width * 8
+        || data.len() % stride != 0
+    {
+        return None;
+    }
+    let count = data.len() / stride;
+    let cells = count.checked_mul(width)?;
+    if cells > MAX_CELLS {
+        return None;
+    }
+    let mut words = Vec::new();
+    words.try_reserve_exact(cells).ok()?;
+    words.resize(cells, 0);
+    for (i, row) in data.chunks_exact(stride).enumerate() {
+        let mut scratch = [0; MAX_WIDTH * 8];
+        let text = &mut scratch[..stride / unit];
+        if unicode {
+            for (dest, bytes) in text.iter_mut().zip(row.chunks_exact(4)) {
+                if bytes[1..] != [0; 3] {
+                    return None;
+                }
+                *dest = bytes[0];
+            }
+        } else {
+            text.copy_from_slice(row);
+        }
+        if !text.is_ascii() {
+            return None;
+        }
+        if let Some(zero) = text.iter().position(|&b| b == 0) {
+            if text[zero..].iter().any(|&b| b != 0) {
+                return None;
+            }
+        }
+        for (k, block) in scratch.chunks_exact(8).take(width).enumerate() {
+            words[k * count + i] = i64::from_be_bytes(block.try_into().ok()?);
+        }
+    }
+    Some(words)
+}
+
+#[pyfunction]
+pub fn index_lookup_ascii<'py>(
+    py: Python<'py>,
+    keys: PyReadonlyArray2<'py, u8>,
+    rows: PyReadonlyArray1<'py, i64>,
+    requests: PyReadonlyArray2<'py, u8>,
+    key_unicode: bool,
+    request_unicode: bool,
+) -> PyResult<Option<Bound<'py, PyArray1<i64>>>> {
+    if !keys.is_c_contiguous()
+        || !rows.is_c_contiguous()
+        || !requests.is_c_contiguous()
+        || rows.dtype().is_native_byteorder() != Some(true)
+        || rows.data().align_offset(std::mem::align_of::<i64>()) != 0
+    {
+        return Err(PyValueError::new_err(
+            "expected aligned native contiguous index buffers",
+        ));
+    }
+    let stride = keys.shape()[1];
+    let width = stride.div_ceil(if key_unicode { 32 } else { 8 });
+    if rows.is_empty()
+        || keys.shape()[0] != rows.len()
+        || requests.shape()[0] > MAX_REQUESTS
+        || !(1..=MAX_WIDTH).contains(&width)
+    {
+        return Ok(None);
+    }
+    let Some(q) = ascii_words(
+        requests.as_slice()?,
+        requests.shape()[1],
+        request_unicode,
+        width,
+    ) else {
+        return Ok(None);
+    };
+    let Some(k) = ascii_words(keys.as_slice()?, stride, key_unicode, width) else {
+        return Ok(None);
+    };
+    let found = matches(&k, rows.as_slice()?, &q, width, MAX_MATCHES);
     Ok(found.map(|values| values.into_pyarray(py)))
 }
 
@@ -256,6 +348,34 @@ pub fn time_index_bounds<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn padded_ascii_columns() {
+        for len in 1..=32 {
+            let mut bytes = vec![0; len * 3];
+            bytes[len] = b'!';
+            bytes[2 * len..].fill(b'!');
+            bytes[3 * len - 1] = 127;
+            let unicode: Vec<_> = bytes.iter().flat_map(|&v| [v, 0, 0, 0]).collect();
+            let width = len.div_ceil(8);
+            let words = ascii_words(&bytes, len, false, width).unwrap();
+            assert_eq!(
+                ascii_words(&unicode, len * 4, true, width),
+                Some(words.clone())
+            );
+            assert_eq!(
+                matches(&words, &[1, 5, 4], &words, width, 3),
+                Some(vec![1, 5, 4])
+            );
+        }
+        for bad in [&b"x\0y"[..], b"\x80", b"\xff\x00"] {
+            assert_eq!(ascii_words(bad, bad.len(), false, 1), None);
+        }
+        assert_eq!(ascii_words(b"x\0\0\x01", 4, true, 1), None);
+        assert_eq!(ascii_words(b"x", 1, true, 1), None);
+        assert_eq!(ascii_words(&[0; 33], 33, false, 4), None);
+        assert_eq!(ascii_words(&[], 0, false, 1), None);
+    }
 
     #[test]
     fn ordered_epochs_require_the_residual_and_finite_parts() {

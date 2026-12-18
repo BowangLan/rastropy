@@ -409,3 +409,213 @@ def test_legacy_syntax_same_warning_and_threshold():
         with r.accelerate_index_lookup(), r.capture_dispatch() as counts:
             assert ref == observe(lambda: t.loc_indices["x", q])
         assert hits(counts) == int(count >= 32)
+
+
+@pytest.mark.parametrize("dtype", ["S32", "U32"])
+@pytest.mark.parametrize("cls", [Table, QTable, rt.Table, rt.QTable])
+@pytest.mark.parametrize("form", ["string", "scalar", "unicode", "strided", "decoded", "column"])
+def test_text_lookup_records_and_exact_rows(dtype, cls, form):
+    names = [
+        "",
+        " ",
+        " !",
+        "alpha",
+        "alpha ",
+        "a",
+        "b",
+        "beta",
+        "\x7f",
+        "0",
+        "-",
+        "abcdefgh12345678",
+        "abcdefgh123456780",
+        "abcdefgh12345678a",
+        "abcdefgh12345678a" + "Q" * 15,
+        "abcdefgh12345678a" + "Q" * 14 + "R",
+    ]
+    rng = np.random.default_rng(335)
+    src = rng.permutation(np.array(names * 3, dtype=dtype))
+    strings = rng.permutation(np.array(names * 4))
+    request = {
+        "string": strings.tolist(),
+        "scalar": list(strings),
+        "unicode": strings,
+        "strided": np.repeat(strings, 2)[::-2],
+        "decoded": Column(strings.astype("S32")),
+        "column": Column(strings),
+    }[form]
+    if isinstance(request, np.ndarray):
+        request.flags.writeable = False
+    results = []
+    for kind in (QTable if issubclass(cls, QTable) else Table, cls):
+        t = kind(dict(name=src, payload=np.arange(len(src))), meta={"band": ["r"]})
+        t.add_index("payload", unique=True)
+        t.add_index("name")
+        with (
+            r.accelerate_index_lookup() if results and kind in (QTable, Table) else nullcontext(),
+            r.capture_dispatch() as counts,
+        ):
+            pos = t.loc_indices.with_index("name")[request]
+            out = t.loc.with_index("name")[request]
+            assert type(out) is kind
+            assert type(pos) is list and all(type(v) is np.int64 for v in pos)
+            assert len(pos) == 3 * len(request)
+            assert not np.shares_memory(out["name"], t["name"])
+            np.testing.assert_array_equal(out["payload"], pos)
+            results.append((signature(pos), signature(out), signature(t)))
+    assert hits(counts, "ascii") == 2
+    assert results[0] == results[1]
+
+
+@pytest.mark.parametrize("width", [1, 2, 7, 8, 9, 15, 16, 17, 19, 24, 25, 31, 32, 33])
+@pytest.mark.parametrize("kind", ["S", "U"])
+def test_ascii_width_boundaries(kind, width):
+    names = ["z" * (width - 1) + tail for tail in "zayb"]
+    t = Table(dict(k=np.asarray(names, dtype=f"{kind}{width}")))
+    t.add_index("k")
+    for requests in (names * 8, np.array(names * 8)):
+        ref = observe(lambda: t.loc_indices[requests])
+        with r.accelerate_index_lookup(), r.capture_dispatch() as calls:
+            assert observe(lambda: t.loc_indices[requests]) == ref
+        assert hits(calls, "ascii") == int(width <= 32)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "miss",
+        "short",
+        "bytes",
+        "raw",
+        "too-long",
+        "unicode",
+        "bad-index",
+        "zero",
+        "zero-index",
+        "trailing-zero",
+        "key-subclass",
+        "masked",
+        "swapped",
+        "other-index",
+        "query-meta",
+        "foreign",
+        "bad-order",
+        "utf8",
+        "dirty",
+    ],
+)
+def test_text_delegation_warnings_side_effects_and_first_error(case, monkeypatch):
+    def run(scope):
+        seen = []
+
+        class Special(str):
+            def __eq__(self, other):
+                seen.append(other)
+                return super().__eq__(other)
+
+        keys = np.array(["ab", "cd"] * 16, dtype="S4" if case == "utf8" else "U4")
+        q = ["ab", "cd"] * 16
+        if case == "miss":
+            q[13:15] = ["A", "B"]
+        elif case == "short":
+            q.pop()
+        elif case == "bytes":
+            q = [b"ab"] * 32
+        elif case == "raw":
+            q = np.array(q, dtype="S2")
+        elif case == "too-long":
+            q[-1] = "abcd0"
+        elif case == "unicode":
+            q = ["α"] * 32
+        elif case == "bad-index":
+            keys[0] = "α"
+        elif case == "utf8":
+            keys[0] = b"\xf1"
+        elif case == "zero":
+            q = np.array(["a\0b"] * 32)
+        elif case == "zero-index":
+            keys[2] = "a\0b"
+        elif case == "trailing-zero":
+            q = ["ab\0"] * 32
+        elif case == "key-subclass":
+            q[0] = Special("ab")
+        elif case == "masked":
+            q = np.ma.array(q, mask=False)
+        elif case == "swapped":
+            q = np.array(q, dtype=">U2")
+        elif case == "query-meta":
+            q = Column(q, meta={"x": 1})
+        t = Table(dict(k=keys, x=np.arange(len(keys))))
+        t.add_index(["k", "x"] if case == "other-index" else "k")
+        if case == "bad-order":
+            t.indices[0].index.data.cols[0][-1] = "aa"
+        if case == "dirty":
+            t.indices[0].index.data.cols[0].meta["label"] = "source"
+        with monkeypatch.context() as patch, scope(), r.capture_dispatch() as calls:
+            if case == "foreign":
+                patch.setattr(impl._native, "index_lookup_ascii", lambda *a: pytest.fail("foreign"))
+            out = observe(lambda: t.loc_indices[q])
+        assert not hits(calls, "ascii")
+        return out, seen, signature(t)
+
+    assert run(nullcontext) == run(r.accelerate_index_lookup)
+
+
+@pytest.mark.parametrize("dtype", ["S8", "U8"])
+def test_text_mutating_index_and_assignment(dtype):
+    def run(scope):
+        t = Table(dict(k=np.array(["a", "b", "d"] * 20, dtype=dtype), x=np.arange(60)))
+        t.add_index("k")
+        proxy = t.loc_indices
+        queries = ["a", "b"] * 16
+        observations = []
+
+        def capture():
+            observations.append((observe(lambda: proxy[queries]), signature(t)))
+
+        with scope(), r.capture_dispatch() as calls:
+            capture()
+            t["k"][0] = "b"
+            capture()
+            t.add_row(["b", 70])
+            capture()
+            t.remove_rows([5, 7])
+            capture()
+            with t.index_mode("freeze"):
+                t["k"][0] = "a"
+                capture()
+            capture()
+            t.sort("x", reverse=True)
+            capture()
+            observations.append(observe(lambda: t.loc.__setitem__(queries, [])))
+            capture()
+            t.remove_indices("k")
+            capture()
+            observations.append(observe(lambda: t.loc_indices[queries]))
+        return observations, calls
+
+    expected, _ = run(nullcontext)
+    actual, calls = run(r.accelerate_index_lookup)
+    assert actual == expected and hits(calls, "ascii") >= 4
+
+
+def test_ascii_kernel_shape_and_output_guards():
+    fn = impl._native.index_lookup_ascii
+    rows = np.arange(4)
+    keys = np.array(["A", "B", "B", "C"], "S1").view("u1")[:, None]
+    q = keys[[1, 0]]
+    for k, v in [
+        (keys[:3], q),
+        (keys, np.empty((4, 0), "u1")),
+        (keys, np.ones((2, 9), "u1")),
+        (keys, np.array([[255]], "u1")),
+        (keys, np.full((2_000_001, 1), 65, "u1")),
+    ]:
+        assert fn(k, rows, v, False, False) is None
+    assert fn(keys, rows, q, True, False) is None
+    with pytest.raises(ValueError, match="contiguous"):
+        fn(keys[::-1], rows, q, False, False)
+    out = fn(keys, rows, q, False, False)
+    assert out.tolist() == [1, 2, 0]
+    out[:] = -1
+    assert rows.tolist() == [0, 1, 2, 3]

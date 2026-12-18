@@ -1,4 +1,4 @@
-"""Astropy tables with guarded native indexing for integer catalog keys.
+"""Astropy tables with guarded native indexing for catalog keys.
 
 Containers, column metadata and masks remain Astropy's. Rust computes stable
 integer grouping and guarded join indexers. Unsupported operations use Astropy

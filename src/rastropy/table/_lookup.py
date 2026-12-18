@@ -1,4 +1,4 @@
-"""Integer and Time lookup against Astropy's current SortedArray, without a cache."""
+"""Integer, ASCII and Time lookup against Astropy's current SortedArray, without a cache."""
 
 import sys
 import threading
@@ -24,6 +24,7 @@ _GET = ix.TableLoc._get_row_idxs_as_list
 _LOC = Table.loc
 _INDICES = Table.loc_indices
 _KERNEL = getattr(_native, "index_lookup", None)
+_TEXT_KERNEL = getattr(_native, "index_lookup_ascii", None)
 _CONTEXT = ContextVar("rastropy_table_lookup", default=None)
 _MIN = 32
 _MAX_CELLS = 32_000_000
@@ -205,6 +206,55 @@ def _pack(item, columns):
     return _words(item.view(np.ndarray)).reshape(1, -1)
 
 
+def _text_matches(item, column, rows):
+    # Astropy decodes S Column scalars to str. An S ndarray iterates as
+    # bytes, for which the equality check in SortedArray.find can fail.
+    if (
+        type(_TEXT_KERNEL) is not BuiltinFunctionType
+        or _TEXT_KERNEL.__self__ is not _native
+        or _TEXT_KERNEL.__name__ != "index_lookup_ascii"
+        or getattr(_native, "index_lookup_ascii", None) is not _TEXT_KERNEL
+        or not _plain(column, "SU")
+        or len(column) != len(rows)
+        or not column.dtype.isnative
+    ):
+        return None
+    unicode = column.dtype.kind == "U"
+    width = column.itemsize // (4 if unicode else 1)
+    if not 1 <= width <= 32 or len(rows) * ((width + 7) // 8) > _MAX_CELLS:
+        return None
+    if type(item) is list:
+        # Never coerce a foreign scalar, silently truncate a name, or
+        # remove a Python string's trailing NUL before Astropy sees it.
+        if not all(
+            (type(v) is str or type(v) is np.str_)
+            and len(v) <= width
+            and v.isascii()
+            and "\0" not in v
+            for v in item
+        ):
+            return None
+        values = np.asarray(item, dtype=f"S{width}")
+    else:
+        if (
+            (item.dtype.kind != "U" and not (type(item) is Column and item.dtype.kind == "S"))
+            or (type(item) is Column and not _plain(item, "SU"))
+            or not item.dtype.isnative
+            or item.dtype.metadata is not None
+            or not item.flags.aligned
+            or not 0 < item.itemsize <= (128 if item.dtype.kind == "U" else 32)
+        ):
+            return None
+        values = np.ascontiguousarray(item.view(np.ndarray))
+    return _TEXT_KERNEL(
+        column.view(np.ndarray).view("u1").reshape(len(rows), -1),
+        rows.view(np.ndarray),
+        values.view("u1").reshape(len(values), -1),
+        unicode,
+        values.dtype.kind == "U",
+    )
+
+
 def _lookup(proxy, index_id, item, item_is_sequence):
     if type(item) is slice:
         first = item.start if item.start is not None else item.stop
@@ -232,14 +282,19 @@ def _lookup(proxy, index_id, item, item_is_sequence):
     if not 0 < n * width <= _MAX_CELLS or n > max(65536, 512 * len(item)):
         return None
     cols = engine.cols
-    if not all(_plain(c) and len(c) == n for c in cols):
-        return None
-    queries = _pack(item, cols)
-    if queries is None:
-        return None
-    vectors = [_words(c.view(np.ndarray)) for c in cols]
-    keys = vectors[0].reshape(1, -1) if width == 1 else np.stack(vectors)
-    matches = _KERNEL(keys, engine.row_index.view(np.ndarray), queries)
+    kind = str(width)
+    if width == 1 and type(cols[0]) is Column and cols[0].dtype.kind in "SU":
+        matches = _text_matches(item, cols[0], engine.row_index)
+        kind = "ascii"
+    else:
+        if not all(_plain(c) and len(c) == n for c in cols):
+            return None
+        queries = _pack(item, cols)
+        if queries is None:
+            return None
+        vectors = [_words(c.view(np.ndarray)) for c in cols]
+        keys = vectors[0].reshape(1, -1) if width == 1 else np.stack(vectors)
+        matches = _KERNEL(keys, engine.row_index.view(np.ndarray), queries)
     if matches is None:
         return None
     # A successful reference query slices every key and the row labels.
@@ -250,7 +305,7 @@ def _lookup(proxy, index_id, item, item_is_sequence):
     # list(array) preserves the original np.int64 row scalars. tolist()
     # would silently turn them into ordinary Python ints.
     result = list(matches)
-    record_dispatch("table.index_lookup", "rust", str(width))
+    record_dispatch("table.index_lookup", "rust", kind)
     return result
 
 

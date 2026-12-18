@@ -734,7 +734,7 @@ def accelerate_downsampling():
 
 
 def accelerate_index_lookup():
-    """Accelerate integer batches and Time points or windows on loc and loc_indices."""
+    """Accelerate integer and ASCII batches and Time points or windows on loc and loc_indices."""
     from .table._lookup import scope
 
     return scope()
