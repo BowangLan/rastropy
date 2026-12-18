@@ -29,6 +29,10 @@ REPS = {
     "shuffled_series": 12,
     "positions": 1,
     "latitude_cut": 1,
+    "rotate": 1,
+    "packed_norm": 1,
+    "polar": 1,
+    "reconstruct": 1,
     "minimum": 1,
     "maximum": 1,
     "scatter": 1,
@@ -103,6 +107,15 @@ def main():
     labels = [(label, METHOD_SCOPES[study, key][0]) for label, _, study, key in METHODS]
     labels.append((CALL, SCOPE))
     labels.append(("SkyCoord · Galactic cut", SCOPE))
+    labels.extend(
+        (call, "accelerate_geometry")
+        for call in (
+            "points.transform(matrix)",
+            "rotated.norm()",
+            "S.from_cartesian(rotated)",
+            "sky.to_cartesian()",
+        )
+    )
     labels.extend(
         (f"groups.aggregate(np.{op})", "accelerate_tables") for op in ("nanmin", "nanmax", "nanstd")
     )

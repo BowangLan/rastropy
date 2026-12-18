@@ -6,7 +6,7 @@ from typing import NamedTuple
 import numpy as np
 from astropy import stats
 from astropy import units as u
-from astropy.coordinates import SkyCoord
+from astropy.coordinates import CartesianRepresentation, SkyCoord, SphericalRepresentation
 from astropy.io import fits
 from astropy.table import Table
 from astropy.time import Time
@@ -102,6 +102,48 @@ def cases():
         return np.abs(sky.galactic.b) >= 45 * u.deg
 
     yield Example(rt.accelerate_angle_parsing, latitude_cut, np.asarray, "512 names · |b| ≥ 45°")
+
+    # Pixel centers over a synthetic disk, with missing lines of sight off the limb.
+    axis = (np.arange(256) + 0.5 - 128) / 100
+    x, y = np.meshgrid(axis, axis)
+    radius2 = x * x + y * y
+    z = np.full_like(x, np.nan)
+    np.sqrt(1 - radius2, where=radius2 <= 1, out=z)
+    packed = np.stack([x, y, z - 215], axis=-1)
+    packed[~np.isfinite(z)] = np.nan
+    points = CartesianRepresentation(packed * u.m, xyz_axis=-1, copy=False)
+    matrix = np.array([[0, 0, -1], [1, 0, 0], [0, 1, 0]])
+    rotated = points.transform(matrix)
+    sky = SphericalRepresentation.from_cartesian(rotated)
+
+    def rotate():
+        return points.transform(matrix)
+
+    def packed_norm():
+        return rotated.norm()
+
+    def polar():
+        return SphericalRepresentation.from_cartesian(rotated)
+
+    def reconstruct():
+        return sky.to_cartesian()
+
+    def xyz(result):
+        return result.get_xyz(-1).to_value(u.m)
+
+    def angles(result):
+        return np.stack(
+            (result.lon.to_value(u.rad), result.lat.to_value(u.rad), result.distance.to_value(u.m)),
+            axis=-1,
+        )
+
+    for operation, observe in (
+        (rotate, xyz),
+        (packed_norm, np.asarray),
+        (polar, angles),
+        (reconstruct, xyz),
+    ):
+        yield Example(rt.accelerate_geometry, operation, observe, "256² disk grid", {"workers": 1})
 
     mag = np.random.default_rng(9).normal(18, 0.2, 4096).astype("f4")
     mag[::5] = np.nan

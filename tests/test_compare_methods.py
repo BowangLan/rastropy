@@ -7,7 +7,7 @@ import erfa
 import numpy as np
 import pytest
 from astropy import stats
-from astropy.coordinates import Angle, SkyCoord
+from astropy.coordinates import Angle, CartesianRepresentation, SkyCoord, SphericalRepresentation
 from astropy.table.groups import TableGroups
 from astropy.time import Time
 from astropy.wcs import WCS
@@ -25,6 +25,10 @@ ROUTES = {
     "shuffled_series": set(),
     "positions": {"coordinates.SkyCoord.__init__"},
     "latitude_cut": {"coordinates.SkyCoord.__init__"},
+    "rotate": {"coordinates.CartesianRepresentation.transform"},
+    "packed_norm": set(),
+    "polar": {"coordinates.SphericalRepresentation.from_cartesian", "coordinates.Angle._wrap_at"},
+    "reconstruct": {"coordinates.SphericalRepresentation.to_cartesian"},
     "minimum": {"table.groups.aggregate"},
     "maximum": {"table.groups.aggregate"},
     "scatter": {"table.groups.aggregate"},
@@ -34,6 +38,12 @@ ROUTES = {
 @pytest.mark.parametrize("backend", ["auto", "astropy"])
 def test_chart_examples(backend, monkeypatch):
     monkeypatch.delenv("RASTROPY_DISABLE_ACCELERATION", raising=False)
+    geometry = (
+        CartesianRepresentation.norm,
+        CartesianRepresentation.transform,
+        SphericalRepresentation.from_cartesian,
+        SphericalRepresentation.to_cartesian,
+    )
     aggregate = TableGroups.aggregate
     original = WCS.__init__, Time.argsort, stats.jackknife_stats, Angle.__new__, SkyCoord.__init__
     with rt.use_backend(backend):
@@ -47,6 +57,12 @@ def test_chart_examples(backend, monkeypatch):
         Angle.__new__,
         SkyCoord.__init__,
     ) == original
+    assert geometry == (
+        CartesianRepresentation.norm,
+        CartesianRepresentation.transform,
+        SphericalRepresentation.from_cartesian,
+        SphericalRepresentation.to_cartesian,
+    )
     assert TableGroups.aggregate is aggregate
     assert list(observed) == list(ROUTES)
     if backend == "astropy":

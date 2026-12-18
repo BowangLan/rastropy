@@ -714,11 +714,20 @@ add no project votes. Neither approach passed the stock timing check.
 
 ## Solar differential rotation
 
-The [one-CPU replay](benchmarks/development310/README.md) includes the
+The [latest single-CPU replay](benchmarks/development330/README.md)
+ran the complete example in 5.24 s versus 8.28 s with stock Astropy.
+The median paired speedup was 1.583× (95% interval 1.567–1.600×).
+Compared with the pre-study build on that host, 1.014× fell below
+the 5% threshold. The [first trial](benchmarks/development330/INITIAL.md)
+exposed a slowdown computing norms of packed positions. The corrected
+build leaves those calls with Astropy. All three additional coordinate
+grids are diagnostics and carry zero project weight.
+
+The [earlier one-CPU replay](benchmarks/development310/README.md) includes the
 entire SunPy example. Across eight paired rounds it ran 1.475× as fast
 as stock Astropy (95% interval 1.463–1.486×). Compared with the previous
-Rastropy build, 1.023× (0.984–1.032×) was inconclusive. The new Rust
-code handled 33 additions and 11 subtractions during the preflight.
+Rastropy build, 1.023× (0.984–1.032×) was inconclusive. That build
+handled 33 additions and 11 subtractions during the preflight.
 The three prepared coordinate grids measure individual additions and
 carry no extra weight. Only one of ten projects has qualified at 100×.
 

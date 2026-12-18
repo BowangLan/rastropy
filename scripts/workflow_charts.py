@@ -17,7 +17,7 @@ PROJECTS = [
     ("Gammapy", "Crab gamma-ray spectrum", 322, "slot", 8),
     ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 299, "kepler", 8),
-    ("SunPy", "Solar image reprojection", 310, "measurements", 8),
+    ("SunPy", "Solar image reprojection", 330, "measurements", 8),
     ("Specutils", "SDSS equivalent width", 316, "guide", 32),
     ("photutils", "Aperture photometry", 296, "guide", 20),
     ("Astroplan", "Corrected schedule", 282, "adapted", 8),
@@ -67,7 +67,7 @@ def clocks(study, case, n):
     def elapsed(v):
         if study == 311:
             return v["clocks"]["wall"]
-        if study == 310:
+        if study in (310, 330):
             return v["series"]["gallery"]["wall_ns"]
         if study == 318:
             return v["ns"]["total"]

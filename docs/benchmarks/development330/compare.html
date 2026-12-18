@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · calls and complete jobs</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --old:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --new:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--ink);max-width:810px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,8px);border:1px solid var(--rule);color:inherit;background:transparent;padding:7px 2px}
+button[aria-pressed=true]{font-weight:650;background:var(--wash);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--new))}
+header{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+strong{font-size:23px;letter-spacing:-.6px;white-space:nowrap}
+b{font-size:15px}small{display:block;font-size:12px;color:var(--quiet)}
+.row{display:grid;grid-template-columns:74px minmax(42px,1fr) 105px;align-items:center;gap:9px;height:30px}
+.track{height:12px;background:var(--wash);border-radius:3px;overflow:hidden}
+i{height:12px;display:block;min-width:2px;border-radius:3px;background:currentColor}
+.row span:last-child{text-align:right;font-weight:550}
+.old{color:var(--old)}.new{color:var(--new)}
+article>small{margin-top:6px}
+article+article{margin-top:12px;border-top:1px solid var(--rule)}
+pre{margin:14px 0 6px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));padding:12px;font:12px/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0}
+@media(max-width:530px){
+ nav{grid-template-columns:1fr 1fr} b{font-size:14px}strong{font-size:20px}
+ .row{grid-template-columns:62px minmax(40px,1fr) 93px;font-size:13px;gap:6px}
+}
+</style></head><body>
+<main>
+<nav aria-label="Choose an astronomy dataset"></nav>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre><p></p>
+<small>Shorter is faster. Each pair has its own scale. Medians and 95% intervals come from paired runs on one CPU. The SunPy tab shows the complete job.</small>
+</section>
+</main>
+<script>
+const inputs=[{"name": "SunPy", "rows": [{"label": "SunPy reprojection", "input": "FITS to two plots", "stock": 8278.762184, "previous": 5357.1471655, "scoped": 5241.541601, "ratio": 1.582822964929566, "stable": true, "low": 1.5667505236568755, "high": 1.6003438096744491, "scope": "accelerate_geometry", "backend": "mixed", "note": "", "repeat": [1.0132740974498269, 0.9968488087203847, 1.0257876111640325]}], "code": "from runpy import run_path\nwith rastropy.accelerate_geometry(workers=1):\n    run_path(\"reprojected_map.py\", run_name=\"__main__\")", "note": "The full example opens the AIA image, reprojects it twice and draws both figures. The other tabs measure calculations on prepared grids."}, {"name": "1,024²", "rows": [{"label": "Four calls in one scope", "input": "1,048,576 positions", "stock": 166.500229, "previous": 59.1470715, "scoped": 51.0910415, "ratio": 3.2594875204919536, "stable": true, "low": 3.1593643895750487, "high": 3.3579715232796508, "scope": "accelerate_geometry", "backend": "mixed", "note": "", "repeat": [1.0068375115597807, 0.9978883873046976, 1.020019544900268]}, {"label": "points.transform(matrix)", "input": "1,048,576 positions · Rust", "stock": 8.007807, "previous": 6.8205785, "scoped": 5.836567, "ratio": null, "stable": false, "low": 1.118422331723222, "high": 1.5712450114240761, "scope": "accelerate_geometry", "backend": "rust", "note": "Noisy repeat", "repeat": [1.013578242454142, 0.9967686000092479, 1.0681368648611875]}, {"label": "rotated.norm()", "input": "1,048,576 positions · Astropy", "stock": 3.7941355, "previous": 3.4274465, "scoped": 3.3926265, "ratio": null, "stable": false, "low": 1.0262716267273384, "high": 1.229929491185394, "scope": "accelerate_geometry", "backend": "astropy", "note": "Noisy repeat", "repeat": [1.0537048285921666, 0.9693676454542351, 1.1132177231363343]}, {"label": "S.from_cartesian(rotated)", "input": "1,048,576 positions · Rust", "stock": 137.367904, "previous": 30.8867145, "scoped": 26.9577005, "ratio": 5.10211976109527, "stable": true, "low": 5.011934715480326, "high": 5.188490718299877, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0012375481436138, 0.995827268077758, 1.0026653011405802]}, {"label": "sky.to_cartesian()", "input": "1,048,576 positions · Rust", "stock": 17.0268925, "previous": 17.967627, "scoped": 14.587212, "ratio": 1.180665984116426, "stable": true, "low": 1.1397042440785252, "high": 1.2138832721922375, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0195053632287099, 0.9947944622575998, 1.0419778747068917]}], "code": "from astropy.coordinates import SphericalRepresentation as S\nwith rastropy.accelerate_geometry(workers=1):\n    rotated = points.transform(matrix)\n    distance = rotated.norm()\n    sky = S.from_cartesian(rotated)\n    result = sky.to_cartesian()", "note": "Each grid samples the same SDO/AIA image. The method labels show the backend inside the scope. The combined time includes entering and leaving it."}, {"name": "2,048²", "rows": [{"label": "Four calls in one scope", "input": "4,194,304 positions", "stock": 665.864445, "previous": 239.981753, "scoped": 206.441163, "ratio": 3.238280732775406, "stable": true, "low": 3.2008423686099947, "high": 3.3504001998054664, "scope": "accelerate_geometry", "backend": "mixed", "note": "", "repeat": [1.0038922914731947, 0.9991836622431695, 1.028657887424392]}, {"label": "points.transform(matrix)", "input": "4,194,304 positions · Rust", "stock": 33.857664, "previous": 33.630586, "scoped": 30.6133215, "ratio": 1.1053047235586146, "stable": true, "low": 1.0837056130721918, "high": 1.1226234965520232, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0026644518899854, 0.9894761633516672, 1.022995719507315]}, {"label": "rotated.norm()", "input": "4,194,304 positions · Astropy", "stock": 16.7686675, "previous": 16.958297, "scoped": 16.779093, "ratio": 1.0127389092487444, "stable": true, "low": 0.9819828574523514, "high": 1.0363673666317021, "scope": "accelerate_geometry", "backend": "astropy", "note": "No clear gain", "repeat": [1.0313872740258596, 0.9989753623546548, 1.0473020840954228]}, {"label": "S.from_cartesian(rotated)", "input": "4,194,304 positions · Rust", "stock": 545.25861, "previous": 117.9358, "scoped": 101.4597115, "ratio": 5.399944376115334, "stable": true, "low": 5.355750753730169, "high": 5.5777439525824235, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0032179469648397, 0.99893091778022, 1.0227702242879637]}, {"label": "sky.to_cartesian()", "input": "4,194,304 positions · Rust", "stock": 70.1790035, "previous": 70.628906, "scoped": 57.498142, "ratio": 1.2176904131204616, "stable": true, "low": 1.2155478638558908, "high": 1.219978469551112, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0058421253091425, 0.9921527326149676, 1.0117911447392172]}], "code": "from astropy.coordinates import SphericalRepresentation as S\nwith rastropy.accelerate_geometry(workers=1):\n    rotated = points.transform(matrix)\n    distance = rotated.norm()\n    sky = S.from_cartesian(rotated)\n    result = sky.to_cartesian()", "note": "Each grid samples the same SDO/AIA image. The method labels show the backend inside the scope. The combined time includes entering and leaving it."}, {"name": "4,096²", "rows": [{"label": "Four calls in one scope", "input": "16,777,216 positions", "stock": 2661.1663945, "previous": 949.715947, "scoped": 815.4845335, "ratio": 3.2662244708105606, "stable": true, "low": 3.2465045301815043, "high": 3.28051205089992, "scope": "accelerate_geometry", "backend": "mixed", "note": "", "repeat": [1.0018604016841217, 0.9947800478245473, 1.0064133753406845]}, {"label": "points.transform(matrix)", "input": "16,777,216 positions · Rust", "stock": 135.060788, "previous": 134.389448, "scoped": 121.6216915, "ratio": 1.1113279914908238, "stable": true, "low": 1.087396152302793, "high": 1.1230420494930882, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [0.9980394170924165, 0.9849676859984345, 1.0165705256052515]}, {"label": "rotated.norm()", "input": "16,777,216 positions · Astropy", "stock": 65.991031, "previous": 66.688315, "scoped": 65.8545375, "ratio": 1.0039474688021948, "stable": true, "low": 1.0018027347345084, "high": 1.0070946466786284, "scope": "accelerate_geometry", "backend": "astropy", "note": "No clear gain", "repeat": [0.9999536378184839, 0.9905620715106058, 1.0058430828819303]}, {"label": "S.from_cartesian(rotated)", "input": "16,777,216 positions · Rust", "stock": 2180.634953, "previous": 464.857407, "scoped": 396.4038075, "ratio": 5.499883100788429, "stable": true, "low": 5.4756886930116275, "high": 5.5633559251163165, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [1.0028395295458932, 1.0004691995793313, 1.0060212437359919]}, {"label": "sky.to_cartesian()", "input": "16,777,216 positions · Rust", "stock": 279.9097325, "previous": 282.1922575, "scoped": 231.178049, "ratio": 1.210011366194829, "stable": true, "low": 1.2037540782819016, "high": 1.2211830400405148, "scope": "accelerate_geometry", "backend": "rust", "note": "", "repeat": [0.9997550353215076, 0.9863700522289416, 1.0150818128775667]}], "code": "from astropy.coordinates import SphericalRepresentation as S\nwith rastropy.accelerate_geometry(workers=1):\n    rotated = points.transform(matrix)\n    distance = rotated.norm()\n    sky = S.from_cartesian(rotated)\n    result = sky.to_cartesian()", "note": "Each grid samples the same SDO/AIA image. The method labels show the backend inside the scope. The combined time includes entering and leaving it."}];
+const nav=document.querySelector("nav"), charts=document.querySelector("#charts");
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function pick(d){
+ for(const button of nav.children)button.setAttribute("aria-pressed",String(button.textContent===d.name));
+ charts.replaceChildren();
+ for(const row of d.rows){
+  const item=make(charts,"article"), header=make(item,"header"), left=make(header,"div");
+  make(left,"b",row.label);
+  make(left,"small",row.input);
+  make(header,"strong",row.stable?row.ratio.toFixed(2)+"×":"—");
+  const max=Math.max(row.stock,row.scoped);
+  for(const [idx,ms] of [row.stock,row.scoped].entries()){
+   const bar=make(item,"div",null,"row "+(idx?"new":"old"));
+   make(bar,"span",idx?"Rastropy":"Astropy");
+   make(make(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   make(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  if(!row.stable){
+   make(item,"small","Speedup withheld because the Astropy repeat was noisy.");
+  }else{
+   const saved=100*(1-1/row.ratio);
+   const delta=row.note==="No clear gain" || (row.low<=1 && row.high>=1) ? "No clear change" :
+    Math.abs(saved).toFixed(1)+(saved<0?"% more time":"% less time");
+   make(item,"small",delta+" · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+  }
+ }
+ document.querySelector("pre").textContent=d.code;
+ document.querySelector("p").textContent=d.note;
+}
+for(const d of inputs)make(nav,"button",d.name).onclick=()=>pick(d);
+pick(inputs[0]);
+</script></body></html>

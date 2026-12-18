@@ -70,7 +70,12 @@ function pick(d){
   }
   if(!row.stable){
    make(item,"small","Speedup withheld because the Astropy repeat was noisy.");
-  }else make(item,"small",(100*(1-1/row.ratio)).toFixed(1)+"% less time · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+  }else{
+   const saved=100*(1-1/row.ratio);
+   const delta=row.note==="No clear gain" || (row.low<=1 && row.high>=1) ? "No clear change" :
+    Math.abs(saved).toFixed(1)+(saved<0?"% more time":"% less time");
+   make(item,"small",delta+" · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+  }
  }
  document.querySelector("pre").textContent=d.code;
  document.querySelector("p").textContent=d.note;

@@ -322,7 +322,8 @@ def reports(tracked):
     edition = next(item for item in editions if item["file"] == "project-results.json")
     solar = next(p for p in projects if p["project"] == "SunPy")
     selected = next(p for p in original["projects"] if p["id"] == solar["id"])
-    check_solar(tracked, edition["solar_translation"], solar, selected)
+    for key in ("solar_translation", "solar_axes"):
+        check_solar(tracked, edition[key], solar, selected, key)
     radio = next(p for p in projects if p["project"] == "spectral-cube")
     check_radio(tracked, edition["radio_moments"], radio)
     check_overlays(tracked, edition["radio_overlays"], radio)
@@ -380,19 +381,20 @@ def reports(tracked):
     return len(editions), votes
 
 
-def check_solar(tracked, edition, project, selected):
+def check_solar(tracked, edition, project, selected, key):
     """Recompute the SunPy result from the whole example, excluding grid diagnostics."""
     from statistics import median
 
-    study = BENCH / "development310"
-    check(
-        set(edition) == {"initial.json", "measurements.json", "pins.json", "REPORT.md"},
-        "solar manifest",
-    )
+    study = BENCH / ("development330" if key == "solar_axes" else "development310")
+    files = {"measurements.json", "pins.json", "REPORT.md"}
+    if key == "solar_translation":
+        files.add("initial.json")
+    check(set(edition) == files, "solar manifest")
     for file, checksum in edition.items():
         path = study / file
         check(path in tracked and sha(path) == checksum, "solar " + file)
-    experiment = project["solar_translation"]
+    experiment = project[key]
+    check(experiment["additional_grid_votes"] == 0, "extra SunPy weight")
     record = load(study / "measurements.json")
     plan = record["plan"]
     source = selected["recipe"]
@@ -409,6 +411,17 @@ def check_solar(tracked, edition, project, selected):
     check(len(rounds) == experiment["rounds"] == 8, "solar rounds")
     example = gate["entries"]["current"]["series"]["gallery"]
     check(len(example["checkpoints"]) == 28, "solar checkpoints")
+    check(
+        ["coordinates.CartesianRepresentation.norm", "rust", "components", 11] in example["calls"],
+        "solar norm dispatch",
+    )
+    if key == "solar_axes":
+        for tier in ("medium", "large", "super"):
+            calls = gate["entries"]["current"]["series"][tier]["calls"]
+            check(
+                ["coordinates.CartesianRepresentation.norm", "astropy", "reference", 1] in calls,
+                "packed norm delegation",
+            )
     for op, expected in [("add", 33), ("sub", 11)]:
         name = "coordinates.CartesianRepresentation." + op
         check([name, "rust", "xyz", expected] in example["calls"], "solar " + op)

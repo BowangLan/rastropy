@@ -115,6 +115,7 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
 <button aria-pressed="false" aria-controls="positions">Sky positions</button>
+<button aria-pressed="false" aria-controls="solar">Solar</button>
 <button aria-pressed="false" aria-controls="arithmetic">CCD arithmetic</button>
 <button aria-pressed="false" aria-controls="ccd">Cosmic rays</button>
 </nav>
@@ -448,18 +449,18 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>SunPy</b><small>Solar image reprojection</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:68.05185%"></span></span>
+<span class="line fast"><span style="width:63.31311%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>6.25 s</span>
-<span class="fast"><span class="sr">Rastropy </span>4.25 s</span>
+<span class="stock"><span class="sr">Original </span>8.28 s</span>
+<span class="fast"><span class="sr">Rastropy </span>5.24 s</span>
 </span>
-<span class="gain"><strong data-saved="32.2%">1.47×</strong><small><span data-saved="31.7% to 32.7%">1.46–1.49×</span></small></span>
+<span class="gain"><strong data-saved="36.8%">1.58×</strong><small><span data-saved="36.2% to 37.5%">1.57–1.60×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p> 8 paired rounds. Original / repeat 1.000× [0.991, 1.010].</p>
-<small>Paired speedup 1.475× · 95% interval [1.463, 1.486] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development310/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p> 8 paired rounds. Original / repeat 1.013× [0.997, 1.026].</p>
+<small>Paired speedup 1.583× · 95% interval [1.567, 1.600] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -1326,6 +1327,321 @@ with rastropy.accelerate_angle_parsing():
 <section><p>Run SkyCoord(names, unit=(u.hourangle, u.deg)) on SDSS DR7 quasar names in memory and select 73,277 at |b| ≥ 45°. Includes the Galactic transformation and scope entry and exit. Extracting digits at fixed offsets with NumPy took 39.489 ms for the same selection. That approach requires this exact name format. 12 rounds. Stock / repeat 0.999× [0.990, 1.015].</p>
 <small>Paired speedup 100.315× · 95% interval [98.656, 101.172] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development324/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="solar">
+<p class="hint">Each SDO/AIA grid shows four calls together. Each method lists the backend inside the scope. Open a row for code and the stock repeat check.</p>
+<div class="cols"><span>Solar coordinates</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>Four calls in one scope</b><small class="scope">accelerate_geometry()</small><small>1,048,576 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:30.68527%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>166.500 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>51.091 ms</span>
+</span>
+<span class="gain"><strong data-saved="69.3%">3.26×</strong><small><span data-saved="68.3% to 70.2%">3.16–3.36×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rotate, measure distance and convert to spherical coordinates and back. This time includes entering and leaving the scope. Previous Rastropy 59.147 ms. Stock repeat interval [0.998, 1.020].</p>
+<small>Paired speedup 3.259× · 95% interval [3.159, 3.358] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>points.transform(matrix)</b><small class="scope">accelerate_geometry()</small><small>1,048,576 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.88596%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.008 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.837 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Change the axis order and signs using SunPy’s matrix. Previous Rastropy 6.821 ms. Stock repeat interval [0.997, 1.068].</p><pre><code>original = points.transform(matrix)
+with rastropy.accelerate_geometry():
+    accelerated = points.transform(matrix)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rotated.norm()</b><small class="scope">accelerate_geometry()</small><small>1,048,576 positions · Astropy</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.41764%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.794 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.393 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Astropy reads packed xyz directly. Both runs use ERFA to compute distance. Previous Rastropy 3.427 ms. Stock repeat interval [0.969, 1.113].</p><pre><code>original = rotated.norm()
+with rastropy.accelerate_geometry():
+    accelerated = rotated.norm()</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>S.from_cartesian(rotated)</b><small class="scope">accelerate_geometry()</small><small>1,048,576 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:19.62445%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>137.368 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>26.958 ms</span>
+</span>
+<span class="gain"><strong data-saved="80.4%">5.10×</strong><small><span data-saved="80.0% to 80.7%">5.01–5.19×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Recover longitude, latitude and distance. S is astropy.coordinates.SphericalRepresentation. Previous Rastropy 30.887 ms. Stock repeat interval [0.996, 1.003].</p><pre><code>original = S.from_cartesian(rotated)
+with rastropy.accelerate_geometry():
+    accelerated = S.from_cartesian(rotated)</code></pre>
+<small>Paired speedup 5.102× · 95% interval [5.012, 5.188] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>sky.to_cartesian()</b><small class="scope">accelerate_geometry()</small><small>1,048,576 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:85.67160%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>17.027 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>14.587 ms</span>
+</span>
+<span class="gain"><strong data-saved="15.3%">1.18×</strong><small><span data-saved="12.3% to 17.6%">1.14–1.21×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reconstruct the three Cartesian components. Previous Rastropy 17.968 ms. Stock repeat interval [0.995, 1.042].</p><pre><code>original = sky.to_cartesian()
+with rastropy.accelerate_geometry():
+    accelerated = sky.to_cartesian()</code></pre>
+<small>Paired speedup 1.181× · 95% interval [1.140, 1.214] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Four calls in one scope</b><small class="scope">accelerate_geometry()</small><small>4,194,304 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:31.00348%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>665.864 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>206.441 ms</span>
+</span>
+<span class="gain"><strong data-saved="69.1%">3.24×</strong><small><span data-saved="68.8% to 70.2%">3.20–3.35×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rotate, measure distance and convert to spherical coordinates and back. This time includes entering and leaving the scope. Previous Rastropy 239.982 ms. Stock repeat interval [0.999, 1.029].</p>
+<small>Paired speedup 3.238× · 95% interval [3.201, 3.350] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>points.transform(matrix)</b><small class="scope">accelerate_geometry()</small><small>4,194,304 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.41770%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.858 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>30.613 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.5%">1.11×</strong><small><span data-saved="7.7% to 10.9%">1.08–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Change the axis order and signs using SunPy’s matrix. Previous Rastropy 33.631 ms. Stock repeat interval [0.989, 1.023].</p><pre><code>original = points.transform(matrix)
+with rastropy.accelerate_geometry():
+    accelerated = points.transform(matrix)</code></pre>
+<small>Paired speedup 1.105× · 95% interval [1.084, 1.123] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rotated.norm()</b><small class="scope">accelerate_geometry()</small><small>4,194,304 positions · Astropy</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:99.93787%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>16.769 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.779 ms</span>
+</span>
+<span class="gain"><strong data-saved="1.3%">1.01×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Astropy reads packed xyz directly. Both runs use ERFA to compute distance. Previous Rastropy 16.958 ms. Stock repeat interval [0.999, 1.047].</p><pre><code>original = rotated.norm()
+with rastropy.accelerate_geometry():
+    accelerated = rotated.norm()</code></pre>
+<small>Paired speedup 1.013× · 95% interval [0.982, 1.036] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>S.from_cartesian(rotated)</b><small class="scope">accelerate_geometry()</small><small>4,194,304 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:18.60763%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>545.259 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>101.460 ms</span>
+</span>
+<span class="gain"><strong data-saved="81.5%">5.40×</strong><small><span data-saved="81.3% to 82.1%">5.36–5.58×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Recover longitude, latitude and distance. S is astropy.coordinates.SphericalRepresentation. Previous Rastropy 117.936 ms. Stock repeat interval [0.999, 1.023].</p><pre><code>original = S.from_cartesian(rotated)
+with rastropy.accelerate_geometry():
+    accelerated = S.from_cartesian(rotated)</code></pre>
+<small>Paired speedup 5.400× · 95% interval [5.356, 5.578] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>sky.to_cartesian()</b><small class="scope">accelerate_geometry()</small><small>4,194,304 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:81.93069%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>70.179 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>57.498 ms</span>
+</span>
+<span class="gain"><strong data-saved="17.9%">1.22×</strong><small><span data-saved="17.7% to 18.0%">1.22–1.22×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reconstruct the three Cartesian components. Previous Rastropy 70.629 ms. Stock repeat interval [0.992, 1.012].</p><pre><code>original = sky.to_cartesian()
+with rastropy.accelerate_geometry():
+    accelerated = sky.to_cartesian()</code></pre>
+<small>Paired speedup 1.218× · 95% interval [1.216, 1.220] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Four calls in one scope</b><small class="scope">accelerate_geometry()</small><small>16,777,216 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:30.64388%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,661.166 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>815.485 ms</span>
+</span>
+<span class="gain"><strong data-saved="69.4%">3.27×</strong><small><span data-saved="69.2% to 69.5%">3.25–3.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rotate, measure distance and convert to spherical coordinates and back. This time includes entering and leaving the scope. Previous Rastropy 949.716 ms. Stock repeat interval [0.995, 1.006].</p>
+<small>Paired speedup 3.266× · 95% interval [3.247, 3.281] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>points.transform(matrix)</b><small class="scope">accelerate_geometry()</small><small>16,777,216 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.04959%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>135.061 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>121.622 ms</span>
+</span>
+<span class="gain"><strong data-saved="10.0%">1.11×</strong><small><span data-saved="8.0% to 11.0%">1.09–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Change the axis order and signs using SunPy’s matrix. Previous Rastropy 134.389 ms. Stock repeat interval [0.985, 1.017].</p><pre><code>original = points.transform(matrix)
+with rastropy.accelerate_geometry():
+    accelerated = points.transform(matrix)</code></pre>
+<small>Paired speedup 1.111× · 95% interval [1.087, 1.123] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rotated.norm()</b><small class="scope">accelerate_geometry()</small><small>16,777,216 positions · Astropy</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:99.79316%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>65.991 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>65.855 ms</span>
+</span>
+<span class="gain"><strong data-saved="0.4%">1.00×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Astropy reads packed xyz directly. Both runs use ERFA to compute distance. Previous Rastropy 66.688 ms. Stock repeat interval [0.991, 1.006].</p><pre><code>original = rotated.norm()
+with rastropy.accelerate_geometry():
+    accelerated = rotated.norm()</code></pre>
+<small>Paired speedup 1.004× · 95% interval [1.002, 1.007] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>S.from_cartesian(rotated)</b><small class="scope">accelerate_geometry()</small><small>16,777,216 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:18.17837%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,180.635 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>396.404 ms</span>
+</span>
+<span class="gain"><strong data-saved="81.8%">5.50×</strong><small><span data-saved="81.7% to 82.0%">5.48–5.56×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Recover longitude, latitude and distance. S is astropy.coordinates.SphericalRepresentation. Previous Rastropy 464.857 ms. Stock repeat interval [1.000, 1.006].</p><pre><code>original = S.from_cartesian(rotated)
+with rastropy.accelerate_geometry():
+    accelerated = S.from_cartesian(rotated)</code></pre>
+<small>Paired speedup 5.500× · 95% interval [5.476, 5.563] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>sky.to_cartesian()</b><small class="scope">accelerate_geometry()</small><small>16,777,216 positions · Rust</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:82.59021%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>279.910 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>231.178 ms</span>
+</span>
+<span class="gain"><strong data-saved="17.4%">1.21×</strong><small><span data-saved="16.9% to 18.1%">1.20–1.22×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reconstruct the three Cartesian components. Previous Rastropy 282.192 ms. Stock repeat interval [0.986, 1.015].</p><pre><code>original = sky.to_cartesian()
+with rastropy.accelerate_geometry():
+    accelerated = sky.to_cartesian()</code></pre>
+<small>Paired speedup 1.210× · 95% interval [1.204, 1.221] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

@@ -53,6 +53,19 @@ jobs:
           uv run --locked --no-sync python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B -m scripts.position_charts --check
+      - name: Verify solar axis proofs, public method limits, timing records and charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development330
+          export PYTHONPATH="$PWD/src:$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py scripts/solar_charts.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/limits.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/analysis.py" --initial | cmp - "$study/INITIAL.md"
+          uv run --locked --no-sync python -B -m scripts.solar_charts --check
       - name: Verify grouped extrema, survey clocks and brightness range charts
         if: matrix.python == '3.12'
         run: |

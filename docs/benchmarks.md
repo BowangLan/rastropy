@@ -76,6 +76,8 @@ local import does not bypass the replacement.
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
 | `stats.bootstrap(x, bootnum=10000, bootfunc=np.std)` | [`accelerate_bootstrap()`](statistics.md#bootstrap-resampling) | Gather resamples and reduce each row in draw order |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](benchmarks/development303/ORDER.md) | Check chronological order to avoid sorting |
+| `points.transform(matrix)` and `rotated.norm()` | [`accelerate_geometry()`](benchmarks/development330/README.md) | Read packed xyz values directly, permute signed axes and compute distances |
+| `SphericalRepresentation.from_cartesian(rotated)` and `sky.to_cartesian()` | [`accelerate_geometry()`](solar-geometry.md) | Convert each direction and skip trigonometry for fully missing positions |
 | `positions + observer` or `positions - observer` | [`accelerate_geometry()`](solar-geometry.md) | Convert the right operand to the left unit per axis and write the Cartesian components |
 | `Gaussian1D(...)(x)` and `model.fit_deriv(x, *params)` | [`accelerate_gaussians()`](gaussians.md#spectral-lines) | Evaluate a line and its analytic derivatives on a spectrum |
 
@@ -126,7 +128,10 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run the eleven examples on small synthetic inputs from the repository root.
+Run fifteen examples on small synthetic inputs from the repository root.
+Four calls use a 256² grid with missing positions outside a disk. They
+measure the same operations as the [solar study](benchmarks/development330/README.md).
+Each call has its own scope here. Packed norms stay with Astropy.
 The last three measure minimum, maximum and standard deviation on the
 same grouped magnitude column with missing visits. The local clocks
 include entering and leaving the scope. The checks compare source IDs and
@@ -152,8 +157,8 @@ Each of the six possible orders occurs four times in a seeded shuffle.
 The clock includes scope entry and exit. Each call uses the same prepared
 inputs. After timing, the benchmark checks dtype, shape and bytes for
 the sky footprint, selected flux, converted dates, jackknife estimates,
-sorted timestamps, parsed coordinates, latitude selection and grouped
-measurements. These checks cover selected outputs. The dispatch trace
+sorted timestamps, parsed coordinates, latitude selection, rotations,
+distances, spherical coordinates, reconstructed vectors and grouped measurements. These checks cover selected outputs. The dispatch trace
 covers the warm-up only.
 
 Bars show the median of 24 rounds. Each round averages one to twelve

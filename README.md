@@ -10,8 +10,11 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 ## Astropy vs. Rastropy
 
 **Kepler event lookup ran 245.96× as fast.** Both calls select the same
-2,088 events from a time series with a prepared index. Rust finds the
-matching rows and Astropy builds the result.
+2,088 events from a time series with a prepared index.
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/table/index.py#L1155-L1207)
+searches for each time in a Python loop. [Rastropy](src/rastropy/table/_time_lookup.py)
+passes the times to [one Rust call](rust/src/index_lookup.rs#L220).
+Astropy still builds the result.
 
 ```python
 import rastropy
@@ -43,12 +46,12 @@ of the original time. Shuffling the same 1,048,576 timestamps makes
 Rastropy fall back to Astropy’s sort, with no clear gain.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 81 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 96 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
 
-Jump to [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -68,7 +71,7 @@ with rastropy.accelerate_wcs_headers():
     accelerated = WCS(header)           # Same call with Rastropy
 ```
 
-**Make a chart on your machine** from a clone with uv. The
+**Chart 15 calls on your machine** from a clone with uv. The
 [local benchmark](examples/benchmark_methods.py) uses small synthetic
 inputs, checks selected outputs byte for byte and reports which
 operations used Rust during warm-up.
@@ -90,10 +93,10 @@ block. The links explain which inputs can use Rust.
 | Original call | Rastropy scope | Work done in Rust |
 |---|---|---|
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
-| `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | Prepare the image header |
-| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | Look up times in a prebuilt index |
-| `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
-| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | Compute leave-one-out means |
+| `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
+| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L220) |
+| `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
+| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L75) |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](docs/benchmarks/development324/README.md#sdss-quasar-names) | Parse compact J-prefixed names |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
@@ -140,7 +143,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -550,7 +553,32 @@ and run `uv run python -m rastropy --scope geometry --audit script.py`.
 The [geometry scope](docs/solar-geometry.md) handles eligible conversions,
 rotations, translations, longitude wrapping, norms, dot products and cross products.
 
-**Reprojecting a solar image took 6.25 s with Astropy and 4.25 s with
+### How fast are solar coordinate methods?
+
+**SunPy’s full example took 8.28 s with Astropy and 5.24 s with
+Rastropy** on one CPU. The biggest saving on the prepared grid came
+from converting Cartesian positions to angles and distances. That
+call fell from 2.18 s to 396 ms, a **5.50× speedup**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development330/sunpy-mobile.svg">
+  <img src="docs/benchmarks/development330/sunpy.svg" alt="Speed over Astropy on one CPU. SunPy reprojection 1.58×. Four calls in one scope 3.27×. points.transform(matrix) 1.11×. rotated.norm() 1.00×. S.from_cartesian(rotated) 5.50×. sky.to_cartesian() 1.21×.">
+</picture>
+
+The first row includes the FITS read, both reprojections and both plots.
+The remaining rows time a separate calculation on 16,777,216 positions
+sampled from the same SDO/AIA image. The combined row includes the four
+calls below it. Rust handles rotation and both conversions. Astropy
+computes the norm directly from its packed coordinate array.
+`S` stands for Astropy’s `SphericalRepresentation`.
+
+[Compare all three grid sizes](docs/benchmarks/development330/README.md) ·
+[Download the offline solar chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development330/compare.html)
+
+<details>
+<summary>Earlier benchmark for adding the observer position</summary>
+
+**In the earlier origin shift study, reprojection took 6.25 s with Astropy and 4.25 s with
 Rastropy** on one CPU. The first row includes reading the AIA image,
 both reprojections and both plots. The other rows time one Astropy
 operation on positions sampled from that image. Rust adds the observer
@@ -566,6 +594,8 @@ compares the previous Rastropy build. Adding Rust translations alone
 showed no clear improvement to the whole example. An [earlier study](docs/benchmarks/development279/README.md)
 tested up to four workers and found some differences between hosts
 in Astropy's viewing angles and warnings.
+
+</details>
 
 The same geometry scope handles [angular offsets](docs/coordinates.md#angular-offsets)
 from a field center or between matched catalogs. In a

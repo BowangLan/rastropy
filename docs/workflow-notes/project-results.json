@@ -1079,7 +1079,7 @@
       "scientific_execution": "All 28 statements in the selected example, local 1024 by 1024 AIA sample, both reprojections and both Agg figures.",
       "parity": "Matched the recorded arrays, metadata, state checkpoints, warnings and renderings. Full-state qualification remains open.",
       "native_dispatch": "In the gallery preflight, Rust handled 33 additions, 11 subtractions, 86 rotations, 51 conversions, 11 norms and 160 wraps.",
-      "end_to_end_speed": "Eight paired rounds on one logical CPU. 1.475× over Astropy with a 95% interval of 1.463 to 1.486.",
+      "end_to_end_speed": "Eight paired rounds on one logical CPU. 1.583× over Astropy with a 95% interval of 1.567 to 1.600.",
       "qualified_100x_vote": false,
       "historical_replay": {
         "parity": "Matched the recorded arrays, metadata, state checkpoints, warnings and renderings. Full-state qualification remains open.",
@@ -1115,6 +1115,41 @@
             1.023,
             0.984,
             1.032
+          ]
+        },
+        "against_stock": "Faster",
+        "against_previous": "Inconclusive",
+        "additional_grid_votes": 0
+      },
+      "solar_axes": {
+        "report": "docs/benchmarks/development330/REPORT.md",
+        "run": "https://github.com/BowangLan/rastropy/actions/runs/50285581939",
+        "revision": "ea177b864c163778e72b8c7640292f7f79ff7474",
+        "source_sha256": "98dbefe0f388739236f2321d6fc736b57d27209f869005fd27fa904aff5ed208",
+        "sample_sha256": "49bda3ad85bb83825d76b0cccc6a3aae5662d9106a208d0f9d7ceb9c97e3abe4",
+        "rounds": 8,
+        "median_ms": {
+          "stock": 8278.762,
+          "control": 8242.41,
+          "previous": 5357.147,
+          "current": 5241.542
+        },
+        "statistic": "Median of within-round wall-time ratios with lower and upper 95% bootstrap limits",
+        "paired": {
+          "stock_over_control": [
+            1.013,
+            0.997,
+            1.026
+          ],
+          "stock_over_current": [
+            1.583,
+            1.567,
+            1.6
+          ],
+          "previous_over_current": [
+            1.014,
+            1.011,
+            1.023
           ]
         },
         "against_stock": "Faster",

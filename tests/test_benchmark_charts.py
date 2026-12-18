@@ -39,9 +39,9 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 81
-    assert page.count('<strong data-saved="') == 81 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 8
+    assert page.count("<details>") == 96
+    assert page.count('<strong data-saved="') == 96 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 9
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
@@ -50,6 +50,7 @@ def test_portable_comparisons():
         ("bootstrap", 12),
         ("scatter", 19),
         ("positions", 7),
+        ("solar", 15),
         ("arithmetic", 13),
         ("ccd", 10),
     ):
@@ -57,7 +58,7 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 49
+    assert len(examples) == 61
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -65,6 +66,7 @@ def test_portable_comparisons():
     for name in ("nanmin", "nanmax"):
         assert sum(f"groups.aggregate(np.{name})" in call for call in examples) == 3
     assert sum("aggregate_downsample(" in call for call in examples) == 4
+    assert sum("accelerate_geometry()" in call for call in examples) == 12
     assert sum("stats.bootstrap(" in call for call in examples) == 9
     for example in examples:
         source = unescape(example)
@@ -73,7 +75,7 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 81
+    assert len(reports) == 96
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
     assert reports.count(f"{REPORTS}/development329/REPORT.md") == 9
@@ -357,3 +359,54 @@ def test_range_panel_pairs_tasks_for_the_same_sources():
         assert lo["call"] in group["code"] and hi["call"] in group["code"]
         assert all(total[k] > lo[k] + hi[k] for k in ("stock", "scoped"))
         assert all(row["stable"] == (row["ratio"] is not None) for row in group["rows"])
+
+
+def test_solar_grid_comparison_uses_the_measured_stage_clocks():
+    from scripts import solar_charts as solar
+    from scripts.compare_benchmarks import solar_compare
+
+    page = solar_compare()
+    groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
+    assert [g["name"] for g in groups] == ["SunPy", "1,024²", "2,048²", "4,096²"]
+    assert [len(g["rows"]) for g in groups] == [1, 5, 5, 5]
+    raw = json.loads((solar.HERE / "measurements.json").read_bytes())
+    assert len(raw["rounds"]) == 9
+    for group, tier in zip(groups, ("gallery", *solar.TIERS), strict=True):
+        compile(group["code"], "<solar comparison>", "exec")
+        names = [tier]
+        if tier != "gallery":
+            names += [f"{tier}_{k}" for k in solar.STAGES]
+            assert all(row["label"] in group["code"] for row in group["rows"][1:])
+            assert [row["backend"] for row in group["rows"][1:]] == [
+                "rust",
+                "astropy",
+                "rust",
+                "rust",
+            ]
+            assert group["rows"][2]["input"].endswith(" · Astropy")
+        for name, row in zip(names, group["rows"], strict=True):
+
+            def times(arm):
+                return np.array(
+                    [r["entries"][arm]["series"][name]["wall_ns"] for r in raw["rounds"][1:]]
+                )
+
+            stock, current = times("stock"), times("current")
+            assert row["stock"] == np.median(stock) / 1e6
+            assert row["scoped"] == np.median(current) / 1e6
+            assert row["previous"] == np.median(times("previous")) / 1e6
+            assert row["repeat"][0] == np.median(stock / times("control"))
+            assert row["stable"] == (0.95 <= row["repeat"][1] <= row["repeat"][2] <= 1.05)
+            assert row["ratio"] == (np.median(stock / current) if row["stable"] else None)
+
+
+def test_solar_comparison_rejects_a_changed_archive(tmp_path, monkeypatch):
+    from scripts import solar_charts as solar
+
+    (tmp_path / "measurements.json").write_bytes(
+        (solar.HERE / "measurements.json").read_bytes() + b" "
+    )
+    (tmp_path / "pins.json").write_bytes((solar.HERE / "pins.json").read_bytes())
+    monkeypatch.setattr(solar, "HERE", tmp_path)
+    with pytest.raises(ValueError, match="Changed solar observations"):
+        solar.measure()

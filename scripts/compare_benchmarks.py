@@ -5,6 +5,7 @@ import json
 from html import escape
 from pathlib import Path
 
+from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
     FILES,
@@ -128,6 +129,67 @@ def range_compare():
             )
         )
     return comparison_page(groups, "Both calls are included in the file job.")
+
+
+def solar_compare():
+    records = solar.measure()
+    groups = [
+        dict(
+            name="SunPy",
+            rows=[
+                dict(label=label, input=detail, **m)
+                for label, detail, m in solar.rows(records, "gallery")
+            ],
+            code=(
+                "from runpy import run_path\n"
+                "with rastropy.accelerate_geometry(workers=1):\n"
+                '    run_path("reprojected_map.py", run_name="__main__")'
+            ),
+            note="The full example opens the AIA image, reprojects it twice and draws "
+            "both figures. The other tabs measure calculations on prepared grids.",
+        )
+    ]
+    for tier, n in zip(solar.TIERS, (1024, 2048, 4096), strict=True):
+        entries = list(solar.rows(records, tier))
+        groups.append(
+            dict(
+                name=f"{n:,}²",
+                rows=[dict(label=label, input=detail, **m) for label, detail, m in entries],
+                code=(
+                    "from astropy.coordinates import SphericalRepresentation as S\n"
+                    "with rastropy.accelerate_geometry(workers=1):\n"
+                    "    rotated = points.transform(matrix)\n"
+                    "    distance = rotated.norm()\n"
+                    "    sky = S.from_cartesian(rotated)\n"
+                    "    result = sky.to_cartesian()"
+                ),
+                note="Each grid samples the same SDO/AIA image. The method labels show the backend "
+                "inside the scope. The combined time includes entering and leaving it.",
+            )
+        )
+    return comparison_page(groups, "The SunPy tab shows the complete job.")
+
+
+def solar_rows():
+    records = solar.measure()
+    for tier in solar.TIERS:
+        for label, detail, m in solar.rows(records, tier):
+            method = label != solar.SEQUENCE
+            if method:
+                note = next(desc for call, desc in solar.CALLS.values() if call == label)
+                if label.startswith("S."):
+                    note += " S is astropy.coordinates.SphericalRepresentation."
+            else:
+                note = (
+                    "Rotate, measure distance and convert to spherical coordinates and back. "
+                    "This time includes entering and leaving the scope."
+                )
+            _, low, high = m["repeat"]
+            extra = (
+                f"<p>{note} Previous Rastropy {m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{low:.3f}, {high:.3f}].</p>"
+            )
+            yield item(label, detail, m, extra, 330, method=method)
 
 
 def item(name, detail, m, extra, study, *, method=False):
@@ -411,6 +473,13 @@ def render():
             position_rows(),
         ),
         panel(
+            "solar",
+            "Solar coordinates",
+            "Each SDO/AIA grid shows four calls together. Each method lists the backend "
+            "inside the scope. Open a row for code and the stock repeat check.",
+            solar_rows(),
+        ),
+        panel(
             "arithmetic",
             "CCDData arithmetic",
             "All three image sizes come from one Palomar exposure. The guide uses a "
@@ -436,6 +505,7 @@ def main():
         (OUTPUT, render()),
         (OUTPUT.with_name("quick-compare.html"), quick_compare()),
         (OUTPUT.parent / "benchmarks/development329/compare.html", range_compare()),
+        (solar.HERE / "compare.html", solar_compare()),
     ):
         if check:
             if path.read_bytes() != data.encode():
