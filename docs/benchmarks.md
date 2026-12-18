@@ -11,7 +11,9 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
 [SDSS bootstrap estimates](benchmarks/development319/README.md) and
-[ZTF and Kepler light curves](benchmarks/development321/README.md). Expand a row with
+[ZTF and Kepler light curves](benchmarks/development321/README.md). Search all tabs by name, even inside collapsed examples. For example,
+`TESS WCS` finds both the header constructor and the file job. Press
+Escape in the search box to return to the previous tab. Expand a row with
 Enter or Space to see the matching code or measurement details.
 The page is self-contained. The report links go to GitHub.
 Run `uv run --locked python -m scripts.compare_benchmarks` to regenerate
