@@ -76,6 +76,7 @@ mod parquet;
 mod polynomial;
 mod quadrature;
 mod quantity;
+mod region_copy;
 mod robust;
 mod segmented_biweight;
 mod separable_median;
@@ -606,6 +607,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(unit_text::unit_candidates, module)?)?;
     module.add_function(wrap_pyfunction!(unit_text::unit_keys_match, module)?)?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
+    module.add_function(wrap_pyfunction!(region_copy::region_copy, module)?)?;
     module.add_function(wrap_pyfunction!(metadata_copy::metadata_copy, module)?)?;
     module.add_function(wrap_pyfunction!(
         default_mean::default_nanmean_prepare,

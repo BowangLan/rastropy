@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_frame_copies",
     "accelerate_gammapy_covariance",
     "accelerate_gammapy_fits",
+    "accelerate_gammapy_regions",
     "accelerate_gammapy_sensitivity",
     "accelerate_gaussian_integration",
     "accelerate_gaussians",
@@ -595,6 +596,17 @@ def accelerate_gammapy_covariance(*, shared_model=False):
     from ._gammapy_covariance import scope
 
     return scope(shared_model=shared_model)
+
+
+def accelerate_gammapy_regions():
+    """Copy celestial circles and their coordinate caches during Gammapy 2.2 slices.
+
+    Use on the main thread with standard Astropy, regions and copy protocols.
+    Give the scope exclusive access to the map geometry and its nested state.
+    """
+    from ._gammapy_regions import scope
+
+    return scope()
 
 
 def accelerate_gammapy_fits(*, flux_points=False, joint=False, batch=False):
