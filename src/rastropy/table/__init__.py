@@ -33,6 +33,8 @@ directly; see ``docs/table.md`` for the compatibility contract.
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+from functools import wraps as _wraps
+
 import astropy as _astropy_package
 import astropy.table as _astropy
 import astropy.table.operations as _operations
@@ -48,7 +50,7 @@ from rastropy._compat import bind_local_exports as _bind_exports
 from rastropy._compat import cache_loaded_aliases as _cache_loaded_aliases
 from rastropy._config import acceleration_enabled, record_dispatch
 
-from . import _lookup, _order, _sort
+from . import _lookup, _order, _rows, _sort
 from ._ecsv import write as _write
 from ._fixed_width import read as _read
 from ._stack import vstack as vstack
@@ -356,6 +358,12 @@ class Table(_REFERENCE_TABLE):
 
     read = _read
     write = _write
+
+    @_wraps(_TABLE_INIT)
+    def __init__(self, *args, **kwargs):
+        if type(self) in (Table, QTable) and _REFERENCE_TABLE.__init__ is _TABLE_INIT:
+            return _rows.initialize(self, args, kwargs, (Table, QTable))
+        return super().__init__(*args, **kwargs)
 
     def copy(self, copy_data=True):
         """Preserve Astropy construction order and accelerate large metadata trees."""

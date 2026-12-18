@@ -63,6 +63,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_sigma_clip",
     "accelerate_spectral",
     "accelerate_spectral_cube",
+    "accelerate_table_rows",
     "accelerate_table_sort",
     "accelerate_tables",
     "accelerate_uncertainties",
@@ -818,6 +819,17 @@ def __getattr__(name):
 
 def __dir__():
     return sorted(set(globals()) | set(dir(_astropy)))
+
+
+def accelerate_table_rows():
+    """Batch scalar records and same-table Row selections on Table and QTable.
+
+    Use on the main thread with stable inputs. Astropy still builds columns,
+    copies metadata and handles masks, mixed records and unsupported dtypes.
+    """
+    from .table._rows import scope
+
+    return scope()
 
 
 def accelerate_vstack():

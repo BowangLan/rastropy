@@ -89,6 +89,7 @@ mod spectral;
 mod stack;
 mod table;
 mod table_duplicates;
+mod table_rows;
 mod table_runs;
 mod table_sort;
 #[path = "cosmology_zero_tail64.rs"]
@@ -761,6 +762,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(sky_batch::sky_degrees, module)?)?;
     module.add_function(wrap_pyfunction!(sky_batch::sky_degree_words, module)?)?;
     module.add_function(wrap_pyfunction!(quantity::quantity_collect, module)?)?;
+    module.add_function(wrap_pyfunction!(table_rows::table_row_indices, module)?)?;
+    module.add_function(wrap_pyfunction!(table_rows::table_row_columns, module)?)?;
     module.add_function(wrap_pyfunction!(spectral::spectral_convert, module)?)?;
     module.add_function(wrap_pyfunction!(coordinates::angle_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::cartesian_rows, module)?)?;
