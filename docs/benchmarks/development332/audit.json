@@ -1,0 +1,99 @@
+{
+  "audit_sha256": "f54f222199160719739c02dcf404437a590ef364713edfdcba6b171f1b5f50aa",
+  "calls": {
+    "gammapy.Covariance.get_subcovariance|rust|": 10296,
+    "gammapy.Covariance.set_subcovariance|rust|": 36540,
+    "gammapy.Datasets.models|gammapy|reference": 7402,
+    "gammapy.Datasets.models|rust|shared variance": 15129,
+    "gammapy.FluxPointsDataset.stat_array|gammapy|chi2": 2,
+    "gammapy.FluxPointsDataset.stat_array|gammapy|distrib": 2,
+    "gammapy.FluxPointsDataset.stat_array|gammapy|profile": 2,
+    "gammapy.FluxPointsDataset.stat_array|rust|chi2": 117,
+    "gammapy.FluxPointsDataset.stat_array|rust|distrib": 115,
+    "gammapy.FluxPointsDataset.stat_array|rust|profile": 132,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|gammapy|reference": 82,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|grid": 4121,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|normalization": 397,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|gammapy|reference": 932,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|rust|profile": 22976
+  },
+  "fits": [
+    {
+      "bins": 27,
+      "hashes": {
+        "array": "ecd5b8aa1bd0bbc8302b4f8593a049311435d5ad52da72447f9b8625d59b9432",
+        "mask": "1466e392df9c0dc085578495b9ca787267de01b705ad402fdc6a8f1510d84dbe",
+        "parameters": "c46628f0b6d7abb6acfd10c0622e1bc7a51a6d5e993719905c9e2fa230545dc9",
+        "total": "0c8300e3cc5a82c1e79f9da92d2e98a6f3b0eb9e9722e506b1f843b0f327efb3"
+      },
+      "statistic": "chi2",
+      "trials": 64
+    },
+    {
+      "bins": 27,
+      "hashes": {
+        "array": "9558a562d8f924f6c9bfedc653e2739999f2bacad233ddfa3fc3d798f69e0e96",
+        "mask": "424790ad9a9836b379b5e2ee8b1fea5cd0c10880d8daf1affe75218f22ea132c",
+        "parameters": "0b6c02bad6821a82e57e2028bef30d17ab13528c27e6d8e34a569c9e1ff6a26e",
+        "total": "a22fc4aedf240d18ce054e6f04b1fd1e518b49c8acd134c8ca11eda7b59b3b6c"
+      },
+      "statistic": "profile",
+      "trials": 71
+    },
+    {
+      "bins": 27,
+      "hashes": {
+        "array": "d9c2ecec7db479a17d4c816d90c040c7ae913adb54e61442cffbc10c790f2678",
+        "mask": "d84daa28ebab872413aa72dc29a71f3dbd2e630f26fce9beaed94208d96d8f33",
+        "parameters": "a8d401628bff8349946f120cadb1f85fcf51ff408bf8759cc2f13b8b81dc77a9",
+        "total": "cb4b73ef4eb95850dfc7e73f2982c056407dd59aaf2ed6e6107c740853ac4389"
+      },
+      "statistic": "distrib",
+      "trials": 63
+    },
+    {
+      "bins": 14,
+      "hashes": {
+        "array": "fce8c84dcd5fd055d4ced6918022df23acbc0e31a72129f019972475461ef4e5",
+        "mask": "0a6fb76b5af9d41d9b1ab8b836cf4027fd34afa5e0f4305d6d1de6adb911e079",
+        "parameters": "65a5c880849b3c66259ce7372c9f1d08a6406a910e9797c3a150f1c3759411ae",
+        "total": "13436160c7951652c5cf592055a38065da80716d4d9962d29e2922c79b746fe0"
+      },
+      "statistic": "chi2",
+      "trials": 55
+    },
+    {
+      "bins": 14,
+      "hashes": {
+        "array": "0d3bbcb0021d7d0caa047a24ee8e691a3971514d6708ae12e478402c3a63de15",
+        "mask": "492aff3338e456c39dd39d4ab0b49508ce597972ad85c52e9792b79789a1b974",
+        "parameters": "8e7a4df59c249485d2fa4ce0ea78a905dd72f7ffe3f1e1d06e830729803c4b88",
+        "total": "f064853a83886a11f4456c9edc1a1527f8a5f1f2c27949e03f05891f410220cc"
+      },
+      "statistic": "profile",
+      "trials": 63
+    },
+    {
+      "bins": 14,
+      "hashes": {
+        "array": "fb9f8d6f0a240c95780543fe18839c358dabb8859c894406f106efc04814811b",
+        "mask": "2f543fddeeab0ab667668a82d941cf6c28628cfd14aee55b14970fc236cc502b",
+        "parameters": "43193caefdddf1f8b0af37a330051d20d4a4732633596a7ef57288c57be27c0d",
+        "total": "312b3f248043425ee894bc13ceb73a0120179f2036dba691b8aae6d87c611133"
+      },
+      "statistic": "distrib",
+      "trials": 54
+    }
+  ],
+  "native": "da4fa99253cc5a92184745bb54e1deffe62d9c2e934c1d415e71f7731255678d",
+  "observed": "9582483dd9a068406ac9fcb2e32d01b98fc6642acd4ee02ef8bf2268622a1cf0",
+  "python": "3.12.16",
+  "revision": "75f922386575ca3e62ef58d6c55b017632c772a9",
+  "versions": {
+    "astropy": "7.2.4",
+    "gammapy": "2.2",
+    "iminuit": "2.33.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

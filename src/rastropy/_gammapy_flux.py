@@ -117,6 +117,8 @@ def _dataset(args, kwargs):
         return None
     fitter = args[0]
     datasets = args[1] if len(args) > 1 else kwargs.get("datasets")
+    if type(datasets) is FluxPointsDataset:
+        datasets = [datasets]
     if type(datasets) is Datasets:
         if datasets._penalties is not None:
             return None
@@ -218,12 +220,19 @@ class _Plan:
             if (
                 type(a) is not RegionNDMap
                 or not _same(a.unit, _UNIT)
-                or type(a.data) is not np.ndarray
+                or type(a.data) not in (np.ndarray, np.ma.MaskedArray)
                 or a.data.shape != first.shape
                 or a.data.dtype != np.float64
             ):
                 raise ValueError("unsupported flux")
-            return a.data.ravel()
+            # Chi2 reads map.quantity, which may expose the data underlying a
+            # masked FITS column. Distrib instead operates on the map data.
+            values = a.data
+            if self.kind == "chi2" and type(values) is np.ma.MaskedArray:
+                values = a.quantity.value
+            if type(values) is not np.ndarray or values.dtype != np.float64:
+                raise ValueError("unsupported flux values")
+            return values.ravel()
 
         observed = flux("dnde")
         error = flux("dnde_err")
