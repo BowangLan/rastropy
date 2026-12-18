@@ -1,5 +1,6 @@
 """Spherical conversions, Cartesian transforms and longitude wrapping for Astropy."""
 
+import operator
 import os
 import sys
 import threading
@@ -25,7 +26,11 @@ from astropy.units import quantity
 from astropy.units.core import CompositeUnit, IrreducibleUnit, PrefixUnit, Unit
 from astropy.units.quantity_helper import erfa as erfa_helpers
 from astropy.units.quantity_helper.converters import UFUNC_HELPERS
-from astropy.units.quantity_helper.helpers import helper_invariant, helper_multiplication
+from astropy.units.quantity_helper.helpers import (
+    helper_invariant,
+    helper_multiplication,
+    helper_twoarg_invariant,
+)
 
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
@@ -43,6 +48,20 @@ _INVERSE = getattr(_native, "polar_rows", None)
 _INTS = tuple(np.dtype(code) for code in ("i1", "i2", "i4", "i8", "u1", "u2", "u4", "u8"))
 _Q = u.Quantity
 _TRANSFORM = _C.transform
+_COMBINE = _C._combine_operation
+_TRANSLATE = getattr(_native, "cartesian_translate", None)
+_LENGTHS = (u.mm, u.cm, u.m, u.km, u.au, u.lyr, u.pc, u.kpc, u.Mpc)
+_TRANSLATION_BINDINGS = tuple(
+    (cls, key, getattr(cls, key))
+    for cls, keys in (
+        (_C, ("x", "y", "z", "components", "to_cartesian", "_raise_if_has_differentials")),
+        (_Q, ("__new__", "__array_finalize__", "_set_unit", "value", "__add__", "__sub__")),
+        (Distance, ("__array_finalize__", "__quantity_subclass__", "_set_unit", "value")),
+        (quantity, ("converters_and_unit",)),
+        (np, ("add", "subtract", "broadcast_arrays")),
+    )
+    for key in keys
+)
 _WRAP = Angle._wrap_at
 _RXP = erfa.ufunc.rxp
 _NATIVE_ROTATE = getattr(_native, "cartesian_rows", None)
@@ -211,6 +230,86 @@ def _product(operation, left, right, workers):
     result = a[0]._result_as_quantity(out, unit, None)
     # Match the reference constructor's default copy and its packed cache.
     return _C(result, xyz_axis=-1) if operation == "cross" else result
+
+
+def _position(rep):
+    # Addition reads the live components, even when a packed cache exists.
+    state = vars(rep)
+    keys = {"_x", "_y", "_z", "_differentials"}
+    if (
+        any(type(k) is not str for k in state)
+        or state.keys() not in (keys, keys | {"_xyz", "_xyz_axis"})
+        or type(state["_differentials"]) is not dict
+        or state["_differentials"]
+    ):
+        return None
+    values = tuple(state[k] for k in ("_x", "_y", "_z"))
+    for q in values:
+        if (
+            (type(q) is not _Q and type(q) is not Distance)
+            or q.dtype is not _F64
+            or not q.flags.aligned
+            or len(vars(q)) != 1
+            or type(next(iter(vars(q)))) is not str
+            or "_unit" not in vars(q)
+            or q.shape != values[0].shape
+            or (q.ndim and not _plain(q))
+        ):
+            return None
+    return values
+
+
+def _translate(left, right, subtract, workers):
+    if (
+        type(left) is not _C
+        or type(right) is not _C
+        or _TRANSLATE is None
+        or getattr(_native, "cartesian_translate", None) is not _TRANSLATE
+        or _C.attr_classes is not _ATTRS
+        or _ATTRS != {"x": _Q, "y": _Q, "z": _Q}
+        or dict.get(UFUNC_HELPERS, np.subtract if subtract else np.add)
+        is not helper_twoarg_invariant
+        or not _supported()
+        or any(getattr(cls, key, None) is not obj for cls, key, obj in _TRANSLATION_BINDINGS)
+    ):
+        return None
+    a = _position(left)
+    b = a if left is right else _position(right)
+    if a is None or b is None:
+        return None
+    shape = a[0].shape or b[0].shape
+    if not shape or (b[0].ndim and b[0].shape != shape):
+        return None
+    scales, classes = [], []
+    for x, y in zip(a, b, strict=True):
+        unit, other = x.unit, y.unit
+        # Distance takes precedence for this component only. A common
+        # observer vector has two plain components and a Distance along z.
+        cls = Distance if type(x) is Distance or type(y) is Distance else _Q
+        if (
+            cls is _Q
+            and unit is other
+            and type(unit) in (Unit, CompositeUnit, IrreducibleUnit, PrefixUnit)
+        ):
+            scales.append(1.0)
+        elif all(any(v is allowed for allowed in _LENGTHS) for v in (unit, other)):
+            scales.append(other._to(unit))
+        else:
+            return None
+        classes.append(cls)
+
+    # Astropy copies each sum into a Quantity owning its own storage.
+    # Allocate that storage directly so there is no intermediate vector.
+    out = tuple(np.ndarray.__new__(cls, shape, dtype=_F64) for cls in classes)
+    for q, x in zip(out, a, strict=True):
+        q._set_unit(x.unit)
+
+    def flat(values):
+        return tuple(np.asarray(v).reshape(-1) for v in values)
+
+    if not _TRANSLATE(flat(a), flat(b), flat(out), scales, subtract, workers):
+        return None
+    return _C(*out, copy=False)
 
 
 def _cartesian(rep, matrix, workers=1):
@@ -448,6 +547,21 @@ def scope(workers=None):
             record_dispatch("coordinates.CartesianRepresentation.transform", "astropy", "reference")
         return _TRANSFORM(self, matrix)
 
+    @wraps(_COMBINE)
+    def combine(self, op, other, reverse=False):
+        if (
+            (op is operator.add or op is operator.sub)
+            and type(reverse) is bool
+            and active()
+            and _C._combine_operation is combine
+        ):
+            left, right = (other, self) if reverse else (self, other)
+            result = _translate(left, right, op is operator.sub, limit)
+            if result is not None:
+                record_dispatch("coordinates.CartesianRepresentation." + op.__name__, "rust", "xyz")
+                return result
+        return _COMBINE(self, op, other, reverse=reverse)
+
     @wraps(_WRAP)
     def wrap(self, wrap_angle):
         if active():
@@ -539,6 +653,8 @@ def scope(workers=None):
             sky.match_to_catalog_sky = match_to_catalog_sky
         if _sky_offsets._STANDARD and sky.spherical_offsets_to is _sky_offsets._ORIGINAL:
             sky.spherical_offsets_to = offsets
+        if _C._combine_operation is _COMBINE and _COMBINE.__module__ == cartesian.__name__:
+            _C._combine_operation = combine
         _C.transform = transform
         Angle._wrap_at = wrap
         for key, _, wrapper in products:
@@ -561,6 +677,8 @@ def scope(workers=None):
                 kind.to_cartesian = to
             if vars(kind).get("from_cartesian") is inverse:
                 kind.from_cartesian = fr
+        if _C._combine_operation is combine:
+            _C._combine_operation = _COMBINE
         if _C.transform is transform:
             _C.transform = _TRANSFORM
         if Angle._wrap_at is wrap:

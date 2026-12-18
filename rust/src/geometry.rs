@@ -548,6 +548,87 @@ pub(crate) fn cartesian_product(
     }))
 }
 
+// Addition and subtraction convert the right coordinate to the left unit
+// before arithmetic. Keep the two roundings separate even for subtraction.
+#[inline]
+fn translated(a: f64, b: f64, scale: f64, subtract: bool) -> Option<f64> {
+    let (x, y) = (a.to_bits() & ABS, b.to_bits() & ABS);
+    if x > BOUND || y > BOUND {
+        // A unique quiet NaN propagates unchanged. Decline conflicting
+        // payloads, signaling NaNs, infinities and potentially huge values.
+        if !supported_triple(a, b, 0.0) {
+            return None;
+        }
+        return Some(if x >= QNAN { a } else { b });
+    }
+    let right = scale * b;
+    Some(if subtract { a - right } else { a + right })
+}
+
+/// Read each packed position once and write three independent final arrays.
+/// Either side can be a fixed position. On decline the caller discards all
+/// three private outputs, including any chunks that already finished.
+#[pyfunction(signature = (left, right, output, scales, subtract, workers=1))]
+pub(crate) fn cartesian_translate(
+    left: [Bound<'_, PyArray1<f64>>; 3],
+    right: [Bound<'_, PyArray1<f64>>; 3],
+    output: [Bound<'_, PyArray1<f64>>; 3],
+    scales: [f64; 3],
+    subtract: bool,
+    workers: usize,
+) -> PyResult<bool> {
+    let (na, nb) = (left[0].len(), right[0].len());
+    let n = na.max(nb);
+    if !(1..=MAX).contains(&n)
+        || (na != 1 && na != n)
+        || (nb != 1 && nb != n)
+        || !(1..=8).contains(&workers)
+        || scales.iter().any(|s| !(1e-25..=1e25).contains(s))
+        || left.iter().any(|q| !vector(q, na))
+        || right.iter().any(|q| !vector(q, nb))
+        || output.iter().any(|q| !vector(q, n) || !q.is_c_contiguous())
+    {
+        return Err(bad());
+    }
+    let [x, y, z] = &left;
+    let [u, v, w] = &right;
+    let [ox, oy, oz] = &output;
+    if !separate(&[x, y, z, u, v, w].map(span), &[ox, oy, oz].map(span)) {
+        return Err(bad());
+    }
+    let [x, y, z, u, v, w] = [x, y, z, u, v, w].map(|q| q.try_readonly());
+    let arrays = [x?, y?, z?, u?, v?, w?];
+    let [x, y, z, u, v, w] = std::array::from_fn(|i| arrays[i].as_array());
+    let (mut ox, mut oy, mut oz) = (
+        ox.try_readwrite()?,
+        oy.try_readwrite()?,
+        oz.try_readwrite()?,
+    );
+    let chunk = chunk_size(n, workers);
+    let parts = ox
+        .as_slice_mut()?
+        .chunks_mut(chunk)
+        .zip(oy.as_slice_mut()?.chunks_mut(chunk))
+        .zip(oz.as_slice_mut()?.chunks_mut(chunk));
+    Ok(apply_chunks(chunk, parts, |offset, ((a, b), c)| {
+        for k in 0..a.len() {
+            let i = if na == 1 { 0 } else { offset + k };
+            let j = if nb == 1 { 0 } else { offset + k };
+            let Some(ax) = translated(x[i], u[j], scales[0], subtract) else {
+                return false;
+            };
+            let Some(by) = translated(y[i], v[j], scales[1], subtract) else {
+                return false;
+            };
+            let Some(cz) = translated(z[i], w[j], scales[2], subtract) else {
+                return false;
+            };
+            (a[k], b[k], c[k]) = (ax, by, cz);
+        }
+        true
+    }))
+}
+
 /// Arrays passed as destinations are private scratch. A decline discards them.
 #[pyfunction]
 #[pyo3(signature = (lon,lat,radius,scales,dst,workers=1))]
@@ -723,6 +804,31 @@ mod tests {
             assert_eq!(ok, decline.is_none());
             assert_eq!(data, std::array::from_fn(|i| i));
         }
+    }
+
+    #[test]
+    fn translation_rounding_and_declines() {
+        // (1+eps)*(1-eps) rounds to one. Contracting this with the
+        // subtraction would instead give a small nonzero displacement.
+        let e = f64::EPSILON;
+        assert_eq!(translated(1.0, 1.0 + e, 1.0 - e, true), Some(0.0));
+        for (a, b, minus, expected) in [
+            (-0.0_f64, -0.0, false, -0.0_f64),
+            (-0.0, 0.0, true, -0.0),
+            (0.0, -0.0, true, 0.0),
+        ] {
+            assert_eq!(
+                translated(a, b, 1.0, minus).unwrap().to_bits(),
+                expected.to_bits()
+            );
+        }
+        let missing = f64::from_bits(0xfff8_0000_0000_0001);
+        assert_eq!(
+            translated(1.0, missing, 2.0, true).unwrap().to_bits(),
+            missing.to_bits()
+        );
+        assert!(translated(missing, f64::NAN, 1.0, false).is_none());
+        assert!(translated(f64::INFINITY, 1.0, 1.0, true).is_none());
     }
 
     #[test]

@@ -83,6 +83,16 @@ these settings, as well as valid storage and buffer lifetimes.
   Mixed NaN encodings go to Astropy. In the [timings](benchmarks/development229/METRICS.md)
   the unit-sphere forward conversion was slower at 131,072 rows.
   Leave the scope off for that operation in isolation.
+* **Translations.** Add or subtract two Cartesian representations of
+  equal shape, or shift a grid by a single position. Each axis keeps the
+  left unit. For example, `grid - observer` can combine a meter grid and
+  an observer in astronomical units. Rust writes directly to three
+  independent output arrays. These support later in-place edits.
+  Exact Quantity components with identical units and ordinary length
+  conversions are eligible. A Distance on either side yields a Distance
+  on that axis. The [solar benchmark](benchmarks/development310/METHOD.md)
+  and [parity limits](benchmarks/development310/PROOF.md) describe how
+  this works for a change of observer.
 * **Rotation.** Use the exact
   [CartesianRepresentation](https://docs.astropy.org/en/stable/api/astropy.coordinates.CartesianRepresentation.html)
   with three plain Quantity or Distance components of equal shape and identical unit
@@ -111,7 +121,7 @@ these settings, as well as valid storage and buffer lifetimes.
 
 ## Scope and limits
 
-The scope temporarily changes up to eleven class bindings in the process,
+The scope temporarily changes up to twelve class bindings in the process,
 including [SkyCoord angular offsets](coordinates.md#angular-offsets)
 and [fresh catalog matches](sky-search.md#first-match-on-large-catalogs). The
 owning main-thread context selects Rust. Other threads use Astropy.

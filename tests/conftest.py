@@ -24,7 +24,7 @@ CPYTHON_312 = frozenset(
 )
 NUMPY_255 = frozenset(
     """
-    blocks ccd_prepare coordinate_formatting ecsv ecsv_read exposure fits_text
+    blocks cartesian_translation ccd_prepare coordinate_formatting ecsv ecsv_read exposure fits_text
     fixed_width fixed_width_benchmarks fused_stack geometry geometry_conversion
     image_blocks_benchmarks interpolate kepler_clipping quantity_benchmarks
     quantity_clip quantity_collection sigma_axis sigma_mask_storage_ownership

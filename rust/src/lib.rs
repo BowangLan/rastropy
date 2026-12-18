@@ -723,6 +723,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(coordinates::angle_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::cartesian_rows, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::cartesian_product, module)?)?;
+    module.add_function(wrap_pyfunction!(geometry::cartesian_translate, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::wrap_longitudes, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::spherical_rows, module)?)?;
     module.add_function(wrap_pyfunction!(geometry::polar_rows, module)?)?;

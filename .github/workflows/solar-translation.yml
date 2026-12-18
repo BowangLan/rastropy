@@ -1,0 +1,49 @@
+name: Solar origin shifts and the complete SunPy gallery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/solar-translation.yml']
+permissions:
+  contents: read
+
+jobs:
+  solar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development310
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare Astropy, previous release build and Cartesian translations on one CPU
+        run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/solar"
+      - name: Preserve measurements in the public job log
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/solar" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          path = root / "measurements.json"
+          if path.is_file():
+              data = path.read_bytes()
+          else:
+              rows = {p.stem: json.loads(p.read_bytes()) for p in sorted((root/"raw").glob("*.json")) if p.stat().st_size}
+              data = json.dumps(dict(incomplete=rows), sort_keys=True, allow_nan=False).encode()
+          print("SHIFT_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+          for i in range(0,len(packed),900):
+              print("SHIFT_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-translations
+          path: |
+            ${{ runner.temp }}/solar/measurements.json
+            ${{ runner.temp }}/solar/raw/*.json

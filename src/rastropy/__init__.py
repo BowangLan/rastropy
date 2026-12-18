@@ -291,11 +291,11 @@ def accelerate_flat_models():
 
 
 def accelerate_geometry(*, workers=None):
-    """Accelerate spherical conversions, Cartesian rotations and longitude wrapping.
+    """Accelerate spherical conversions, Cartesian arithmetic and longitude wrapping.
 
     Temporarily wrap the original coordinate representation and angle methods
     in the owning main-thread context. Existing class aliases remain usable.
-    Large coordinate conversions and rotations can use up to eight
+    Large coordinate conversions, rotations and translations can use up to eight
     workers. Set workers=1 for serial execution. When omitted the worker
     limit also respects OMP_NUM_THREADS and RAYON_NUM_THREADS.
     Other inputs use the original Astropy behavior.
