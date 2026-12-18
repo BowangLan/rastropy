@@ -1,4 +1,4 @@
-"""Temporary Gaussian2D evaluation and optional Photutils catalog rendering."""
+"""Scoped Gaussian line and image evaluation and optional Photutils rendering."""
 
 import inspect
 import threading
@@ -12,7 +12,7 @@ from astropy.modeling.models import Gaussian2D
 from astropy.modeling.utils import ellipse_extent
 from astropy.table import Column, QTable, Table
 
-from . import _native
+from . import _gaussian_line, _native
 from ._config import acceleration_enabled, record_dispatch
 
 _CURRENT = ContextVar("rastropy_gaussian", default=None)
@@ -236,6 +236,7 @@ class GaussianScope:
         self.bindings = []
         self.active = self.restored = False
         self.images = self.grids = self.fallbacks = 0
+        self.lines = self.derivatives = 0
 
     def _active(self):
         return (
@@ -312,6 +313,7 @@ class GaussianScope:
 
         self.binding = staticmethod(evaluate)
         extra = self._catalog_bindings() if self.photutils else []
+        extra.extend(_gaussian_line.bindings(self))
         self.bindings = [(Gaussian2D, "evaluate", _DESCRIPTOR, self.binding), *extra]
         for obj, name, _, binding in self.bindings:
             setattr(obj, name, binding)

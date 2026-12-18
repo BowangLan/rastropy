@@ -101,6 +101,8 @@ def native_cases():
     return [
         (_native.gaussian_xy, [np.zeros((2, 2)), np.ones((2, 2)), [0.0, 0.0, 0.5, 0.0, 0.5]]),
         (_native.gaussian_stamps, [stamp, 2, 2]),
+        (_native.gaussian_line, [np.zeros(4096), 0.0, 1.0, 1.0, False]),
+        (_native.gaussian_line_derivatives, [x, x.copy(), (0, len(x)), [1.0] * 4]),
         (_native.gaussian_nodes, [np.arange(4.0)]),
         (_native.centroid_stamps, [np.ones((8, 8)), np.ones(2), np.ones(2), (3, 3)]),
         (_native.centroid_stamps, [np.ones((8, 8), dtype="f4"), np.ones(2), np.ones(2), (3, 3)]),

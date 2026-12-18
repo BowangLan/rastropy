@@ -1,0 +1,42 @@
+name: Gaussian line fits on the IAG solar atlas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/solar-lines.yml']
+permissions:
+  contents: read
+jobs:
+  solar:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [super, large, medium]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Measure Astropy profiles, derivatives and nonlinear line fits
+        run: bash docs/benchmarks/development312/measure.sh "${{ matrix.tier }}" "$RUNNER_TEMP/lines"
+      - name: Preserve measurements with SHA-256
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/lines/run.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("LINE_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("LINE_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-lines-${{ matrix.tier }}
+          path: ${{ runner.temp }}/lines/run.json

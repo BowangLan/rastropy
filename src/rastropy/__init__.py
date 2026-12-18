@@ -430,7 +430,7 @@ def accelerate_polynomial_fits():
 
 
 def accelerate_gaussians(*, photutils=False):
-    """Accelerate Gaussian2D.evaluate on dense float64 coordinate grids.
+    """Accelerate Gaussian1D profiles and derivatives and Gaussian2D evaluation.
 
     Set photutils=True to also batch ordinary unitless Gaussian catalogs
     passed to photutils.datasets.make_model_image. Use on the main thread.

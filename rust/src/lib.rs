@@ -52,6 +52,7 @@ mod frame_copy;
 mod fused_stack;
 mod gap_mask;
 mod gaussian;
+mod gaussian_line;
 mod geometry;
 mod grouped;
 mod grouped_clip;
@@ -560,6 +561,11 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gaussian::gaussian_xy, module)?)?;
+    module.add_function(wrap_pyfunction!(gaussian_line::gaussian_line, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        gaussian_line::gaussian_line_derivatives,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(quadrature::gaussian_nodes, module)?)?;
     module.add_function(wrap_pyfunction!(quadrature::gaussian_integrals, module)?)?;
     module.add_function(wrap_pyfunction!(cutouts::stamp_intervals, module)?)?;
