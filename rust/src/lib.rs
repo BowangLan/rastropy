@@ -617,6 +617,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(wcs_overlay::overlay_angles, module)?)?;
     module.add_function(wrap_pyfunction!(flux_stat::flux_statistics, module)?)?;
     module.add_function(wrap_pyfunction!(wstat::wstat_profile, module)?)?;
+    module.add_function(wrap_pyfunction!(wstat::wstat_total, module)?)?;
     module.add_function(wrap_pyfunction!(
         gammapy_covariance::covariance_update,
         module

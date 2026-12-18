@@ -597,7 +597,7 @@ def accelerate_gammapy_covariance(*, shared_model=False):
     return scope(shared_model=shared_model)
 
 
-def accelerate_gammapy_fits(*, flux_points=False, joint=False):
+def accelerate_gammapy_fits(*, flux_points=False, joint=False, batch=False):
     """Accelerate WStat trials in synchronous Gammapy 2.2 spectrum fits.
 
     Use on the main thread with exclusive access to the fitted datasets
@@ -607,10 +607,13 @@ def accelerate_gammapy_fits(*, flux_points=False, joint=False):
     With joint=True, Fit.run can integrate one spectrum for several ON/OFF
     datasets on identical energy grids. Fit.stat_profile also supports
     explicit float64 scans without reoptimization. Keep masks and exposures fixed.
+    Use batch=True to combine ON/OFF observations with a shared scale
+    during fixed profiles and SciPy confidence searches. Keep the model,
+    counts, covariance and response maps fixed between solver trials.
     """
     from ._gammapy_fits import scope
 
-    return scope(flux_points=flux_points, joint=joint)
+    return scope(flux_points=flux_points, joint=joint, batch=batch)
 
 
 def accelerate_gammapy_sensitivity(*, batch=False):

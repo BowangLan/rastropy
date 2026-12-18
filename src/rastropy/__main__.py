@@ -27,6 +27,7 @@ SCOPES.update(
         "gammapy-sensitivity-grid": ("accelerate_gammapy_sensitivity", {"batch": True}),
         "gammapy-shared-model": ("accelerate_gammapy_covariance", {"shared_model": True}),
         "gammapy-joint": ("accelerate_gammapy_fits", {"joint": True}),
+        "gammapy-batch": ("accelerate_gammapy_fits", {"batch": True}),
         "photutils-gaussians": ("accelerate_gaussians", {"photutils": True}),
         "photutils-centroids": ("accelerate_cutouts", {"photutils": True}),
         "reproject": ("reuse_pixel_mappings", {"reproject": True}),

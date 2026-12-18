@@ -191,6 +191,7 @@ def native_cases():
         (_native.overlay_radians, [np.ones((4, 2))]),
         (_native.overlay_angles, [x, x.copy()]),
         (_native.wstat_profile, [np.ones((4, 8)), 1.25]),
+        (_native.wstat_total, [np.ones((3, 8)), np.ones((3, 8)), np.ones((2, 4), dtype="u1")]),
         (_native.flux_statistics, [np.ones((8, 3)), np.arange(8, dtype="f8")]),
         (_native.covariance_extract, [np.eye(4), [2, 1]]),
         (_native.covariance_update, [np.eye(4), np.ones((2, 2)), [2, 1]]),

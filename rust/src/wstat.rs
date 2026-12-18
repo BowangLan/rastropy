@@ -1,6 +1,8 @@
 //! Profile the Poisson background at a trial spectral normalization.
-//! NumPy still evaluates the logs and sums each observation in mask order.
-use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray2, PyUntypedArrayMethods};
+//! NumPy evaluates the logarithms. Batched fits preserve two reduction levels.
+use numpy::{
+    PyArray2, PyArrayDescrMethods, PyArrayMethods, PyReadonlyArray2, PyUntypedArrayMethods,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -61,6 +63,7 @@ pub fn wstat_profile<'py>(
     if columns.shape()[0] != 4
         || !(1..=MAX_BINS).contains(&n)
         || !columns.is_c_contiguous()
+        || columns.dtype().is_native_byteorder() != Some(true)
         || !crate::short_stack_mad::short_stack_fp_supported()
     {
         return Ok(None);
@@ -74,9 +77,80 @@ pub fn wstat_profile<'py>(
     Ok(accepted.then_some(out))
 }
 
+// Each mask row is a separate observation. Gammapy runs np.sum on the
+// boolean selection of each, then adds those scalars from left to right.
+fn total(fixed: &[f64], work: &[f64], mask: &[u8], width: usize) -> Option<f64> {
+    let n = mask.len();
+    let mut selected = Vec::with_capacity(width);
+    let mut sum = 0.0;
+    for (j, row) in mask.chunks_exact(width).enumerate() {
+        selected.clear();
+        for (k, &keep) in row.iter().enumerate() {
+            if keep == 0 {
+                continue;
+            }
+            let i = j * width + k;
+            let terms = work[i] + fixed[i] * work[n + i] + fixed[n + i] * work[2 * n + i];
+            let stat = 2.0 * terms + fixed[2 * n + i];
+            if keep != 1 || !stat.is_finite() {
+                return None;
+            }
+            selected.push(stat);
+        }
+        sum += 0.0 + crate::pairwise_sum(&selected);
+    }
+    sum.is_finite().then_some(sum)
+}
+
+#[pyfunction]
+pub fn wstat_total(
+    fixed: PyReadonlyArray2<'_, f64>,
+    work: PyReadonlyArray2<'_, f64>,
+    mask: PyReadonlyArray2<'_, u8>,
+) -> PyResult<Option<f64>> {
+    let (rows, width) = (mask.shape()[0], mask.shape()[1]);
+    if !(1..=1024).contains(&rows)
+        || !(1..=8192).contains(&width)
+        || rows * width > MAX_BINS
+        || !mask.is_c_contiguous()
+        || !crate::short_stack_mad::short_stack_fp_supported()
+    {
+        return Ok(None);
+    }
+    for a in [&fixed, &work] {
+        if a.shape() != [3, rows * width]
+            || !a.is_c_contiguous()
+            || a.dtype().is_native_byteorder() != Some(true)
+        {
+            return Ok(None);
+        }
+        if a.data().align_offset(std::mem::align_of::<f64>()) != 0 {
+            return Err(PyValueError::new_err("native arrays must be aligned"));
+        }
+    }
+    Ok(total(
+        fixed.as_slice()?,
+        work.as_slice()?,
+        mask.as_slice()?,
+        width,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selection_and_observation_order() {
+        let mask = [1, 1, 1, 1, 0, 0, 0, 0];
+        let mut work = [0.; 24];
+        work[..4].copy_from_slice(&[5e17, 0., -5e17, 1.]);
+        // Combining the four bins before summing would yield 2.
+        assert_eq!(total(&[0.; 24], &work, &mask, 2), Some(0.));
+        assert_eq!(total(&[0.; 24], &work, &mask, 4), Some(2.));
+        assert_eq!(total(&[0.; 24], &work, &[2; 8], 2), None);
+        assert_eq!(total(&[0.; 24], &work, &[0; 8], 2).unwrap().to_bits(), 0);
+    }
 
     #[test]
     fn zero_bins_and_negative_predictions() {

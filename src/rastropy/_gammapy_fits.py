@@ -88,18 +88,23 @@ class _Trial(_Statistic):
         self.private = False
         super().__init__(columns, mask)
 
-    def run(self):
+    def live(self):
         ev = self.ev
+        return (
+            ev._computation_cache is self.template
+            and ev._cached_parameter_values_previous is self.previous
+            and ev._cached_parameter_values is self.current
+            and vars(ev).get("_compute_npred") is self.prediction
+        )
+
+    def run(self):
         v = self.p.value
         if (
             type(v) is not float
             or v == 0.0
             or v == self.anchor
             or not 1e-30 <= abs(v) <= 1e30
-            or ev._computation_cache is not self.template
-            or ev._cached_parameter_values_previous is not self.previous
-            or ev._cached_parameter_values is not self.current
-            or vars(ev).get("_compute_npred") is not self.prediction
+            or not self.live()
         ):
             return None
         ratio = v / self.anchor
@@ -107,6 +112,10 @@ class _Trial(_Statistic):
         if result is None:
             return None
         prediction, total = self.finish(result)
+        self.publish(v, ratio, prediction)
+        return total
+
+    def publish(self, v, ratio, prediction):
         if v != self.current[0]:
             # Never recycle a map that predates this fit. Make a fresh copy
             # via Gammapy on the first change, preserving unit and geometry.
@@ -116,9 +125,8 @@ class _Trial(_Statistic):
             else:
                 self.prediction.data = prediction.reshape(self.template.data.shape).copy()
             self.current = np.array([v], dtype=np.float64)
-            ev._cached_parameter_values = self.current
-            vars(ev)["_compute_npred"] = self.prediction
-        return total
+            self.ev._cached_parameter_values = self.current
+            vars(self.ev)["_compute_npred"] = self.prediction
 
 
 def _prepare(d, expected):
@@ -257,7 +265,9 @@ def _admit(name, args, kwargs):
 
 
 @contextmanager
-def scope(*, flux_points=False, joint=False):
+def scope(*, flux_points=False, joint=False, batch=False):
+    if type(batch) is not bool:
+        raise TypeError("batch must be a bool")
     if type(joint) is not bool:
         raise TypeError("joint must be a bool")
     if type(flux_points) is not bool:
@@ -289,6 +299,8 @@ def scope(*, flux_points=False, joint=False):
         )
 
     allow_joint = False
+    if batch:
+        from . import _gammapy_batch
 
     def protect(name, original):
         @wraps(original)
@@ -303,6 +315,9 @@ def scope(*, flux_points=False, joint=False):
                 if plans is not None:
                     token = _TRIALS.set(plans)
                     try:
+                        if batch and name != "optimize" and type(plans) is dict:
+                            with _gammapy_batch.trials(active, plans, args, kwargs):
+                                return original(*args, **kwargs)
                         return original(*args, **kwargs)
                     finally:
                         plans.clear()

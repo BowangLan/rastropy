@@ -18,6 +18,7 @@ from . import _gammapy_sensitivity as sensitivity
 from ._config import record_dispatch
 
 _MODELS = Datasets.models
+_INSTALLED = None
 _OP = "gammapy.Datasets.models"
 _BINDINGS = tuple(
     (owner, name, getattr(owner, name))
@@ -126,6 +127,7 @@ def _lookup(ds):
 
 @contextmanager
 def scope(active):
+    global _INSTALLED
     if (
         Datasets.models is not _MODELS
         or type(_MODELS) is not property
@@ -163,8 +165,10 @@ def scope(active):
 
     replacement = _MODELS.getter(get)
     try:
+        _INSTALLED = replacement
         Datasets.models = replacement
         yield
     finally:
+        _INSTALLED = None
         if Datasets.models is replacement:
             Datasets.models = _MODELS
