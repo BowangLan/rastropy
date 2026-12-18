@@ -206,7 +206,7 @@ def _pack(item, columns):
     return _words(item.view(np.ndarray)).reshape(1, -1)
 
 
-def _text_matches(item, column, rows):
+def _text_matches(item, column, rows, dense_names=True):
     # Astropy decodes S Column scalars to str. An S ndarray iterates as
     # bytes, for which the equality check in SortedArray.find can fail.
     if (
@@ -246,16 +246,22 @@ def _text_matches(item, column, rows):
         ):
             return None
         values = np.ascontiguousarray(item.view(np.ndarray))
-    return _TEXT_KERNEL(
+    args = (
         column.view(np.ndarray).view("u1").reshape(len(rows), -1),
         rows.view(np.ndarray),
         values.view("u1").reshape(len(values), -1),
         unicode,
         values.dtype.kind == "U",
     )
+    if dense_names and width >= 8 and len(item) >= 64 and len(item) * 8 >= len(rows):
+        matches = _TEXT_KERNEL(*args, runs_only=True)
+        if matches is not None:
+            record_dispatch("table.index_lookup.runs", "rust", "ascii")
+            return matches
+    return _TEXT_KERNEL(*args)
 
 
-def _lookup(proxy, index_id, item, item_is_sequence):
+def _lookup(proxy, index_id, item, item_is_sequence, dense_names=True):
     if type(item) is slice:
         first = item.start if item.start is not None else item.stop
     elif type(item) is list and item:
@@ -284,7 +290,7 @@ def _lookup(proxy, index_id, item, item_is_sequence):
     cols = engine.cols
     kind = str(width)
     if width == 1 and type(cols[0]) is Column and cols[0].dtype.kind in "SU":
-        matches = _text_matches(item, cols[0], engine.row_index)
+        matches = _text_matches(item, cols[0], engine.row_index, dense_names)
         kind = "ascii"
     else:
         if not all(_plain(c) and len(c) == n for c in cols):
@@ -328,7 +334,7 @@ class TableLocIndices(_Local, ix.TableLocIndices):
 
 
 @contextmanager
-def scope():
+def scope(*, dense_names=True):
     """Use the native batch lookup on Astropy's existing loc and loc_indices."""
     if threading.current_thread() is not threading.main_thread():
         raise RuntimeError("index lookup requires the main thread")
@@ -348,7 +354,7 @@ def scope():
                 for cls in (ix.TableLoc, ix.TableLocIndices, TableLoc, TableLocIndices)
             )
         ):
-            out = _lookup(self, index_id, item, item_is_sequence)
+            out = _lookup(self, index_id, item, item_is_sequence, dense_names)
             if out is not None:
                 return out
         return _GET(self, index_id, item, item_is_sequence)

@@ -677,3 +677,102 @@ def test_interleaved_first_column_matches_a_full_scan(width, count):
     np.testing.assert_array_equal(got, expected)
     query[0, -1] = 3
     assert find(matrix, labels, query) is None
+
+
+_RUNS = ("table.index_lookup.runs", "rust", "ascii")
+
+
+@pytest.mark.parametrize("dtype", ["S", "U"])
+@pytest.mark.parametrize("width", [7, 8, 9, 15, 16, 17, 19, 23, 24, 25, 31, 32])
+@pytest.mark.parametrize("form", ["list", "unicode", "bytes_column"])
+def test_equal_names_in_ordered_and_dense_indices(dtype, width, form):
+    padded = ["", "A", "AB", "a", "a ", "0000000", "~"] + [
+        "J" * (width - 3) + f"{i:03}" for i in range(64)
+    ]
+    order = np.random.default_rng(width).permutation(len(padded) * 3)
+    keys = np.asarray(padded * 3, dtype=f"{dtype}{width}")[order]
+    names = [padded[i % len(padded)] for i in range(81, -1, -1)]
+    requests = {
+        "list": names,
+        "unicode": np.asarray(names, dtype=f"U{width}"),
+        "bytes_column": Column(names, dtype=f"S{width}"),
+    }[form]
+    if form != "list":
+        requests.flags.writeable = False
+
+    def run(scope):
+        t = Table(dict(name=keys, seq=np.arange(len(order))))
+        t.add_index("name")
+        with scope, r.capture_dispatch() as calls:
+            pos = t.loc_indices[requests]
+            out = t.loc[requests]
+            assert type(pos) is list and all(type(x) is np.int64 for x in pos)
+            np.testing.assert_array_equal(out["seq"], pos)
+            assert not np.shares_memory(t["name"], out["name"])
+            state = (signature(t), signature(out), signature(pos))
+        return state, calls
+
+    reference, _ = run(nullcontext())
+    earlier, counts = run(r.accelerate_index_lookup(dense_names=False))
+    candidate, hits = run(r.accelerate_index_lookup())
+    assert reference == earlier == candidate
+    assert not counts[_RUNS] and hits[_RUNS] == 2 * int(width >= 8)
+
+
+@pytest.mark.parametrize(("n", "q", "want"), [(64, 63, 0), (64, 64, 1), (512, 64, 1), (513, 64, 0)])
+def test_name_lookup_density_boundaries(n, q, want):
+    t = Table(dict(key=np.array([f"{i // 8:08}" for i in range(n)], dtype="S8")))
+    t.add_index("key")
+    request = np.array([f"{i % 8:08}" for i in range(q)])
+    expected = observe(lambda: t.loc_indices[request])
+    with r.accelerate_index_lookup(), r.capture_dispatch() as calls:
+        assert observe(lambda: t.loc_indices[request]) == expected
+    assert calls[_RUNS] == want and hits(calls, "ascii") == 1
+
+
+@pytest.mark.parametrize("bad", ["absent", "ñ", "\ud800", "first\0x"])
+def test_dense_name_first_miss_and_late_updates(bad):
+    def run(scope):
+        t = Table(dict(name=np.array([f"Q{i:08}" for i in range(80)], dtype="U12")))
+        t.add_index("name")
+        names = np.array([f"Q{i:08}" for i in range(80)], dtype="U12")
+        states = []
+        with scope, r.capture_dispatch() as calls:
+            for action in ("start", "missing", "rename", "refresh", "reorder"):
+                if action == "missing":
+                    names[71], names[75] = bad, "missed"
+                elif action == "rename":
+                    names[71], names[75] = "Q00000071", "Q00000075"
+                    t["name"][71] = "updated"
+                elif action == "refresh":
+                    names[71] = "updated"
+                elif action == "reorder":
+                    # Astropy 7.2.4 can raise after reversing column values on
+                    # indexed tables. Preserve the failure and subsequent state.
+                    states.append((observe(t.reverse), signature(t)))
+                states.append((observe(lambda: t.loc_indices[names]), signature(t)))
+        return states, calls
+
+    reference, _ = run(nullcontext())
+    fast, counts = run(r.accelerate_index_lookup())
+    assert reference == fast and counts[_RUNS] == 3
+
+
+def test_name_runs_kernel_guard_and_probe_limit():
+    f = impl._native.index_lookup_ascii
+    labels = np.arange(64)
+    k = np.array([f"{i:08}" for i in labels], dtype="S8").view("u1").reshape(-1, 8)
+
+    def probe(keys, requests):
+        return f(keys, labels, requests, False, False, runs_only=True)
+
+    assert probe(k, k[:63]) is None
+    assert probe(k[1:], k) is None
+    assert probe(k[::-1].copy(), k) is None
+    for illegal in (0, 128, 255):
+        changed = k.copy()
+        changed[40, 1] = illegal
+        assert probe(changed, k) is None and probe(k, changed) is None
+    np.testing.assert_array_equal(probe(k, k), labels)
+    with pytest.raises(TypeError, match="dense_names"):
+        r.accelerate_index_lookup(dense_names=1)

@@ -199,7 +199,147 @@ fn ascii_words(data: &[u8], stride: usize, unicode: bool, width: usize) -> Optio
     Some(words)
 }
 
+// Dense, equal-width requests can index each distinct sorted run once.
+// Bytes are borrowed directly from FITS. For Unicode, validate the complete
+// little-endian UCS-4 code units before narrowing. No string normalization.
+fn ascii_bytes(data: &[u8], unicode: bool, width: usize) -> Option<std::borrow::Cow<'_, [u8]>> {
+    use std::borrow::Cow;
+    let bytes = if unicode {
+        if data.len() % 4 != 0 {
+            return None;
+        }
+        let mut text = Vec::new();
+        text.try_reserve_exact(data.len() / 4).ok()?;
+        let mut bad = 0u64;
+        let mut pairs = data.chunks_exact(8);
+        for pair in &mut pairs {
+            let bits = u64::from_le_bytes(pair.try_into().ok()?);
+            bad |= bits;
+            text.extend_from_slice(&[bits as u8, (bits >> 32) as u8]);
+        }
+        if !pairs.remainder().is_empty() {
+            let last = u32::from_le_bytes(pairs.remainder().try_into().ok()?);
+            bad |= u64::from(last);
+            text.push(last as u8);
+        }
+        if bad & 0xffff_ff80_ffff_ff80 != 0 {
+            return None;
+        }
+        Cow::Owned(text)
+    } else {
+        if !data.is_ascii() {
+            return None;
+        }
+        Cow::Borrowed(data)
+    };
+    if bytes.contains(&0)
+        && bytes.chunks_exact(width).any(|row| {
+            row.iter()
+                .position(|&v| v == 0)
+                .is_some_and(|i| row[i..].iter().any(|&v| v != 0))
+        })
+    {
+        return None;
+    }
+    Some(bytes)
+}
+
+// Hashes only select a starting bucket. Every hit compares the full row.
+// Overlap the last word with its predecessor to avoid reading any padding
+// beyond the row for widths that aren't multiples of eight.
+fn name_bucket(name: &[u8], mask: usize) -> usize {
+    fn word(bytes: &[u8]) -> u64 {
+        u64::from_le_bytes(bytes[..8].try_into().unwrap())
+    }
+    let mut hash = word(name);
+    if name.len() > 16 {
+        hash ^= word(&name[8..]).rotate_left(19);
+    }
+    if name.len() > 24 {
+        hash ^= word(&name[16..]).rotate_left(37);
+    }
+    hash ^= word(&name[name.len() - 8..]).rotate_left(53);
+    hash = (hash ^ (hash >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    hash = (hash ^ (hash >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    ((hash ^ (hash >> 31)) as usize) & mask
+}
+
+fn dense_names(
+    keys: &[u8],
+    rows: &[i64],
+    queries: &[u8],
+    width: usize,
+    budget: usize,
+) -> Option<Vec<i64>> {
+    const PROBES: usize = 48;
+    if !(8..=32).contains(&width)
+        || rows.is_empty()
+        || rows.len() > MAX_CELLS / width.div_ceil(8)
+        || keys.len() != width * rows.len()
+        || queries.len() % width != 0
+    {
+        return None;
+    }
+    let count = queries.len() / width;
+    if count > MAX_REQUESTS || count > budget || count * 8 < rows.len() || count < 64 {
+        return None;
+    }
+    // At most 2^23 eight-byte entries, independent of duplicate expansion.
+    // A sparse or collision-heavy workload returns to the ordered search.
+    let size = (2 * rows.len()).min(4 * count).next_power_of_two();
+    let mask = size - 1;
+    let mut buckets = Vec::new();
+    buckets.try_reserve_exact(size).ok()?;
+    buckets.resize(size, (0u32, 0u32));
+    let mut start = 0;
+    while start < rows.len() {
+        let key = &keys[start * width..(start + 1) * width];
+        let mut end = start + 1;
+        while end < rows.len() {
+            let next = &keys[end * width..(end + 1) * width];
+            match next.cmp(key) {
+                std::cmp::Ordering::Less => return None,
+                std::cmp::Ordering::Greater => break,
+                std::cmp::Ordering::Equal => end += 1,
+            }
+        }
+        let hash = name_bucket(key, mask);
+        let slot = (0..PROBES)
+            .map(|n| (hash + n) & mask)
+            .find(|&i| buckets[i].1 == 0)?;
+        buckets[slot] = (start as u32, end as u32);
+        start = end;
+    }
+    let mut out = Vec::new();
+    out.try_reserve_exact(count).ok()?;
+    for query in queries.chunks_exact(width) {
+        let hash = name_bucket(query, mask);
+        let mut found = false;
+        for n in 0..PROBES {
+            let (lo, hi) = buckets[(hash + n) & mask];
+            if hi == 0 {
+                return None;
+            }
+            let (lo, hi) = (lo as usize, hi as usize);
+            if &keys[lo * width..(lo + 1) * width] == query {
+                if hi - lo > budget - out.len() {
+                    return None;
+                }
+                out.try_reserve(hi - lo).ok()?;
+                out.extend_from_slice(&rows[lo..hi]);
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            return None;
+        }
+    }
+    Some(out)
+}
+
 #[pyfunction]
+#[pyo3(signature = (keys, rows, requests, key_unicode, request_unicode, *, runs_only=false))]
 pub fn index_lookup_ascii<'py>(
     py: Python<'py>,
     keys: PyReadonlyArray2<'py, u8>,
@@ -207,6 +347,7 @@ pub fn index_lookup_ascii<'py>(
     requests: PyReadonlyArray2<'py, u8>,
     key_unicode: bool,
     request_unicode: bool,
+    runs_only: bool,
 ) -> PyResult<Option<Bound<'py, PyArray1<i64>>>> {
     if !keys.is_c_contiguous()
         || !rows.is_c_contiguous()
@@ -226,6 +367,28 @@ pub fn index_lookup_ascii<'py>(
         || !(1..=MAX_WIDTH).contains(&width)
     {
         return Ok(None);
+    }
+    if runs_only {
+        let chars = stride / if key_unicode { 4 } else { 1 };
+        let count = requests.shape()[0];
+        let qstride = chars * if request_unicode { 4 } else { 1 };
+        if !(8..=32).contains(&chars)
+            || (key_unicode && stride % 4 != 0)
+            || requests.shape()[1] != qstride
+            || rows.len() > MAX_CELLS / width
+            || count < 64
+            || count * 8 < rows.len()
+        {
+            return Ok(None);
+        }
+        let Some(k) = ascii_bytes(keys.as_slice()?, key_unicode, chars) else {
+            return Ok(None);
+        };
+        let Some(q) = ascii_bytes(requests.as_slice()?, request_unicode, chars) else {
+            return Ok(None);
+        };
+        let hits = dense_names(&k, rows.as_slice()?, &q, chars, MAX_MATCHES);
+        return Ok(hits.map(|values| values.into_pyarray(py)));
     }
     let Some(q) = ascii_words(
         requests.as_slice()?,
@@ -348,6 +511,86 @@ pub fn time_index_bounds<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn runs_match_ordered_search_for_every_width_and_run_boundary() {
+        for width in 8..=32 {
+            // Equal prefixes, end differences, all ways to split
+            // the three nonempty runs, including singleton runs.
+            for n1 in 1..=7 {
+                for n2 in 1..=8 - n1 {
+                    let n3 = 9 - n1 - n2;
+                    let mut keys = Vec::new();
+                    let mut query = Vec::new();
+                    for (i, n) in [n1, n2, n3].into_iter().enumerate() {
+                        for _ in 0..n {
+                            keys.extend(vec![b'a'; width - 1]);
+                            keys.push(b'0' + i as u8);
+                        }
+                    }
+                    let labels: Vec<_> = (0..9).rev().collect();
+                    for i in 0..67 {
+                        query.extend(vec![b'a'; width - 1]);
+                        query.push(b'0' + (2 - i % 3) as u8);
+                    }
+                    let cols = width.div_ceil(8);
+                    let k = ascii_words(&keys, width, false, cols).unwrap();
+                    let q = ascii_words(&query, width, false, cols).unwrap();
+                    let expected = matches(&k, &labels, &q, cols, MAX_MATCHES).unwrap();
+                    assert_eq!(
+                        dense_names(&keys, &labels, &query, width, expected.len()).unwrap(),
+                        expected
+                    );
+                    assert!(
+                        dense_names(&keys, &labels, &query, width, expected.len() - 1).is_none()
+                    );
+                    let wide: Vec<_> = query
+                        .iter()
+                        .flat_map(|&x| (x as u32).to_le_bytes())
+                        .collect();
+                    assert_eq!(&*ascii_bytes(&wide, true, width).unwrap(), query.as_slice());
+                    *query.last_mut().unwrap() = b'9';
+                    assert!(dense_names(&keys, &labels, &query, width, MAX_MATCHES).is_none());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unrelated_names_with_identical_buckets_wrap_and_decline_safely() {
+        let keys: Vec<_> = (0..200_000)
+            .map(|i| format!("{i:08}"))
+            .filter(|s| name_bucket(s.as_bytes(), 127) == 126)
+            .take(49)
+            .flat_map(String::into_bytes)
+            .collect();
+        assert_eq!(keys.len(), 49 * 8);
+        let rows: Vec<i64> = (0..49).collect();
+        let request = keys[47 * 8..48 * 8].repeat(64);
+        assert_eq!(
+            dense_names(&keys[..48 * 8], &rows[..48], &request, 8, 64),
+            Some(vec![47; 64])
+        );
+        assert_eq!(dense_names(&keys, &rows, &request, 8, 64), None);
+    }
+
+    #[test]
+    fn dense_name_admission_and_rejection() {
+        for pos in 0..57 {
+            let mut data = vec![0u8; 57 * 4];
+            for kind in [0x80, 0x141, 0x10000, 0x01000000] {
+                data[4 * pos..4 * pos + 4].copy_from_slice(&(kind as u32).to_le_bytes());
+                assert!(ascii_bytes(&data, true, 19).is_none());
+            }
+        }
+        let keys = b"aaaaaaabaaaaaaaa";
+        let q = b"aaaaaaaa".repeat(64);
+        assert!(dense_names(keys, &[0, 1], &q, 8, 64).is_none());
+        assert!(dense_names(&q, &[1; 64], &q, 8, 4095).is_none());
+        assert!(dense_names(&q, &[1; 64], &q, 8, 4096).is_some());
+        assert!(ascii_bytes(b"abc\0\0\0\0d", false, 8).is_none());
+        assert!(ascii_bytes(b"abc\0\0\0\0\0", false, 8).is_some());
+    }
 
     #[test]
     fn padded_ascii_columns() {
