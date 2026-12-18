@@ -36,8 +36,13 @@ It measures how returning five bands per name changes the cost of
 selection. A [follow-up](benchmarks/development336/README.md) measures
 copying rows and updating their index after the search. Later studies
 isolate [dense lookup](benchmarks/development345/README.md) and
-[binary FITS output](benchmarks/development346/README.md). They use
-the same source rows. These constructed examples add no project votes.
+[binary FITS output](benchmarks/development346/README.md). The
+[packed-row study](benchmarks/development347/README.md) times loading
+known rows. The [Table.loc study](benchmarks/development348/README.md)
+requests the same targets by quasar name and by their position in the
+source file. A [byte-order control](benchmarks/development348/ORDER.md)
+compares native and FITS integer columns on the same queries.
+These constructed examples overlap and add no project votes.
 
 ## Rebuilding catalog tables
 

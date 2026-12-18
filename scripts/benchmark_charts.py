@@ -247,7 +247,9 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
                 14 if mobile else 15,
                 "sub",
             )
-        note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
+        note = m.get("note")
+        if note is None:
+            note = "No clear gain" if m["low"] <= 1 <= m["high"] else ""
         if show_saved and not note and m["ratio"] and m["ratio"] > 1:
             note = f"{100 * (1 - 1 / m['ratio']):.1f}% saved"
         speed_y = 52 if methods else 45

@@ -16,6 +16,7 @@ from docs.benchmarks.development344 import analysis as maps
 from docs.benchmarks.development345 import report as dense
 from docs.benchmarks.development346 import charts as writer
 from docs.benchmarks.development347 import report as packed
+from docs.benchmarks.development348 import charts as direct
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -226,6 +227,8 @@ def item(name, detail, m, extra, study, *, method=False):
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
+            if second_scope:
+                context += f", rastropy.{second_scope}({arg})"
             code = example(name, m, context)
             extra += f"<pre><code>{escape(code)}</code></pre>"
     else:
@@ -242,7 +245,7 @@ def item(name, detail, m, extra, study, *, method=False):
         gain = "<strong>—</strong>"
         remark = remark or "Noisy repeat"
         estimate = "Speedup withheld because the two original runs disagreed"
-    report_path = "RESULTS.md" if study == 334 else "REPORT.md"
+    report_path = m.get("report_file", "RESULTS.md" if study == 334 else "REPORT.md")
     report_url = f"{REPORTS}/development{study}/{report_path}"
     return f"""<details>
 <summary>
@@ -274,6 +277,43 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    groups = list(direct.panels(direct.study.load()))
+    for panel in groups:
+        for m in panel["rows"]:
+            select = m["operation"] == "selection"
+            m["scope"] = "accelerate_index_lookup"
+            m["second_scope"] = "accelerate_indexed_slicing"
+            if not select:
+                m["third_scope"] = "accelerate_fits_tables"
+            detail = "quasar name" if m["key"] == "names" else "source row ID"
+            extra = (
+                f"<p>{m['detail']}. Rust passes the matching positions directly to slicing. "
+                f"With a Python list (direct=False) this took {m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
+            )
+            yield item(
+                m["label"],
+                f"SDSS DR7 · direct loc · {detail} · {panel['name']}",
+                m,
+                extra,
+                348,
+                method=select,
+            )
+    for panel in groups:
+        for m in panel["controls"]:
+            m.update(
+                scope="accelerate_index_lookup",
+                second_scope="accelerate_indexed_slicing",
+                report_file="ORDER-RESULTS.md",
+            )
+            detail = f"SDSS DR7 · ID byte order · {panel['name']} · {m['label']}"
+            extra = (
+                f"<p>{m['detail']}. Only selection on a prepared index is timed. "
+                "Native and FITS refer to the byte order of the row ID column. "
+                f"The list version took {m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
+            )
+            yield item("table.loc[ids]", detail, m, extra, 348, method=True)
     jobs = packed.load()
     for size, n in packed.SIZES.items():
         for m in packed.rows(jobs, size, tasks=("gather", "selection", "fits job")):
@@ -892,8 +932,8 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "The first nine show packed rows, selection and the full FITS job. "
-            "Earlier studies isolate gathering and search. The last twelve show table creation.",
+            "The first twelve compare Table.loc and the full FITS job by name and ID. "
+            "The next nine check ID byte order. Earlier studies isolate gathering and search.",
             catalog_rows(),
         ),
         panel(

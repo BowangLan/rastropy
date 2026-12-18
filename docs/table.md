@@ -66,6 +66,31 @@ and BinnedTimeSeries objects. A missing time delegates the batch to Astropy.
 when the dates are already chronological. The [Kepler example](benchmarks/development303/README.md)
 and [contract](benchmarks/development303/PROOF.md) cover both scopes.
 
+## Direct batch selection with Table.loc
+
+When the desired result is a table, keep the name or integer query
+in one expression. For example, use an existing Astropy Table with
+an index on quasar name.
+
+```python
+import rastropy
+
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing() as scope:
+    selected = catalog.loc[names]
+print(scope.counts["direct_gathers"])
+```
+
+When eligible, Rastropy passes the private row vector straight from Rust
+to the table slice. The path requires an ordinary Astropy Table with
+standard Columns and a valid full index, at least 32 requests, at least
+128 matching positions, and the [slicing checks](benchmarks/development348/PROOF.md).
+Each request can still select multiple bands. Use
+`accelerate_index_lookup(direct=False)` for the previous conversion
+through a Python list. Use `catalog.loc_indices[names]` if you want
+the row numbers. Its public return type stays the same.
+
+[Timings for names and integer IDs](benchmarks/development348/README.md)
+
 ## Batch lookup by catalog name
 
 Read a FITS table as usual, add an index and supply a list of at least

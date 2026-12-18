@@ -79,6 +79,7 @@ local import does not bypass the replacement.
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
 | `rows.write(path)` | [`accelerate_fits_tables()`](benchmarks/development346/README.md) | Pack scalar numeric and byte string fields into binary FITS records |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
+| `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](benchmarks/development348/README.md) | Pass Rust positions directly to the table slice |
 | `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development347/README.md) | Collect packed rows, separate the fields and update the copied index |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
@@ -187,6 +188,16 @@ The local run shares one Python process and uses your system's thread
 settings. Small inputs can spend more time entering a scope than they
 save. The [published measurements](#in-memory-operations) use larger
 samples and separate timing protocols.
+
+## Returning an indexed table directly
+
+Search for `direct loc` in the dashboard or open the
+[SDSS Table.loc study](benchmarks/development348/README.md). Choose
+quasar names or integer row IDs to compare the same targets. The
+**List** baseline uses the same release build with intermediate Python
+row numbers. The [report](benchmarks/development348/REPORT.md) separates
+selection on a prepared index from the file job. The
+[example](table.md#direct-batch-selection-with-tableloc) shows both scopes.
 
 ## Selecting rows in packed FITS tables
 

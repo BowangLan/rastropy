@@ -39,8 +39,8 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 183
-    assert page.count('<strong data-saved="') == 183 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 204
+    assert page.count('<strong data-saved="') == 204 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
@@ -48,7 +48,7 @@ def test_portable_comparisons():
         ("files", 10),
         ("projects", 10),
         ("fits", 21),
-        ("catalogs", 48),
+        ("catalogs", 69),
         ("bootstrap", 12),
         ("scatter", 19),
         ("positions", 7),
@@ -60,9 +60,13 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 113
+    assert len(examples) == 128
+    lookups = [e for e in examples if "table.loc[names]" in e or "table.loc[ids]" in e]
+    assert len(lookups) == 15
+    for example in lookups:
+        assert "accelerate_index_lookup(), rastropy.accelerate_indexed_slicing()" in example
     assert page.count('class="scope">accelerate_indexed_slicing(records=False)') == 15
-    assert page.count('class="scope">accelerate_indexed_slicing()') == 9
+    assert page.count('class="scope">accelerate_indexed_slicing()') == 30
     assert sum("table[positions]" in call for call in examples) == 6
     assert sum("accelerate_indexed_slicing(records=False)" in e for e in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 6
@@ -97,7 +101,10 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 183
+    assert len(reports) == 204
+    assert reports.count(f"{REPORTS}/development348/REPORT.md") == 12
+    assert page.count("SDSS DR7 · direct loc ·") == 12
+    assert reports.count(f"{REPORTS}/development348/ORDER-RESULTS.md") == 9
     assert reports.count(f"{REPORTS}/development347/REPORT.md") == 9
     assert page.count("SDSS DR7 · packed rows ·") == 9
     assert reports.count(f"{REPORTS}/development346/REPORT.md") == 7

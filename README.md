@@ -26,10 +26,10 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 183 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 204 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 113 examples,
+Expand a result for timings and a link to the study. In 128 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -54,7 +54,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -101,6 +101,7 @@ block. The links explain which inputs can use Rust.
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
+| `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](docs/benchmarks/development348/README.md) | Reuse the [Rust search result](rust/src/index_lookup.rs) for slicing |
 | `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development347/README.md) | [Gather packed records](rust/src/record_gather.rs) and [update the copied index](rust/src/index_dense.rs) |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L475) |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
@@ -142,6 +143,44 @@ links the calls, input sizes, measured revisions and confidence intervals.
 Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
+
+### How fast is Table.loc?
+
+On an indexed catalog of **105,783 SDSS quasars**, returning rows by
+name took **2.484 s in Astropy** and **9.805 ms in Rastropy**.
+Both calls select the same objects in the requested order.
+
+```python
+import rastropy as rt
+
+original = table.loc[names]               # Astropy
+with rt.accelerate_index_lookup(), rt.accelerate_indexed_slicing():
+    selected = table.loc[names]           # Rastropy
+```
+
+**List** shows the previous Rastropy approach. It builds a Python list
+of row numbers between the Rust search and the table slice. **Rastropy**
+now passes the array directly. Speedups on the right compare Rastropy
+with stock Astropy. Shorter bars mean less time.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development348/large-mobile.svg">
+  <img src="docs/benchmarks/development348/large.svg" alt="105,783 SDSS rows. Select by name 255.65× and run the corresponding FITS job 96.54× as fast as Astropy. Select by big-endian row ID 544.07× and run the corresponding FITS job 260.40× as fast.">
+</picture>
+
+**FITS to FITS** includes reading, indexing, selecting and writing.
+Switching from List to direct transfer sped up the full name job by
+**1.19×**. Its speedup over Astropy was **96.54×** across 32 paired
+rounds on four hosts.
+
+**Byte order matters.** The IDs above are big-endian integers read
+from FITS. On a prepared index with native integers, selecting the same
+105,783 targets ran **107.17×** as fast as Astropy in a separate
+[byte-order study](docs/benchmarks/development348/ORDER-RESULTS.md).
+
+[All sizes and code](docs/benchmarks/development348/README.md) ·
+[Raw timings and intervals](docs/benchmarks/development348/REPORT.md) ·
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development348/compare.html)
 
 ### How fast is selecting rows from a FITS table?
 

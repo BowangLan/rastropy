@@ -1364,9 +1364,438 @@ with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="catalogs">
-<p class="hint">The first nine show packed rows, selection and the full FITS job. Earlier studies isolate gathering and search. The last twelve show table creation.</p>
+<p class="hint">The first twelve compare Table.loc and the full FITS job by name and ID. The next nine check ID byte order. Earlier studies isolate gathering and search.</p>
 <div class="cols"><span>SDSS DR7 tables</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · quasar name · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.59052%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>230.753 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.363 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.4%">171.59×</strong><small><span data-saved="99.4% to 99.4%">168.59–173.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 1.690 ms. Stock repeat interval [0.996, 1.004].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 171.591× · 95% interval [168.589, 173.007] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · quasar name · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.29929%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>239.070 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.888 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.7%">30.04×</strong><small><span data-saved="96.7% to 96.7%">29.91–30.16×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Names · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 8.192 ms. Stock repeat interval [0.996, 1.003].</p>
+<small>Paired speedup 30.043× · 95% interval [29.909, 30.156] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · source row ID · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.92424%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>186.005 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.719 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.1%">108.71×</strong><small><span data-saved="99.1% to 99.1%">107.95–109.08×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 2.014 ms. Stock repeat interval [0.996, 1.001].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 108.711× · 95% interval [107.952, 109.084] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · source row ID · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.22874%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>194.449 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.223 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.8%">23.63×</strong><small><span data-saved="95.8% to 95.8%">23.60–23.79×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Row IDs · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 8.462 ms. Stock repeat interval [0.996, 1.001].</p>
+<small>Paired speedup 23.630× · 95% interval [23.599, 23.788] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · quasar name · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.39469%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,484.360 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.805 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">255.65×</strong><small><span data-saved="99.6% to 99.6%">247.10–263.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 13.290 ms. Stock repeat interval [0.999, 1.007].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 255.649× · 95% interval [247.098, 263.122] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · quasar name · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.05169%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,511.615 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>26.414 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.0%">96.54×</strong><small><span data-saved="98.9% to 99.0%">92.62–102.53×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Names · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 29.770 ms. Stock repeat interval [0.999, 1.007].</p>
+<small>Paired speedup 96.535× · 95% interval [92.619, 102.527] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · source row ID · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.16599%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7,619.601 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.648 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">544.07×</strong><small><span data-saved="99.8% to 99.8%">542.35–550.56×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 16.498 ms. Stock repeat interval [0.999, 1.001].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 544.072× · 95% interval [542.350, 550.561] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · source row ID · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.37018%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7,651.608 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>28.324 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">260.40×</strong><small><span data-saved="99.6% to 99.6%">257.23–261.30×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Row IDs · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 32.187 ms. Stock repeat interval [0.999, 1.001].</p>
+<small>Paired speedup 260.405× · 95% interval [257.230, 261.301] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · quasar name · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.26007%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,037.989 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>38.281 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.8%">81.61×</strong><small><span data-saved="98.8% to 98.8%">81.47–82.05×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 65.153 ms. Stock repeat interval [0.997, 1.003].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 81.615× · 95% interval [81.468, 82.048] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · quasar name · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.81807%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,163.116 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>120.770 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.5%">28.38×</strong><small><span data-saved="96.4% to 96.5%">28.04–28.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Names · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 143.599 ms. Stock repeat interval [0.997, 1.003].</p>
+<small>Paired speedup 28.376× · 95% interval [28.040, 28.463] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · source row ID · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.11001%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>48.237 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.053 s</span>
+</span>
+<span class="gain"><strong data-saved="99.9%">737.84×</strong><small><span data-saved="99.9% to 99.9%">734.90–870.52×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>On an existing index. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 77.672 ms. Stock repeat interval [0.999, 1.001].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 737.841× · 95% interval [734.904, 870.518] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · direct loc · source row ID · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.27344%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>48.375 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.132 s</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">259.79×</strong><small><span data-saved="99.6% to 99.7%">258.27–351.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Row IDs · read through write. Rust passes the matching positions directly to slicing. With a Python list (direct=False) this took 150.697 ms. Stock repeat interval [0.999, 1.001].</p>
+<small>Paired speedup 259.794× · 95% interval [258.270, 351.092] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 10,000 rows · Native · all IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.34632%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>139.463 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.878 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.7%">77.82×</strong><small><span data-saved="98.7% to 98.7%">74.65–79.14×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>10,000 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 2.205 ms. Stock repeat interval [0.994, 1.005].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 77.816× · 95% interval [74.649, 79.143] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 10,000 rows · Native · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.62856%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>29.261 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.062 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.72×</strong><small><span data-saved="96.2% to 96.7%">26.30–30.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>2,048 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 1.118 ms. Stock repeat interval [0.991, 1.003].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 27.719× · 95% interval [26.302, 30.015] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 10,000 rows · FITS · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.15225%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.798 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.065 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.4%">37.96×</strong><small><span data-saved="97.2% to 97.4%">35.11–38.33×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>2,048 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 1.123 ms. Stock repeat interval [0.997, 1.003].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 37.962× · 95% interval [35.107, 38.330] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 105,783 rows · Native · all IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.93395%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,459.831 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>13.634 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.1%">107.17×</strong><small><span data-saved="99.1% to 99.1%">106.86–107.93×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>105,783 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 17.802 ms. Stock repeat interval [0.995, 1.000].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 107.167× · 95% interval [106.858, 107.934] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 105,783 rows · Native · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.08071%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>29.485 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.203 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.3%">26.68×</strong><small><span data-saved="95.8% to 96.3%">24.00–27.10×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>2,048 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 1.266 ms. Stock repeat interval [1.002, 1.011].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 26.682× · 95% interval [23.997, 27.097] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 105,783 rows · FITS · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.09084%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>114.932 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.254 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.0%">98.91×</strong><small><span data-saved="98.9% to 99.0%">92.82–99.67×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>2,048 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 1.332 ms. Stock repeat interval [0.997, 1.007].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 98.913× · 95% interval [92.820, 99.670] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 528,915 rows · Native · all IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.27358%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,047.523 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>46.552 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.7%">44.02×</strong><small><span data-saved="97.7% to 97.8%">43.74–44.49×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>528,915 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 75.949 ms. Stock repeat interval [0.995, 1.003].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 44.024× · 95% interval [43.742, 44.490] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 528,915 rows · Native · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.42507%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.202 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.465 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.5%">13.41×</strong><small><span data-saved="92.5% to 92.6%">13.34–13.52×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>10,240 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 2.825 ms. Stock repeat interval [0.990, 0.999].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 13.411× · 95% interval [13.339, 13.523] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[ids]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · ID byte order · 528,915 rows · FITS · 2,048 IDs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.61645%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>438.795 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.705 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.4%">167.33×</strong><small><span data-saved="99.4% to 99.4%">165.93–168.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>10,240 rows returned. Only selection on a prepared index is timed. Native and FITS refer to the byte order of the row ID column. The list version took 3.047 ms. Stock repeat interval [0.991, 1.002].</p><pre><code>original = table.loc[ids]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[ids]</code></pre>
+<small>Paired speedup 167.330× · 95% interval [165.929, 168.461] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development348/ORDER-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>table[positions]</b><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · packed rows · 10,000 rows</small></span>
