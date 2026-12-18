@@ -16,10 +16,11 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: uv sync --locked --extra benchmark-data --python ${{ matrix.python }} --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
-      - name: Check FFT buffer coverage and kernel reuse
+      - name: Check native buffer coverage, row preparation and FFT kernel reuse
         run: |
           uv run --locked --no-sync python -B -m pytest -q \
             tests/test_native_buffers.py::test_native_buffer_inventory_covers_all_exported_array_bindings \
+            tests/test_native_buffers.py::test_row_kernels_decline_array_inputs_and_own_their_results \
             tests/test_fft_planes.py
       - name: Verify actual Astropy mappings on both sides of the 16-million-position limit
         if: matrix.python == '3.12'

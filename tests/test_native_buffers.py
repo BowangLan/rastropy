@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from astropy import convolution, cosmology
 from astropy import units as u
+from astropy.table import Row, Table
 from scipy.special import roots_legendre
 
 from rastropy import _native, capture_dispatch
@@ -69,6 +70,7 @@ def _planck18_zero_tail_case(nodes, weights):
 
 
 def native_cases():
+    source = Table({"z": [1.1, 2.5]})
     x = np.linspace(0.1, 1, 256)
     nodes, weights = roots_legendre(48)
     image = np.ones((32, 32))
@@ -278,6 +280,8 @@ def native_cases():
         (_native.sky_degrees, [x, x]),
         (_native.sky_degrees, [x.astype("f4"), x.astype("f4")]),
         (_native.quantity_collect, [[1 * u.m, 2 * u.m], u.Quantity, False]),
+        (_native.table_row_indices, [[source[1], source[0]], Row, source, len(source)]),
+        (_native.table_row_columns, [[{"z": 1.1}, {"z": 2.5}], False]),
         (_native.spectral_convert, [x, x, "f_la_to_f_nu", (1.0, 1.0, 2.998e18, 1.0)]),
         (
             _native.spectral_convert,
@@ -544,6 +548,28 @@ def test_lacosmic_checks_all_image_and_mask_buffers(dtype):
     for bad in (mask[::-1], mask.T, mask[1:], mask[:, ::2], np.full_like(mask, 2)):
         assert _native.lacosmic(image, bad, *args) is None
     assert _native.lacosmic(image, np.ones_like(mask), *args) is None
+
+
+def test_row_kernels_decline_array_inputs_and_own_their_results():
+    source = Table({"z": [1.1, 2.5]})
+    rows = [source[1], source[0]]
+    positions = _native.table_row_indices(rows, Row, source, 2)
+    names, columns = _native.table_row_columns([{"z": 2.5}, {"z": 1.1}], False)
+    np.testing.assert_array_equal(positions, [1, 0])
+    assert names == ["z"] and columns[0].flags.owndata
+    np.testing.assert_array_equal(columns[0], [2.5, 1.1])
+    positions[0] = 0
+    columns[0][0] = 0
+    assert rows[0].index == 1 and rows[0]["z"] == 2.5
+    invalid = unaligned(np.arange(8.0))
+    invalid.flags.writeable = False
+    before = invalid.tobytes()
+    assert _native.table_row_indices(invalid, Row, source, 2) is None
+    assert _native.table_row_indices([rows[0], invalid], Row, source, 2) is None
+    assert _native.table_row_columns(invalid, True) is None
+    assert _native.table_row_columns([{"z": 1.0}, {"z": invalid}], False) is None
+    assert _native.table_row_columns([(invalid,)], True) is None
+    assert invalid.tobytes() == before
 
 
 def test_native_buffer_inventory_covers_all_exported_array_bindings():
