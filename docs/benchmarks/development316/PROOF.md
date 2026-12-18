@@ -113,8 +113,15 @@ status flags, wrapper identity or traceback locations.
   The [saved counters](upstream.json) give 310 passes and three expected
   failures recorded as skipped by pytest. Only 29 series calls, three
   direct basis calls and 26 nonlinear Jacobians used Rust. Another
-  4,668 calls to the nonlinear wrapper delegated. No claim extends
-  the native coverage of this sample to every upstream test.
+  4,668 calls to the nonlinear wrapper delegated on that host.
+  Solver iteration counts can vary between hosts. The replay counts
+  entries into Astropy's original `_wrap_deriv` with Python 3.12's
+  `sys.monitoring` in both processes. Every delegated call must reach
+  that function, and the number of entries plus the native Jacobian
+  count must equal the local stock count. The archive still fixes all
+  native counts, restoration, test outcomes, warnings, source hashes
+  and versions. These checks cover aggregate calls across four test
+  modules. They cannot establish equality of every fitted parameter.
 * The [isolated workers](run.py) and [shared process](shared.py) check
   the final product of every batch, observations and input state on
   each job's own host. See the [protocol](METHOD.md) and

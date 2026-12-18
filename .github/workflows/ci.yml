@@ -136,7 +136,6 @@ jobs:
           do
             uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B "$study/upstream.py" "$arm" "$out"
           done
-          cmp "$out/current.json" "$study/upstream.json"
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short

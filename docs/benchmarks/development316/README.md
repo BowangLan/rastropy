@@ -127,8 +127,9 @@ uv run --locked --no-sync python -B -m pytest -q tests/test_polynomial*.py tests
 ```
 
 The [installed test replay](upstream.py) also needs the pinned
-Specutils environment. The two processes compare outcomes before
-the second writes its summary.
+Specutils environment and Python 3.12. The second process checks
+the [archived results](upstream.json) and compares derivative calls
+against the first process on the same host.
 
 ```sh
 consumer=docs/benchmarks/development268/consumer
@@ -140,7 +141,6 @@ for arm in stock current; do
     uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 \
         python -B docs/benchmarks/development316/upstream.py "$arm" "$out"
 done
-cmp "$out/current.json" docs/benchmarks/development316/upstream.json
 ```
 
 For new timings, use a clean checkout and an empty directory per job.

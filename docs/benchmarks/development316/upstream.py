@@ -3,18 +3,53 @@
 import json
 import random
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 import astropy
 import numpy as np
 import pytest
 import specutils
+from astropy.modeling.fitting import _NonLinearLSQFitter
 from astropy.modeling.models import Chebyshev1D, Hermite1D, Legendre1D, Polynomial1D
 from astropy.utils.data import conf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "development312"))
 from upstream import Outcome, digest, require  # noqa: E402
+
+
+@contextmanager
+def original_derivatives():
+    """Count entries to Astropy's unmodified method on this Python 3.12 runner."""
+    monitor = sys.monitoring
+    code = _NonLinearLSQFitter._wrap_deriv.__code__
+    tool = next(i for i in range(6) if monitor.get_tool(i) is None)
+    total = 0
+
+    def entered(function, offset):
+        nonlocal total
+        total += 1
+
+    monitor.use_tool_id(tool, "specutils-derivative-count")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, entered)
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield lambda: total
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+
+
+def check_replay(current, stock_count, original_count):
+    # Optimizers can request a different number of derivatives on another CPU.
+    # Each request here must either run in Rust or reach the original method.
+    counters = current["counters"]
+    require(counters["fallbacks"] == original_count, "delegated derivatives")
+    require(counters["matrices"] + original_count == stock_count, "total derivatives")
+    expected = json.loads(Path(__file__).with_name("upstream.json").read_bytes())
+    expected["counters"]["fallbacks"] = original_count
+    require(current == expected, "changed upstream outcomes or native dispatch")
 
 
 def run(mode, output):
@@ -43,6 +78,7 @@ def run(mode, output):
 
     with (
         conf.set_temp("allow_internet", False),
+        original_derivatives() as entries,
         rastropy.accelerate_polynomial_fits(models=True)
         if mode == "current"
         else nullcontext() as scope,
@@ -70,6 +106,8 @@ def run(mode, output):
         outcomes=digest(json.dumps(observer.cases).encode()),
         warnings=digest(json.dumps(observer.notices).encode()),
     )
+    output.mkdir(exist_ok=True, parents=True)
+    counts = output / "stock-derivatives.json"
     if mode == "current":
         require(scope.restored, "scope exit")
         require(record == json.loads((output / "stock.json").read_bytes()), "different outcomes")
@@ -80,7 +118,10 @@ def run(mode, output):
             fallbacks=scope.fallbacks,
             restored=scope.restored,
         )
-    output.mkdir(exist_ok=True, parents=True)
+        check_replay(record, json.loads(counts.read_bytes()), entries())
+        print("Verified derivative calls", record["counters"])
+    else:
+        counts.write_text(json.dumps(entries()) + "\n")
     (output / f"{mode}.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
 
 
