@@ -1,0 +1,25 @@
+{
+  "versions": [
+    "3.12.16",
+    "7.2.4",
+    "2.5.5"
+  ],
+  "native": "22bc21e3712ea62ecc86ef43e324c297585a5803ba6aaf7acaaf7668be73cb14",
+  "script": "aaa29c04d64801b9ebe0ad02f7c9848f1bbf30b816870cbae85e54421c6c85a1",
+  "ztf": {
+    "input": "7cd70df7cc583810ce6b1115744a01dd5bd4a8c1bf92e38845302e44d68ba7c1",
+    "targets": 32,
+    "trials": 131072,
+    "checked": 836,
+    "windows": 32125290,
+    "output": "a7666a9df884bfece4f1748c68f0c1bec6dfd4de4ae54f22c083b781ba0d10dc"
+  },
+  "holdout": {
+    "input": "70e9681d86e69437ba17c8d3085dee86b78b89d93bc42adb68351a39fb63ca1a",
+    "targets": 64,
+    "trials": 65536,
+    "checked": 1672,
+    "windows": 322521145,
+    "output": "1e8b8103e16dfc8373aeadca689fb5010d9239f1f6a798dc8915c0b3dea96694"
+  }
+}
