@@ -799,11 +799,12 @@ def accelerate_index_lookup(*, dense_names=True):
     return scope(dense_names=dense_names)
 
 
-def accelerate_indexed_slicing(*, lists=True):
+def accelerate_indexed_slicing(*, lists=True, records=True):
     """Reduce relabeling memory for supported original indexed table gathers.
 
-    Convert ordinary row-number lists once per table and preserve Astropy's
-    column and index slicing. Use lists=False for the array-only relabeler.
+    Convert ordinary row-number lists once. For packed scalar records, split
+    selected rows into separate columns in Rust. Pass records=False to use
+    Astropy column slicing or lists=False for the array-only relabeler.
     Unsupported gathers, metadata, callbacks and runtimes use Astropy. Full
     private-state, allocation and reflection equivalence remain unproved.
     """
@@ -811,7 +812,9 @@ def accelerate_indexed_slicing(*, lists=True):
 
     if type(lists) is not bool:
         raise TypeError("lists must be a bool")
-    return factory(lists=lists)
+    if type(records) is not bool:
+        raise TypeError("records must be a bool")
+    return factory(lists=lists, records=records)
 
 
 def accelerate_angle_parsing():

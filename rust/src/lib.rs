@@ -79,6 +79,7 @@ mod parquet;
 mod polynomial;
 mod quadrature;
 mod quantity;
+mod record_gather;
 mod region_copy;
 mod robust;
 mod segmented_biweight;
@@ -639,6 +640,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(gap_mask::downsample_gap_keep, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::index_dense_relabel, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::table_list_positions, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        record_gather::table_gather_records,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(index_lookup::index_lookup, module)?)?;
     module.add_function(wrap_pyfunction!(index_lookup::index_lookup_ascii, module)?)?;
     module.add_function(wrap_pyfunction!(index_lookup::time_index_bounds, module)?)?;

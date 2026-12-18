@@ -37,6 +37,8 @@ _NATIVE = _epv.native
 _FUNCTION = vars(_NATIVE).get("index_dense_relabel")
 _EXPECTED_FUNCTION = _FUNCTION
 _POSITIONS = vars(_NATIVE).get("table_list_positions")
+_RECORDS = vars(_NATIVE).get("table_gather_records")
+_ZEROS = np.zeros
 _SLICE = Table._new_from_slice
 _ARRAY, _INTP, _BOOL = np.ndarray, np.dtype(np.intp), np.dtype(bool)
 _VIEW, _COPY = np.ndarray.view, np.array
@@ -305,7 +307,7 @@ def _domain(index, gather, *, _epoch_proof=None):
     return engine, _VIEW(labels, type=_ARRAY), _VIEW(gather, type=_ARRAY)
 
 
-def _list_positions(table, item):
+def _checked_positions(table, item):
     """Normalize once only when no custom column or index can observe the key."""
     if type(table) is not Table and type(table) is not QTable:
         local = sys.modules.get("rastropy.table")
@@ -355,7 +357,7 @@ def _list_positions(table, item):
             return None
         n = len(col)
         indices.extend(raw["indices"])
-    positions = _POSITIONS(item, n)
+    positions = _POSITIONS(item, n) if type(item) is list else item
     if positions is None:
         return None
     for entry in indices:
@@ -372,12 +374,114 @@ def _list_positions(table, item):
     return positions
 
 
+def _list_positions(table, item):
+    return _checked_positions(table, item) if type(item) is list else None
+
+
+def _record_root(col):
+    # Never infer a buffer from a pointer. Follow standard NumPy views to
+    # their actual owner and inspect its entire packed record description.
+    value = col.base
+    for _ in range(12):
+        if type(value) is not _ARRAY and type(value) is not np.recarray:
+            return None
+        if value.base is None:
+            return value if type(value) is _ARRAY and value.flags.owndata else None
+        value = value.base
+    return None
+
+
+def _record_slice(table, positions, *, from_list=False):
+    if (
+        len(positions) < 4096
+        or type(table) is not Table
+        or not 2 <= len(table.columns) <= 256
+        or vars(table).get("_masked") is not False
+        or type(_RECORDS) is not types.BuiltinFunctionType
+        or _RECORDS.__self__ is not _NATIVE
+        or _RECORDS.__name__ != "table_gather_records"
+        or vars(_NATIVE).get("table_gather_records") is not _RECORDS
+        or np.zeros is not _ZEROS
+        or Column.__array_interface__ is not _ARRAY.__array_interface__
+    ):
+        return None
+    cols = list(table.columns.values())
+    root = _record_root(cols[0])
+    if (
+        root is None
+        or root.ndim != 1
+        or not root.flags.c_contiguous
+        or root.dtype.names != tuple(table.columns)
+        or root.dtype.hasobject
+        or root.dtype.metadata is not None
+        or len(root.dtype.fields) != len(cols)
+        or not 1 <= len(root) <= 10_000_000
+        or not 1 <= root.itemsize <= 4096
+        or len(positions) * root.itemsize > 512 << 20
+    ):
+        return None
+    base = root.__array_interface__["data"][0]
+    offset = 0
+    for name, col in table.columns.items():
+        field = root.dtype.fields[name]
+        if len(field) != 2:
+            return None
+        dtype, pos = field
+        if (
+            _record_root(col) is not root
+            # FITS may expose a big-endian view of a native record descriptor.
+            # The live Column specifies interpretation. The owner supplies bytes.
+            or col.dtype.newbyteorder("=") != dtype.newbyteorder("=")
+            or dtype.metadata is not None
+            or not col.itemsize
+            or col.ndim != 1
+            or col.shape != root.shape
+            or col.strides != root.strides
+            or pos != offset
+            or col.__array_interface__["data"][0] != base + pos
+            or type(vars(col).get("_name")) is not str
+            or vars(col)["_name"] != name
+            or any(len(ix.index.columns) != 1 for ix in col.indices)
+        ):
+            return None
+        offset += col.itemsize
+    if offset != root.itemsize:
+        return None
+    if not from_list and (positions.min() < 0 or positions.max() >= len(root)):
+        return None
+    # The same shape, dtype, independent ndarray base and writeable flags as
+    # one-dimensional Column advanced indexing, including non-native fields.
+    outputs = [_ZEROS(len(positions), dtype=c.dtype) for c in cols]
+    try:
+        _RECORDS(root.view(np.uint8), positions, [a.view(np.uint8) for a in outputs])
+    except (TypeError, ValueError):
+        return None
+    selected = Table(masked=table.masked)
+    if table.meta:
+        selected.meta = table.meta.copy()
+    selected.primary_key = table.primary_key
+    newcols = []
+    for original, array in zip(cols, outputs, strict=True):
+        new = _VIEW(array, type=Column)
+        new.__array_finalize__(original)
+        if original.indices:
+            # Astropy still decides whether to rebuild or copy the index.
+            # Single-column indices need no cross-column reconciliation.
+            original.info._copy_indices = table._copy_indices
+            new = original.info.slice_indices(new, positions, len(original))
+            original.info._copy_indices = True
+        newcols.append(new)
+    table._make_table_from_cols(selected, newcols, verify=False, names=table.columns.keys())
+    record_dispatch("table.gather.records", "rust", "packed")
+    return selected
+
+
 class ScopeError(RuntimeError):
     pass
 
 
 class IndexRelabelScope:
-    def __init__(self, *, _epoch_proof=None, lists=False):
+    def __init__(self, *, _epoch_proof=None, lists=False, records=False):
         self._epoch_proof = _epoch_proof
         self.counts, self.fallbacks, self.issues = Counter(), Counter(), []
         self.active = self.entered = self.installed = self.restored = False
@@ -446,21 +550,35 @@ class IndexRelabelScope:
 
         @functools.wraps(_SLICE)
         def slice_rows(self, slice_):
+            is_list = type(slice_) is list
+            is_array = (
+                records
+                and type(slice_) is _ARRAY
+                and slice_.ndim == 1
+                and slice_.dtype is _INTP
+                and slice_.flags.c_contiguous
+                and slice_.flags.aligned
+                and 4096 <= len(slice_) <= 4_000_000
+            )
             if (
-                type(slice_) is list
-                and 128 <= len(slice_) <= 4_000_000
+                ((is_list and 128 <= len(slice_) <= 4_000_000) or is_array)
                 and scope.active
                 and threading.get_ident() == scope.owner
                 and _CONTEXT.get() is scope
                 and guard(scope)
             ):
-                positions = _list_positions(self, slice_)
+                positions = (
+                    _list_positions(self, slice_) if is_list else _checked_positions(self, slice_)
+                )
                 if positions is not None:
-                    # Keep Astropy's slicing and deepcopy sequence. In particular
-                    # never reconnect copied index columns to a different parent.
-                    result = _SLICE(self, positions)
-                    scope.counts["list_gathers"] += 1
-                    record_dispatch("table.gather", "rust", "positions")
+                    result = _record_slice(self, positions, from_list=is_list) if records else None
+                    if result is None:
+                        result = _SLICE(self, positions)
+                    else:
+                        scope.counts["record_gathers"] += 1
+                    if is_list:
+                        scope.counts["list_gathers"] += 1
+                        record_dispatch("table.gather", "rust", "positions")
                     return result
             return _SLICE(self, slice_)
 
@@ -543,7 +661,7 @@ class IndexRelabelScope:
         }
 
 
-def accelerate_index_relabeling(*, lists=False):
+def accelerate_index_relabeling(*, lists=False, records=False):
     # Share the binning pipeline's source and live-class checks. Never import
     # an optional dependency to install a slicing hook.
     proof = None
@@ -553,7 +671,7 @@ def accelerate_index_relabeling(*, lists=False):
         and vars(_epochs).get("_lightkurve_epoch_formats") is _EPOCH_ISSUE
     ):
         proof = _EPOCH_ISSUE()
-    return IndexRelabelScope(_epoch_proof=proof, lists=lists)
+    return IndexRelabelScope(_epoch_proof=proof, lists=lists, records=records)
 
 
 _GUARD = _guard
@@ -565,6 +683,9 @@ _LOCAL_BINDINGS = tuple(
         "_plain",
         "_domain",
         "_list_positions",
+        "_checked_positions",
+        "_record_root",
+        "_record_slice",
         "_EPOCH_VALIDATE",
         "_EPOCH_INSTANCE",
     )
@@ -591,6 +712,9 @@ def _fixed_codes():
         _plain,
         _domain,
         _list_positions,
+        _checked_positions,
+        _record_root,
+        _record_slice,
         IndexRelabelScope.__init__,
         IndexRelabelScope.__enter__,
         IndexRelabelScope.__exit__,

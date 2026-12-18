@@ -370,6 +370,14 @@ def native_cases():
         ),
         (_native.table_group_runs, [np.repeat(ids, 16).view(np.uint8), 8, True, False]),
         (
+            _native.table_gather_records,
+            [
+                np.arange(128, dtype=np.uint8),
+                np.array([8, 0], dtype=np.intp),
+                [np.zeros(6, dtype="u1"), np.zeros(10, dtype="u1")],
+            ],
+        ),
+        (
             _native.table_gather_runs,
             [
                 np.arange(128, dtype=np.uint8),
@@ -513,6 +521,10 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 _native.time_objects,
             ):
                 assert function(*invalid) is None
+                continue
+            if function is _native.table_gather_records:
+                with pytest.raises(ValueError, match="record gather buffers"):
+                    function(*invalid)
                 continue
             if function is _native.block_sum:
                 message = "incompatible block buffers"

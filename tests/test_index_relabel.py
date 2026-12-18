@@ -3,6 +3,7 @@
 import cProfile
 import sys
 import warnings
+from contextlib import nullcontext
 from contextvars import copy_context
 
 import astropy.table.index as index_module
@@ -484,7 +485,6 @@ def test_list_gather_thresholds_and_index_links(cls, indices, kind, count):
     ],
 )
 def test_position_list_declines_and_duplicate_state(kind):
-    from contextlib import nullcontext
 
     def run(scope):
         t = fixture()
@@ -544,7 +544,6 @@ def test_position_list_declines_and_duplicate_state(kind):
 @NATIVE
 @pytest.mark.parametrize("request_kind", ["direct", "loc", "loc_indices"])
 def test_text_index_queries_and_writes_after_gather(request_kind):
-    from contextlib import nullcontext
 
     from rastropy import accelerate_index_lookup
 
@@ -699,3 +698,220 @@ def test_position_list_does_not_hide_custom_callbacks(kind, monkeypatch):
     assert not scope.counts["list_gathers"] and len(result) == len(values)
     if kind in ("slice_indices", "get_slice", "custom_column"):
         assert seen and all(item is values for item in seen)
+
+
+_RECORDS = ("table.gather.records", "rust", "packed")
+
+
+def _catalog(n, *, padded=False, readonly=False, indexed=True):
+    fields = [("flag", "u1"), ("id", ">i8"), ("flux", "<f8"), ("color", ">f4"), ("name", "S13")]
+    dtype = np.dtype(fields, align=padded)
+    a = np.empty(n, dtype=dtype)
+    i = np.arange(n)
+    a["id"] = i
+    a["flag"] = i % 253
+    a["flux"].view("u8")[:] = np.resize(
+        np.array([0, 2**63, 2**63 - 1, 2**64 - 1, 0x7FF0000000000001], dtype="u8"), n
+    )
+    a["color"] = i / 3
+    a["name"] = (i % 301).astype("S13")
+    if readonly:
+        a.flags.writeable = False
+    table = Table(a, copy=False, meta={"exposures": [3, 5]})
+    table["color"].meta = {"filters": ["u", "g"]}
+    table["color"].description = "color"
+    table["color"].format = "%.2f"
+    if indexed:
+        table.add_index("id")
+    return table
+
+
+def _full_state(t):
+    return (
+        _table_state(t),
+        tuple(sorted(vars(t))),
+        [
+            (
+                tuple(sorted(vars(c))),
+                None
+                if c.base is None
+                else (type(c.base), c.base.dtype, c.base.shape, c.base.strides, c.base.flags.num),
+                type(c.info),
+                tuple(sorted(vars(c.info))) if hasattr(c.info, "__dict__") else (),
+            )
+            for c in t.itercols()
+        ],
+    )
+
+
+@NATIVE
+@pytest.mark.parametrize("mode", ["python", "numpy", "array"])
+@pytest.mark.parametrize("count", [4095, 4096, 4915, 4916, 8192])
+@pytest.mark.parametrize("indexed", [False, True])
+@pytest.mark.parametrize("readonly", [False, True])
+def test_record_gather_identity_and_index_boundaries(mode, count, indexed, readonly):
+    positions = np.random.default_rng(347).permutation(8192)[:count].astype(np.intp)
+    request = {
+        "python": positions.tolist,
+        "numpy": lambda: list(positions),
+        "array": lambda: positions,
+    }[mode]()
+    left, right = (_catalog(8192, readonly=readonly, indexed=indexed) for _ in range(2))
+    expected = left[request]
+    with capture_dispatch() as calls, accelerate_indexed_slicing() as owner:
+        actual = right[request]
+    assert calls[_RECORDS] == owner.counts["record_gathers"] == int(count >= 4096)
+    assert owner.counts["accepted"] == int(indexed and count > 0.6 * 8192)
+    assert _full_state(actual) == _full_state(expected)
+    assert _full_state(left) == _full_state(right)
+    outcomes = []
+    for original, result in ((left, expected), (right, actual)):
+        assert result.meta["exposures"] is original.meta["exposures"]
+        assert result["color"].meta["filters"] is not original["color"].meta["filters"]
+        for c in result.itercols():
+            assert c.parent_table is result and c.base.flags.owndata and c.flags.writeable
+            assert not np.shares_memory(c, original[c.name])
+        result["color"].meta["filters"].append("r")
+        result["flux"][9] = 33.25
+        # Astropy can reject updates to a copied, relabeled index. Compare the
+        # exception and resulting state as well as the successful mutation.
+        try:
+            result["id"][0] = 10000
+        except ValueError as exc:
+            outcomes.append((type(exc), exc.args))
+        else:
+            outcomes.append(result.loc_indices[10000] if indexed else None)
+    assert outcomes[0] == outcomes[1]
+    if indexed and count <= 4915:
+        assert outcomes[0] == 0
+    assert _full_state(actual) == _full_state(expected)
+    assert _full_state(left) == _full_state(right)
+    np.testing.assert_array_equal(positions, request)
+
+
+@NATIVE
+@pytest.mark.parametrize(
+    "case",
+    [
+        "reverse",
+        "repeats",
+        "negative",
+        "invalid",
+        "multi",
+        "off",
+        "metadata",
+        "unit",
+        "padded",
+        "copy",
+        "strided",
+        "drift",
+        "disabled",
+    ],
+)
+def test_record_gather_declines_and_failures(case, monkeypatch):
+    def run(enabled):
+        t = _catalog(4800, padded=case == "padded")
+        req = np.arange(4799, -1, -1)
+        if case == "repeats":
+            req[-1] = req[0]
+        elif case == "negative":
+            req[-1] = -1
+        elif case == "invalid":
+            req[-1] = 4800
+        elif case == "multi":
+            t.add_index(["flag", "name"])
+        elif case == "metadata":
+            t["flux"].meta["object"] = np.array(1)
+        elif case == "unit":
+            t["color"].unit = "mag"
+        elif case == "copy":
+            t = t.copy()
+        elif case == "strided":
+            req = np.repeat(req, 2)[::2]
+        with (
+            monkeypatch.context() as m,
+            capture_dispatch() as calls,
+            use_backend("astropy" if case == "disabled" else "auto"),
+        ):
+            if case == "drift":
+                m.setattr(
+                    p._NATIVE, "table_gather_records", lambda *a: pytest.fail("binding changed")
+                )
+            with (
+                accelerate_indexed_slicing(records=case != "off") if enabled else nullcontext(),
+                warnings.catch_warnings(record=True) as caught,
+            ):
+                warnings.simplefilter("always")
+                try:
+                    output = t[req]
+                except Exception as exc:
+                    result = (type(exc), exc.args)
+                else:
+                    result = _full_state(output)
+            return (result, _full_state(t), [(w.category, str(w.message)) for w in caught]), calls
+
+    reference, _ = run(False)
+    actual, calls = run(True)
+    assert actual == reference
+    assert calls[_RECORDS] == int(case in ("reverse", "repeats"))
+
+
+def test_record_gather_invalid_buffers_do_not_publish():
+    kernel = p._NATIVE.table_gather_records
+    indices = np.array([5, 3, 2, 1], dtype=np.intp)
+    source = np.arange(64, dtype=np.uint8)
+    a, b = np.full(16, 23, np.uint8), np.full(16, 25, np.uint8)
+    locked = a.copy()
+    locked.flags.writeable = False
+    for cols in (
+        [],
+        [a, a],
+        [a, source[:16]],
+        [a, indices.view("u1")[:16]],
+        [a, b[:-1]],
+        [a, locked],
+        [a, b[::2]],
+    ):
+        with pytest.raises(ValueError, match="record gather"):
+            kernel(source, indices, cols)
+        assert np.all(a == 23) and np.all(b == 25)
+    for last in (-1, 8, np.iinfo(np.intp).max):
+        indices[-1] = last
+        with pytest.raises(ValueError, match="record gather"):
+            kernel(source, indices, [a, b])
+        assert np.all(a == 23) and np.all(b == 25)
+    with pytest.raises(TypeError, match="records"):
+        accelerate_indexed_slicing(records=1)
+
+
+@NATIVE
+@pytest.mark.parametrize("layout", ["fits", "detached", "reordered", "two_indices"])
+def test_record_gather_fits_storage(tmp_path, layout):
+    n = 4330
+    path = tmp_path / "objects.fits"
+    rows = np.arange(n)
+    Table(dict(id=rows // 5, band=rows % 5, flux=rows / 3, name=rows.astype("S9"))).write(path)
+    order = np.random.default_rng(347).permutation(n // 5)
+    request = list((5 * order[:, None] + np.arange(5)).ravel())
+
+    def select(enabled):
+        t = Table.read(path)
+        if layout == "detached":
+            t.replace_column("flux", t["flux"].copy())
+        if layout == "reordered":
+            t.columns.move_to_end("id")
+        t.add_index("id")
+        if layout == "two_indices":
+            t.add_index("name")
+        with (
+            capture_dispatch() as calls,
+            accelerate_indexed_slicing() if enabled else nullcontext(),
+        ):
+            out = t[request]
+        assert calls[_RECORDS] == int(enabled and layout in ("fits", "two_indices"))
+        assert all(not np.shares_memory(out[k], t[k]) for k in t.colnames)
+        dest = tmp_path / f"selected-{enabled}.fits"
+        out.write(dest)
+        return _full_state(t), _full_state(out), dest.read_bytes()
+
+    assert select(False) == select(True)
