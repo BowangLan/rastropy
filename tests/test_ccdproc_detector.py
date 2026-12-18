@@ -238,3 +238,72 @@ def test_missing_arguments_alias_context_and_replacement(monkeypatch):
         assert ac.detect_cosmics is None
     finally:
         ac.detect_cosmics = original
+
+
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+@pytest.mark.parametrize("point", [(4, 4), (95, 255), (96, 256), (101, 265)])
+def test_adjacent_thresholds_from_expanded_reference(dtype, point):
+    # The strict threshold must change the outcome on a single isolated spike.
+    # Reconstruct its score using the C utilities on the actual doubled image.
+    x = np.full((106, 270), 192.37, dtype)
+    x[point] = 1983.4183
+    gain, read = map(np.float32, (1.89, 11.33))
+    electrons = (x * float(gain)).astype("f4")
+    lap = ac.laplaceconvolve(ac.subsample(electrons))
+    lap[lap < 0] = 0.0
+    noise = np.sqrt(ac.sepmedfilt7(electrons + float(read * read)))
+    s = ac.rebin(lap) / (2.0 * noise)
+    residual = s - ac.sepmedfilt7(s)
+    small = ac.sepmedfilt5(electrons)
+    detail = (small - ac.sepmedfilt9(small)) / noise
+    contrast = residual / np.maximum(detail, 0.01)
+    for key, limit in (("sigclip", residual[point]), ("objlim", contrast[point])):
+        for direction in (-1, 0, 1):
+            value = limit if direction == 0 else np.nextafter(limit, np.float32(direction * np.inf))
+            params = {key: value, "gain": gain, "readnoise": read, "niter": 1}
+            truth = original(x, **params)
+            assert bool(truth[0][point]) == (direction < 0)
+            with rt.accelerate_ccdproc(fused_lacosmic=True) as scope:
+                assert state(ac.detect_cosmics(x, **params)) == state(truth)
+            assert scope.detectors == 1
+
+
+def test_lower_sky_rank_with_a_fully_flagged_neighborhood():
+    # The center has no usable repair neighbor. The global lower middle
+    # differs from both the arithmetic mean and the upper middle.
+    x = np.full((36, 40), 111.0, dtype="f4")
+    x[:18] = 101.0
+    x[0, :3] = 111.0
+    x[18, 20] = 12040.0
+    # Grow the square ring by one pixel. Only its center remains good
+    # inside the 7x7 footprint, and the center is the sole cosmic ray.
+    mask = np.zeros(x.shape, bool)
+    mask[16:21, 18:23] = True
+    mask[17:20, 19:22] = False
+    good = np.sort(x[~ac.dilate3(mask)])
+    assert len(good) == 1392 and tuple(good[695:697]) == (101.0, 111.0)
+    params = dict(inmask=mask, niter=1)
+    truth = original(x, **params)
+    assert truth[0].sum() == 1 and truth[0][18, 20] and truth[1][18, 20] == 101.0
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as scope:
+        assert state(ac.detect_cosmics(x, **params)) == state(truth)
+    assert scope.detectors == 1
+
+
+def test_upstream_injected_stars_and_cosmic_rays():
+    from astroscrappy.tests.fake_data import make_fake_data
+
+    # The upstream test imports from the compiled submodule directly.
+    # Use its exact injected scene through the public binding as well.
+    previous = np.random.get_state()
+    try:
+        x, injected = make_fake_data()
+    finally:
+        np.random.set_state(previous)
+    settings = dict(readnoise=10.0, gain=1.0, sigclip=6, sigfrac=1.0)
+    truth = original(x, **settings)
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as scope:
+        mask, image = ac.detect_cosmics(x, **settings)
+    assert scope.detectors == 1
+    assert mask.tobytes() == injected.tobytes()
+    assert state((mask, image)) == state(truth)

@@ -108,6 +108,11 @@ def native_cases():
         (_native.centroid_stamps, [np.ones((8, 8), dtype="f4"), np.ones(2), np.ones(2), (3, 3)]),
         (_native.gaussian_integrals, [np.linspace(0.1, 0.9, 21).reshape(1, 21)]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
+        (_native.lacosmic, [np.ones((17, 17), dtype="f4"), None, [1, 5, 5, 0.3, 5, 65535], 4]),
+        (
+            _native.lacosmic,
+            [np.ones((17, 17)), np.zeros((17, 17), dtype="u1"), [1, 5, 5, 0.3, 5, 65535], 4],
+        ),
         (_native.separable_median, [np.ones((17, 17), dtype="f4"), 7]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
         (_native.reflected_median_info, [np.ones((3, 3)), 3]),
@@ -466,6 +471,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
             if function in (
                 _native.reproject_sample,
                 _native.separable_median,
+                _native.lacosmic,
                 _native.cube_moment,
                 _native.gaussian_nodes,
                 _native.centroid_stamps,
@@ -513,6 +519,28 @@ def test_reproject_sample_requires_complete_pixel_and_coordinate_planes(itemsize
         assert sample(invalid, coords, *args) is None
     for invalid in (coords[:1], coords.T, coords[:, ::-1], coords[:, :0]):
         assert sample(image, invalid, *args) is None
+
+
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+def test_lacosmic_checks_all_image_and_mask_buffers(dtype):
+    image = np.full((17, 19), 2, dtype)
+    mask = np.zeros(image.shape, dtype="u1")
+    args = ([1, 5, 5, 0.3, 5, 65535], 4)
+    flags, cleaned, iterations = _native.lacosmic(image, mask, *args)
+    assert not flags.any() and iterations == 1
+    np.testing.assert_array_equal(cleaned, image)
+    for bad in (
+        image[:, ::-1],
+        image.T,
+        image.astype(">f8"),
+        image[:8],
+        image[:, :8].copy(),
+        unaligned(image),
+    ):
+        assert _native.lacosmic(bad, None, *args) is None
+    for bad in (mask[::-1], mask.T, mask[1:], mask[:, ::2], np.full_like(mask, 2)):
+        assert _native.lacosmic(image, bad, *args) is None
+    assert _native.lacosmic(image, np.ones_like(mask), *args) is None
 
 
 def test_native_buffer_inventory_covers_all_exported_array_bindings():
