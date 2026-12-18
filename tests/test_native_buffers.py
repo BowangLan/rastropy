@@ -303,6 +303,7 @@ def native_cases():
         (_native.fits_image_sum, [np.arange(16, dtype="u1"), 2, True, True, 0]),
         (_native.fits_decode_owned, [np.arange(16, dtype="u1"), 2]),
         (_native.fits_pack, [[(2, True, np.arange(16, dtype="u1"))], 8]),
+        (_native.fits_all_valid, [np.zeros(16, "u1"), 8, [(8, 8)]]),
         (
             _native.prepare_ccd,
             [

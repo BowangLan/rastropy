@@ -4,6 +4,7 @@ import io
 import re
 import sys
 import threading
+import weakref
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -16,7 +17,7 @@ from astropy.io.fits import BinTableHDU, FITS_rec, connect, convenience
 from astropy.table import Column, Table, TableColumns
 from astropy.table.column import ColumnInfo
 
-from . import _native
+from . import _fits_valid, _native
 from ._config import acceleration_enabled, record_dispatch
 
 _ACTIVE = ContextVar("rastropy_fits_pack", default=None)
@@ -36,7 +37,7 @@ _BINDINGS = tuple(
         (Column, "view __array_finalize__ __array_wrap__ __len__"),
         (np, "ascontiguousarray dtype"),
         (BinTableHDU, "__init__ writeto data update_header"),
-        (FITS_rec, "__array_finalize__ _scale_back _scale_back_strings field"),
+        (FITS_rec, "__array_finalize__ __del__ _coldefs _scale_back _scale_back_strings field"),
     )
     for name in names.split()
 )
@@ -69,7 +70,7 @@ def _unchanged_strings(col_idx, input_field, output_field):
     return None
 
 
-def _pack(table):
+def _pack(table, *, release=True):
     if (
         type(table) is not Table
         or type(table.columns) is not TableColumns
@@ -123,6 +124,24 @@ def _pack(table):
     records = raw.view(dtype).view(np.recarray).view(FITS_rec)
     records._character_as_bytes = True
     hdu = BinTableHDU(data=records, character_as_bytes=True)
+    view = hdu.data
+    if (
+        release
+        and type(view) is FITS_rec
+        and view.base is records
+        and view.columns is records.columns
+        and view._col_weakrefs is records._col_weakrefs
+        and all(
+            type(c._parent_fits_rec) is weakref.ReferenceType and c._parent_fits_rec() is records
+            for c in records.columns
+        )
+    ):
+        # The HDU owns a second view. Its destructor would copy every
+        # field while the base record still owns all the column objects.
+        # Keep survivor protection on the actual parent. Never clear its
+        # shared WeakSet or alter any externally supplied FITS_rec.
+        view._col_weakrefs = weakref.WeakSet()
+        record_dispatch("fits.table_release", "python", "parent")
     # Astropy would flatten and recopy each S field onto itself, then
     # replace trailing spaces with NULs. Only elide that step when every
     # byte is printable ASCII without spaces. No private HDU is returned
@@ -137,7 +156,7 @@ def _pack(table):
 
 
 @contextmanager
-def scope():
+def _writer_scope(*, release=True):
     """Use private packed records only when the file writer consumes the HDU."""
     if (
         _ACTIVE.get() is not None
@@ -163,7 +182,7 @@ def scope():
         ):
             writer = sys._getframe(1).f_locals
             if writer["append"] is False and type(writer["output"]) in (str, _PATH, io.BytesIO):
-                hdu = _pack(args[0])
+                hdu = _pack(args[0], release=release)
                 if hdu is not None:
                     return hdu
         return _ORIGINAL(*args, **kwargs)
@@ -176,3 +195,10 @@ def scope():
         if connect.table_to_hdu is dispatch:
             connect.table_to_hdu = _ORIGINAL
         _ACTIVE.reset(token)
+
+
+@contextmanager
+def scope():
+    """Check for empty masks on read and pack private records on write."""
+    with _fits_valid.scope(), _writer_scope():
+        yield

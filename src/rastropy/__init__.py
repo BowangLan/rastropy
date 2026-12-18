@@ -314,7 +314,7 @@ def accelerate_fits_header_copies():
 
 
 def accelerate_fits_tables():
-    """Pack plain scalar binary FITS tables in Rust during Table.write."""
+    """Check packed FITS fields for missing data on read and pack scalar fields on write."""
     from ._fits_pack import scope
 
     return scope()
