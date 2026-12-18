@@ -356,3 +356,28 @@ def test_registration_updates_science_data_and_geometry(tmp_path, scope, side, e
     assert len(calls) == len(expected)
     assert all(c["operation"] == "wcs.pixel_to_pixel" and c["backend"] == "rust" for c in calls)
     assert {c["reason"]: c["calls"] for c in calls} == expected
+
+
+def test_reproject_bounded_cli(tmp_path):
+    pytest.importorskip("reproject")
+    source = ROOT / "examples/reproject_field.py"
+    stock = python(tmp_path, source)
+    assert stock.returncode == 0 and not stock.stderr, stock.stderr
+    first, second = stock.stdout.splitlines()
+    assert first.split()[0] == second.split()[0] and first != second
+    for disable in (False, True):
+        run = python(
+            tmp_path, *CLI, "--scope", "reproject-bounded", "--audit", source, disable=disable
+        )
+        assert run.returncode == 0 and run.stdout == stock.stdout, run.stderr
+        calls = json.loads(run.stderr)["rastropy_dispatch"]
+        hits = {c["reason"]: c["calls"] for c in calls if c["backend"] == "rust"}
+        if disable:
+            assert not hits
+        else:
+            assert hits == {
+                "bilinear": 2,
+                "tiled mapping": 1,
+                "bounded roundtrip": 1,
+                "repeated mapping": 1,
+            }

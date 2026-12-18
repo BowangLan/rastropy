@@ -23,7 +23,7 @@ jobs:
       - name: Compare outcomes and warnings in two fresh processes
         run: |
           set -euo pipefail
-          study=docs/benchmarks/development311
+          study=docs/benchmarks/development352
           consumer=docs/benchmarks/development269/consumer
           out="$RUNNER_TEMP/m17-installed"
           export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg
@@ -42,7 +42,7 @@ jobs:
           wait "${pids[0]}"
           wait "${pids[1]}"
           uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 --with hypothesis==6.170.29 python -B "$study/upstream.py" compare "$out" | tee "$out/observed.json"
-          sha256sum "$out/observed.json"
+          sha256sum "$out/observed.json" "$out/stock.json" "$out/current.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

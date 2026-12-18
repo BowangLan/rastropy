@@ -31,6 +31,10 @@ SCOPES.update(
         "photutils-gaussians": ("accelerate_gaussians", {"photutils": True}),
         "photutils-centroids": ("accelerate_cutouts", {"photutils": True}),
         "reproject": ("reuse_pixel_mappings", {"reproject": True}),
+        "reproject-bounded": (
+            "accelerate_pixel_mappings",
+            {"reproject": True, "max_bytes": 256 * 2**20, "bounded_roundtrip": True},
+        ),
         "reproject-mappings": (
             "accelerate_pixel_mappings",
             {"reproject": True, "max_bytes": 256 * 2**20},
