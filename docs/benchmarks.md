@@ -9,7 +9,8 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 ## Astropy methods and Rastropy scopes
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
-between methods, file-based jobs and ten projects. Expand a row with
+between methods, file-based jobs, ten projects and
+[SDSS bootstrap estimates](benchmarks/development319/README.md). Expand a row with
 Enter or Space to see the matching code or measurement details.
 The page is self-contained. The report links go to GitHub.
 Run `uv run --locked python -m scripts.compare_benchmarks` to regenerate
@@ -47,6 +48,7 @@ local import does not bypass the replacement.
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
+| `stats.bootstrap(x, bootnum=10000, bootfunc=np.std)` | [`accelerate_bootstrap()`](statistics.md#bootstrap-resampling) | Gather resamples and reduce each row in draw order |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](benchmarks/development303/ORDER.md) | Check chronological order to avoid sorting |
 | `positions + observer` or `positions - observer` | [`accelerate_geometry()`](solar-geometry.md) | Convert the right operand to the left unit per axis and write the Cartesian components |
 | `Gaussian1D(...)(x)` and `model.fit_deriv(x, *params)` | [`accelerate_gaussians()`](gaussians.md#spectral-lines) | Evaluate a line and its analytic derivatives on a spectrum |

@@ -1,5 +1,30 @@
 # Statistics contract
 
+## Bootstrap resampling
+
+`rastropy.stats.bootstrap` accelerates a one-dimensional sample with
+replacement. To keep Astropy imports, look up `astropy.stats.bootstrap`
+inside `with rastropy.accelerate_bootstrap():` or use `--scope bootstrap`
+in the [script launcher](scripts.md). A previously imported function
+remains bound to its original implementation.
+
+NumPy supplies the original sequence of random indices. Rust gathers raw
+samples, finds medians from rank counts or evaluates sums, means, variances
+and standard deviations in draw order. Pass the corresponding NumPy function
+directly as `bootfunc`. For a custom statistic Astropy still performs the
+initial shape probe and invokes the callback for every resample.
+
+Use a plain array with finite float64 or small integer values and at
+least 32 replicates. Raw sampling also accepts finite float32 and wider
+integer values. The resample width can be at most 65,536. Use the
+locked Linux x86-64 profile with the default NumPy MT19937 stream.
+Do not share the generator with concurrent callers. A batch holds up
+to 524,288 indices. The returned array still needs its full allocation.
+
+See the [exact input bounds and parity evidence](benchmarks/development319/PROOF.md),
+[Astropy and Rastropy timings](benchmarks/development319/README.md)
+and [SDSS example](../examples/sdss_bootstrap.py).
+
 ## Delete-one jackknife
 
 `rastropy.stats.jackknife_stats` supports the six NumPy statistics

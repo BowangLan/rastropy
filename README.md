@@ -8,9 +8,9 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 [Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 
-Compare [individual methods](#astropy-vs-rastropy), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
+Compare [individual methods](#astropy-vs-rastropy), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 20 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 32 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Select a row to see the Python calls,
 timing interval or study details. The charts work offline.
 
@@ -283,6 +283,43 @@ include repeated stock runs and confidence intervals. An independent
 [local run](docs/benchmarks/development309/validation/REPORT.md) confirmed
 the largest file job at 41.92×. Its other stock repeats varied too much
 to confirm the remaining gains.
+
+### How fast is bootstrap resampling?
+
+On 16 SDSS quasar spectra, `stats.bootstrap` took **171.138 ms in
+Astropy and 1.315 ms in Rastropy** for 10,000 standard deviations.
+That’s **129.81×** the speed of the original call. Vectorized NumPy
+was much closer at **1.11×** the Rastropy time. Batching the draws
+accounts for much of the gain.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/bootstrap-small-mobile.svg">
+  <img src="assets/bootstrap-small.svg" alt="Astropy bootstrap versus accelerate_bootstrap on 16 spectra. Standard deviation 129.81× and mean 78.29×. The stock median repeat was too noisy to report a speedup.">
+</picture>
+
+Each pair uses the same initial random state. The dash means the two
+Astropy timings varied beyond the [stability limit](docs/benchmarks/development319/METHOD.md).
+To compare the results yourself, seed both runs identically.
+
+```python
+import numpy as np
+from astropy import stats
+from astropy.utils import NumpyRNGContext
+import rastropy
+
+x = np.linspace(-0.01, 0.01, 16)  # Small example with synthetic residuals
+with NumpyRNGContext(42):
+    original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
+with NumpyRNGContext(42), rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
+assert original.tobytes() == accelerated.tobytes()
+```
+
+The same call measured **36.88×** on 64 spectra and **1.47×** on
+7,441 spectra. Reading a FITS catalog, bootstrapping medians for 199
+redshift bins and exporting ECSV took **10.75 s with Astropy and 3.38 s
+with Rastropy**. See the [full comparison](docs/benchmarks/development319/README.md)
+and [supported inputs](docs/statistics.md#bootstrap-resampling).
 
 ## What is covered
 

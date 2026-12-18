@@ -267,3 +267,46 @@ def test_installed_astropy_bootstrap_examples():
         (OP, "rust", "mean"): 1,
         (OP, "astropy", "reference bootstrap"): 4,
     }
+
+
+def test_replaced_legacy_bit_generator_delegates():
+    saved = np.random.get_bit_generator()
+    try:
+        data = np.arange(16.0)
+        np.random.set_bit_generator(np.random.PCG64(19))
+        expected = original(data, bootfunc=np.mean)
+        tail = np.random.bytes(80)
+        np.random.set_bit_generator(np.random.PCG64(19))
+        with rt.capture_dispatch() as calls:
+            actual = stats.bootstrap(data, bootfunc=np.mean)
+        assert array(actual) == array(expected)
+        assert np.random.bytes(80) == tail
+        assert calls == {(OP, "astropy", "reference bootstrap"): 1}
+    finally:
+        np.random.set_bit_generator(saved)
+
+
+@pytest.mark.parametrize("seed", [0, 1, 42, 8192, 2**32 - 1])
+def test_mixed_call_stream_with_rejections_and_cached_gaussian(seed):
+    rng = np.random.default_rng(seed)
+    population = []
+    for n in (3, 5, 8, 15, 16, 17, 65, 129, 511):
+        exponent = rng.integers(-1074, 331, size=n)
+        x = np.ldexp(rng.uniform(-1.0, 1.0, size=n), exponent)
+        population.append(x)
+
+    def series(fn):
+        np.random.seed(seed)
+        start = np.random.standard_normal()
+        results = []
+        for x in population:
+            for func in FUNCTIONS:
+                results.append(array(fn(x, 32, bootfunc=func)))
+        return results, start, np.random.standard_normal(), np.random.bytes(512)
+
+    expected = series(original)
+    with rt.capture_dispatch() as calls, rt.accelerate_bootstrap():
+        assert series(stock.bootstrap) == expected
+    assert sum(v for (_, path, _), v in calls.items() if path == "rust") == (
+        len(population) * len(FUNCTIONS) if READY else 0
+    )

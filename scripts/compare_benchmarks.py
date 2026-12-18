@@ -1,4 +1,4 @@
-"""Generate a portable interactive version of the three README comparisons."""
+"""Generate portable interactive versions of the README comparisons."""
 
 import argparse
 from html import escape
@@ -12,6 +12,8 @@ from scripts.benchmark_charts import (
     ROOT,
     measurements,
 )
+from scripts.bootstrap_charts import SIZES, STATS, interval
+from scripts.bootstrap_charts import measurements as bootstrap_measurements
 from scripts.workflow_charts import elapsed, projects
 
 TEMPLATE = Path(__file__).with_name("benchmarks_template.html")
@@ -43,7 +45,7 @@ NOTES = {"Astroplan": "Corrected", "spectral-cube": "Partial"}
 
 def item(name, detail, m, extra, study, *, method=False):
     """One independent linear scale per pair. Keep both numbers readable without color."""
-    if not m["stable"]:
+    if not m["stable"] and ("ratio" not in m or m["ratio"] is not None):
         raise ValueError(f"Review unstable stock timings for {name}")
     a, b = m["stock"], m["scoped"]
     scope = ""
@@ -57,13 +59,19 @@ def item(name, detail, m, extra, study, *, method=False):
                     'Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")'
                 ),
                 "jackknife_stats(x, np.mean)": "stats.jackknife_stats(x, np.mean)",
-            }.get(name, name)
+            }.get(name, m.get("call", name))
             code = f"original = {call}\nwith rastropy.{m['scope']}():\n    accelerated = {call}"
             extra += f"<pre><code>{escape(code)}</code></pre>"
     else:
         first, second = (elapsed(m, arm) for arm in ("stock", "scoped"))
     low, high = m["low"], m["high"]
     remark = m.get("note") or NOTES.get(name) or f"{low:.2f}–{high:.2f}×"
+    if m["stable"]:
+        gain = f"{m['ratio']:.2f}×"
+        estimate = f"Paired speedup {m['ratio']:.3f}× · 95% interval [{low:.3f}, {high:.3f}]"
+    else:
+        gain = "—"
+        estimate = "Speedup withheld because the two original runs disagreed"
     return f"""<details>
 <summary>
 <span class="label"><b>{escape(name)}</b>{scope}<small>{escape(detail)}</small></span>
@@ -75,11 +83,11 @@ def item(name, detail, m, extra, study, *, method=False):
 <span class="stock"><span class="sr">Original </span>{first}</span>
 <span class="fast"><span class="sr">Rastropy </span>{second}</span>
 </span>
-<span class="gain"><strong>{m["ratio"]:.2f}×</strong><small>{remark}</small></span>
+<span class="gain"><strong>{gain}</strong><small>{remark}</small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section>{extra}
-<small>Paired speedup {m["ratio"]:.3f}× · 95% interval [{low:.3f}, {high:.3f}] ·
+<small>{estimate} ·
 <a href="{REPORTS}/development{study}/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
@@ -91,6 +99,26 @@ def astropy_rows(method):
         m = measurements(study, case, scopes=scopes)
         notes = METHOD_NOTES if method else FILE_NOTES
         yield item(name, detail, m, f"<p>{notes[case]}</p>", study, method=method)
+
+
+def bootstrap_rows():
+    data = {tier: bootstrap_measurements(tier) for tier in SIZES}
+    for case in ("std", "mean", "median", "survey"):
+        for metrics in data.values():
+            m = metrics[case]
+            if case == "survey":
+                label = STATS[case]
+                extra = "<p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p>"
+            else:
+                label = f"bootstrap · np.{case}"
+                m["call"] = f"stats.bootstrap(x, bootnum=10000, bootfunc=np.{case})"
+                extra = "<p>Start both calls from the same NumPy random state.</p>"
+            left, right = m["repeat_interval"]
+            extra += f"<p>Vectorized NumPy took {m['numpy']:,.3f} ms. "
+            if m["stable"]:
+                extra += f"NumPy / Rastropy {interval(m['vector'])}. "
+            extra += f"Stock repeat interval [{left:.4f}, {right:.4f}].</p>"
+            yield item(label, m["detail"], m, extra, 319, method=case != "survey")
 
 
 def project_rows():
@@ -136,6 +164,12 @@ def render():
             "Astronomy project",
             "Original uses the unmodified packages. Rastropy can accelerate Astropy or its caller.",
             project_rows(),
+        ),
+        panel(
+            "bootstrap",
+            "SDSS bootstrap",
+            "Compare each pair within its row. Open a row for vectorized NumPy and repeat times.",
+            bootstrap_rows(),
         ),
     ]
     return TEMPLATE.read_text().replace("<!-- comparisons -->", "\n".join(panels))

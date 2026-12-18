@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="851" viewBox="0 0 360 851" font-family="Arial, sans-serif" role="img">
+<title>Bootstrap · larger bins · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Bootstrap · larger bins</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.std</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">64 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">36.88×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">108.878 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="3.994" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">2.939 ms</text>
+</g>
+<g transform="translate(0 178)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.mean</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">64 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">21.61×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">57.694 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="6.870" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">2.678 ms</text>
+</g>
+<g transform="translate(0 311)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.median</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">64 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">40.69×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">125.691 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="3.634" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">3.086 ms</text>
+</g>
+<g transform="translate(0 444)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.std</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">7,441 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.47×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">692.542 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="100.307" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">469.370 ms</text>
+</g>
+<g transform="translate(0 577)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.mean</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">7,441 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.19×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">531.315 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="124.151" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">445.699 ms</text>
+</g>
+<g transform="translate(0 710)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">bootstrap · np.median</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_bootstrap()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">7,441 spectra · 10,000 resamples</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.90×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">1,603.428 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="50.955" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">552.045 ms</text>
+</g>
+</svg>

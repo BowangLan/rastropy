@@ -32,6 +32,10 @@ def links(tracked):
     paths = [
         DOCS / "workflow-timings.md",
         *(
+            BENCH / "development319" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development318" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "GRID.md")
         ),

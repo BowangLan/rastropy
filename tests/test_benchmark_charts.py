@@ -20,13 +20,14 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 20
-    for pane, count in (("methods", 6), ("files", 4), ("projects", 10)):
+    assert page.count("<details>") == 32
+    for pane, count in (("methods", 6), ("files", 4), ("projects", 10), ("bootstrap", 12)):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 6
+    assert len(examples) == 15
+    assert sum("stats.bootstrap(" in call for call in examples) == 9
     for example in examples:
         source = unescape(example)
         compile(source, "<chart>", "exec")
@@ -34,7 +35,7 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 20
+    assert len(reports) == 32
     for url in reports:
         assert url.startswith(REPORTS + "/")
         assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
@@ -44,6 +45,19 @@ def test_portable_comparisons():
 def test_portable_comparison_rejects_unstable_control():
     with pytest.raises(ValueError, match="unstable"):
         item("case", "size", {"stable": False}, "", 0)
+    with pytest.raises(ValueError, match="unstable"):
+        item("case", "size", {"stable": False, "ratio": 22.0}, "", 0)
+
+
+def test_bootstrap_chart_keeps_times_and_withholds_unstable_speedup():
+    from scripts.bootstrap_charts import measurements
+
+    m = measurements("medium")["median"]
+    assert m["stable"] is False and m["ratio"] is None
+    html = item("median", m["detail"], m, "example", 319)
+    assert "Noisy repeat" in html and "Paired speedup" not in html
+    assert "<strong>—</strong>" in html
+    assert all(f"{m[k]:.3f} ms" in html for k in ("stock", "scoped"))
 
 
 def record():

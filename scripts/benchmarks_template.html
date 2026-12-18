@@ -20,7 +20,7 @@ body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-ser
 main{min-width:0;max-width:960px;margin:auto}
 header,nav,.legend{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
-nav{gap:4px;background:var(--soft);padding:3px;border-radius:var(--corner)}
+nav{gap:4px;background:var(--soft);padding:3px;border-radius:var(--corner);flex-wrap:wrap}
 button{font:inherit;font-size:13px;cursor:pointer;padding:6px 12px;border-radius:calc(var(--corner)*.8);border:1px solid transparent;background:transparent;color:var(--quiet)}
 button[aria-pressed=true]{font-weight:600;background:var(--card,light-dark(white,#3a465a));border-color:var(--rule);color:var(--ink)}
 summary:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
@@ -73,7 +73,7 @@ a{color:var(--original)}
 [hidden]{display:none}
 @media(max-width:634px){
   header{gap:8px}
-  button{padding:5px 9px;font-size:12px}
+  button{padding:5px 6px;font-size:12px}
   .legend{font-size:12px}
   .cols{padding-bottom:5px}
   summary{padding:9px 0;gap:6px 7px}
@@ -92,6 +92,7 @@ a{color:var(--original)}
 <button aria-pressed="true" aria-controls="methods">Methods</button>
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
+<button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 </nav>
 <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
 </header>

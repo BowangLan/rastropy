@@ -159,6 +159,31 @@ raise ValueError("bad observation")
     assert json.loads(result.stderr.splitlines()[0]) == {"rastropy_dispatch": []}
 
 
+def test_bootstrap_sdss_script_from_outside_checkout(tmp_path):
+    from astropy.table import Table
+
+    z = np.linspace(2.25, 2.274, 16)
+    Table(
+        {
+            "Z_VI": z,
+            "Z_PIPE": z + 0.001 * np.cos(80 * z),
+            "CLASS_PERSON": np.full(16, 3),
+            "Z_CONF_PERSON": np.full(16, 3),
+            "ZWARNING": np.zeros(16, dtype=int),
+        }
+    ).write(tmp_path / "catalog.fits")
+    args = (ROOT / "examples/sdss_bootstrap.py", "catalog.fits")
+    ref = python(tmp_path, *args, "stock.ecsv", "--tier", "medium")
+    assert ref.returncode == 0, ref.stderr
+    run = python(
+        tmp_path, *CLI, "--scope", "bootstrap", "--audit", *args, "fast.ecsv", "--tier", "medium"
+    )
+    assert run.returncode == 0, run.stderr
+    assert (tmp_path / "fast.ecsv").read_bytes() == (tmp_path / "stock.ecsv").read_bytes()
+    (event,) = json.loads(run.stderr)["rastropy_dispatch"]
+    assert event["operation"] == "stats.bootstrap" and event["calls"] == 1
+
+
 def test_weighted_sdss_example(tmp_path):
     wave = np.linspace(3.58, 3.96, 1024)
     flux = 1.0 - 0.1 * np.sin(20.0 * wave)

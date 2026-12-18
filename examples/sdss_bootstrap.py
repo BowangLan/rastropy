@@ -7,7 +7,10 @@ from astropy import stats
 from astropy.table import Table
 from astropy.utils import NumpyRNGContext
 
-from examples.sdss_jackknife import CUTS, measurements, samples
+if __package__:
+    from .sdss_jackknife import CUTS, measurements, samples
+else:
+    from sdss_jackknife import CUTS, measurements, samples
 
 
 def analyze(path, output, tier="super", *, estimator=None):
@@ -32,4 +35,6 @@ if __name__ == "__main__":
     parser.add_argument("--tier", choices=CUTS, default="super")
     args = parser.parse_args()
     with NumpyRNGContext(3192026):
+        # Start at the same cached Gaussian as the archived benchmark.
+        np.random.standard_normal()
         analyze(args.catalog, args.output, args.tier)

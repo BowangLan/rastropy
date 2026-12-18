@@ -20,7 +20,7 @@ body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-ser
 main{min-width:0;max-width:960px;margin:auto}
 header,nav,.legend{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
-nav{gap:4px;background:var(--soft);padding:3px;border-radius:var(--corner)}
+nav{gap:4px;background:var(--soft);padding:3px;border-radius:var(--corner);flex-wrap:wrap}
 button{font:inherit;font-size:13px;cursor:pointer;padding:6px 12px;border-radius:calc(var(--corner)*.8);border:1px solid transparent;background:transparent;color:var(--quiet)}
 button[aria-pressed=true]{font-weight:600;background:var(--card,light-dark(white,#3a465a));border-color:var(--rule);color:var(--ink)}
 summary:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
@@ -73,7 +73,7 @@ a{color:var(--original)}
 [hidden]{display:none}
 @media(max-width:634px){
   header{gap:8px}
-  button{padding:5px 9px;font-size:12px}
+  button{padding:5px 6px;font-size:12px}
   .legend{font-size:12px}
   .cols{padding-bottom:5px}
   summary{padding:9px 0;gap:6px 7px}
@@ -92,6 +92,7 @@ a{color:var(--original)}
 <button aria-pressed="true" aria-controls="methods">Methods</button>
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
+<button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 </nav>
 <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
 </header>
@@ -501,6 +502,257 @@ with rastropy.accelerate_time_order():
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals. One of ten selected projects cleared 100×. Usage frequencies are unknown.</footer>
+</div>
+<div id="bootstrap">
+<p class="hint">Compare each pair within its row. Open a row for vectorized NumPy and repeat times.</p>
+<div class="cols"><span>SDSS bootstrap</span><span>Median elapsed time</span><span>Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.std</b><small class="scope">accelerate_bootstrap()</small><small>16 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.76867%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>171.138 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.315 ms</span>
+</span>
+<span class="gain"><strong>129.81×</strong><small>129.13–130.95×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1.460 ms. NumPy / Rastropy 1.11× [1.10, 1.14]. Stock repeat interval [1.0066, 1.0177].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)</code></pre>
+<small>Paired speedup 129.809× · 95% interval [129.126, 130.948] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.std</b><small class="scope">accelerate_bootstrap()</small><small>64 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.69895%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>108.878 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.939 ms</span>
+</span>
+<span class="gain"><strong>36.88×</strong><small>36.37–37.31×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 6.654 ms. NumPy / Rastropy 2.25× [2.22, 2.29]. Stock repeat interval [0.9845, 0.9952].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)</code></pre>
+<small>Paired speedup 36.877× · 95% interval [36.372, 37.314] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.std</b><small class="scope">accelerate_bootstrap()</small><small>7,441 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:67.77492%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>692.542 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>469.370 ms</span>
+</span>
+<span class="gain"><strong>1.47×</strong><small>1.47–1.48×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 998.312 ms. NumPy / Rastropy 2.12× [2.11, 2.13]. Stock repeat interval [0.9908, 0.9983].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)</code></pre>
+<small>Paired speedup 1.474× · 95% interval [1.470, 1.484] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.mean</b><small class="scope">accelerate_bootstrap()</small><small>16 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.27896%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>79.589 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.018 ms</span>
+</span>
+<span class="gain"><strong>78.29×</strong><small>77.24–79.93×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1.015 ms. NumPy / Rastropy 1.00× [0.98, 1.02]. Stock repeat interval [1.0162, 1.0306].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)</code></pre>
+<small>Paired speedup 78.289× · 95% interval [77.238, 79.934] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.mean</b><small class="scope">accelerate_bootstrap()</small><small>64 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.64207%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>57.694 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.678 ms</span>
+</span>
+<span class="gain"><strong>21.61×</strong><small>21.45–21.80×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 3.642 ms. NumPy / Rastropy 1.36× [1.32, 1.39]. Stock repeat interval [0.9984, 1.0117].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)</code></pre>
+<small>Paired speedup 21.613× · 95% interval [21.451, 21.800] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.mean</b><small class="scope">accelerate_bootstrap()</small><small>7,441 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:83.88607%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>531.315 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>445.699 ms</span>
+</span>
+<span class="gain"><strong>1.19×</strong><small>1.19–1.19×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 437.506 ms. NumPy / Rastropy 0.98× [0.98, 0.99]. Stock repeat interval [0.9917, 0.9998].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)</code></pre>
+<small>Paired speedup 1.191× · 95% interval [1.190, 1.193] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.median</b><small class="scope">accelerate_bootstrap()</small><small>16 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.50560%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>193.464 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.978 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 3.966 ms. Stock repeat interval [1.0442, 1.0542].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.median</b><small class="scope">accelerate_bootstrap()</small><small>64 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.45530%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>125.691 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.086 ms</span>
+</span>
+<span class="gain"><strong>40.69×</strong><small>40.58–41.03×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 14.562 ms. NumPy / Rastropy 4.69× [4.64, 4.74]. Stock repeat interval [0.9856, 0.9966].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)</code></pre>
+<small>Paired speedup 40.694× · 95% interval [40.577, 41.030] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>bootstrap · np.median</b><small class="scope">accelerate_bootstrap()</small><small>7,441 spectra · 10,000 resamples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:34.42907%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,603.428 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>552.045 ms</span>
+</span>
+<span class="gain"><strong>2.90×</strong><small>2.89–2.91×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1,864.718 ms. NumPy / Rastropy 3.37× [3.37, 3.47]. Stock repeat interval [0.9941, 0.9999].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)
+with rastropy.accelerate_bootstrap():
+    accelerated = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)</code></pre>
+<small>Paired speedup 2.900× · 95% interval [2.887, 2.906] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to ECSV</b><small class="scope">accelerate_bootstrap()</small><small>7,441 spectra · 1 bin</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:47.53571%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>210.270 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>99.953 ms</span>
+</span>
+<span class="gain"><strong>2.10×</strong><small>2.09–2.12×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 232.206 ms. NumPy / Rastropy 2.32× [2.31, 2.33]. Stock repeat interval [1.0079, 1.0152].</p>
+<small>Paired speedup 2.100× · 95% interval [2.090, 2.118] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to ECSV</b><small class="scope">accelerate_bootstrap()</small><small>55,027 spectra · 8 bins</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:41.77663%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,117.376 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>466.802 ms</span>
+</span>
+<span class="gain"><strong>2.40×</strong><small>2.38–2.41×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 1,398.274 ms. NumPy / Rastropy 2.99× [2.94, 3.01]. Stock repeat interval [0.9960, 1.0013].</p>
+<small>Paired speedup 2.395× · 95% interval [2.379, 2.408] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to ECSV</b><small class="scope">accelerate_bootstrap()</small><small>283,225 spectra · 199 bins</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:31.48059%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.751 s</span>
+<span class="fast"><span class="sr">Rastropy </span>3.384 s</span>
+</span>
+<span class="gain"><strong>3.18×</strong><small>3.17–3.19×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 8,638.262 ms. NumPy / Rastropy 2.56× [2.53, 2.60]. Stock repeat interval [0.9974, 1.0040].</p>
+<small>Paired speedup 3.183× · 95% interval [3.166, 3.194] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 </main>
 <script>

@@ -1,0 +1,30 @@
+{
+  "records": {
+    "large": "be15c5097c278b64a26738914ca7b7069fd9afa6296acd5db7f53d5fcadac4cc",
+    "medium": "0c3f04f90c98d8600aad29c8b56094e6984c546f7bafb78488ea010aa58df010",
+    "super": "d0c52a417c4dfb8e639d9f091574beafff8f4e3c32243a538a71e8ad98a69455"
+  },
+  "sources": {
+    ".github/workflows/sdss-bootstrap.yml": "86f0da3a9255769361a42e621577c724387d710194dd049f051a1e2026b324dd",
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "docs/benchmarks/development319/METHOD.md": "4a3ed15c14ab31bd2560d8116b4b1fe736df4f321d29b8bfb220e29e4ac3fb8c",
+    "docs/benchmarks/development319/measure.sh": "8769195262e948fe241046c661deb11b49f67e43826ac55b7043a6e2bc997984",
+    "docs/benchmarks/development319/run.py": "977e3d719639f5df76c48b18094bb1991c57df41364ac25a7e4ac2d21407cba9",
+    "examples/sdss_bootstrap.py": "5c31bf09b34e52988aa8f483d96475ac1cad8ea545c0ed3e095989f64a682154",
+    "examples/sdss_jackknife.py": "276d418c46b492f78463bec733785c6f8b3bb9edba70923a99bcb24926583a3a",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/bootstrap.rs": "1d230ae7e0df77208ec4a1b9e52b1f0aaed048fb0dce0bd1fe968041712b83e9",
+    "rust/src/lib.rs": "ef2a4e88811b94c7e11360830ecefc6e0b9aa568743819fb5cc9bdbb5bf7288a",
+    "rust/src/short_stack_mad.rs": "91baf9f6228efa26288c2eaf8d94fe8992baeb1637da45688376aec0dc18b326",
+    "src/rastropy/__init__.py": "75c3aeec2988f90427607edc62c9f788dd74f15aae4ae25fccfbd48288dfacaf",
+    "src/rastropy/_compat.py": "f694ea19aac2e5a3c44f44be8b7d2e7d99ec487773afb16b4fddb7782b80e8e2",
+    "src/rastropy/_config.py": "f7b62f8aee4e53ce9d64e57b3dcf35917fe5dacf12aea0113b99a24786045fb8",
+    "src/rastropy/stats/__init__.py": "eb95e2d658216bc4f6f3f9b9a1d47a737b402dcf8c9545750e5c71ae97f9c88e",
+    "src/rastropy/stats/_bootstrap.py": "704423a870f6214b373ecdbb9449fa346ac935a981be502913c26d5d6d8a903e",
+    "src/rastropy/stats/funcs.py": "6860f683e058f9f36c1c98e3675bc8e0e599d818c12569fc71be992e9c68a833",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}
