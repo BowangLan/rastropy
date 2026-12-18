@@ -8,6 +8,8 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 [Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 
+Compare [individual methods](#astropy-vs-rastropy), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
+
 ## Astropy vs. Rastropy
 
 For a TESS image header, `WCS(header)` took **8.286 ms with Astropy**
@@ -50,9 +52,24 @@ The [benchmark guide](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 links the calls, input sizes, measured revisions and confidence intervals.
 For an image example, [compare the complete mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 
-Rastropy is experimental. **One of the [ten selected project workflows](docs/workflow-mix.md)
-has cleared 100× on one CPU**, a three-lens cosmology notebook. The examples
-above are separate measurements. The projects have equal weight and actual
+### How fast are the ten projects?
+
+The three-lens notebook took **182.19 s with Astropy and 1.75 s with
+Rastropy**. It is the only one of the [ten selected projects](docs/workflow-mix.md)
+to clear 100×. Most gains were smaller. The H I maps took slightly longer.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
+  <img src="assets/workflow-timings.svg" alt="Stock Astropy versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 2.50×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.19×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. Specutils was inconclusive. The last two runs used a correction or only part of the tutorial.">
+</picture>
+
+Each row compares the same program with and without Rastropy. The top
+bar shows stock time. Compare bars within a row because hosts and
+versions vary. The two stock runs for Specutils varied too much to
+confirm a gain. The [times, confidence intervals and reports](docs/workflow-timings.md)
+show what each run included.
+
+Rastropy is experimental. The projects have equal weight and actual
 usage frequencies are unknown. The 100× goal for 90% of workflows remains unproven.
 
 ## Install with uv
@@ -431,8 +448,8 @@ On large images with recurring detector levels the same scope can use
 It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
-arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development306/README.md)
-ran 3.55× faster than stock with both scopes. Opening both for just
+arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development313/README.md)
+ran 3.71× as fast as stock with both scopes. Opening both for just
 one noise estimate slowed the medium Palomar case. See the
 [paired timings](docs/benchmarks/development306/REPORT.md).
 

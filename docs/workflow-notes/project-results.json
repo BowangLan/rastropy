@@ -146,8 +146,8 @@
       "population_weight": null,
       "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
       "parity": "All 396 guide calls matched 62 observations and warnings on the timing host. Earlier stock observations vary between CPU profiles. Hidden state and arbitrary inputs remain unproved.",
-      "native_dispatch": "One noise plane, one general rank filter, one residual mask and five uncertainty operations in Rust per guide run. Three uncertainty operations used the reference path.",
-      "end_to_end_speed": "The complete guide measured 3.550× against stock and 0.995× against the previous build in 32 rounds. Stable control. The change from the previous build was inconclusive. Below 100×.",
+      "native_dispatch": "One noise plane, one general rank filter, one residual mask and all eight uncertainty operations in Rust per guide run. The previous build delegated three uncertainty operations with missing errors.",
+      "end_to_end_speed": "The complete guide ran 3.707× as fast as stock in 32 rounds with a stable control. Its 1.013× ratio against the previous build was inside the 5% threshold. Below 100×.",
       "qualified_100x_vote": false,
       "historical_208": {
         "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
@@ -271,6 +271,38 @@
             "ratio": 0.9952605530147096,
             "low": 0.9923998232737715,
             "high": 0.9975813428537403,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
+      },
+      "missing_errors": {
+        "measurements": "docs/benchmarks/development313/guide.json",
+        "timed_commit": "71f8cc06c238b16734caa41d70935e3d0f72899c",
+        "rounds": 32,
+        "median_seconds": {
+          "stock": 0.09026329666666666,
+          "control": 0.0900658145,
+          "previous": 0.02465585533333333,
+          "current": 0.024360990333333336
+        },
+        "ratios": [
+          {
+            "ratio": 3.706887574606057,
+            "low": 3.684429499015498,
+            "high": 3.716130956155331,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0134252017661836,
+            "low": 1.0108783853902414,
+            "high": 1.0155448664471933,
+            "decision": "Inconclusive"
+          },
+          {
+            "ratio": 1.0015768293076475,
+            "low": 1.0006373098463817,
+            "high": 1.004655695039389,
             "decision": "Stable"
           }
         ],

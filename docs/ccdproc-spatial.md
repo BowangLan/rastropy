@@ -76,8 +76,12 @@ disabled or unavailable hook records no such calls. The Rust path handles
 independent `StdDevUncertainty` planes in add, subtract, multiply and divide.
 It requires Astropy 7.2.4 with NumPy 2.4.6 or 2.5.5, Linux x86-64, and
 one to three dimensional contiguous float64 planes with 4,096 to 16,777,216
-elements. Astropy handles correlations, unit conversions, unsupported
-layouts and nonfinite errors. See [exact restrictions and assumptions](benchmarks/development284/PROOF.md)
+elements. If only the left operand has errors, its error plane may
+contain the positive quiet NaN that CCDProc uses for missing errors.
+See [the marker and arithmetic checks](benchmarks/development313/PROOF.md)
+and [Palomar timings](benchmarks/development313/REPORT.md).
+Astropy handles correlations, unit conversions, unsupported layouts
+and other nonfinite errors. See [the original restrictions](benchmarks/development284/PROOF.md)
 and [whole reductions and gain timing](benchmarks/development284/REPORT.md).
 
 ## Apply the scope to existing code

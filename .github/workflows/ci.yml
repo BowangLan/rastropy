@@ -31,6 +31,18 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Verify the ten project charts and CCD uncertainty measurements
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development313
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check scripts/workflow_charts.py "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --locked --no-sync python -B scripts/workflow_charts.py --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Check repeated M17 grids, paired controls and all three charts
         if: matrix.python == '3.12'
         run: |

@@ -30,6 +30,11 @@ def load(path):
 def links(tracked):
     n = 0
     paths = [
+        DOCS / "workflow-timings.md",
+        *(
+            BENCH / "development313" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
         *(
             BENCH / "development312" / p
             for p in ("README.md", "REPORT.md", "initial/REPORT.md", "PROOF.md", "METHOD.md")
@@ -276,6 +281,7 @@ def reports(tracked):
     check_ccd_uncertainties(tracked, edition["ccd_uncertainties"], ccd)
     check_ccd_uncertainties(tracked, edition["ccd_palette"], ccd, palette=True)
     check_ccd_uncertainties(tracked, edition["ccd_noise"], ccd, noise=True)
+    check_ccd_uncertainties(tracked, edition["ccd_missing_errors"], ccd, missing=True)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -1227,7 +1233,7 @@ def check_ccdproc(tracked, edition, ccd, selected):
     check(not ccd["qualified_100x_vote"], "CCD vote")
 
 
-def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False, noise=False):
+def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False, noise=False, missing=False):
     from statistics import mean, median
 
     study, key = "development284", "uncertainty_replay"
@@ -1235,6 +1241,8 @@ def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False, noise=False
         study, key = "development287", "palette_replay"
     if noise:
         study, key = "development306", "noise_replay"
+    if missing:
+        study, key = "development313", "missing_errors"
     path = BENCH / study / "guide.json"
     check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
     check(sha(path) == edition["sha256"], "CCD follow-up digest")
@@ -1255,6 +1263,8 @@ def check_ccd_uncertainties(tracked, edition, ccd, *, palette=False, noise=False
                 expected = dict(medians=1, errors=[5, 3], palette=0, resolved=0)
                 if noise:
                     expected["deviations"] = 1
+            if missing:
+                expected = [8, 0]
             check(all(v["route"] == expected for b in batches for v in b), "CCD dispatch")
         times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
         check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")

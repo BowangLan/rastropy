@@ -1,5 +1,8 @@
 # Evidence-derived workflow mix
 
+See the [ten project timings](workflow-timings.md) for the selected runs,
+their confidence intervals and links to the measurements.
+
 The working mix is derived from official documentation, published software and
 science papers, and actual public projects that depend on Astropy. It is not
 selected from the kernels Rastropy happens to accelerate. Research was checked
@@ -300,6 +303,13 @@ component or downstream test adds a project vote.
 The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
 the same sources, data cuts and one-way selection. It separately checks
 cached and uncached matching and has the same zero additional weight.
+
+The [CCDProc missing error study](benchmarks/development313/README.md)
+repeated all 31 guide statements in 32 paired rounds. The ratio was
+3.707× (3.684–3.716) against stock and 1.013× (1.011–1.016) against
+the previous build. All eight uncertainty calls used Rust. The project
+remains below 100×. Palomar gain and background operations carry no
+separate votes.
 
 The [CCDProc detector noise study](benchmarks/development306/README.md)
 reran all 31 guide statements. Both new Rust operations ran once per

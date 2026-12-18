@@ -1,5 +1,8 @@
 # Reliable workflow benchmarks
 
+Compare [ten astronomy projects](workflow-timings.md) or jump to
+[Astropy methods and Rastropy scopes](#astropy-methods-and-rastropy-scopes).
+
 Run from the repository root with `uv run python -m benchmarks.run --help`.
 The benchmark is an experiment, not a test asserting a desired speedup.
 

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="684" viewBox="0 0 900 684" font-family="Arial, sans-serif" role="img">
+<title>How long do the ten selected astronomy projects take?</title>
+<desc>Compare elapsed time within a row. Shorter is faster. The final two projects have limited replays.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}.band{fill:#e8eef6}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}.band{fill:#223047}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="27" font-size="18" font-weight="700" class="" text-anchor="start">Project workflows</text>
+<text x="434" y="27" font-size="16" font-weight="400" class="sub" text-anchor="end">Elapsed time</text>
+<text x="580" y="27" font-size="17" font-weight="700" class="stock" text-anchor="end">Astropy</text>
+<text x="722" y="27" font-size="17" font-weight="700" class="scoped" text-anchor="end">Rastropy</text>
+<text x="878" y="27" font-size="17" font-weight="700" class="sub" text-anchor="end">Speedup</text>
+<g transform="translate(0,44)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">lenstronomy</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Three-lens cosmology</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">104.28×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">182.19 s</text>
+<rect x="244" y="32" width="1.826" height="11" rx="1" class="scoped"/>
+<circle cx="245.826" cy="37.5" r="3" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">1.75 s</text>
+</g>
+<g transform="translate(0,103)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">ccdproc</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Detector calibration</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">3.71×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">90.26 ms</text>
+<rect x="244" y="32" width="51.279" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">24.36 ms</text>
+</g>
+<g transform="translate(0,162)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">Gammapy</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Crab gamma-ray spectrum</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">2.50×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">129.63 s</text>
+<rect x="244" y="32" width="75.499" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">51.51 s</text>
+</g>
+<g transform="translate(0,221)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">reproject</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Eight-tile M17 mosaic</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">1.88×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">10.43 s</text>
+<rect x="244" y="32" width="101.153" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">5.55 s</text>
+</g>
+<g transform="translate(0,280)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">Lightkurve</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Kepler-69 transit search</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">1.80×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">34.09 s</text>
+<rect x="244" y="32" width="105.949" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">19.01 s</text>
+</g>
+<g transform="translate(0,339)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">SunPy</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Solar image reprojection</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">1.47×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">6.25 s</text>
+<rect x="244" y="32" width="129.299" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">4.25 s</text>
+</g>
+<g transform="translate(0,398)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">Specutils</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">SDSS equivalent width</text>
+<text x="878" y="27" font-size="22" font-weight="700" class="sub" text-anchor="end">1.19×</text>
+<text x="878" y="46" font-size="15" font-weight="400" class="sub" text-anchor="end">Inconclusive</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">338.54 ms</text>
+<rect x="244" y="32" width="159.352" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">283.93 ms</text>
+</g>
+<g transform="translate(0,457)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">photutils</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Aperture photometry</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">1.13×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">470.28 ms</text>
+<rect x="244" y="32" width="168.701" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">417.56 ms</text>
+</g>
+<rect y="516" width="900" height="44" class="band"/>
+<text x="22" y="543" font-size="18" font-weight="700" class="" text-anchor="start">Adapted or partial runs</text>
+<text x="434" y="543" font-size="16" font-weight="400" class="sub" text-anchor="end">Elapsed time</text>
+<text x="580" y="543" font-size="17" font-weight="700" class="stock" text-anchor="end">Astropy</text>
+<text x="722" y="543" font-size="17" font-weight="700" class="scoped" text-anchor="end">Rastropy</text>
+<text x="878" y="543" font-size="17" font-weight="700" class="sub" text-anchor="end">Speedup</text>
+<g transform="translate(0,560)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">Astroplan</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Corrected schedule</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">1.96×</text>
+<rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">10.45 s</text>
+<rect x="244" y="32" width="96.920" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">5.33 s</text>
+</g>
+<g transform="translate(0,619)">
+<line x1="22" x2="878" y1="0" y2="0" class="rule"/>
+<text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">spectral-cube</text>
+<text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">H I maps only</text>
+<text x="878" y="27" font-size="22" font-weight="700" class="sub" text-anchor="end">0.98×</text>
+<text x="878" y="46" font-size="15" font-weight="400" class="sub" text-anchor="end">No gain</text>
+<rect x="244" y="15" width="186.606" height="11" rx="1" class="stock"/>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">311.96 ms</text>
+<rect x="244" y="32" width="190.000" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">317.63 ms</text>
+</g>
+</svg>
