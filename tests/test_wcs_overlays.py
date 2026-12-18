@@ -126,7 +126,7 @@ def test_reference_cases(case):
         elif case == "unit":
             c._output_units[0] = u.rad
         elif case == "equinox":
-            c.output_system = FK5(equinox=Time("J2025"))
+            c.output_system = FK5(equinox=Time("J2025", scale="tai"))
         elif case == "data":
             c.input_system = Galactic(l=15 * u.deg, b=60 * u.deg)
         elif case == "same":
@@ -191,3 +191,51 @@ def test_mismatched_calibration_or_changed_binding(monkeypatch):
             assert snapshot(c.transform(p)) == snapshot(g._ORIGINAL(c, p))
         assert C.transform_non_affine is None
     assert C.transform is C.transform_non_affine is g._ORIGINAL
+
+
+@pytest.mark.parametrize("other", (Galactic, ICRS))
+@pytest.mark.parametrize("reverse", (False, True))
+def test_epoch_key_and_two_part_dates(other, reverse):
+    rng = np.random.default_rng(2342)
+    points = rng.uniform([-360, -90], [720, 90], (400, 2))
+    c = overlay(FK5, other)
+    if reverse:
+        c = c.inverted()
+
+    def change(epoch):
+        frame = FK5(equinox=epoch)
+        if reverse:
+            c.output_system = frame
+        else:
+            c.input_system = frame
+
+    with rt.capture_dispatch() as log, rt.accelerate_wcs_overlays():
+        c.transform(points)
+        change(Time("J2000", scale="tt"))
+        assert snapshot(g._ORIGINAL(c, points)) == snapshot(c.transform(points))
+        assert log == {FIRST: 1, RUST: 1}
+        for i in (1e-11, 1e-12, -1e-12, 0.125, 7504.0, -22371.5):
+            change(Time(2451545.0, i, format="jd", scale="tt"))
+            for _ in range(2):
+                assert snapshot(g._ORIGINAL(c, points)) == snapshot(c.transform(points))
+        assert log == {FIRST: 7, RUST: 7}
+
+
+def test_epoch_capacity_and_late_rejection():
+    x = np.array([[0.0, -0.0], [180.0, 45.0]])
+    c = overlay()
+    with rt.capture_dispatch() as log, rt.accelerate_wcs_overlays():
+        for i in range(g._MAX_PLANS + 2):
+            c.output_system = FK5(equinox=Time(2451545.0 + i, format="jd", scale="tt"))
+            assert snapshot(c.transform(x)) == snapshot(g._ORIGINAL(c, x))
+        c.output_system = FK5()
+        c.transform(x)
+        assert log == {FIRST: g._MAX_PLANS, REF: 2, RUST: 1}
+        for v in [2399999.0, 2500001.0]:
+            c.output_system = FK5(equinox=Time(v, format="jd", scale="tt"))
+            assert snapshot(c.transform(x)) == snapshot(g._ORIGINAL(c, x))
+        assert log[REF] == 4
+    assert g._native.overlay_angles(np.zeros(2), np.ones(3)) is None
+    assert g._native.overlay_radians(np.zeros((0, 2))) is None
+    assert g._native.overlay_radians(np.zeros((8, 4))[:, ::2]) is None
+    assert g._native.overlay_angles(np.zeros(2), np.array([0.0, np.nan])) is None

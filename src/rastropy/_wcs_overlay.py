@@ -1,6 +1,7 @@
-"""Degree pairs in ordinary Galactic, ICRS and J2000 FK5 WCSAxes overlays."""
+"""Degree pairs in Galactic, ICRS and scalar TT FK5 WCSAxes overlays."""
 
 import hashlib
+import struct
 import sys
 import threading
 from contextlib import contextmanager
@@ -24,6 +25,7 @@ from astropy.coordinates.builtin_frames import galactic_transforms as gal
 from astropy.coordinates.builtin_frames import icrs_fk5_transforms as eq
 from astropy.coordinates.builtin_frames.utils import EQUINOX_J2000
 from astropy.coordinates.transformations import CompositeTransform, DynamicMatrixTransform
+from astropy.time import Time
 from astropy.visualization.wcsaxes import transforms
 
 from . import _native
@@ -34,6 +36,7 @@ _ORIGINAL = _C.transform
 _NAMES = ("transform", "transform_non_affine")
 _ACTIVE = ContextVar("wcs_overlays", default=None)
 _OP = "wcsaxes.CoordinateTransform.transform"
+_MAX_PLANS = 16
 _PREPARE = getattr(_native, "overlay_radians", None)
 _FINISH = getattr(_native, "overlay_angles", None)
 _ROUTES = {
@@ -131,14 +134,16 @@ def _eligible(c, xy):
     key = type(c.input_system), type(c.output_system)
     if key not in _ROUTES:
         return None
+    epoch = EQUINOX_J2000
     for frame in (c.input_system, c.output_system):
         if (
             frame._data is not None
             or frame._shape != ()
             or frame._representation["base"] is not SphericalRepresentation
-            or (type(frame) is FK5 and frame._equinox is not EQUINOX_J2000)
         ):
             return None
+        if type(frame) is FK5:
+            epoch = frame._equinox
     if (
         EQUINOX_J2000.scale != "tt"
         or EQUINOX_J2000.jd1 != 2451545.0
@@ -159,16 +164,23 @@ def _eligible(c, xy):
         return None
     if err["divide"] != "warn" or err["over"] != "warn" or np.geterrcall() is not None:
         return None
-    return key
+    # FITS readers often make a fresh J2000 Time. bp06 takes the two
+    # TT date parts separately, so even a sub-ulp change in their *sum*
+    # must select a new matrix. Avoid hashing or retaining the Time itself.
+    if type(epoch) is not Time or epoch.scale != "tt" or epoch.shape != () or epoch.masked:
+        return None
+    d1, d2 = epoch.jd1, epoch.jd2
+    if not 2_400_000 <= d1 <= 2_500_000 or not -0.5 <= d2 <= 0.5:
+        return None
+    return key, struct.pack("dd", d1, d2)
 
 
-def _matrices(key):
+def _matrices(c, key):
     # Obtain *each* matrix from Astropy. A combined matrix changes rounding.
-    src, dst = key
-    frm = src()
+    frm = c.input_system
     result = []
     for fn in _ROUTES[key]:
-        to = dst() if fn is _ROUTES[key][-1] else FK5()
+        to = c.output_system if fn is _ROUTES[key][-1] else FK5()
         result.append(fn(frm, to))
         frm = to
     return tuple(result)
@@ -218,19 +230,19 @@ def scope():
             key = _eligible(c, xy)
         except (AttributeError, ValueError, TypeError, IndexError, KeyError):
             key = None
-        if key is not None and key not in plans:
+        if key is not None and key not in plans and len(plans) < _MAX_PLANS:
             # Trigger reference initialization and compare a prefix before
             # admitting this path. Store no instances or coordinate arrays.
             expected = _ORIGINAL(c, xy)
             record_dispatch(_OP, "astropy", "first")
             n = min(len(xy), 64)
             sample = np.ascontiguousarray(xy[:n])
-            matrices = _matrices(key)
+            matrices = _matrices(c, key[0])
             actual = _rotate(sample, matrices)
             if actual is not None:
                 plans[key] = matrices if expected[:n].tobytes() == actual.tobytes() else None
             return expected
-        if key is not None and plans[key] is not None:
+        if plans.get(key) is not None:
             result = _rotate(xy, plans[key])
             if result is not None:
                 record_dispatch(_OP, "rust", "rotation")

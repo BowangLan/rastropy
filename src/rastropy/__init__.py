@@ -498,7 +498,7 @@ def accelerate_wcs_headers():
 
 
 def accelerate_wcs_overlays():
-    """Accelerate WCSAxes overlays between Galactic, ICRS and default FK5.
+    """Accelerate WCSAxes overlays between Galactic, ICRS and scalar TT FK5.
 
     Requires Matplotlib. Use on the main thread with a fixed frame graph
     and standard units. Only the small rotation matrices are retained.
