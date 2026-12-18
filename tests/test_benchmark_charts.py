@@ -59,7 +59,8 @@ def test_portable_comparisons():
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
     assert len(examples) == 62
-    assert sum("accelerate_gammapy_fits(flux_points=True)" in call for call in examples) == 1
+    assert sum("accelerate_gammapy_fits(joint=True)" in call for call in examples) == 1
+    assert page.count(f"{REPORTS}/development333/REPORT.md") == 1
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -509,3 +510,58 @@ def test_flux_chart_uses_paired_timings_and_withholds_unstable_comparisons():
         for row in data:
             if row["stable"]:
                 assert f"{row['stock'][0]:.2f}×" in labels
+
+
+def test_joint_fit_chart_separates_nested_clocks_from_scaled_scans():
+    folder = OUTPUT.parent / "benchmarks" / "development333"
+    page = (folder / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    rows = json.loads(
+        page.split('<script id="measurements" type="application/json">', 1)[1].split(
+            "</script>", 1
+        )[0]
+    )
+    assert len(rows) == 5
+    clocks = []
+    for i in range(8):
+        doc = json.loads((folder / f"slot{i}.json").read_text())
+        visits = {r["role"]: r for r in doc["results"] if r["phase"] == "timed"}
+        clocks.append(
+            [
+                [t[0] for t in visits[k]["times"]]
+                for k in ("stock", "control", "previous", "current")
+            ]
+        )
+    times = np.array(clocks)
+    pairs = [times.sum(axis=2), times[:, :, 64]]
+    for n in (4, 32, 256):
+        doc = json.loads((folder / f"scale-{n}.json").read_text())
+        rounds = [{r["arm"]: r for r in group} for group in doc["rounds"][1:]]
+        assert len(rounds) == 6
+        pairs.append(np.array([[r[key]["ns"][0] for key in "ABC"] for r in rounds]))
+    for row, t in zip(rows, pairs, strict=True):
+        assert row["times"] == list(np.median(t, axis=0) / 1e9)
+        assert row["stock"][0] == np.median(t[:, 0] / t[:, -1])
+        assert row["control"][0] == np.median(t[:, 0] / t[:, 1])
+        if t.shape[1] == 4:
+            assert row["extra"][0] == np.median(t[:, 2] / t[:, 3])
+        assert row["stable"] == (row["control"][1] >= 0.95 and row["control"][2] <= 1.05)
+    # Round once from the paired ratios. The three-decimal report can change
+    # the last digit if it is rounded a second time for a two-decimal label.
+    home = (OUTPUT.parent.parent / "README.md").read_text()
+    section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
+    study = (folder / "README.md").read_text()
+    for doc in (section, study):
+        for row in rows[:2]:
+            assert f"{row['stock'][0]:.2f}×" in doc
+            assert f"**{row['extra'][0]:.2f}×**" in doc
+        for seconds in (rows[0]["times"][0], rows[0]["times"][-1]):
+            assert f"{seconds:.2f} s" in doc
+    for name, group in (("tutorial", rows[:2]), ("scans", rows[2:])):
+        for variant in ("", "-mobile"):
+            svg = ElementTree.parse(folder / (name + variant + ".svg"))
+            labels = [n.text for n in svg.iter("{http://www.w3.org/2000/svg}text")]
+            assert labels.count("Noisy repeat") == sum(not r["stable"] for r in group)
+            for r in group:
+                if r["stable"]:
+                    assert f"{r['stock'][0]:.2f}×" in labels

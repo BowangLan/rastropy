@@ -321,6 +321,14 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
+The [joint spectrum charts](benchmarks/development333/README.md)
+compare stock Gammapy with Astropy, the previous Rastropy scopes and
+the same scopes with `joint=True`. On eight hosts the full tutorial
+ran 8.98× as fast as stock. The joint fit fell from 2.365 s to 0.392 s.
+[Run an index scan](scripts.md#joint-spectrum-fits) without any downloads
+of telescope data, [compare 4, 32 and 256 spectra](benchmarks/development333/REPORT.md#scanning-13-spectral-indices)
+or [check the optimizer audit](benchmarks/development333/PROOF.md).
+
 The [flux fitting charts](benchmarks/development332/README.md) compare
 the same four observations with stock Gammapy and two Rastropy
 configurations. The complete tutorial took 91.30 s, 12.65 s and 11.06 s

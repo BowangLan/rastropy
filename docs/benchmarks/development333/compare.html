@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab joint fit and scan sizes</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Joint spectrum fits</b><nav aria-label="Comparison baseline"><button aria-pressed="true">Stock</button><button aria-pressed="false">Previous</button><button aria-pressed="false">Scan sizes</button></nav></header>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · joint fit</span></div>
+<section aria-live="polite"></section>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      109.52967355,
+      111.0396110035,
+      13.396151834,
+      12.2988267295
+    ],
+    "control": [
+      0.992759639794513,
+      0.9799210367651073,
+      1.0020945656968097
+    ],
+    "stable": true,
+    "stock": [
+      8.976158062279044,
+      8.496157801826968,
+      9.352586468146223
+    ],
+    "extra": [
+      1.1024174826012059,
+      1.0864294721268215,
+      1.1183428423220207
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      2.3654252525,
+      2.425280731,
+      1.446456488,
+      0.3917345145
+    ],
+    "control": [
+      1.0015060610546902,
+      0.9922491743785604,
+      1.0284676018329137
+    ],
+    "stable": true,
+    "stock": [
+      6.360062111048466,
+      5.9976212626467325,
+      6.511079585281399
+    ],
+    "extra": [
+      3.6749811765479388,
+      3.611148355328319,
+      3.760952597314732
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.2070125945,
+      0.206654471,
+      0.0472925115
+    ],
+    "control": [
+      1.000667657518473,
+      0.9827130381838219,
+      1.0130769044966863
+    ],
+    "stable": true,
+    "stock": [
+      4.366066996748174,
+      4.3305031498482,
+      4.419317200892117
+    ],
+    "extra": [
+      4.366066996748174,
+      4.3305031498482,
+      4.419317200892117
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.504909035,
+      0.5018221735,
+      0.159445184
+    ],
+    "control": [
+      1.0016962585650102,
+      0.9920785598963748,
+      1.0232626331278274
+    ],
+    "stable": true,
+    "stock": [
+      3.1505558310252404,
+      3.1420528266442713,
+      3.2113379918234646
+    ],
+    "extra": [
+      3.1505558310252404,
+      3.1420528266442713,
+      3.2113379918234646
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      2.1408365935,
+      2.289149255,
+      0.9200150905
+    ],
+    "control": [
+      0.9380514821667083,
+      0.854802469717904,
+      1.022376605160856
+    ],
+    "stable": false,
+    "stock": [
+      2.3851301980763053,
+      1.9080257275395454,
+      2.9077899570234225
+    ],
+    "extra": [
+      2.3851301980763053,
+      1.9080257275395454,
+      2.9077899570234225
+    ],
+    "decision": "Unstable",
+    "incremental": "Unstable"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · four observations"],
+  ["Joint spectrum fit", "Fit.run · included in the tutorial"],
+  ["4 spectra", "Four H.E.S.S. observations"],
+  ["32 spectra", "Four responses repeated 8 times"],
+  ["256 spectra", "Four responses repeated 64 times"],
+];
+function show(mode) {
+  const scan = mode === 2;
+  const prior = mode === 1;
+  const legend = scan ? "Rastropy · joint scan" : "Rastropy · joint fit";
+  document.querySelector("#second").textContent = legend;
+  const info = scan
+    ? "Fit.stat_profile scans 13 spectral indices. Larger workloads repeat the four real observations. The 256-spectrum stock timings varied too much for a speed claim. Each size has six paired rounds."
+    : "The previous scopes already speed up sensitivity, covariance, WStat and flux point fits. The joint option shares one spectrum integral while applying each response separately. Eight paired hosts.";
+  document.querySelector("footer").textContent = info + " Shorter bars are faster. Ratios show 95% bootstrap intervals.";
+  document.querySelectorAll("button").forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === mode));
+  });
+  const baseline = prior ? "Previous Rastropy" : "Gammapy + Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 2) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val.toFixed(3)} s</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+document.querySelectorAll("button").forEach((button, i) => {
+  button.addEventListener("click", () => show(i));
+});
+show(0);
+</script></body></html>

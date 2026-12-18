@@ -52,9 +52,9 @@ DETAILS = {
         "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
-        "Gammapy still fits the spectrum. Rust reuses reference fluxes and evaluates "
-        "residuals and interpolated likelihoods. Adding flux_points=True to the shared "
-        "covariance, WStat and sensitivity scopes gave a further 1.12× across all 107 statements."
+        "Gammapy runs the optimizer. Rastropy shares the spectrum integral and uses "
+        "Rust for WStat and covariance updates. The joint fit below ran 6.36× as fast "
+        "as stock. The full tutorial also enables flux points and batched sensitivity."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -280,10 +280,11 @@ def project_rows():
         )
         if name == "Gammapy":
             extra += (
-                "<p>Use a fresh copy of the dataset for each fit because the model changes.</p>"
-                "<pre><code>original = Fit().run([make_dataset()])\n"
-                "with rastropy.accelerate_gammapy_fits(flux_points=True):\n"
-                "    accelerated = Fit().run([make_dataset()])</code></pre>"
+                "<p>Build fresh observations for each fit because the model changes.</p>"
+                "<pre><code>original = Fit().run(make_datasets())\n"
+                "with rastropy.accelerate_gammapy_covariance(shared_model=True), "
+                "rastropy.accelerate_gammapy_fits(joint=True):\n"
+                "    accelerated = Fit().run(make_datasets())</code></pre>"
             )
         yield item(name, m["detail"], m, extra, m["study"])
 

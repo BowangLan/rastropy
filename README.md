@@ -145,7 +145,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 8.23×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 8.98×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -633,41 +633,44 @@ for the assumptions and the limits of the solver and graph tests.
 
 ### Where did Gammapy save time?
 
-The [Crab spectrum tutorial](docs/benchmarks/development332/README.md)
-ran **8.23× as fast** on four H.E.S.S. observations. Across eight hosts,
-median elapsed time fell from **91.30 s to 11.06 s**. The paired
-95% interval was 8.03–8.63×.
+The [Crab spectrum tutorial](docs/benchmarks/development333/README.md)
+ran **8.98× as fast** on four H.E.S.S. observations. Across eight hosts,
+median elapsed time fell from **109.53 s to 12.30 s**. The paired 95%
+interval was 8.50–9.35×. The joint fit is part of that total.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development332/tutorial-mobile.svg">
-  <img src="docs/benchmarks/development332/tutorial.svg" alt="Stock Gammapy with Astropy, prior Rastropy, and Rastropy with flux point reuse. Speedups over stock were 8.23× for the full tutorial, 2.81× for both figures, 2.86× for 27 energy bins and 2.77× for 14 bins.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development333/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development333/tutorial.svg" alt="Stock Gammapy with Astropy, previous Rastropy scopes and Rastropy with joint fitting. Speedups over stock were 8.98× for the full tutorial and 6.36× for the joint spectrum fit.">
 </picture>
 
-**Prior** includes the [batched sensitivity searches](docs/benchmarks/development322/README.md),
-shared covariance and WStat fits. **Rastropy** adds flux point reuse.
-That change alone took the full tutorial from 12.65 s to 11.06 s,
-a further **1.12×**. The last two rows split the six fits and plots
-by energy grid. Their times are included in the full tutorial.
+**Gammapy** integrates the same spectrum separately for each observation.
+**Prior** accelerates [sensitivity searches](docs/benchmarks/development322/README.md),
+covariance, WStat and [flux point fits](docs/benchmarks/development332/README.md).
+**Rastropy** adds `joint=True`. It computes the integral once per matching
+grid and trial, then applies each observation’s own response. Rust
+evaluates WStat and updates covariance. Gammapy runs the optimizer.
 
-Gammapy normally rebuilds a sky model and reference quantities on
-each trial. Rust evaluates eligible residuals and likelihood curves
-using data saved during the first trial. Gammapy still evaluates the
-changing spectrum, applies masks and runs the optimizer.
+Adding that option alone sped up the joint fit **3.67×** and the whole
+tutorial **1.10×** relative to Prior on the same hosts.
 
 ```python
 from gammapy.modeling import Fit
 import rastropy
 
-# Start both fits from equivalent fresh datasets. Fit.run changes the model.
-original = Fit().run([first_dataset])
-with rastropy.accelerate_gammapy_fits(flux_points=True):
-    accelerated = Fit().run([second_dataset])
+# Fit.run changes the model. Build equivalent fresh observations for each run.
+original = Fit().run(make_datasets())
+with (
+    rastropy.accelerate_gammapy_covariance(shared_model=True),
+    rastropy.accelerate_gammapy_fits(joint=True),
+):
+    accelerated = Fit().run(make_datasets())
 ```
 
-[Run the same fit both ways](docs/scripts.md#fitting-a-flux-point-spectrum)
-or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development332/compare.html)
-and open it locally to switch baselines. The [parity audit](docs/benchmarks/development332/PROOF.md)
-matched 7,754 bin values across all 370 trials.
+[Try a 13-point index scan](docs/scripts.md#joint-spectrum-fits) or
+[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development333/compare.html)
+to switch baselines and compare 4, 32 and 256 spectra offline.
+The [trial audit](docs/benchmarks/development333/PROOF.md) matched
+all 244 optimizer proposals and 976 observation records in one replay.
 
 ### Catalogs, exposure windows and transit predictions
 

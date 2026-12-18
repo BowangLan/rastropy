@@ -250,9 +250,12 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
         if show_saved and not note and m["ratio"] and m["ratio"] > 1:
             note = f"{100 * (1 - 1 / m['ratio']):.1f}% saved"
+        speed_y = 52 if methods else 45
+        if show_saved and not methods and not previous_label:
+            speed_y = 38  # Leave room for the saved time on two-bar rows.
         label(
             edge,
-            26 if mobile else (52 if methods else 45),
+            26 if mobile else speed_y,
             f"{m['ratio']:.2f}×" if m["ratio"] is not None else "—",
             18 if mobile else 23,
             "sub" if note and not note.endswith("% saved") else "",

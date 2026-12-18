@@ -110,9 +110,17 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [flux fitting replay](benchmarks/development332/README.md) supplies
+The [joint fit replay](benchmarks/development333/README.md) supplies
 the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
-Across eight hosts the full tutorial ran 8.233× as fast as stock
+The full tutorial ran 8.976× as fast as stock across eight hosts
+(95% interval 8.496–9.353×). Enabling joint fits gave another 1.102×
+relative to the previous settings on those hosts. The joint fit itself
+ran 6.360× as fast as stock. It and the separate 13-index scans
+carry no additional weight. Only the original four observations are
+independent. The larger scans repeat their responses.
+
+In the [flux fitting replay](benchmarks/development332/README.md)
+the full tutorial ran 8.233× as fast as stock
 (95% interval 8.033–8.628×) and 1.124× as fast as the prior scopes.
 Six fits and their plots ran 2.807× as fast as stock. They contribute
 to the full tutorial time and carry no additional weight.

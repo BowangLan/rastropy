@@ -1417,8 +1417,8 @@
       "population_weight": null,
       "scientific_execution": "All 107 statements with four H.E.S.S. observations, both flux estimates and 19 checkpoints. Eight four-configuration jobs with warmups.",
       "parity": "All 64 processes matched their own host's stock observations, including recorded state, aliases, warnings, plots and normalized files. Stock fits differ across CPUs. Full-state equivalence remains open.",
-      "native_dispatch": "The six fits used Rust for 364 flux evaluations per timed run. The first trial of each fit stayed in Gammapy. WStat, covariance and sensitivity routes were unchanged on each host.",
-      "end_to_end_speed": "Across eight hosts the complete flux fitting configuration measured 8.233× over stock and 1.124× over the previous scopes. The lower bound for the full tutorial was 8.033×.",
+      "native_dispatch": "Each of four observations kept its own response. The first four joint likelihoods used Gammapy. Subsequent eligible trials used Rust WStat and reused the shared spectrum integral on matching grids.",
+      "end_to_end_speed": "Across eight hosts the full tutorial with the joint fit measured 8.976× over stock and 1.102× over the previous scopes. Its lower bound was 8.496×.",
       "qualified_100x_vote": false,
       "sensitivity_replay": {
         "path": "docs/benchmarks/development292/README.md",
@@ -1810,6 +1810,147 @@
           1.1243511198294998,
           1.1195071865202713,
           1.1369051552048766
+        ],
+        "decision": "Faster",
+        "incremental": "Faster"
+      },
+      "joint_replay": {
+        "measurements": "docs/benchmarks/development333/digests.json",
+        "timed_commit": "4332bfde715c6d5a60ac89ecdae700ef7081ee0e",
+        "run": "50298607682",
+        "rounds": 8,
+        "full_state_proven": false,
+        "native": [
+          21940,
+          21940,
+          21940,
+          21940,
+          22636,
+          21940,
+          21940,
+          22636
+        ],
+        "reference": [
+          936,
+          936,
+          936,
+          936,
+          928,
+          936,
+          936,
+          928
+        ],
+        "shared": [
+          15072,
+          15072,
+          15072,
+          15072,
+          15129,
+          15072,
+          15072,
+          15129
+        ],
+        "delegated": [
+          5944,
+          5944,
+          5944,
+          5944,
+          6403,
+          5944,
+          5944,
+          6403
+        ],
+        "grid": [
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121
+        ],
+        "chi2": [
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117
+        ],
+        "profile": [
+          132,
+          132,
+          132,
+          132,
+          132,
+          132,
+          132,
+          132
+        ],
+        "distrib": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "joint": [
+          976,
+          976,
+          976,
+          976,
+          976,
+          976,
+          976,
+          976
+        ],
+        "integrals": [
+          630,
+          630,
+          630,
+          630,
+          630,
+          630,
+          630,
+          630
+        ],
+        "covariances": [
+          741,
+          741,
+          741,
+          741,
+          741,
+          741,
+          741,
+          741
+        ],
+        "median_seconds": {
+          "stock": 109.52967355,
+          "control": 111.0396110035,
+          "previous": 13.396151834,
+          "current": 12.2988267295
+        },
+        "control": [
+          0.992759639794513,
+          0.9799210367651073,
+          1.0020945656968097
+        ],
+        "stable": true,
+        "stock": [
+          8.976158062279044,
+          8.496157801826968,
+          9.352586468146223
+        ],
+        "extra": [
+          1.1024174826012059,
+          1.0864294721268215,
+          1.1183428423220207
         ],
         "decision": "Faster",
         "incremental": "Faster"

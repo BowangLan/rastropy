@@ -349,6 +349,36 @@ fit ends. The [Crab comparison](benchmarks/development332/README.md)
 times six fits and both plots. See the [limits](benchmarks/development332/PROOF.md)
 for the supported models and assumptions.
 
+### Joint spectrum fits
+
+The [example](../examples/gammapy_joint.py) scans the same 13 power-law
+indices for four simulated ON/OFF observations. Each has its own exposure,
+counts and mask. The script imports only NumPy and Gammapy. After the
+[release build above](#fitting-a-flux-point-spectrum), run the same file
+twice from the repository root.
+
+```sh
+consumer=docs/benchmarks/development292/consumer
+out=$(mktemp -d)
+uv run --locked --project "$consumer" --python 3.12.16 python examples/gammapy_joint.py > "$out/stock"
+PYTHONPATH="$PWD/src" uv run --locked --project "$consumer" --python 3.12.16 python -m rastropy \
+    --scope gammapy-shared-model --scope gammapy-joint --audit examples/gammapy_joint.py > "$out/scoped"
+cmp "$out/stock" "$out/scoped"
+```
+
+The audit on standard error distinguishes accelerated calls from fallback.
+On the pinned Linux build, Gammapy evaluated the first four likelihoods
+and Rust the remaining 48. Rastropy reused 36 integrals. The files include
+the statistic at every scan point and the restored parameter value.
+
+Use the same two scopes with the usual `Fit().run(datasets)` for a joint
+Minuit fit. Set `joint=True` on `accelerate_gammapy_fits` in Python.
+The launcher leaves the separate flux point option off. The
+[H.E.S.S. tutorial comparison](benchmarks/development333/README.md)
+also enables flux points and batched sensitivity. See the [input and
+state assumptions](benchmarks/development333/PROOF.md) before using
+the scopes in your own analysis.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570
