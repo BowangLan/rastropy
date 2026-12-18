@@ -199,64 +199,139 @@ struct Frame<'a> {
     w: usize,
 }
 
-impl Frame<'_> {
-    fn iteration(&mut self, work: &mut Scratch, first: bool, settings: &Settings) -> bool {
-        let w = self.w;
-        let h = self.image.len() / w;
-        let mut found = false;
-        for y in (0..h).step_by(TILE_H) {
-            let top = y.saturating_sub(HALO);
-            let end_y = (y + TILE_H).min(h);
-            let bottom = (end_y + HALO).min(h);
-            for x in (0..w).step_by(TILE_W) {
-                let left = x.saturating_sub(HALO);
-                let end_x = (x + TILE_W).min(w);
-                let right = (end_x + HALO).min(w);
-                // Only previously flagged pixels may have changed. A flag
-                // from this pass can cause extra work but never a false skip.
-                if !first
-                    && !(top..bottom)
-                        .any(|j| self.cosmic[j * w + left..j * w + right].contains(&true))
-                {
-                    continue;
-                }
-                work.image.clear();
-                work.variance.clear();
-                work.good.clear();
-                for j in top..bottom {
-                    let row = j * w + left..j * w + right;
-                    work.image.extend_from_slice(&self.image[row.clone()]);
-                    work.variance.extend_from_slice(&self.variance[row.clone()]);
-                    work.good.extend(self.bad[row].iter().map(|&p| 1 - p));
-                }
-                let stride = right - left;
-                work.detect(stride, settings);
-                for j in y..end_y {
-                    let start = (j - top) * stride + x - left;
-                    let flags = &work.candidate[start..start + end_x - x];
-                    if flags.contains(&1) {
-                        found = true;
-                        for (p, &c) in self.cosmic[j * w + x..j * w + end_x].iter_mut().zip(flags) {
-                            *p |= c == 1;
-                        }
-                    }
-                }
+// A new exclusion can change a 5x5 repair up to two pixels away. The
+// resulting change to either plane can affect detection another HALO away.
+// Include *all* current detections, even repeated hits on pixels already
+// in the cumulative mask. The reference keeps iterating while any such hit remains.
+const REVISIT: usize = 2 + HALO;
+const CELL_W: usize = 128;
+const CELL_H: usize = 48;
+
+#[derive(Clone, Copy, Default, Debug)]
+struct Rect {
+    x: usize,
+    y: usize,
+    right: usize,
+    bottom: usize,
+}
+
+impl Rect {
+    fn expand(self, radius: usize, w: usize, h: usize) -> Self {
+        Self {
+            x: self.x.saturating_sub(radius),
+            y: self.y.saturating_sub(radius),
+            right: (self.right + radius).min(w),
+            bottom: (self.bottom + radius).min(h),
+        }
+    }
+}
+
+struct Regions {
+    cells: Vec<Rect>,
+    w: usize,
+    h: usize,
+}
+
+impl Regions {
+    fn new(w: usize, h: usize) -> Self {
+        let count = w.div_ceil(CELL_W) * h.div_ceil(CELL_H);
+        Self {
+            cells: vec![Rect::default(); count],
+            w,
+            h,
+        }
+    }
+
+    // Clip each affected strip to disjoint cells. One enclosing rectangle
+    // per cell bounds both scratch space and bookkeeping on crowded frames.
+    fn include(&mut self, strip: Rect) {
+        let area = strip.expand(REVISIT, self.w, self.h);
+        for row in area.y / CELL_H..area.bottom.div_ceil(CELL_H) {
+            for col in area.x / CELL_W..area.right.div_ceil(CELL_W) {
+                let b = &mut self.cells[row * self.w.div_ceil(CELL_W) + col];
+                let x = area.x.max(col * CELL_W);
+                let y = area.y.max(row * CELL_H);
+                b.x = if b.right == 0 { x } else { b.x.min(x) };
+                b.y = if b.bottom == 0 { y } else { b.y.min(y) };
+                b.right = b.right.max(area.right.min((col + 1) * CELL_W));
+                b.bottom = b.bottom.max(area.bottom.min((row + 1) * CELL_H));
             }
         }
-        found
+    }
+
+    fn active(&self) -> impl Iterator<Item = Rect> + '_ {
+        self.cells.iter().copied().filter(|b| b.right != 0)
+    }
+}
+
+impl Frame<'_> {
+    fn tile(&mut self, area: Rect, work: &mut Scratch, settings: &Settings, next: &mut Regions) {
+        let w = self.w;
+        let input = area.expand(HALO, w, self.image.len() / w);
+        work.image.clear();
+        work.variance.clear();
+        work.good.clear();
+        for j in input.y..input.bottom {
+            let row = j * w + input.x..j * w + input.right;
+            work.image.extend_from_slice(&self.image[row.clone()]);
+            work.variance.extend_from_slice(&self.variance[row.clone()]);
+            work.good.extend(self.bad[row].iter().map(|&p| 1 - p));
+        }
+        let stride = input.right - input.x;
+        work.detect(stride, settings);
+        for y in area.y..area.bottom {
+            let start = (y - input.y) * stride + area.x - input.x;
+            let flags = &work.candidate[start..start + area.right - area.x];
+            if !flags.contains(&1) {
+                continue;
+            }
+            let lo = flags.iter().position(|&v| v == 1).unwrap();
+            let hi = flags.iter().rposition(|&v| v == 1).unwrap() + 1;
+            let x = area.x + lo;
+            let right = area.x + hi;
+            for (p, &c) in self.cosmic[y * w + x..y * w + right]
+                .iter_mut()
+                .zip(&flags[lo..hi])
+            {
+                *p |= c == 1;
+            }
+            next.include(Rect {
+                x,
+                y,
+                right,
+                bottom: y + 1,
+            });
+        }
+    }
+
+    fn full_pass(&mut self, work: &mut Scratch, settings: &Settings, next: &mut Regions) {
+        let w = self.w;
+        let h = self.image.len() / w;
+        for y in (0..h).step_by(TILE_H) {
+            for x in (0..w).step_by(TILE_W) {
+                let area = Rect {
+                    x,
+                    y,
+                    right: (x + TILE_W).min(w),
+                    bottom: (y + TILE_H).min(h),
+                };
+                self.tile(area, work, settings, next);
+            }
+        }
     }
 
     // Both channels use the same survivors, in row-major order. No write
     // can affect another sum because every written location is excluded.
     fn repair(
         &mut self,
+        area: Rect,
         background: &mut Option<(f32, f32)>,
         sky: &impl Fn(&[u8]) -> (f32, f32),
     ) -> Option<()> {
         let w = self.w;
         let h = self.image.len() / w;
-        for y in 2..h - 2 {
-            for x in 2..w - 2 {
+        for y in area.y.max(2)..area.bottom.min(h - 2) {
+            for x in area.x.max(2)..area.right.min(w - 2) {
                 let i = y * w + x;
                 if !self.cosmic[i] {
                     continue;
@@ -326,11 +401,25 @@ fn detect<T: Copy>(
         let x = *good.select_nth_unstable_by(rank, f32::total_cmp).1;
         (x, x + settings.variance)
     };
+    let mut active = Regions::new(frame.w, frame.image.len() / frame.w);
+    let mut next = Regions::new(active.w, active.h);
     for i in 0..settings.iterations {
-        if !frame.iteration(&mut work, i == 0, settings) {
+        if i == 0 {
+            frame.full_pass(&mut work, settings, &mut next);
+        } else {
+            for area in active.active() {
+                frame.tile(area, &mut work, settings, &mut next);
+            }
+        }
+        if next.active().next().is_none() {
             return Some(i + 1);
         }
-        frame.repair(&mut background, &sky)?;
+        // The entire mask must be updated before the first repair.
+        for area in next.active() {
+            frame.repair(area, &mut background, &sky)?;
+        }
+        std::mem::swap(&mut active, &mut next);
+        next.cells.fill(Rect::default());
     }
     Some(settings.iterations)
 }
@@ -437,6 +526,125 @@ pub fn lacosmic<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_revisit_square_is_covered_once() {
+        let (w, h) = (2 * CELL_W + 1, 2 * CELL_H + 1);
+        // Exhaust each offset around the first cell corner and clipped image edges.
+        for x in [0, 1, CELL_W - 1, CELL_W, CELL_W + 1, w - 2, w - 1] {
+            for y in [0, 1, CELL_H - 1, CELL_H, CELL_H + 1, h - 2, h - 1] {
+                let mut grid = Regions::new(w, h);
+                grid.include(Rect {
+                    x,
+                    y,
+                    right: x + 1,
+                    bottom: y + 1,
+                });
+                let mut seen = vec![false; w * h];
+                for b in grid.active() {
+                    assert!(b.x < b.right && b.right <= w && b.y < b.bottom && b.bottom <= h);
+                    for j in b.y..b.bottom {
+                        for k in b.x..b.right {
+                            assert!(!std::mem::replace(&mut seen[j * w + k], true));
+                        }
+                    }
+                }
+                for (i, hit) in seen.iter().enumerate() {
+                    assert_eq!(*hit, (i % w).abs_diff(x) <= 10 && (i / w).abs_diff(y) <= 10);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_rounds_match_a_full_scan_after_each_repair() {
+        let (w, h) = (391, 157);
+        let settings = Settings {
+            high: 4.5,
+            low: 1.35,
+            contrast: 5.,
+            saturation: 65536.,
+            variance: 25.,
+            iterations: 16,
+        };
+        let mut data = vec![300.; w * h];
+        for &(y, x) in &[
+            (1, 0),
+            (47, 127),
+            (48, 128),
+            (95, 257),
+            (145, 380),
+            (155, 389),
+        ] {
+            data[y * w + x] = 20103.;
+            data[y * w + x + 1] = 1357.;
+            data[(y + 1) * w + x] = 4349.;
+        }
+        // A broad plateau with a brighter center produces repeated detections.
+        for y in 93..=99 {
+            data[y * w + 125..y * w + 132].fill(29000.);
+        }
+        data[96 * w + 128] = 55000.;
+        let mut image = data.clone();
+        let mut flags = vec![false; w * h];
+        let mut expected = Frame {
+            image: &mut image,
+            w,
+            variance: data.iter().map(|x| x + 25.).collect(),
+            bad: vec![0; w * h],
+            cosmic: &mut flags,
+        };
+        let mut actual_image = data.clone();
+        let mut actual_flags = vec![false; w * h];
+        let mut actual = Frame {
+            image: &mut actual_image,
+            w,
+            variance: expected.variance.clone(),
+            bad: expected.bad.clone(),
+            cosmic: &mut actual_flags,
+        };
+        let mut work = Scratch::default();
+        let mut active = Regions::new(w, h);
+        let full = Rect {
+            x: 0,
+            y: 0,
+            right: w,
+            bottom: h,
+        };
+        let sky = |_: &[u8]| (300., 325.);
+        for i in 0..settings.iterations {
+            let mut next = Regions::new(w, h);
+            let mut all = Regions::new(w, h);
+            expected.tile(full, &mut work, &settings, &mut all);
+            if i == 0 {
+                actual.full_pass(&mut work, &settings, &mut next);
+            } else {
+                let area = active
+                    .active()
+                    .map(|b| (b.right - b.x) * (b.bottom - b.y))
+                    .sum::<usize>();
+                assert!(area > 0 && area < w * h / 2, "expected a sparse pass");
+                for b in active.active() {
+                    actual.tile(b, &mut work, &settings, &mut next);
+                }
+            }
+            assert_eq!(expected.cosmic, actual.cosmic);
+            assert_eq!(next.active().count() > 0, all.active().count() > 0);
+            expected.repair(full, &mut None, &sky).unwrap();
+            for b in next.active() {
+                actual.repair(b, &mut None, &sky).unwrap();
+            }
+            for (a, b) in expected
+                .image
+                .iter()
+                .zip(actual.image.iter())
+                .chain(expected.variance.iter().zip(&actual.variance))
+            {
+                assert_eq!(a.to_bits(), b.to_bits(), "iteration {i}");
+            }
+            active = next;
+        }
+    }
 
     #[test]
     fn expanded_grid_and_rebin() {

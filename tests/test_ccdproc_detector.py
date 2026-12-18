@@ -307,3 +307,41 @@ def test_upstream_injected_stars_and_cosmic_rays():
     assert scope.detectors == 1
     assert mask.tobytes() == injected.tobytes()
     assert state((mask, image)) == state(truth)
+
+
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+@pytest.mark.parametrize("persistent", [True, False])
+def test_sparse_revisits_match_each_reference_iteration(dtype, persistent):
+    # Saturated, masked and surviving hits cross 128 x 48 revisit cells,
+    # initial tile seams, and a one-pixel last cell on both axes.
+    x = np.full((193, 385), 300.0, dtype)
+    mask = np.zeros(x.shape, bool)
+    for y, j in [(47, 127), (48, 131), (95, 255), (96, 256), (182, 374)]:
+        x[y, j : j + 2] = (20103, 1357)
+        x[y + 1, j] = 4349
+    x[143:147, 127:132] = 90000
+    mask[47, 126] = True
+    x[1, 0] = x[-1, -1] = 18274
+    radius = 3 if persistent else 2
+    x[96 - radius : 97 + radius, 128 - radius : 129 + radius] = 29000
+    x[96, 128] = 55000
+    x.flags.writeable = mask.flags.writeable = False
+    before = state((x, mask))
+    # Count passes from stock's own per-iteration diagnostics. Verbose
+    # printing itself is unsupported by the accelerated route.
+    stream = io.StringIO()
+    with contextlib.redirect_stdout(stream):
+        original(x, niter=16, inmask=mask, verbose=True)
+    passes = stream.getvalue().count("Iteration ")
+    assert 1 < passes <= 16
+    if persistent:
+        assert passes == 16
+    else:
+        assert passes < 16
+    for n in sorted({1, 2, 3, passes, 16}):
+        expected = observe(original, x, niter=n, inmask=mask)
+        with rt.accelerate_ccdproc(fused_lacosmic=True) as run:
+            result = observe(ac.detect_cosmics, x, niter=n, inmask=mask)
+        assert result == expected and before == state((x, mask))
+        assert run.detectors == 1 and run.detector_iterations == min(passes, n)
+        assert run.restored and ac.detect_cosmics is original
