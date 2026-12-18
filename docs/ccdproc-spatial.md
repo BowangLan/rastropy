@@ -35,6 +35,60 @@ zero sends the whole filter invocation to the original utility. This
 rule applies to intermediate planes. Input CCDData can have a different
 dtype. See [assumptions and validation](benchmarks/development325/PROOF.md).
 
+## Tiled detector
+
+To run the entire detector in Rust for larger images, set
+`fused_lacosmic=True`. The existing scope without this option is still
+the default. In the [paired guide comparison](benchmarks/development326/REPORT.md)
+the default finished sooner on the 100 × 232 example. The new option
+benefited the larger Palomar images.
+
+```python
+import ccdproc
+import rastropy
+
+with rastropy.accelerate_ccdproc(fused_lacosmic=True) as run:
+    result = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+print(run.detectors, run.detector_iterations, run.separable_medians)
+```
+
+Every successful fused call increments `detectors` once and adds its
+actual iteration count to `detector_iterations`. The separate filter
+counter only counts individual calls outside fusion. CCDProc retains
+its normal input checks, units, gain handling, uncertainty, metadata
+and mask merge behavior.
+
+The option requires `lacosmic=True` and checks a third extension hash
+for Astro-SCRAPPY's image utilities in the same locked environment.
+During the scope, the public `astroscrappy.detect_cosmics` binding is
+also wrapped. Previously imported CCDProc functions still find it.
+Previously imported detector aliases and direct imports from the
+compiled submodule keep the original loop and can use individual
+Rust filters. A disabled backend runs the original paths.
+
+* Use a plain aligned C-contiguous native float32 or float64 image,
+  with at least nine rows and columns, 256 to 16,777,216 pixels,
+  and at most 65,536 columns. A mask can be absent or a matching
+  contiguous bool or uint8 array with bytes 0 and 1.
+* The detector accepts separable medians, `fsmode="median"`,
+  `cleantype="meanmask"`, 1 to 16 iterations, no background or
+  variance plane, no explicit PSF, and no verbose logging. The
+  [adapter](../src/rastropy/_lacosmic.py) also validates unused PSF
+  arguments, parameter types, NumPy error settings and bindings.
+* At the detector boundary the gain range is 1/256 to 1,024. Read
+  noise is at most 65,536. Detection parameters must be finite and
+  nonnegative, at most 10¹⁰, and at least 2⁻¹⁶ when nonzero. Raw
+  magnitudes must be zero or between 2⁻²⁴ and 2²⁵. Scaled and repaired
+  intensities and variances must be zero or have magnitude between
+  2⁻²⁴ and 2³⁸. Negative zero is excluded. At least one pixel must
+  survive the bad-pixel and saturation masks. Unsupported inputs
+  delegate to the original detector, which can still use the separate
+  median hooks. Avoid fully masked images because the reference sky
+  selection requires a nonempty population.
+
+See [derivations and open questions](benchmarks/development326/PROOF.md)
+and the [recorded workloads](benchmarks/development326/README.md).
+
 ## Estimating detector noise
 
 Use [create_deviation](https://docs.astropy.org/projects/ccdproc/en/latest/api/ccdproc.create_deviation.html)

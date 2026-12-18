@@ -337,6 +337,13 @@ The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
 the same sources, data cuts and one-way selection. It separately checks
 cached and uncached matching and has the same zero additional weight.
 
+The [tiled detector replay](benchmarks/development326/REPORT.md)
+adds an optional detector to the same 31 statements. It ran 5.574×
+as fast as stock (5.509–5.638) and 0.948× as fast as the default
+configuration (0.937–0.967). The project table retains the default
+measurement. Both runs are below 100×. The larger Palomar images
+exercise the detector alone and have no separate vote.
+
 The [CCDProc cosmic-ray study](benchmarks/development325/README.md)
 replays all 31 statements with the same observer. All 62 recorded
 outputs matched within the host. Across 32 rounds, the full guide

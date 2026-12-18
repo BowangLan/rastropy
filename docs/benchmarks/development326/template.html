@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDProc and Rastropy on the same images</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --text:var(--foreground,light-dark(#142537,#ecf1fb));
+ --faint:var(--muted-foreground,light-dark(#50647a,#adbed0));
+ --rule:var(--border,light-dark(#d6dee7,#394959));
+ --tint:var(--secondary,light-dark(#ebf1fa,#242f3e));
+ --old:var(--chart-2,light-dark(#476890,#a6c7ef));
+ --new:var(--chart-1,light-dark(#b2204a,#fd90ac));
+ --mid:var(--chart-3,light-dark(#097565,#55d4b9));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--text);font:14px/1.45 var(--font-sans,system-ui,sans-serif);
+ font-variant-numeric:tabular-nums;max-width:820px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{cursor:pointer;padding:7px 2px;font:inherit;font-size:13px;color:inherit;
+ border:1px solid var(--rule);border-radius:var(--radius,7px);background:transparent}
+button[aria-pressed="true"]{font-weight:650;background:var(--tint);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--mid));outline-offset:1px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+b{font-size:16px} strong{font-size:26px;letter-spacing:-.7px;white-space:nowrap}
+small{display:block;font-size:12px;color:var(--faint)}
+.row{display:grid;grid-template-columns:154px minmax(40px,1fr) 99px;
+ align-items:center;gap:10px;height:39px;border-top:1px solid var(--rule)}
+.row span:last-child{text-align:right;font-weight:550}
+.bar{height:12px;background:var(--tint);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:12px;min-width:2px;border-radius:3px}
+#compare{font-size:13px;line-height:1.45;padding:12px 0 6px;border-top:1px solid var(--rule)}
+#ci{line-height:1.5}
+@media(max-width:500px){
+ nav{grid-template-columns:1fr 1fr} .row{font-size:13px;height:45px;
+ grid-template-columns:122px minmax(35px,1fr) 80px;gap:6px}
+ b{font-size:14px}strong{font-size:22px}header{margin:12px 0}
+}
+</style></head><body><main>
+<nav aria-label="Choose a workload">
+<button data-key="medium" aria-pressed="false">512 × 544</button>
+<button data-key="large" aria-pressed="false">1,536 × 1,568</button>
+<button data-key="super" aria-pressed="true">Full frame</button>
+<button data-key="guide" aria-pressed="false">Reduction guide</button>
+</nav>
+<section aria-live="polite">
+<header><div><b id="task"></b><small id="context"></small></div>
+<div style="text-align:right"><strong id="gain"></strong><small>vs. stock</small></div></header>
+<div id="plotted"></div><div id="compare"></div><small id="ci"></small>
+</section></main>
+<script>
+const data = RECORDS;
+const el = id => document.getElementById(id);
+function show(key){
+ const d=data[key], guide=key==="guide";
+ for (const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ el("task").textContent=guide?"CCDProc reduction guide":"Palomar cosmic-ray cleaning";
+ el("context").textContent=d.title+" · "+d.rounds+" paired rounds on one CPU";
+ const ratio=d.pairs[0], change=d.pairs[1];
+ el("gain").textContent=d.stable?ratio.ratio.toFixed(2)+"×":"—";
+ const max=Math.max(...["stock","previous","current"].map(k=>d.seconds[k]));
+ const time=s=>max>=1?s.toFixed(3)+" s":(s*1000).toFixed(2)+" ms";
+ const items=[["stock","Stock CCDProc","old"],["previous","Rastropy default","mid"],["current","Rastropy fused","new"]];
+ el("plotted").innerHTML=items.map(([k,label,color])=>`<div class="row"><span>${label}</span>
+  <span class="bar" aria-hidden="true"><i style="background:var(--${color});width:${100*d.seconds[k]/max}%"></i></span>
+  <span>${time(d.seconds[k])}</span></div>`).join("");
+ const interval=p=>p.low.toFixed(2)+"–"+p.high.toFixed(2)+"×";
+ el("compare").textContent=!d.stable?"Repeat timings were unstable. Speedups withheld.":
+    change.high<1?"Fusion took "+((1/change.ratio-1)*100).toFixed(1)+"% longer than the default on the small guide image.":
+    "Fusion ran "+change.ratio.toFixed(2)+"× as fast as the default. Both returned the same mask and cleaned pixels as stock.";
+ el("ci").textContent="Median elapsed time · shorter is faster."+(d.stable?
+   " Paired 95% intervals for stock / fused "+interval(ratio)+" and default / fused "+interval(change)+".":"");
+}
+for(const b of document.querySelectorAll("button")) b.onclick=()=>show(b.dataset.key);
+show("super");
+</script></body></html>

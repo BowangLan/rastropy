@@ -148,11 +148,13 @@ jobs:
       - name: Verify CCDProc guide, Palomar outputs and charts
         if: matrix.python == '3.12'
         run: |
-          study=docs/benchmarks/development325
           export PYTHONPATH="$PWD/src:$PWD"
-          uv run --locked --no-sync ruff check scripts/ccd_charts.py "$study"/*.py
-          uv run --locked --no-sync python -B "$study/verify.py"
-          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          for study in docs/benchmarks/development{325,326}; do
+            uv run --locked --no-sync ruff check scripts/ccd_charts.py "$study"/*.py
+            uv run --locked --no-sync python -B "$study/verify.py"
+            uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          done
+          uv run --locked --no-sync python -B docs/benchmarks/development326/panel.py | cmp - docs/benchmarks/development326/compare.html
           uv run --locked --no-sync python -B -m scripts.ccd_charts --check
       - name: Verify the ten project charts and CCD uncertainty measurements
         if: matrix.python == '3.12'
@@ -658,13 +660,14 @@ jobs:
           consumer=docs/benchmarks/development267/consumer
           uv sync --locked --project "$consumer" --python 3.12
           export PYTHONPATH="$PWD/src:$PWD"
+          export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
           uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -m pytest -q --tb=short tests/test_ccdproc_*.py
           study=docs/benchmarks/development325
           uv run --locked --no-sync --project "$consumer" python -B "$study/prove.py"
-          export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
           for arm in stock rust; do
             uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B "$study/upstream.py" "$arm" ccdproc
           done
+          uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B docs/benchmarks/development326/upstream.py rust ccdproc
       - name: Check CCD noise boundaries, mask lemmas and detector reductions
         if: matrix.python == '3.12'
         run: |

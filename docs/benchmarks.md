@@ -401,6 +401,13 @@ memory layout and fidelity limits.
 
 ## Spatial medians and cosmic rays
 
+The [tiled detector study](benchmarks/development326/README.md) uses
+the same exposure, reference package and reduction guide. Its
+[time and memory tables](benchmarks/development326/REPORT.md) compare
+stock CCDProc and both Rastropy configurations on each host. The
+[detector contract](ccdproc-spatial.md#tiled-detector) describes the
+optional argument and its fallback behavior.
+
 The [L.A.Cosmic comparison](benchmarks/development325/README.md) separates
 the full CCDProc guide, the public cleaning call and one internal median.
 All three Palomar sizes use the same pinned exposure. The [report](benchmarks/development325/REPORT.md)

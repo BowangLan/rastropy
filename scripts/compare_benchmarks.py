@@ -216,6 +216,25 @@ def position_rows():
 
 
 def ccd_rows():
+    for label, detail, m in ccd_measurements("fused"):
+        guide = label == "Full CCDProc guide"
+        description = (
+            "Both Rastropy runs also use accelerate_uncertainties(). "
+            "The Projects tab uses the default configuration from a different run."
+            if guide
+            else "All four iterations, mask expansion and repair run in Rust. "
+            "The exposure is in memory before timing."
+        )
+        info = (
+            f"<p>{description} With fusion off, the same build took {m['previous']:,.3f} ms. "
+            f"{m['rounds']} paired rounds."
+        )
+        if m["stable"]:
+            ratio, lo, hi = m["change"]
+            info += f" Default / fused {ratio:.3f}× [{lo:.3f}, {hi:.3f}]."
+            if hi < 1:
+                info += " The default was faster."
+        yield item(label, detail, m, info + "</p>", 326, method=not guide)
     for case in ("clean", "filter7"):
         method = case == "clean"
         note = (
@@ -290,8 +309,8 @@ def render():
         panel(
             "ccd",
             "CCDProc and Astro-SCRAPPY",
-            "The first three rows measure cosmic-ray cleaning. The last three isolate one "
-            "filter on the same Palomar images. Open a row for the comparison with filters off.",
+            "The first four rows use detector fusion. Open a row for the default time on the "
+            "same host. The remaining rows come from an earlier study of median filters.",
             ccd_rows(),
         ),
     ]

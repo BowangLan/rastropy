@@ -187,7 +187,13 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         svg.append(f'<path d="M{margin} 0H{edge}" class="rule"/>')
         if methods:
             label(margin, 23 if mobile else 27, name, 15 if mobile else 18, bold=True)
-            label(margin, 44 if mobile else 51, m["scope"] + "()", 14 if mobile else 16, "scoped")
+            label(
+                margin,
+                44 if mobile else 51,
+                m.get("scope_label", m["scope"] + "()"),
+                14 if mobile else 16,
+                "scoped",
+            )
             label(margin, 65 if mobile else 74, detail, 14 if mobile else 16, "sub")
         else:
             label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)

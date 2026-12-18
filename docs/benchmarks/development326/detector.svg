@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="433" viewBox="0 0 900 433" font-family="Arial, sans-serif" role="img">
+<title>Tiled cosmic-ray detection · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">Tiled cosmic-ray detection</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">cosmicray_lacosmic</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">fused_lacosmic=True</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">Palomar · 512 × 544</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">34.62×</text>
+<text x="324" y="40" class="stock" font-size="17" font-weight="normal" text-anchor="start">CCDProc</text>
+<rect x="416" y="28" width="220.000" height="13" class="stock"/>
+<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">404.753 ms</text>
+<text x="324" y="65" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="53" width="6.353" height="13" class="scoped"/>
+<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">11.688 ms</text>
+</g>
+<g transform="translate(0 140)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">cosmicray_lacosmic</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">fused_lacosmic=True</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">Palomar · 1,536 × 1,568</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">33.27×</text>
+<text x="324" y="40" class="stock" font-size="17" font-weight="normal" text-anchor="start">CCDProc</text>
+<rect x="416" y="28" width="220.000" height="13" class="stock"/>
+<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">4,048.895 ms</text>
+<text x="324" y="65" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="53" width="6.615" height="13" class="scoped"/>
+<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">121.739 ms</text>
+</g>
+<g transform="translate(0 235)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">cosmicray_lacosmic</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">fused_lacosmic=True</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">Palomar · 4,128 × 2,080</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">34.82×</text>
+<text x="324" y="40" class="stock" font-size="17" font-weight="normal" text-anchor="start">CCDProc</text>
+<rect x="416" y="28" width="220.000" height="13" class="stock"/>
+<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">12.959 s</text>
+<text x="324" y="65" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="53" width="6.319" height="13" class="scoped"/>
+<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">0.372 s</text>
+</g>
+<g transform="translate(0 330)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">Full CCDProc guide</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">fused_lacosmic=True</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">31 statements · 100 × 232</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">5.57×</text>
+<text x="324" y="40" class="stock" font-size="17" font-weight="normal" text-anchor="start">CCDProc</text>
+<rect x="416" y="28" width="220.000" height="13" class="stock"/>
+<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">107.508 ms</text>
+<text x="324" y="65" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="53" width="39.351" height="13" class="scoped"/>
+<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">19.230 ms</text>
+</g>
+</svg>

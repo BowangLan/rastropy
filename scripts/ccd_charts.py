@@ -10,17 +10,20 @@ import numpy as np
 from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
 
 HERE = STUDIES / "development325"
+FUSED = STUDIES / "development326"
 SIZES = {"medium": "512 × 544", "large": "1,536 × 1,568", "super": "4,128 × 2,080"}
-ROUNDS = {"medium": 16, "large": 12, "super": 8}
+ROUNDS = {"guide": 32, "medium": 16, "large": 12, "super": 8}
 SEED = 2842026
 CALL = "ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)"
 SCOPE = "accelerate_ccdproc"
 
 
-def measure(doc, case):
+def measure(doc, case, *, fused=False):
     tier = doc["tier"]
     rounds = doc["samples"]
-    n = 1 if case == "clean" else {"medium": 5, "large": 3, "super": 1}[tier]
+    n = 3 if case == "reduction" else 1
+    if case == "filter7":
+        n = {"medium": 5, "large": 3, "super": 1}[tier]
     count = 17 if case == "clean" else 1
     if len(rounds) != ROUNDS[tier]:
         raise ValueError("Incomplete detector run")
@@ -30,6 +33,11 @@ def measure(doc, case):
         for row in rounds:
             group = row["arms"][arm][case]
             token = count if arm == "current" else 0 if arm == "previous" else None
+            if fused:
+                token = {
+                    "current": [1, 1 if tier == "guide" else 4, 0],
+                    "previous": [0, 0, 5 if tier == "guide" else 17],
+                }.get(arm)
             if len(group) != n or any(x["route"] != token or x["wall"] <= 0 for x in group):
                 raise ValueError("Changed detector dispatch or batch")
             values.append(mean(x["wall"] for x in group))
@@ -38,12 +46,32 @@ def measure(doc, case):
     stock, repeat, previous, current = map(times, ("stock", "control", "previous", "current"))
     m = summarize(stock, current, repeat, SEED)
     m.update(scope=SCOPE, call=CALL, rounds=len(rounds), previous=float(np.median(previous)) / 1e6)
+    if fused:
+        m.update(arguments="fused_lacosmic=True", scope_label="fused_lacosmic=True")
+        # A separate paired estimate for the incremental change.
+        change = summarize(previous, current, previous, SEED)
+        m["change"] = (change["ratio"], change["low"], change["high"])
     if not m["stable"]:
         m.update(note="Noisy repeat", ratio=None)
     return m
 
 
 def rows(case):
+    if case == "fused":
+        for tier, shape in SIZES.items():
+            doc = json.loads((FUSED / f"{tier}.json").read_bytes())
+            if doc["tier"] != tier:
+                raise ValueError("Wrong detector input")
+            yield "cosmicray_lacosmic", f"Palomar · {shape}", measure(doc, "clean", fused=True)
+        guide = json.loads((FUSED / "guide.json").read_bytes())
+        if guide["tier"] != "guide":
+            raise ValueError("Wrong guide input")
+        yield (
+            "Full CCDProc guide",
+            "31 statements · 100 × 232",
+            measure(guide, "reduction", fused=True),
+        )
+        return
     label = "cosmicray_lacosmic" if case == "clean" else "Internal median · 7 pixels"
     for tier, shape in SIZES.items():
         doc = json.loads((HERE / f"{tier}.json").read_bytes())
@@ -57,30 +85,33 @@ def main():
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
     for case, name, title in (
+        ("fused", "detector", "Tiled cosmic-ray detection"),
         ("clean", "palomar", "Cosmic-ray cleaning"),
         ("filter7", "median", "Separable median"),
     ):
+        folder = FUSED if case == "fused" else HERE
         points = list(rows(case))
         for mobile in (False, True):
-            path = HERE / (name + ("-mobile" if mobile else "") + ".svg")
-            stock = "CCDProc" if case == "clean" else "Original"
+            path = folder / (name + ("-mobile" if mobile else "") + ".svg")
+            stock = "CCDProc" if case != "filter7" else "Original"
             content = chart(title, points, mobile, stock_label=stock).encode()
             if not check:
                 path.write_bytes(content)
             elif path.read_bytes() != content:
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            for folder in [HERE, ROOT] if case == "clean" else [HERE]:
-                page = (folder / "README.md").read_text()
+            for page_dir in [folder, ROOT] if case == "fused" else [folder]:
+                page = (page_dir / "README.md").read_text()
                 alt = re.search(rf'src="[^"]*{name}\.svg" alt="([^"]+)"', page)
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
                 if (
                     not alt
                     or SCOPE not in alt[1]
+                    or (case == "fused" and "fused_lacosmic=True" not in alt[1])
                     or re.findall(r"[\d.]+×", alt[1]) != ratios
                     or f"{name}-mobile.svg" not in page
                 ):
-                    raise SystemExit(f"Check {name} chart description in {folder}")
+                    raise SystemExit(f"Check {name} chart description in {page_dir}")
 
 
 if __name__ == "__main__":

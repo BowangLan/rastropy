@@ -10,7 +10,7 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 55 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 59 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Search across all tabs by method,
 scope, survey or project. Select **Show time saved** to switch
 from speedup to the percentage of runtime saved. Open any row for the
@@ -198,9 +198,10 @@ See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs
 
 ## How fast is cosmic-ray removal?
 
-The full 8.59-million-pixel frame took **14.51 s with CCDProc** and
-**2.58 s with Rastropy** on one CPU. Both runs started with the same
-Palomar image in memory and returned identical cleaned pixels and masks.
+The full Palomar frame took **12.96 s with CCDProc**, **1.68 s with
+Rastropy's default filters** and **0.37 s with the optional Rust
+detector**. All three used the same 8.59 million pixels in memory on
+one CPU and returned identical cleaned pixels and masks.
 
 ```python
 import ccdproc
@@ -208,19 +209,23 @@ import rastropy
 
 # ccd is an Astropy CCDData image in ADU. Settings are for this exposure.
 original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
-with rastropy.accelerate_ccdproc():
+with rastropy.accelerate_ccdproc(fused_lacosmic=True):
     accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
 ```
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development325/palomar-mobile.svg">
-  <img src="docs/benchmarks/development325/palomar.svg" alt="CCDProc cosmic-ray cleaning with accelerate_ccdproc compared to stock on Palomar regions of 512 by 544, 1,536 by 1,568 and 4,128 by 2,080 pixels. Speedups in that order were 7.96×, 7.97× and 5.63×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development326/detector-mobile.svg">
+  <img src="docs/benchmarks/development326/detector.svg" alt="CCDProc versus accelerate_ccdproc with fused_lacosmic=True. Cosmic-ray cleaning ran 34.62× as fast on 512 by 544 pixels, 33.27× on 1,536 by 1,568 and 34.82× on the full Palomar frame. The complete reduction guide ran 5.57× as fast as stock.">
 </picture>
 
-Rust computes 17 median filters per image. Astro-SCRAPPY still detects
-cosmic rays and repairs the affected pixels. The [full CCDProc guide](docs/benchmarks/development325/README.md)
-also includes calibration and uncertainty propagation. It took **90.47 ms
-with stock packages and 13.23 ms with Rastropy**, a **6.83×** speedup.
+The optional detector computes the Laplacian without allocating the
+enlarged images. Peak memory fell from 691.5 to 377.5 MiB on the full
+frame. On the small guide image, **the default was faster**. The 31
+statements took 18.41 ms with the default and 19.23 ms with fusion on
+that host. The [ten-project chart](#how-fast-are-the-ten-projects)
+uses the [earlier default run](docs/benchmarks/development325/README.md).
+See the [three-way comparison](docs/benchmarks/development326/README.md)
+and [supported detector settings](docs/ccdproc-spatial.md#tiled-detector).
 
 ## How fast is a variability search?
 

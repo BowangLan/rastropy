@@ -1147,9 +1147,91 @@ with rastropy.accelerate_angle_parsing():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="ccd">
-<p class="hint">The first three rows measure cosmic-ray cleaning. The last three isolate one filter on the same Palomar images. Open a row for the comparison with filters off.</p>
+<p class="hint">The first four rows use detector fusion. Open a row for the default time on the same host. The remaining rows come from an earlier study of median filters.</p>
 <div class="cols"><span>CCDProc and Astro-SCRAPPY</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc(fused_lacosmic=True)</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.88776%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>404.753 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>11.688 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.1%">34.62×</strong><small><span data-saved="97.1% to 97.1%">34.44–34.82×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All four iterations, mask expansion and repair run in Rust. The exposure is in memory before timing. With fusion off, the same build took 50.945 ms. 16 paired rounds. Default / fused 4.376× [4.318, 4.425].</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc(fused_lacosmic=True):
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 34.624× · 95% interval [34.436, 34.816] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development326/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc(fused_lacosmic=True)</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.00672%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,048.895 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>121.739 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.0%">33.27×</strong><small><span data-saved="96.9% to 97.0%">32.70–33.50×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All four iterations, mask expansion and repair run in Rust. The exposure is in memory before timing. With fusion off, the same build took 548.208 ms. 12 paired rounds. Default / fused 4.507× [4.482, 4.523].</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc(fused_lacosmic=True):
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 33.274× · 95% interval [32.697, 33.504] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development326/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc(fused_lacosmic=True)</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.87244%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.959 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.372 s</span>
+</span>
+<span class="gain"><strong data-saved="97.1%">34.82×</strong><small><span data-saved="97.1% to 97.2%">34.30–35.49×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All four iterations, mask expansion and repair run in Rust. The exposure is in memory before timing. With fusion off, the same build took 1,675.116 ms. 8 paired rounds. Default / fused 4.475× [4.443, 4.493].</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc(fused_lacosmic=True):
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 34.816× · 95% interval [34.298, 35.486] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development326/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Full CCDProc guide</b><small class="scope">accelerate_ccdproc(fused_lacosmic=True)</small><small>31 statements · 100 × 232</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.88672%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>107.508 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.230 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.1%">5.57×</strong><small><span data-saved="81.8% to 82.3%">5.51–5.64×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both Rastropy runs also use accelerate_uncertainties(). The Projects tab uses the default configuration from a different run. With fusion off, the same build took 18.409 ms. 32 paired rounds. Default / fused 0.948× [0.937, 0.967]. The default was faster.</p>
+<small>Paired speedup 5.574× · 95% interval [5.509, 5.638] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development326/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 512 × 544</small></span>
