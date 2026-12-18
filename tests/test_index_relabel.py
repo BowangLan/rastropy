@@ -14,7 +14,12 @@ from astropy.table.sorted_array import SortedArray
 from astropy.time import Time
 
 import rastropy._index_scope as p
-from rastropy import accelerate_indexed_slicing, capture_dispatch, use_backend
+from rastropy import (
+    accelerate_index_lookup,
+    accelerate_indexed_slicing,
+    capture_dispatch,
+    use_backend,
+)
 
 NATIVE = pytest.mark.skipif(not p._runtime(), reason="new native index helper required")
 
@@ -563,7 +568,9 @@ def test_text_index_queries_and_writes_after_gather(request_kind):
             else:
                 out = t[list((order[:, None] * 2 + np.arange(2)).ravel())]
         if fast:
-            assert owner.counts["accepted"] == owner.counts["list_gathers"] == 1
+            assert owner.counts["accepted"] == 1
+            assert owner.counts["list_gathers"] == int(request_kind != "loc")
+            assert owner.counts["direct_gathers"] == int(request_kind == "loc")
         seen = [_table_state(out), query_sig(out, names[0])]
         for operation in (
             lambda: out["name"].__setitem__(0, "changed"),
@@ -942,3 +949,195 @@ def test_packed_odd_scalar_types_and_repeated_positions():
     assert _full_state(result) == _full_state(expected)
     for name in table.colnames:
         assert result[name].tobytes() == expected[name].tobytes()
+
+
+_DIRECT = ("table.index_lookup.rows", "rust", "array")
+
+
+def _objects(bands=1, *, text=True):
+    keys = np.arange(1024) if not text else np.array([f"J{i:08d}" for i in range(1024)])
+    records = np.empty(len(keys) * bands, dtype=[("name", keys.dtype), ("flux", ">f4")])
+    records["name"] = np.repeat(keys, bands)
+    records["flux"] = np.arange(len(records), dtype="f4")
+    table = Table(records, copy=False, meta={"input": ["dr7"]})
+    table.add_index("name")
+    return table, keys
+
+
+@NATIVE
+@pytest.mark.parametrize("size", [127, 128, 614, 615, 1024])
+@pytest.mark.parametrize("bands", [1, 5])
+@pytest.mark.parametrize("form", ["list", "array", "column", "integer"])
+@pytest.mark.parametrize("order", ["lookup", "slicing"])
+def test_direct_loc_reuses_native_positions(size, bands, form, order):
+    def replay(mode):
+        t, keys = _objects(bands, text=form != "integer")
+        request = keys[np.random.default_rng(348).permutation(1024)[:size]]
+        if form == "list":
+            request = request.tolist()
+        if form == "column":
+            request = Column(request)
+        proxy = t.loc.with_index("name") if order == "slicing" else t.loc
+        search = accelerate_index_lookup(direct=mode == "direct")
+        slicing = accelerate_indexed_slicing()
+        contexts = (search, slicing) if order == "lookup" else (slicing, search)
+        if mode == "astropy":
+            contexts = nullcontext(), nullcontext()
+        with capture_dispatch() as calls, contexts[0], contexts[1]:
+            selected = proxy[request]
+            public = t.loc_indices[request]
+            private = proxy._get_row_idxs_as_list_or_int(request)
+        take = mode == "direct" and size * bands >= 128
+        assert calls[_DIRECT] == slicing.counts["direct_gathers"] == int(take)
+        assert calls[_RECORDS] == int(mode != "astropy" and size * bands >= 4096)
+        assert type(public) is type(private) is list
+        assert all(type(p) is np.int64 for p in public + private)
+        assert private == public
+        assert all(not np.shares_memory(t[k], selected[k]) for k in t.colnames)
+        before = _full_state(selected)
+        selected["flux"][0] = -1.5
+        selected.meta["input"].append("changed")
+        assert selected.meta["input"] is t.meta["input"]
+        return before, public, _full_state(t), _full_state(selected)
+
+    assert replay("astropy") == replay("list") == replay("direct")
+
+
+@NATIVE
+@pytest.mark.parametrize(
+    "case",
+    [
+        "empty",
+        "scalar",
+        "slice",
+        "missing",
+        "duplicates",
+        "extension",
+        "column",
+        "frozen",
+        "instance",
+        "foreign",
+        "disabled",
+        "lists_off",
+        "lookup_only",
+        "stale",
+        "repeat",
+        "multi",
+        "mutation",
+    ],
+)
+def test_direct_loc_interactions_and_errors(case, monkeypatch):
+    def replay(enabled):
+        t, keys = _objects()
+        req = keys[:300].copy()
+        seen = []
+        if case == "empty":
+            req = []
+        elif case == "scalar":
+            req = keys[7]
+        elif case == "slice":
+            req = slice(keys[5], keys[190])
+        elif case == "missing":
+            req[47] = "Jmissing"
+            req[88] = "Z"
+        elif case == "duplicates":
+            req[0] = req[-1]
+        elif case == "extension":
+            req = np.tile(req, 4)
+        elif case == "column":
+            t["flux"].unit = "Jy"
+        elif case == "instance":
+            original = t._new_from_slice
+
+            def inspect(key):
+                seen.append((type(key), type(key[0])))
+                return original(key)
+
+            t._new_from_slice = inspect
+        elif case == "multi":
+            t.add_index(["name", "flux"])
+        proxy = t.loc
+        if case == "stale":
+            t.remove_indices("name")
+        with (
+            monkeypatch.context() as m,
+            capture_dispatch() as calls,
+            use_backend("astropy" if case == "disabled" else "auto"),
+            accelerate_index_lookup() if enabled else nullcontext(),
+            accelerate_indexed_slicing(lists=case != "lists_off")
+            if enabled and case != "lookup_only"
+            else nullcontext(),
+            t.index_mode("freeze") if case == "frozen" else nullcontext(),
+            warnings.catch_warnings(record=True) as caught,
+        ):
+            if case == "foreign":
+                original_key = index_module.TableLoc._get_row_idxs_as_list_or_int
+
+                def redirect(self, key):
+                    seen.append("changed")
+                    return original_key(self, key[::-1])
+
+                m.setattr(index_module.TableLoc, "_get_row_idxs_as_list_or_int", redirect)
+            warnings.simplefilter("always")
+            try:
+                out = proxy[req]
+                if case == "repeat":
+                    req[:] = req[::-1]
+                    out = proxy[req]
+                elif case == "mutation":
+                    t["name"][7] = "Jchanged"
+                    req[7] = "Jchanged"
+                    out = proxy[req]
+            except Exception as exc:
+                value = type(exc), exc.args
+            else:
+                value = _full_state(out) if type(out) is Table else (type(out), tuple(out))
+        if case == "instance":
+            assert seen == [(list, np.int64)]
+        if case == "missing":
+            assert value[0] is KeyError and "Jmissing" in str(value[1])
+        return (value, seen, _full_state(t), [(w.category, str(w.message)) for w in caught]), calls
+
+    expected, _ = replay(False)
+    actual, calls = replay(True)
+    assert actual == expected
+    assert calls[_DIRECT] == {
+        "repeat": 2,
+        "mutation": 2,
+        "duplicates": 1,
+        "stale": 1,
+        "multi": 1,
+    }.get(case, 0)
+
+
+@NATIVE
+def test_direct_loc_bindings_and_assignments(monkeypatch):
+    cls = index_module.TableLoc
+    original = cls.__getitem__
+    with pytest.raises(TypeError, match="direct"):
+        accelerate_index_lookup(direct=1)
+    t, keys = _objects()
+    with (
+        capture_dispatch() as calls,
+        accelerate_index_lookup(),
+        accelerate_indexed_slicing(),
+    ):
+        saved = cls.__getitem__
+        t.loc[keys[:150]] = [(keys[j], j + 2) for j in range(150)]
+        assert calls[_DIRECT] == 0
+        np.testing.assert_array_equal(t["flux"][:150], np.arange(150) + 2)
+        assert copy_context().run(saved, t.loc, keys[:150]).colnames == t.colnames
+        assert calls[_DIRECT] == 1
+    assert cls.__getitem__ is original
+    with capture_dispatch() as calls:
+        assert len(saved(t.loc, keys[:150])) == 150
+        assert not calls
+    with monkeypatch.context() as patch:
+        patch.setattr(cls, "__getitem__", original)
+        with accelerate_index_lookup():
+
+            def replacement(*args):
+                return 42
+
+            patch.setattr(cls, "__getitem__", replacement)
+        assert cls.__getitem__ is replacement

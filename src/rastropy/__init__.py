@@ -786,17 +786,22 @@ def accelerate_downsampling():
     return factory()
 
 
-def accelerate_index_lookup(*, dense_names=True):
+def accelerate_index_lookup(*, dense_names=True, direct=True):
     """Accelerate integer and ASCII batches and Time points or windows on loc and loc_indices.
 
     Dense ASCII name requests can use an in-memory hash table of equal-name
     runs (up to 64 MiB). Set dense_names=False to use ordered search alone.
+    With accelerate_indexed_slicing(), ordinary Table.loc batch selections
+    can pass row numbers directly to slicing. Pass direct=False to keep the
+    intermediate list. Public loc_indices results retain Astropy's types.
     """
     from .table._lookup import scope
 
     if type(dense_names) is not bool:
         raise TypeError("dense_names must be a bool")
-    return scope(dense_names=dense_names)
+    if type(direct) is not bool:
+        raise TypeError("direct must be a bool")
+    return scope(dense_names=dense_names, direct=direct)
 
 
 def accelerate_indexed_slicing(*, lists=True, records=True):

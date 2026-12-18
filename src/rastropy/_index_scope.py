@@ -378,6 +378,36 @@ def _list_positions(table, item):
     return _checked_positions(table, item) if type(item) is list else None
 
 
+def _direct_positions(table, positions):
+    """May a private Rust result replace list creation and normalization?"""
+    owner = _CONTEXT.get()
+    if (
+        type(owner) is not IndexRelabelScope
+        or not owner.active
+        or owner is not _ACTIVE
+        or threading.get_ident() != owner.owner
+        or owner.slice_rows is _SLICE
+        or type(table) is not Table
+        or "_new_from_slice" in vars(table)
+        or type(positions) is not _ARRAY
+        or positions.ndim != 1
+        or positions.dtype is not _INTP
+        or not positions.flags.aligned
+        or not positions.flags.c_contiguous
+        or not 128 <= len(positions) <= 4_000_000
+        or not _GUARD(owner)
+        or _checked_positions(table, positions) is None
+    ):
+        return False
+    # Table.__len__ would populate its lazy _first_colname cache. The
+    # eligibility check has already verified equal ordinary Column lengths.
+    n = len(next(iter(table.columns.values())))
+    if n > 10_000_000 or positions.min() < 0 or positions.max() >= n:
+        return False
+    owner.counts["direct_gathers"] += 1
+    return True
+
+
 def _record_root(col):
     # Never infer a buffer from a pointer. Follow standard NumPy views to
     # their actual owner and inspect its entire packed record description.
@@ -684,6 +714,7 @@ _LOCAL_BINDINGS = tuple(
         "_domain",
         "_list_positions",
         "_checked_positions",
+        "_direct_positions",
         "_record_root",
         "_record_slice",
         "_EPOCH_VALIDATE",
@@ -713,6 +744,7 @@ def _fixed_codes():
         _domain,
         _list_positions,
         _checked_positions,
+        _direct_positions,
         _record_root,
         _record_slice,
         IndexRelabelScope.__init__,

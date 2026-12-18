@@ -210,19 +210,17 @@ fn ascii_bytes(data: &[u8], unicode: bool, width: usize) -> Option<std::borrow::
         }
         let mut text = Vec::new();
         text.try_reserve_exact(data.len() / 4).ok()?;
-        let mut bad = 0u64;
-        let mut pairs = data.chunks_exact(8);
-        for pair in &mut pairs {
-            let bits = u64::from_le_bytes(pair.try_into().ok()?);
+        // One destination byte per complete little-endian code unit. The
+        // reduction validates every high bit before any bytes are exposed.
+        // Keep the loop free of variable-sized appends so LLVM can vectorize.
+        text.resize(data.len() / 4, 0);
+        let mut bad = 0u32;
+        for (dst, unit) in text.iter_mut().zip(data.chunks_exact(4)) {
+            let bits = u32::from_le_bytes(unit.try_into().ok()?);
+            *dst = bits as u8;
             bad |= bits;
-            text.extend_from_slice(&[bits as u8, (bits >> 32) as u8]);
         }
-        if !pairs.remainder().is_empty() {
-            let last = u32::from_le_bytes(pairs.remainder().try_into().ok()?);
-            bad |= u64::from(last);
-            text.push(last as u8);
-        }
-        if bad & 0xffff_ff80_ffff_ff80 != 0 {
+        if bad > 0x7f {
             return None;
         }
         Cow::Owned(text)
@@ -572,6 +570,28 @@ mod tests {
             Some(vec![47; 64])
         );
         assert_eq!(dense_names(&keys, &rows, &request, 8, 64), None);
+    }
+
+    #[test]
+    fn little_endian_ascii_all_tail_lengths_and_high_bits() {
+        for width in 8..=32 {
+            for n in [1, 2, 3, 30, 31, 32, 33, 127, 128, 129] {
+                let mut bytes: Vec<u8> = (0..width * n).map(|i| (i % 127 + 1) as u8).collect();
+                *bytes.last_mut().unwrap() = 0;
+                let mut units: Vec<_> = bytes
+                    .iter()
+                    .flat_map(|&v| u32::from(v).to_le_bytes())
+                    .collect();
+                assert_eq!(&*ascii_bytes(&units, true, width).unwrap(), &bytes);
+                let end = units.len() - 4;
+                for bit in 7..32 {
+                    units[end + bit / 8] = 1 << (bit % 8);
+                    assert!(ascii_bytes(&units, true, width).is_none());
+                    units[end + bit / 8] = 0;
+                }
+                assert!(ascii_bytes(&units[1..], true, width).is_none());
+            }
+        }
     }
 
     #[test]

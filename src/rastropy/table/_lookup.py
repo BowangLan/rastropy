@@ -5,7 +5,7 @@ import threading
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
-from types import BuiltinFunctionType
+from types import BuiltinFunctionType, ModuleType
 
 import astropy
 import numpy as np
@@ -21,6 +21,13 @@ from rastropy._config import acceleration_enabled, record_dispatch
 from . import _time_lookup
 
 _GET = ix.TableLoc._get_row_idxs_as_list
+_SELECT = ix.TableLoc.__getitem__
+_SELECT_CODE = _SELECT.__code__
+_SELECT_HELPERS = tuple(
+    (name, fn, fn.__code__)
+    for name in ("_get_index_id_and_item", "_get_row_idxs_as_list_or_int")
+    for fn in (getattr(ix.TableLoc, name),)
+)
 _LOC = Table.loc
 _INDICES = Table.loc_indices
 _KERNEL = getattr(_native, "index_lookup", None)
@@ -261,7 +268,7 @@ def _text_matches(item, column, rows, dense_names=True):
     return _TEXT_KERNEL(*args)
 
 
-def _lookup(proxy, index_id, item, item_is_sequence, dense_names=True):
+def _lookup(proxy, index_id, item, item_is_sequence, dense_names=True, *, raw=False):
     if type(item) is slice:
         first = item.start if item.start is not None else item.stop
     elif type(item) is list and item:
@@ -310,7 +317,7 @@ def _lookup(proxy, index_id, item, item_is_sequence, dense_names=True):
             column[:1]
     # list(array) preserves the original np.int64 row scalars. tolist()
     # would silently turn them into ordinary Python ints.
-    result = list(matches)
+    result = matches if raw else list(matches)
     record_dispatch("table.index_lookup", "rust", kind)
     return result
 
@@ -334,7 +341,7 @@ class TableLocIndices(_Local, ix.TableLocIndices):
 
 
 @contextmanager
-def scope(*, dense_names=True):
+def scope(*, dense_names=True, direct=True):
     """Use the native batch lookup on Astropy's existing loc and loc_indices."""
     if threading.current_thread() is not threading.main_thread():
         raise RuntimeError("index lookup requires the main thread")
@@ -359,12 +366,56 @@ def scope(*, dense_names=True):
                 return out
         return _GET(self, index_id, item, item_is_sequence)
 
+    @wraps(_SELECT)
+    def select(self, item):
+        # A public loc_indices call, assignment or a direct call to the list
+        # helper must still receive a real list of NumPy integer scalars.
+        if (
+            not active
+            or _CONTEXT.get() is not lookup
+            or type(self) is not ix.TableLoc
+            or not (type(item) is list or type(item) is np.ndarray or type(item) is Column)
+            or (type(item) is not list and item.ndim != 1)
+            or not _MIN <= len(item) <= _MAX_QUERIES
+            or ix.TableLoc.__getitem__ is not select
+            or ix.TableLoc._get_row_idxs_as_list is not lookup
+            or _SELECT.__code__ is not _SELECT_CODE
+            or not _ready()
+            or vars(self).keys() != {"table", "index_id", "indices"}
+            or type(self.table) is not Table
+            or any(
+                getattr(ix.TableLoc, name, None) is not fn or fn.__code__ is not code
+                for name, fn, code in _SELECT_HELPERS
+            )
+        ):
+            return _SELECT(self, item)
+        # Avoid loading the slicing machinery on lookup-only calls.
+        slicing = sys.modules.get("rastropy._index_scope")
+        if type(slicing) is not ModuleType or slicing._CONTEXT.get() is None:
+            return _SELECT(self, item)
+        index_id, query = self._get_index_id_and_item(item)
+        rows = _lookup(self, index_id, query, True, dense_names, raw=True)
+        if rows is None:
+            # Preserve the first missing key and any earlier index side effects.
+            rows = _GET(self, index_id, query, True)
+        elif type(rows) is np.ndarray:
+            if slicing._direct_positions(self.table, rows):
+                record_dispatch("table.index_lookup.rows", "rust", "array")
+            else:
+                rows = list(rows)
+        return self.table[rows]
+
+    own_select = direct and ix.TableLoc.__getitem__ is _SELECT
     token = _CONTEXT.set(lookup)
     try:
         ix.TableLoc._get_row_idxs_as_list = lookup
+        if own_select:
+            ix.TableLoc.__getitem__ = select
         yield
     finally:
         active = False
+        if own_select and ix.TableLoc.__getitem__ is select:
+            ix.TableLoc.__getitem__ = _SELECT
         if ix.TableLoc._get_row_idxs_as_list is lookup:
             ix.TableLoc._get_row_idxs_as_list = _GET
         _CONTEXT.reset(token)
