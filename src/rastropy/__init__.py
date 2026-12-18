@@ -569,15 +569,16 @@ def accelerate_hubble_scales():
     return scope()
 
 
-def accelerate_gammapy_covariance():
+def accelerate_gammapy_covariance(*, shared_model=False):
     """Accelerate Gammapy 2.2 covariance blocks in a fixed, Ray-free environment.
 
     Use on the main thread with exclusive access to the model. Keep the
     installation, import machinery and working directory fixed in the scope.
+    Set shared_model=True for spectra sharing a single normalization parameter.
     """
     from ._gammapy_covariance import scope
 
-    return scope()
+    return scope(shared_model=shared_model)
 
 
 def accelerate_gammapy_fits():

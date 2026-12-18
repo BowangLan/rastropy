@@ -124,7 +124,7 @@ def _matrix(obj):
 
 
 @contextmanager
-def scope():
+def scope(*, shared_model=False):
     if (
         threading.current_thread() is not threading.main_thread()
         or not acceleration_enabled()
@@ -194,7 +194,13 @@ def scope():
     try:
         Covariance.get_subcovariance = get
         Covariance.set_subcovariance = put
-        yield
+        if shared_model:
+            from . import _gammapy_models
+
+            with _gammapy_models.scope(active):
+                yield
+        else:
+            yield
     finally:
         _ACTIVE.reset(token)
         if Covariance.get_subcovariance is get:
