@@ -430,6 +430,11 @@ def native_cases():
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
         (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
+        (
+            _native.display_normalize,
+            [np.zeros((3, 16), "u1"), "f8", True, [0.0, 1.0, -1.0], False, True],
+        ),
+        (_native.display_colors, [np.zeros((32, 32)), np.zeros((259, 4), "u1"), True]),
         (_native.count_inside_box, [np.ones((256, 2)), [0.0, 0.0, 2.0, 2.0]]),
         (
             _native.wcs_roundtrip_close,

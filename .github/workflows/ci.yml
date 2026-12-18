@@ -979,7 +979,7 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           bash -n "$study/measure.sh"
           uv run --no-sync --locked ruff check "$study"/*.py examples/register_images.py
-          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_pixel_mappings.py tests/test_wcs_roundtrip.py tests/test_script.py::test_reproject_bounded_cli tests/test_plot_legends.py
+          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_pixel_mappings.py tests/test_wcs_roundtrip.py tests/test_script.py::test_reproject_bounded_cli tests/test_plot_legends.py tests/test_image_rendering.py
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --no-sync --locked python -B "$study/verify.py"
           uv run --no-sync --locked python -B "$study/analysis.py" | cmp - "$study/REPORT.md"

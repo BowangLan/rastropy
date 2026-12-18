@@ -14,6 +14,7 @@ mod cosmology_realization;
 mod cube_moments;
 mod cutouts;
 mod default_mean;
+mod display;
 mod distance_scales;
 mod ecsv;
 mod ecsv_read;
@@ -818,6 +819,8 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
     module.add_function(wrap_pyfunction!(image_limits::image_limit_ranks, module)?)?;
+    module.add_function(wrap_pyfunction!(display::display_normalize, module)?)?;
+    module.add_function(wrap_pyfunction!(display::display_colors, module)?)?;
     module.add_function(wrap_pyfunction!(plot::count_inside_box, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lens_predictions, module)?)?;
     module.add_class::<lens_ensemble::LensWorkers>()?;

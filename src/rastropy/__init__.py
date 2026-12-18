@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_geometry",
     "accelerate_hubble_scales",
     "accelerate_image_limits",
+    "accelerate_image_rendering",
     "accelerate_plot_legends",
     "accelerate_lensing",
     "accelerate_lensing_distances",
@@ -711,6 +712,17 @@ def accelerate_plot_legends():
     plotting and transforms in Matplotlib. See docs/benchmarks/development353.
     """
     from ._plot_legends import scope
+
+    return scope()
+
+
+def accelerate_image_rendering():
+    """Accelerate linear and square-root image normalization and color lookup.
+
+    Use with the pinned Matplotlib stack on the main thread. Covers eligible
+    two-dimensional ImageNormalize and Matplotlib colormap calls in the scope.
+    """
+    from ._image_rendering import scope
 
     return scope()
 

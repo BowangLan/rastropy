@@ -1,0 +1,263 @@
+"""Display pixels, masks, invalid arguments and state against the installed reference."""
+
+import sys
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from io import BytesIO
+
+import numpy as np
+import pytest
+
+import rastropy as rt
+
+mpl = pytest.importorskip("matplotlib")
+from astropy.visualization import (  # noqa: E402
+    AsinhStretch,
+    ImageNormalize,
+    LinearStretch,
+    SqrtStretch,
+    simple_norm,
+)
+from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
+from matplotlib.colors import Colormap  # noqa: E402
+from matplotlib.figure import Figure  # noqa: E402
+
+from rastropy import _image_rendering as display  # noqa: E402
+
+pytestmark = pytest.mark.skipif(
+    mpl.__version__ != "3.11.2"
+    or np.__version__ not in ("2.4.6", "2.5.5")
+    or sys.platform != "linux"
+    or not display._native.short_stack_fp_supported(),
+    reason="pinned Linux plotting stack required",
+)
+
+
+def freeze(a):
+    return (
+        type(a),
+        a.dtype.str,
+        a.shape,
+        a.strides,
+        a.flags.owndata,
+        a.flags.writeable,
+        a.tobytes(),
+    )
+
+
+def observe(f, x, *args, **kw):
+    with warnings.catch_warnings(record=True) as log:
+        warnings.simplefilter("always")
+        try:
+            y = f(x, *args, **kw)
+        except Exception as exc:
+            state = (type(exc), str(exc))
+        else:
+            state = (freeze(y), np.shares_memory(y, x))
+            if type(y) is np.ma.MaskedArray:
+                state += (
+                    freeze(y.mask),
+                    y.mask is np.ma.nomask,
+                    y.hardmask,
+                    y.sharedmask,
+                    np.shares_memory(y.mask, getattr(x, "mask", None)),
+                    type(y.base),
+                    y.base.flags.owndata,
+                    y.fill_value,
+                    y._fill_value.dtype,
+                )
+    return state, [(v.category, str(v.message)) for v in log]
+
+
+def both(f, x, *args, **kw):
+    before = freeze(x)
+    expected = observe(f, x, *args, **kw)
+    with rt.capture_dispatch() as counts, rt.accelerate_image_rendering():
+        actual = observe(f, x, *args, **kw)
+    assert actual == expected and freeze(x) == before
+    return counts
+
+
+@pytest.mark.parametrize("kind", ["u1", ">i2", "<i2", ">u2", "<u2", ">f4", "<f4", ">f8", "<f8"])
+@pytest.mark.parametrize("clip", [False, True])
+@pytest.mark.parametrize("scale", ["sqrt", "linear"])
+def test_fits_storage(kind, clip, scale):
+    assert display._supported()
+    values = np.random.default_rng(354).uniform(0, 250, (71, 77)).astype(kind)
+    values.flags.writeable = False
+    limits = simple_norm(values, scale, percent=91, clip=clip)
+    before = vars(limits).copy()
+    assert both(limits, values) == {("visualization.ImageNormalize", "rust", scale): 1}
+    assert vars(limits) == before
+
+
+@pytest.mark.parametrize("clip", [True, False])
+@pytest.mark.parametrize("mask", ["none", "scalar", "empty", "some", "all"])
+def test_blank_pixels_and_signed_zeros(clip, mask):
+    values = np.resize(
+        np.array([0.0, -0.0, np.nextafter(0.0, -1.0), 1.0, 2.0, 1.01, -3.5, 1e100]), (65, 128)
+    )
+    if mask != "none":
+        if mask == "scalar":
+            values = np.ma.array(values)
+        else:
+            hidden = {
+                "some": values > 1.0,
+                "all": np.ones(values.shape, bool),
+                "empty": np.zeros(values.shape, bool),
+            }[mask]
+            values = np.ma.array(values, mask=hidden, hard_mask=True)
+            values.data[hidden] = np.nan
+    f = ImageNormalize(vmin=0.0, vmax=1.0, stretch=SqrtStretch())
+    assert both(f, values, clip=clip, invalid=-0.25)
+    if mask == "some" and not clip:
+        with rt.accelerate_image_rendering():
+            y = f(values)
+        y.mask[0, 0] = True
+        assert values.mask[0, 0]
+
+
+@pytest.mark.parametrize("name", ["gray", "viridis", "coolwarm"])
+@pytest.mark.parametrize("n", [1, 3, 256, 257])
+@pytest.mark.parametrize("byte", [True, False])
+@pytest.mark.parametrize("masked", [False, True])
+def test_colormap_edges(name, n, byte, masked):
+    cm = (
+        mpl.colormaps[name]
+        .resampled(n)
+        .with_extremes(under="red", over="green", bad=(0.1, 0.5, 0.7, 0.25))
+    )
+    edges = np.arange(n + 1) / n
+    x = np.resize(
+        np.r_[
+            np.nextafter(edges, -np.inf),
+            edges,
+            np.nextafter(edges, np.inf),
+            -0.0,
+            1.0,
+            0.0,
+            1e99,
+            -1e99,
+        ],
+        (71, 77),
+    )
+    if masked:
+        x = np.ma.array(x, mask=x == 1.0)
+    assert both(cm, x, bytes=byte) == {
+        ("matplotlib.Colormap", "rust", "bytes" if byte else "float"): 1
+    }
+    cm = cm.with_extremes(under="white")
+    assert both(cm, x, bytes=byte)
+
+
+@pytest.mark.parametrize("kind", ["f8", "f4"])
+def test_unset_limits_and_fallback(kind):
+    x = np.linspace(-1.0, 2.0, 8192, dtype=kind).reshape(128, 64)
+    for norm in [ImageNormalize(), ImageNormalize(vmin=0.0, stretch=SqrtStretch())]:
+        import copy
+
+        other = copy.deepcopy(norm)
+        expect = observe(norm, x)
+        with rt.capture_dispatch() as counts, rt.accelerate_image_rendering():
+            actual = observe(other, x)
+        assert actual == expect and not counts
+        assert other.vmin == norm.vmin and other.vmax == norm.vmax
+    for a, b in [(1.0, 1.0), (10.0, 0.0), (-1e308, 1e308)]:
+        assert not both(ImageNormalize(vmin=a, vmax=b), x)
+    for st in [AsinhStretch(), LinearStretch(0.9, 0.1)]:
+        assert not both(ImageNormalize(vmin=0.0, vmax=1.0, stretch=st), x)
+    f = ImageNormalize(vmin=0.0, vmax=1.0, stretch=SqrtStretch(), invalid=None)
+    assert not both(f, x)
+    norm = ImageNormalize(vmin=0.0, vmax=1.0, stretch=SqrtStretch())
+    cm = mpl.colormaps["gray"]
+    for a in [x.T, x[:2], x[::-1], np.ma.array(x, mask=x < 0.0).astype("i2")]:
+        assert not both(norm, a)
+        assert not both(cm, a)
+    for special in [np.nan, np.inf, -np.inf]:
+        x[0, 0] = special
+        assert not both(norm, x)
+        assert not both(cm, x)
+    x[0, 0] = 0
+    assert not both(cm, x, alpha=np.ones(9))
+    assert not both(norm, x, unknown=1)
+    assert not both(norm, x, None, clip=False)
+    with np.errstate(all="raise"):
+        assert not both(norm, x)
+        assert not both(cm, x)
+
+
+def test_routing_and_restoration(monkeypatch):
+    f = ImageNormalize(vmin=0.0, vmax=5.0)
+    x = np.ones((100, 100))
+    cm = mpl.colormaps["viridis"]
+    methods = ImageNormalize.__call__, Colormap.__call__
+
+    def call():
+        with rt.capture_dispatch() as counts:
+            cm(f(x))
+        return counts
+
+    with pytest.raises(RuntimeError, match="restore"):
+        with rt.accelerate_image_rendering():
+            with rt.accelerate_image_rendering():
+                assert len(call()) == 2
+            with rt.use_backend("astropy"):
+                assert not call()
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                assert not pool.submit(copy_context().run, call).result()
+            with monkeypatch.context() as patch:
+                patch.setattr(np, "clip", lambda *a: None)
+                assert not call()
+            raise RuntimeError("restore")
+    assert (ImageNormalize.__call__, Colormap.__call__) == methods
+
+    def replace(self, x):
+        return x
+
+    try:
+        with rt.accelerate_image_rendering():
+            ImageNormalize.__call__ = replace
+            assert f(x) is x
+        assert ImageNormalize.__call__ is replace
+    finally:
+        ImageNormalize.__call__ = methods[0]
+
+
+def test_empty_and_nonfinite_storage():
+    with pytest.raises(ValueError, match="display plane"):
+        display._SCALE(np.zeros((12, 7), "u1"), "f8", True, [1.0, 2.0, 3.0], False, False)
+    for shape in ((0, 4), (4, 3), (3, 4), (65540, 4), (7, 32)):
+        with pytest.raises(ValueError):
+            display._PAINT(np.ones((2, 2)), np.zeros(shape, "u1"), True)
+    x = np.ones((128, 128))
+    x.view("u8")[9, 8] = 0x7FF0000000000001
+    assert not both(ImageNormalize(vmin=-1.0, vmax=3.0), x)
+    assert not both(mpl.colormaps["gray"], x)
+
+
+@pytest.mark.parametrize("dpi", [80, 200])
+def test_encoded_figure(dpi):
+    def draw():
+        x = np.arange(30000.0).reshape(150, 200)
+        x[3::9, :14] = np.nan
+        fig = Figure(figsize=(4, 3), dpi=dpi)
+        canvas = FigureCanvasAgg(fig)
+        ax = fig.subplots()
+        im = ax.imshow(x, norm=simple_norm(x, "sqrt", percent=97.0), origin="lower")
+        stream = BytesIO()
+        canvas.print_png(stream)
+        return (
+            stream.getvalue(),
+            bytes(canvas.buffer_rgba()),
+            im.stale,
+            fig.stale,
+            ax.get_xlim(),
+            ax.get_ylim(),
+            im.get_clim(),
+        )
+
+    expected = draw()
+    with rt.capture_dispatch() as counts, rt.accelerate_image_rendering():
+        assert draw() == expected
+    assert counts

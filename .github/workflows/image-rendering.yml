@@ -1,0 +1,44 @@
+name: ImageNormalize and full resolution CCD color maps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/image-rendering.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [detectors, guide]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      STUDY: docs/benchmarks/development354
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check the four configurations and measure on one logical CPU
+        run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/measure"
+      - name: Record observations, clocks, provenance and dispatches
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/measure" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for path in sorted(Path(sys.argv[1]).glob("*/result.json")):
+              key, raw = path.parent.name, path.read_bytes()
+              print("COLOR_SHA256", key, hashlib.sha256(raw).hexdigest())
+              packed = base64.b64encode(gzip.compress(raw, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print("COLOR_RECORDS", key, i//900, packed[i:i+900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: color-${{ matrix.task }}
+          path: ${{ runner.temp }}/measure/*/*.json
