@@ -29,6 +29,7 @@ mod lacosmic;
 mod lens_ensemble;
 mod lensing_kde;
 mod measure_blocks;
+mod plot;
 mod pnm06a_cache;
 // Retain the byte-identical validation probes; production uses fit/interval only.
 #[cfg_attr(not(test), allow(dead_code))]
@@ -817,6 +818,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
     module.add_function(wrap_pyfunction!(image_limits::image_limit_ranks, module)?)?;
+    module.add_function(wrap_pyfunction!(plot::count_inside_box, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lens_predictions, module)?)?;
     module.add_class::<lens_ensemble::LensWorkers>()?;
     module.add_function(wrap_pyfunction!(lens_ensemble::ensemble_grids, module)?)?;

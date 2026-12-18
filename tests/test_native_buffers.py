@@ -430,6 +430,7 @@ def native_cases():
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
         (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
+        (_native.count_inside_box, [np.ones((256, 2)), [0.0, 0.0, 2.0, 2.0]]),
         (
             _native.wcs_roundtrip_close,
             [x, x.copy(), np.column_stack((x, x)), plane, plane, np.eye(3).ravel().tolist()],

@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_geometry",
     "accelerate_hubble_scales",
     "accelerate_image_limits",
+    "accelerate_plot_legends",
     "accelerate_lensing",
     "accelerate_lensing_distances",
     "accelerate_lens_predictions",
@@ -699,6 +700,17 @@ def accelerate_gammapy_sensitivity(*, batch=False):
 def accelerate_lensing_distances():
     """Accelerate scalar angular diameter queries on lenstronomy flat distance grids."""
     from ._lensing_distances import scope
+
+    return scope()
+
+
+def accelerate_plot_legends():
+    """Accelerate automatic legend placement on dense scatter plots and lines.
+
+    Requires Matplotlib. The scope preserves its choice of location, leaving
+    plotting and transforms in Matplotlib. See docs/benchmarks/development353.
+    """
+    from ._plot_legends import scope
 
     return scope()
 
