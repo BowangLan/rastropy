@@ -1,0 +1,52 @@
+name: Compare NumPy CPU dispatch for H.E.S.S. sensitivity grids
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/crab-grid-replay.yml']
+permissions:
+  contents: read
+
+jobs:
+  scans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      STUDY: docs/benchmarks/development322
+      CONSUMER: docs/benchmarks/development292/consumer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rebuild original and grid answers on one CPU with two NumPy configurations
+        run: |
+          uv sync --locked --python 3.12.16 --no-install-project
+          uv sync --locked --project "$CONSUMER" --python "$PWD/.venv/bin/python"
+          uv run --locked --no-sync maturin develop --locked --release --skip-install
+          export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          export PYTHONPATH="$PWD/src:$PWD"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          git rev-parse HEAD
+          for mode in native portable; do
+            if [[ $mode == portable ]]; then
+              export NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR
+            fi
+            taskset -c "$cpu" "$CONSUMER/.venv/bin/python" -sB "$STUDY/replay.py" "$RUNNER_TEMP/$mode.json"
+          done
+      - name: Record both sets of scalar and grid results
+        run: |
+          python3 -IS - "$RUNNER_TEMP" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          records = {mode:json.loads((root/(mode+".json")).read_bytes()) for mode in ("native","portable")}
+          data = (json.dumps(records, sort_keys=True, allow_nan=False)+"\n").encode()
+          print("REPLAY_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("REPLAY_RECORDS", i // 900, packed[i:i + 900])
+          PY
