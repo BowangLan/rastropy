@@ -138,7 +138,7 @@ class LightCurves(NamedTuple):
             (
                 name
                 for fn, name in grouped._FUNCTIONS
-                if fn is func and name in ("min", "max", "median", "std", "var")
+                if fn is func and name in ("min", "max", "median", "std", "var", "nanstd", "nanvar")
             ),
             None,
         )

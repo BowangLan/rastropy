@@ -1,4 +1,4 @@
-//! Bounded plain-array np.nanmean/np.nanmedian segment kernels.
+//! Bounded NaN-aware segment kernels for Astropy column and time series groups.
 //!
 //! Target: Astropy downsample.reduceat's explicit callable loop. This is NOT
 //! Astropy's different, specialized nanmean_reduceat default implementation.
@@ -28,6 +28,8 @@ type OwnedInputs<T> = (Vec<T>, Vec<isize>);
 enum Operation {
     Mean,
     Median,
+    Variance,
+    Std,
 }
 
 impl TryFrom<&str> for Operation {
@@ -37,7 +39,9 @@ impl TryFrom<&str> for Operation {
         match value {
             "nanmean" => Ok(Self::Mean),
             "nanmedian" => Ok(Self::Median),
-            _ => Err("native segmented NaN operation must be nanmean or nanmedian"),
+            "nanvar" => Ok(Self::Variance),
+            "nanstd" => Ok(Self::Std),
+            _ => Err("unknown native segmented NaN operation"),
         }
     }
 }
@@ -90,14 +94,10 @@ trait Kernel: Copy {
     fn is_nan(self) -> bool;
     fn zero() -> Self;
     fn placeholder() -> Self;
-    fn all_nan_value(last: Self, operation: Operation) -> Self {
-        match operation {
-            Operation::Mean => Self::placeholder(),
-            Operation::Median => last,
-        }
-    }
     fn mean(values: &[Self], count: usize) -> Option<Self>;
     fn median(values: &mut [Self]) -> Option<Self>;
+    fn square_delta(self, center: Self) -> Option<Self>;
+    fn root(self) -> Self;
 }
 
 fn normal_or_zero_f64(value: f64) -> bool {
@@ -139,6 +139,16 @@ impl Kernel for f64 {
     fn median(values: &mut [Self]) -> Option<Self> {
         let result = crate::exact_median(values);
         normal_or_zero_f64(result).then_some(result)
+    }
+
+    fn square_delta(self, center: Self) -> Option<Self> {
+        // The admitted magnitudes and length bound keep the squares normal or zero.
+        let d = self - center;
+        Some(d * d)
+    }
+
+    fn root(self) -> Self {
+        self.sqrt()
     }
 }
 
@@ -184,6 +194,51 @@ impl Kernel for f32 {
     fn median(values: &mut [Self]) -> Option<Self> {
         crate::grouped_f32::exact_median_f32(values)
     }
+
+    fn square_delta(self, center: Self) -> Option<Self> {
+        // Check before subtracting or squaring in f32. At most 4096 terms
+        // of magnitude <= 2^112 leave room for pairwise addition.
+        let magnitude = (f64::from(self) - f64::from(center)).abs();
+        if magnitude != 0.0 && !(2.0f64.powi(-63)..=2.0f64.powi(56)).contains(&magnitude) {
+            return None;
+        }
+        let d = self - center;
+        Some(d * d)
+    }
+
+    fn root(self) -> Self {
+        self.sqrt()
+    }
+}
+
+const MAX_SCATTER_ROWS: usize = 4096;
+
+/// NumPy nanvar(ddof=0) reduces at the original positions in BOTH passes.
+/// Packing finite samples changes the summation tree even if the count agrees.
+fn scatter<T: Kernel>(group: &[T], work: &mut Vec<T>, op: Operation) -> Option<T> {
+    work.clear();
+    let mut count = 0;
+    for &x in group {
+        if x.is_nan() {
+            work.push(T::zero());
+        } else {
+            work.push(x);
+            count += 1;
+        }
+    }
+    // The preflight delegates a column containing any empty group to Astropy.
+    let center = T::mean(work, count)?;
+    for (out, &x) in work.iter_mut().zip(group) {
+        if !x.is_nan() {
+            *out = x.square_delta(center)?;
+        }
+    }
+    let variance = T::mean(work, count)?;
+    Some(if op == Operation::Std {
+        variance.root()
+    } else {
+        variance
+    })
 }
 
 fn reduce_owned<T: Kernel>(
@@ -198,6 +253,10 @@ fn reduce_owned<T: Kernel>(
     {
         return Ok(None);
     }
+    let spread = matches!(operation, Operation::Variance | Operation::Std);
+    if spread && !crate::short_stack_mad::short_stack_fp_supported() {
+        return Ok(None);
+    }
     let mut all_nan = Vec::new();
     all_nan.try_reserve_exact(starts.len())?;
     // Classify EVERY group by integer NaN words before any floating operation.
@@ -208,6 +267,9 @@ fn reduce_owned<T: Kernel>(
             .get(group_index + 1)
             .copied()
             .unwrap_or(values.len() as isize);
+        if spread && (stop - start) as usize > MAX_SCATTER_ROWS {
+            return Ok(None);
+        }
         if values[start as usize..stop as usize]
             .iter()
             .all(|&value| value.is_nan())
@@ -215,8 +277,12 @@ fn reduce_owned<T: Kernel>(
             all_nan.push(group_index as isize);
         }
     }
-    if !allow_all_nan && !all_nan.is_empty() {
+    if (spread || !allow_all_nan) && !all_nan.is_empty() {
         return Ok(None);
+    }
+    let mut work = Vec::new();
+    if spread {
+        work.try_reserve_exact(values.len().min(MAX_SCATTER_ROWS))?;
     }
     let mut output = Vec::new();
     output.try_reserve_exact(starts.len())?;
@@ -226,9 +292,10 @@ fn reduce_owned<T: Kernel>(
             .copied()
             .unwrap_or(values.len() as isize);
         let group = &mut values[start as usize..stop as usize];
-        let mut count = 0;
-        match operation {
+        let result = match operation {
+            Operation::Variance | Operation::Std => scatter(group, &mut work, operation),
             Operation::Mean => {
+                let mut count = 0;
                 for value in group.iter_mut() {
                     if value.is_nan() {
                         *value = T::zero();
@@ -236,26 +303,27 @@ fn reduce_owned<T: Kernel>(
                         count += 1;
                     }
                 }
+                if count == 0 {
+                    Some(T::placeholder())
+                } else {
+                    T::mean(group, count)
+                }
             }
             Operation::Median => {
+                let mut count = 0;
                 for i in 0..group.len() {
                     if !group[i].is_nan() {
                         group[count] = group[i];
                         count += 1;
                     }
                 }
+                // An all-NaN median preserves the last sign and payload.
+                if count == 0 {
+                    Some(group[group.len() - 1])
+                } else {
+                    T::median(&mut group[..count])
+                }
             }
-        }
-        if count == 0 {
-            // Median's original _nanmedian1d returns arr1d[-1] unchanged.
-            // Median compaction wrote nothing when count==0; copy its last
-            // source NaN word, including sign/payload, without FP arithmetic.
-            output.push(T::all_nan_value(group[group.len() - 1], operation));
-            continue;
-        }
-        let result = match operation {
-            Operation::Mean => T::mean(group, count),
-            Operation::Median => T::median(&mut group[..count]),
         };
         let Some(result) = result else {
             return Ok(None);
@@ -389,6 +457,26 @@ mod tests {
 
     fn run<T: Kernel>(values: &[T], starts: &[isize], op: Operation) -> Option<Reduced<T>> {
         reduce_owned(&mut values.to_vec(), starts, op, true).unwrap()
+    }
+
+    #[test]
+    fn scatter_guards_and_finite_count() {
+        for op in [Operation::Std, Operation::Variance] {
+            assert!(run(&[1.0f32, f32::NAN], &[0, 1], op).is_none());
+            assert!(run(&[1.0f64; MAX_SCATTER_ROWS + 1], &[0], op).is_none());
+            assert!(run(&[0.0f32, 1e-25], &[0], op).is_none());
+            assert!(run(&[1e29f32, -1e29], &[0], op).is_none());
+            if crate::short_stack_mad::short_stack_fp_supported() {
+                let x = [1.0, f64::NAN, 5.0, -0.0, f64::NAN];
+                let expected = if op == Operation::Std { 2.0 } else { 4.0 };
+                let a = run(&x, &[0, 3], op).unwrap();
+                assert_eq!(a.values, [expected, 0.0]);
+                assert_eq!(a.values[1].to_bits(), 0);
+                let b = run(&x.map(|v| v as f32), &[0, 3], op).unwrap();
+                assert_eq!(b.values, [expected as f32, 0.0]);
+                assert!(run(&[1.0f32; MAX_SCATTER_ROWS], &[0], op).is_some());
+            }
+        }
     }
 
     #[test]
@@ -552,8 +640,19 @@ mod tests {
             fn median(_: &mut [Self]) -> Option<Self> {
                 panic!("arithmetic before all-NaN policy")
             }
+            fn square_delta(self, _: Self) -> Option<Self> {
+                panic!("subtraction before all-NaN policy")
+            }
+            fn root(self) -> Self {
+                panic!("square root before all-NaN policy")
+            }
         }
-        for op in [Operation::Mean, Operation::Median] {
+        for op in [
+            Operation::Mean,
+            Operation::Median,
+            Operation::Variance,
+            Operation::Std,
+        ] {
             assert!(
                 reduce_owned(&mut [Word(false), Word(true)], &[0, 1], op, false)
                     .unwrap()

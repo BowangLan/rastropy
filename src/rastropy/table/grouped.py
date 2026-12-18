@@ -62,6 +62,8 @@ _FUNCTIONS = (
     (np.ma.var, "ma.var"),
     (np.nanmedian, "nanmedian"),
     (np.nanmean, "nanmean"),
+    (np.nanstd, "nanstd"),
+    (np.nanvar, "nanvar"),
 )
 _MIN_GROUPS = 128
 _MAX_GROUP_ROWS = 4096
@@ -281,11 +283,11 @@ def _mask_bytes(column):
 
 
 def _masked_batches(values, indices, flags, name, row_limit=10_000_000, group_limit=1_000_000):
-    """Reduce a checked partition without splitting a group or exposing partial output."""
+    """Batch complete groups. A missing flags array means NaNs mark rejected visits."""
     groups = len(indices) - 1
     if len(values) > 32_000_000 or groups > 4_000_000:
         return None
-    result = np.empty(groups, dtype=np.float64)
+    result = np.empty(groups, dtype=values.dtype if flags is None else np.float64)
     first = 0
     while first < groups:
         start = int(indices[first])
@@ -296,7 +298,18 @@ def _masked_batches(values, indices, flags, name, row_limit=10_000_000, group_li
             return None
         end = int(indices[stop])
         local = indices[first:stop] - start
-        block = _native.segmented_masked_reduce(values[start:end], local, flags[start:end], name)
+        if flags is None:
+            reduce = (
+                _native.segmented_nan_reduce_f32
+                if values.dtype.itemsize == 4
+                else _native.segmented_nan_reduce_f64
+            )
+            pair = reduce(values[start:end], local, name)
+            block = None if pair is None else pair[0]
+        else:
+            block = _native.segmented_masked_reduce(
+                values[start:end], local, flags[start:end], name
+            )
         if block is None:
             # Astropy needs the entire input for promotions and warning order.
             return None
@@ -310,11 +323,16 @@ def _missing_reduction(column, values, indices, operation):
     if np.__version__ != _F32_REFERENCE_NUMPY or np.getbufsize() != _F32_REFERENCE_BUFFER:
         return None
     masked = type(column) is MaskedColumn
-    if operation in ("nanmean", "nanmedian"):
+    if operation in ("nanmean", "nanmedian", "nanstd", "nanvar"):
         # MaskedColumn is a subclass with different partition, division and
         # warning semantics. Never translate its mask into NaNs.
         if masked:
             return None
+        if operation in ("nanstd", "nanvar"):
+            if column.dtype.metadata is not None or np.geterrcall() is not None:
+                return None
+            if values.size > 10_000_000 or len(indices) > 1_000_001:
+                return _masked_batches(values, indices, None, operation)
         reduce = (
             _native.segmented_nan_reduce_f32
             if values.dtype.itemsize == 4
@@ -407,6 +425,10 @@ def _reduce_column(column, indices, operation):
         reduced = reduce(values, indices, "mad" if mad else operation)
     if reduced is None:
         return None
+    if operation in ("nanstd", "nanvar") and not reduced.flags.owndata:
+        # A direct column exposes the NumPy-owned array built from the
+        # reference list. Avoid leaking the native vector as its base.
+        reduced = reduced.copy()
     if operation == "mad_std":
         # Match the weak Python scalar in Astropy. NumPy retains float32 for
         # a float32 MAD, including rounding the scale before multiplication.
@@ -460,7 +482,14 @@ def _aggregate_column(groups, func, reference, allowed_parent_types):
                 )
             )
         else:
-            operation = operation or _biweight_operation(func)
+            operation = (
+                operation
+                or _biweight_operation(func)
+                or next(
+                    (name for f, name in _FUNCTIONS if f is func and name in ("nanstd", "nanvar")),
+                    None,
+                )
+            )
         if operation is None:
             return reference(func)
         indices = _checked_partition(groups.indices, len(column))
