@@ -735,7 +735,7 @@ def test_cached_products(shape, operation, layout):
         right = C(data, xyz_axis=-1, copy=False)
     else:
         right = C(*np.moveaxis(data, -1, 0), copy=False)
-    check_product(left, right, operation)
+    check_product(left, right, operation, operation != "norm")
     if operation != "norm":
         check_product(right, left, operation)
 

@@ -114,8 +114,11 @@ these settings, as well as valid storage and buffer lifetimes.
   Even the smallest nonzero tilt keeps the full matrix calculation.
   Matrix entries must be finite. Absolute finite values up to
   2^400 are accepted. A triple may contain quiet NaNs of one bit pattern.
-* **Norm, dot and cross products.** Use separate or packed components
-  as for rotation. For binary operations supply another plain Cartesian
+* **Norm, dot and cross products.** Use separate components for a Rust norm.
+  Astropy already reads packed norms directly and was faster in the
+  [16.8-million-position comparison](benchmarks/development330/INITIAL.md).
+  Dot and cross products also accept packed xyz arrays as for rotation.
+  For binary operations supply another plain Cartesian
   representation of identical shape. The vectors can have different
   units. When either contains a Distance, the binary path requires
   both units to be among m, km, au, pc, kpc and Mpc. The bound of

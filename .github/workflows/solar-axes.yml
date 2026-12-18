@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
-      - name: Record the measured source for packed coordinates
+      - name: Record the measured source after leaving packed norms with ERFA
         run: |
           git diff --exit-code HEAD
           git rev-parse HEAD

@@ -10,7 +10,7 @@ on a single logical CPU. It retains the original weight. The hypothesis
 is that avoiding
 unnecessary arithmetic for axis changes, packed storage and missing
 solar coordinates can reduce the full elapsed time. Compare against
-both stock Astropy and the immediately preceding implementation.
+both stock Astropy and the baseline before this study.
 
 The [observer](../development279/worker.py) checks SHA-256 for both
 inputs. Start the gallery clock after importing dependencies, compiling
@@ -69,7 +69,7 @@ axes, times, names and warning sequences. Compare all 28 checkpoints
 in preflight. Check context and binding restoration. Check the gallery
 norm count and trace all four operations on each grid, including the
 longitude wrap inside the spherical conversion.
-Require the new paths to dispatch in Rust. Compare SHA-256 over every
+Require dispatch to follow the corresponding implementation below. Compare SHA-256 over every
 output array including intermediate results with the first stock run.
 Require the independently computed distances to agree byte for byte,
 the count of visible points to stay fixed, units and Cartesian cache
@@ -91,3 +91,22 @@ one for a gain, median below 1/1.05 and upper limit below one for a
 regression. A 100× claim needs a lower limit of at least 100. All
 other changes are inconclusive. These intervals address one runner
 and omit corrections for multiple comparisons.
+
+
+## Correction declared before the second run
+
+In the [initial campaign](INITIAL.md) the largest packed norm took
+122.92 ms in Rust and 41.40 ms with stock Astropy. The stock repeat
+passed. The other two grid sizes also had higher median times on this
+method but their controls failed. All new geometry paths had passed
+the correctness checks. Rust handled 22 large norms in the gallery.
+
+The second build leaves packed norms with Astropy, which already reads
+the cache directly. The remaining 11 large norms with separate components
+stay in Rust. Require these routes during the preflight, including one
+delegated norm per prepared grid. All other dispatch requirements,
+the observations, size tiers, eight rounds, analysis and control
+thresholds stay fixed. Both campaigns use the same pre-study baseline
+for the previous build. Retain the first run as a separate report.
+Use the corrected run for the new charts, including slow and noisy
+cases. No cross-host speed ratios or additional project votes.

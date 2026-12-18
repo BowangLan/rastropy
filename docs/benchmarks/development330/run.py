@@ -10,6 +10,7 @@ from docs.benchmarks.development275.schedule import ROOT, SEED, host, orders, re
 from docs.benchmarks.development279.run import build, encode
 
 HERE = Path(__file__).resolve().parent
+INITIAL = "027fd58f08925d8ae367816b49360a0600accfb5"
 PRIOR = "0e3b5fdaf49ce10928a1bfd975ee4d43c3348268"
 ARMS = ("stock", "control", "previous", "current")
 TIERS = ("medium", "large", "super")
@@ -53,6 +54,7 @@ def sources():
 
 def validate(entry, arm, gate, first, plan):
     built = plan["builds"].get(arm, {})
+    packed_norm = arm == "current" and plan["host"]["revision"] == INITIAL
     require(
         entry["arm"] == arm
         and entry["gate"] is gate
@@ -77,7 +79,7 @@ def validate(entry, arm, gate, first, plan):
             if gate and arm in ("previous", "current"):
                 counts = {k: n for k, b, _, n in row["calls"] if b == "rust"}
                 for method, number in (
-                    ("CartesianRepresentation.norm", 22 if arm == "current" else 11),
+                    ("CartesianRepresentation.norm", 22 if packed_norm else 11),
                     ("CartesianRepresentation.transform", 86),
                     ("SphericalRepresentation.to_cartesian", 21),
                     ("SphericalRepresentation.from_cartesian", 21),
@@ -98,7 +100,9 @@ def validate(entry, arm, gate, first, plan):
                     ("SphericalRepresentation.from_cartesian", "polar"),
                     ("SphericalRepresentation.to_cartesian", "spherical"),
                 ):
-                    delegated = arm == "previous" and method.startswith("Cartesian")
+                    delegated = (method.endswith(".norm") and not packed_norm) or (
+                        arm == "previous" and method.endswith(".transform")
+                    )
                     expected.append(
                         [
                             "coordinates." + method,

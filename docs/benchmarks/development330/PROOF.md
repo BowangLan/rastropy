@@ -38,7 +38,7 @@ same validated word. For the inverse conversion only an entirely missing
 triple skips both angles. A partially missing row with z equal to zero can
 have a valid zero latitude. For the forward conversion a missing radius
 occurs in every product, so the shortcut requires the propagation assumption
-above. The norm reuses one validation only when both sets of inputs have
+above. The separate-component norm reuses one validation only when both sets of inputs have
 identical starting addresses and strides. It retains the sum order and
 square root.
 
@@ -57,6 +57,12 @@ square root.
   Private output buffers may contain partial results on decline. The public
   call discards them. [Origin shifts](../development310/PROOF.md) still use
   the individual live components.
+* [Limit checks](limits.py) compare the two public methods at 67,108,863,
+  67,108,864 and 67,108,865 positions. A read-only packed array includes
+  signed zeros, a quiet NaN and sparse finite sentinels. The test hashes
+  every output byte. Rotation delegates above the limit. Packed norms
+  now use ERFA at all sizes following the [initial measurement](INITIAL.md). The
+  largest transform allocates just over 1.5 GiB for its output.
 * [Rust tests](../../../rust/src/geometry.rs) check the permutation classifier,
   including near-zero tilts, and compare against the full reduction.
   [Upstream tests](../development279/upstream.py) compare 632 test outcomes
@@ -74,5 +80,6 @@ for unseen inputs or transfer a timing result to another machine.
 ```sh
 uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python docs/benchmarks/development330/prove.py
 uv run --locked --python 3.12 python -m pytest -q tests/test_geometry.py tests/test_geometry_conversion.py tests/test_geometry_limits.py tests/test_cartesian_translation.py tests/test_native_buffers.py
+uv run --locked --python 3.12 python docs/benchmarks/development330/limits.py
 PYTHONPATH="$PWD" uv run --locked --python 3.12 python -B docs/benchmarks/development279/upstream.py
 ```

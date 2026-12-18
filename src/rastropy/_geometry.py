@@ -165,13 +165,15 @@ def _standard_quantity(q):
     )
 
 
-def _components(rep):
+def _components(rep, *, allow_packed=True):
     if type(rep) is not _C:
         return None
     state = vars(rep)
     if any(type(k) is not str for k in state):
         return None
     if "_xyz" in state:
+        if not allow_packed:
+            return None
         # For packed storage Astropy reads the cache, even if individual
         # components were replaced. Read the same source of truth.
         owner = state["_xyz"]
@@ -235,7 +237,9 @@ def _product(operation, left, right, workers):
         or not _supported()
     ):
         return None
-    a = _components(left)
+    # ERFA can read the packed cache directly. Splitting its columns and
+    # validating each row tripled norm time on a 4096² SDO/AIA grid.
+    a = _components(left, allow_packed=operation != "norm")
     b = a if left is right else _components(right)
     if a is None or b is None or a[1].shape != b[1].shape:
         return None

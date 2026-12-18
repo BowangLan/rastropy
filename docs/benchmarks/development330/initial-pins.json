@@ -1,0 +1,26 @@
+{
+  "run": 50283549415,
+  "sha256": "ea5daec23a2b9b53ffe17514999107a0bbcfe0713c231918e390852a276dc028",
+  "sources": {
+    ".github/workflows/solar-axes.yml": "2d91e11f1444a7a6d39cd46ec9b10d6d1badec2a9f39c6fe67c8a3e86337eded",
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "docs/benchmarks/development279/consumer/pyproject.toml": "3a262eac7e024cc7923b2549175c9b09f20e8e4889ea61a607dbc8c2b73273a0",
+    "docs/benchmarks/development279/consumer/uv.lock": "e505a3418bd5c105fa2e28bcd2499363588eddc32c90978aa0a7d6f0ae0928c7",
+    "docs/benchmarks/development279/run.py": "3ec030b1f2bc28854a9371597a1ee482f4f5442c89cf90250944d610ab55646e",
+    "docs/benchmarks/development279/worker.py": "006fa66b99045130309c09f95f9843be362e6a7f3ab77cbc8f220f34a1534260",
+    "docs/benchmarks/development310/worker.py": "6a6f42efab12cf43245583c5f0c850e5167b5de5046eb496bedd6c9356857ecd",
+    "docs/benchmarks/development330/METHOD.md": "f9f4ecff6736da26f23afaa7a3bd101e218c2307a17fdec4ae9f2eb3bb60de49",
+    "docs/benchmarks/development330/measure.sh": "d8010ba97695dbe50ac37c0b1d6b067f82d47057d78c0b758ae80e73d2fdf806",
+    "docs/benchmarks/development330/run.py": "c2b0eaedc8d69f169f8533a5a2473633453eeff6e7c372b7ceeff28ed91e7540",
+    "docs/benchmarks/development330/worker.py": "fbfbdcf79c0f5fd80aa6d0e4f60fb4a234895f311891fcb8409d5010c5f9e0cb",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/geometry.rs": "bd002e57ff4cfac4af659ba8fe415977eee532f64ccc419c83be6fed8fef804c",
+    "rust/src/lib.rs": "31632d86f4ee2c3aae7f06f03eba29dd14a51ca666b55140e0a410a569f9ebe0",
+    "src/rastropy/__init__.py": "a6b8ccf17465a57312f80bdcf6d7e4f0203309f67559f14e2536178a233cd905",
+    "src/rastropy/_geometry.py": "6582ea542f9c424a2d027bfc5f1e050bb66fb2697cc6c77e88fe953f3dc8fcc9",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}
