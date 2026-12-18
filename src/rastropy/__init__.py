@@ -72,6 +72,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_time_strings",
     "accelerate_transit_search",
     "accelerate_wcs_headers",
+    "accelerate_wcs_overlays",
     "capture_dispatch",
     "reuse_density_units",
     "reuse_ephemerides",
@@ -492,6 +493,17 @@ def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=
 def accelerate_wcs_headers():
     """Prepare standard celestial FITS headers and SIP arrays before WCSLIB calls."""
     from .wcs._header import scope
+
+    return scope()
+
+
+def accelerate_wcs_overlays():
+    """Accelerate WCSAxes overlays between Galactic, ICRS and default FK5.
+
+    Requires Matplotlib. Use on the main thread with a fixed frame graph
+    and standard units. Only the small rotation matrices are retained.
+    """
+    from ._wcs_overlay import scope
 
     return scope()
 

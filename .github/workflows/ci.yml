@@ -314,7 +314,7 @@ jobs:
           lib=$(uv run --locked --no-sync python -B -c 'from rastropy import _native; print(_native.__file__)')
           cp -f "$lib" "$site/rastropy/"
           export PYTHONPATH="$site:$PWD"
-          uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_cube_moments.py
+          uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_cube_moments.py tests/test_wcs_overlays.py
           for arm in stock scope; do
             uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 --with pytest-astropy-header==0.2.2 python -B "$study/upstream.py" "$arm" "$site/$arm.json"
           done

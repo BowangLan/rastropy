@@ -1,0 +1,47 @@
+name: WCSAxes rotation in the HI4PI and Herschel tutorial
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wcs-overlays.yml']
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [tutorial, hhli]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development318
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare the scoped and stock operations on one CPU
+        run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/radio"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/radio" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1]) / "run.json"
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("OVERLAY_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("OVERLAY_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overlay-measurements-${{ matrix.task }}
+          path: ${{ runner.temp }}/radio/*.json
