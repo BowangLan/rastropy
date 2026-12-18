@@ -117,20 +117,18 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         svg.append(f'<path d="M{margin} 0H{edge}" class="rule"/>')
         label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)
         label(margin, 44 if mobile else 57, detail, 14 if mobile else 16, "sub")
-        inconclusive = m["low"] <= 1 <= m["high"]
+        note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
         label(
             edge,
             26 if mobile else 45,
-            f"{m['ratio']:.2f}×",
+            f"{m['ratio']:.2f}×" if m["ratio"] is not None else "—",
             18 if mobile else 23,
-            "sub" if inconclusive else "",
+            "sub" if note else "",
             bold=True,
             end=True,
         )
-        if inconclusive:
-            label(
-                edge, 45 if mobile else 64, "No clear gain", 13 if mobile else 15, "sub", end=True
-            )
+        if note:
+            label(edge, 45 if mobile else 64, note, 13 if mobile else 15, "sub", end=True)
         longest = max(m["stock"], m["scoped"])
         for j, (key, backend) in enumerate([("stock", "Astropy"), ("scoped", "Rastropy")]):
             y = (56 if mobile else 20) + j * 25

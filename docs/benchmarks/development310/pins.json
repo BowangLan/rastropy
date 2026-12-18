@@ -1,0 +1,37 @@
+{
+  "initial.json": {
+    "changed": {
+      ".github/workflows/solar-translation.yml": "2a9ea7c73b508c04aaea4fff7983b0c93e69c80f82c0ce923be3e7bf8c09a60b",
+      "rust/src/geometry.rs": "0909edcae1b21cef383f379fb7154e38a64f447a55142680f5a479e9b191cfa4"
+    },
+    "run": 50191306449,
+    "sha256": "4c70dd6776f7cd01a72a17b5f50c8ee5d21145ff3dca2946a1c73fb3c3e349ac"
+  },
+  "measurements.json": {
+    "changed": {
+      ".github/workflows/solar-translation.yml": "9a730a5ae6d037ed0da6ab3d00b83ae983cc9fc9a3667a9178e30c3abd064063",
+      "rust/src/geometry.rs": "12b95fc5217ada6bced28d2cdff65235e4a6e736b0b712f8506c634f0824dc23"
+    },
+    "run": 50192080423,
+    "sha256": "2253de69a36c83cd06dc1261605d32f46d1f098719ded796d355851b9815ef4f"
+  },
+  "shared": {
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "docs/benchmarks/development279/consumer/pyproject.toml": "3a262eac7e024cc7923b2549175c9b09f20e8e4889ea61a607dbc8c2b73273a0",
+    "docs/benchmarks/development279/consumer/uv.lock": "e505a3418bd5c105fa2e28bcd2499363588eddc32c90978aa0a7d6f0ae0928c7",
+    "docs/benchmarks/development279/run.py": "3ec030b1f2bc28854a9371597a1ee482f4f5442c89cf90250944d610ab55646e",
+    "docs/benchmarks/development279/worker.py": "006fa66b99045130309c09f95f9843be362e6a7f3ab77cbc8f220f34a1534260",
+    "docs/benchmarks/development310/METHOD.md": "d320dfc924575c6f3287a67e4f65355dff0b8c1b7fe6cbfec48db26400444fce",
+    "docs/benchmarks/development310/measure.sh": "de16f21dd3425c72fcd95858878846c0d3214cefaf3229f171e19dc97a53d3fa",
+    "docs/benchmarks/development310/run.py": "ee6494d23c19efbfeff953e3f55cb559ba794ba20f6d462bbba86ea3afb92092",
+    "docs/benchmarks/development310/worker.py": "6a6f42efab12cf43245583c5f0c850e5167b5de5046eb496bedd6c9356857ecd",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/lib.rs": "c24e639eafe1afd795f77d3249ef999f7b4daac46f2d574e9fec16c818f0ee2c",
+    "src/rastropy/__init__.py": "731ef332c3693a542bd4d08b1cf3d2ee4a904eb1ea9224436495ccf82c747f73",
+    "src/rastropy/_geometry.py": "e3d6e3a0e866217d2ee79311cf131685d952612bc1151c3994a29b6bebc5792c",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}

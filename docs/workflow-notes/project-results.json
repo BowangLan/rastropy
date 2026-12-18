@@ -703,9 +703,49 @@
       "population_weight": null,
       "scientific_execution": "All 28 statements in the selected example, local 1024 by 1024 AIA sample, both reprojections and both Agg figures.",
       "parity": "Matched the recorded arrays, metadata, state checkpoints, warnings and renderings. Full-state qualification remains open.",
-      "native_dispatch": "Scoped Rust geometry handled 86 rotations, 51 conversions and 160 wraps.",
-      "end_to_end_speed": "1.216x in 12 rounds, exploratory. See working_tree_spherical_geometry229.",
-      "qualified_100x_vote": false
+      "native_dispatch": "In the gallery preflight, Rust handled 33 additions, 11 subtractions, 86 rotations, 51 conversions, 11 norms and 160 wraps.",
+      "end_to_end_speed": "Eight paired rounds on one logical CPU. 1.475× over Astropy with a 95% interval of 1.463 to 1.486.",
+      "qualified_100x_vote": false,
+      "historical_replay": {
+        "parity": "Matched the recorded arrays, metadata, state checkpoints, warnings and renderings. Full-state qualification remains open.",
+        "native_dispatch": "Scoped Rust geometry handled 86 rotations, 51 conversions and 160 wraps.",
+        "end_to_end_speed": "1.216x in 12 rounds, exploratory. See working_tree_spherical_geometry229."
+      },
+      "solar_translation": {
+        "report": "docs/benchmarks/development310/REPORT.md",
+        "run": "https://github.com/BowangLan/rastropy/actions/runs/50192080423",
+        "revision": "0ebcedfeb619487ee1bc23b2b80f64d3bc411fc1",
+        "source_sha256": "98dbefe0f388739236f2321d6fc736b57d27209f869005fd27fa904aff5ed208",
+        "sample_sha256": "49bda3ad85bb83825d76b0cccc6a3aae5662d9106a208d0f9d7ceb9c97e3abe4",
+        "rounds": 8,
+        "median_ms": {
+          "stock": 6249.341,
+          "control": 6263.903,
+          "previous": 4342.241,
+          "current": 4252.792
+        },
+        "statistic": "Median of within-round wall-time ratios with lower and upper 95% bootstrap limits",
+        "paired": {
+          "stock_over_control": [
+            1.0,
+            0.991,
+            1.01
+          ],
+          "stock_over_current": [
+            1.475,
+            1.463,
+            1.486
+          ],
+          "previous_over_current": [
+            1.023,
+            0.984,
+            1.032
+          ]
+        },
+        "against_stock": "Faster",
+        "against_previous": "Inconclusive",
+        "additional_grid_votes": 0
+      }
     },
     {
       "id": "lightkurve-kepler69-transits",

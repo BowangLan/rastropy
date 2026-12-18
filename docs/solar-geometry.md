@@ -1,4 +1,4 @@
-# Spherical coordinates, rotations and longitude wrapping
+# Solar coordinates, rotations and translations
 
 Use `rastropy.accelerate_geometry()` around existing Astropy code or a
 downstream client. This is an opt-in feature. Inside the scope, the public
@@ -16,9 +16,12 @@ x = np.linspace(-1.0, 1.0, 131072)
 position = CartesianRepresentation(x * u.m, (1 - x) * u.m, (2 * x) * u.m)
 matrix = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
 longitude = Angle(x * 300, unit=u.deg)
+observer = CartesianRepresentation(0 * u.m, 0 * u.m, 1 * u.au)
+offset = position - observer
 expected = position.transform(matrix)
 reference = SphericalRepresentation.from_cartesian(expected)
 with rastropy.capture_dispatch() as calls, rastropy.accelerate_geometry(workers=4):
+    shifted = position - observer
     lengths = position.norm()
     squared = position.dot(position)
     normal = position.cross(position)
@@ -27,6 +30,9 @@ with rastropy.capture_dispatch() as calls, rastropy.accelerate_geometry(workers=
     xyz = spherical.to_cartesian()
     wrapped = longitude.wrap_at(180 * u.deg)
 
+assert shifted.xyz.unit is offset.xyz.unit
+assert shifted.xyz.value.tobytes() == offset.xyz.value.tobytes()
+assert not np.shares_memory(shifted.x, position.x)
 assert rotated.xyz.value.tobytes() == expected.xyz.value.tobytes()
 assert spherical.lon.value.tobytes() == reference.lon.value.tobytes()
 assert xyz.x.unit == u.m
@@ -50,6 +56,9 @@ can enter the scope outside SunPy's solar and spherical screen contexts.
 The [SunPy study](benchmarks/development279/METHOD.md) uses the original
 example and both plots. It also calculates viewing angles at up to
 16,777,216 positions on the solar disk and surrounding sky.
+The [one-CPU measurements](benchmarks/development310/README.md) compare
+the complete example with the cost of adding the observer position to
+three grids sampled from the same image.
 
 Use `workers=1` for serial execution. The argument accepts plain Python
 integers from 1 to 8 or `None`. By default the cap is eight, reduced by

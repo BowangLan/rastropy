@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "3b497fe9fb5156a41b4252b43f0d801f05125c36dd859a18678082f2ef8fb32c",
+    "sha256": "c477e301093e79387e2179f950c4b5905109ab90748ec1938c07a2c14b2d389e",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -330,6 +330,12 @@
     "ccd_noise": {
       "path": "docs/benchmarks/development306/guide.json",
       "sha256": "16f5fa7004f3e4118d1c2d6ec70dc6d4791f142ecdffda86d23d68e2c4a39f35"
+    },
+    "solar_translation": {
+      "initial.json": "4c70dd6776f7cd01a72a17b5f50c8ee5d21145ff3dca2946a1c73fb3c3e349ac",
+      "measurements.json": "2253de69a36c83cd06dc1261605d32f46d1f098719ded796d355851b9815ef4f",
+      "pins.json": "7a54ddf02a7311418bfc50affc3915d69dc40617a8055870a552ab5d9a3bf86c",
+      "REPORT.md": "ba335b0f38149101b872dd64ba83cedea8f825b05ba9003ecd8352ca37b9f5dd"
     }
   }
 ]

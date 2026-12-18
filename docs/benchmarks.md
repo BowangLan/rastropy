@@ -38,6 +38,7 @@ local import does not bypass the replacement.
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](benchmarks/development303/ORDER.md) | Check chronological order to avoid sorting |
+| `positions + observer` or `positions - observer` | [`accelerate_geometry()`](solar-geometry.md) | Convert the right operand to the left unit per axis and write the Cartesian components |
 
 ### In-memory operations
 
@@ -514,7 +515,13 @@ cover the offline inputs, two reference versions and the timing controls.
 
 ## Differential rotation of a solar image
 
-The [SunPy study](benchmarks/development229/REPORT.md) executes all
+The [single-CPU comparison](benchmarks/development310/README.md) shows
+the complete gallery alongside `positions + observer` for 1, 4 and 16
+samples per pixel. Its [timings](benchmarks/development310/REPORT.md)
+include two independent stock runs and a previous build of Rastropy.
+Only the complete gallery counts toward the ten-project goal.
+
+The [original SunPy study](benchmarks/development229/REPORT.md) executes all
 28 statements of the selected example, from local FITS input through
 two reprojections and two rendered figures. It checks intermediate map
 bytes and final scientific state. The [timing tables](benchmarks/development229/METRICS.md)

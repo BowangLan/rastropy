@@ -31,6 +31,10 @@ def links(tracked):
     n = 0
     paths = [
         *(
+            BENCH / "development310" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development305" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -248,6 +252,9 @@ def reports(tracked):
     check(record["qualified_project_speed_votes"] == votes, "project votes")
     check(record["overall_100x_for90percent_achieved"] is (votes >= 9), "outcome")
     edition = next(item for item in editions if item["file"] == "project-results.json")
+    solar = next(p for p in projects if p["project"] == "SunPy")
+    selected = next(p for p in original["projects"] if p["id"] == solar["id"])
+    check_solar(tracked, edition["solar_translation"], solar, selected)
     radio = next(p for p in projects if p["project"] == "spectral-cube")
     check_radio(tracked, edition["radio_moments"], radio)
     photo = next(p for p in projects if p["project"] == "photutils")
@@ -292,6 +299,54 @@ def reports(tracked):
     check_ensembles(tracked, edition["ensembles"], project, selected)
     check_ensembles(tracked, edition["vector_ensembles"], project, selected, vector=True)
     return len(editions), votes
+
+
+def check_solar(tracked, edition, project, selected):
+    """Recompute the SunPy result from the whole example, excluding grid diagnostics."""
+    from statistics import median
+
+    study = BENCH / "development310"
+    check(
+        set(edition) == {"initial.json", "measurements.json", "pins.json", "REPORT.md"},
+        "solar manifest",
+    )
+    for file, checksum in edition.items():
+        path = study / file
+        check(path in tracked and sha(path) == checksum, "solar " + file)
+    experiment = project["solar_translation"]
+    record = load(study / "measurements.json")
+    plan = record["plan"]
+    source = selected["recipe"]
+    url = "/".join([selected["repository"], source["commit"], source["path"]])
+    check(url in (study / "measure.sh").read_text(), "selected SunPy example")
+    check(
+        plan["source"] == experiment["source_sha256"]
+        and plan["sample"] == experiment["sample_sha256"]
+        and plan["host"]["revision"] == experiment["revision"]
+        and len(plan["host"]["cpus"]) == 1,
+        "solar input or measured revision",
+    )
+    gate, *rounds = record["rounds"]
+    check(len(rounds) == experiment["rounds"] == 8, "solar rounds")
+    example = gate["entries"]["current"]["series"]["gallery"]
+    check(len(example["checkpoints"]) == 28, "solar checkpoints")
+    for op, expected in [("add", 33), ("sub", 11)]:
+        name = "coordinates.CartesianRepresentation." + op
+        check([name, "rust", "xyz", expected] in example["calls"], "solar " + op)
+
+    def times(arm):
+        return [r["entries"][arm]["series"]["gallery"]["wall_ns"] for r in rounds]
+
+    for arm in ("stock", "control", "previous", "current"):
+        value = median(times(arm)) / 1e6
+        check(round(value, 3) == experiment["median_ms"][arm], "solar wall time")
+    for arm, denominator in (("stock", "current"), ("previous", "current"), ("stock", "control")):
+        values = zip(times(arm), times(denominator), strict=True)
+        gain = median(a / b for a, b in values)
+        pair = experiment["paired"][f"{arm}_over_{denominator}"]
+        check(round(gain, 3) == pair[0] and pair[1] <= gain <= pair[2], "solar ratio")
+    check(experiment["paired"]["stock_over_current"][1] < 100, "solar target")
+    check(not project["qualified_100x_vote"], "solar vote")
 
 
 def check_lensing(tracked, edition, project, selected):

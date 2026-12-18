@@ -241,12 +241,24 @@ for read and export measurements and independent checks on the output bytes.
 For solar images and coordinate cubes, keep your existing Astropy imports
 and run `uv run python -m rastropy --scope geometry --audit script.py`.
 The [geometry scope](docs/solar-geometry.md) handles eligible conversions,
-rotations, longitude wrapping, norms, dot products and cross products.
-The [SunPy study](docs/benchmarks/development279/README.md) measured
-**1.73×** on a complete solar reprojection example and 1.22× to 1.28×
-on viewing-angle grids up to 16,777,216 positions. Outputs matched
-Astropy on each host. The two stock references differed in their
-viewing-angle values and some warnings.
+rotations, translations, longitude wrapping, norms, dot products and cross products.
+
+**Reprojecting a solar image took 6.25 s with Astropy and 4.25 s with
+Rastropy** on one CPU. The first row includes reading the AIA image,
+both reprojections and both plots. The other rows time one Astropy
+operation on positions sampled from that image. Rust adds the observer
+position and writes the three output arrays directly.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development310/solar-mobile.svg">
+  <img src="docs/benchmarks/development310/solar.svg" alt="SunPy on one CPU. The full example ran 1.47× as fast. Adding the observer position had unstable stock timings at 1 million positions and ran 1.27× and 1.31× as fast at 4 and 17 million positions.">
+</picture>
+
+The [solar benchmark](docs/benchmarks/development310/README.md) also
+compares the previous Rastropy build. Adding Rust translations alone
+showed no clear improvement to the whole example. An [earlier study](docs/benchmarks/development279/README.md)
+tested up to four workers and found some differences between hosts
+in Astropy's viewing angles and warnings.
 
 The same geometry scope handles [angular offsets](docs/coordinates.md#angular-offsets)
 from a field center or between matched catalogs. In a
