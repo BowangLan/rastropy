@@ -74,6 +74,7 @@ __all__ = list(_astropy.__all__) + [
     "capture_dispatch",
     "reuse_density_units",
     "reuse_ephemerides",
+    "reuse_fft_kernels",
     "reuse_precession_nutation",
     "reuse_unit_systems",
     "reuse_wcs_transforms",
@@ -459,6 +460,18 @@ def accelerate_pixel_mappings(
     return MappingScope(
         reproject, max_bytes, max_entries, project=True, workers=workers, interpolate=interpolate
     )
+
+
+def reuse_fft_kernels():
+    """Reuse a kernel transform and interpolation weights across real image planes.
+
+    Inside this main-thread scope use rastropy.convolution.convolve_fft
+    or pass the yielded callable to a consumer such as spatial_smooth.
+    The original Astropy namespace and its previously bound callbacks stay intact.
+    """
+    from .convolution._planes import scope
+
+    return scope()
 
 
 def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=64):

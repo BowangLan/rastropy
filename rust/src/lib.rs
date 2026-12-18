@@ -19,6 +19,7 @@ mod ecsv_read;
 mod ephemeris_cache;
 mod epoch_rows;
 mod event_blocks;
+mod fft_planes;
 mod flat_distance;
 mod flat_model;
 mod image_limits;
@@ -776,6 +777,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(convolution::convolve_fft, module)?)?;
+    module.add_function(wrap_pyfunction!(fft_planes::fft_plane, module)?)?;
     module.add_function(wrap_pyfunction!(interpolate::interpolate_f32, module)?)?;
     module.add_function(wrap_pyfunction!(interpolate::interpolate_f64, module)?)?;
     module.add_function(wrap_pyfunction!(median_absolute_deviation, module)?)?;
