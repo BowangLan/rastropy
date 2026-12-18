@@ -4,8 +4,6 @@ import copy
 import weakref
 from collections import OrderedDict
 from functools import wraps
-from hashlib import sha256
-from pathlib import Path
 from types import BuiltinFunctionType, FunctionType
 
 import numpy as np
@@ -16,7 +14,7 @@ from astropy.utils.decorators import sharedmethod
 
 from . import _native
 from ._config import record_dispatch
-from ._uncertainty import _ALLOWED, _DTYPE, _EMPTY, _ERRORS, _FACTOR, _plane
+from ._uncertainty import _ALLOWED, _DTYPE, _EMPTY, _ERRORS, _FACTOR, _matches_source, _plane
 
 _SOURCES = {
     ccddata: "1496f0693b9915b42033fc72b54959e63e0c9522bd3d922b96b25d5b1cb8fc8a",
@@ -96,12 +94,7 @@ def _compatible():
             )
         ):
             return False
-    try:
-        return all(
-            sha256(Path(m.__file__).read_bytes()).hexdigest() == h for m, h in _SOURCES.items()
-        )
-    except (OSError, TypeError, AttributeError):
-        return False
+    return all(_matches_source(m, h) for m, h in _SOURCES.items())
 
 
 def _ordinary(unit):

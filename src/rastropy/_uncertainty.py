@@ -5,7 +5,6 @@ import threading
 import weakref
 from contextvars import ContextVar
 from functools import wraps
-from pathlib import Path
 from types import BuiltinFunctionType, FunctionType
 
 import astropy
@@ -85,6 +84,30 @@ _ACTIVE = None
 _CONTEXT = ContextVar("rastropy_standard_deviations", default=None)
 
 
+# Only the five pinned Astropy modules can populate this cache. Re-read
+# every byte on every entry, even across same-size, same-mtime edits.
+_VERIFIED = {}
+_UNCERTAINTY_SHA = "c360af031ef408a18c56ea4939f78ba23f10651212048b20b55330a0177fe604"
+
+
+def _matches_source(module, digest):
+    try:
+        filename = module.__file__
+        if type(filename) is not str:
+            return False
+        with open(filename, "rb") as stream:
+            source = stream.read()
+    except (OSError, TypeError, AttributeError, ValueError):
+        return False
+    qualified = _VERIFIED.get(digest)
+    if qualified is not None:
+        return qualified == source
+    if hashlib.sha256(source).hexdigest() != digest:
+        return False
+    _VERIFIED[digest] = source
+    return True
+
+
 def _standard():
     if (
         astropy.__version__ != "7.2.4"
@@ -96,13 +119,7 @@ def _standard():
         )
     ):
         return False
-    try:
-        source = Path(nduncertainty.__file__).read_bytes()
-    except (TypeError, OSError):
-        return False
-    return hashlib.sha256(
-        source
-    ).hexdigest() == "c360af031ef408a18c56ea4939f78ba23f10651212048b20b55330a0177fe604" and all(
+    return _matches_source(nduncertainty, _UNCERTAINTY_SHA) and all(
         f.__globals__ is vars(nduncertainty)
         and f.__code__.co_qualname == "StdDevUncertainty._propagate_" + op
         and vars(_OWNER).get("_propagate_" + op) is f

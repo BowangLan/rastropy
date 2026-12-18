@@ -1,0 +1,80 @@
+name: Tiled CCDData and reduction guide
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ccd-tiles.yml']
+permissions:
+  contents: read
+
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [guide, medium, large, super]
+    env:
+      STUDY: docs/benchmarks/development328
+      TIER: ${{ matrix.tier }}
+      CONSUMER: docs/benchmarks/development267/consumer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Prepare the pinned input
+        run: |
+          if [[ "$TIER" == guide ]]; then
+            curl --proto '=https' -fsSL --max-time 360 --retry 2 \
+              https://raw.githubusercontent.com/astropy/ccdproc/f078a443076ad87ba4bf9250d525f0c9ff68c3cf/docs/reduction_toolbox.rst \
+              -o "$RUNNER_TEMP/input"
+          else
+            archive="$RUNNER_TEMP/lfc.tar.bz2"
+            curl --proto '=https' -fsSL --max-time 360 --retry 2 \
+              'https://zenodo.org/records/3254683/files/example-cryo-LFC.tar.bz2?download=1' -o "$archive" ||
+              curl --proto '=https' -fsSL --max-time 360 --retry 2 \
+              'https://zenodo.org/api/records/3254683/files/example-cryo-LFC.tar.bz2/content' -o "$archive"
+            uv run --no-project --python 3.12.16 python -B docs/benchmarks/development267/frame.py "$archive" "$RUNNER_TEMP/input"
+          fi
+      - name: Build the pinned CCD arithmetic baseline
+        run: |
+          prior=84c165de03f4c81452afa15f4c2cb23b473e1f67
+          git fetch --no-tags --depth=1 https://github.com/BowangLan/rastropy.git "$prior"
+          mkdir "$RUNNER_TEMP/baseline"
+          git archive "$prior" src rust Cargo.lock Cargo.toml build.rs pyproject.toml uv.lock LICENSE README.md |
+            tar -x -C "$RUNNER_TEMP/baseline"
+          git rev-parse "$prior^{commit}" > "$RUNNER_TEMP/baseline/REVISION"
+          cd "$RUNNER_TEMP/baseline"
+          uv sync --locked --python 3.12.16 --no-install-project
+          uv run --locked --no-sync maturin develop --locked --release --skip-install
+      - name: Build release extension and consumer
+        run: |
+          uv sync --locked --python 3.12.16 --no-install-project
+          uv run --locked --no-sync maturin develop --locked --release --skip-install
+          uv sync --locked --project "$CONSUMER" --python "$PWD/.venv/bin/python"
+      - name: Check guide routes and measure paired comparisons on one CPU
+        run: |
+          export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          export PYTHONPATH="$PWD"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" "$CONSUMER/.venv/bin/python" -B "$STUDY/run.py" "$RUNNER_TEMP" "$TIER" "$RUNNER_TEMP/input"
+      - name: Log checksums and compressed records
+        run: |
+          python3 -IS - "$RUNNER_TEMP/records/$TIER.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+
+          data = Path(sys.argv[1]).read_bytes()
+          print("TILE_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("TILE_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ccd-tiles-${{ matrix.tier }}
+          path: ${{ runner.temp }}/records/*.json

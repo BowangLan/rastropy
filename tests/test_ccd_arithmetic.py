@@ -196,3 +196,93 @@ def test_native_boundaries():
         assert invoke(a=a) is invoke(err=a) is None
     assert invoke(a=np.full_like(x, np.nan)) is None
     assert invoke(err=np.full_like(x, np.nan)) is not None
+
+
+@pytest.mark.parametrize("size", [256, 383, 384, 385, 767, 768, 769, 4097])
+@pytest.mark.parametrize("op", OPS)
+@pytest.mark.parametrize("errors", range(4))
+def test_tiles_preserve_dense_broadcast_and_storage(size, op, errors):
+    # In particular, the last dense element after a full tile is not a scalar.
+    x = image(sigma=errors & 1, shape=(1, size))
+    y = image(22, sigma=errors & 2, shape=x.shape)
+    for i in (0, min(383, size - 1), size - 1):
+        x.data.flat[i] = -0.0
+        y.data.flat[i] = -3.25
+        if x.uncertainty is not None:
+            x.uncertainty.array.flat[i] = -7.125
+        if y.uncertainty is not None:
+            y.uncertainty.array.flat[i] = -9.875
+    if size > 385 and x.uncertainty is not None:
+        x.uncertainty.array.flat[384] = np.nan
+    expected = getattr(x, op)(y)
+    with r.accelerate_uncertainties(ccd_arithmetic=True) as scope:
+        got = getattr(x, op)(y)
+    assert scope.arithmetic == 1 and state(got) == state(expected)
+
+
+@pytest.mark.parametrize("value", [np.float64(3.93), -1.11, 1.1 * u.electron / u.adu])
+def test_scalar_tiles_do_not_advance_the_weight(value):
+    x = image(shape=(7, 439))
+    x.uncertainty.array.flat[::384] = np.nan
+    x.uncertainty.array.flat[383::384] = -(2.0**-100)
+    for op in ("multiply", "divide"):
+        expected = getattr(x, op)(value)
+        with r.accelerate_uncertainties(ccd_arithmetic=True) as scope:
+            actual = getattr(x, op)(value)
+        assert scope.arithmetic == 1 and state(actual) == state(expected)
+
+
+@pytest.mark.parametrize("position", [0, 383, 384, 767, 768])
+@pytest.mark.parametrize("which", range(5))
+def test_invalid_tile_cannot_publish_partial_outputs(position, which):
+    planes = [np.linspace(1.0, 2.0, 769) for _ in range(5)]
+    planes[4] = planes[1] ** 4
+    planes[which].view("u8")[position] = 0x7FF0000000000001
+    original = [v.tobytes() for v in planes]
+    with np.errstate(all="raise"):
+        assert _native.ccd_arithmetic(*planes, (1, 769), 3, 1.0) is None
+    assert [v.tobytes() for v in planes] == original
+
+
+def test_late_zero_divisor_keeps_warnings_and_full_result():
+    x = image(shape=(1, 769))
+    y = image(32, shape=x.shape)
+    y.data[0, -1] = -0.0
+    with warnings.catch_warnings(record=True) as ref:
+        warnings.simplefilter("always")
+        expected = x.divide(y)
+    with (
+        r.accelerate_uncertainties(ccd_arithmetic=True) as scope,
+        warnings.catch_warnings(record=True) as got,
+    ):
+        warnings.simplefilter("always")
+        actual = x.divide(y)
+    assert ref and [(w.category, str(w.message)) for w in ref] == [
+        (w.category, str(w.message)) for w in got
+    ]
+    assert scope.arithmetic == 0 and state(actual) == state(expected)
+
+
+def test_source_cache_checks_bytes_after_same_size_edit(tmp_path, monkeypatch):
+    import os
+    from pathlib import Path
+
+    from rastropy import _ccd_arithmetic as implementation
+
+    src = Path(ccddata.__file__).read_bytes()
+    path = tmp_path / "ccddata.py"
+    path.write_bytes(src)
+    before = path.stat()
+    monkeypatch.setattr(ccddata, "__file__", str(path))
+    assert implementation._compatible()
+    path.write_bytes(src[:-1] + bytes([src[-1] ^ 1]))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert not implementation._compatible()
+    x = image()
+    with r.accelerate_uncertainties(ccd_arithmetic=True) as scope:
+        x.subtract(x)
+    assert scope.restored and scope.arithmetic == 0
+    path.write_bytes(src)
+    assert implementation._compatible()
+    path.unlink()
+    assert not implementation._compatible()

@@ -12,10 +12,12 @@ fn layout(a: &PyReadonlyArray1<'_, f64>) -> bool {
     a.len() <= MAX && a.is_c_contiguous() && a.data().align_offset(std::mem::align_of::<f64>()) == 0
 }
 
+#[inline(always)]
 pub(crate) fn admissible<const NONZERO: bool>(input: &[f64], bound: u64) -> bool {
     check_range::<NONZERO, false>(input, bound)
 }
 
+#[inline(always)]
 pub(crate) fn check_range<const NONZERO: bool, const ALLOW_MISSING: bool>(
     input: &[f64],
     bound: u64,
