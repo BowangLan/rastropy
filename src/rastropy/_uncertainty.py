@@ -259,7 +259,9 @@ def _wrapper(scope, name, op, original):
 class UncertaintyScope:
     """Synchronous main-thread scope, single use with conflict detection."""
 
-    def __init__(self):
+    def __init__(self, *, ccd_arithmetic=False):
+        self._ccd_arithmetic = ccd_arithmetic
+        self.arithmetic = self.propagated = self.copies = 0
         self.used = self.restored = False
         self.accepted = self.declined = 0
 
@@ -271,14 +273,29 @@ class UncertaintyScope:
             raise RuntimeError("uncertainty scope already used or active")
         self.used = True
         self.hooks = []
+        self.ccd_hooks = []
         if _standard():
             for op, original in _FUNCTIONS.items():
                 name = "_propagate_" + op
                 self.hooks.append((name, _wrapper(self, name, op, original), original))
+            if self._ccd_arithmetic:
+                from . import _ccd_arithmetic
+
+                self.ccd_hooks = _ccd_arithmetic.bindings(
+                    self,
+                    lambda: (
+                        _CONTEXT.get() is self
+                        and _ACTIVE is self
+                        and threading.current_thread() is threading.main_thread()
+                        and acceleration_enabled()
+                    ),
+                )
         self.token = _CONTEXT.set(self)
         _ACTIVE = self
         for name, wrapper, _ in self.hooks:
             setattr(_OWNER, name, wrapper)
+        for name, wrapper, _ in self.ccd_hooks:
+            setattr(CCDData, name, wrapper)
         return self
 
     def __exit__(self, exc_type, exc, traceback):
@@ -293,6 +310,12 @@ class UncertaintyScope:
                 setattr(_OWNER, name, original)
             else:
                 conflict = True
+        for name, wrapper, original in self.ccd_hooks:
+            if vars(CCDData).get(name) is wrapper:
+                setattr(CCDData, name, original)
+            else:
+                conflict = True
+        self.ccd_hooks.clear()
         self.hooks.clear()
         if conflict:
             raise RuntimeError("refusing to overwrite a replacement uncertainty method")

@@ -22,6 +22,7 @@ SCOPES = {
 }
 SCOPES.update(
     {
+        "ccd-arithmetic": ("accelerate_uncertainties", {"ccd_arithmetic": True}),
         "tables-aggregate": ("accelerate_tables", {"aggregate": True}),
         "gammapy-sensitivity-grid": ("accelerate_gammapy_sensitivity", {"batch": True}),
         "gammapy-shared-model": ("accelerate_gammapy_covariance", {"shared_model": True}),

@@ -195,15 +195,18 @@ def accelerate_blocks():
     return _scope()
 
 
-def accelerate_uncertainties():
+def accelerate_uncertainties(*, ccd_arithmetic=False):
     """Fuse independent StdDevUncertainty arithmetic on ordinary float64 planes.
 
-    Keeps Astropy in charge of NDData arithmetic, units, masks and result
-    construction. Use on the main thread. Unsupported calls go to Astropy.
+    With ccd_arithmetic=True, also accelerate default CCDData arithmetic
+    and copies of simple float64 images. Use on the main thread.
+    Unsupported calls go to Astropy.
     """
     from ._uncertainty import UncertaintyScope
 
-    return UncertaintyScope()
+    if type(ccd_arithmetic) is not bool:
+        raise TypeError("ccd_arithmetic must be a bool")
+    return UncertaintyScope(ccd_arithmetic=ccd_arithmetic)
 
 
 def accelerate_ccdproc(*, lacosmic=True, fused_lacosmic=False):

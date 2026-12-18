@@ -43,6 +43,7 @@ use cosmology_realization_math as baseline_math;
 use cosmology_realization_simd as baseline_simd;
 mod asimov;
 mod ccd;
+mod ccd_arithmetic;
 mod cosmology_zero_tail;
 mod exposure;
 mod fits_bits;
@@ -593,6 +594,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_function(wrap_pyfunction!(uncertainty::stddev_factor, module)?)?;
     module.add_function(wrap_pyfunction!(uncertainty::independent_stddev, module)?)?;
+    module.add_function(wrap_pyfunction!(ccd_arithmetic::ccd_arithmetic, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_jacobian, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_basis, module)?)?;
     module.add_function(wrap_pyfunction!(polynomial::polynomial_values, module)?)?;

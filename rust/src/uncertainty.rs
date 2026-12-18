@@ -16,7 +16,10 @@ pub(crate) fn admissible<const NONZERO: bool>(input: &[f64], bound: u64) -> bool
     check_range::<NONZERO, false>(input, bound)
 }
 
-fn check_range<const NONZERO: bool, const ALLOW_MISSING: bool>(input: &[f64], bound: u64) -> bool {
+pub(crate) fn check_range<const NONZERO: bool, const ALLOW_MISSING: bool>(
+    input: &[f64],
+    bound: u64,
+) -> bool {
     // Raw magnitudes in [2^-bound, 2^bound). Avoid even comparing a
     // signaling NaN. Zero is allowed except in a divisor.
     let lo = (1023 - bound) << 52;
