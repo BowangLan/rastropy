@@ -15,7 +15,9 @@ The extra blocks are copies, never new observations.
 Within each cycle obtain a subcovariance for alternating model blocks
 in reversed block order, change the first variance and set the block
 back. Alternate between twice its original value and the original.
-Check that every visit ends with all parent and last child bytes restored.
+Check the parent and last child bytes. The final selected square and
+unselected square should match the initial values. Cross terms should
+be positive zero, including any that started as negative zero.
 The super case touches a million-element parent. These sizes measure
 matrix scaling, with no claim about typical model counts.
 
@@ -35,3 +37,15 @@ Report the median time per cycle and median of 12 paired ratios.
 Apply the [tutorial thresholds](METHOD.md) with the same bootstrap
 seed, keeping unstable controls and regressions. Scale experiments
 do not contribute to project qualification.
+
+## First attempt
+
+The original fixture check expected the entire parent to return to its
+starting bytes. The first batch size completed, then the medium case
+failed before a complete archive could be written. Replaying the stock
+calculation revealed 200 changed sign bits on zeros. Forming block
+diagonals by multiplying negative entries by zero creates negative zero.
+Gammapy clears correlations by writing positive zero. The corrected
+observer computes the expected sign from block membership, independent
+of the code under test. Repeat the entire protocol with the same cases
+and schedule. No clocks from the incomplete attempt enter this report.

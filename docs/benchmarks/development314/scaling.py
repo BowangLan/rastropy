@@ -41,6 +41,12 @@ def worker(arm):
         idx = [5 * b + i for b in reversed(range(0, repeats, 2)) for i in range(5)]
         group = np.ix_(idx, idx)
         baseline = matrix.copy()
+        # Multiplying a negative covariance by an off-diagonal zero in
+        # kron creates -0. Gammapy clears cross terms to positive zero,
+        # even when the selected square is subsequently restored.
+        selected = np.arange(len(matrix)) // 5 % 2 == 0
+        cross = np.logical_xor.outer(selected, selected)
+        baseline[cross] = 0.0
         expected = matrix[group]
         diag = (block[0, 0] * 2, block[0, 0])
         params = Parameters([Parameter(f"p{i}", 1) for i in range(len(matrix))])
