@@ -1,7 +1,7 @@
 //! Single-pass Jacobians for the unbounded parameter axis of 1D
 //! polynomial fits. Match the individual binary64 operations in Astropy.
 //! Weights must never feed back into a subsequent recurrence step.
-use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray1, PyUntypedArrayMethods};
+use numpy::{PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -111,6 +111,159 @@ pub fn polynomial_jacobian<'py>(
         }
     }
     Ok(Some(output))
+}
+
+// The public fit_deriv methods return a view of a (terms, samples) owner,
+// unlike the unweighted nonlinear Jacobian. Write each row in unit strides.
+fn columns<const KIND: u8>(x: &[f64], out: &mut [f64]) {
+    let n = x.len();
+    let (first, rest) = out.split_at_mut(n);
+    first.fill(1.0);
+    let (second, _) = rest.split_at_mut(n);
+    if KIND == HERMITE {
+        for (to, &v) in second.iter_mut().zip(x) {
+            *to = 2.0 * v;
+        }
+    } else {
+        second.copy_from_slice(x);
+    }
+    for j in 2..out.len() / n {
+        let (prev, next) = out.split_at_mut(j * n);
+        let (a, b) = prev[(j - 2) * n..].split_at(n);
+        for i in 0..n {
+            next[i] = term::<KIND>(j, x[i], a[i], b[i]);
+        }
+    }
+}
+
+fn within(a: &[f64], limit: f64) -> bool {
+    // Integer ordering rejects infinities and both kinds of NaN without
+    // evaluating them. Zeros of either sign and subnormals are allowed.
+    a.iter().map(|v| v.to_bits() & (u64::MAX >> 1)).max() <= Some(limit.to_bits())
+}
+
+#[pyfunction]
+pub fn polynomial_basis<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray1<'py, f64>,
+    kind: u8,
+    degree: usize,
+) -> PyResult<Option<Bound<'py, PyArray2<f64>>>> {
+    if kind > HERMITE
+        || !(1..=16).contains(&degree)
+        || x.is_empty()
+        || x.len() > MAX_ENTRIES / (degree + 1)
+    {
+        return Err(PyValueError::new_err("unsupported polynomial basis"));
+    }
+    let xs = validate(&x)?;
+    if !crate::short_stack_mad::short_stack_fp_supported() || !within(xs, 1e6) {
+        return Ok(None);
+    }
+    let out = PyArray2::<f64>::zeros(py, [degree + 1, xs.len()], false);
+    {
+        let mut w = out.try_readwrite()?;
+        let dst = w.as_slice_mut()?;
+        match kind {
+            CHEBYSHEV => columns::<CHEBYSHEV>(xs, dst),
+            POLYNOMIAL => columns::<POLYNOMIAL>(xs, dst),
+            LEGENDRE => columns::<LEGENDRE>(xs, dst),
+            HERMITE => columns::<HERMITE>(xs, dst),
+            _ => unreachable!(),
+        }
+    }
+    Ok(Some(out))
+}
+
+// Keep Astropy's recurrence, including operand order. Do not fuse a multiply
+// and add, divide by a reciprocal, or change the last Chebyshev step.
+#[inline(always)]
+fn series<const KIND: u8, const LANES: usize>(x: &[f64], c: &[f64], dst: &mut [f64]) {
+    let d = c.len() - 1;
+    let mut b = [c[d]; LANES];
+    if KIND == POLYNOMIAL {
+        for &v in c[..d].iter().rev() {
+            for i in 0..LANES {
+                b[i] = v + b[i] * x[i];
+            }
+        }
+        dst.copy_from_slice(&b);
+        return;
+    }
+    let mut a = [c[d - 1]; LANES];
+    for j in (2..=d).rev() {
+        for i in 0..LANES {
+            let old = a[i];
+            if KIND == LEGENDRE {
+                a[i] = c[j - 2] - (b[i] * (j - 1) as f64) / j as f64;
+                b[i] = old + (b[i] * x[i] * (2 * j - 1) as f64) / j as f64;
+            } else {
+                a[i] = if KIND == HERMITE {
+                    c[j - 2] - b[i] * (2 * (j - 1)) as f64
+                } else {
+                    c[j - 2] - b[i]
+                };
+                b[i] = old + b[i] * (2.0 * x[i]);
+            }
+        }
+    }
+    for i in 0..LANES {
+        let v = if KIND == HERMITE { x[i] * 2.0 } else { x[i] };
+        dst[i] = a[i] + b[i] * v;
+    }
+}
+
+fn evaluate<const KIND: u8>(xs: &[f64], coeffs: &[f64], out: &mut [f64]) {
+    if KIND == CHEBYSHEV && coeffs.len() == 4 {
+        // The Specutils default. Expose the fixed trip count to LLVM.
+        for (&x, y) in xs.iter().zip(out) {
+            let twice = 2.0 * x;
+            let b = coeffs[2] + coeffs[3] * twice;
+            *y = (coeffs[0] - b) + ((coeffs[1] - coeffs[3]) + b * twice) * x;
+        }
+        return;
+    }
+    let mut inputs = xs.chunks_exact(8);
+    let mut outputs = out.chunks_exact_mut(8);
+    for (src, dst) in inputs.by_ref().zip(outputs.by_ref()) {
+        series::<KIND, 8>(src, coeffs, dst);
+    }
+    for (x, y) in inputs.remainder().iter().zip(outputs.into_remainder()) {
+        series::<KIND, 1>(std::slice::from_ref(x), coeffs, std::slice::from_mut(y));
+    }
+}
+
+#[pyfunction]
+pub fn polynomial_values<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray1<'py, f64>,
+    kind: u8,
+    coeffs: Vec<f64>,
+) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
+    if kind > HERMITE || !(2..=17).contains(&coeffs.len()) || x.is_empty() || x.len() > MAX_ENTRIES
+    {
+        return Err(PyValueError::new_err("unsupported polynomial values"));
+    }
+    let xs = validate(&x)?;
+    if !crate::short_stack_mad::short_stack_fp_supported()
+        || !within(&coeffs, 1e100)
+        || !within(xs, 1e6)
+    {
+        return Ok(None);
+    }
+    let out = PyArray1::<f64>::zeros(py, xs.len(), false);
+    {
+        let mut w = out.try_readwrite()?;
+        let dst = w.as_slice_mut()?;
+        match kind {
+            CHEBYSHEV => evaluate::<CHEBYSHEV>(xs, &coeffs, dst),
+            POLYNOMIAL => evaluate::<POLYNOMIAL>(xs, &coeffs, dst),
+            LEGENDRE => evaluate::<LEGENDRE>(xs, &coeffs, dst),
+            HERMITE => evaluate::<HERMITE>(xs, &coeffs, dst),
+            _ => unreachable!(),
+        }
+    }
+    Ok(Some(out))
 }
 
 #[cfg(test)]

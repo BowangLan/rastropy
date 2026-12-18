@@ -420,15 +420,17 @@ def accelerate_transit_search(*, workers=None):
     return _TransitSearch(workers)
 
 
-def accelerate_polynomial_fits():
+def accelerate_polynomial_fits(*, models=False):
     """Build 1D polynomial Jacobians in Rust for compatible Astropy fitters.
 
+    Set models=True to also evaluate polynomial series and build the
+    basis matrices used by LinearLSQFitter.
     This temporary scope preserves existing imports and fitter instances.
     Enter on the main thread. See docs/polynomial-fits.md for exact limits.
     """
     from ._polynomial import PolynomialFitScope
 
-    return PolynomialFitScope()
+    return PolynomialFitScope(models=models)
 
 
 def accelerate_gaussians(*, photutils=False):

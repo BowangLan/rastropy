@@ -115,6 +115,8 @@ def native_cases():
         (_native.stddev_factor, [x, True]),
         (_native.independent_stddev, [x, x, x, x, x**4, [16, 16]]),
         (_native.polynomial_jacobian, [np.ones(64), 0, 3, np.ones(64)]),
+        (_native.polynomial_basis, [np.ones(64), 0, 3]),
+        (_native.polynomial_values, [np.ones(64), 0, [1.0, 2.0, 3.0, 4.0]]),
         (
             _native.downsample_gap_keep,
             [

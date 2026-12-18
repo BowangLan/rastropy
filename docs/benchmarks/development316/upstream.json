@@ -1,0 +1,29 @@
+{
+  "counters": {
+    "bases": 3,
+    "evaluations": 29,
+    "fallbacks": 4668,
+    "matrices": 26,
+    "restored": true
+  },
+  "counts": {
+    "failed": 0,
+    "passed": 310,
+    "skipped": 3
+  },
+  "files": {
+    "astropy/modeling/tests/test_fitters.py": "686f00ad884370c3e475f7149135a7db439b61a48f47a4026102d7f5ee40cfbf",
+    "astropy/modeling/tests/test_polynomial.py": "162c0dfb1ab2c8b2adacb74087f5fa1e8694a5aecbd2ec3749e060616404f9d0",
+    "specutils/tests/test_continuum.py": "589943937e8bbe5aa5f5dab86c9f1ff343df555001ee305c90451b5c8f03f031",
+    "specutils/tests/test_fitting.py": "ed56a2f11f196d0f9f404e9bd7d1bb98cfefb9254af9a49a7364e02d0d0aefce"
+  },
+  "notices": 0,
+  "outcomes": "ec7a9112e92ed2c8237c4ef1b1c5e11a4d59ac1ffd47353f9d7f0e0a595db7e6",
+  "versions": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "specutils": "2.5.0"
+  },
+  "warnings": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}
