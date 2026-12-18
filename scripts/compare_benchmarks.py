@@ -55,10 +55,10 @@ DETAILS = {
         "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
-        "Gammapy chooses each trial. Rastropy combines the four observations in Rust "
-        "and applies each energy mask separately. Both flux estimators together ran "
-        "14.19× as fast as stock. The full tutorial also enables joint fitting, flux "
-        "point fits and batched sensitivity."
+        "Gammapy selects the energy bins. Rust copies eligible sky regions. The 41 "
+        "selections ran 1.13× as fast as stock and 1.53× as fast as the previous "
+        "Rastropy settings. The full tutorial also accelerates covariance, sensitivity, "
+        "WStat and spectrum fitting."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -391,11 +391,10 @@ def project_rows():
         )
         if name == "Gammapy":
             extra += (
-                "<p>Use fresh equivalent observations for each profile of the shared scale.</p>"
-                "<pre><code>original = Fit().stat_profile(datasets, scale.norm)\n"
-                "with rastropy.accelerate_gammapy_covariance(shared_model=True), "
-                "rastropy.accelerate_gammapy_fits(batch=True):\n"
-                "    accelerated = Fit().stat_profile(datasets, scale.norm)</code></pre>"
+                "<p>For the energy selection step alone, use the same observations and bounds.</p>"
+                "<pre><code>original = datasets.slice_by_energy(low, high)\n"
+                "with rastropy.accelerate_gammapy_regions():\n"
+                "    accelerated = datasets.slice_by_energy(low, high)</code></pre>"
             )
         yield item(name, m["detail"], m, extra, m["study"])
 

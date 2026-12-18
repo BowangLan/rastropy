@@ -621,6 +621,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
+        "region_copy",  # Python graph and a tuple of types. No array buffer access.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
         "ephemeris_rounding_nearest",
@@ -697,6 +698,18 @@ def test_metadata_copy_takes_no_array_arguments(position):
     args[position] = np.arange(10)[::2]
     with pytest.raises(TypeError):
         _native.metadata_copy(*args)
+
+
+@pytest.mark.parametrize("strided", [False, True])
+def test_region_copy_declines_array_roots_and_children(strided):
+    values = np.arange(10, dtype=np.float64)
+    array = values[::2] if strided else unaligned(values)
+    kinds = ((list,), (), (), (), dict, (), type, object.__new__)
+    assert _native.region_copy(array, kinds) is None
+    assert _native.region_copy([array], kinds) is None
+    with pytest.raises(TypeError):
+        _native.region_copy([], array)
+    np.testing.assert_array_equal(array, values[::2] if strided else values)
 
 
 @pytest.mark.parametrize("position", range(5))

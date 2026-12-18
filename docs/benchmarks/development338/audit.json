@@ -1,0 +1,25 @@
+{
+  "circles": 9235,
+  "copies": 1281,
+  "dispatch": {
+    "gammapy.RegionGeom._init_copy|rust|CircleSkyRegion": 953,
+    "gammapy.RegionGeom._init_copy|rust|CompoundSkyRegion": 328
+  },
+  "observer": "4948078e46be8101178588271e61722a644dfccf2ef51f7773b234f223bba822",
+  "preserved": 39818,
+  "records_sha256": "fcbafece0d5672ce27dada540bafc0803d5339de0c0f2dc58847df38fa1101c6",
+  "same_individual_streams": 1281,
+  "sizes": {
+    "1": 953,
+    "12": 164,
+    "36": 82,
+    "41": 82
+  },
+  "statements": {
+    "71": 756,
+    "102": 133,
+    "104": 392
+  },
+  "supplied": 39818,
+  "warning_sha256": "3792a80324f1233f7f77149c97cc7f6913a447353ac1e7d04e6447ffad38963c"
+}

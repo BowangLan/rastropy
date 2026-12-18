@@ -63,8 +63,8 @@ def test_portable_comparisons():
     assert sum("table[positions]" in call for call in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
-    assert sum("accelerate_gammapy_fits(batch=True)" in call for call in examples) == 1
-    assert page.count(f"{REPORTS}/development337/REPORT.md") == 1
+    assert sum("accelerate_gammapy_regions()" in call for call in examples) == 1
+    assert page.count(f"{REPORTS}/development338/REPORT.md") == 1
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -851,6 +851,62 @@ def test_wstat_normalization_charts_keep_host_pairs_and_noisy_control():
             if row["stable"]:
                 assert f"{row['stock'][0]:.2f}×" in doc
     for name, group in (("tutorial", rows[:4]), ("scans", rows[4:])):
+        for variant in ("", "-mobile"):
+            svg = ElementTree.parse(folder / (name + variant + ".svg"))
+            labels = [n.text for n in svg.iter("{http://www.w3.org/2000/svg}text")]
+            assert labels.count("Noisy repeat") == sum(not r["stable"] for r in group)
+            for r in group:
+                assert (f"{r['stock'][0]:.2f}×" in labels) == r["stable"]
+
+
+def test_energy_slice_charts_compare_matched_hosts_and_sweep_sizes():
+    folder = OUTPUT.parent / "benchmarks" / "development338"
+    page = (folder / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    data = page.split('<script id="measurements" type="application/json">')[1]
+    rows = json.loads(data.split("</script>")[0])
+    assert len(rows) == 6
+    measures = []
+    for i in range(8):
+        doc = json.loads((folder / f"slot{i}.json").read_text())
+        visits = {r["role"]: r for r in doc["results"] if r["phase"] == "timed"}
+        assert len(visits) == 4
+        arms = []
+        for k in ("stock", "control", "previous", "current"):
+            times = [v[0] for v in visits[k]["times"]]
+            slices = [v[0] for v in visits[k]["slices"]]
+            assert len(times) == 109 and len(slices) == 41
+            arms.append([sum(times), times[72] + times[105], sum(slices)])
+        measures.append(arms)
+    pairs = list(np.array(measures).transpose(2, 0, 1))
+    for n in (4, 16, 64):
+        doc = json.loads((folder / f"scale-{n}.json").read_text())
+        rounds = [{r["arm"]: r for r in group} for group in doc["rounds"][1:]]
+        clocks = np.array([[[t[0] for t in r[k]["clocks"]] for k in "ABC"] for r in rounds])
+        assert clocks.shape == (6, 3, 29)
+        pairs.append(clocks.sum(axis=2))
+    for row, clocks in zip(rows, pairs, strict=True):
+        count, arms = clocks.shape
+        samples = np.random.default_rng(3172026).integers(count, size=(10000, count))
+        assert row["times"] == list(np.median(clocks, axis=0) / 1e9)
+        for label, a, b in (
+            ("control", 0, 1),
+            ("stock", 0, -1),
+            ("extra", 2 if arms == 4 else 0, -1),
+        ):
+            ratios = clocks[:, a] / clocks[:, b]
+            bounds = np.percentile(np.median(ratios[samples], axis=1), [2.5, 97.5])
+            assert row[label] == [np.median(ratios), *bounds]
+        assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
+        assert row["stable"] == (row["decision"] != "Unstable")
+    home = (OUTPUT.parent.parent / "README.md").read_text()
+    section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
+    for doc in (section, (folder / "README.md").read_text()):
+        assert "development338" in doc and "accelerate_gammapy_regions()" in doc
+        for row in rows[:3]:
+            if row["stable"]:
+                assert f"{row['stock'][0]:.2f}×" in doc
+    for name, group in (("tutorial", rows[:3]), ("scans", rows[3:])):
         for variant in ("", "-mobile"):
             svg = ElementTree.parse(folder / (name + variant + ".svg"))
             labels = [n.text for n in svg.iter("{http://www.w3.org/2000/svg}text")]

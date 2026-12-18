@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · Region copies</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Energy slicing</b><nav aria-label="Workload"><button aria-pressed="true">Tutorial</button><button aria-pressed="false">Sweep sizes</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Gammapy + Astropy</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · region copies</span></div>
+<section aria-live="polite"></section>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      103.0018877375,
+      105.393842574,
+      11.2694673575,
+      10.733670515
+    ],
+    "control": [
+      0.9861472714086921,
+      0.9772113838738391,
+      1.0011243741629476
+    ],
+    "stable": true,
+    "stock": [
+      9.471403553687287,
+      9.220020616486618,
+      9.810249042398546
+    ],
+    "extra": [
+      1.039531271513522,
+      1.0245006820237663,
+      1.0504140269684696
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      95.275316735,
+      97.427457534,
+      6.942532729,
+      6.425033057
+    ],
+    "control": [
+      0.9866101012386073,
+      0.9769216495902275,
+      1.0010871033012003
+    ],
+    "stable": true,
+    "stock": [
+      14.808180858105759,
+      14.44477885770445,
+      15.309841202102078
+    ],
+    "extra": [
+      1.0645777125110543,
+      1.0314769361815421,
+      1.0849106697859374
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.63435369,
+      1.6873178765,
+      2.3346349885,
+      1.4906608995
+    ],
+    "control": [
+      0.9815390068338313,
+      0.9620451969361317,
+      1.0068887671851245
+    ],
+    "stable": true,
+    "stock": [
+      1.1303195237202688,
+      1.0677272523315997,
+      1.182089618953759
+    ],
+    "extra": [
+      1.525852103090806,
+      1.4638486548101888,
+      1.549440173034082
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.583743173,
+      1.5651446745,
+      1.074549484
+    ],
+    "control": [
+      1.0118279082271675,
+      0.9200207382862178,
+      1.0897985273548454
+    ],
+    "stable": false,
+    "stock": [
+      1.4641283701929506,
+      1.37726977941994,
+      1.5529000441954859
+    ],
+    "extra": [
+      1.4641283701929506,
+      1.37726977941994,
+      1.5529000441954859
+    ],
+    "decision": "Unstable",
+    "incremental": "Unstable"
+  },
+  {
+    "times": [
+      4.3780966935,
+      4.3474434815,
+      3.103056567
+    ],
+    "control": [
+      1.0069259048556436,
+      0.9913579708468727,
+      1.0275188109932842
+    ],
+    "stable": true,
+    "stock": [
+      1.4122563618806363,
+      1.37840380564305,
+      1.4277614981620719
+    ],
+    "extra": [
+      1.4122563618806363,
+      1.37840380564305,
+      1.4277614981620719
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      26.616867638,
+      27.1056693655,
+      19.877466907
+    ],
+    "control": [
+      0.9851397390108441,
+      0.9587179356730857,
+      0.9992331295555281
+    ],
+    "stable": true,
+    "stock": [
+      1.3504040772803063,
+      1.3249397505094915,
+      1.3854044200247473
+    ],
+    "extra": [
+      1.3504040772803063,
+      1.3249397505094915,
+      1.3854044200247473
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · 4 observations"],
+  ["Both estimators", "Included in the full tutorial"],
+  ["Energy slices", "41 calls inside the estimators"],
+  ["4 spectra", "Four H.E.S.S. observations"],
+  ["16 spectra", "Each observation repeated 4 times"],
+  ["64 spectra", "Each observation repeated 16 times"],
+];
+const views = document.querySelectorAll("nav");
+let scan = false, usePrior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const prior = !scan && usePrior;
+  views[1].hidden = scan;
+  const info = scan
+    ? "Each sweep selects 27 energy bins using only the region option. The larger sizes reuse the four observations. Six paired rounds per size."
+    : "Previous Rastropy already accelerates spectrum fitting. The new option copies sky regions in Rust during energy selection. Eight paired hosts.";
+  document.querySelector("footer").textContent = info + " Shorter bars are faster. Ratios show 95% bootstrap intervals.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(Boolean(i) === (j ? prior : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : "Gammapy + Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 3) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val.toFixed(3)} s</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else scan = Boolean(i);
+    show();
+  });
+}));
+show();
+</script></body></html>

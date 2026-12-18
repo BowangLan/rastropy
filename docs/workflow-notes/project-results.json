@@ -1417,8 +1417,8 @@
       "population_weight": null,
       "scientific_execution": "All 107 statements with four H.E.S.S. observations, both flux estimates and 19 checkpoints. Eight four-configuration jobs with warmups.",
       "parity": "All 64 processes matched their own host's stock observations, including recorded state, aliases, warnings, plots and normalized files. Stock fits differ across CPUs. Full-state equivalence remains open.",
-      "native_dispatch": "Rust batched 3042 to 3052 WStat totals per timed tutorial. Counts of individual native and reference profile evaluations matched the previous configuration on each host.",
-      "end_to_end_speed": "Across eight hosts the complete tutorial measured 9.273× over stock and 1.028× over the previous scopes. The lower bound over stock was 9.173×.",
+      "native_dispatch": "Rust copied 953 single and 328 compound sky regions per tutorial. Dispatch counts for the other scopes matched the previous configuration on each host.",
+      "end_to_end_speed": "Across eight hosts the complete tutorial measured 9.471× over stock and 1.040× over the previous scopes. The lower bound over stock was 9.220×.",
       "qualified_100x_vote": false,
       "sensitivity_replay": {
         "path": "docs/benchmarks/development292/README.md",
@@ -2102,6 +2102,177 @@
           1.028199758684487,
           1.0243068568165457,
           1.0389783624293951
+        ],
+        "decision": "Faster",
+        "incremental": "Inconclusive"
+      },
+      "regions_replay": {
+        "measurements": "docs/benchmarks/development338/digests.json",
+        "timed_commit": "ac9a58a940c556db3e96fbe32cff12f6eca15f32",
+        "run": "50322926086",
+        "rounds": 8,
+        "full_state_proven": false,
+        "native": [
+          21940,
+          21940,
+          21940,
+          21940,
+          21940,
+          21940,
+          21940,
+          22636
+        ],
+        "reference": [
+          936,
+          936,
+          936,
+          936,
+          936,
+          936,
+          936,
+          928
+        ],
+        "shared": [
+          9193,
+          9193,
+          9193,
+          9193,
+          9193,
+          9193,
+          9193,
+          9230
+        ],
+        "delegated": [
+          5739,
+          5739,
+          5739,
+          5739,
+          5739,
+          5739,
+          5739,
+          6198
+        ],
+        "grid": [
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121
+        ],
+        "chi2": [
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117,
+          117
+        ],
+        "profile": [
+          132,
+          132,
+          132,
+          132,
+          132,
+          132,
+          132,
+          132
+        ],
+        "distrib": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "joint": [
+          976,
+          976,
+          976,
+          976,
+          976,
+          976,
+          976,
+          976
+        ],
+        "integrals": [
+          630,
+          630,
+          630,
+          630,
+          630,
+          630,
+          630,
+          630
+        ],
+        "covariances": [
+          741,
+          741,
+          741,
+          741,
+          741,
+          741,
+          741,
+          741
+        ],
+        "batch": [
+          3042,
+          3042,
+          3042,
+          3042,
+          3042,
+          3042,
+          3042,
+          3052
+        ],
+        "circles": [
+          953,
+          953,
+          953,
+          953,
+          953,
+          953,
+          953,
+          953
+        ],
+        "compounds": [
+          328,
+          328,
+          328,
+          328,
+          328,
+          328,
+          328,
+          328
+        ],
+        "median_seconds": {
+          "stock": 103.0018877375,
+          "control": 105.393842574,
+          "previous": 11.2694673575,
+          "current": 10.733670515
+        },
+        "control": [
+          0.9861472714086921,
+          0.9772113838738391,
+          1.0011243741629476
+        ],
+        "stable": true,
+        "stock": [
+          9.471403553687287,
+          9.220020616486618,
+          9.810249042398546
+        ],
+        "extra": [
+          1.039531271513522,
+          1.0245006820237663,
+          1.0504140269684696
         ],
         "decision": "Faster",
         "incremental": "Inconclusive"

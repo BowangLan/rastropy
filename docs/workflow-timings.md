@@ -24,7 +24,7 @@ lensing run and excludes timing for individual steps.
 |---|---|---:|---:|---:|---:|---:|
 | [lenstronomy](benchmarks/development298/REPORT.md) | Three-lens cosmology | 10 | 182.19 s | 1.75 s | 104.280× [103.104, 105.081] | 1.000× [0.989, 1.003] |
 | [ccdproc](benchmarks/development328/REPORT.md) | Detector calibration | 40 | 81.31 ms | 12.39 ms | 6.565× [6.513, 6.599] | 1.003× [1.003, 1.004] |
-| [Gammapy](benchmarks/development337/REPORT.md) | Crab gamma-ray spectrum | 8 | 99.64 s | 10.60 s | 9.273× [9.173, 9.518] | 1.003× [0.998, 1.005] |
+| [Gammapy](benchmarks/development338/REPORT.md) | Crab gamma-ray spectrum | 8 | 103.00 s | 10.73 s | 9.471× [9.220, 9.810] | 0.986× [0.977, 1.001] |
 | [reproject](benchmarks/development311/REPORT.md) | Eight-tile M17 mosaic | 8 | 10.43 s | 5.55 s | 1.876× [1.870, 1.894] | 1.000× [0.996, 1.008] |
 | [Lightkurve](benchmarks/development299/REPORT.md) | Kepler-69 transit search | 8 | 34.09 s | 19.01 s | 1.801× [1.779, 1.807] | 1.001× [0.994, 1.005] |
 | [SunPy](benchmarks/development330/REPORT.md) | Solar image reprojection | 8 | 8.28 s | 5.24 s | 1.583× [1.567, 1.600] | 1.013× [0.997, 1.026] |

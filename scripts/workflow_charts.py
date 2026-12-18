@@ -14,7 +14,7 @@ DOCS = ROOT / "docs"
 PROJECTS = [
     ("lenstronomy", "Three-lens cosmology", 298, "notebook", 10),
     ("ccdproc", "Detector calibration", 328, "guide", 40),
-    ("Gammapy", "Crab gamma-ray spectrum", 337, "slot", 8),
+    ("Gammapy", "Crab gamma-ray spectrum", 338, "slot", 8),
     ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 299, "kepler", 8),
     ("SunPy", "Solar image reprojection", 330, "measurements", 8),
@@ -36,6 +36,7 @@ SEED_STUDY = {
     332: 317,
     333: 317,
     337: 317,
+    338: 317,
 }
 
 
@@ -45,7 +46,7 @@ def clocks(study, case, n):
     def load(stem):
         return json.loads((folder / (stem + ".json")).read_bytes())
 
-    if study in (317, 320, 322, 332, 333, 337):
+    if study in (317, 320, 322, 332, 333, 337, 338):
         # Each slot ran on its own host. Include scope entry and exit.
         for i in range(n):
             timed = {v["role"]: v for v in load(f"slot{i}")["results"] if v["phase"] == "timed"}

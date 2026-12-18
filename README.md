@@ -147,7 +147,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.27×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.47×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -708,48 +708,52 @@ for the assumptions and the limits of the solver and graph tests.
 
 ### Where did Gammapy save time?
 
-The [Crab spectrum tutorial](docs/benchmarks/development337/README.md)
-took **99.64 s with Gammapy and Astropy** and **10.60 s with Rastropy**.
-Across eight hosts the median paired speedup was **9.27×**
-(95% interval 9.17–9.52×). The two calls that estimate flux took
-92.20 s of the original run and 6.46 s with Rastropy.
+The [Crab spectrum tutorial](docs/benchmarks/development338/README.md)
+took **103.00 s with Gammapy and Astropy** and **10.73 s with Rastropy**.
+Across eight hosts the median paired speedup was **9.47×**
+(95% interval 9.22–9.81×). The two flux estimators accounted for
+95.28 s of the original run. They took 6.43 s with Rastropy.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development337/tutorial-mobile.svg">
-  <img src="docs/benchmarks/development337/tutorial.svg" alt="Gammapy with Astropy, previous Rastropy and Rastropy with batching. The full tutorial ran 9.27× as fast as stock. Both estimators together ran 14.19× as fast, the 27 original bins 14.40× and the 14 regrouped bins 13.89×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development338/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development338/tutorial.svg" alt="Gammapy with Astropy, previous Rastropy and Rastropy with region copies. The full tutorial ran 9.47× as fast as Gammapy, both estimators together 14.81× and their 41 energy selections 1.13×.">
 </picture>
 
-**Gammapy** chooses trial values and evaluates each observation separately.
-**Prior** accelerates [sensitivity searches](docs/benchmarks/development322/README.md),
-covariance, WStat, [flux point fits](docs/benchmarks/development332/README.md)
-and [joint fits](docs/benchmarks/development333/README.md).
-**Rastropy** adds `batch=True`. For a shared normalization, Rust combines
-four observations in one pass and applies each observation’s own mask.
-The solver still runs in Gammapy. Batching alone measured 1.028× over
-Prior for the complete tutorial, below the study’s 5% threshold.
+**Gammapy** selects the energy bins and copies each sky region with
+Python. **Prior** already speeds up spectrum fitting, sensitivity
+searches and covariance. **Rastropy** adds [Rust copies of sky regions](rust/src/region_copy.rs).
+Gammapy still builds the geometry and Astropy handles the angles.
 
-For a [25-value scan](docs/scripts.md#scanning-a-shared-source-normalization),
-use the same Gammapy call with a shared `ScaleSpectralModel`.
+The 41 energy selections took 1.63 s with Gammapy, 2.33 s with Prior
+and 1.49 s with region copies. That’s **1.53× as fast as Prior** for
+selection. Across the full tutorial the added option gave 1.04×,
+below the study’s 5% threshold. To try this option on its own, keep
+the original call and wrap it in a scope.
 
 ```python
-import numpy as np
-from gammapy.modeling import Fit
 import rastropy
 
-scale = datasets.models[0].spectral_model
-scale.norm.scan_values = np.linspace(0.45, 1.85, 25)
-original = Fit().stat_profile(datasets, scale.norm)
-with (
-    rastropy.accelerate_gammapy_covariance(shared_model=True),
-    rastropy.accelerate_gammapy_fits(batch=True),
-):
-    accelerated = Fit().stat_profile(datasets, scale.norm)
+original = datasets.slice_by_energy(low, high)
+with rastropy.accelerate_gammapy_regions():
+    accelerated = datasets.slice_by_energy(low, high)
 ```
 
-[Compare 4, 32 and 256 spectra](docs/benchmarks/development337/README.md#varying-the-number-of-spectra)
-or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development337/compare.html).
-The [trial audit](docs/benchmarks/development337/PROOF.md) matched
-3,155 statistics and 12,620 observation records on one machine.
+[Run a small example](docs/scripts.md#selecting-energy-bands-from-sky-regions) ·
+[Compare 4, 16 and 64 spectra](docs/benchmarks/development338/README.md#selecting-27-energy-bins) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development338/compare.html) ·
+[See the parity checks](docs/benchmarks/development338/PROOF.md)
+
+<details>
+<summary>Earlier measurement of batched WStat</summary>
+
+The [batching study](docs/benchmarks/development337/README.md) measured
+9.27× for the full tutorial, 14.19× for both estimators, 14.40× for
+the original bins and 13.89× for the regrouped bins relative to stock.
+With `batch=True`, Rust combines four observations for a shared
+normalization. Batching alone gave 1.028× over the preceding scopes.
+[Try a normalization scan](docs/scripts.md#scanning-a-shared-source-normalization).
+
+</details>
 
 <details>
 <summary>Earlier measurement of joint fitting alone</summary>

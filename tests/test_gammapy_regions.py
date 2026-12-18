@@ -202,3 +202,54 @@ def test_inconsistent_private_type_table_declines_atom():
     kinds = list(impl._KINDS)
     kinds[5] = (region,)
     assert impl._NATIVE(region, tuple(kinds)) is None
+
+
+def test_all_ordered_binary_list_graphs_through_four_nodes():
+    """Compare both the value and the alias relation at every edge."""
+    from itertools import product
+
+    root = circle()
+    total = 0
+    for size in range(1, 5):
+        edges = [list(product(range(i + 1), repeat=2)) for i in range(size)]
+        for choices in product(*edges):
+            # All lists are reachable through the tag. Edge 0 denotes an
+            # immutable sentinel, i+1 denotes a previously allocated list.
+            nodes = [None]
+            for a, b in choices:
+                nodes.append([nodes[a], nodes[b]])
+            root.meta["tag"] = nodes
+            reference = copy.deepcopy(root)
+            candidate = impl._NATIVE(root, impl._KINDS)
+            assert candidate is not None
+            copies = candidate.meta["tag"]
+            assert copies is not nodes and len(copies) == len(nodes)
+            assert pickle.dumps(reference) == pickle.dumps(candidate)
+            assert len({id(x) for x in nodes[1:] + copies[1:]}) == 2 * size
+            for i, (a, b) in enumerate(choices, 1):
+                assert copies[i][0] is copies[a] and copies[i][1] is copies[b]
+            total += 1
+    assert total == 617
+
+
+def test_bad_copy_signature_and_nested_overrides_restore():
+    geom = geometry(circle())
+    old = RegionGeom._init_copy
+    for enabled in (False, True):
+        with rt.capture_dispatch() as calls:
+            with pytest.raises(TypeError, match="unexpected keyword"):
+                with rt.accelerate_gammapy_regions() if enabled else nullcontext():
+                    geom.copy(no_such_parameter=1)
+            assert hits(calls) == int(enabled)
+        assert RegionGeom._init_copy is old and "_init_copy" not in vars(RegionGeom)
+    try:
+        with rt.accelerate_gammapy_regions():
+
+            def override(self):
+                return self
+
+            RegionGeom._init_copy = override
+        assert RegionGeom._init_copy is override
+    finally:
+        if "_init_copy" in vars(RegionGeom):
+            del RegionGeom._init_copy

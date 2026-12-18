@@ -132,8 +132,16 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [batched WStat replay](benchmarks/development337/README.md) supplies
+The [region copy replay](benchmarks/development338/README.md) supplies
 the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
+Across eight hosts the full tutorial ran 9.471× as fast as stock
+(95% interval 9.220–9.810×). Adding region copies gave 1.040× over
+the previous configuration, below the 5% threshold. The nested energy
+selections and the separate sweeps add no votes. The 16 and 64 spectra
+repeat the same four observations.
+
+The [earlier batching study](benchmarks/development337/README.md)
+tested WStat on the same observations.
 Across eight hosts the 107 statements ran 9.273× as fast as stock
 (95% interval 9.173–9.518×). Adding batching to the prior scopes gave
 1.028×, below the study's 5% threshold. The two estimator calls and

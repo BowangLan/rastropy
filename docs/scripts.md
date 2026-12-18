@@ -379,6 +379,40 @@ also enables flux points and batched sensitivity. See the [input and
 state assumptions](benchmarks/development333/PROOF.md) before using
 the scopes in your own analysis.
 
+## Selecting energy bands from sky regions
+
+The [example](../examples/gammapy_regions.py) makes a background map
+from twelve circular sky regions and selects nine bands. It uses
+synthetic counts and an explicit WCS. With a release build and the
+[locked Gammapy environment](benchmarks/development292/consumer/uv.lock),
+run both versions from the repository root.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"
+python_fit=docs/benchmarks/development292/consumer/.venv/bin/python
+"$python_fit" examples/gammapy_regions.py
+"$python_fit" -m rastropy --scope gammapy-regions --audit examples/gammapy_regions.py
+```
+
+Look for nine Rust calls labelled `CompoundSkyRegion`. When using
+`Datasets` in a spectrum analysis, the same scope works around a loop
+or a single energy selection.
+
+```python
+import rastropy
+
+original = datasets.slice_by_energy(low, high)
+with rastropy.accelerate_gammapy_regions():
+    accelerated = datasets.slice_by_energy(low, high)
+```
+
+Gammapy selects the bins and constructs the new geometries. Rust copies
+eligible circles and compound regions, including shared coordinates and
+metadata. Explicit replacement regions pass through unchanged. Custom
+copy hooks, cycles and unsupported cached state use Gammapy. See the
+[copy contract](benchmarks/development338/PROOF.md) and
+[measurements on H.E.S.S. data](benchmarks/development338/README.md).
+
 ## Scanning a shared source normalization
 
 Use Gammapy’s `Fit.stat_profile` when several ON/OFF spectra share one

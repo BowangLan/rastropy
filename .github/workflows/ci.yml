@@ -163,6 +163,18 @@ jobs:
           for kind in 'indexed rows' 'sequences' 'dictionaries'; do
             grep -Fq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": 1}" "$out/calls"
           done
+      - name: Verify region copies, H.E.S.S. energy slices and sweep controls
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development338
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          bash -n "$study/scaling.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/gammapy_regions.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Verify batched WStat, the Crab trial audit and normalization scans
         if: matrix.python == '3.12'
         run: |
@@ -557,13 +569,17 @@ jobs:
           uv sync --locked --project "$study/consumer" --python 3.12.16
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_grid.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_flux.py tests/test_gammapy_joint.py tests/test_gammapy_models.py tests/test_gammapy_batch.py
+          uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_grid.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_flux.py tests/test_gammapy_joint.py tests/test_gammapy_models.py tests/test_gammapy_batch.py tests/test_gammapy_regions.py
           fit=docs/benchmarks/development317
           python_fit="$study/consumer/.venv/bin/python"
           "$python_fit" -B examples/gammapy_flux.py
           "$python_fit" -B docs/benchmarks/development320/verify.py --direct
           "$python_fit" -B "$fit/qualify.py" | cmp - "$fit/numeric.json"
           out=$(mktemp -d)
+          "$python_fit" -B examples/gammapy_regions.py > "$out/regions"
+          "$python_fit" -B -m rastropy --scope gammapy-regions --audit examples/gammapy_regions.py > "$out/selected" 2> "$out/region-log"
+          cmp "$out/regions" "$out/selected"
+          grep -Fq '"backend": "rust", "reason": "CompoundSkyRegion", "calls": 9}' "$out/region-log"
           "$python_fit" -B examples/gammapy_joint.py > "$out/reference"
           "$python_fit" -B -m rastropy --scope gammapy-shared-model --scope gammapy-joint --audit examples/gammapy_joint.py > "$out/joint" 2> "$out/audit"
           cmp "$out/reference" "$out/joint"

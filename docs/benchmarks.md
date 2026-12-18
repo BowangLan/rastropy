@@ -346,6 +346,13 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
+The [energy selection charts](benchmarks/development338/README.md)
+compare the original tutorial, the previous scopes and the addition of
+`accelerate_gammapy_regions()`. The separate sweeps isolate this option
+on 4, 16 and 64 spectra. Larger sweeps repeat the four observations.
+[Run the small example](scripts.md#selecting-energy-bands-from-sky-regions)
+or inspect [which region objects are checked](benchmarks/development338/PROOF.md).
+
 The [Crab spectrum charts](benchmarks/development337/README.md)
 separate the full tutorial (9.27×) from the two flux estimators it
 contains (14.19× together). Both ratios compare all enabled scopes

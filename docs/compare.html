@@ -393,20 +393,20 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>Gammapy</b><small>Crab gamma-ray spectrum</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:10.64026%"></span></span>
+<span class="line fast"><span style="width:10.42085%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>99.64 s</span>
-<span class="fast"><span class="sr">Rastropy </span>10.60 s</span>
+<span class="stock"><span class="sr">Original </span>103.00 s</span>
+<span class="fast"><span class="sr">Rastropy </span>10.73 s</span>
 </span>
-<span class="gain"><strong data-saved="89.2%">9.27×</strong><small><span data-saved="89.1% to 89.5%">9.17–9.52×</span></small></span>
+<span class="gain"><strong data-saved="89.4%">9.47×</strong><small><span data-saved="89.2% to 89.8%">9.22–9.81×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Gammapy chooses each trial. Rastropy combines the four observations in Rust and applies each energy mask separately. Both flux estimators together ran 14.19× as fast as stock. The full tutorial also enables joint fitting, flux point fits and batched sensitivity. 8 paired rounds. Original / repeat 1.003× [0.998, 1.005].</p><p>Use fresh equivalent observations for each profile of the shared scale.</p><pre><code>original = Fit().stat_profile(datasets, scale.norm)
-with rastropy.accelerate_gammapy_covariance(shared_model=True), rastropy.accelerate_gammapy_fits(batch=True):
-    accelerated = Fit().stat_profile(datasets, scale.norm)</code></pre>
-<small>Paired speedup 9.273× · 95% interval [9.173, 9.518] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development337/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>Gammapy selects the energy bins. Rust copies eligible sky regions. The 41 selections ran 1.13× as fast as stock and 1.53× as fast as the previous Rastropy settings. The full tutorial also accelerates covariance, sensitivity, WStat and spectrum fitting. 8 paired rounds. Original / repeat 0.986× [0.977, 1.001].</p><p>For the energy selection step alone, use the same observations and bounds.</p><pre><code>original = datasets.slice_by_energy(low, high)
+with rastropy.accelerate_gammapy_regions():
+    accelerated = datasets.slice_by_energy(low, high)</code></pre>
+<small>Paired speedup 9.471× · 95% interval [9.220, 9.810] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development338/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
