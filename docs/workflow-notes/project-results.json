@@ -507,8 +507,8 @@
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
       "parity": "All 36 guide processes matched the recorded arrays, WCS headers, plots, streams, warnings, requests and final random state. Hidden state and universal equivalence remain open.",
-      "native_dispatch": "On one CPU, Rust prepared 80 headers, checked 4,212,241 positions on eight new grids and sampled 24 images. Sixteen samples read retained coordinates.",
-      "end_to_end_speed": "Eight paired rounds. The full guide reached 2.230× over stock and 1.178× over previous settings. The final pass alone carries no project weight.",
+      "native_dispatch": "On one CPU Rust prepared 80 headers, checked 4,212,241 positions and sampled 24 images, 16 from retained coordinates. Rust mapped colors 18 times, including 16 fused conversions.",
+      "end_to_end_speed": "Eight paired rounds. The full M17 guide reached 2.530× over stock and 1.058× over the previous WCS settings. Separate color calls carry no project weight.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -1062,6 +1062,122 @@
               15.062418315032778,
               15.217824696279596
             ]
+          }
+        }
+      },
+      "m17_rendering": {
+        "timed_commit": "184191847acbbd9738496f0a87dc6f6a4cd30b4a",
+        "hosted_run": 50409873844,
+        "rounds": 8,
+        "logical_cpus": 1,
+        "measured_method_commit": "ccb1de5970d155c93199ff2fd2ac62624b73bb71",
+        "method_run": 50410652504,
+        "method_rounds": 24,
+        "results": {
+          "medium": {
+            "measurements": "docs/benchmarks/development356/medium.json",
+            "matched_calls": "docs/benchmarks/development356/warm-medium.json",
+            "selected_guide": false,
+            "median_seconds": {
+              "stock": 1.296239014,
+              "control": 1.3092166345,
+              "previous": 0.431529095,
+              "current": 0.458159975
+            },
+            "full_ratios": {
+              "control": [
+                0.9894430021421254,
+                0.9852522179765454,
+                0.9930374985302128
+              ],
+              "stock": [
+                2.829228490064149,
+                2.822419364062831,
+                2.8358511993053357
+              ],
+              "previous": [
+                0.9450476520233918,
+                0.9406553038596918,
+                0.9484109526307992
+              ]
+            },
+            "bounded": 1052675,
+            "color_stock": [
+              1.038456792536,
+              1.0225314196532294,
+              1.0474920695446546
+            ],
+            "color_decision": "Inconclusive"
+          },
+          "large": {
+            "measurements": "docs/benchmarks/development356/large.json",
+            "matched_calls": "docs/benchmarks/development356/warm-large.json",
+            "selected_guide": false,
+            "median_seconds": {
+              "stock": 3.342489578,
+              "control": 3.344763288,
+              "previous": 1.042459904,
+              "current": 1.0755159465
+            },
+            "full_ratios": {
+              "control": [
+                0.9977309488167847,
+                0.9963666867245786,
+                1.0019303544840832
+              ],
+              "stock": [
+                3.106140186757333,
+                3.097383694590214,
+                3.1128093016880345
+              ],
+              "previous": [
+                0.9700985635479241,
+                0.9649578742485474,
+                0.9727763318846258
+              ]
+            },
+            "bounded": 2104839,
+            "color_stock": [
+              1.8193467276172282,
+              1.7988460560852038,
+              1.903646218229241
+            ],
+            "color_decision": "Faster"
+          },
+          "super": {
+            "measurements": "docs/benchmarks/development356/super.json",
+            "matched_calls": "docs/benchmarks/development356/warm-super.json",
+            "selected_guide": true,
+            "median_seconds": {
+              "stock": 13.747216408,
+              "control": 13.7460017085,
+              "previous": 5.7608270315,
+              "current": 5.4414278885
+            },
+            "full_ratios": {
+              "control": [
+                1.0008213416199627,
+                0.9943989880629025,
+                1.0054363684412368
+              ],
+              "stock": [
+                2.5296761048904557,
+                2.4891547242841208,
+                2.539067329207163
+              ],
+              "previous": [
+                1.0584262668879916,
+                1.0466161609894233,
+                1.0829226114708441
+              ]
+            },
+            "bounded": 4212241,
+            "color_stock": [
+              1.9893315435375376,
+              1.9767422119041056,
+              1.9963120033341508
+            ],
+            "color_decision": "Faster"
           }
         }
       }

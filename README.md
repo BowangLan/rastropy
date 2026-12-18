@@ -9,6 +9,33 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 
 ## Astropy vs. Rastropy
 
+### What changes in my code?
+
+Both lookups select the same 2,088 Kepler events from a prepared
+index. **The call stays the same.** The context changes how the lookup runs.
+
+```python
+import rastropy
+
+original = series.loc[keys]             # Astropy       2.62 s
+with rastropy.accelerate_index_lookup():
+    accelerated = series.loc[keys]      # Rastropy     10.64 ms
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/table/index.py#L1155-L1207)
+searches for each time in a Python loop. [Rastropy](src/rastropy/table/_time_lookup.py)
+sends all the times to [one Rust call](rust/src/index_lookup.rs#L475).
+Astropy builds the result in both cases.
+
+| What was timed | Speedup over stock |
+|---|---:|
+| [Kepler index lookup alone](#how-fast-is-each-astropy-call) | **245.96×** |
+| [Read 17 FITS files, build the series, look up events and write ECSV](#how-long-does-each-file-job-take) | **19.73×** |
+| [Build an eight-image sky mosaic and save three plots](#where-does-the-time-go-in-an-image-mosaic) | **2.53×** |
+
+[One of ten selected projects](#how-fast-are-the-ten-projects) cleared
+100×. The share of all astronomers’ workflows is unknown.
+
 ### How fast is each Astropy call?
 
 Each pair runs **the same call on the same input**. Blue shows stock
@@ -31,38 +58,16 @@ sorting to Astropy and the speedup disappears.
 The charts separate index construction, row selection and total runtime.
 For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
 with stock Gammapy, prior Rastropy and Rust batching. For imaging,
-[see where an eight-image mosaic saves 7.24 seconds](#where-does-the-time-go-in-an-image-mosaic).
+[see where an eight-image mosaic saves 8.31 seconds](#where-does-the-time-go-in-an-image-mosaic).
 For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
 with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 258 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 261 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 170 examples,
+Expand a result for timings and a link to the study. In 173 examples,
 blue marks the original call and red marks the same call with Rastropy.
-
-### What changes in my code?
-
-**Kepler event lookup ran 245.96× as fast.** Both calls select the same
-2,088 events from a time series with a prepared index.
-[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/table/index.py#L1155-L1207)
-searches for each time in a Python loop. [Rastropy](src/rastropy/table/_time_lookup.py)
-passes the times to [one Rust call](rust/src/index_lookup.rs#L475).
-Astropy still builds the result.
-
-```python
-import rastropy
-
-original = series.loc[keys]             # Astropy       2.62 s
-with rastropy.accelerate_index_lookup():
-    accelerated = series.loc[keys]      # Rastropy     10.64 ms
-```
-
-The [full Kepler job](#how-much-faster-is-the-whole-job) reads 17 FITS
-files, builds the series, selects events and writes ECSV. It ran
-**19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
-cleared 100×. The share of all astronomers’ workflows is unknown.
 
 Jump to [building a name index](#how-fast-is-building-a-name-index), [FITS reads and writes](#how-much-do-fits-reads-and-writes-cost), [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
@@ -389,7 +394,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.23×, SunPy 1.58×, Specutils 1.16×, photutils 1.12×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.53×, SunPy 1.58×, Specutils 1.16×, photutils 1.12×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -1483,9 +1488,65 @@ cell is one of the five scatter cells.
 
 ### Where does the time go in an image mosaic?
 
+**The complete M17 guide took 13.75 s with Astropy and Reproject
+and 5.44 s with Rastropy.** That is **2.53×** on one CPU. The final
+coadd alone reached **15.94×** because it reused sky coordinates.
+A coadd combines overlapping images into one view of the sky.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development356/breakdown-mobile.svg">
+  <img src="docs/benchmarks/development356/breakdown.svg" alt="Mean seconds for three coadds, plot exports and other work. Astropy + Reproject took 13.74 s (10.13, 3.00, 0.61). Rastropy · WCS took 5.78 s (2.35, 2.92, 0.51). Rastropy · WCS + color took 5.50 s (2.38, 2.57, 0.55).">
+</picture>
+
+The bars share a seconds scale. The segments use **means** so the
+parts add up. The next chart uses **medians** and paired speedups.
+Blue runs the original packages. Teal adds WCS acceleration for
+coordinates and image sampling. Red adds Rust color conversion.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development356/guide-mobile.svg">
+  <img src="docs/benchmarks/development356/guide.svg" alt="Astropy and Reproject, prior Rastropy and current Rastropy for M17 · Eight-tile mosaic. Whole guide 2.53×. First coadd 1.96×. Final coadd 15.94×. Save three plots 1.17×.">
+</picture>
+
+The [original guide](https://github.com/astropy/reproject/blob/642008f8454b7dc93a494b07650ea571b086d18a/docs/mosaicking.rst#L17-L305)
+uses Astropy to project each exposure. Rastropy can [check the return
+trip](rust/src/wcs_roundtrip.rs), reuse coordinates and
+[combine scaling with color lookup](rust/src/display.rs) when plotting.
+All 36 visits reproduced the reference arrays and PNG, SVG and PDF bytes.
+
+```python
+from runpy import run_path
+import rastropy as rt
+
+# Run each version in a fresh process with the same local inputs.
+run_path("mosaic.py", run_name="__main__")  # Original script
+with (
+    rt.accelerate_wcs_headers(),
+    rt.accelerate_pixel_mappings(
+        reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True
+    ),
+    rt.accelerate_image_rendering(fused=True),
+):
+    run_path("mosaic.py", run_name="__main__")  # Same script with Rastropy
+```
+
+Adding rendering to the WCS settings cut the median guide time from
+**5.76 to 5.44 s** and reduced peak memory from **765 to 705 MiB**.
+Stock peaked at **630 MiB**. Skip the rendering scope on jobs without
+plots. It added 27 ms on the two-image reduction. The bounded return
+check remains opt-in because its [numerical assumptions](docs/benchmarks/development352/PROOF.md)
+are still open.
+
+[Compare color calls at three sizes](docs/benchmarks/development356/README.md) ·
+[Switch baselines offline](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development356/compare.html) ·
+[Read the paired timings](docs/benchmarks/development356/REPORT.md)
+
+<details>
+<summary>Earlier study of the coordinate return check</summary>
+
 **Eight 2MASS images of the Omega Nebula took 13.12 seconds with
 Astropy and Reproject, 6.92 seconds with the previous Rastropy settings
-and 5.87 seconds with the new return check.** All three ran on one CPU.
+and 5.87 seconds with the bounded return check.** All three ran on one CPU.
 The first row covers the whole guide, from local files through three
 mosaics and their plots. Both coadds below it are included in that time.
 
@@ -1522,6 +1583,8 @@ is opt-in because its numerical error assumptions remain open.
 [Compare two, four and eight images](docs/benchmarks/development352/README.md) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development352/compare.html) ·
 [Review the error bounds](docs/benchmarks/development352/PROOF.md)
+
+</details>
 
 <details>
 <summary>Earlier study of sampling directly from saved coordinates</summary>

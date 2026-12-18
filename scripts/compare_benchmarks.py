@@ -23,6 +23,7 @@ from docs.benchmarks.development351 import analysis as minuit
 from docs.benchmarks.development353 import analysis as legends
 from docs.benchmarks.development354 import analysis as rendering
 from docs.benchmarks.development355 import analysis as transits
+from docs.benchmarks.development356 import method as mosaic_colors
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -67,7 +68,8 @@ DETAILS = {
     "reproject": (
         "The eight M17 tiles go through three coadds. Astropy supplies the forward projection. "
         "Rust checks the return on the first pass and reuses the coordinates on later passes. "
-        "The full time includes local reads, background matching and three plots."
+        "The full time includes local reads, background matching and three plot exports. "
+        "Rust also combines linear scaling and palette lookup for eligible images."
     ),
     "photutils": (
         "The aperture guide runs all 35 blocks and writes four images in memory. "
@@ -863,7 +865,8 @@ def project_rows():
         if name == "reproject":
             call = "reproject_interp((image, detector), target, shape_out=shape)"
             extra += (
-                "<p>One call from the guide. Keep both scopes open for all three passes.</p>"
+                "<p>One projection. Keep both WCS scopes open across passes. "
+                "Wrap plot exports in accelerate_image_rendering(fused=True).</p>"
                 f"<pre><code>original = {call}\n"
                 "with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings("
                 "reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True):\n"
@@ -1063,6 +1066,39 @@ def display_rows():
             m["note"] = "No clear gain"
         return m
 
+    sizes = ("1,025,430", "2,075,543", "3,961,800")
+    for count, pixels, row in zip((2, 4, 8), sizes, mosaic_colors.results().values(), strict=True):
+        stable = row["decisions"][0] != "Unstable repeat"
+        mid, lo, hi = row["ratios"][1]
+        times = row["seconds"]
+        m = dict(
+            stock=times["stock"] * 1e3,
+            scoped=times["current"] * 1e3,
+            stable=stable,
+            ratio=mid if stable else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_image_rendering",
+            arguments="fused=True",
+            call="colorizer.to_rgba(image)",
+        )
+        if row["decisions"][0] == "Inconclusive":
+            m["note"] = "No clear gain"
+        info = (
+            "<p>Stock uses Matplotlib with Normalize(600, 800) and a ready viridis palette. "
+            "Rastropy scales the image and looks up each color in one Rust loop. "
+            f"Palette lookup alone in Rust took {times['previous'] * 1e3:.3f} ms. "
+            "Includes scope setup and exit. The 24 paired rounds exclude mosaicking and export.</p>"
+        )
+        yield item(
+            "Matplotlib Colorizer.to_rgba",
+            f"M17 · {count} tiles · {pixels} pixels",
+            m,
+            info,
+            356,
+            method=True,
+        )
+
     fields = rendering.study()
     labels = {
         "wall": (
@@ -1219,7 +1255,7 @@ def render():
         panel(
             "display",
             "Image display",
-            "Palomar loads FITS images into a viewer. ZTF plots a sky catalog. "
+            "M17 maps pixels to colors. Palomar loads FITS images. ZTF plots a sky catalog. "
             "The smaller operations explain individual costs and overlap with the full jobs.",
             display_rows(),
         ),

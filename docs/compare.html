@@ -885,20 +885,20 @@ with rastropy.accelerate_plot_legends():
 <span class="label"><b>reproject</b><small>Eight-tile M17 mosaic</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:44.79556%"></span></span>
+<span class="line fast"><span style="width:39.58203%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>13.12 s</span>
-<span class="fast"><span class="sr">Rastropy </span>5.87 s</span>
+<span class="stock"><span class="sr">Original </span>13.75 s</span>
+<span class="fast"><span class="sr">Rastropy </span>5.44 s</span>
 </span>
-<span class="gain"><strong data-saved="55.2%">2.23×</strong><small><span data-saved="55.0% to 55.4%">2.22–2.24×</span></small></span>
+<span class="gain"><strong data-saved="60.5%">2.53×</strong><small><span data-saved="59.8% to 60.6%">2.49–2.54×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>The eight M17 tiles go through three coadds. Astropy supplies the forward projection. Rust checks the return on the first pass and reuses the coordinates on later passes. The full time includes local reads, background matching and three plots. 8 paired rounds. Original / repeat 1.002× [0.996, 1.007].</p><p>One call from the guide. Keep both scopes open for all three passes.</p><pre><code>original = reproject_interp((image, detector), target, shape_out=shape)
+<section><p>The eight M17 tiles go through three coadds. Astropy supplies the forward projection. Rust checks the return on the first pass and reuses the coordinates on later passes. The full time includes local reads, background matching and three plot exports. Rust also combines linear scaling and palette lookup for eligible images. 8 paired rounds. Original / repeat 1.001× [0.994, 1.005].</p><p>One projection. Keep both WCS scopes open across passes. Wrap plot exports in accelerate_image_rendering(fused=True).</p><pre><code>original = reproject_interp((image, detector), target, shape_out=shape)
 with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True):
     accelerated = reproject_interp((image, detector), target, shape_out=shape)</code></pre>
-<small>Paired speedup 2.230× · 95% interval [2.222, 2.240] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development352/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<small>Paired speedup 2.530× · 95% interval [2.489, 2.539] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development356/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -5096,9 +5096,72 @@ with rastropy.accelerate_ccdproc():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="display">
-<p class="hint">Palomar loads FITS images into a viewer. ZTF plots a sky catalog. The smaller operations explain individual costs and overlap with the full jobs.</p>
+<p class="hint">M17 maps pixels to colors. Palomar loads FITS images. ZTF plots a sky catalog. The smaller operations explain individual costs and overlap with the full jobs.</p>
 <div class="cols"><span>Image display</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colorizer.to_rgba</b><small class="scope">accelerate_image_rendering(fused=True)</small><small>M17 · 2 tiles · 1,025,430 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:96.83927%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.651 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.472 ms</span>
+</span>
+<span class="gain"><strong data-saved="3.7%">1.04×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Stock uses Matplotlib with Normalize(600, 800) and a ready viridis palette. Rastropy scales the image and looks up each color in one Rust loop. Palette lookup alone in Rust took 5.966 ms. Includes scope setup and exit. The 24 paired rounds exclude mosaicking and export.</p><pre><code>original = colorizer.to_rgba(image)
+with rastropy.accelerate_image_rendering(fused=True):
+    accelerated = colorizer.to_rgba(image)</code></pre>
+<small>Paired speedup 1.038× · 95% interval [1.023, 1.047] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development356/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colorizer.to_rgba</b><small class="scope">accelerate_image_rendering(fused=True)</small><small>M17 · 4 tiles · 2,075,543 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:54.67904%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.204 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>18.156 ms</span>
+</span>
+<span class="gain"><strong data-saved="45.0%">1.82×</strong><small><span data-saved="44.4% to 47.5%">1.80–1.90×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Stock uses Matplotlib with Normalize(600, 800) and a ready viridis palette. Rastropy scales the image and looks up each color in one Rust loop. Palette lookup alone in Rust took 20.880 ms. Includes scope setup and exit. The 24 paired rounds exclude mosaicking and export.</p><pre><code>original = colorizer.to_rgba(image)
+with rastropy.accelerate_image_rendering(fused=True):
+    accelerated = colorizer.to_rgba(image)</code></pre>
+<small>Paired speedup 1.819× · 95% interval [1.799, 1.904] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development356/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colorizer.to_rgba</b><small class="scope">accelerate_image_rendering(fused=True)</small><small>M17 · 8 tiles · 3,961,800 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.30436%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>30.361 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>15.273 ms</span>
+</span>
+<span class="gain"><strong data-saved="49.7%">1.99×</strong><small><span data-saved="49.4% to 49.9%">1.98–2.00×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Stock uses Matplotlib with Normalize(600, 800) and a ready viridis palette. Rastropy scales the image and looks up each color in one Rust loop. Palette lookup alone in Rust took 16.980 ms. Includes scope setup and exit. The 24 paired rounds exclude mosaicking and export.</p><pre><code>original = colorizer.to_rgba(image)
+with rastropy.accelerate_image_rendering(fused=True):
+    accelerated = colorizer.to_rgba(image)</code></pre>
+<small>Paired speedup 1.989× · 95% interval [1.977, 1.996] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development356/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>FITS to RGBA</b><small class="scope">accelerate_image_rendering()</small><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Palomar · 1 frame · 8.6 M pixels</small></span>

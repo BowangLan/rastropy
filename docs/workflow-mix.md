@@ -1115,6 +1115,17 @@ the final coadd includes coordinate reuse and carries no separate vote.
 Peak RSS was 631 MiB for stock and 770 MiB for either accelerated arm.
 The two smaller jobs and the full-grid parity checks add no votes.
 
+The [M17 rendering study](benchmarks/development356/REPORT.md)
+keeps that same guide and updates the Reproject row. All 36 guide
+processes matched the archived scientific record, including file
+bytes. The full guide ran in 13.747 s with stock, 5.761 s with WCS
+acceleration and 5.441 s after adding image rendering. On this runner
+the paired ratios were 2.530× over stock (2.489–2.539) and 1.058×
+over the previous settings (1.047–1.083). Peak RSS was 630, 765 and
+705 MiB respectively. The two smaller reductions without plots and
+the separate color benchmarks contribute no votes. Only lenstronomy
+has cleared the threshold among the ten equally weighted projects.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

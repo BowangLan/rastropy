@@ -16,7 +16,7 @@ PROJECTS = [
     ("ccdproc", "Detector calibration", 328, "guide", 40),
     ("Gammapy", "Crab gamma-ray spectrum", 351, "slot", 8),
     ("Lightkurve", "Kepler-69 transit search", 353, "kepler", 8),
-    ("reproject", "Eight-tile M17 mosaic", 352, "super", 8),
+    ("reproject", "Eight-tile M17 mosaic", 356, "super", 8),
     ("SunPy", "Solar image reprojection", 330, "measurements", 8),
     ("Specutils", "SDSS equivalent width", 316, "guide", 32),
     ("photutils", "Aperture photometry", 354, "guide", 24),
@@ -43,6 +43,7 @@ SEED_STUDY = {
     344: 317,
     351: 317,
     352: 311,
+    356: 311,
 }
 
 
@@ -84,7 +85,7 @@ def clocks(study, case, n):
         return
 
     def elapsed(v):
-        if study in (311, 352):
+        if study in (311, 352, 356):
             return v["clocks"]["wall"]
         if study in (310, 330):
             return v["series"]["gallery"]["wall_ns"]

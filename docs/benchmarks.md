@@ -577,6 +577,14 @@ include wall time, CPU time, storage differences and peak memory.
 
 ## Repeated image grids
 
+The [eight-image M17 guide](benchmarks/development356/README.md)
+ran in 13.75 s with stock Astropy and Reproject, 5.76 s with WCS
+acceleration and 5.44 s with image rendering added. The
+[offline chart](benchmarks/development356/compare.html) compares
+the whole job, individual passes, plot exports and separate
+`Colorizer.to_rgba` calls on three real coadds. The rendering scope
+added 27 ms in the two-image reduction without plots.
+
 The [M17 return check](benchmarks/development352/README.md) compares
 the same Reproject workflow with stock Astropy, prior Rastropy and
 `bounded_roundtrip=True`. The eight-image guide took 13.12, 6.92 and

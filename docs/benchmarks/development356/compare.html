@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M17 sky mosaic · Rastropy</title>
+<style>
+:root {color-scheme:light dark;--blue:var(--chart-2,light-dark(#365f98,#a4caff));--red:var(--chart-1,light-dark(#bd234c,#ff94b3));--teal:var(--chart-3,light-dark(#08756b,#78d3c6));--rule:var(--border,light-dark(#d3dbe6,#3e4d64));--sub:var(--muted-foreground,light-dark(#516179,#b5c5d7))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#172942,#eaf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:860px;padding:8px 0;--base:var(--blue)}
+main.prior{--base:var(--teal)}
+nav,header,.key,.title{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,.title{justify-content:space-between}header b{font-size:16px}
+nav{gap:4px}nav[hidden]{display:none}
+button{font:inherit;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font-size:12px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{border-color:var(--rule);color:inherit;background:var(--secondary,light-dark(#ebf1fa,#26364e));font-weight:650}
+p{margin:8px 0;color:var(--sub);font-size:13px}
+.key{gap:6px 17px;font-size:12px;font-weight:650;margin:10px 0}
+.key span:before{display:inline-block;width:10px;height:10px;border-radius:2px;content:"";background:currentColor;margin-right:6px}
+.base{color:var(--base)}.now{color:var(--red)}
+small,footer{font-size:12px;color:var(--sub)}small{display:block}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.title{margin-bottom:6px;flex-wrap:nowrap}.title div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-0.4px}.save{font-size:12px;color:var(--sub)}
+.bar{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 96px;white-space:nowrap;text-align:right;line-height:20px;font-size:13px;font-weight:650}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 40%, transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor;min-width:1px}
+summary{cursor:pointer;font-size:13px;font-weight:650}
+pre{font:12px/1.45 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:10px;border-left:3px solid var(--rule)}
+details{margin:4px 0 10px}
+@media(max-width:550px){.title b{font-size:13px}.title div:last-child{min-width:96px}.save{display:block}strong{font-size:17px}small{font-size:11px}nav{gap:2px}button{padding:5px 6px}}
+</style>
+<body>
+<main>
+<header><b>M17 sky mosaic</b>
+<nav aria-label="Timing boundary">
+<button data-key="guide" aria-pressed="true">Full guide</button><button data-key="color">Color method</button>
+</nav></header>
+<p id="about"></p>
+<nav aria-label="Baseline"><small>Compare with</small><button>Astropy + Reproject</button><button>Prior Rastropy</button></nav>
+<div class="key"><span class="base"></span><span class="now">Rastropy</span></div>
+<section aria-live="polite"></section>
+<details><summary>Compare the calls</summary><pre></pre><p id="scope"></p></details>
+<footer></footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "guide": [
+    {
+      "name": "Whole guide",
+      "detail": "Files, mosaics and plots",
+      "times": {
+        "stock": 13.747216408,
+        "control": 13.7460017085,
+        "previous": 5.7608270315,
+        "current": 5.4414278885
+      },
+      "stock": [
+        2.5296761048904557,
+        2.4891547242841208,
+        2.539067329207163
+      ],
+      "extra": [
+        1.0584262668879916,
+        1.0466161609894233,
+        1.0829226114708441
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "First coadd",
+      "detail": "New coordinates",
+      "times": {
+        "stock": 3.329924492,
+        "control": 3.328677526,
+        "previous": 1.6956933435,
+        "current": 1.6966017965
+      },
+      "stock": [
+        1.9626095313919805,
+        1.9334577590827715,
+        1.9734945558213188
+      ],
+      "extra": [
+        0.9960369841602761,
+        0.9905702296926032,
+        1.0064699854522106
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Final coadd",
+      "detail": "Reused coordinates",
+      "times": {
+        "stock": 3.3036831415,
+        "control": 3.296796433,
+        "previous": 0.20970556,
+        "current": 0.208356863
+      },
+      "stock": [
+        15.943215695471945,
+        15.455146939051277,
+        16.18423595921087
+      ],
+      "extra": [
+        1.0076591777712993,
+        0.9580911855795946,
+        1.061915938127726
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Save three plots",
+      "detail": "PNG, SVG and PDF",
+      "times": {
+        "stock": 2.9996316635,
+        "control": 3.0202274765,
+        "previous": 2.890451544,
+        "current": 2.5657692735
+      },
+      "stock": [
+        1.1739147567205053,
+        1.1499552338476844,
+        1.1882467494750157
+      ],
+      "extra": [
+        1.1315278715006472,
+        1.113614945720809,
+        1.1557449308599899
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "color": [
+    {
+      "name": "2 tiles",
+      "detail": "1,025,430 pixels",
+      "times": {
+        "stock": 0.00565081,
+        "control": 0.005596562625,
+        "previous": 0.005965682,
+        "current": 0.005472203375
+      },
+      "stock": [
+        1.038456792536,
+        1.0225314196532294,
+        1.0474920695446546
+      ],
+      "extra": [
+        1.0941182220872392,
+        1.0858092800961496,
+        1.0974367094166952
+      ],
+      "decision": "Inconclusive",
+      "incremental": "Faster"
+    },
+    {
+      "name": "4 tiles",
+      "detail": "2,075,543 pixels",
+      "times": {
+        "stock": 0.033204274375,
+        "control": 0.033154334125,
+        "previous": 0.02088031975,
+        "current": 0.018155777875
+      },
+      "stock": [
+        1.8193467276172282,
+        1.7988460560852038,
+        1.903646218229241
+      ],
+      "extra": [
+        1.1706943908089809,
+        1.1276773624911642,
+        1.1876826278290211
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "8 tiles",
+      "detail": "3,961,800 pixels",
+      "times": {
+        "stock": 0.030360792625,
+        "control": 0.0310553835,
+        "previous": 0.016979809625,
+        "current": 0.01527280275
+      },
+      "stock": [
+        1.9893315435375376,
+        1.9767422119041056,
+        1.9963120033341508
+      ],
+      "extra": [
+        1.1135135611112303,
+        1.108648907769866,
+        1.1183001714230725
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ]
+}
+</script>
+<script>
+const records=JSON.parse(document.querySelector("#timings").textContent);
+const one=selector=>document.querySelector(selector);
+const [jobs,bases]=document.querySelectorAll("nav");
+let key="guide", prior=false;
+const fmt=x=>x>=1?x.toFixed(3)+" s":(x*1000).toFixed(2)+" ms";
+function show(){
+  jobs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.key===key)));
+  bases.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed", String(i===Number(prior))));
+  one("main").classList.toggle("prior",prior);
+  const guide=key==="guide";
+  const reference=guide?"Astropy + Reproject":"Matplotlib";
+  const label=prior?"Prior Rastropy":reference;
+  bases.querySelectorAll("button")[0].textContent=reference;
+  one(".base").textContent=label;
+  one("#about").textContent=guide?
+    "Eight 2MASS images of the Omega Nebula. Every step below the total is included in it."+
+    (prior?" Prior uses the same WCS acceleration with standard plotting.":""):
+    "One Colorizer.to_rgba(image) call on a prepared mosaic. Both renderers start warm."+
+    (prior?" Prior uses Rust for palette lookup. Current also scales the pixels in Rust.":"");
+  const output=one("section");
+  output.replaceChildren();
+  records[key].forEach(v=>{
+    const [gain,lo,hi]=prior?v.extra:v.stock;
+    const status=prior?v.incremental:v.decision;
+    const speed=status==="Unstable"?"Withheld":gain.toFixed(2)+"×";
+    const interval=status==="Unstable"?"Noisy repeat":lo.toFixed(2)+"–"+hi.toFixed(2)+"×";
+    const note=status==="Faster"?(100*(1-1/gain)).toFixed(1)+"% less time":
+      status==="Inconclusive"?"No clear gain":status==="Slower"?"Slower":"";
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="title"><div><b>${v.name}</b><small>${v.detail}</small></div>
+    <div><strong>${speed}</strong> <span class="save">${note}</span><small>${interval}</small></div></div>`;
+    const times=[prior?v.times.previous:v.times.stock,v.times.current];
+    times.forEach((x,j)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(j?"now":"base");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(j?"Rastropy":label)+", "+fmt(x));
+      bar.innerHTML=`<div class="track"><div class="fill" style="width:${100*x/Math.max(...times)}%"></div></div><span>${fmt(x)}</span>`;
+      row.append(bar);
+    });
+    output.append(row);
+  });
+  const call=guide?'run_path("mosaic.py", run_name="__main__")':"colorizer.to_rgba(image)";
+  const scopes=guide?"rastropy.accelerate_wcs_headers(),\n    rastropy.accelerate_pixel_mappings(\n        reproject=True, workers=1, max_bytes=256 * 2**20,\n        bounded_roundtrip=True\n    ),\n    ":"";
+  one("pre").textContent="import rastropy\n"+(guide?'from runpy import run_path\n':'')+
+    "\noriginal = "+call+"\nwith (\n    "+scopes+"rastropy.accelerate_image_rendering(fused=True),\n):\n    accelerated = "+call;
+  one("#scope").textContent=guide?
+    "Use separate processes with fresh inputs. Here mosaic.py stands for your complete reduction and plot script.":
+    "Use a prepared viridis palette with Normalize(600, 800) and a finite float64 image. Both calls return the same RGBA bytes.";
+  one("footer").textContent="Shorter bars are faster. Compare within each pair. Medians with 95% bootstrap intervals on one CPU. "+
+    (guide?"Eight paired rounds include local input and all three exports.":"24 paired rounds per size include context entry and exit. No projection or file access is timed here.");
+}
+jobs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;show()}));
+bases.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{prior=i===1;show()}));
+show();
+</script></body></html>
