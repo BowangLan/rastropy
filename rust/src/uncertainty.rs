@@ -5,19 +5,26 @@ use numpy::{ndarray::IxDyn, PyArrayDyn, PyArrayMethods, PyReadonlyArray1, PyUnty
 use pyo3::prelude::*;
 
 const MAX: usize = 16_777_216;
+// CCDProc's create_deviation marks missing errors with this exact bit pattern.
+const MISSING: u64 = 0x7ff8_0000_0000_0000;
 
 fn layout(a: &PyReadonlyArray1<'_, f64>) -> bool {
     a.len() <= MAX && a.is_c_contiguous() && a.data().align_offset(std::mem::align_of::<f64>()) == 0
 }
 
 pub(crate) fn admissible<const NONZERO: bool>(input: &[f64], bound: u64) -> bool {
+    check_range::<NONZERO, false>(input, bound)
+}
+
+fn check_range<const NONZERO: bool, const ALLOW_MISSING: bool>(input: &[f64], bound: u64) -> bool {
     // Raw magnitudes in [2^-bound, 2^bound). Avoid even comparing a
     // signaling NaN. Zero is allowed except in a divisor.
     let lo = (1023 - bound) << 52;
     let hi = (1023 + bound) << 52;
     input.iter().fold(0u64, |bad, v| {
         let mag = v.to_bits() & (u64::MAX >> 1);
-        bad | ((mag.wrapping_sub(lo) >= hi - lo) & (NONZERO | (mag != 0))) as u64
+        let outside = (mag.wrapping_sub(lo) >= hi - lo) & (NONZERO | (mag != 0));
+        bad | (outside & !(ALLOW_MISSING & (v.to_bits() == MISSING))) as u64
     }) == 0
 }
 
@@ -51,12 +58,12 @@ fn term(sigma: &[f64], scale: &[f64], i: usize) -> f64 {
     weight * (sigma[i] * sigma[i])
 }
 
-fn validate(sigma: &[f64], scale: &[f64], n: usize) -> bool {
+fn validate<const ALLOW_MISSING: bool>(sigma: &[f64], scale: &[f64], n: usize) -> bool {
     if sigma.is_empty() {
         return scale.is_empty();
     }
     sigma.len() == n
-        && admissible::<false>(sigma, 100)
+        && check_range::<false, ALLOW_MISSING>(sigma, 100)
         && match scale {
             [] => true,
             [v] => !v.is_sign_negative() && admissible::<false>(scale, 201),
@@ -72,11 +79,22 @@ fn propagate(
     y: &[f64],
     divisor: &[f64],
 ) {
-    // Common case in gain correction. Separate loops keep shape dispatch
-    // outside the vectorized arithmetic.
-    if let ([], [scale], []) = (right, x, divisor) {
+    // With a single error plane, preserve the exact quiet-NaN sentinel.
+    // Keep the common shape cases outside the loop for vectorization.
+    if let ([], [], []) = (right, x, divisor) {
+        // sqrt(round(s*s)) rounds back to |s| within the checked range.
         for (result, &s) in output.iter_mut().zip(left) {
-            *result = (scale * (s * s)).sqrt();
+            *result = s.abs();
+        }
+    } else if let ([], [scale], []) = (right, x, divisor) {
+        for (result, &s) in output.iter_mut().zip(left) {
+            let value = (scale * (s * s)).sqrt();
+            *result = if s.to_bits() == MISSING { s } else { value };
+        }
+    } else if right.is_empty() && x.len() == output.len() && divisor.len() == output.len() {
+        for (((result, &s), &b), &d) in output.iter_mut().zip(left).zip(x).zip(divisor) {
+            let value = ((b * b) * (s * s) / d).sqrt();
+            *result = if s.to_bits() == MISSING { s } else { value };
         }
     } else if x.is_empty()
         && y.is_empty()
@@ -95,12 +113,17 @@ fn propagate(
     } else {
         for (i, result) in output.iter_mut().enumerate() {
             let sum = term(left, x, i) + term(right, y, i);
-            *result = match divisor {
+            let value = match divisor {
                 [] => sum,
                 [v] => sum / v,
                 _ => sum / divisor[i],
             }
             .sqrt();
+            *result = if right.is_empty() && left[i].to_bits() == MISSING {
+                left[i]
+            } else {
+                value
+            };
         }
     }
 }
@@ -134,8 +157,13 @@ pub fn independent_stddev<'py>(
         y.as_slice()?,
         divisor.as_slice()?,
     );
-    if !validate(a, x, n)
-        || !validate(b, y, n)
+    let valid_left = if b.is_empty() {
+        validate::<true>(a, x, n)
+    } else {
+        validate::<false>(a, x, n)
+    };
+    if !valid_left
+        || !validate::<false>(b, y, n)
         || !(d.is_empty() || d.len() == 1 || d.len() == n)
         || !admissible::<true>(d, 401)
         || d.iter().any(|v| v.is_sign_negative())
@@ -174,14 +202,51 @@ mod tests {
     }
 
     #[test]
+    fn only_the_positive_canonical_quiet_marker_is_missing() {
+        let sigma = [-0., f64::from_bits(MISSING), -3.];
+        assert!(validate::<true>(&sigma, &[4.], 3));
+        assert!(!validate::<false>(&sigma, &[], 3));
+        assert!(!validate::<true>(&[1.; 3], &sigma, 3));
+        for bit in 0..64 {
+            let adjacent = f64::from_bits(MISSING ^ (1 << bit));
+            assert_eq!(
+                validate::<true>(&[adjacent], &[], 1),
+                admissible::<false>(&[adjacent], 100)
+            );
+        }
+        let mut out = [0.; 3];
+        for (x, divisor, last) in [
+            (&[][..], &[][..], 3.),
+            (&[4.][..], &[][..], 6.),
+            (&[4.][..], &[16.][..], 1.5),
+            (&[2.; 3][..], &[16.; 3][..], 1.5),
+        ] {
+            propagate(&mut out, &sigma, &[], x, &[], divisor);
+            assert_eq!(out.map(f64::to_bits), [0, MISSING, f64::to_bits(last)]);
+        }
+    }
+
+    #[test]
+    fn square_root_round_trip_at_binade_edges() {
+        for exponent in 923u64..1123 {
+            for center in [exponent << 52, (exponent + 1) << 52] {
+                for delta in -8..=8 {
+                    let x = f64::from_bits(center.wrapping_add_signed(delta));
+                    assert_eq!(x.to_bits(), (x * x).sqrt().to_bits());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn missing_error_and_vector_scales() {
         let mut out = [0.; 3];
         let a = [-3., -0., 5.];
         let b = [4., 0., 12.];
-        assert!(!validate(&[], &a, 3));
-        assert!(!validate(&a, &[-1.], 3));
-        assert!(!validate(&a, &[1., 2.], 3));
-        assert!(validate(&a, &[4.], 3));
+        assert!(!validate::<false>(&[], &a, 3));
+        assert!(!validate::<false>(&a, &[-1.], 3));
+        assert!(!validate::<false>(&a, &[1., 2.], 3));
+        assert!(validate::<false>(&a, &[4.], 3));
         propagate(&mut out, &a, &b, &[], &[], &[]);
         assert_eq!(out, [5., 0., 13.]);
         propagate(&mut out, &a, &[], &[4.], &[], &[]);

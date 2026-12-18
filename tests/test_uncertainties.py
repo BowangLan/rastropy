@@ -259,6 +259,54 @@ def test_context_binding_and_restoration(monkeypatch):
         STD._propagate_divide = before["divide"]
 
 
+@pytest.mark.parametrize("op", OPS)
+@pytest.mark.parametrize("cls", [CCDData, NDDataRef])
+@pytest.mark.parametrize("kind", ["scalar", "image"])
+@pytest.mark.parametrize("pattern", ["ends", "mixed", "all"])
+def test_missing_detector_errors(cls, op, kind, pattern):
+    left, right = planes(cls, op, "scalar" if kind == "scalar" else "left", (61, 73))
+    errors = left.uncertainty.array
+    errors.flat[{"ends": [0, -1], "mixed": slice(4, None, 3), "all": slice(None)}[pattern]] = np.nan
+    errors.flags.writeable = False
+    images = [left, right] if kind == "image" else [left]
+    initial = [state(image) for image in images]
+
+    def run():
+        return getattr(left, op)(right)
+
+    expected, notices = observe(run)
+    assert type(expected) is cls and not notices
+    with r.accelerate_uncertainties() as scope, r.capture_dispatch() as log:
+        result, actual = observe(run)
+    assert (scope.accepted, scope.declined, scope.restored) == (1, 0, True)
+    assert log == {("StdDevUncertainty." + op, "rust", ""): 1}
+    assert actual == notices and state(result) == state(expected)
+    sigma = result.uncertainty.array
+    assert sigma.base is None and not np.shares_memory(sigma, errors)
+    assert np.array_equal(np.isnan(sigma), np.isnan(errors))
+    sigma.fill(1)
+    assert [state(image) for image in images] == initial
+
+
+@pytest.mark.parametrize("op", OPS)
+@pytest.mark.parametrize("bad", [0x7FF0000000000001, 0xFFF8000000000000, 0x7FF8000000000001])
+def test_missing_marker_with_invalid_neighbor_delegates(op, bad):
+    left, right = planes(CCDData, op, "left", (64, 64))
+    errors = left.uncertainty.array
+    errors.flat[0] = np.nan
+    errors.view("u8").flat[-1] = bad
+    initial = [state(left), state(right)]
+
+    def run():
+        return state(getattr(left, op)(right))
+
+    expected = observe(run)
+    with r.accelerate_uncertainties() as scope:
+        assert observe(run) == expected
+    assert (scope.accepted, scope.declined, scope.restored) == (0, 1, True)
+    assert [state(left), state(right)] == initial
+
+
 def test_kernel_rejects_shapes_without_exposing_partial_data():
     a = np.ones(N)
     empty = np.empty(0)
@@ -271,6 +319,9 @@ def test_kernel_rejects_shapes_without_exposing_partial_data():
     assert kernel([N], a[:-1]) is None
     assert kernel([N], a[::-1]) is None
     a[-1] = np.nan
+    assert kernel([N]).tobytes() == a.tobytes()
+    assert kernel([N], np.ones_like(a)) is None
+    a.view("u8")[-1] = 0x7FF8000000000001
     assert kernel([N]) is None
 
 
