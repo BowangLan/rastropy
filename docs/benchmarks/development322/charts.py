@@ -1,6 +1,7 @@
 """Compare nested science timings and the separate synthetic scans."""
 
 import argparse
+import json
 import re
 
 from analysis import scaling, tutorial
@@ -58,10 +59,32 @@ def charts():
     )
 
 
+def comparison(check):
+    """Refresh only the offline page's data block, preserving the hand-written markup."""
+    path = HERE / "compare.html"
+    page = path.read_text()
+    start = '<script id="measurements" type="application/json">\n'
+    if page.count(start) != 1:
+        raise ValueError("Missing or ambiguous measurement block")
+    left, block = page.split(start)
+    _, right = block.split("</script>", 1)
+    rows = list(tutorial().values())
+    if not all(r["stable"] for r in rows):
+        raise ValueError("Unstable repeat on the interactive chart")
+    data = json.dumps(rows, indent=2, allow_nan=False)
+    refreshed = left + start + data + "\n</script>" + right
+    if check:
+        if page != refreshed:
+            raise SystemExit("Refresh the offline comparison with charts.py")
+    else:
+        path.write_text(refreshed)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
+    comparison(check)
     for name, title, baseline, rows in charts():
         for mobile in (False, True):
             path = HERE / (name + ("-mobile" if mobile else "") + ".svg")

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · compare two baselines</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:24px auto;padding:0 12px}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:480px){.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:18px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. Crab spectrum</b><nav aria-label="Comparison baseline"><button aria-pressed="true">Original packages</button><button aria-pressed="false">Previous Rastropy</button></nav></header>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid">Rastropy with batching</span></div>
+<section aria-live="polite"></section>
+<footer>Each task includes the one below it. Shorter bars are faster. Times are medians across eight hosts. Speedups use paired ratios with 95% bootstrap intervals.</footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      98.957629911,
+      99.354757197,
+      15.694169746,
+      13.618141457
+    ],
+    "control": [
+      0.997379652299323,
+      0.9887196983115074,
+      1.0109006008871615
+    ],
+    "stable": true,
+    "stock": [
+      7.256901964048328,
+      7.124574226396085,
+      7.481851309243885
+    ],
+    "extra": [
+      1.1467113012920087,
+      1.1363020169642388,
+      1.1664344084757838
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      91.334731352,
+      91.690957312,
+      8.845584474,
+      6.7905501955
+    ],
+    "control": [
+      0.9973703038122679,
+      0.9876977843267757,
+      1.011524828333708
+    ],
+    "stable": true,
+    "stock": [
+      13.428514820928878,
+      13.044178893813992,
+      13.913864418482534
+    ],
+    "extra": [
+      1.2957320397723928,
+      1.2759409429762896,
+      1.3338498141926372
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      64.2926790845,
+      64.552919181,
+      3.3016820035,
+      1.2843733525
+    ],
+    "control": [
+      0.9970931534779782,
+      0.9870399220282187,
+      1.0120487910604925
+    ],
+    "stable": true,
+    "stock": [
+      50.285934445726504,
+      49.51852151547972,
+      50.88626608180645
+    ],
+    "extra": [
+      2.5748324419532915,
+      2.526517190970404,
+      2.6908677259302616
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · four observations"],
+  ["Both flux estimates", "Two sets of energy bins"],
+  ["Sensitivity searches", "41 calls within the flux estimates"],
+];
+function show(prior) {
+  document.querySelectorAll("button").forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === prior));
+  });
+  const baseline = prior ? "Rastropy with scalar trials" : "Gammapy + Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times[3];
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${gain.toFixed(2)}×</strong>
+      <small>${lo.toFixed(2)}–${hi.toFixed(2)}×</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? "Rastropy with batching" : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val.toFixed(3)} s</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+document.querySelectorAll("button").forEach((button, i) => {
+  button.addEventListener("click", () => show(i));
+});
+show(0);
+</script></body></html>

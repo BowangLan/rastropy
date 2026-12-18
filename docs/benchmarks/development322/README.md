@@ -3,6 +3,10 @@
 [Complete timing report](REPORT.md) · [Protocol](METHOD.md) ·
 [Parity and limitations](PROOF.md) · [Five-sigma example](../../scripts.md#batching-sensitivity-trials)
 
+Open [compare.html](compare.html) in a browser from a local checkout.
+Switch the baseline between the original packages and the previous
+Rastropy scopes. The page works offline.
+
 ## The H.E.S.S. Crab tutorial
 
 The original [Gammapy analysis](https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/examples/tutorials/analysis-1d/spectral_analysis.py)

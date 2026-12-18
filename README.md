@@ -466,6 +466,8 @@ with rastropy.accelerate_gammapy_sensitivity(batch=True):
     sensitivity = estimator.run(datasets)
 ```
 
+Open the [interactive comparison](docs/benchmarks/development322/compare.html)
+locally to switch baselines and see the timing intervals.
 Try the [five-sigma example](docs/scripts.md#batching-sensitivity-trials)
 or inspect the [supported inputs and checks](docs/benchmarks/development322/PROOF.md).
 The full benchmark also enables WStat fitting and shared model covariance.
