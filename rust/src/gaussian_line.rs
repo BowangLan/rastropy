@@ -44,6 +44,31 @@ fn active(x: &[f64], mean: f64, width: f64) -> Option<(usize, usize)> {
 type Prepared<'py> = (Bound<'py, PyArray1<f64>>, usize, usize);
 type Derivatives<'py> = (Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>);
 
+// If both endpoint blocks must be evaluated, there is no span to search
+// for. Check every coordinate while filling the private array instead.
+fn arguments<const CHECK: bool>(
+    points: &[f64],
+    out: &mut [f64],
+    mean: f64,
+    coefficient: f64,
+    derivative: bool,
+) -> bool {
+    let mut valid = true;
+    // The two Astropy methods use different expression trees.
+    for (v, &p) in out.iter_mut().zip(points) {
+        if CHECK {
+            valid &= p.abs() <= BOUND;
+        }
+        let dx = p - mean;
+        *v = if derivative {
+            coefficient * (dx * dx)
+        } else {
+            (-0.5 * (dx * dx)) / coefficient
+        };
+    }
+    valid
+}
+
 #[pyfunction]
 pub fn gaussian_line<'py>(
     py: Python<'py>,
@@ -62,25 +87,28 @@ pub fn gaussian_line<'py>(
     {
         return Ok(None);
     }
-    let Some((start, end)) = active(points, mean, width) else {
-        return Ok(None);
+    let near = |x: f64| (x - mean).abs() < 40.0 * width;
+    let dense = near(points[0]) && near(points[points.len() - 1]);
+    let (start, end) = if dense {
+        (0, points.len())
+    } else {
+        let Some(span) = active(points, mean, width) else {
+            return Ok(None);
+        };
+        span
     };
     let out = PyArray1::zeros(py, points.len(), false);
     {
         let mut result = out.try_readwrite()?;
         let slice = &mut result.as_slice_mut()?[start..end];
         let points = &points[start..end];
-        // The reference uses different expression trees for the two methods.
-        if derivative {
-            for (v, &p) in slice.iter_mut().zip(points) {
-                let dx = p - mean;
-                *v = coefficient * (dx * dx);
-            }
+        let valid = if dense {
+            arguments::<true>(points, slice, mean, coefficient, derivative)
         } else {
-            for (v, &p) in slice.iter_mut().zip(points) {
-                let dx = p - mean;
-                *v = (-0.5 * (dx * dx)) / coefficient;
-            }
+            arguments::<false>(points, slice, mean, coefficient, derivative)
+        };
+        if !valid {
+            return Ok(None);
         }
     }
     Ok(Some((out, start, end)))
@@ -132,6 +160,33 @@ pub fn gaussian_line_derivatives<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dense_checks_interior_and_preserves_operations() {
+        for derivative in [false, true] {
+            let mut points = vec![1.0; 4097];
+            let mut both = vec![0.0; points.len()];
+            let mut separate = both.clone();
+            points[2048] = -BOUND;
+            assert!(arguments::<true>(
+                &points, &mut both, -2., 1.234, derivative
+            ));
+            assert!(arguments::<false>(
+                &points,
+                &mut separate,
+                -2.,
+                1.234,
+                derivative
+            ));
+            assert_eq!(both, separate);
+            for bad in [f64::INFINITY, f64::NAN, BOUND + 1.] {
+                points[2048] = bad;
+                assert!(!arguments::<true>(
+                    &points, &mut both, -2., 1.234, derivative
+                ));
+            }
+        }
+    }
 
     #[test]
     fn edges_and_disjoint_blocks() {

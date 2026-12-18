@@ -289,6 +289,23 @@ def test_file_backed_spectrum(tmp_path, copy, mode):
     assert path.read_bytes() == before and x.tobytes() == values.tobytes()
 
 
+@pytest.mark.parametrize("bad", [np.nan, np.inf, np.nextafter(1e12, np.inf)])
+@pytest.mark.parametrize("deriv", [False, True])
+def test_broad_line_requires_valid_interior(bad, deriv):
+    x = np.linspace(-2.0, 2.0, 8193)
+    # Two in-range endpoints guarantee a full span, never interior validity.
+    x[len(x) // 2] = bad
+
+    def call():
+        return (G.fit_deriv if deriv else G.evaluate)(x, 1.0, 0.0, 2.0)
+
+    expected = observe(call)
+    with rt.accelerate_gaussians() as scope:
+        assert observe(call) == expected
+        assert scope.fallbacks == 1 and scope.lines == scope.derivatives == 0
+    assert scope.restored
+
+
 def test_native_span_guards():
     x = np.arange(4096.0)
     for bad in [(-1, 3), (11, 10), (0, 4097)]:
