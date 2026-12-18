@@ -7,7 +7,9 @@ import re
 import subprocess
 from collections import Counter
 from copy import deepcopy
+from fractions import Fraction
 from itertools import pairwise, permutations
+from math import comb
 from statistics import median
 
 from analysis import TIERS, analyze
@@ -139,6 +141,36 @@ def negatives(doc, tier, sources):
     return len(mutations)
 
 
+def exact_interval(values):
+    """Count all ordered draws by the fourth and fifth ranks of eight."""
+    values = sorted(values)
+    require(len(values) == 8, "sample size")
+    mass = []
+    for i, left in enumerate(values):
+        # Both middle ranks equal i iff at most three ranks lie on either side.
+        diagonal = sum(
+            comb(8, m) * comb(8 - m, n) * i**m * (7 - i) ** n for m in range(4) for n in range(4)
+        )
+        mass.append((left, diagonal))
+        for j in range(i + 1, 8):
+            # Pick four positions for the lower half, whose maximum must be i.
+            # The other four have minimum j. Count ranks even when times tie.
+            lower = (i + 1) ** 4 - i**4
+            upper = (8 - j) ** 4 - (7 - j) ** 4
+            mass.append(((left + values[j]) / 2, comb(8, 4) * lower * upper))
+    require(sum(n for _, n in mass) == 8**8, "resampling mass")
+
+    def quantile(numerator):
+        cumulative = 0
+        for value, weight in sorted(mass):
+            cumulative += weight
+            if 40 * cumulative >= numerator * 8**8:
+                return float(value)
+        raise ValueError("missing quantile")
+
+    return float(median(values)), quantile(1), quantile(39)
+
+
 def check_statistics(doc):
     measured = doc["rounds"][1:]
     summary = analyze(doc)
@@ -155,12 +187,35 @@ def check_statistics(doc):
         for (a, b), (point, lo, hi) in zip(comparisons, summary[field]["ratios"], strict=True):
             raw = median(read(g, a) / read(g, b) for g in measured)
             require(raw == point and lo <= raw <= hi, "paired ratio")
+            truth = exact_interval(Fraction(read(g, a), read(g, b)) for g in measured)
+            for actual, target in zip((point, lo, hi), truth, strict=True):
+                require(f"{actual:.3f}" == f"{target:.3f}", "bootstrap at published precision")
+
+
+def check_installed():
+    path = HERE / "upstream.json"
+    require(
+        sha(path) == "c5fd6b719fe21f815c2f562084fbf401c1365aef2961fe9ef7b62478b92ea322",
+        "installed test report",
+    )
+    scoped = json.loads(path.read_bytes())
+    counts = scoped.pop("scope")
+    stock = json.loads((HERE.parent / "development285/tests-stock.json").read_bytes())
+    require(stock == scoped and stock["exit_code"] == 0, "installed outcomes and warnings")
+    require(
+        counts["restored"]
+        and counts["retained_bytes"] == counts["hits"] == counts["grid_samples"] == 0
+        and counts["sampled"] == 408
+        and counts["fallbacks"] == 3514,
+        "installed test dispatch",
+    )
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--git", action="store_true")
     args = parser.parse_args()
+    check_installed()
     pins = json.loads((HERE / "pins.json").read_bytes())
     require(pins["revision"] == REV and pins["run"] == RUN, "archive identity")
     sources = pins["sources"]

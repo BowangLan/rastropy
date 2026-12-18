@@ -68,13 +68,33 @@ an integer and bit-vector model. The model assumes valid dimensions,
 integer axes and correct slice construction. It does not prove compiled
 machine code, floating-point calculations or the behavior of WCSLIB.
 
+## Independent check of the timing intervals
+
+The [verifier](verify.py) recomputes the exact bootstrap distribution for
+each comparison from rational ratios of nanosecond readings. It accounts
+for all 8⁸ ordered samples of eight rounds. For distinct central ranks
+`i < j`, choose the four positions occupied by the lower half. Count
+four draws with maximum `i` and independently four with minimum `j`.
+For equal central ranks at most three draws can lie strictly on each
+side. Ranks remain distinct even when their observed times tie. These
+disjoint cases sum to 16,777,216 draws per comparison.
+
+For all 18 comparisons, the median and the two percentile endpoints
+from the planned 10,000 draws agree with this enumeration to three
+decimal places. This checks the arithmetic on these records. It does
+not establish how well eight rounds capture future performance.
+
 ## Empirical checks and unresolved gaps
 
 * [Differential tests](../../../tests/test_pixel_mappings.py) compare
   output and footprint bytes, layout, object identity, fresh model
   state, warnings and exceptions. They change pixels and orders in
   place, corrupt earlier outputs, construct near-miss coordinate lists
-  and exercise eviction, binding changes and other threads. Rust tests
+  and exercise eviction, binding changes and other threads. After rejection
+  of an invalid shape, dtype or return type, the next valid call must
+  return the supplied output view, write only inside it and use the
+  retained mapping. These tests compare the exception class and arguments,
+  backing storage and WCS state with the unscoped sequence. Rust tests
   corrupt each entry of several grids in turn.
 * [The upper boundary](boundary.py) uses the first original FITS exposure
   projected onto a denser grid. A nearest-neighbor run fills the mapping
@@ -86,6 +106,14 @@ machine code, floating-point calculations or the behavior of WCSLIB.
 * [The guide](METHOD.md) checks every monitored scientific product against
   a frozen reference in each process. Digest comparisons assume collision
   resistance and cannot recover unobserved state.
+* A local run of the installed test modules was interrupted before it
+  produced a report. In a [fresh hosted comparison](https://github.com/BowangLan/rastropy/actions/runs/50200072030/job/154818917011)
+  each interpreter reported 532 passed, 141 skipped and 138 deselected.
+  The [record](upstream.json) matched the [earlier reference](../development285/tests-stock.json)
+  on file hashes, versions, outcomes and 25 warnings. The scope counted
+  3,514 mapping fallbacks, 408 Rust image samples and **zero direct grid
+  samples**. These six installed modules exercise delegation and sampling.
+  The guide, boundary run and integration tests exercise the new grid path.
 
 Assume sufficient memory, valid NumPy buffer lifetimes, no concurrent
 mutation of arrays, WCS objects, process settings or installed code,

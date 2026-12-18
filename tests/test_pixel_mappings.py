@@ -1145,3 +1145,67 @@ def test_sampling_fallback_and_buffer_state(case, monkeypatch):
         )
 
     assert trip(False) == trip(True)
+
+
+@pytest.mark.parametrize("footprint", [True, False])
+@pytest.mark.parametrize("order", ["nearest-neighbor", "bilinear"])
+@pytest.mark.parametrize("invalid", ["dtype", "shape", "return_type"])
+def test_grid_output_view_after_dispatch_error(order, footprint, invalid):
+    """A rejected call must preserve both caller storage and the next valid mapping."""
+    from contextlib import nullcontext
+
+    rp = pytest.importorskip("reproject")
+
+    def run(enabled):
+        sky, detector = wcs(), wcs("SIN")
+        image = np.random.default_rng(311).normal(size=(80, 140))
+        data_before = image.tobytes()
+        shape = (64, 128)
+        # Successful writes must be confined to a non-owning contiguous destination.
+        base = np.full(64 * 128 + 16, -77.0)
+        target = base[8:-8].reshape(shape)
+        bad = {"dtype": np.zeros(shape, "f4"), "shape": target[:-1]}.get(invalid, target)
+        kwargs = {"return_type": "invalid"} if invalid == "return_type" else {}
+        before = base.tobytes(), bad.tobytes()
+        with (
+            warnings.catch_warnings(record=True) as seen,
+            r.accelerate_pixel_mappings(reproject=True, max_bytes=2**22, workers=1)
+            if enabled
+            else nullcontext() as scope,
+        ):
+            warnings.simplefilter("always")
+            rp.reproject_interp((image, detector), sky, shape_out=shape)
+            with pytest.raises(ValueError) as exc:
+                rp.reproject_interp(
+                    (image, detector), sky, shape_out=shape, output_array=bad, **kwargs
+                )
+            assert (base.tobytes(), bad.tobytes()) == before
+            if enabled:
+                assert scope.stores == 1 and scope.hits == scope.grid_samples == 0
+            result = rp.reproject_interp(
+                (image, detector),
+                sky,
+                shape_out=shape,
+                order=order,
+                output_array=target,
+                return_footprint=footprint,
+            )
+            assert (result[0] if footprint else result) is target
+            assert (base[:8] == -77).all() and (base[-8:] == -77).all()
+            assert image.tobytes() == data_before
+            if enabled:
+                assert scope.stores == scope.hits == scope.grid_samples == 1
+        if enabled:
+            assert scope.restored and scope.retained_bytes == 0
+        return (
+            type(exc.value),
+            exc.value.args,
+            _reprojection_state(result),
+            base.tobytes(),
+            [(w.category, str(w.message)) for w in seen],
+            state(sky),
+            state(detector),
+        )
+
+    expected = run(False)
+    assert run(True) == expected

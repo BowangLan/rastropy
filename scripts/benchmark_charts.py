@@ -134,10 +134,11 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             y = (56 if mobile else 20) + j * 25
             label(margin if mobile else 324, y + 12, backend, 14 if mobile else 17, key)
             bar = (148 if mobile else 220) * m[key] / longest
-            svg.append(
-                f'<rect x="{86 if mobile else 416}" y="{y}" width="{bar:.3f}" '
-                f'height="13" class="{key}"/>'
-            )
+            start = 86 if mobile else 416
+            svg.append(f'<rect x="{start}" y="{y}" width="{bar:.3f}" height="13" class="{key}"/>')
+            # Keep the linear scale even for subpixel bars. Mark their true endpoints.
+            if 0 < bar < 2:
+                svg.append(f'<circle cx="{start + bar:.3f}" cy="{y + 6.5}" r="3.5" class="{key}"/>')
             # Use the same unit on both sides, including sub-millisecond calls.
             time = f"{m[key] / 1000:.3f} s" if longest >= seconds_at_ms else f"{m[key]:,.3f} ms"
             label(edge if mobile else 763, y + 12, time, 14 if mobile else 17, end=True)

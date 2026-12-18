@@ -113,6 +113,27 @@ export PYTHONPATH="$PWD/src:$PWD"
 uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q tests/test_pixel_mappings.py tests/test_wcs_sample.py tests/test_m17*.py
 ```
 
+To compare tests shipped with Astropy and Reproject, use a fresh directory.
+The [observer](upstream.py) runs the same six installed modules with a
+fixed seed, offline, excluding `remote_data` and `array_compare`. The
+`compare` step checks test file hashes, versions, ordered outcomes,
+warning digests and counts. The [hosted run](https://github.com/BowangLan/rastropy/actions/runs/50200072030)
+reported 532 passes in each process with identical warnings. Its
+[dispatch counts](upstream.json) cover Rust sampling and fallback.
+The integration tests above also require direct grid hits.
+
+```sh
+out=$(mktemp -d)
+export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+for mode in stock current compare
+do
+    export MPLCONFIGDIR="$out/mpl-$mode" XDG_CACHE_HOME="$out/cache-$mode"
+    export HYPOTHESIS_STORAGE_DIRECTORY="$out/hypothesis-$mode"
+    uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 --with hypothesis==6.170.29 python -B "$study/upstream.py" "$mode" "$out"
+done
+```
+
 ## Repeat the experiment
 
 Use the [measured revision](https://github.com/BowangLan/rastropy/tree/71e2a3508d86d287c6aceca66f92c433c7afdc3c)

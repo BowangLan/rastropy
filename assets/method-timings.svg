@@ -35,6 +35,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">2,615.776 ms</text>
 <text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
 <rect x="416" y="45" width="0.895" height="13" class="scoped"/>
+<circle cx="416.895" cy="51.5" r="3.5" class="scoped"/>
 <text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">10.636 ms</text>
 </g>
 <g transform="translate(0 201)">
@@ -47,6 +48,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">2,976.780 ms</text>
 <text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
 <rect x="416" y="45" width="1.886" height="13" class="scoped"/>
+<circle cx="417.886" cy="51.5" r="3.5" class="scoped"/>
 <text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">25.522 ms</text>
 </g>
 <g transform="translate(0 279)">
@@ -59,6 +61,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">123.846 ms</text>
 <text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
 <rect x="416" y="45" width="0.422" height="13" class="scoped"/>
+<circle cx="416.422" cy="51.5" r="3.5" class="scoped"/>
 <text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">0.238 ms</text>
 </g>
 <g transform="translate(0 357)">

@@ -25,6 +25,7 @@ with rastropy.accelerate_wcs_headers():
 ```
 
 **Shorter bars mean less time.** Compare the two bars within each row.
+A dot marks the end of a bar too short to see clearly.
 The last two rows show the same 1,048,576 simulated timestamps in different
 orders. Shuffling them makes Rastropy fall back to Astropy.
 
