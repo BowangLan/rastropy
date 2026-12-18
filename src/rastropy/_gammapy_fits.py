@@ -288,12 +288,16 @@ def scope(*, flux_points=False, joint=False):
             and all(vars(Fit).get(k) is v for k, v in wrappers.items())
         )
 
+    allow_joint = False
+
     def protect(name, original):
         @wraps(original)
         def method(*args, **kwargs):
             if active() and _TRIALS.get() is None:
                 try:
                     plans = _admit(name, args, kwargs)
+                    if plans is None and allow_joint and name == "stat_profile":
+                        plans = response.profile(args, kwargs)
                 except (AttributeError, IndexError, KeyError, TypeError, ValueError):
                     plans = None
                 if plans is not None:

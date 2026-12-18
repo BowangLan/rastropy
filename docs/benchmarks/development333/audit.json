@@ -1,0 +1,29 @@
+{
+  "audit_sha256": "9a211f3ee386cd3454c3ae032a00733771933be56292c8ee75af679ec67efde5",
+  "calls": {
+    "gammapy.Covariance.get_subcovariance|rust|": 39,
+    "gammapy.Covariance.set_subcovariance|rust|": 74,
+    "gammapy.Datasets.models|gammapy|reference": 1,
+    "gammapy.Datasets.models|rust|joint spectrum": 741,
+    "gammapy.MapEvaluator.compute_flux_spectral|gammapy|joint spectrum": 210,
+    "gammapy.MapEvaluator.compute_flux_spectral|reuse|joint spectrum": 630,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|gammapy|joint spectrum": 4,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|rust|joint spectrum": 976
+  },
+  "columns": {
+    "aliases": "6b7fb9424f837b786b8550924e591a1f3205e3d2b8a0b42bdc7d5c964a3459b8",
+    "covariance": "238fae64e31ecd7c884e3a357b1acc43e045656b5801a65366e6c37e14064b3a",
+    "factors": "c8ae3b6f770f016dd7d281b597aece56ddc685ffba3889c651e80e80f64d1fc6",
+    "held": "a88236212ba5fdb2dee202acabbd0cb6d8aa4f33860a28f0a182bab2b049b03d",
+    "observations": "a7f38b5c94c9acdb2e2080a1934b5eef8d41e5f1c4d4d80b7317375e18f8c74c",
+    "parameters": "32fdddc8e6506b1afe2da5eb26e64f3611abf9eb2cf37fabe03d000a7bd9dc2c",
+    "total": "1af282ebc9933dde06872c51627556d24e27c966018771535380cfc14f2e94ed"
+  },
+  "observations": 976,
+  "outside": {
+    "before": "3f8bb50799ada1fbe3b227c9f52fb5a5337c74d5aa4b18c69b0646099ee88513",
+    "final": "9af539b1df172a24dd5dfcf11eef49109564730e71b3d0764a5f293e547c4482",
+    "warnings": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "trials": 244
+}

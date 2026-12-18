@@ -604,7 +604,8 @@ def accelerate_gammapy_fits(*, flux_points=False, joint=False):
     For a single fixed flux-point dataset use flux_points=True to reuse
     reference fluxes during Fit.run. Keep its data and reference model fixed.
     With joint=True, Fit.run can integrate one spectrum for several ON/OFF
-    datasets on identical energy grids. Keep masks and exposures fixed.
+    datasets on identical energy grids. Fit.stat_profile also supports
+    explicit float64 scans without reoptimization. Keep masks and exposures fixed.
     """
     from ._gammapy_fits import scope
 

@@ -1,4 +1,4 @@
-name: Crab WStat profile scaling on a hosted CPU
+name: H.E.S.S. Crab index scans with repeated observations
 on:
   workflow_dispatch:
   push:
@@ -8,43 +8,46 @@ permissions:
   contents: read
 
 jobs:
-  scans:
+  crab:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [4, 32, 256]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 180
     env:
-      STUDY: docs/benchmarks/development317
-      CONSUMER: docs/benchmarks/development292/consumer
+      STUDY: docs/benchmarks/development333
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build and measure the same twelve rounds on a hosted CPU
+      - name: Compare 13 index values with two stock runs
+        run: bash "$STUDY/scaling.sh" "${{ matrix.task }}" "$RUNNER_TEMP/crab"
+      - name: Record checksums and public measurements
+        if: always()
         run: |
-          uv sync --locked --python 3.12.16 --no-install-project
-          uv sync --locked --project "$CONSUMER" --python "$PWD/.venv/bin/python"
-          uv run --locked --no-sync maturin develop --locked --release --skip-install
-          export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
-          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
-          export PYTHONPATH="$PWD/src:$PWD"
-          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
-          git rev-parse HEAD
-          sha256sum "$STUDY"/{SCALING.md,audit.json,scaling.py} src/rastropy/_native*.so
-          taskset -c "$cpu" "$CONSUMER/.venv/bin/python" -sB "$STUDY/scaling.py" "$RUNNER_TEMP/hosted.json"
-      - name: Preserve the complete record
-        run: |
-          python3 -IS - "$RUNNER_TEMP/hosted.json" <<'PY'
-          import base64, gzip, hashlib, sys
+          python3 -IS - "$RUNNER_TEMP/crab" <<'PY'
+          import base64, gzip, hashlib, json, sys
           from pathlib import Path
 
-          data = Path(sys.argv[1]).read_bytes()
-          print("SCAN_SHA256", hashlib.sha256(data).hexdigest())
+          root = Path(sys.argv[1])
+          path = root / "measurements.json"
+          if path.exists():
+              data = path.read_bytes()
+          else:
+              entries = {p.stem: json.loads(p.read_bytes()) for p in sorted((root/"raw").glob("*.json")) if p.stat().st_size}
+              data = json.dumps(dict(incomplete=entries), sort_keys=True, allow_nan=False).encode()
+          print("SCANS_SHA256", hashlib.sha256(data).hexdigest())
           packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
           for i in range(0, len(packed), 900):
-              print("SCAN_RECORDS", i // 900, packed[i:i + 900])
+              print("SCANS_RECORDS", i // 900, packed[i:i + 900])
           PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: profile-scaling
-          path: ${{ runner.temp }}/hosted.json
+          name: crab-${{ matrix.task }}
+          path: |
+            ${{ runner.temp }}/crab/measurements.json
+            ${{ runner.temp }}/crab/raw/*.json

@@ -113,6 +113,32 @@ def admit(args, kwargs):
         return None
 
 
+def profile(args, kwargs):
+    """Only a fixed one-dimensional scan of an actual model parameter."""
+    if not 1 <= len(args) <= 4 or kwargs.keys() - {"datasets", "parameter", "reoptimize"}:
+        return None
+    named = dict(zip(("datasets", "parameter", "reoptimize"), args[1:]))
+    if named.keys() & kwargs.keys():
+        return None
+    named.update(kwargs)
+    p = named.get("parameter")
+    if type(p) is not fits.Parameter or named.get("reoptimize", False) is not False:
+        return None
+    scan = p._scan_values
+    if (
+        type(scan) is not np.ndarray
+        or scan.dtype != np.float64
+        or scan.ndim != 1
+        or not 2 <= scan.size <= 65536
+        or not np.isfinite(scan).all()
+    ):
+        return None
+    group = admit((args[0], named.get("datasets")), {})
+    if group is not None and any(q is p for q in group.model.parameters):
+        return group
+    return None
+
+
 class Observations(dict):
     """A fit owns one spectral grid. Mismatched observations stay with Gammapy."""
 
@@ -223,12 +249,12 @@ def _prepare(group, d, expected):
         or not 1e-6 <= energy.value[0] < energy.value[-1] <= 1e6
         or type(matrix) is not np.ndarray
         or matrix.shape != (m, n)
-        or matrix.dtype.newbyteorder("=") != np.float64
+        or matrix.dtype.newbyteorder("=") not in (np.float32, np.float64)
         or type(exposure) is not RegionNDMap
         or exposure.geom is not ev.geom
         or not flux._same(exposure.unit, u.m**2 * u.s)
         or type(exposure.data) is not np.ndarray
-        or exposure.data.dtype.newbyteorder("=") != np.float64
+        or exposure.data.dtype.newbyteorder("=") not in (np.float32, np.float64)
         or exposure.data.shape != (m, 1, 1)
     ):
         return None
