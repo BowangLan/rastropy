@@ -265,7 +265,9 @@ def _admit(name, args, kwargs):
 
 
 @contextmanager
-def scope(*, flux_points=False, joint=False, batch=False):
+def scope(*, flux_points=False, joint=False, batch=False, minuit_batch=False):
+    if type(minuit_batch) is not bool:
+        raise TypeError("minuit_batch must be a bool")
     if type(batch) is not bool:
         raise TypeError("batch must be a bool")
     if type(joint) is not bool:
@@ -299,7 +301,7 @@ def scope(*, flux_points=False, joint=False, batch=False):
         )
 
     allow_joint = False
-    if batch:
+    if batch or minuit_batch:
         from . import _gammapy_batch
 
     def protect(name, original):
@@ -315,8 +317,11 @@ def scope(*, flux_points=False, joint=False, batch=False):
                 if plans is not None:
                     token = _TRIALS.set(plans)
                     try:
-                        if batch and name != "optimize" and type(plans) is dict:
-                            with _gammapy_batch.trials(active, plans, args, kwargs):
+                        optimize = name == "optimize"
+                        if type(plans) is dict and (minuit_batch if optimize else batch):
+                            with _gammapy_batch.trials(
+                                active, plans, args, kwargs, optimize=optimize
+                            ):
                                 return original(*args, **kwargs)
                         return original(*args, **kwargs)
                     finally:

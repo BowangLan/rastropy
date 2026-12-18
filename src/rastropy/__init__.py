@@ -647,7 +647,7 @@ def accelerate_gammapy_regions(*, maps=False):
     return scope()
 
 
-def accelerate_gammapy_fits(*, flux_points=False, joint=False, batch=False):
+def accelerate_gammapy_fits(*, flux_points=False, joint=False, batch=False, minuit_batch=False):
     """Accelerate WStat trials in synchronous Gammapy 2.2 spectrum fits.
 
     Use on the main thread with exclusive access to the fitted datasets
@@ -658,12 +658,14 @@ def accelerate_gammapy_fits(*, flux_points=False, joint=False, batch=False):
     datasets on identical energy grids. Fit.stat_profile also supports
     explicit float64 scans without reoptimization. Keep masks and exposures fixed.
     Use batch=True to combine ON/OFF observations with a shared scale
-    during fixed profiles and SciPy confidence searches. Keep the model,
-    counts, covariance and response maps fixed between solver trials.
+    during fixed profiles and SciPy confidence searches. minuit_batch=True
+    enables the same reduction inside Fit.optimize's Minuit trials for one
+    shared normalization. Keep the model, counts, covariance and response
+    maps fixed between solver trials.
     """
     from ._gammapy_fits import scope
 
-    return scope(flux_points=flux_points, joint=joint, batch=batch)
+    return scope(flux_points=flux_points, joint=joint, batch=batch, minuit_batch=minuit_batch)
 
 
 def accelerate_gammapy_sensitivity(*, batch=False):

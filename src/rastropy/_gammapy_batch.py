@@ -2,17 +2,23 @@
 
 from contextlib import contextmanager
 from functools import wraps
-from types import FunctionType
+from types import FunctionType, MethodType
 
 import numpy as np
 from gammapy.datasets import Datasets
 from gammapy.modeling import Parameter, Parameters
+from gammapy.modeling import iminuit as backend
 
 from . import _gammapy_fits as fits
 from . import _gammapy_models as models
 from . import _native
 from ._config import record_dispatch
 
+_SETUP = backend.setup_iminuit
+_OPTIMIZE = backend.optimize_iminuit
+_LIKELIHOOD = backend.MinuitLikelihood
+_FCN = _LIKELIHOOD.fcn
+_MIGRAD = backend.Minuit.migrad
 _SUM = Datasets.stat_sum
 _TOTAL = getattr(_native, "wstat_total", None)
 _OP = "gammapy.Datasets.stat_sum"
@@ -149,12 +155,68 @@ def _prepare(ds, p, plans, reference):
     return batch
 
 
+def _standard_minuit():
+    return (
+        backend.setup_iminuit is _SETUP
+        and type(_SETUP) is FunctionType
+        and _SETUP.__code__.co_qualname == "setup_iminuit"
+        and _SETUP.__globals__ is vars(backend)
+        and backend.optimize_iminuit is fits.fit.optimize_iminuit is _OPTIMIZE
+        and type(_OPTIMIZE) is FunctionType
+        and _OPTIMIZE.__code__.co_qualname == "optimize_iminuit"
+        and _OPTIMIZE.__globals__ is vars(backend)
+        and backend.MinuitLikelihood is _LIKELIHOOD
+        and _LIKELIHOOD.fcn is _FCN
+        and backend.Minuit.migrad is _MIGRAD
+    )
+
+
 @contextmanager
-def trials(active, plans, args, kwargs):
+def _optimizer(active, ds, evaluate):
+    # Fit keeps its Minuit object, which holds a bound MinuitLikelihood.fcn.
+    # Leave both that method and Datasets.stat_sum intact. Only borrow the
+    # likelihood's function for the duration of the synchronous fit.
+    borrowed = None
+
+    @wraps(_SETUP)
+    def setup(*args, **kwargs):
+        nonlocal borrowed
+        result = _SETUP(*args, **kwargs)
+        likelihood = result[1]
+        if (
+            borrowed is None
+            and type(likelihood) is _LIKELIHOOD
+            and likelihood.store_trace is False
+            and type(likelihood.function) is MethodType
+            and likelihood.function.__self__ is ds
+            and likelihood.function.__func__ is _SUM
+            and active()
+        ):
+            replacement = MethodType(evaluate, ds)
+            borrowed = likelihood, likelihood.function, replacement
+            likelihood.function = replacement
+        return result
+
+    try:
+        backend.setup_iminuit = setup
+        yield
+    finally:
+        if backend.setup_iminuit is setup:
+            backend.setup_iminuit = _SETUP
+        if borrowed is not None:
+            likelihood, original, replacement = borrowed
+            if likelihood.function is replacement:
+                likelihood.function = original
+
+
+@contextmanager
+def trials(active, plans, args, kwargs, *, optimize=False):
     ds = args[1] if len(args) > 1 else kwargs.get("datasets")
     p = args[2] if len(args) > 2 else kwargs.get("parameter")
     try:
-        ready = _eligible(ds, p)
+        if optimize:
+            p = ds[0]._models[0].spectral_model.norm
+        ready = _eligible(ds, p) and (not optimize or _standard_minuit())
     except _DECLINE:
         ready = False
     if not ready:
@@ -173,7 +235,7 @@ def trials(active, plans, args, kwargs):
             or a[0] is not ds
             or kw
             or fits._TRIALS.get() is not plans
-            or Datasets.stat_sum is not evaluate
+            or Datasets.stat_sum is not (_SUM if optimize else evaluate)
             or Datasets.models is not getter
             or getattr(_native, "wstat_total", None) is not _TOTAL
             or not active()
@@ -182,7 +244,7 @@ def trials(active, plans, args, kwargs):
         if batch is not None:
             value = batch.run(ds, p)
             if value is not None:
-                record_dispatch(_OP, "rust", "shared norm")
+                record_dispatch(_OP, "rust", "minuit norm" if optimize else "shared norm")
                 return value
             # At the anchor every row takes the reference path and
             # refreshes its individual plan. Recheck the entire group
@@ -199,9 +261,13 @@ def trials(active, plans, args, kwargs):
         return value
 
     try:
-        Datasets.stat_sum = evaluate
-        yield
+        if optimize:
+            with _optimizer(active, ds, evaluate):
+                yield
+        else:
+            Datasets.stat_sum = evaluate
+            yield
     finally:
         batch = None
-        if Datasets.stat_sum is evaluate:
+        if not optimize and Datasets.stat_sum is evaluate:
             Datasets.stat_sum = _SUM
