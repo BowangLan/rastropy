@@ -36,6 +36,9 @@ ROUTES = {
     "catalog_names": DIRECT | {"table.index_lookup.runs"},
     "native_ids": DIRECT,
     "fits_ids": DIRECT,
+    "read_table": {"fits.table_read"},
+    "read_missing": set(),
+    "write_table": {"fits.table_write"},
 }
 
 

@@ -1,5 +1,6 @@
 """Run the README calls on small, offline inputs and show which operations used Rust."""
 
+import io
 from collections.abc import Callable
 from contextlib import contextmanager
 from typing import NamedTuple
@@ -217,6 +218,45 @@ def cases():
         (fits_ids, "FITS IDs"),
     ):
         yield Example(catalog_selection, op, photometry, f"{detail} · 5,120 rows")
+
+    n = 131072
+    fluxes = Table(
+        {
+            "id": np.arange(n, dtype="i4"),
+            "band": np.resize(np.array([b"g", b"r"]), n),
+            "flux": np.random.default_rng(349).normal(size=n),
+        }
+    )
+
+    def write_table():
+        stream = io.BytesIO()
+        fluxes.write(stream, format="fits")
+        return stream.getvalue()
+
+    complete = write_table()
+    last = fluxes["flux"][-1]
+    fluxes["flux"][-1] = np.nan
+    missing = write_table()
+    fluxes["flux"][-1] = last
+
+    def read_table():
+        return Table.read(io.BytesIO(complete), format="fits")
+
+    def read_missing():
+        return Table.read(io.BytesIO(missing), format="fits")
+
+    def record_bytes(table):
+        data = table.as_array(keep_byteorder=True)
+        return np.frombuffer(np.asarray(data).tobytes() + np.ma.getmaskarray(data).tobytes(), "u1")
+
+    yield Example(rt.accelerate_fits_tables, read_table, record_bytes, "131,072 rows · complete")
+    yield Example(rt.accelerate_fits_tables, read_missing, record_bytes, "131,072 rows · one NaN")
+    yield Example(
+        rt.accelerate_fits_tables,
+        write_table,
+        lambda raw: np.frombuffer(raw, "u1"),
+        "131,072 rows · in memory",
+    )
 
 
 def check(example, result, stock):

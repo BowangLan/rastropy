@@ -39,15 +39,15 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 204
-    assert page.count('<strong data-saved="') == 204 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 219
+    assert page.count('<strong data-saved="') == 219 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 18),
         ("files", 10),
         ("projects", 10),
-        ("fits", 21),
+        ("fits", 36),
         ("catalogs", 69),
         ("bootstrap", 12),
         ("scatter", 19),
@@ -60,13 +60,13 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 128
+    assert len(examples) == 139
     lookups = [e for e in examples if "table.loc[names]" in e or "table.loc[ids]" in e]
     assert len(lookups) == 15
     for example in lookups:
         assert "accelerate_index_lookup(), rastropy.accelerate_indexed_slicing()" in example
     assert page.count('class="scope">accelerate_indexed_slicing(records=False)') == 15
-    assert page.count('class="scope">accelerate_indexed_slicing()') == 30
+    assert page.count('class="scope">accelerate_indexed_slicing()') == 33
     assert sum("table[positions]" in call for call in examples) == 6
     assert sum("accelerate_indexed_slicing(records=False)" in e for e in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 6
@@ -101,14 +101,18 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 204
+    assert len(reports) == 219
     assert reports.count(f"{REPORTS}/development348/REPORT.md") == 12
     assert page.count("SDSS DR7 · direct loc ·") == 12
     assert reports.count(f"{REPORTS}/development348/ORDER-RESULTS.md") == 9
     assert reports.count(f"{REPORTS}/development347/REPORT.md") == 9
     assert page.count("SDSS DR7 · packed rows ·") == 9
     assert reports.count(f"{REPORTS}/development346/REPORT.md") == 7
-    assert sum("accelerate_fits_tables()" in e for e in examples) == 4
+    assert sum("accelerate_fits_tables()" in e for e in examples) == 15
+    assert sum("Table.read(path)" in e for e in examples) == 7
+    assert page.count("· table I/O ·") == 15
+    assert reports.count(f"{REPORTS}/development349/REPORT.md") == 12
+    assert reports.count(f"{REPORTS}/development349/SURVEY-RESULTS.md") == 3
     assert reports.count(f"{REPORTS}/development345/REPORT.md") == 9
     assert page.count("SDSS DR7 · grouped names ·") == 9
     assert sum("accelerate_index_lookup(dense_names=False)" in e for e in examples) == 3

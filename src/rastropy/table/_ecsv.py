@@ -4,7 +4,7 @@ import operator
 import os
 import sys
 import threading
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from functools import wraps
 
@@ -193,7 +193,12 @@ class _Write(TableWrite):
 
     def __call__(self, *args, serialize_method=None, **kwargs):
         fmt = kwargs.get("format")
-        if fmt is None or (type(fmt) is str and fmt in ("ascii.ecsv", "ecsv")):
+        if fmt is None or (type(fmt) is str and fmt == "fits"):
+            from .._fits_pack import _writer_scope
+
+            with _writer_scope(), scope() if fmt is None else nullcontext():
+                return super().__call__(*args, serialize_method=serialize_method, **kwargs)
+        if type(fmt) is str and fmt in ("ascii.ecsv", "ecsv"):
             with scope():
                 return super().__call__(*args, serialize_method=serialize_method, **kwargs)
         return super().__call__(*args, serialize_method=serialize_method, **kwargs)

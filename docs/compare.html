@@ -928,6 +928,313 @@ with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_cop
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · table I/O · 10,000 rows · 10,000 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.69121%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>229.362 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.466 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.65×</strong><small><span data-saved="96.4% to 96.4%">27.49–27.85×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, build a name index, select in redshift order and write. With prior settings this took 8.394 ms. Stock repeat interval [0.993, 1.001].</p>
+<small>Paired speedup 27.651× · 95% interval [27.486, 27.847] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · table I/O · 105,783 rows · 105,783 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.19345%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,413.487 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>28.804 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">87.33×</strong><small><span data-saved="98.8% to 98.9%">86.08–89.39×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, build a name index, select in redshift order and write. With prior settings this took 29.603 ms. Stock repeat interval [0.997, 1.004].</p>
+<small>Paired speedup 87.334× · 95% interval [86.083, 89.390] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · table I/O · 528,915 rows · 105,783 quasars · five bands</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.03192%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,086.526 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>124.446 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.2%">26.53×</strong><small><span data-saved="96.1% to 96.3%">25.51–26.78×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, build a name index, select in redshift order and write. With prior settings this took 130.006 ms. Stock repeat interval [0.995, 1.006].</p>
+<small>Paired speedup 26.525× · 95% interval [25.514, 26.777] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 4,231,320 rows · Repeated file · I/O only</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:44.05343%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,685.853 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>742.676 ms</span>
+</span>
+<span class="gain"><strong data-saved="55.9%">2.27×</strong><small><span data-saved="55.7% to 56.2%">2.26–2.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and rewrite eight repetitions of the same five-band records. With prior settings this took 868.779 ms. Stock repeat interval [0.999, 1.003].</p>
+<small>Paired speedup 2.266× · 95% interval [2.257, 2.281] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 10,000 rows · 10,000 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:95.76719%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.205 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.346 ms</span>
+</span>
+<span class="gain"><strong data-saved="-4.0%">0.96×</strong><small><span data-saved="-5.8% to -2.6%">0.95–0.97×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. With prior settings this took 3.251 ms. Stock repeat interval [0.978, 1.014].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 0.962× · 95% interval [0.946, 0.974] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 105,783 rows · 105,783 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.28022%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6.442 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.687 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.2%">1.10×</strong><small><span data-saved="7.5% to 10.8%">1.08–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. With prior settings this took 6.402 ms. Stock repeat interval [0.998, 1.017].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.102× · 95% interval [1.081, 1.122] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 528,915 rows · 105,783 quasars · five bands</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:87.16899%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>21.500 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>18.741 ms</span>
+</span>
+<span class="gain"><strong data-saved="13.8%">1.16×</strong><small><span data-saved="13.0% to 15.2%">1.15–1.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. With prior settings this took 21.641 ms. Stock repeat interval [0.995, 1.011].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.160× · 95% interval [1.150, 1.180] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 4,231,320 rows · Repeated file · I/O only</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:65.99964%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>186.416 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>123.034 ms</span>
+</span>
+<span class="gain"><strong data-saved="31.0%">1.45×</strong><small><span data-saved="30.6% to 31.6%">1.44–1.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. With prior settings this took 184.556 ms. Stock repeat interval [0.994, 1.011].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.450× · 95% interval [1.440, 1.462] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 10,000 rows · 10,000 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:60.40958%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.385 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.253 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.0%">1.59×</strong><small><span data-saved="36.7% to 38.5%">1.58–1.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust packs each field. Only the parent record handles cleanup. Use a fresh file path for each call. Both return None. With prior settings this took 3.249 ms. Stock repeat interval [0.987, 1.007].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 1.588× · 95% interval [1.580, 1.627] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 105,783 rows · 105,783 quasars · g band</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:34.93934%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>25.665 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.967 ms</span>
+</span>
+<span class="gain"><strong data-saved="63.5%">2.74×</strong><small><span data-saved="62.4% to 63.8%">2.66–2.76×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust packs each field. Only the parent record handles cleanup. Use a fresh file path for each call. Both return None. With prior settings this took 9.510 ms. Stock repeat interval [0.998, 1.008].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 2.738× · 95% interval [2.657, 2.764] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 528,915 rows · 105,783 quasars · five bands</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:43.51843%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>117.442 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>51.109 ms</span>
+</span>
+<span class="gain"><strong data-saved="57.6%">2.36×</strong><small><span data-saved="56.5% to 58.6%">2.30–2.41×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust packs each field. Only the parent record handles cleanup. Use a fresh file path for each call. Both return None. With prior settings this took 57.017 ms. Stock repeat interval [0.996, 1.010].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 2.359× · 95% interval [2.299, 2.415] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · table I/O · 4,231,320 rows · Repeated file · I/O only</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:41.25460%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,502.129 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>619.697 ms</span>
+</span>
+<span class="gain"><strong data-saved="58.7%">2.42×</strong><small><span data-saved="58.3% to 59.1%">2.40–2.44×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust packs each field. Only the parent record handles cleanup. Use a fresh file path for each call. Both return None. With prior settings this took 684.311 ms. Stock repeat interval [1.000, 1.002].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 2.419× · 95% interval [2.400, 2.444] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR12Q subset · table I/O · 131,072 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:93.85660%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>15.551 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.569 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. Each column matched the bytes at the source file offsets. Stock repeat interval [0.879, 1.108].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/SURVEY-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR12Q superset · table I/O · 546,856 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:80.73765%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>611.957 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>494.080 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. Each column matched the bytes at the source file offsets. Stock repeat interval [0.898, 1.183].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/SURVEY-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>ZTF DR24 visits · table I/O · 2,475,295 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:76.99859%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>172.792 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>133.047 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that no field needs a missing-value mask. Each column matched the bytes at the source file offsets. Stock repeat interval [0.958, 1.380].</p><pre><code>original = Table.read(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = Table.read(path)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development349/SURVEY-RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 10,000 rows</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>

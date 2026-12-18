@@ -77,6 +77,7 @@ local import does not bypass the replacement.
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
+| `Table.read(path)` | [`accelerate_fits_tables()`](benchmarks/development349/README.md) | Check whether FITS masks would be empty |
 | `rows.write(path)` | [`accelerate_fits_tables()`](benchmarks/development346/README.md) | Pack scalar numeric and byte string fields into binary FITS records |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
 | `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](benchmarks/development348/README.md) | Pass Rust positions directly to the table slice |
@@ -138,7 +139,7 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run eighteen examples on small synthetic inputs from the repository root.
+Run 21 examples on small synthetic inputs from the repository root.
 Four calls use a 256² grid with missing positions outside a disk. They
 measure the same operations as the [solar study](benchmarks/development330/README.md).
 Each call has its own scope here. Packed norms stay with Astropy.
@@ -147,11 +148,16 @@ same grouped magnitude column with missing visits. The local clocks
 include entering and leaving the scope. The checks compare source IDs and
 values against Astropy after each call.
 
-The last three examples select the same 5,120 rows on indexes of
+Three examples select the same 5,120 rows on indexes of
 names, native integers and FITS-order integers. The local
 `catalog_selection()` helper combines `accelerate_index_lookup()`
 with `accelerate_indexed_slicing()`. Each visit checks the returned
 record bytes and copied index against the expected row order.
+The last three measure reading and writing an in-memory FITS table
+of 131,072 rows. Compare the two reads to see why the presence of
+one NaN sends masking back to Astropy. The checks compare data and
+mask bytes for reads and the entire FITS output for writes.
+
 The [example inputs](../examples/compare_methods.py) work offline with
 the locked environment installed.
 
@@ -198,6 +204,17 @@ quasar names or integer row IDs to compare the same targets. The
 row numbers. The [report](benchmarks/development348/REPORT.md) separates
 selection on a prepared index from the file job. The
 [example](table.md#direct-batch-selection-with-tableloc) shows both scopes.
+
+## FITS input and output in catalog jobs
+
+Search for `table I/O` in the [dashboard](compare.html) to compare
+[reads, writes and full jobs](benchmarks/development349/README.md).
+The two Rastropy settings use the same direct lookup during selection.
+The newest setting checks for missing values on read and avoids
+duplicate copies when releasing the output table. The largest file
+repeats SDSS records eight times and measures I/O alone.
+The [survey comparison](benchmarks/development349/SURVEY-RESULTS.md)
+keeps all three noisy Table.read results visible with speedups withheld.
 
 ## Selecting rows in packed FITS tables
 

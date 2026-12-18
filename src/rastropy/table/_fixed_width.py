@@ -268,16 +268,18 @@ class _Read(TableRead):
             from .._fits_bits import scope as bit_scope
             from .._fits_columns import scope as column_scope
             from .._fits_text import scope
+            from .._fits_valid import scope as valid_scope
 
-            with bit_scope(), column_scope(), scope():
+            with bit_scope(), column_scope(), scope(), valid_scope():
                 return super().__call__(*args, **kwargs)
         if fmt is None:
             from .._fits_bits import scope as bit_scope
             from .._fits_columns import scope as column_scope
             from .._fits_text import scope as fits_scope
+            from .._fits_valid import scope as valid_scope
             from ._ecsv_read import scope
 
-            with bit_scope(), column_scope(), fits_scope(), scope():
+            with bit_scope(), column_scope(), fits_scope(), valid_scope(), scope():
                 if (
                     len(args) == 1
                     and type(args[0]) in (str, type(Path()))

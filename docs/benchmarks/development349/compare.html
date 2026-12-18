@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FITS · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:540px){
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Benchmark"></nav>
+<aside><span id="sample"></span><label>Compare with
+<select id="against"><option value="stock">Astropy</option><option value="previous">Prior Rastropy</option></select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<p></p>
+<small id="limits"></small>
+</section></main>
+<script>
+const panels={"job": {"title": "FITS to FITS", "rows": [{"operation": "fits job", "label": "FITS to FITS", "control": [0.9983581423625887, 0.9930474425126427, 1.0010540587418115], "stable": true, "note": "", "ratio": 27.651159196888543, "low": 27.486330271676238, "high": 27.847486558123286, "additional": [0.990392189783494, 0.975186103194135, 0.99906235825689], "stock": 229.362434, "repeat": 229.96461, "previous": 8.3939865, "scoped": 8.4662395, "size": "medium", "name": "10,000 rows", "caption": "10,000 quasars · g band"}, {"operation": "fits job", "label": "FITS to FITS", "control": [0.9996874213580096, 0.9970002660174456, 1.0038129034454126], "stable": true, "note": "", "ratio": 87.33443948339038, "low": 86.08291250117627, "high": 89.390335279497, "additional": [1.0307595903939808, 1.01533297641853, 1.0387881742992073], "stock": 2413.487305, "repeat": 2419.5520455, "previous": 29.603093, "scoped": 28.8036565, "size": "large", "name": "105,783 rows", "caption": "105,783 quasars · g band"}, {"operation": "fits job", "label": "FITS to FITS", "control": [1.00057933929725, 0.9952558008961844, 1.0060786569243052], "stable": true, "note": "", "ratio": 26.525413128762715, "low": 25.51369275185128, "high": 26.777327431925627, "additional": [1.0536528562410883, 1.0312135509756162, 1.0656045718600098], "stock": 3086.526408, "repeat": 3069.8617425, "previous": 130.0062775, "scoped": 124.446318, "size": "super", "name": "528,915 rows", "caption": "105,783 quasars · five bands"}, {"operation": "fits job", "label": "FITS to FITS", "control": [1.001475374069027, 0.9994199542953834, 1.0028200977217532], "stable": true, "note": "", "ratio": 2.2657010288756436, "low": 2.257138169596528, "high": 2.28060705110662, "additional": [1.1628291716652561, 1.1599661358888962, 1.1680530325685612], "stock": 1685.8530035, "repeat": 1672.999792, "previous": 868.778913, "scoped": 742.676, "size": "stress", "name": "4,231,320 rows", "caption": "Repeated file · I/O only"}]}, "read": {"title": "Table.read", "rows": [{"operation": "read", "label": "Read FITS", "control": [0.9911670568661884, 0.9779751460565649, 1.0136403097611497], "stable": true, "note": "", "ratio": 0.9615190240382053, "low": 0.9455458534528314, "high": 0.9743833060929404, "additional": [0.9747580674652625, 0.955836788598412, 0.9823446610765595], "stock": 3.204818, "repeat": 3.20763, "previous": 3.2507655, "scoped": 3.3464675, "size": "medium", "name": "10,000 rows", "caption": "10,000 quasars · g band"}, {"operation": "read", "label": "Read FITS", "control": [1.0073212935124929, 0.9977742602240953, 1.0173323107975352], "stable": true, "note": "", "ratio": 1.1017081883752078, "low": 1.081240851209466, "high": 1.1215591351654393, "additional": [1.094709943751329, 1.0716146613898423, 1.113267063246609], "stock": 6.4421455, "repeat": 6.411442, "previous": 6.4018695, "scoped": 5.6871405, "size": "large", "name": "105,783 rows", "caption": "105,783 quasars · g band"}, {"operation": "read", "label": "Read FITS", "control": [0.9990168564724076, 0.9948283721184481, 1.0114105505011166], "stable": true, "note": "", "ratio": 1.1600482737983213, "low": 1.1497843921567943, "high": 1.179751403837481, "additional": [1.1586019559908134, 1.1549701211518144, 1.1689887281853433], "stock": 21.5000075, "repeat": 21.6222455, "previous": 21.6409625, "scoped": 18.74134, "size": "super", "name": "528,915 rows", "caption": "105,783 quasars · five bands"}, {"operation": "read", "label": "Read FITS", "control": [0.9993039151659842, 0.9941489857733471, 1.0110347282869567], "stable": true, "note": "", "ratio": 1.449902059848767, "low": 1.4404533728314575, "high": 1.4617468497666366, "additional": [1.4457156753465914, 1.4398181078890793, 1.4625251290654457], "stock": 186.4158485, "repeat": 183.021458, "previous": 184.556234, "scoped": 123.0337805, "size": "stress", "name": "4,231,320 rows", "caption": "Repeated file · I/O only"}]}, "write": {"title": "Table.write", "rows": [{"operation": "write", "label": "Write FITS", "control": [0.9964592198789518, 0.9867880842018104, 1.006578988522802], "stable": true, "note": "", "ratio": 1.5876222446390944, "low": 1.579675804205073, "high": 1.6272172267413323, "additional": [1.0020827376316628, 0.9945788715685668, 1.010703851073571], "stock": 5.3853765, "repeat": 5.3928735, "previous": 3.249353, "scoped": 3.2532835, "size": "medium", "name": "10,000 rows", "caption": "10,000 quasars · g band"}, {"operation": "write", "label": "Write FITS", "control": [1.002211663933525, 0.99775681342975, 1.0083668172419022], "stable": true, "note": "", "ratio": 2.7375308498022504, "low": 2.656967831960892, "high": 2.7635986159947983, "additional": [1.0631253257655175, 1.050620484563086, 1.068845689466039], "stock": 25.665241, "repeat": 25.6355875, "previous": 9.509506, "scoped": 8.967265, "size": "large", "name": "105,783 rows", "caption": "105,783 quasars · g band"}, {"operation": "write", "label": "Write FITS", "control": [1.0033279316154253, 0.9961535272694224, 1.01012422968958], "stable": true, "note": "", "ratio": 2.358752088012377, "low": 2.29851826771848, "high": 2.414964307368546, "additional": [1.109956142142821, 1.1030047048074718, 1.1318068568064072], "stock": 117.4417395, "repeat": 116.581475, "previous": 57.01717, "scoped": 51.108807, "size": "super", "name": "528,915 rows", "caption": "105,783 quasars · five bands"}, {"operation": "write", "label": "Write FITS", "control": [1.0005511958566753, 0.9995022262285365, 1.0024749536675923], "stable": true, "note": "", "ratio": 2.4189538714336614, "low": 2.399507268333465, "high": 2.4436617234367195, "additional": [1.1020379014499186, 1.0990078567097554, 1.1077911175985704], "stock": 1502.1290595, "repeat": 1489.6613525, "previous": 684.3105365, "scoped": 619.697364, "size": "stress", "name": "4,231,320 rows", "caption": "Repeated file · I/O only"}]}, "survey": {"title": "Other surveys", "rows": [{"label": "SDSS DR12Q subset", "size": "medium", "rows": 131072, "stock": 15.5508465, "repeat": 15.4664285, "scoped": 16.5687295, "control": [0.9578976095238928, 0.8790876504155437, 1.1079538952643626], "ratio": null, "low": null, "high": null, "stable": false, "note": "Noisy repeat", "name": "SDSS DR12Q subset", "caption": "131,072 rows"}, {"label": "SDSS DR12Q superset", "size": "large", "rows": 546856, "stock": 611.956773, "repeat": 600.163374, "scoped": 494.079503, "control": [1.0385066218162673, 0.898384343223366, 1.1825856202863148], "ratio": null, "low": null, "high": null, "stable": false, "note": "Noisy repeat", "name": "SDSS DR12Q superset", "caption": "546,856 rows"}, {"label": "ZTF DR24 visits", "size": "super", "rows": 2475295, "stock": 172.7921125, "repeat": 161.079506, "scoped": 133.047486, "control": [1.0972592775701808, 0.9581345837954448, 1.3797417894598276], "ratio": null, "low": null, "high": null, "stable": false, "note": "Noisy repeat", "name": "ZTF DR24 visits", "caption": "2,475,295 rows"}]}};
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+const notes={
+ job:"The first three jobs read the SDSS catalog, build a name index, select quasars in redshift order and write the result. The last only reads and rewrites eight copies of the five-band data.",
+ read:"The Rust check reads the packed fields before Astropy creates columns. When all floats are finite and every text field starts with a visible ASCII character, Astropy can skip building empty masks.",
+ write:"Rust packs the columns in FITS byte order. Astropy writes the file. The updated writer avoids an extra copy of each field when the temporary output is released.",
+ survey:"These separate Table.read runs cover SDSS DR12Q and ZTF visits. Every field matched its source bytes. The two SDSS inputs overlap. The stock repeats were unstable, so no speedups are reported."
+};
+let key="job";
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+function render(){
+ const survey=key==="survey";
+ against.disabled=survey;
+ const ref=survey?"stock":against.value;
+ if(survey)against.value="stock";
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ document.querySelector("#sample").textContent=survey?"One host · 18 pairs":"SDSS DR7 · 4 hosts · 32 pairs";
+ charts.replaceChildren();
+ for(const m of panels[key].rows){
+  const [gain,low,high]=ref==="stock"?[m.ratio,m.low,m.high]:m.additional;
+  const article=add(charts,"article"),head=add(article,"header"),left=add(head,"div");
+  add(left,"b",m.name);add(left,"small",m.caption);
+  add(head,"strong",m.stable?gain.toFixed(2)+"×":"—");
+  const longest=Math.max(m[ref],m.scoped);
+  for(const [label,ms,cls] of [[ref==="stock"?"Astropy":"Prior",m[ref],"ref"],["Rastropy",m.scoped,"fast"]]){
+    const line=add(article,"div","","line "+cls);
+    add(line,"span",label);
+    add(add(line,"div","","track"),"i").style.width=(100*ms/longest)+"%";
+    add(line,"span",longest>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  const bounds=m.stable?[low,high]:m.control.slice(1);
+  add(article,"small",(m.stable?"95% interval ":"Noisy stock repeat · ")+bounds.map(x=>x.toFixed(m.stable?2:3)).join("–")+"×");
+ }
+ const prior=ref==="previous"?" Prior uses Astropy input and the earlier Rust writer. Both use the same row selection.":"";
+ document.querySelector("p").textContent=notes[key]+prior;
+ document.querySelector("#limits").textContent="Shorter is faster. Each row has its own scale. Times and paired speedups are medians. Intervals resample rounds within each host. A dash means the stock repeat interval exceeded the 5% tolerance.";
+}
+for(const [id,p] of Object.entries(panels)){
+ const b=add(nav,"button",p.title);b.dataset.key=id;
+ b.onclick=()=>{key=id;render()};
+}
+against.onchange=render;render();
+</script></body></html>

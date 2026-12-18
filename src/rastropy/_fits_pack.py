@@ -32,7 +32,7 @@ _PATH = type(Path())
 _BINDINGS = tuple(
     (cls, name, getattr(cls, name))
     for cls, names in (
-        (Table, "as_array has_masked_columns has_masked_values has_mixin_columns masked"),
+        (Table, "__len__ as_array has_masked_columns has_masked_values has_mixin_columns masked"),
         (TableColumns, "items values"),
         (Column, "view __array_finalize__ __array_wrap__ __len__"),
         (np, "ascontiguousarray dtype"),
@@ -71,9 +71,17 @@ def _unchanged_strings(col_idx, input_field, output_field):
 
 
 def _pack(table, *, release=True):
+    if type(table) is not Table:
+        from .table import Table as LocalTable
+
+        if type(table) is not LocalTable or any(
+            getattr(LocalTable, name, None) is not original
+            for cls, name, original in _BINDINGS
+            if cls is Table
+        ):
+            return None
     if (
-        type(table) is not Table
-        or type(table.columns) is not TableColumns
+        type(table.columns) is not TableColumns
         or not 1 <= len(table.columns) <= 256
         or vars(table).get("_masked") is not False
         or "as_array" in vars(table)

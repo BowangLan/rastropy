@@ -1,0 +1,60 @@
+{
+  "medium": {
+    "Table": {
+      "snapshot": "108a5d0a781465d983317145c620e91bab510a3bc7d8f6e03c390134a17ac651",
+      "output": "3a4dfb0bf26b51d674d54dba8d3e2305a698d522fa90919bdc850bd0452329ae",
+      "notices": 0,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1,
+        "fits.table_release|python|parent": 1,
+        "fits.table_write|rust|fixed": 1
+      }
+    },
+    "QTable": {
+      "snapshot": "108a5d0a781465d983317145c620e91bab510a3bc7d8f6e03c390134a17ac651",
+      "output": "3a4dfb0bf26b51d674d54dba8d3e2305a698d522fa90919bdc850bd0452329ae",
+      "notices": 0,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1
+      }
+    }
+  },
+  "large": {
+    "Table": {
+      "snapshot": "f5d3bb6906fa65b96de550bf18f73316bf63aeb25400b6cf0ad039f1213dca2f",
+      "output": "80179b2923412dc9ace481c4753bfb3afc9f048c1c28d0b0f9988e03392c4a14",
+      "notices": 42,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1
+      }
+    },
+    "QTable": {
+      "snapshot": "ee127d8f02bf6d0ceab44c937dea74594b7b91a13984e0aac321d1a4499135a0",
+      "output": "26b905dac8da865a7f5ace6a16d35ec4c9c6554d88c894dd6327f91636bfc0ce",
+      "notices": 44,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1
+      }
+    }
+  },
+  "super": {
+    "Table": {
+      "snapshot": "42be898f95af5fd4728578da417df580938948e46c3d49a3db7fdcb11dfcc646",
+      "output": "a3cd2cb28ae2dd2bdc09222811f9c919f906637302adf27479923d5ab94990e5",
+      "notices": 0,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1,
+        "fits.table_release|python|parent": 1,
+        "fits.table_write|rust|fixed": 1
+      }
+    },
+    "QTable": {
+      "snapshot": "42be898f95af5fd4728578da417df580938948e46c3d49a3db7fdcb11dfcc646",
+      "output": "a3cd2cb28ae2dd2bdc09222811f9c919f906637302adf27479923d5ab94990e5",
+      "notices": 0,
+      "dispatch": {
+        "fits.table_read|rust|complete": 1
+      }
+    }
+  }
+}

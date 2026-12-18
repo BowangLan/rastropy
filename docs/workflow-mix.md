@@ -42,7 +42,12 @@ known rows. The [Table.loc study](benchmarks/development348/README.md)
 requests the same targets by quasar name and by their position in the
 source file. A [byte-order control](benchmarks/development348/ORDER.md)
 compares native and FITS integer columns on the same queries.
-These constructed examples overlap and add no project votes.
+The [FITS input and output comparison](benchmarks/development349/README.md)
+holds the direct name lookup constant across Rastropy versions. It
+also tests a file containing eight copies of the same observations.
+The [survey reads](benchmarks/development349/SURVEY-RESULTS.md) check
+the original DR12Q superset and ZTF visit data against field offsets.
+These overlapping cases add no project votes.
 
 ## Rebuilding catalog tables
 

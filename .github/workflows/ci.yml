@@ -133,7 +133,9 @@ jobs:
           uv run --locked --no-sync ruff check examples/catalog_names.py
           study=docs/benchmarks/development348
           uv run --locked --no-sync python -B "$study/order_report.py" | cmp - "$study/ORDER-RESULTS.md"
-          for study in docs/benchmarks/development{335,336,345,346,347,348}; do
+          study=docs/benchmarks/development349
+          uv run --locked --no-sync python -B "$study/survey_report.py" | cmp - "$study/SURVEY-RESULTS.md"
+          for study in docs/benchmarks/development{335,336,345,346,347,348,349}; do
             uv run --locked --no-sync ruff check "$study"/*.py
             uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
             uv run --locked --no-sync python -B "$study/charts.py" --check

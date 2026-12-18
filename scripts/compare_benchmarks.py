@@ -17,6 +17,7 @@ from docs.benchmarks.development345 import report as dense
 from docs.benchmarks.development346 import charts as writer
 from docs.benchmarks.development347 import report as packed
 from docs.benchmarks.development348 import charts as direct
+from docs.benchmarks.development349 import charts as table_io
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -506,6 +507,38 @@ def bootstrap_rows():
 
 def fits_rows():
     """Compare the same operations as the standalone FITS figures."""
+    groups = table_io.panels(table_io.report.load(), table_io.survey_report.load())
+    for key, panel in groups.items():
+        for m in panel["rows"]:
+            m["scope"] = "accelerate_fits_tables"
+            detail = f"SDSS DR7 · table I/O · {m['name']} · {m['caption']}"
+            previous = ""
+            if key != "survey":
+                previous = f" With prior settings this took {m['previous']:,.3f} ms."
+            if key == "job":
+                name = "FITS to FITS"
+                if m["size"] == "stress":
+                    note = "Read and rewrite eight repetitions of the same five-band records."
+                else:
+                    m["second_scope"] = "accelerate_index_lookup"
+                    m["third_scope"] = "accelerate_indexed_slicing"
+                    note = "Read, build a name index, select in redshift order and write."
+            elif key == "write":
+                name = "rows.write(path)"
+                note = (
+                    "Rust packs each field. Only the parent record handles cleanup. "
+                    "Use a fresh file path for each call. Both return None."
+                )
+            else:
+                name = "Table.read(path)"
+                note = "Rust checks that no field needs a missing-value mask."
+                if key == "survey":
+                    m["report_file"] = "SURVEY-RESULTS.md"
+                    detail = f"{m['name']} · table I/O · {m['caption']}"
+                    note += " Each column matched the bytes at the source file offsets."
+            left, right = m["control"][1:]
+            extra = f"<p>{note}{previous} Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
+            yield item(name, detail, m, extra, 349, method=key != "job")
     groups = writer.panels(writer.report.load())
     for key, group in groups.items():
         output = key == "write"

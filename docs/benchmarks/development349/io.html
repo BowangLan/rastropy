@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FITS · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:540px){
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Benchmark"></nav>
+<aside><span id="sample"></span><label>Compare with
+<select id="against"><option value="stock">Astropy</option><option value="previous">Prior Rastropy</option></select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<p></p>
+<small id="limits"></small>
+</section></main>
+<script>
+const panels=RECORDS;
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+const notes={
+ job:"The first three jobs read the SDSS catalog, build a name index, select quasars in redshift order and write the result. The last only reads and rewrites eight copies of the five-band data.",
+ read:"The Rust check reads the packed fields before Astropy creates columns. When all floats are finite and every text field starts with a visible ASCII character, Astropy can skip building empty masks.",
+ write:"Rust packs the columns in FITS byte order. Astropy writes the file. The updated writer avoids an extra copy of each field when the temporary output is released.",
+ survey:"These separate Table.read runs cover SDSS DR12Q and ZTF visits. Every field matched its source bytes. The two SDSS inputs overlap. The stock repeats were unstable, so no speedups are reported."
+};
+let key="job";
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+function render(){
+ const survey=key==="survey";
+ against.disabled=survey;
+ const ref=survey?"stock":against.value;
+ if(survey)against.value="stock";
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ document.querySelector("#sample").textContent=survey?"One host · 18 pairs":"SDSS DR7 · 4 hosts · 32 pairs";
+ charts.replaceChildren();
+ for(const m of panels[key].rows){
+  const [gain,low,high]=ref==="stock"?[m.ratio,m.low,m.high]:m.additional;
+  const article=add(charts,"article"),head=add(article,"header"),left=add(head,"div");
+  add(left,"b",m.name);add(left,"small",m.caption);
+  add(head,"strong",m.stable?gain.toFixed(2)+"×":"—");
+  const longest=Math.max(m[ref],m.scoped);
+  for(const [label,ms,cls] of [[ref==="stock"?"Astropy":"Prior",m[ref],"ref"],["Rastropy",m.scoped,"fast"]]){
+    const line=add(article,"div","","line "+cls);
+    add(line,"span",label);
+    add(add(line,"div","","track"),"i").style.width=(100*ms/longest)+"%";
+    add(line,"span",longest>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  const bounds=m.stable?[low,high]:m.control.slice(1);
+  add(article,"small",(m.stable?"95% interval ":"Noisy stock repeat · ")+bounds.map(x=>x.toFixed(m.stable?2:3)).join("–")+"×");
+ }
+ const prior=ref==="previous"?" Prior uses Astropy input and the earlier Rust writer. Both use the same row selection.":"";
+ document.querySelector("p").textContent=notes[key]+prior;
+ document.querySelector("#limits").textContent="Shorter is faster. Each row has its own scale. Times and paired speedups are medians. Intervals resample rounds within each host. A dash means the stock repeat interval exceeded the 5% tolerance.";
+}
+for(const [id,p] of Object.entries(panels)){
+ const b=add(nav,"button",p.title);b.dataset.key=id;
+ b.onclick=()=>{key=id;render()};
+}
+against.onchange=render;render();
+</script></body></html>

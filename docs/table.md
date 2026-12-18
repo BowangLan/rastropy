@@ -424,6 +424,40 @@ packed flags, [bit conversion](fits-bits.md) runs automatically during
 eligible reads. Use `accelerate_fits_bits()` around edits and file
 writes to include packing.
 
+### Reading and writing FITS tables
+
+Import `Table` from `rastropy.table` to get the mask check automatically
+when reading with `format="fits"` or automatic format detection.
+The local Table also enables packing during eligible writes.
+The local QTable uses the same read checks and keeps Astropy's output
+path. To keep the original class identity, use an explicit scope
+around the Astropy calls. Write to a new file.
+
+```python
+from astropy.table import Table
+import rastropy
+
+with rastropy.accelerate_fits_tables():
+    catalog = Table.read("photometry.fits")
+    catalog.write("copy.fits")
+```
+
+On a local binary table with at least 4,096 rows, Rust can check
+unscaled fixed-width fields for missing values before Astropy builds
+the columns. One NaN or an ambiguous text value restores Astropy’s full
+mask checks for the entire table. Tables containing vector columns or
+units may qualify for this read even when writing requires Astropy.
+Memory mapping, scaling, multiple table HDUs and declared nulls stay
+with Astropy.
+
+For simple scalar output, Rust packs records in FITS byte order.
+Astropy handles header creation, file access and overwrite errors.
+The private temporary view delegates field cleanup to the owning
+record. Use `rastropy.capture_dispatch()` to check for
+`fits.table_read` and `fits.table_write` independently.
+See [timings](benchmarks/development349/README.md) and
+[limits and equivalence arguments](benchmarks/development349/PROOF.md).
+
 ## Reading fixed-width catalogs
 
 ```python

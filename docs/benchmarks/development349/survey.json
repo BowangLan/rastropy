@@ -1,0 +1,2646 @@
+{
+  "info": {
+    "cpus": [
+      1
+    ],
+    "model": "AMD EPYC Processor (with IBPB)",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "revision": "1e3522d1f19d6751f18a0b47957a545029e7e29b",
+    "environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "MPLBACKEND": "Agg",
+      "TZ": "UTC",
+      "SOURCE_DATE_EPOCH": "1483228800"
+    },
+    "schedule": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "native": "05db251287c56c40836232d799ac0d36210229d95ea55bc51cc4fe58ef15024f",
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "protocol": "45efe56b854eb8ffcf4d81d0f81527a583311ef7c14f4dd42eb0c4c792543c82",
+    "sources": {
+      "src/rastropy/_fits_valid.py": "0c7164bb4c06e5545481d7a5d5f0f7ab03d356188be78855dfaea676b9a17bbf",
+      "src/rastropy/_fits_pack.py": "867f4f114327a63d1053af7b839e9519336bce9b4751509c98460524bf0f0a1c",
+      "src/rastropy/__init__.py": "0b1011dc24cb37355dc595e0e04ba3d201ce53afc8b90598b6014a09a0df2a02",
+      "rust/src/fits_valid.rs": "c46c689266fa8d94521a02853c304d3a3e98622824d71cc027fb9bf366de4987",
+      "rust/src/lib.rs": "d0ac1cb4a1dad264e294ed8fe0197920616174ed33bb328008a250754edb5660",
+      "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+      "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8",
+      "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+      "docs/benchmarks/development334/measure.py": "2bdfc9f8fca5b2c69d14a600f8b627b471bc724756440f28745db15c73c0e8bc",
+      "docs/benchmarks/development232/inputs.jsonl": "866db6cb0a8ed758bb120397bf9f3b1a2f2cd808934f084374f3c8d908fff5a7"
+    }
+  },
+  "cases": {
+    "medium": {
+      "input": {
+        "case": "medium",
+        "n": 131072,
+        "bytes": 6560640,
+        "offset": 5760,
+        "row": 50,
+        "sha256": "6274115fde93d61d8aac84b13496924ebf01e32f20d9131001e2b2843566fece"
+      },
+      "fields": [
+        "0e3f5706abfdab4d0582a08ea128dd6a96601c5c528c8e4195279339f6038d64",
+        "d886293229de5032220b2962a5ed31e1f304ad489da33b59656a74598cc917f5",
+        "e31d5caa9dff968a84dbb9d6b45ccf706a14565e3f7e8740a116bdea9691744c",
+        "fe24f78a7d4ca03acc4f86a5a86ba580f196c67d0e8d36324f79c4756ad05b15",
+        "cbcaa773a02eb3896185a13e0ed30dc9874d9226d978f04b5ee9e4e7daea2c82",
+        "a87ae8208d5c659bec53b8c96ff73fb0ce938f46a8c15ef951148cba34fb4dba"
+      ],
+      "observations": {
+        "columns": [
+          [
+            "SDSS_NAME",
+            "|S18",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1280,
+            "None",
+            null,
+            null,
+            "{}",
+            "0e3f5706abfdab4d0582a08ea128dd6a96601c5c528c8e4195279339f6038d64"
+          ],
+          [
+            "RA",
+            ">f8",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "d886293229de5032220b2962a5ed31e1f304ad489da33b59656a74598cc917f5"
+          ],
+          [
+            "DEC",
+            ">f8",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "e31d5caa9dff968a84dbb9d6b45ccf706a14565e3f7e8740a116bdea9691744c"
+          ],
+          [
+            "THING_ID",
+            ">i4",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "fe24f78a7d4ca03acc4f86a5a86ba580f196c67d0e8d36324f79c4756ad05b15"
+          ],
+          [
+            "Z_VI",
+            ">f8",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "cbcaa773a02eb3896185a13e0ed30dc9874d9226d978f04b5ee9e4e7daea2c82"
+          ],
+          [
+            "CLASS_PERSON",
+            ">i4",
+            [
+              131072
+            ],
+            [
+              50
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "a87ae8208d5c659bec53b8c96ff73fb0ce938f46a8c15ef951148cba34fb4dba"
+          ]
+        ],
+        "meta": "{}",
+        "warnings": []
+      },
+      "rounds": [
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              27334220,
+              27332789
+            ],
+            "routes": {},
+            "peak_kib": 69600,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              15472841,
+              13730295
+            ],
+            "routes": {},
+            "peak_kib": 69600,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              24011507,
+              20509686
+            ],
+            "routes": {
+              "fits.table_read|rust|complete": 1
+            },
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              21156825,
+              14770487
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              14851202,
+              14851587
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              15336215,
+              14661450
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              14114970,
+              14112841
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              14248318,
+              14247544
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              16631231,
+              16630763
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              19597029,
+              19594439
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              19951379,
+              19950828
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              16228059,
+              16226625
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              45973012,
+              45971717
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              18881344,
+              18806081
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              16004442,
+              16003737
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              16319869,
+              16319129
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              19577693,
+              19585763
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              24296909,
+              24295795
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              15407669,
+              15361633
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              19697895,
+              19637380
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              19520706,
+              19519328
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              23836771,
+              23836363
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              16751133,
+              16749175
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              19120971,
+              19119389
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              21564926,
+              21565596
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              16506228,
+              16505117
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              15728147,
+              15676875
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              14031624,
+              14029896
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              14931492,
+              14930084
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              12637415,
+              12637295
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              14645558,
+              14644598
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              15525188,
+              15475687
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              13384559,
+              13382993
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              13623905,
+              13621831
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              15105436,
+              15104821
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              16176983,
+              16175689
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              17514646,
+              17513678
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              15396909,
+              15396438
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              16840551,
+              16839815
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              18040396,
+              18038792
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              15404534,
+              15402760
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              29185622,
+              29184831
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              14939356,
+              14939972
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              14153853,
+              14152566
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              13726346,
+              13725135
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              15864161,
+              15862973
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              13263833,
+              13263329
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              13504963,
+              13504802
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              13206567,
+              13205551
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              21417021,
+              21417037
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              13531012,
+              13529518
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              14305255,
+              14304591
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              29063083,
+              29063083
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              15849563,
+              15849558
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              15704784,
+              15701901
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              13585864,
+              13585513
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              13824659,
+              13822186
+            ],
+            "routes": {},
+            "peak_kib": 69984,
+            "digest": "24ffcb19ac5ca0af01507bd4ea10d64a764e55535be6c667cb01bf68e4bc9ad1"
+          }
+        ]
+      ]
+    },
+    "large": {
+      "input": {
+        "case": "large",
+        "n": 546856,
+        "bytes": 115951680,
+        "offset": 17280,
+        "row": 212,
+        "sha256": "199776ca1f3778deb87d0c7d3ac65ce816ce9dc5836c31d9becbfe81b4f46a84"
+      },
+      "fields": [
+        "3ade3b858a73bbf54e428abd7aa9f6fb0a2a14e627f773886c310fd4f1f51130",
+        "0841c12ff91ef8274eaa995acadb77a1edde25e2ec096f2bce055668c74ab023",
+        "884a9381bc86e1da11a3ea08158293ec7261c1e750c5b2d9dab166ecaf79c978",
+        "ccbac342c96234af6b0f7aee01c4ba36630f50f179be1a727c8ab383f1f02fd1",
+        "1414749325b1c62f21f144e940b5f3dc190021a84039c8f94b5e15593738beea",
+        "50257f07a3c59c1a1ee9aa345e03863564d30dbc5aa4f780bf08c1585d9fa037",
+        "8685e985361f629af262847b41c15b9a176fb1daf75795b2bd987a5994423405",
+        "ad942961ca1b7ada2e9396e7e87b2703dbab8cbbe0570bc78074e4ff6ae38274",
+        "be8d7876d680da2fbbb7b30dc0f8505e6dc7cd443d74cfbbcb4095adbf71f998",
+        "dd9d8ec9b070ff29ee1b73ed6afa98e6daa03e7026f97f9fa582baa8266d0c26",
+        "dff33c7d620f4b0c074c039a527ce84692ed500f59f9e2da2c150f0c1ca598bd",
+        "fcba7dddde3723ecc712bcb2f4753551f826e837c90ccd6563e9e3def2db5ee6",
+        "f267eaed9ffcf470118f96120507fb9803f604aa38ccf8ffaf07fe065aa192b0",
+        "b20850de69101d7890b3c8e63c35d345a175daa634e28bad495cdf9d69f0b310",
+        "e20c18ccd74439a0594e7b156387621d2d6735249612e958af0a7f2206ec4e85",
+        "e070470870ee93d1c1f802ac0b047bc3acf271d74f56d5b196b715211924533a",
+        "4610d83c9697a9ca412634a69e0ddacc0ea5153b8bdfa7d52787a158cbb54342",
+        "2063e4b844ddb992dcb815af50e8ced537e65bfa00449f48354729e272e8aeaf",
+        "dbcd7027b2a17cb58302544157157d3236b2c21f458a6dd291c7ac500b779ada",
+        "922906d9453abf8ba7cf5f5aa332faea09bee1b58faa4fc998736e61ec4bed06",
+        "9df85060ad11337b28ec6b3fa2afd5520f9e45a6a4e791c532e25586259e2c73",
+        "838823168e8773bda4fc3e163f3b60e9c73ffb0a577697e1034f94a3dd409aa9",
+        "4dbd9231fc8c87552325723fe58b146793eb8edfc01ddf989b5bb84b19b3df58"
+      ],
+      "observations": {
+        "columns": [
+          [
+            "SDSS_NAME",
+            "|S18",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "3ade3b858a73bbf54e428abd7aa9f6fb0a2a14e627f773886c310fd4f1f51130"
+          ],
+          [
+            "RA",
+            ">f8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "deg",
+            null,
+            null,
+            "{}",
+            "0841c12ff91ef8274eaa995acadb77a1edde25e2ec096f2bce055668c74ab023"
+          ],
+          [
+            "DEC",
+            ">f8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "deg",
+            null,
+            null,
+            "{}",
+            "884a9381bc86e1da11a3ea08158293ec7261c1e750c5b2d9dab166ecaf79c978"
+          ],
+          [
+            "THING_ID",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "ccbac342c96234af6b0f7aee01c4ba36630f50f179be1a727c8ab383f1f02fd1"
+          ],
+          [
+            "PLATE",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "1414749325b1c62f21f144e940b5f3dc190021a84039c8f94b5e15593738beea"
+          ],
+          [
+            "MJD",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "50257f07a3c59c1a1ee9aa345e03863564d30dbc5aa4f780bf08c1585d9fa037"
+          ],
+          [
+            "FIBERID",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "8685e985361f629af262847b41c15b9a176fb1daf75795b2bd987a5994423405"
+          ],
+          [
+            "Z_VI",
+            ">f8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "ad942961ca1b7ada2e9396e7e87b2703dbab8cbbe0570bc78074e4ff6ae38274"
+          ],
+          [
+            "Z_PIPE",
+            ">f4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "be8d7876d680da2fbbb7b30dc0f8505e6dc7cd443d74cfbbcb4095adbf71f998"
+          ],
+          [
+            "ERR_ZPIPE",
+            ">f4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "dd9d8ec9b070ff29ee1b73ed6afa98e6daa03e7026f97f9fa582baa8266d0c26"
+          ],
+          [
+            "ZWARNING",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "dff33c7d620f4b0c074c039a527ce84692ed500f59f9e2da2c150f0c1ca598bd"
+          ],
+          [
+            "CLASS_PERSON",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "fcba7dddde3723ecc712bcb2f4753551f826e837c90ccd6563e9e3def2db5ee6"
+          ],
+          [
+            "Z_CONF_PERSON",
+            ">i4",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "f267eaed9ffcf470118f96120507fb9803f604aa38ccf8ffaf07fe065aa192b0"
+          ],
+          [
+            "SDSS_MORPHO",
+            ">i2",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "b20850de69101d7890b3c8e63c35d345a175daa634e28bad495cdf9d69f0b310"
+          ],
+          [
+            "BOSS_TARGET1",
+            ">i8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "e20c18ccd74439a0594e7b156387621d2d6735249612e958af0a7f2206ec4e85"
+          ],
+          [
+            "ANCILLARY_TARGET1",
+            ">i8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "e070470870ee93d1c1f802ac0b047bc3acf271d74f56d5b196b715211924533a"
+          ],
+          [
+            "ANCILLARY_TARGET2",
+            ">i8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "4610d83c9697a9ca412634a69e0ddacc0ea5153b8bdfa7d52787a158cbb54342"
+          ],
+          [
+            "EBOSS_TARGET0",
+            ">i8",
+            [
+              546856
+            ],
+            [
+              212
+            ],
+            1024,
+            "-",
+            null,
+            null,
+            "{}",
+            "2063e4b844ddb992dcb815af50e8ced537e65bfa00449f48354729e272e8aeaf"
+          ],
+          [
+            "PSFFLUX",
+            ">f4",
+            [
+              546856,
+              5
+            ],
+            [
+              212,
+              4
+            ],
+            1280,
+            "nanomaggies",
+            null,
+            null,
+            "{}",
+            "dbcd7027b2a17cb58302544157157d3236b2c21f458a6dd291c7ac500b779ada"
+          ],
+          [
+            "IVAR_PSFFLUX",
+            ">f4",
+            [
+              546856,
+              5
+            ],
+            [
+              212,
+              4
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "922906d9453abf8ba7cf5f5aa332faea09bee1b58faa4fc998736e61ec4bed06"
+          ],
+          [
+            "PSFMAG",
+            ">f4",
+            [
+              546856,
+              5
+            ],
+            [
+              212,
+              4
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "9df85060ad11337b28ec6b3fa2afd5520f9e45a6a4e791c532e25586259e2c73"
+          ],
+          [
+            "ERR_PSFMAG",
+            ">f4",
+            [
+              546856,
+              5
+            ],
+            [
+              212,
+              4
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "838823168e8773bda4fc3e163f3b60e9c73ffb0a577697e1034f94a3dd409aa9"
+          ],
+          [
+            "EXTINCTION",
+            ">f4",
+            [
+              546856,
+              5
+            ],
+            [
+              212,
+              4
+            ],
+            1280,
+            "-",
+            null,
+            null,
+            "{}",
+            "4dbd9231fc8c87552325723fe58b146793eb8edfc01ddf989b5bb84b19b3df58"
+          ]
+        ],
+        "meta": "{'EXTNAME': 'Superset_DR12Q_v2_6.fits', 'TCOMM1': 'SDSS-DR10 designation', 'TCOMM2': 'Right Ascension', 'TCOMM3': 'Declination', 'TCOMM4': 'thingID', 'TCOMM5': 'Plate number', 'TCOMM6': 'Spectroscopic MJD', 'TCOMM7': 'Fiber number', 'TCOMM8': 'Redshift from visual inspection', 'TCOMM9': 'Pipeline redshift estimate', 'TCOMM10': 'Error on pipeline redshift estimate', 'TCOMM11': 'ZWARNING', 'TCOMM12': 'Classification from visual inspection', 'TCOMM13': 'Redshift confidence from visual inspection', 'TCOMM14': 'Morphological flag', 'TCOMM15': 'Target selection flag (parseLong($15))', 'TCOMM16': 'Target selection flag (parseLong($16))', 'TCOMM17': 'Target selection flag (parseLong($17))', 'TCOMM18': 'Target selection flag (parseLong($18))', 'TCOMM19': 'PSF fluxes', 'TCOMM20': 'ivar PSF fluxes', 'TCOMM21': 'PSF magnitudes', 'TCOMM22': 'Error in PSF magnitudes', 'TCOMM23': 'Galactic extinction', 'DATE-HDU': '2014-10-13T10:53:35', 'STILVERS': '3.0-5', 'STILCLAS': 'uk.ac.starlink.votable.FitsPlusTableWriter'}",
+        "warnings": [
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'nanomaggies' did not parse as fits unit: At col 0, Unit 'nanomaggies' not supported by the FITS standard.  If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ],
+          [
+            "UnitsWarning",
+            "'-' did not parse as fits unit: Invalid character at col 0 If this is meant to be a custom unit, define it with 'u.def_unit'. To have it recognized inside a file reader or other code, enable it with 'u.add_enabled_units'. For details, see https://docs.astropy.org/en/latest/units/combining_and_defining.html",
+            "core.py",
+            2102
+          ]
+        ]
+      },
+      "rounds": [
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              666288543,
+              666040857
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              615460902,
+              601271537
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              542424603,
+              541599260
+            ],
+            "routes": {
+              "fits.table_read|rust|complete": 1
+            },
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              785913440,
+              784890289
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              557082646,
+              556996478
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              839297936,
+              839077081
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              651924399,
+              647891117
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              682370759,
+              682212068
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              489442917,
+              489340353
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              683068058,
+              682796743
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              557672674,
+              555803110
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              613935097,
+              613785928
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              723090740,
+              722780664
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              448124491,
+              431697457
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              931914441,
+              821864837
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              392851373,
+              392711353
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              1588656427,
+              1571759204
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              754246462,
+              754066304
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              3347069401,
+              3115942945
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              842126877,
+              839466231
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              486651090,
+              486393366
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              594122385,
+              593897887
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              884567635,
+              880257103
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              310228155,
+              310140494
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              472051138,
+              472054672
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              635965749,
+              635797401
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              617256125,
+              615030884
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              593678987,
+              593437485
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              750012359,
+              749675430
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              471711895,
+              470965482
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              526963372,
+              526608451
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              428522792,
+              428525605
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              880443256,
+              879971174
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              546777235,
+              535148463
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              535776569,
+              507111307
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              540854003,
+              540622988
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              512120965,
+              511943575
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              572357374,
+              571969792
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              408339471,
+              407860068
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              486450626,
+              484826330
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              707547523,
+              705697462
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              568284413,
+              568139161
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              621504683,
+              621211892
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              572121414,
+              571593969
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              717112833,
+              709201427
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              498716089,
+              498718538
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              476080417,
+              475678337
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              446773891,
+              444615124
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              521088990,
+              520938560
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              606647761,
+              604051456
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              523952699,
+              392534094
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              553599120,
+              548418356
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              609978449,
+              609457141
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              343148296,
+              342856346
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              510302977,
+              510213010
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              740081475,
+              737822968
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              534596359,
+              534470390
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "b74e0096f0624e721daf74c805263ed0c9e90ac1b06504c445f5c413fba2466c"
+          }
+        ]
+      ]
+    },
+    "super": {
+      "input": {
+        "case": "super",
+        "n": 2475295,
+        "bytes": 64365120,
+        "offset": 5760,
+        "row": 26,
+        "sha256": "a3cd2cb28ae2dd2bdc09222811f9c919f906637302adf27479923d5ab94990e5"
+      },
+      "fields": [
+        "1e73d6a0c492dbd4e1205fcae79fb80cb45b5ac4dda3b9279c545da7680ebc95",
+        "280720962d6728700578ef4226c6db9d6dfe4aae1e1b8a74470e5da3748830bc",
+        "ae38581fa0dedaa6d4daf44319e2640bf0478f9eedba54e2e136fa6445070ddd",
+        "010886791e63ecf5d42343bb7ed1ad580e10cc60794acfda1ea9b17b0fe33377",
+        "71c52cdb3fc43f20d31722ed84556be27e024856a5cb26af6a850e11817d31fc"
+      ],
+      "observations": {
+        "columns": [
+          [
+            "OBJECT",
+            "|S16",
+            [
+              2475295
+            ],
+            [
+              26
+            ],
+            1280,
+            "None",
+            null,
+            null,
+            "{}",
+            "1e73d6a0c492dbd4e1205fcae79fb80cb45b5ac4dda3b9279c545da7680ebc95"
+          ],
+          [
+            "BAND",
+            "|S1",
+            [
+              2475295
+            ],
+            [
+              26
+            ],
+            1280,
+            "None",
+            null,
+            null,
+            "{}",
+            "280720962d6728700578ef4226c6db9d6dfe4aae1e1b8a74470e5da3748830bc"
+          ],
+          [
+            "MAG",
+            ">f4",
+            [
+              2475295
+            ],
+            [
+              26
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "ae38581fa0dedaa6d4daf44319e2640bf0478f9eedba54e2e136fa6445070ddd"
+          ],
+          [
+            "MAGERR",
+            ">f4",
+            [
+              2475295
+            ],
+            [
+              26
+            ],
+            1024,
+            "None",
+            null,
+            null,
+            "{}",
+            "010886791e63ecf5d42343bb7ed1ad580e10cc60794acfda1ea9b17b0fe33377"
+          ],
+          [
+            "MASK",
+            "|u1",
+            [
+              2475295
+            ],
+            [
+              26
+            ],
+            1280,
+            "None",
+            null,
+            null,
+            "{}",
+            "71c52cdb3fc43f20d31722ed84556be27e024856a5cb26af6a850e11817d31fc"
+          ]
+        ],
+        "meta": "{}",
+        "warnings": []
+      },
+      "rounds": [
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              185885894,
+              185680290
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              151680206,
+              151633834
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              121049993,
+              121049508
+            ],
+            "routes": {
+              "fits.table_read|rust|complete": 1
+            },
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              168522260,
+              168419927
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              135077239,
+              135056922
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              158392047,
+              158374112
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              161216490,
+              159166478
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              220218068,
+              219135599
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              123571182,
+              123490114
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              133204218,
+              133145698
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              138304714,
+              123178518
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              184777008,
+              184236913
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              132890754,
+              132832861
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              163890736,
+              162956525
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              160019831,
+              159890555
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              136220991,
+              136219972
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              307219374,
+              306981580
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              108114332,
+              108056977
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              175269496,
+              175238261
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              224012771,
+              223916904
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              155643403,
+              155599879
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              147063270,
+              147005576
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              225715545,
+              225656506
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              149535800,
+              149506695
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              177022903,
+              176897502
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              138387678,
+              138100487
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              129428971,
+              122272310
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              173070086,
+              171746846
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              110043156,
+              109988708
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              158268276,
+              158236624
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              136492296,
+              136372028
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              153549990,
+              152873206
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              205700057,
+              205652960
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              209530647,
+              209531131
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              153939116,
+              152193121
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              435784165,
+              435188938
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              265723478,
+              265197235
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              99554034,
+              95176551
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              494915613,
+              404430739
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              172514139,
+              158229433
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              186854920,
+              186781255
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              121501294,
+              121501625
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              149494021,
+              149496786
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              166067083,
+              166068448
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              174406587,
+              174361096
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "stock",
+            "ns": [
+              291630838,
+              291420084
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              182227114,
+              182227517
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              99043202,
+              99043627
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              168075716,
+              167958262
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              99342831,
+              99340584
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              134781398,
+              134750768
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "repeat",
+            "ns": [
+              127604178,
+              124028335
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              134507556,
+              134506560
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "rust",
+            "ns": [
+              106287335,
+              105477872
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ],
+        [
+          {
+            "arm": "rust",
+            "ns": [
+              113698530,
+              113699466
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "stock",
+            "ns": [
+              138324301,
+              137484074
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          },
+          {
+            "arm": "repeat",
+            "ns": [
+              125635720,
+              125614688
+            ],
+            "routes": {},
+            "peak_kib": 193956,
+            "digest": "356f8b9a7c0fec465f9caffc22436634ed90609afb99880984a4d5ce78ad9dbc"
+          }
+        ]
+      ]
+    }
+  }
+}

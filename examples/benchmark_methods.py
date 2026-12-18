@@ -39,6 +39,9 @@ REPS = {
     "catalog_names": 1,
     "native_ids": 1,
     "fits_ids": 1,
+    "read_table": 1,
+    "read_missing": 1,
+    "write_table": 1,
 }
 
 
@@ -123,6 +126,10 @@ def main():
         (f"groups.aggregate(np.{op})", "accelerate_tables") for op in ("nanmin", "nanmax", "nanstd")
     )
     labels.extend((f"table.loc[{key}]", "catalog_selection") for key in ("names", "ids", "ids"))
+    labels.extend(
+        (call, "accelerate_fits_tables")
+        for call in ("Table.read(stream)", "Table.read(stream)", "table.write(stream)")
+    )
     for example, (name, scope) in zip(cases(), labels, strict=True):
         record = measure(example)
         if record["scope"] != scope:

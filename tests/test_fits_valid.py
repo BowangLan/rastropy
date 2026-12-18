@@ -270,3 +270,77 @@ def test_fully_cached_hdu_with_conversion_declines():
         assert _fits_valid._complete(a)
         a._converted["ra"] = np.full(len(a), np.nan)
         assert not _fits_valid._complete(a)
+
+
+@pytest.mark.parametrize("explicit", [True, False])
+@pytest.mark.parametrize("backend", ["auto", "astropy"])
+@pytest.mark.parametrize("n", [4095, 4096, 4203])
+def test_drop_in_import_read_edit_write_and_repeat(tmp_path, explicit, backend, n):
+    from rastropy.table import Table as Local
+
+    x = np.arange(n)
+    raw = encoded(
+        fits.Column(name="id", format="K", array=x),
+        fits.Column(name="flux", format="D", array=x / 32),
+        fits.Column(name="target", format="8A", array=np.full(n, b"Obj")),
+    )
+    source = tmp_path / "in.fits"
+    source.write_bytes(raw)
+    options = {"format": "fits"} if explicit else {}
+    before = (connect.read_table_fits, connect.table_to_hdu)
+
+    def run(cls, filename):
+        t = cls.read(source, **options)
+        assert type(t) is cls
+        t["id"][12] = 77
+        t.meta.clear()
+        # Compare the instance state apart from the declared local subclass.
+        first = observe(t)[1:]
+        t.write(filename, **options)
+        body = filename.read_bytes()
+        with pytest.raises(OSError) as exc:
+            t.write(filename, **options)
+        assert filename.read_bytes() == body
+        t["flux"][-1] = np.nan
+        t.write(filename, overwrite=True, **options)
+        result = cls.read(filename, **options)
+        assert type(result["flux"]) is MaskedColumn and result["flux"].mask[-1]
+        return first, body, exc.value.args, filename.read_bytes(), observe(result)[1:]
+
+    dest = tmp_path / "out.fits"
+    expected = run(Table, dest)
+    dest.unlink()
+    with rt.use_backend(backend), rt.capture_dispatch() as audit:
+        assert run(Local, dest) == expected
+    expected = int(backend == "auto" and n >= 4096)
+    assert audit[READ] == expected
+    assert audit["fits.table_write", "rust", "fixed"] == 3 * expected
+    assert audit["fits.table_release", "python", "parent"] == 3 * expected
+    assert (connect.read_table_fits, connect.table_to_hdu) == before
+    assert source.read_bytes() == raw
+
+
+@pytest.mark.parametrize("which", ["subclass", "overridden", "thread", "QTable"])
+def test_drop_in_writer_respects_overrides_and_thread_ownership(which, monkeypatch):
+    from rastropy.table import QTable
+    from rastropy.table import Table as Local
+
+    class Custom(Local):
+        pass
+
+    data = {"id": np.arange(4096), "flux": np.ones(4096)}
+    cls = {"subclass": Custom, "QTable": QTable}.get(which, Local)
+    if which == "overridden":
+        monkeypatch.setattr(
+            Local, "as_array", lambda self, *a, **kw: Table.as_array(self, *a, **kw)
+        )
+
+    def save(table):
+        with rt.capture_dispatch() as calls:
+            stream = io.BytesIO()
+            table.write(stream, format="fits")
+        return stream.getvalue(), calls["fits.table_write", "rust", "fixed"]
+
+    with ThreadPoolExecutor(1) as pool:
+        actual = pool.submit(save, cls(data)).result() if which == "thread" else save(cls(data))
+    assert actual == save(Table(data))
