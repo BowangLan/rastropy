@@ -2,17 +2,18 @@
 
 import cProfile
 import sys
+import warnings
 from contextvars import copy_context
 
 import astropy.table.index as index_module
 import numpy as np
 import pytest
-from astropy.table import Column, Table
+from astropy.table import Column, QTable, Table
 from astropy.table.sorted_array import SortedArray
 from astropy.time import Time
 
 import rastropy._index_scope as p
-from rastropy import use_backend
+from rastropy import accelerate_indexed_slicing, capture_dispatch, use_backend
 
 NATIVE = pytest.mark.skipif(not p._runtime(), reason="new native index helper required")
 
@@ -389,3 +390,312 @@ def test_nonoriginal_sliced_owner_and_frozen_owner_keep_literal_behavior():
     with p.accelerate_index_relabeling() as scope:
         assert owner.replace_rows(np.arange(512, dtype=np.intp)) is None
     assert array_sig(owner.data.row_index) == rows_before and not scope.counts["accepted"]
+
+
+def _table_state(table):
+    return (
+        table_sig(table),
+        table.primary_key,
+        index_sig(table),
+        tuple(
+            (k, vars(c).get("_meta"), c.description, c.format, c.parent_table is table)
+            for k, c in table.columns.items()
+        ),
+    )
+
+
+@NATIVE
+@pytest.mark.parametrize("cls", [Table, QTable])
+@pytest.mark.parametrize("indices", ["none", "single", "multi", "two"])
+@pytest.mark.parametrize("kind", ["python", "numpy", "mixed"])
+@pytest.mark.parametrize("count", [127, 128, 307, 308, 512])
+def test_list_gather_thresholds_and_index_links(cls, indices, kind, count):
+    def source():
+        x = np.arange(512)
+        target = cls(
+            dict(
+                k=(x * 37) % 512,
+                band=(x % 7).astype("S1"),
+                flux=x.astype(">f8"),
+                pair=np.column_stack((x, -x)).astype(">i4"),
+                flag=x % 3 == 0,
+            ),
+            meta={"run": [1]},
+        )
+        target["flux"].meta = {"filters": ["g", "r"]}
+        target["flux"].description = "PSF flux"
+        if indices != "none":
+            target.add_index(["k", "band"] if indices == "multi" else "k")
+        if indices == "two":
+            target.add_index("band")
+        return target
+
+    order = np.random.default_rng(336).permutation(512)[:count].astype(np.intp)
+    request = list(order)
+    if kind == "python":
+        request = order.tolist()
+    elif kind == "mixed":
+        request[::2] = order[::2].tolist()
+    ids = list(map(id, request))
+    left, right = source(), source()
+    reference = left[request]
+    before = (Table._new_from_slice, index_module.SlicedIndex.replace_rows)
+    with accelerate_indexed_slicing() as scope, capture_dispatch() as calls:
+        output = right[request]
+    assert before == (Table._new_from_slice, index_module.SlicedIndex.replace_rows)
+    assert (
+        calls["table.gather", "rust", "positions"]
+        == scope.counts["list_gathers"]
+        == int(count >= 128)
+    )
+    assert (
+        scope.counts["accepted"]
+        == int(count > 0.6 * len(right)) * {"none": 0, "single": 1, "multi": 2, "two": 2}[indices]
+    )
+    assert ids == list(map(id, request))
+    assert _table_state(left) == _table_state(right)
+    assert _table_state(output) == _table_state(reference)
+    for table, selected in ((left, reference), (right, output)):
+        assert not np.shares_memory(selected["flux"], table["flux"])
+        assert selected.meta["run"] is table.meta["run"]
+        assert selected["flux"].meta["filters"] is not table["flux"].meta["filters"]
+        selected["flux"][0] = -23
+    assert _table_state(left) == _table_state(right)
+    assert _table_state(output) == _table_state(reference)
+
+
+@NATIVE
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "repeat",
+        "invalid",
+        "negative",
+        "bool",
+        "extreme",
+        "wide",
+        "unit",
+        "masked",
+        "object",
+        "view",
+        "frozen",
+        "metadata",
+        "str",
+    ],
+)
+def test_position_list_declines_and_duplicate_state(kind):
+    from contextlib import nullcontext
+
+    def run(scope):
+        t = fixture()
+        request = list(np.arange(400, dtype=np.intp))
+        if kind == "repeat":
+            request[1:25] = [request[0]] * 24
+        elif kind == "invalid":
+            request[-1] = 512
+        elif kind == "negative":
+            request[0] = -1
+        elif kind == "bool":
+            request = [True] * 512
+        elif kind == "extreme":
+            request[-1] = 2**128
+        elif kind == "wide":
+            request[-1] = np.uint64(7)
+        elif kind == "unit":
+            t["value"].unit = "Jy"
+        elif kind == "masked":
+            t = Table(t, masked=True)
+        elif kind == "object":
+            t["value"] = np.arange(len(t), dtype=object)
+        elif kind == "view":
+            t = t[::-1]
+        elif kind == "metadata":
+            t["value"].meta["custom"] = np.arange(2)
+        elif kind == "str":
+            request[-1] = "name"
+        with (
+            scope() as owner,
+            capture_dispatch() as calls,
+            t.index_mode("freeze") if kind == "frozen" else nullcontext(),
+        ):
+            try:
+                selected = t[request]
+            except Exception as error:
+                outcome = type(error), str(error)
+            else:
+                if kind == "object":
+                    selected["value"] = selected["value"].astype(np.int64)
+                    t["value"] = t["value"].astype(np.int64)
+                if kind == "metadata":
+                    del t["value"].meta["custom"]
+                    del selected["value"].meta["custom"]
+                outcome = _table_state(selected)
+                if kind == "repeat":
+                    assert len(selected) == 400 and len(selected.indices[0].data.row_index) == 376
+                    assert selected.loc_indices[0] == 24
+        if owner:
+            assert calls["table.gather", "rust", "positions"] == int(kind == "repeat")
+            assert owner.counts["accepted"] == 0
+        return outcome, _table_state(t)
+
+    assert run(nullcontext) == run(accelerate_indexed_slicing)
+
+
+@NATIVE
+@pytest.mark.parametrize("request_kind", ["direct", "loc", "loc_indices"])
+def test_text_index_queries_and_writes_after_gather(request_kind):
+    from contextlib import nullcontext
+
+    from rastropy import accelerate_index_lookup
+
+    def run(fast):
+        names = np.array([f"J{x:05}" for x in range(257)])
+        t = Table(dict(name=np.repeat(names, 2), payload=np.arange(514)))
+        t.add_index("name")
+        order = np.random.default_rng(336).permutation(257)
+        with (
+            accelerate_indexed_slicing() if fast else nullcontext() as owner,
+            accelerate_index_lookup() if fast else nullcontext(),
+        ):
+            if request_kind == "loc":
+                out = t.loc[names[order]]
+            elif request_kind == "loc_indices":
+                out = t[t.loc_indices[names[order]]]
+            else:
+                out = t[list((order[:, None] * 2 + np.arange(2)).ravel())]
+        if fast:
+            assert owner.counts["accepted"] == owner.counts["list_gathers"] == 1
+        seen = [_table_state(out), query_sig(out, names[0])]
+        for operation in (
+            lambda: out["name"].__setitem__(0, "changed"),
+            lambda: out.remove_rows([2, 7]),
+            lambda: out.remove_indices("name"),
+        ):
+            with warnings.catch_warnings(record=True) as messages:
+                warnings.simplefilter("always")
+                try:
+                    operation()
+                except Exception as error:
+                    seen.append((type(error), error.args, str(error)))
+                seen.append([(w.category, str(w.message)) for w in messages])
+            seen.append((_table_state(out), _table_state(t)))
+        return seen
+
+    assert run(False) == run(True)
+
+
+def test_native_list_positions_never_coerces_foreign_or_invalid_values():
+    pack = p._NATIVE.table_list_positions
+
+    class Callback(int):
+        def __index__(self):
+            pytest.fail("unexpected index conversion")
+
+    class Foreign:
+        def __index__(self):
+            pytest.fail("unexpected index conversion")
+
+    class Request(list):
+        def __iter__(self):
+            pytest.fail("unexpected iteration")
+
+    values = list(np.arange(256, dtype=np.intp))
+    expected = np.arange(256, dtype=np.intp)
+    for bad in (True, 0.0, "0", -1, 256, 2**200, Callback(0), Foreign(), np.int16(0), np.uint64(0)):
+        assert pack([*values[:-1], bad], 256) is None
+    for bad in (values[:127], Request(values), tuple(values), np.array(values)):
+        assert pack(bad, 256) is None
+    assert pack(values, 10_000_001) is None
+    result = pack(values, 256)
+    assert result.dtype is np.dtype(np.intp) and result.flags.c_contiguous
+    np.testing.assert_array_equal(result, expected)
+    result[0] = -1
+    np.testing.assert_array_equal(values, expected)
+
+
+@NATIVE
+def test_gather_scope_restores_on_error_and_respects_context_and_new_owner(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import Context
+
+    table = fixture()
+    key = list(np.arange(512))
+    saved = Table._new_from_slice
+    with pytest.raises(TypeError, match="lists"):
+        accelerate_indexed_slicing(lists=1)
+    with accelerate_indexed_slicing(lists=False) as control:
+        assert Table._new_from_slice is saved
+        table[key]
+        assert not control.counts["list_gathers"]
+    with pytest.raises(IndexError), accelerate_indexed_slicing() as scope:
+        with use_backend("astropy"):
+            table[key]
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(copy_context().run, table.__getitem__, key).result()
+        Context().run(table.__getitem__, key)
+        assert not scope.counts["list_gathers"]
+        table[key]
+        assert scope.counts["list_gathers"] == 1
+        table[key + [512]]
+    assert scope.restored and Table._new_from_slice is saved
+    with monkeypatch.context() as mp:
+        mp.setattr(Table, "_new_from_slice", saved)
+        with accelerate_indexed_slicing() as scope:
+
+            def foreign(self, item):
+                assert item is key
+                return "foreign"
+
+            Table._new_from_slice = foreign
+            assert table[key] == "foreign"
+        assert Table._new_from_slice is foreign and not scope.restored and scope.issues
+    assert Table._new_from_slice is saved
+
+
+@NATIVE
+@pytest.mark.parametrize(
+    "kind", ["slice_indices", "get_slice", "native", "custom_table", "custom_column"]
+)
+def test_position_list_does_not_hide_custom_callbacks(kind, monkeypatch):
+    values = list(range(256))
+    seen = []
+
+    class Child(Table):
+        pass
+
+    class ChildColumn(Column):
+        def __getitem__(self, item):
+            if item is values:
+                seen.append(item)
+            return super().__getitem__(item)
+
+    t = fixture()
+    if kind == "custom_table":
+        t = Child(t)
+    if kind == "custom_column":
+        t["extra"] = ChildColumn(np.arange(len(t)))
+    with accelerate_indexed_slicing() as scope:
+        if kind == "slice_indices":
+            orig = p._column.ColumnInfo.slice_indices
+
+            def wrapped(info, column, item, n):
+                seen.append(item)
+                return orig(info, column, item, n)
+
+            monkeypatch.setattr(p._column.ColumnInfo, "slice_indices", wrapped)
+        if kind == "get_slice":
+            orig = index_module.SlicedIndex.get_slice
+
+            def get_slice(idx, col, item):
+                seen.append(item)
+                return orig(idx, col, item)
+
+            monkeypatch.setattr(index_module.SlicedIndex, "get_slice", get_slice)
+        if kind == "native":
+            monkeypatch.setattr(
+                p._NATIVE, "table_list_positions", lambda *args: pytest.fail("drift")
+            )
+        result = t[values]
+    assert not scope.counts["list_gathers"] and len(result) == len(values)
+    if kind in ("slice_indices", "get_slice", "custom_column"):
+        assert seen and all(item is values for item in seen)

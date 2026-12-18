@@ -740,16 +740,19 @@ def accelerate_index_lookup():
     return scope()
 
 
-def accelerate_indexed_slicing():
+def accelerate_indexed_slicing(*, lists=True):
     """Reduce relabeling memory for supported original indexed table gathers.
 
-    The explicit context preserves original index classes and key-data slicing.
+    Convert ordinary row-number lists once per table and preserve Astropy's
+    column and index slicing. Use lists=False for the array-only relabeler.
     Unsupported gathers, metadata, callbacks and runtimes use Astropy. Full
     private-state, allocation and reflection equivalence remain unproved.
     """
     from ._index_scope import accelerate_index_relabeling as factory
 
-    return factory()
+    if type(lists) is not bool:
+        raise TypeError("lists must be a bool")
+    return factory(lists=lists)
 
 
 def accelerate_angle_parsing():

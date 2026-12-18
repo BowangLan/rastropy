@@ -3,6 +3,7 @@ use numpy::{IntoPyArray, PyArray1, PyArrayDescrMethods, PyArrayMethods, PyUntype
 use pyo3::{
     exceptions::{PyMemoryError, PyValueError},
     prelude::*,
+    types::{PyInt, PyList},
 };
 use std::collections::TryReserveError;
 
@@ -127,6 +128,41 @@ pub fn index_dense_relabel<'py>(
     let result = relabel(labels.as_slice()?, gather.as_slice()?)
         .map_err(|_| PyMemoryError::new_err("bounded index relabel allocation failed"))?;
     Ok(result.map(|(keep, rows)| (keep.into_pyarray(py), rows.into_pyarray(py))))
+}
+
+// Astropy loc_indices returns a real list of NumPy intp scalars. Building
+// one native vector preserves that public list and avoids converting it
+// independently for each column. Never coerce a foreign __index__ method.
+#[pyfunction]
+pub fn table_list_positions<'py>(
+    py: Python<'py>,
+    item: &Bound<'py, PyAny>,
+    n: usize,
+) -> PyResult<Option<Bound<'py, PyArray1<isize>>>> {
+    let Ok(positions) = item.cast_exact::<PyList>() else {
+        return Ok(None);
+    };
+    if !(128..=4_000_000).contains(&positions.len()) || !(1..=MAX_ROWS).contains(&n) {
+        return Ok(None);
+    }
+    let scalar = numpy::dtype::<isize>(py).typeobj();
+    let mut values = Vec::new();
+    values
+        .try_reserve_exact(positions.len())
+        .map_err(|_| PyMemoryError::new_err("position list allocation failed"))?;
+    for entry in positions.iter() {
+        if !entry.is_exact_instance_of::<PyInt>() && !entry.get_type().is(&scalar) {
+            return Ok(None);
+        }
+        let Ok(value) = entry.extract::<isize>() else {
+            return Ok(None);
+        };
+        if value < 0 || value as usize >= n {
+            return Ok(None);
+        }
+        values.push(value);
+    }
+    Ok(Some(values.into_pyarray(py)))
 }
 
 #[cfg(test)]

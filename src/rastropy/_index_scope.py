@@ -28,6 +28,7 @@ from astropy.time import Time
 
 from . import _ephemeris as _epv
 from . import _mission_epochs as _epochs
+from ._config import record_dispatch
 
 _ORIGINAL = vars(_index.SlicedIndex)["replace_rows"]
 _EXPECTED_ORIGINAL = _ORIGINAL
@@ -35,6 +36,8 @@ _SLICED, _INDEX, _SORTED = _index.SlicedIndex, _index.Index, _sorted.SortedArray
 _NATIVE = _epv.native
 _FUNCTION = vars(_NATIVE).get("index_dense_relabel")
 _EXPECTED_FUNCTION = _FUNCTION
+_POSITIONS = vars(_NATIVE).get("table_list_positions")
+_SLICE = Table._new_from_slice
 _ARRAY, _INTP, _BOOL = np.ndarray, np.dtype(np.intp), np.dtype(bool)
 _VIEW, _COPY = np.ndarray.view, np.array
 _COLUMN_GETITEM = Column.__getitem__
@@ -64,12 +67,13 @@ _SOURCE_HASHES = {
 }
 _METHODS = (
     (_SLICED, "orig_coords"),
+    (_SLICED, "get_slice"),
+    (_INDEX, "__deepcopy__"),
     (_INDEX, "replace_rows"),
     (_SORTED, "replace_rows"),
     (_SORTED, "__init__"),
     (_info.BaseColumnInfo, "slice_indices"),
     (Table, "__getitem__"),
-    (Table, "_new_from_slice"),
     (Table, "__len__"),
     (_column.BaseColumn, "__array_finalize__"),
     (_column.BaseColumn, "_copy_attrs"),
@@ -78,7 +82,6 @@ _BINDINGS = tuple((owner, name, vars(owner)[name]) for owner, name in _METHODS)
 _LOOKUPS = tuple(
     (owner, name, getattr(owner, name))
     for owner, name in (
-        (Table, "_new_from_slice"),
         (Table, "_make_table_from_cols"),
         (Column, "__array_finalize__"),
         (Column, "_copy_attrs"),
@@ -88,7 +91,7 @@ _LOOKUPS = tuple(
         (Time, "copy"),
     )
 )
-_FUNCTIONS = (_ORIGINAL, *(item[2] for item in _BINDINGS), *(item[2] for item in _LOOKUPS))
+_FUNCTIONS = (_ORIGINAL, _SLICE, *(item[2] for item in _BINDINGS), *(item[2] for item in _LOOKUPS))
 _STATES = tuple((fn, fn.__code__, fn.__defaults__, fn.__kwdefaults__) for fn in _FUNCTIONS)
 _EPV_GUARD, _EPV_CODE = _epv._guards, _epv._guards.__code__
 _EPOCH_ISSUE = _epochs._lightkurve_epoch_formats
@@ -174,6 +177,8 @@ def _guard(scope, entering=False):
     if scope._epoch_proof is not None and _EPOCH_VALIDATE(scope._epoch_proof) is None:
         return False
     if vars(_SLICED).get("replace_rows") is not (_EXPECTED_ORIGINAL if entering else scope.wrapped):
+        return False
+    if vars(Table).get("_new_from_slice") is not (_SLICE if entering else scope.slice_rows):
         return False
     if any(vars(owner).get(name) is not fn for owner, name, fn in _BINDINGS):
         return False
@@ -300,12 +305,79 @@ def _domain(index, gather, *, _epoch_proof=None):
     return engine, _VIEW(labels, type=_ARRAY), _VIEW(gather, type=_ARRAY)
 
 
+def _list_positions(table, item):
+    """Normalize once only when no custom column or index can observe the key."""
+    if type(table) is not Table and type(table) is not QTable:
+        local = sys.modules.get("rastropy.table")
+        if type(local) is not types.ModuleType or not any(
+            type(table) is vars(local).get(name) for name in ("Table", "QTable")
+        ):
+            return None
+    if (
+        type(_POSITIONS) is not types.BuiltinFunctionType
+        or _POSITIONS.__self__ is not _NATIVE
+        or _POSITIONS.__name__ != "table_list_positions"
+        or vars(_NATIVE).get("table_list_positions") is not _POSITIONS
+        or type(table)._new_from_slice is not Table._new_from_slice
+        or type(table)._make_table_from_cols is not Table._make_table_from_cols
+        or _column.ColumnInfo.slice_indices is not _info.BaseColumnInfo.slice_indices
+    ):
+        return None
+    state = vars(table)
+    columns = state.get("columns")
+    if (
+        type(columns) is not _table.TableColumns
+        or not columns
+        or state.get("_copy_indices") is not True
+        or "_make_table_from_cols" in state
+        or not _plain(state.get("_meta"))
+    ):
+        return None
+    indices = []
+    n = None
+    for name, col in columns.items():
+        if type(name) is not str or type(col) is not Column:
+            return None
+        raw = vars(col)
+        if (
+            col.ndim == 0
+            or col.dtype.kind not in "biufcSU"
+            or col.dtype.metadata is not None
+            or type(raw.get("indices")) is not list
+            or type(raw.get("info")) is not _column.ColumnInfo
+            or not _plain(raw.get("_meta"))
+            or raw.get("_unit") is not None
+            or not _plain(raw.get("_format"))
+            or not _plain(raw.get("description"))
+            or any(key in raw for key in ("_copy_attrs", "__array_finalize__", "__getitem__"))
+            or (n is not None and len(col) != n)
+        ):
+            return None
+        n = len(col)
+        indices.extend(raw["indices"])
+    positions = _POSITIONS(item, n)
+    if positions is None:
+        return None
+    for entry in indices:
+        if (
+            type(entry) is not _SLICED
+            or not vars(entry).keys() <= {"index", "original", "_frozen", "start", "_stop", "step"}
+            or type(entry.index) is not _INDEX
+            or not vars(entry.index).keys() <= {"engine", "columns", "data"}
+            or type(entry.index.columns) is not list
+            or any(type(c) is not Column for c in entry.index.columns)
+            or _domain(entry, positions) is None
+        ):
+            return None
+    return positions
+
+
 class ScopeError(RuntimeError):
     pass
 
 
 class IndexRelabelScope:
-    def __init__(self, *, _epoch_proof=None):
+    def __init__(self, *, _epoch_proof=None, lists=False):
         self._epoch_proof = _epoch_proof
         self.counts, self.fallbacks, self.issues = Counter(), Counter(), []
         self.active = self.entered = self.installed = self.restored = False
@@ -372,6 +444,28 @@ class IndexRelabelScope:
 
         self.wrapped = wrapped
 
+        @functools.wraps(_SLICE)
+        def slice_rows(self, slice_):
+            if (
+                type(slice_) is list
+                and 128 <= len(slice_) <= 4_000_000
+                and scope.active
+                and threading.get_ident() == scope.owner
+                and _CONTEXT.get() is scope
+                and guard(scope)
+            ):
+                positions = _list_positions(self, slice_)
+                if positions is not None:
+                    # Keep Astropy's slicing and deepcopy sequence. In particular
+                    # never reconnect copied index columns to a different parent.
+                    result = _SLICE(self, positions)
+                    scope.counts["list_gathers"] += 1
+                    record_dispatch("table.gather", "rust", "positions")
+                    return result
+            return _SLICE(self, slice_)
+
+        self.slice_rows = slice_rows if lists else _SLICE
+
     def __enter__(self):
         global _ACTIVE
         with _LOCK:
@@ -394,11 +488,15 @@ class IndexRelabelScope:
                 _ACTIVE = self
                 if install:
                     _SLICED.replace_rows = self.wrapped
+                    if self.slice_rows is not _SLICE:
+                        Table._new_from_slice = self.slice_rows
                     self.installed = True
                 return self
             except BaseException:
                 if vars(_SLICED).get("replace_rows") is self.wrapped:
                     _SLICED.replace_rows = _EXPECTED_ORIGINAL
+                if self.slice_rows is not _SLICE and Table._new_from_slice is self.slice_rows:
+                    Table._new_from_slice = _SLICE
                 if token is not None:
                     _CONTEXT.reset(token)
                 if _ACTIVE is self:
@@ -417,9 +515,14 @@ class IndexRelabelScope:
             except (ValueError, RuntimeError) as error:
                 raise ScopeError("owning Context required") from error
             drift = self.installed and vars(_SLICED).get("replace_rows") is not self.wrapped
+            if self.installed and self.slice_rows is not _SLICE:
+                if vars(Table).get("_new_from_slice") is self.slice_rows:
+                    Table._new_from_slice = _SLICE
+                else:
+                    self.issues.append("Table._new_from_slice replaced by another owner")
             if self.installed:
                 _SLICED.replace_rows = _EXPECTED_ORIGINAL
-            self.active, self.restored, _ACTIVE = False, True, None
+            self.active, self.restored, _ACTIVE = False, not self.issues, None
         if drift:
             self.issues.append("SlicedIndex.replace_rows drift; original restored")
             if kind is None:
@@ -440,7 +543,7 @@ class IndexRelabelScope:
         }
 
 
-def accelerate_index_relabeling():
+def accelerate_index_relabeling(*, lists=False):
     # Share the binning pipeline's source and live-class checks. Never import
     # an optional dependency to install a slicing hook.
     proof = None
@@ -450,13 +553,21 @@ def accelerate_index_relabeling():
         and vars(_epochs).get("_lightkurve_epoch_formats") is _EPOCH_ISSUE
     ):
         proof = _EPOCH_ISSUE()
-    return IndexRelabelScope(_epoch_proof=proof)
+    return IndexRelabelScope(_epoch_proof=proof, lists=lists)
 
 
 _GUARD = _guard
 _LOCAL_BINDINGS = tuple(
     (globals(), name, globals()[name], globals()[name].__code__)
-    for name in ("_runtime", "_guard", "_plain", "_domain", "_EPOCH_VALIDATE", "_EPOCH_INSTANCE")
+    for name in (
+        "_runtime",
+        "_guard",
+        "_plain",
+        "_domain",
+        "_list_positions",
+        "_EPOCH_VALIDATE",
+        "_EPOCH_INSTANCE",
+    )
 )
 
 
@@ -479,6 +590,7 @@ def _fixed_codes():
         _guard,
         _plain,
         _domain,
+        _list_positions,
         IndexRelabelScope.__init__,
         IndexRelabelScope.__enter__,
         IndexRelabelScope.__exit__,
