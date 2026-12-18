@@ -1141,3 +1141,54 @@ def test_direct_loc_bindings_and_assignments(monkeypatch):
 
             patch.setattr(cls, "__getitem__", replacement)
         assert cls.__getitem__ is replacement
+
+
+@NATIVE
+def test_direct_loc_preserves_custom_column_observations():
+    def run(fast):
+        seen = []
+
+        class Probe(Column):
+            def __getitem__(self, key):
+                if isinstance(key, (list, np.ndarray)):
+                    seen.append((type(key), type(key[0]), tuple(key)))
+                return super().__getitem__(key)
+
+        t, names = _objects()
+        t["custom"] = Probe(np.arange(len(names)))
+        assert type(t["custom"]) is Probe
+        with (
+            capture_dispatch() as calls,
+            accelerate_indexed_slicing() if fast else nullcontext(),
+            accelerate_index_lookup() if fast else nullcontext(),
+        ):
+            out = t.loc[names[::-2]]
+        assert calls[_DIRECT] == 0
+        assert len(seen) == 1 and seen[0][:2] == (list, np.int64)
+        return _table_state(out), seen
+
+    assert run(False) == run(True)
+
+
+@NATIVE
+def test_direct_loc_thread_and_context_boundaries():
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import Context
+
+    t, names = _objects()
+    req = names[::-3]
+    expected = _table_state(t.loc[req])
+
+    def read():
+        with capture_dispatch() as calls:
+            state = _table_state(t.loc[req])
+        return state, calls[_DIRECT]
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with accelerate_index_lookup(), accelerate_indexed_slicing() as owner:
+            assert Context().run(read) == (expected, 0)
+            assert pool.submit(copy_context().run, read).result() == (expected, 0)
+            assert read() == (expected, 1)
+            saved = copy_context()
+        assert saved.run(read) == (expected, 0)
+    assert owner.counts["direct_gathers"] == 1
