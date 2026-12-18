@@ -592,15 +592,16 @@ def accelerate_gammapy_fits():
     return scope()
 
 
-def accelerate_gammapy_sensitivity():
+def accelerate_gammapy_sensitivity(*, batch=False):
     """Reuse fixed ON/OFF inputs within Gammapy 2.2 normalization searches.
 
     Requires the optional Gammapy profile. Use on the main thread with
-    exclusive access to the fitted model and its datasets.
+    exclusive access to the fitted model and its datasets. Pass batch=True
+    to precompute eligible trial grids within one synchronous search.
     """
     from ._gammapy_sensitivity import scope
 
-    return scope()
+    return scope(batch=batch)
 
 
 def accelerate_lensing_distances():

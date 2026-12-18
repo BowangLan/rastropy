@@ -31,6 +31,8 @@ from gammapy.utils import roots
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
 
+_FIND = roots.find_roots
+_LOCAL_FIND = ContextVar("asimov_find_roots", default=_FIND)
 _SEARCH = Estimator.parameter_matching_significance
 _TS = Selection.ts_asimov
 _PREDICT = getattr(_native, "asimov_counts", None)
@@ -64,7 +66,7 @@ _CHECKS = tuple(
         (Parameter, ("value", "error", "transform")),
         (RegionNDMap, ("stack", "_arithmetics")),
         (stats, ("wstat", "get_wstat_mu_bkg", "get_wstat_gof_terms")),
-        (parameter, ("find_roots", "ts_to_sigma_sensitivity")),
+        (parameter, ("ts_to_sigma_sensitivity",)),
         (roots, ("root_scalar",)),
     )
     for key in keys
@@ -76,7 +78,8 @@ def _profile():
         _PREDICT is None
         or (gammapy.__version__, astropy.__version__, np.__version__, scipy.__version__)
         != ("2.2", "7.2.4", "2.5.5", "1.18.1")
-        or parameter.find_roots is not roots.find_roots
+        or parameter.find_roots is not _FIND
+        or roots.find_roots is not _FIND
         or type(_SEARCH) is not FunctionType
         or _SEARCH.__globals__ is not vars(parameter)
         or type(_TS) is not FunctionType
@@ -98,6 +101,8 @@ def _profile():
 def _standard():
     return (
         maps.USE_NPRED_CACHE is True
+        and parameter.find_roots is _LOCAL_FIND.get()
+        and roots.find_roots is _FIND
         and getattr(_native, "asimov_counts", None) is _PREDICT
         and _native.short_stack_fp_supported()
         and np.geterr() == dict(divide="warn", over="warn", invalid="warn", under="ignore")
@@ -256,20 +261,24 @@ class _Search:
         self.parameter = estimator.parameter
         self.datasets = datasets
         self.plan = None
+        self.proposal = None
+        self.batch = None
         self.declined = False
 
     def trial(self):
         p = self.parameter
         value = p.value
         if self.plan is not None and _standard():
-            result = _statistic(self.plan, value)
+            entry = self.batch.get(value) if self.batch is not None else None
+            result = entry[0] if entry is not None else _statistic(self.plan, value)
             if result is not None:
                 # _apply_null_hypothesis and _restore_status finish with the
                 # scalar float value, a recalculated factor and frozen=False.
                 p.value = value
-                record_dispatch(_OP, "rust", "normalization")
+                record_dispatch(_OP, "rust", "grid" if entry is not None else "normalization")
                 return result
         self.plan = None
+        self.batch = None
         result = _TS(self.test, self.datasets)
         record_dispatch(_OP, "gammapy", "reference")
         if value > 0 and not self.declined:
@@ -285,6 +294,11 @@ class _Search:
                         ):
                             self.plan = plan
                             self.declined = False
+                            if self.proposal is not None:
+                                from ._gammapy_grid import prepare
+
+                                self.batch = prepare(plan, self.proposal, value, result)
+                                self.proposal = None
             except (AttributeError, ValueError, IndexError, TypeError, ArithmeticError):
                 # A failed optional probe cannot replace a successful reference trial.
                 pass
@@ -317,7 +331,7 @@ def _eligible(est, datasets):
 
 
 @contextmanager
-def scope():
+def scope(*, batch=False):
     if (
         _ACTIVE.get() is not None
         or threading.current_thread() is not threading.main_thread()
@@ -328,6 +342,10 @@ def scope():
     ):
         yield
         return
+    if batch is True:
+        from . import _gammapy_grid
+
+        batch = _gammapy_grid.available()
     owner = object()
 
     def active():
@@ -342,8 +360,11 @@ def scope():
     @wraps(_SEARCH)
     def search(*args, **kwargs):
         if active() and len(args) == 2 and not kwargs and _eligible(*args):
-            token = _CURRENT.set(_Search(*args))
+            work = _Search(*args)
+            token = _CURRENT.set(work)
             try:
+                if batch is True and parameter.find_roots is _FIND:
+                    return _gammapy_grid.scan(work, _SEARCH, *args)
                 return _SEARCH(*args)
             finally:
                 _CURRENT.reset(token)

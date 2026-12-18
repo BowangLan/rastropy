@@ -601,6 +601,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(asimov::asimov_counts, module)?)?;
+    module.add_function(wrap_pyfunction!(asimov::asimov_grid, module)?)?;
     module.add_function(wrap_pyfunction!(wcs_overlay::overlay_radians, module)?)?;
     module.add_function(wrap_pyfunction!(wcs_overlay::overlay_angles, module)?)?;
     module.add_function(wrap_pyfunction!(wstat::wstat_profile, module)?)?;
