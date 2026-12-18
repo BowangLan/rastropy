@@ -1,0 +1,47 @@
+"""Check the routes shown by the offline README example, including fallback."""
+
+import sys
+
+import astropy
+import erfa
+import numpy as np
+import pytest
+from astropy import stats
+from astropy.time import Time
+from astropy.wcs import WCS
+
+import rastropy as rt
+from examples.compare_methods import compare
+from rastropy import _native
+
+ROUTES = {
+    "corners": {"wcs.init"},
+    "flux": {"table.time_lookup"},
+    "julian_dates": {"time.input", "time.output"},
+    "jackknife": {"stats.jackknife_stats"},
+    "ordered_series": {"time.argsort"},
+    "shuffled_series": set(),
+}
+
+
+@pytest.mark.parametrize("backend", ["auto", "astropy"])
+def test_chart_examples(backend, monkeypatch):
+    monkeypatch.delenv("RASTROPY_DISABLE_ACCELERATION", raising=False)
+    original = WCS.__init__, Time.argsort, stats.jackknife_stats
+    with rt.use_backend(backend):
+        observed = {
+            name: {op for op, used, _ in calls if used == "rust"} for name, calls in compare()
+        }
+    assert (WCS.__init__, Time.argsort, stats.jackknife_stats) == original
+    assert list(observed) == list(ROUTES)
+    if backend == "astropy":
+        assert not any(observed.values())
+    elif (
+        sys.version_info[:2] == (3, 12)
+        and (astropy.__version__, np.__version__, erfa.__version__) == ("7.2.4", "2.5.5", "2.0.1.5")
+        and erfa.version.erfa_version == "2.0.1"
+        and _native.short_stack_fp_supported()
+    ):
+        assert observed == ROUTES
+    else:
+        assert not observed["shuffled_series"]

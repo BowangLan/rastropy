@@ -36,6 +36,15 @@ orders. Shuffling them makes Rastropy fall back to Astropy.
   <img src="assets/method-timings.svg" alt="Paired speedups over stock Astropy. TESS WCS 10.23×, Kepler indexed lookup 245.96×, NANOGrav date conversion 116.74×, SDSS jackknife mean 519.20×, ordered TimeSeries 5.45× and shuffled TimeSeries 1.00× with no clear gain.">
 </picture>
 
+Try all six rows on [small offline inputs](examples/compare_methods.py)
+from a clone with uv. This checks the selected outputs byte for byte
+and prints which operations used Rust on your machine. Timings in the
+chart use the larger samples shown above.
+
+```sh
+uv run --locked --python 3.12 python examples/compare_methods.py
+```
+
 <details>
 <summary>Which Rastropy scope runs each Astropy call in the chart?</summary>
 
