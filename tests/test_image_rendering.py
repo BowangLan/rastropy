@@ -314,3 +314,112 @@ def test_fused_invalid_native_bounds():
     lut = np.zeros((4, 32), np.uint8)
     for low, span in ((np.nan, 1), (1, np.inf), (0, -1), (0, 0), (0, 1e-101), (1e101, 1)):
         assert display._PAINT(x, lut, False, [low, span]) is None
+
+
+def test_colorizer_transition_and_reuse():
+    from matplotlib.colorizer import Colorizer
+
+    x = np.linspace(-3, 27, 4096).reshape(64, 64)
+
+    def run():
+        events = []
+        c = Colorizer(cmap="viridis")
+        c.callbacks.connect("changed", lambda: events.append((c.norm.vmin, c.norm.vmax)))
+        record = []
+        for i in range(5):
+            if i == 2:
+                c.set_clim(1, 4)
+                c.cmap = c.cmap.with_extremes(under="red")
+            if i == 3:
+                c.norm.clip = True
+            if i == 4:
+                c.norm.clip = False
+                c.cmap = "inferno"
+            record.append((observe(c.to_rgba, x), tuple(events), c.cmap._isinit))
+        return record
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", mpl.MatplotlibDeprecationWarning)
+        expected = run()
+        with rt.capture_dispatch() as calls, rt.accelerate_image_rendering(fused=True):
+            assert run() == expected
+    assert calls[("matplotlib.Colorizer.to_rgba", "rust", "float")] == 2
+
+
+def test_colorizer_fallbacks_and_failures():
+    c = _colorizer()
+    x = np.linspace(0, 1, 64 * 64).reshape(64, 64)
+    for a in (
+        x.T,
+        x[:63],
+        x[:, ::-1],
+        x.astype("f4"),
+        x.astype(">f8"),
+        np.ma.array(x, mask=(x > 0.5)),
+        np.ma.array(x, mask=False),
+        np.ones((64, 64, 4)),
+        np.zeros((64, 64, 2)),
+        np.ones((64, 64), dtype="i2"),
+        x.view(np.dtype(float, metadata={"key": "tag"})),
+    ):
+        assert not any("to_rgba" in k[0] for k in _compare_colors(c, a))
+    for kw in [dict(alpha=0.5), dict(alpha=[1, 2]), dict(norm=False), dict(unknown=None)]:
+        assert not any("to_rgba" in k[0] for k in _compare_colors(c, x, **kw))
+    for a, b in [(2.0, 1.0), (0.0, 0.0), (-1e150, 1e150), (0.0, 1e-101)]:
+        assert not any("to_rgba" in k[0] for k in _compare_colors(_colorizer(3, a, b), x))
+    for special in (np.inf, -np.inf, np.nan, np.nextafter(1e150, np.inf)):
+        x[0, 0] = special
+        assert not any("to_rgba" in k[0] for k in _compare_colors(c, x))
+    x.view("u8")[0, 0] = 0x7FF0000000000001
+    assert not any("to_rgba" in k[0] for k in _compare_colors(c, x))
+
+
+def test_colorizer_context_and_binding_guards(monkeypatch):
+    from matplotlib.colorizer import Colorizer
+
+    c = _colorizer()
+    x = np.zeros((64, 64))
+    original = Colorizer.to_rgba
+
+    def call():
+        with rt.capture_dispatch() as log:
+            c.to_rgba(x)
+        return log
+
+    with rt.accelerate_image_rendering():
+        assert Colorizer.to_rgba is original
+        assert call() == {("matplotlib.Colormap", "rust", "float"): 1}
+    with pytest.raises(RuntimeError, match="exit"):
+        with rt.accelerate_image_rendering(fused=True):
+            with rt.accelerate_image_rendering(fused=True):
+                assert call() == {("matplotlib.Colorizer.to_rgba", "rust", "float"): 1}
+            with ThreadPoolExecutor(1) as pool:
+                assert not pool.submit(copy_context().run, call).result()
+            with np.errstate(under="raise"):
+                assert not call()
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    mpl.colors.Normalize,
+                    "process_value",
+                    staticmethod(lambda x: (np.ma.asarray(x), True)),
+                )
+                with pytest.raises(TypeError):
+                    call()
+            raise RuntimeError("exit")
+    assert Colorizer.to_rgba is original
+    try:
+        with rt.accelerate_image_rendering(fused=True):
+            Colorizer.to_rgba = lambda self, x: 42
+        assert c.to_rgba(x) == 42
+    finally:
+        Colorizer.to_rgba = original
+
+
+def test_fused_reciprocal_rounding():
+    # A compiler or implementation using x * (1 / span) would choose the wrong bin.
+    a = np.arange(1, 256, dtype=np.float64) * 49 / 256
+    sample = a[(a / 49 * 256).astype(int) != (a * (1 / 49) * 256).astype(int)]
+    assert sample.size
+    assert _compare_colors(_colorizer(256, 0.0, 49.0), np.resize(sample, (64, 64))) == {
+        ("matplotlib.Colorizer.to_rgba", "rust", "float"): 1
+    }
