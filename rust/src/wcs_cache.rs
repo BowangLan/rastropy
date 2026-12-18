@@ -20,7 +20,7 @@ fn charge(key_len: usize, n: usize) -> usize {
     key_len + 2 * n * size_of::<f64>()
 }
 
-fn matrix<'a>(a: &'a PyReadonlyArray2<'_, f64>) -> PyResult<&'a [f64]> {
+pub(crate) fn matrix<'a>(a: &'a PyReadonlyArray2<'_, f64>) -> PyResult<&'a [f64]> {
     if !a.is_c_contiguous() || a.data().align_offset(std::mem::align_of::<f64>()) != 0 {
         return Err(PyValueError::new_err("expected aligned contiguous doubles"));
     }
@@ -30,7 +30,7 @@ fn matrix<'a>(a: &'a PyReadonlyArray2<'_, f64>) -> PyResult<&'a [f64]> {
     Ok(a.as_slice()?)
 }
 
-fn column<'a>(a: &'a PyReadonlyArray1<'_, f64>) -> PyResult<&'a [f64]> {
+pub(crate) fn column<'a>(a: &'a PyReadonlyArray1<'_, f64>) -> PyResult<&'a [f64]> {
     if !a.is_c_contiguous() || a.data().align_offset(std::mem::align_of::<f64>()) != 0 {
         return Err(PyValueError::new_err("expected aligned contiguous doubles"));
     }

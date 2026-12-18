@@ -498,7 +498,13 @@ def accelerate_gaussians(*, photutils=False):
 
 
 def accelerate_pixel_mappings(
-    *, reproject=False, max_bytes=0, max_entries=64, workers=None, interpolate=True
+    *,
+    reproject=False,
+    max_bytes=0,
+    max_entries=64,
+    workers=None,
+    interpolate=True,
+    bounded_roundtrip=False,
 ):
     """Project large, matching celestial frames in blocks with WCSLIB and Rust.
 
@@ -509,11 +515,21 @@ def accelerate_pixel_mappings(
     The default limits large grids to four workers and respects CPU affinity.
     With reproject=True, nearest and bilinear sampling of supported image
     planes also run in Rust. Set interpolate=False for mapping only.
+    With reproject=True, bounded_roundtrip=True permits a conservative
+    plane residual check on small TAN/SIN fields. Coordinates still use
+    the same WCSLIB forward path. Uncertain tiles use the full reverse
+    transform. See the numerical assumptions in development352/PROOF.md.
     """
     from .wcs._mapping import MappingScope
 
     return MappingScope(
-        reproject, max_bytes, max_entries, project=True, workers=workers, interpolate=interpolate
+        reproject,
+        max_bytes,
+        max_entries,
+        project=True,
+        workers=workers,
+        interpolate=interpolate,
+        bounded_roundtrip=bounded_roundtrip,
     )
 
 

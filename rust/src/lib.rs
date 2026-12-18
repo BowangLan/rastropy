@@ -114,6 +114,7 @@ mod wcs_cache;
 mod wcs_components;
 mod wcs_header;
 mod wcs_overlay;
+mod wcs_roundtrip;
 mod wcs_sample;
 mod wstat;
 
@@ -756,6 +757,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(wcs::tan_transform, module)?)?;
     module.add_class::<wcs_cache::WcsGridCache>()?;
     module.add_function(wrap_pyfunction!(geometry::wcs_frame_rows, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        wcs_roundtrip::wcs_roundtrip_close,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(wcs_sample::reproject_sample, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::sparse_radius_pairs, module)?)?;
     module.add_function(wrap_pyfunction!(sky_search::finite_sky_catalog, module)?)?;

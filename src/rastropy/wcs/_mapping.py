@@ -290,12 +290,24 @@ def _views(matrix, shape):
 
 class MappingScope:
     def __init__(
-        self, reproject, max_bytes, max_entries, *, project=False, workers=None, interpolate=False
+        self,
+        reproject,
+        max_bytes,
+        max_entries,
+        *,
+        project=False,
+        workers=None,
+        interpolate=False,
+        bounded_roundtrip=False,
     ):
         if type(reproject) is not bool:
             raise TypeError("reproject must be a bool")
         if type(interpolate) is not bool:
             raise TypeError("interpolate must be a bool")
+        if type(bounded_roundtrip) is not bool:
+            raise TypeError("bounded_roundtrip must be a bool")
+        self._bounded = project and reproject and bounded_roundtrip
+        self.bounded_pixels = 0
         self._interpolate = project and reproject and interpolate
         self.sampled = self.sample_fallbacks = 0
         self.grid_samples = 0
@@ -373,8 +385,12 @@ class MappingScope:
                         return _views(result, x.shape)
                     if self._grid is not None:
                         count = self._grid.partitions(xx.size, self._workers)
-                        result = self._grid.project(original, a, b, xx, yy, checked, count)
+                        bounded = [] if checked and self._bounded else None
+                        result = self._grid.project(original, a, b, xx, yy, checked, count, bounded)
                         if result is not None:
+                            if bounded:
+                                self.bounded_pixels += sum(bounded)
+                                record_dispatch(label, "rust", "bounded roundtrip")
                             self.projected += 1
                             self.parallel += int(count > 1)
                             self.max_partitions = max(self.max_partitions, count)

@@ -93,6 +93,7 @@ def native_cases():
     )
     ephemerides = _native.EphemerisCache()
     precession = _native.Pnm06aCache()
+    plane = (True, [1.0, 1.0], [-0.0003, 0.0, 0.0, 0.0003], [180.0, 30.0])
     grids = _native.WcsGridCache(65536, 4)
     grid_y, grid_x = np.indices((8, 8), dtype=np.float64)
     assert grids.store_columns(b"regular", grid_x.ravel(), grid_y.ravel(), np.ones((64, 2)))
@@ -429,6 +430,10 @@ def native_cases():
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
         (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
+        (
+            _native.wcs_roundtrip_close,
+            [x, x.copy(), np.column_stack((x, x)), plane, plane, np.eye(3).ravel().tolist()],
+        ),
         (
             _native.reproject_sample,
             [image.view(np.uint8), np.zeros((2, 256)), False, False, True],

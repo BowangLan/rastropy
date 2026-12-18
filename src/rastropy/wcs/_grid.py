@@ -1,5 +1,6 @@
 """First-pass mappings on complete, finite, undistorted celestial grids."""
 
+import math
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -19,6 +20,7 @@ _BLOCK = 32768
 _MIN = 65536
 _F64 = np.dtype("f8")
 _CONVERT = _native.wcs_frame_rows
+_CLOSE = getattr(_native, "wcs_roundtrip_close", None)
 _COPY = Wcsprm.__copy__
 _P2S = Wcsprm.p2s
 _BINDINGS = (
@@ -102,7 +104,51 @@ def _one(a, b, pixels, matrix, parallel):
     return out
 
 
-def _tiles(a, b, x, y, result, matrix, reverse, checked, parallel):
+def _description(w):
+    # _reuse._model has already set and admitted a simple zenithal WCS
+    # with default poles, no PV/PS keywords and no distortions.
+    p = w.wcs
+    cel = p.cel
+    prj = cel.prj
+    ra, dec = p.crval.tolist()
+    e = cel.euler
+    if (
+        prj.code not in ("TAN", "SIN")
+        or prj.x0 != 0
+        or prj.y0 != 0
+        or prj.r0 != 180.0 / math.pi
+        or (prj.code == "SIN" and prj.w[1] != 0)
+        or not (8 <= ra <= 352 and abs(dec) <= 55)
+        or not (
+            e[0] == ra
+            and e[1] == 90 - dec
+            and e[2] == 180
+            and abs(float(e[3]) - math.sin(math.radians(dec))) < 1e-14
+            and abs(float(e[4]) - math.cos(math.radians(dec))) < 1e-14
+        )
+    ):
+        return None
+    scales = _reuse._WCS_GET_CDELT(p).tolist()
+    pc = p.get_pc().tolist()
+    linear = [s * v for s, row in zip(scales, pc, strict=True) for v in row]
+    return prj.code == "TAN", p.crpix.tolist(), linear, [ra, dec]
+
+
+def _bound(a, b, reverse, counts):
+    if (
+        counts is None
+        or _CLOSE is None
+        or getattr(_native, "wcs_roundtrip_close", None) is not _CLOSE
+    ):
+        return None
+    first, second = _description(a), _description(b)
+    if first is None or second is None:
+        return None
+    rotation = reverse if reverse is not None else [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    return first, second, rotation, counts
+
+
+def _tiles(a, b, x, y, result, matrix, reverse, checked, parallel, bound=None):
     if parallel and not _reuse._FP():
         return False
     scratch = np.empty((_BLOCK, 2), dtype=_F64)
@@ -118,6 +164,11 @@ def _tiles(a, b, x, y, result, matrix, reverse, checked, parallel):
             return False
         result[start:end] = out
         if checked:
+            if bound is not None:
+                first, second, rotation, counts = bound
+                if _CLOSE(xx, yy, out, first, second, rotation):
+                    counts.append(xx.size)
+                    continue
             # Preserve the exact forward answer in result before WCSLIB can
             # change the low bits in out. The reference tests both axes.
             back = _one(b, a, out, reverse, parallel)
@@ -130,7 +181,7 @@ def _tiles(a, b, x, y, result, matrix, reverse, checked, parallel):
     return True
 
 
-def _parallel(a, b, x, y, result, matrix, reverse, checked, count):
+def _parallel(a, b, x, y, result, matrix, reverse, checked, count, *, bound=None):
     if Wcsprm.__copy__ is not _COPY or Wcsprm.p2s is not _P2S:
         return False
     try:
@@ -157,6 +208,7 @@ def _parallel(a, b, x, y, result, matrix, reverse, checked, count):
                         reverse,
                         checked,
                         True,
+                        bound,
                     )
                 )
             return all(job.result() for job in pending)
@@ -166,18 +218,20 @@ def _parallel(a, b, x, y, result, matrix, reverse, checked, count):
         return False
 
 
-def project(original, a, b, x, y, checked, count=1):
+def project(original, a, b, x, y, checked, count=1, bounded=None):
     """Called only after full WCS, coordinate, registry and FP admission."""
     n = x.size
     if n < _MIN:
         return None
     matrix = _rotation(a, b)
     reverse = _rotation(b, a) if checked else None
+    bound = _bound(a, b, reverse, bounded) if checked else None
     result = np.empty((n, 2), dtype=_F64)
     if count > 1:
-        if not _parallel(a, b, x, y, result, matrix, reverse, checked, count):
+        options = {} if bound is None else {"bound": bound}
+        if not _parallel(a, b, x, y, result, matrix, reverse, checked, count, **options):
             return None
-    elif not _tiles(a, b, x, y, result, matrix, reverse, checked, False):
+    elif not _tiles(a, b, x, y, result, matrix, reverse, checked, False, bound):
         return None
     # Exercise normal initialization of the high-level graph, frame and time
     # state. A disagreement at any sampled point rejects the complete grid.

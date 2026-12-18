@@ -1,0 +1,43 @@
+name: Reproject M17 with bounded celestial round trips
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/m17-roundtrip.yml']
+permissions:
+  contents: read
+jobs:
+  mosaic:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [super, large, medium]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare complete M17 reductions on a single CPU
+        run: bash docs/benchmarks/development352/measure.sh "${{ matrix.tier }}" "$RUNNER_TEMP/m17-roundtrip"
+      - name: Record SHA-256 and compressed measurement bytes
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/m17-roundtrip/run.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("RETURNMAP_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("RETURNMAP_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m17-roundtrip-${{ matrix.tier }}
+          path: ${{ runner.temp }}/m17-roundtrip/run.json
