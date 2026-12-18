@@ -63,8 +63,8 @@ def test_portable_comparisons():
     assert sum("table[positions]" in call for call in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
-    assert sum("accelerate_gammapy_fits(joint=True)" in call for call in examples) == 1
-    assert page.count(f"{REPORTS}/development333/REPORT.md") == 1
+    assert sum("accelerate_gammapy_fits(batch=True)" in call for call in examples) == 1
+    assert page.count(f"{REPORTS}/development337/REPORT.md") == 1
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -805,3 +805,55 @@ def test_sdss_gather_rejects_changed_evidence(damage):
         row["ns"]["selection"][0] = row["ns"]["positions"][0]
     with pytest.raises(ValueError):
         report.validate(0, data, report.previous.load()[0])
+
+
+def test_wstat_normalization_charts_keep_host_pairs_and_noisy_control():
+    folder = OUTPUT.parent / "benchmarks" / "development337"
+    page = (folder / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    data = page.split('<script id="measurements" type="application/json">')[1]
+    rows = json.loads(data.split("</script>")[0])
+    assert len(rows) == 7
+    clocks = []
+    for i in range(8):
+        doc = json.loads((folder / f"slot{i}.json").read_text())
+        visits = {r["role"]: r for r in doc["results"] if r["phase"] == "timed"}
+        assert len(visits) == 4
+        clocks.append(
+            [
+                [t[0] for t in visits[k]["times"]]
+                for k in ("stock", "control", "previous", "current")
+            ]
+        )
+    t = np.array(clocks)
+    assert t.shape == (8, 4, 109)
+    pairs = [t.sum(axis=2), t[:, :, 72] + t[:, :, 105], t[:, :, 72], t[:, :, 105]]
+    for n in (4, 32, 256):
+        doc = json.loads((folder / f"scale-{n}.json").read_text())
+        rounds = [{r["arm"]: r for r in group} for group in doc["rounds"][1:]]
+        assert len(rounds) == 8
+        pairs.append(np.array([[r[k]["ns"][0] for k in "ABCD"] for r in rounds]))
+    samples = np.random.default_rng(3172026).integers(8, size=(10000, 8))
+    for row, clocks in zip(rows, pairs, strict=True):
+        assert row["times"] == list(np.median(clocks, axis=0) / 1e9)
+        for label, a, b in (("control", 0, 1), ("stock", 0, 3), ("extra", 2, 3)):
+            r = clocks[:, a] / clocks[:, b]
+            bounds = np.percentile(np.median(r[samples], axis=1), [2.5, 97.5])
+            assert row[label] == [np.median(r), *bounds]
+        assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
+    assert not rows[5]["stable"] and rows[5]["decision"] == "Unstable"
+    assert rows[6]["incremental"] == "Inconclusive"
+    home = (OUTPUT.parent.parent / "README.md").read_text()
+    section = home.split("### Where did Gammapy save time?", 1)[1].split("\n### ", 1)[0]
+    for doc in (section, (folder / "README.md").read_text()):
+        assert "development337" in doc and "batch=True" in doc
+        for row in rows[:4]:
+            if row["stable"]:
+                assert f"{row['stock'][0]:.2f}×" in doc
+    for name, group in (("tutorial", rows[:4]), ("scans", rows[4:])):
+        for variant in ("", "-mobile"):
+            svg = ElementTree.parse(folder / (name + variant + ".svg"))
+            labels = [n.text for n in svg.iter("{http://www.w3.org/2000/svg}text")]
+            assert labels.count("Noisy repeat") == sum(not r["stable"] for r in group)
+            for r in group:
+                assert (f"{r['stock'][0]:.2f}×" in labels) == r["stable"]

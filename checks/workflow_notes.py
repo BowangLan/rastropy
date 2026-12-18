@@ -43,6 +43,7 @@ def links(tracked):
                 "development333",
                 "development335",
                 "development336",
+                "development337",
             )
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -382,6 +383,7 @@ def reports(tracked):
     check_crab_replay(tracked, edition["crab_grid"], project, 322, "grid_replay")
     check_crab_replay(tracked, edition["crab_flux"], project, 332, "flux_replay")
     check_crab_replay(tracked, edition["crab_joint"], project, 333, "joint_replay")
+    check_crab_replay(tracked, edition["crab_batch"], project, 337, "batch_replay")
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -972,17 +974,21 @@ def check_crab_replay(tracked, edition, project, study, key):
         check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
         check(record["info"]["job"] == replay["run"], "Crab job")
         rows = record["results"]
-        if study in (317, 320, 322, 332, 333):
+        if study in (317, 320, 322, 332, 333, 337):
             current = next(r for r in rows if r["phase"] == "timed" and r["role"] == "current")
             prefix = "gammapy.WStatFitStatistic.stat_sum_dataset|"
             for label, suffix in (("native", "rust|profile"), ("reference", "gammapy|reference")):
                 check(current["calls"][prefix + suffix] == replay[label][i] > 0, "WStat route")
-            if study in (322, 332, 333):
+            if study in (322, 332, 333, 337):
                 route = "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|grid"
                 calls = current["calls"][route]
                 check(calls == replay["grid"][i] > 3000, "sensitivity grid")
                 check(len(current["searches"]) == 41, "sensitivity search count")
-            if study == 333:
+            if study == 337:
+                total = current["calls"]["gammapy.Datasets.stat_sum|rust|shared norm"]
+                check(total == replay["batch"][i] > 0, "batched WStat")
+                check(4 * total <= replay["native"][i], "native observations")
+            if study in (333, 337):
                 for name, operation in (
                     ("joint", "WStatFitStatistic.stat_sum_dataset|rust"),
                     ("integrals", "MapEvaluator.compute_flux_spectral|reuse"),
@@ -990,7 +996,7 @@ def check_crab_replay(tracked, edition, project, study, key):
                 ):
                     count = current["calls"]["gammapy." + operation + "|joint spectrum"]
                     check(count == replay[name][i] > 0, "joint fit dispatch")
-            if study in (332, 333):
+            if study in (332, 333, 337):
                 for kind in ("chi2", "distrib", "profile"):
                     prefix = "gammapy.FluxPointsDataset.stat_array|"
                     check(
@@ -998,7 +1004,7 @@ def check_crab_replay(tracked, edition, project, study, key):
                         "flux trials",
                     )
                     check(current["calls"][prefix + "gammapy|" + kind] == 2, "flux first trials")
-            if study in (320, 322, 332, 333):
+            if study in (320, 322, 332, 333, 337):
                 prefix = "gammapy.Datasets.models|"
                 for label, suffix in (
                     ("shared", "rust|shared variance"),

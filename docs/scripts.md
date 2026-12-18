@@ -379,6 +379,35 @@ also enables flux points and batched sensitivity. See the [input and
 state assumptions](benchmarks/development333/PROOF.md) before using
 the scopes in your own analysis.
 
+## Scanning a shared source normalization
+
+Use Gammapy’s `Fit.stat_profile` when several ON/OFF spectra share one
+`ScaleSpectralModel`. Here `datasets` is a Gammapy `Datasets` containing
+the observations. Set up independent copies of your inputs to benchmark
+both versions from the same cache state.
+
+```python
+import numpy as np
+from gammapy.modeling import Fit
+import rastropy
+
+scale = datasets.models[0].spectral_model
+scale.norm.scan_values = np.linspace(0.45, 1.85, 25)
+with (
+    rastropy.accelerate_gammapy_covariance(shared_model=True),
+    rastropy.accelerate_gammapy_fits(batch=True),
+):
+    profile = Fit().stat_profile(datasets=datasets, parameter=scale.norm)
+```
+
+Remove the two scopes to run the original method. The first trial
+uses Gammapy. On eligible subsequent trials Rust combines observations
+at one normalization, applies each mask separately and sums in dataset
+order. The option also applies to SciPy confidence searches. Use one
+thread without callbacks and leave all inputs fixed during each call.
+See the [full conditions](benchmarks/development337/PROOF.md) and
+[measurements for 4, 32 and 256 spectra](benchmarks/development337/README.md).
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

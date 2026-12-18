@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · WStat profiles</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Crab flux points</b><nav aria-label="Workload"><button aria-pressed="true">Tutorial</button><button aria-pressed="false">Scan sizes</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Gammapy + Astropy</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · batched WStat</span></div>
+<section aria-live="polite"></section>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      99.636084492,
+      101.502749243,
+      10.864826762,
+      10.6015390515
+    ],
+    "control": [
+      1.0026507449875868,
+      0.9982396942434514,
+      1.0053654842888524
+    ],
+    "stable": true,
+    "stock": [
+      9.27312826315434,
+      9.172563334458802,
+      9.517598876833423
+    ],
+    "extra": [
+      1.028199758684487,
+      1.0243068568165457,
+      1.0389783624293951
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      92.1969509405,
+      93.9425759225,
+      6.702547067,
+      6.457429371
+    ],
+    "control": [
+      1.0015433027513228,
+      0.9982866956518816,
+      1.005743574426116
+    ],
+    "stable": true,
+    "stock": [
+      14.18762566989485,
+      13.944385265617639,
+      14.497859954168447
+    ],
+    "extra": [
+      1.0486195196841606,
+      1.035934448105777,
+      1.0616060290509122
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      58.2968791285,
+      59.4937925375,
+      4.1364833135,
+      3.9989817555
+    ],
+    "control": [
+      1.0033944006600146,
+      0.9978588645662638,
+      1.0051893187789305
+    ],
+    "stable": true,
+    "stock": [
+      14.39815265045078,
+      14.138599841116854,
+      14.743576888176726
+    ],
+    "extra": [
+      1.0412175553652923,
+      1.0327999800849916,
+      1.0513799648573747
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      33.900071812,
+      34.448783385,
+      2.5660637535,
+      2.4584476155
+    ],
+    "control": [
+      1.000482872959093,
+      0.9975753647213819,
+      1.0066958304045774
+    ],
+    "stable": true,
+    "stock": [
+      13.888960747030618,
+      13.493514711614797,
+      14.24936170724336
+    ],
+    "extra": [
+      1.0571910191765488,
+      1.0409924286895533,
+      1.0675554626574915
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.0986503935,
+      0.0984461545,
+      0.014756798,
+      0.0125653985
+    ],
+    "control": [
+      1.001442937476876,
+      1.0002973555810457,
+      1.0036603463433864
+    ],
+    "stable": true,
+    "stock": [
+      7.8896883496709584,
+      7.791086820008421,
+      7.990964379768347
+    ],
+    "extra": [
+      1.1786003351563883,
+      1.15444403629902,
+      1.1846845876218204
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.5001569445,
+      0.495809212,
+      0.0820572595,
+      0.0726454145
+    ],
+    "control": [
+      1.0092585546483472,
+      0.9985800598479497,
+      1.2959769251895488
+    ],
+    "stable": false,
+    "stock": [
+      6.954816087363895,
+      6.812257144101984,
+      8.961460440392356
+    ],
+    "extra": [
+      1.132318834974106,
+      1.1155479855798287,
+      1.1990389781237114
+    ],
+    "decision": "Unstable",
+    "incremental": "Unstable"
+  },
+  {
+    "times": [
+      2.6117402695,
+      2.6145740685,
+      0.4548462115,
+      0.6240299725
+    ],
+    "control": [
+      1.0030647530630632,
+      0.9930160089130177,
+      1.0243408678089663
+    ],
+    "stable": true,
+    "stock": [
+      4.743478820853185,
+      3.191290185328152,
+      6.524886196756098
+    ],
+    "extra": [
+      0.8389566247038751,
+      0.5200458610313168,
+      1.232152529286625
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · four observations"],
+  ["Both estimators", "Included in the full tutorial"],
+  ["Original bins", "27 bins · FluxPointsEstimator.run"],
+  ["Regrouped bins", "14 bins · FluxPointsEstimator.run"],
+  ["4 spectra", "Four H.E.S.S. observations"],
+  ["32 spectra", "Four responses repeated 8 times"],
+  ["256 spectra", "Four responses repeated 64 times"],
+];
+const views = document.querySelectorAll("nav");
+let scan = false, prior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const info = scan
+    ? "Each scan tests 25 normalizations. The larger cases repeat the four real responses. Eight matched rounds per size."
+    : "The two estimator calls are part of the full tutorial. Previous Rastropy processes each observation separately. The new option batches four at a time. Eight paired hosts.";
+  document.querySelector("footer").textContent = info + " Shorter bars are faster. Ratios show 95% bootstrap intervals.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(Boolean(i) === (j ? prior : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : "Gammapy + Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 4) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val.toFixed(3)} s</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) prior = Boolean(i);
+    else scan = Boolean(i);
+    show();
+  });
+}));
+show();
+</script></body></html>

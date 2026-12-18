@@ -346,6 +346,13 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
+The [Crab spectrum charts](benchmarks/development337/README.md)
+separate the full tutorial (9.27×) from the two flux estimators it
+contains (14.19× together). Both ratios compare all enabled scopes
+against Gammapy and Astropy. Batching alone measured 1.028× over
+the previous scopes for the tutorial. [Try a normalization scan](scripts.md#scanning-a-shared-source-normalization)
+or [inspect the trial audit](benchmarks/development337/PROOF.md).
+
 The [joint spectrum charts](benchmarks/development333/README.md)
 compare stock Gammapy with Astropy, the previous Rastropy scopes and
 the same scopes with `joint=True`. On eight hosts the full tutorial
