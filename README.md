@@ -8,9 +8,9 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 [Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 
-Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
+Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 49 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 55 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Search across all tabs by method,
 scope, survey or project. Select **Show time saved** to switch
 from speedup to the percentage of runtime saved. Open any row for the
@@ -110,7 +110,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.83×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -195,6 +195,32 @@ two numeric columns, NumPy and stock Astropy completed it in **0.402 s**.
 The SDSS job starts with quasar names in memory. Both versions selected
 the same 73,277 objects. Its interval of **98.66–101.17×** crosses 100×.
 See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs/benchmarks/development324/README.md).
+
+## How fast is cosmic-ray removal?
+
+The full 8.59-million-pixel frame took **14.51 s with CCDProc** and
+**2.58 s with Rastropy** on one CPU. Both runs started with the same
+Palomar image in memory and returned identical cleaned pixels and masks.
+
+```python
+import ccdproc
+import rastropy
+
+# ccd is an Astropy CCDData image in ADU. Settings are for this exposure.
+original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc():
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development325/palomar-mobile.svg">
+  <img src="docs/benchmarks/development325/palomar.svg" alt="CCDProc cosmic-ray cleaning with accelerate_ccdproc compared to stock on Palomar regions of 512 by 544, 1,536 by 1,568 and 4,128 by 2,080 pixels. Speedups in that order were 7.96×, 7.97× and 5.63×.">
+</picture>
+
+Rust computes 17 median filters per image. Astro-SCRAPPY still detects
+cosmic rays and repairs the affected pixels. The [full CCDProc guide](docs/benchmarks/development325/README.md)
+also includes calibration and uncertainty propagation. It took **90.47 ms
+with stock packages and 13.23 ms with Rastropy**, a **6.83×** speedup.
 
 ## How fast is a variability search?
 
@@ -637,15 +663,15 @@ spectra. [Evaluating a cubic on 4,057,462 solar samples](docs/benchmarks/develop
 ran 2.40× as fast as stock.
 
 For CCD images, [`rastropy.accelerate_ccdproc()`](docs/ccdproc-spatial.md)
-accelerates detector noise estimation, spatial medians and median-based
-cosmic-ray rejection.
+accelerates detector noise estimation, spatial medians and both
+cosmic-ray methods in the reduction guide.
 On large images with recurring detector levels the same scope can use
 [sliding histograms](docs/ccdproc-spatial.md#images-with-repeated-pixel-values).
 It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
-arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development313/README.md)
-ran 3.71× as fast as stock with both scopes. Opening both for just
+arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development325/README.md)
+ran 6.83× as fast as stock with both scopes. Opening both for just
 one noise estimate slowed the medium Palomar case. See the
 [paired timings](docs/benchmarks/development306/REPORT.md).
 

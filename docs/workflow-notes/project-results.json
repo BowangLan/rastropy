@@ -146,8 +146,8 @@
       "population_weight": null,
       "scientific_execution": "All 31 statements in the selected reduction guide executed with three seeded PCG64 generators and a restored legacy RNG. This excerpt does not include stacking.",
       "parity": "All 396 guide calls matched 62 observations and warnings on the timing host. Earlier stock observations vary between CPU profiles. Hidden state and arbitrary inputs remain unproved.",
-      "native_dispatch": "One noise plane, one general rank filter, one residual mask and all eight uncertainty operations in Rust per guide run. The previous build delegated three uncertainty operations with missing errors.",
-      "end_to_end_speed": "The complete guide ran 3.707× as fast as stock in 32 rounds with a stable control. Its 1.013× ratio against the previous build was inside the 5% threshold. Below 100×.",
+      "native_dispatch": "Five separable medians, one noise plane, one general rank filter, one residual mask and all eight uncertainty operations ran in Rust per guide replay.",
+      "end_to_end_speed": "The complete guide ran 6.830× as fast as stock over 32 rounds. Enabling separable median filters gave a further 1.682× over the same build with those filters disabled. Below 100×.",
       "qualified_100x_vote": false,
       "historical_208": {
         "scientific_execution": "selected_original31_completed_with_declared_entropy_policies208",
@@ -303,6 +303,38 @@
             "ratio": 1.0015768293076475,
             "low": 1.0006373098463817,
             "high": 1.004655695039389,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
+      },
+      "lacosmic": {
+        "measurements": "docs/benchmarks/development325/guide.json",
+        "timed_commit": "7990da00c3be15cd492e49e4af073ffe4e71ab63",
+        "rounds": 32,
+        "median_seconds": {
+          "stock": 0.09046602916666667,
+          "control": 0.09042041166666667,
+          "previous": 0.022304195166666665,
+          "current": 0.013229956166666668
+        },
+        "ratios": [
+          {
+            "ratio": 6.829705977883641,
+            "low": 6.781701257545904,
+            "high": 6.875453798126175,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.6820321363288557,
+            "low": 1.6672427491158546,
+            "high": 1.693366468864961,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0003043261020876,
+            "low": 0.9978475551711984,
+            "high": 1.0014164869005575,
             "decision": "Stable"
           }
         ],

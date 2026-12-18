@@ -14,6 +14,7 @@ from scripts.benchmark_charts import (
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
+from scripts.ccd_charts import rows as ccd_measurements
 from scripts.position_charts import CALL, STAGES, sdss_row
 from scripts.position_charts import rows as position_measurements
 from scripts.scatter_charts import rows as scatter_measurements
@@ -39,6 +40,11 @@ FILE_NOTES = {
     "survey": "Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.",
 }
 DETAILS = {
+    "ccdproc": (
+        "Run all 31 guide statements with accelerate_ccdproc() and accelerate_uncertainties(). "
+        "Enabling the separable median filters gave a further 1.68× over the same build "
+        "with lacosmic=False."
+    ),
     "Gammapy": (
         "Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. "
         "The complete setup includes shared model covariance and WStat fitting."
@@ -209,6 +215,25 @@ def position_rows():
     yield item(name, detail, m, details(note, m), 324)
 
 
+def ccd_rows():
+    for case in ("clean", "filter7"):
+        method = case == "clean"
+        note = (
+            "Clean the Palomar CCDData and return its cosmic-ray mask. Includes all four "
+            "iterations and 17 Rust filters."
+            if method
+            else "One internal Astro-SCRAPPY filter on a prepared Palomar electron plane. "
+            "The full cleaning call also detects cosmic rays, grows the mask and repairs pixels."
+        )
+        for label, detail, m in ccd_measurements(case):
+            info = (
+                f"<p>{note} Each measurement includes scope entry and exit. "
+                f"With lacosmic=False the same build took {m['previous']:,.3f} ms. "
+                f"{m['rounds']} paired rounds.</p>"
+            )
+            yield item(label, detail, m, info, 325, method=method)
+
+
 def panel(key, heading, hint, rows):
     footer = "Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals."
     if key == "projects":
@@ -261,6 +286,13 @@ def render():
             "The first three rows time SkyCoord on ZTF lists. The next three include file I/O "
             "and a Galactic transform. The SDSS selection starts with names in memory.",
             position_rows(),
+        ),
+        panel(
+            "ccd",
+            "CCDProc and Astro-SCRAPPY",
+            "The first three rows measure cosmic-ray cleaning. The last three isolate one "
+            "filter on the same Palomar images. Open a row for the comparison with filters off.",
+            ccd_rows(),
         ),
     ]
     return TEMPLATE.read_text().replace("<!-- comparisons -->", "\n".join(panels))

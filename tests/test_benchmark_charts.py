@@ -1,5 +1,6 @@
 """Measurement checks for the README and local charts, independent of machine speed."""
 
+import json
 import re
 from collections import Counter
 from copy import deepcopy
@@ -20,9 +21,9 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 49
-    assert page.count('<strong data-saved="') == 49 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 6
+    assert page.count("<details>") == 55
+    assert page.count('<strong data-saved="') == 55 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 7
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
@@ -31,12 +32,14 @@ def test_portable_comparisons():
         ("bootstrap", 12),
         ("scatter", 10),
         ("positions", 7),
+        ("ccd", 6),
     ):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 25
+    assert len(examples) == 28
+    assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
     assert sum("accelerate_tables(aggregate=True)" in call for call in examples) == 3
     assert sum("aggregate_downsample(" in call for call in examples) == 4
@@ -48,10 +51,11 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 49
+    assert len(reports) == 55
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
     assert reports.count(f"{REPORTS}/development324/REPORT.md") == 7
+    assert reports.count(f"{REPORTS}/development325/REPORT.md") == 7
     for url in reports:
         assert url.startswith(REPORTS + "/")
         assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
@@ -113,6 +117,28 @@ def test_noisy_position_control_keeps_raw_times_without_speedups(monkeypatch):
         assert "Noisy repeat" in row and "Speedup withheld" in row
         assert "Previous / current" not in row and "data-saved" not in row
         assert " ms" in row
+
+
+@pytest.mark.parametrize("case", ["clean", "filter7"])
+def test_detector_chart_requires_routes_batches_and_controls(case):
+    from scripts.ccd_charts import HERE, measure
+
+    doc = json.loads((HERE / "medium.json").read_bytes())
+    result = measure(doc, case)
+    assert result["stable"] and result["scope"] == "accelerate_ccdproc"
+    for sample in doc["samples"]:
+        for key in ("stock", "control"):
+            for entry in sample["arms"][key][case]:
+                entry["wall"] = 100 if key == "stock" else 200
+    result = measure(doc, case)
+    assert result["ratio"] is None and result["note"] == "Noisy repeat"
+    batch = doc["samples"][0]["arms"]["current"][case]
+    batch[-1]["route"] = 0
+    with pytest.raises(ValueError, match="dispatch"):
+        measure(doc, case)
+    batch.pop()
+    with pytest.raises(ValueError, match="batch"):
+        measure(doc, case)
 
 
 def record():

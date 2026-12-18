@@ -1,9 +1,39 @@
 # CCDProc detector noise, spatial medians and cosmic-ray cleaning
 
 The [CCDProc reduction guide](https://ccdproc.readthedocs.io/en/latest/reduction_toolbox.html)
-uses two different approaches to reject cosmic rays. Rastropy accelerates the
-median method. L.A.Cosmic still uses Astro-SCRAPPY. Both run in the
-[guide benchmark](benchmarks/development267/README.md).
+uses two methods to reject cosmic rays. Rastropy accelerates the spatial
+median in `cosmicray_median` and the separable medians inside Astro-SCRAPPY
+in `cosmicray_lacosmic`. The [guide replay](benchmarks/development325/README.md)
+includes both.
+
+## L.A.Cosmic
+
+```python
+import ccdproc
+import rastropy
+
+# ccd is an Astropy CCDData image in ADU.
+with rastropy.accelerate_ccdproc() as run:
+    result = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+print(run.separable_medians)
+```
+
+The scope temporarily replaces three internal filter bindings in the
+pinned Astro-SCRAPPY 1.3.0 detector. Earlier imports of the public
+detector and CCDProc function still work. The public filter utilities
+keep their original bindings. Set `lacosmic=False` to skip these hooks.
+The scope uses the same ownership and restoration rules as the other
+CCDProc methods. A foreign replacement is retained and reported on exit.
+
+The verified [consumer lock](benchmarks/development267/consumer/uv.lock)
+uses CPython 3.12 on x86-64 Linux, CCDProc 2.5.1, Astropy 7.2.4, NumPy
+2.5.5 and SciPy 1.18.1. The adapter checks both Astro-SCRAPPY extension
+hashes. It accepts native aligned contiguous float32 planes of 256
+through 16,777,216 pixels, at most 65,536 columns, with both dimensions
+at least the filter width. An exceptional pixel, subnormal or negative
+zero sends the whole filter invocation to the original utility. This
+rule applies to intermediate planes. Input CCDData can have a different
+dtype. See [assumptions and validation](benchmarks/development325/PROOF.md).
 
 ## Estimating detector noise
 

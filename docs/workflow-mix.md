@@ -337,6 +337,14 @@ The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
 the same sources, data cuts and one-way selection. It separately checks
 cached and uncached matching and has the same zero additional weight.
 
+The [CCDProc cosmic-ray study](benchmarks/development325/README.md)
+replays all 31 statements with the same observer. All 62 recorded
+outputs matched within the host. Across 32 rounds, the full guide
+reached 6.830× (6.782–6.875) against stock and 1.682× (1.667–1.693)
+against the same build with separable median acceleration disabled.
+The guide retains its single project slot below 100×. The Palomar
+operations give separate results on the same exposure at three sizes.
+
 The [CCDProc missing error study](benchmarks/development313/README.md)
 repeated all 31 guide statements in 32 paired rounds. The ratio was
 3.707× (3.684–3.716) against stock and 1.013× (1.011–1.016) against

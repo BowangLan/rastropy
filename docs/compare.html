@@ -115,6 +115,7 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
 <button aria-pressed="false" aria-controls="positions">Sky positions</button>
+<button aria-pressed="false" aria-controls="ccd">CCD images</button>
 </nav>
 <div class="controls">
   <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
@@ -370,18 +371,18 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>ccdproc</b><small>Detector calibration</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:26.98881%"></span></span>
+<span class="line fast"><span style="width:14.62423%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>90.26 ms</span>
-<span class="fast"><span class="sr">Rastropy </span>24.36 ms</span>
+<span class="stock"><span class="sr">Original </span>90.47 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>13.23 ms</span>
 </span>
-<span class="gain"><strong data-saved="73.0%">3.71×</strong><small><span data-saved="72.9% to 73.1%">3.68–3.72×</span></small></span>
+<span class="gain"><strong data-saved="85.4%">6.83×</strong><small><span data-saved="85.3% to 85.5%">6.78–6.88×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p> 32 paired rounds. Original / repeat 1.002× [1.001, 1.005].</p>
-<small>Paired speedup 3.707× · 95% interval [3.684, 3.716] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development313/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>Run all 31 guide statements with accelerate_ccdproc() and accelerate_uncertainties(). Enabling the separable median filters gave a further 1.68× over the same build with lacosmic=False. 32 paired rounds. Original / repeat 1.000× [0.998, 1.001].</p>
+<small>Paired speedup 6.830× · 95% interval [6.782, 6.875] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -1145,6 +1146,132 @@ with rastropy.accelerate_angle_parsing():
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
+<div id="ccd">
+<p class="hint">The first three rows measure cosmic-ray cleaning. The last three isolate one filter on the same Palomar images. Open a row for the comparison with filters off.</p>
+<div class="cols"><span>CCDProc and Astro-SCRAPPY</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:12.54079%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>401.792 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>50.388 ms</span>
+</span>
+<span class="gain"><strong data-saved="87.4%">7.96×</strong><small><span data-saved="87.4% to 87.5%">7.94–8.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Clean the Palomar CCDData and return its cosmic-ray mask. Includes all four iterations and 17 Rust filters. Each measurement includes scope entry and exit. With lacosmic=False the same build took 403.115 ms. 16 paired rounds.</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc():
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 7.961× · 95% interval [7.939, 8.011] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:12.58219%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,039.492 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>382.435 ms</span>
+</span>
+<span class="gain"><strong data-saved="87.4%">7.97×</strong><small><span data-saved="87.4% to 87.5%">7.92–8.02×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Clean the Palomar CCDData and return its cosmic-ray mask. Includes all four iterations and 17 Rust filters. Each measurement includes scope entry and exit. With lacosmic=False the same build took 3,023.000 ms. 12 paired rounds.</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc():
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 7.966× · 95% interval [7.918, 8.025] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>cosmicray_lacosmic</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.78005%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.509 s</span>
+<span class="fast"><span class="sr">Rastropy </span>2.580 s</span>
+</span>
+<span class="gain"><strong data-saved="82.2%">5.63×</strong><small><span data-saved="82.1% to 82.3%">5.60–5.66×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Clean the Palomar CCDData and return its cosmic-ray mask. Includes all four iterations and 17 Rust filters. Each measurement includes scope entry and exit. With lacosmic=False the same build took 14,485.658 ms. 8 paired rounds.</p><pre><code>original = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)
+with rastropy.accelerate_ccdproc():
+    accelerated = ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)</code></pre>
+<small>Paired speedup 5.630× · 95% interval [5.596, 5.656] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Internal median · 7 pixels</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:6.38510%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.620 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.317 ms</span>
+</span>
+<span class="gain"><strong data-saved="93.6%">15.67×</strong><small><span data-saved="93.6% to 93.7%">15.58–15.76×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>One internal Astro-SCRAPPY filter on a prepared Palomar electron plane. The full cleaning call also detects cosmic rays, grows the mask and repairs pixels. Each measurement includes scope entry and exit. With lacosmic=False the same build took 21.603 ms. 16 paired rounds.</p>
+<small>Paired speedup 15.666× · 95% interval [15.578, 15.759] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Internal median · 7 pixels</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.10748%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>154.215 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.250 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.9%">47.26×</strong><small><span data-saved="97.9% to 97.9%">46.81–47.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>One internal Astro-SCRAPPY filter on a prepared Palomar electron plane. The full cleaning call also detects cosmic rays, grows the mask and repairs pixels. Each measurement includes scope entry and exit. With lacosmic=False the same build took 153.655 ms. 12 paired rounds.</p>
+<small>Paired speedup 47.259× · 95% interval [46.808, 47.463] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Internal median · 7 pixels</b><small class="scope">accelerate_ccdproc()</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.64046%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>704.112 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>18.592 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.4%">37.77×</strong><small><span data-saved="97.3% to 97.4%">37.62–38.06×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>One internal Astro-SCRAPPY filter on a prepared Palomar electron plane. The full cleaning call also detects cosmic rays, grows the mask and repairs pixels. Each measurement includes scope entry and exit. With lacosmic=False the same build took 703.707 ms. 8 paired rounds.</p>
+<small>Paired speedup 37.766× · 95% interval [37.623, 38.057] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
 </main>
 <script>
 const nav = document.querySelector("nav");
@@ -1183,7 +1310,8 @@ function filter() {
   statusLine.textContent = looking ?
     (count ? count + (count === 1 ? " match" : " matches") : "No matches. Try a different name.") : "";
   document.getElementById("ref").textContent =
-    document.getElementById("projects").hidden ? "Astropy" : "Original";
+    document.getElementById("projects").hidden && document.getElementById("ccd").hidden
+      ? "Astropy" : "Original";
 }
 function select(button) {
   active = button;

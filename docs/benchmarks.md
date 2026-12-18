@@ -401,6 +401,13 @@ memory layout and fidelity limits.
 
 ## Spatial medians and cosmic rays
 
+The [L.A.Cosmic comparison](benchmarks/development325/README.md) separates
+the full CCDProc guide, the public cleaning call and one internal median.
+All three Palomar sizes use the same pinned exposure. The [report](benchmarks/development325/REPORT.md)
+includes the same Rust build with its new filters switched off. Check
+the [parity argument](benchmarks/development325/PROOF.md) for the exact
+border rule and exclusions.
+
 The [detector noise comparison](benchmarks/development306/README.md)
 uses two stock workers and release builds before and after adding Rust
 noise estimation and mask growth. It covers the complete CCDProc guide
