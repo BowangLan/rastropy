@@ -25,6 +25,10 @@ button{font:inherit;font-size:13px;cursor:pointer;padding:6px 12px;border-radius
 button[aria-pressed=true]{font-weight:600;background:var(--card,light-dark(white,#3a465a));border-color:var(--rule);color:var(--ink)}
 summary:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .legend{font-weight:600;font-size:13px;gap:17px}
+.controls{display:flex;align-items:center;gap:9px 18px;justify-content:space-between;flex-wrap:wrap}
+.controls label{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.controls input{accent-color:var(--rust);margin:0}
+#explain{font-size:12px;color:var(--quiet);margin:0 0 8px}
 .legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:currentColor;margin-right:6px;vertical-align:-1px}
 .stock{color:var(--original)}
 .fast{color:var(--rust)}
@@ -70,9 +74,10 @@ header{margin-bottom:9px}
 footer{padding-top:8px}
 pre{white-space:pre-wrap;margin:8px 0;line-height:1.4}
 a{color:var(--original)}
-[hidden]{display:none}
+[hidden],.controls label[hidden]{display:none}
 @media(max-width:634px){
   header{gap:8px}
+  .controls{width:100%}
   button{padding:5px 6px;font-size:12px}
   .legend{font-size:12px}
   .cols{padding-bottom:5px}
@@ -94,8 +99,12 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="projects">Projects</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 </nav>
-<div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
+<div class="controls">
+  <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
+  <label hidden><input type="checkbox" id="saved" aria-describedby="explain">Show time saved</label>
+</div>
 </header>
+<p id="explain" hidden>Time saved uses the paired speedup. For example, 4× saves 75% of the original runtime. Negative values mean extra time.</p>
 <!-- comparisons -->
 </main>
 <script>
@@ -112,6 +121,18 @@ function select(button) {
 for (const button of buttons) button.addEventListener("click", () => select(button));
 select(buttons[0]);
 nav.hidden = false;
+const saved = document.getElementById("saved");
+const metrics = document.querySelectorAll("[data-saved]");
+for (const cell of metrics) cell.dataset.speed = cell.textContent;
+function updateMetric() {
+  document.getElementById("explain").hidden = !saved.checked;
+  for (const cell of metrics) {
+    cell.textContent = saved.checked ? cell.dataset.saved : cell.dataset.speed;
+  }
+}
+saved.addEventListener("change", updateMetric);
+updateMetric();
+saved.parentElement.hidden = false;
 </script>
 </body>
 </html>

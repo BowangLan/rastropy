@@ -13,7 +13,7 @@ import pytest
 from examples.benchmark_methods import ARMS, comparison, schedule, visit
 from examples.compare_methods import Example
 from scripts.benchmark_charts import chart, summarize, verify_method
-from scripts.compare_benchmarks import OUTPUT, REPORTS, item, render
+from scripts.compare_benchmarks import OUTPUT, REPORTS, item, render, saved
 
 
 def test_portable_comparisons():
@@ -21,6 +21,8 @@ def test_portable_comparisons():
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
     assert page.count("<details>") == 32
+    assert page.count('<strong data-saved="') == 31
+    assert page.count('data-saved="Time saved"') == 4
     for pane, count in (("methods", 6), ("files", 4), ("projects", 10), ("bootstrap", 12)):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
@@ -42,6 +44,18 @@ def test_portable_comparisons():
     assert "Astropy sort" in page and "Corrected" in page and "Partial" in page
 
 
+def test_time_saved_uses_the_paired_ratio_and_preserves_notes():
+    metrics = dict(stock=20, scoped=6, stable=True, ratio=4, low=2, high=5)
+    html = item("sample", "demo", metrics, "", 320)
+    assert '<strong data-saved="75.0%">4.00×</strong>' in html
+    assert 'data-saved="50.0% to 80.0%"' in html
+    metrics["note"] = "Partial"
+    assert "<small>Partial</small>" in item("sample", "demo", metrics, "", 320)
+    assert saved(1.0) == saved(0.99999) == "0.0%"
+    assert saved(0.8) == "-25.0%"
+    assert saved(10000) == ">99.9%"
+
+
 def test_portable_comparison_rejects_unstable_control():
     with pytest.raises(ValueError, match="unstable"):
         item("case", "size", {"stable": False}, "", 0)
@@ -57,6 +71,7 @@ def test_bootstrap_chart_keeps_times_and_withholds_unstable_speedup():
     html = item("median", m["detail"], m, "example", 319)
     assert "Noisy repeat" in html and "Paired speedup" not in html
     assert "<strong>—</strong>" in html
+    assert "data-saved" not in html
     assert all(f"{m[k]:.3f} ms" in html for k in ("stock", "scoped"))
 
 

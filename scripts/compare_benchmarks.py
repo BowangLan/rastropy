@@ -43,6 +43,14 @@ DETAILS = {
 NOTES = {"Astroplan": "Corrected", "spectral-cube": "Partial"}
 
 
+def saved(ratio):
+    """Convert the paired ratio to the fraction of original time avoided."""
+    value = 100 * (1 - 1 / ratio)
+    if value >= 99.95:
+        return ">99.9%"
+    return f"{value:z.1f}%"
+
+
 def item(name, detail, m, extra, study, *, method=False):
     """One independent linear scale per pair. Keep both numbers readable without color."""
     if not m["stable"] and ("ratio" not in m or m["ratio"] is not None):
@@ -65,12 +73,16 @@ def item(name, detail, m, extra, study, *, method=False):
     else:
         first, second = (elapsed(m, arm) for arm in ("stock", "scoped"))
     low, high = m["low"], m["high"]
-    remark = m.get("note") or NOTES.get(name) or f"{low:.2f}–{high:.2f}×"
+    remark = m.get("note") or NOTES.get(name)
     if m["stable"]:
-        gain = f"{m['ratio']:.2f}×"
+        gain = f'<strong data-saved="{escape(saved(m["ratio"]))}">{m["ratio"]:.2f}×</strong>'
+        if not remark:
+            limits = escape(f"{saved(low)} to {saved(high)}")
+            remark = f'<span data-saved="{limits}">{low:.2f}–{high:.2f}×</span>'
         estimate = f"Paired speedup {m['ratio']:.3f}× · 95% interval [{low:.3f}, {high:.3f}]"
     else:
-        gain = "—"
+        gain = "<strong>—</strong>"
+        remark = remark or "Noisy repeat"
         estimate = "Speedup withheld because the two original runs disagreed"
     return f"""<details>
 <summary>
@@ -83,7 +95,7 @@ def item(name, detail, m, extra, study, *, method=False):
 <span class="stock"><span class="sr">Original </span>{first}</span>
 <span class="fast"><span class="sr">Rastropy </span>{second}</span>
 </span>
-<span class="gain"><strong>{gain}</strong><small>{remark}</small></span>
+<span class="gain">{gain}<small>{remark}</small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section>{extra}
@@ -139,7 +151,8 @@ def panel(key, heading, hint, rows):
     items = "\n".join(rows)
     return f"""<div id="{key}">
 <p class="hint">{hint}</p>
-<div class="cols"><span>{heading}</span><span>Median elapsed time</span><span>Speedup</span></div>
+<div class="cols"><span>{heading}</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
 {items}
 <footer>{footer}</footer>
 </div>"""

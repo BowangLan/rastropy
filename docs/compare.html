@@ -25,6 +25,10 @@ button{font:inherit;font-size:13px;cursor:pointer;padding:6px 12px;border-radius
 button[aria-pressed=true]{font-weight:600;background:var(--card,light-dark(white,#3a465a));border-color:var(--rule);color:var(--ink)}
 summary:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .legend{font-weight:600;font-size:13px;gap:17px}
+.controls{display:flex;align-items:center;gap:9px 18px;justify-content:space-between;flex-wrap:wrap}
+.controls label{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.controls input{accent-color:var(--rust);margin:0}
+#explain{font-size:12px;color:var(--quiet);margin:0 0 8px}
 .legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:currentColor;margin-right:6px;vertical-align:-1px}
 .stock{color:var(--original)}
 .fast{color:var(--rust)}
@@ -70,9 +74,10 @@ header{margin-bottom:9px}
 footer{padding-top:8px}
 pre{white-space:pre-wrap;margin:8px 0;line-height:1.4}
 a{color:var(--original)}
-[hidden]{display:none}
+[hidden],.controls label[hidden]{display:none}
 @media(max-width:634px){
   header{gap:8px}
+  .controls{width:100%}
   button{padding:5px 6px;font-size:12px}
   .legend{font-size:12px}
   .cols{padding-bottom:5px}
@@ -94,11 +99,16 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="projects">Projects</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 </nav>
-<div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
+<div class="controls">
+  <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
+  <label hidden><input type="checkbox" id="saved" aria-describedby="explain">Show time saved</label>
+</div>
 </header>
+<p id="explain" hidden>Time saved uses the paired speedup. For example, 4× saves 75% of the original runtime. Negative values mean extra time.</p>
 <div id="methods">
 <p class="hint">The lower bar uses the scope shown under each call. Open a row for Python code.</p>
-<div class="cols"><span>Astropy call</span><span>Median elapsed time</span><span>Speedup</span></div>
+<div class="cols"><span>Astropy call</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
 <span class="label"><b>WCS(header)</b><small class="scope">accelerate_wcs_headers()</small><small>TESS · TAN-SIP image header</small></span>
@@ -110,7 +120,7 @@ a{color:var(--original)}
 <span class="stock"><span class="sr">Original </span>8.286 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>0.807 ms</span>
 </span>
-<span class="gain"><strong>10.23×</strong><small>10.06–10.31×</small></span>
+<span class="gain"><strong data-saved="90.2%">10.23×</strong><small><span data-saved="90.1% to 90.3%">10.06–10.31×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust prepares the FITS cards and SIP coefficients. Astropy builds the projection.</p><pre><code>original = WCS(header)
@@ -131,7 +141,7 @@ with rastropy.accelerate_wcs_headers():
 <span class="stock"><span class="sr">Original </span>2,615.776 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>10.636 ms</span>
 </span>
-<span class="gain"><strong>245.96×</strong><small>231.24–273.55×</small></span>
+<span class="gain"><strong data-saved="99.6%">245.96×</strong><small><span data-saved="99.6% to 99.6%">231.24–273.55×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust finds times in a prepared index. Astropy selects and returns the rows.</p><pre><code>original = series.loc[keys]
@@ -152,7 +162,7 @@ with rastropy.accelerate_index_lookup():
 <span class="stock"><span class="sr">Original </span>2,976.780 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>25.522 ms</span>
 </span>
-<span class="gain"><strong>116.74×</strong><small>115.24–117.97×</small></span>
+<span class="gain"><strong data-saved="99.1%">116.74×</strong><small><span data-saved="99.1% to 99.2%">115.24–117.97×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust parses decimal MJD text and formats Julian dates in memory.</p><pre><code>original = Time(dates, format=&quot;mjd&quot;, scale=&quot;utc&quot;).to_value(&quot;jd&quot;, subfmt=&quot;bytes&quot;)
@@ -173,7 +183,7 @@ with rastropy.accelerate_time_scales():
 <span class="stock"><span class="sr">Original </span>123.846 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>0.238 ms</span>
 </span>
-<span class="gain"><strong>519.20×</strong><small>513.38–538.66×</small></span>
+<span class="gain"><strong data-saved="99.8%">519.20×</strong><small><span data-saved="99.8% to 99.8%">513.38–538.66×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust computes leave-one-out means without constructing each omitted sample.</p><pre><code>original = stats.jackknife_stats(x, np.mean)
@@ -194,7 +204,7 @@ with rastropy.accelerate_jackknife():
 <span class="stock"><span class="sr">Original </span>126.797 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>23.312 ms</span>
 </span>
-<span class="gain"><strong>5.45×</strong><small>5.41–5.46×</small></span>
+<span class="gain"><strong data-saved="81.6%">5.45×</strong><small><span data-saved="81.5% to 81.7%">5.41–5.46×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust checks that the times are ordered so Astropy can skip sorting.</p><pre><code>original = TimeSeries(time=t)
@@ -215,7 +225,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>183.858 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>184.066 ms</span>
 </span>
-<span class="gain"><strong>1.00×</strong><small>Astropy sort</small></span>
+<span class="gain"><strong data-saved="-0.1%">1.00×</strong><small>Astropy sort</small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>The same dates are shuffled. Astropy sorts them and the interval includes 1×.</p><pre><code>original = TimeSeries(time=t)
@@ -229,7 +239,8 @@ with rastropy.accelerate_time_order():
 </div>
 <div id="files">
 <p class="hint">These jobs include local file input and output. Open a row for the measured steps.</p>
-<div class="cols"><span>File-based job</span><span>Median elapsed time</span><span>Speedup</span></div>
+<div class="cols"><span>File-based job</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
 <span class="label"><b>TESS sky footprints</b><small class="scope">accelerate_wcs_headers()</small><small>10 FITS images → 80 sky corners</small></span>
@@ -241,7 +252,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>164.655 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>60.184 ms</span>
 </span>
-<span class="gain"><strong>2.73×</strong><small>2.73–2.75×</small></span>
+<span class="gain"><strong data-saved="63.4%">2.73×</strong><small><span data-saved="63.3% to 63.6%">2.73–2.75×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.</p>
@@ -260,7 +271,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>1,955.276 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>98.983 ms</span>
 </span>
-<span class="gain"><strong>19.73×</strong><small>19.21–20.24×</small></span>
+<span class="gain"><strong data-saved="94.9%">19.73×</strong><small><span data-saved="94.8% to 95.1%">19.21–20.24×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.</p>
@@ -279,7 +290,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>3,663.042 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>66.551 ms</span>
 </span>
-<span class="gain"><strong>55.00×</strong><small>54.70–55.40×</small></span>
+<span class="gain"><strong data-saved="98.2%">55.00×</strong><small><span data-saved="98.2% to 98.2%">54.70–55.40×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read and convert decimal timestamps from the NANOGrav sample and write ASCII.</p>
@@ -298,7 +309,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>20.289 s</span>
 <span class="fast"><span class="sr">Rastropy </span>0.475 s</span>
 </span>
-<span class="gain"><strong>42.75×</strong><small>41.84–43.32×</small></span>
+<span class="gain"><strong data-saved="97.7%">42.75×</strong><small><span data-saved="97.6% to 97.7%">41.84–43.32×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.</p>
@@ -310,7 +321,8 @@ with rastropy.accelerate_time_order():
 </div>
 <div id="projects">
 <p class="hint">Original uses the unmodified packages. Rastropy can accelerate Astropy or its caller.</p>
-<div class="cols"><span>Astronomy project</span><span>Median elapsed time</span><span>Speedup</span></div>
+<div class="cols"><span>Astronomy project</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
 <span class="label"><b>lenstronomy</b><small>Three-lens cosmology</small></span>
@@ -322,7 +334,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>182.19 s</span>
 <span class="fast"><span class="sr">Rastropy </span>1.75 s</span>
 </span>
-<span class="gain"><strong>104.28×</strong><small>103.10–105.08×</small></span>
+<span class="gain"><strong data-saved="99.0%">104.28×</strong><small><span data-saved="99.0% to 99.0%">103.10–105.08×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 10 paired rounds. Original / repeat 1.000× [0.989, 1.003].</p>
@@ -341,7 +353,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>90.26 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>24.36 ms</span>
 </span>
-<span class="gain"><strong>3.71×</strong><small>3.68–3.72×</small></span>
+<span class="gain"><strong data-saved="73.0%">3.71×</strong><small><span data-saved="72.9% to 73.1%">3.68–3.72×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 32 paired rounds. Original / repeat 1.002× [1.001, 1.005].</p>
@@ -360,7 +372,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>108.40 s</span>
 <span class="fast"><span class="sr">Rastropy </span>20.77 s</span>
 </span>
-<span class="gain"><strong>5.20×</strong><small>5.10–5.29×</small></span>
+<span class="gain"><strong data-saved="80.8%">5.20×</strong><small><span data-saved="80.4% to 81.1%">5.10–5.29×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>The three scopes accelerate sensitivity, covariance and WStat evaluations. 8 paired rounds. Original / repeat 1.003× [1.000, 1.013].</p>
@@ -379,7 +391,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>10.43 s</span>
 <span class="fast"><span class="sr">Rastropy </span>5.55 s</span>
 </span>
-<span class="gain"><strong>1.88×</strong><small>1.87–1.89×</small></span>
+<span class="gain"><strong data-saved="46.7%">1.88×</strong><small><span data-saved="46.5% to 47.2%">1.87–1.89×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 8 paired rounds. Original / repeat 1.000× [0.996, 1.008].</p>
@@ -398,7 +410,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>34.09 s</span>
 <span class="fast"><span class="sr">Rastropy </span>19.01 s</span>
 </span>
-<span class="gain"><strong>1.80×</strong><small>1.78–1.81×</small></span>
+<span class="gain"><strong data-saved="44.5%">1.80×</strong><small><span data-saved="43.8% to 44.7%">1.78–1.81×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 8 paired rounds. Original / repeat 1.001× [0.994, 1.005].</p>
@@ -417,7 +429,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>6.25 s</span>
 <span class="fast"><span class="sr">Rastropy </span>4.25 s</span>
 </span>
-<span class="gain"><strong>1.47×</strong><small>1.46–1.49×</small></span>
+<span class="gain"><strong data-saved="32.2%">1.47×</strong><small><span data-saved="31.7% to 32.7%">1.46–1.49×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 8 paired rounds. Original / repeat 1.000× [0.991, 1.010].</p>
@@ -436,7 +448,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>163.49 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>140.98 ms</span>
 </span>
-<span class="gain"><strong>1.16×</strong><small>1.15–1.17×</small></span>
+<span class="gain"><strong data-saved="13.9%">1.16×</strong><small><span data-saved="13.1% to 14.6%">1.15–1.17×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 32 paired rounds. Original / repeat 1.020× [1.010, 1.028].</p>
@@ -455,7 +467,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>470.28 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>417.56 ms</span>
 </span>
-<span class="gain"><strong>1.13×</strong><small>1.12–1.14×</small></span>
+<span class="gain"><strong data-saved="11.6%">1.13×</strong><small><span data-saved="10.8% to 12.0%">1.12–1.14×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p> 20 paired rounds. Original / repeat 0.998× [0.993, 1.003].</p>
@@ -474,7 +486,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>10.45 s</span>
 <span class="fast"><span class="sr">Rastropy </span>5.33 s</span>
 </span>
-<span class="gain"><strong>1.96×</strong><small>Corrected</small></span>
+<span class="gain"><strong data-saved="49.1%">1.96×</strong><small>Corrected</small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>This schedule needed a correction before it could run. 8 paired rounds. Original / repeat 0.980× [0.954, 1.009].</p>
@@ -493,7 +505,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>597.05 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>555.66 ms</span>
 </span>
-<span class="gain"><strong>1.07×</strong><small>Partial</small></span>
+<span class="gain"><strong data-saved="6.5%">1.07×</strong><small>Partial</small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>This run stops at the H I velocity plot. 16 paired rounds. Original / repeat 1.008× [1.003, 1.015].</p>
@@ -505,7 +517,8 @@ with rastropy.accelerate_time_order():
 </div>
 <div id="bootstrap">
 <p class="hint">Compare each pair within its row. Open a row for vectorized NumPy and repeat times.</p>
-<div class="cols"><span>SDSS bootstrap</span><span>Median elapsed time</span><span>Speedup</span></div>
+<div class="cols"><span>SDSS bootstrap</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
 <span class="label"><b>bootstrap · np.std</b><small class="scope">accelerate_bootstrap()</small><small>16 spectra · 10,000 resamples</small></span>
@@ -517,7 +530,7 @@ with rastropy.accelerate_time_order():
 <span class="stock"><span class="sr">Original </span>171.138 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>1.315 ms</span>
 </span>
-<span class="gain"><strong>129.81×</strong><small>129.13–130.95×</small></span>
+<span class="gain"><strong data-saved="99.2%">129.81×</strong><small><span data-saved="99.2% to 99.2%">129.13–130.95×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1.460 ms. NumPy / Rastropy 1.11× [1.10, 1.14]. Stock repeat interval [1.0066, 1.0177].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
@@ -538,7 +551,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>108.878 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>2.939 ms</span>
 </span>
-<span class="gain"><strong>36.88×</strong><small>36.37–37.31×</small></span>
+<span class="gain"><strong data-saved="97.3%">36.88×</strong><small><span data-saved="97.3% to 97.3%">36.37–37.31×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 6.654 ms. NumPy / Rastropy 2.25× [2.22, 2.29]. Stock repeat interval [0.9845, 0.9952].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
@@ -559,7 +572,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>692.542 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>469.370 ms</span>
 </span>
-<span class="gain"><strong>1.47×</strong><small>1.47–1.48×</small></span>
+<span class="gain"><strong data-saved="32.2%">1.47×</strong><small><span data-saved="32.0% to 32.6%">1.47–1.48×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 998.312 ms. NumPy / Rastropy 2.12× [2.11, 2.13]. Stock repeat interval [0.9908, 0.9983].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.std)
@@ -580,7 +593,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>79.589 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>1.018 ms</span>
 </span>
-<span class="gain"><strong>78.29×</strong><small>77.24–79.93×</small></span>
+<span class="gain"><strong data-saved="98.7%">78.29×</strong><small><span data-saved="98.7% to 98.7%">77.24–79.93×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1.015 ms. NumPy / Rastropy 1.00× [0.98, 1.02]. Stock repeat interval [1.0162, 1.0306].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
@@ -601,7 +614,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>57.694 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>2.678 ms</span>
 </span>
-<span class="gain"><strong>21.61×</strong><small>21.45–21.80×</small></span>
+<span class="gain"><strong data-saved="95.4%">21.61×</strong><small><span data-saved="95.3% to 95.4%">21.45–21.80×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 3.642 ms. NumPy / Rastropy 1.36× [1.32, 1.39]. Stock repeat interval [0.9984, 1.0117].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
@@ -622,7 +635,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>531.315 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>445.699 ms</span>
 </span>
-<span class="gain"><strong>1.19×</strong><small>1.19–1.19×</small></span>
+<span class="gain"><strong data-saved="16.0%">1.19×</strong><small><span data-saved="15.9% to 16.2%">1.19–1.19×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 437.506 ms. NumPy / Rastropy 0.98× [0.98, 0.99]. Stock repeat interval [0.9917, 0.9998].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.mean)
@@ -664,7 +677,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>125.691 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>3.086 ms</span>
 </span>
-<span class="gain"><strong>40.69×</strong><small>40.58–41.03×</small></span>
+<span class="gain"><strong data-saved="97.5%">40.69×</strong><small><span data-saved="97.5% to 97.6%">40.58–41.03×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 14.562 ms. NumPy / Rastropy 4.69× [4.64, 4.74]. Stock repeat interval [0.9856, 0.9966].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)
@@ -685,7 +698,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>1,603.428 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>552.045 ms</span>
 </span>
-<span class="gain"><strong>2.90×</strong><small>2.89–2.91×</small></span>
+<span class="gain"><strong data-saved="65.5%">2.90×</strong><small><span data-saved="65.4% to 65.6%">2.89–2.91×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Start both calls from the same NumPy random state.</p><p>Vectorized NumPy took 1,864.718 ms. NumPy / Rastropy 3.37× [3.37, 3.47]. Stock repeat interval [0.9941, 0.9999].</p><pre><code>original = stats.bootstrap(x, bootnum=10000, bootfunc=np.median)
@@ -706,7 +719,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>210.270 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>99.953 ms</span>
 </span>
-<span class="gain"><strong>2.10×</strong><small>2.09–2.12×</small></span>
+<span class="gain"><strong data-saved="52.4%">2.10×</strong><small><span data-saved="52.2% to 52.8%">2.09–2.12×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 232.206 ms. NumPy / Rastropy 2.32× [2.31, 2.33]. Stock repeat interval [1.0079, 1.0152].</p>
@@ -725,7 +738,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>1,117.376 ms</span>
 <span class="fast"><span class="sr">Rastropy </span>466.802 ms</span>
 </span>
-<span class="gain"><strong>2.40×</strong><small>2.38–2.41×</small></span>
+<span class="gain"><strong data-saved="58.3%">2.40×</strong><small><span data-saved="58.0% to 58.5%">2.38–2.41×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 1,398.274 ms. NumPy / Rastropy 2.99× [2.94, 3.01]. Stock repeat interval [0.9960, 1.0013].</p>
@@ -744,7 +757,7 @@ with rastropy.accelerate_bootstrap():
 <span class="stock"><span class="sr">Original </span>10.751 s</span>
 <span class="fast"><span class="sr">Rastropy </span>3.384 s</span>
 </span>
-<span class="gain"><strong>3.18×</strong><small>3.17–3.19×</small></span>
+<span class="gain"><strong data-saved="68.6%">3.18×</strong><small><span data-saved="68.4% to 68.7%">3.17–3.19×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 8,638.262 ms. NumPy / Rastropy 2.56× [2.53, 2.60]. Stock repeat interval [0.9974, 1.0040].</p>
@@ -769,6 +782,18 @@ function select(button) {
 for (const button of buttons) button.addEventListener("click", () => select(button));
 select(buttons[0]);
 nav.hidden = false;
+const saved = document.getElementById("saved");
+const metrics = document.querySelectorAll("[data-saved]");
+for (const cell of metrics) cell.dataset.speed = cell.textContent;
+function updateMetric() {
+  document.getElementById("explain").hidden = !saved.checked;
+  for (const cell of metrics) {
+    cell.textContent = saved.checked ? cell.dataset.saved : cell.dataset.speed;
+  }
+}
+saved.addEventListener("change", updateMetric);
+updateMetric();
+saved.parentElement.hidden = false;
 </script>
 </body>
 </html>

@@ -11,8 +11,9 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 Compare [individual methods](#astropy-vs-rastropy), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
 **Explore all 32 comparisons** by opening [`docs/compare.html`](docs/compare.html)
-in a browser from a local checkout. Select a row to see the Python calls,
-timing interval or study details. The charts work offline.
+in a browser from a local checkout. Select **Show time saved** to switch
+from speedup to the percentage of runtime saved. Open any row for the
+Python calls, timing interval or study details. The charts work offline.
 
 ## Astropy vs. Rastropy
 
