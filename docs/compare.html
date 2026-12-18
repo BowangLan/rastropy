@@ -928,6 +928,147 @@ with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_cop
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:65.02069%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4.164 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.707 ms</span>
+</span>
+<span class="gain"><strong data-saved="35.3%">1.54×</strong><small><span data-saved="34.6% to 35.9%">1.53–1.56×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Write a prepared table to a fresh FITS file. The call returns None. 10,000 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.992, 1.008].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 1.545× · 95% interval [1.528, 1.561] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:55.74675%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>13.145 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.328 ms</span>
+</span>
+<span class="gain"><strong data-saved="44.9%">1.81×</strong><small><span data-saved="44.3% to 45.6%">1.80–1.84×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Write a prepared table to a fresh FITS file. The call returns None. 105,783 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.996, 1.011].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 1.814× · 95% interval [1.796, 1.838] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:58.65057%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>78.808 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>46.221 ms</span>
+</span>
+<span class="gain"><strong data-saved="41.3%">1.70×</strong><small><span data-saved="39.6% to 43.6%">1.66–1.77×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Write a prepared table to a fresh FITS file. The call returns None. 105,783 targets · five bands. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.986, 1.009].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 1.704× · 95% interval [1.656, 1.774] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>rows.write(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 4,231,320 rows · repeated data</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:47.89726%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>664.034 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>318.054 ms</span>
+</span>
+<span class="gain"><strong data-saved="52.4%">2.10×</strong><small><span data-saved="52.0% to 52.9%">2.08–2.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Write a prepared table to a fresh FITS file. The call returns None. Five bands repeated 8 times. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.994, 1.008].</p><pre><code>original = rows.write(path)
+with rastropy.accelerate_fits_tables():
+    accelerated = rows.write(path)</code></pre>
+<small>Paired speedup 2.102× · 95% interval [2.083, 2.122] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.19225%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>173.626 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.279 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.9%">24.52×</strong><small><span data-saved="95.8% to 96.0%">23.94–24.75×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 8.275 ms. 10,000 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.988, 1.005].</p>
+<small>Paired speedup 24.516× · 95% interval [23.940, 24.750] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.53452%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,801.210 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>27.640 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.6%">69.23×</strong><small><span data-saved="98.5% to 98.6%">67.95–71.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 33.339 ms. 105,783 targets · g band. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.993, 1.003].</p>
+<small>Paired speedup 69.230× · 95% interval [67.954, 71.886] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.48807%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,460.224 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>184.223 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.7%">13.61×</strong><small><span data-saved="92.4% to 92.7%">13.24–13.78×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, index, select and write FITS. Both Rust configurations use accelerate_index_lookup() and accelerate_indexed_slicing(). Without the new writer the job took 217.956 ms. 105,783 targets · five bands. Rust packs fixed records. Astropy writes the header and file. Stock repeat interval [0.995, 1.007].</p>
+<small>Paired speedup 13.615× · 95% interval [13.241, 13.784] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development346/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>tuple(card)</b><small class="scope">accelerate_fits_cards()</small><small>4,527 cards · Kepler</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>

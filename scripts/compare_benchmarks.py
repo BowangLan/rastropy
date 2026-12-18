@@ -14,6 +14,7 @@ from docs.benchmarks.development342 import analysis as quantities
 from docs.benchmarks.development343 import analysis as iteration
 from docs.benchmarks.development344 import analysis as maps
 from docs.benchmarks.development345 import report as dense
+from docs.benchmarks.development346 import charts as writer
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -431,6 +432,30 @@ def bootstrap_rows():
 
 def fits_rows():
     """Compare the same operations as the standalone FITS figures."""
+    groups = writer.panels(writer.report.load())
+    for key, group in groups.items():
+        output = key == "write"
+        for m in group["rows"]:
+            m["scope"] = "accelerate_fits_tables"
+            if output:
+                label = "rows.write(path)"
+                note = "Write a prepared table to a fresh FITS file. The call returns None."
+            else:
+                label = "FITS to FITS"
+                note = (
+                    "Read, index, select and write FITS. Both Rust configurations use "
+                    "accelerate_index_lookup() and accelerate_indexed_slicing(). "
+                    f"Without the new writer the job took {m['previous']:,.3f} ms."
+                )
+            detail = f"SDSS DR7 · {m['name']}"
+            if m["size"] == "stress":
+                detail += " · repeated data"
+            left, right = m["control"][1:]
+            extra = (
+                f"<p>{note} {m['caption']}. Rust packs fixed records. Astropy writes the "
+                f"header and file. Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
+            )
+            yield item(label, detail, m, extra, 346, method=output)
     for key, rows in (fits.panels(False) | fits.panels(True)).items():
         if key == "kepler":
             continue  # The project panel already includes the entire notebook.

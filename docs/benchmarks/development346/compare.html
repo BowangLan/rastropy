@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS · FITS output with Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:8px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.examples pre{border-left:3px solid var(--fast)}
+.examples pre:first-child{border-color:var(--ref)}
+pre{margin:0;padding:10px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));font:12px/1.55 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:690px){.examples{grid-template-columns:1fr}}
+@media(max-width:540px){
+ pre{font-size:11.5px;padding:8px}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Timing boundary">
+<button data-task="job">Full FITS job</button>
+<button data-task="write">Write only</button>
+</nav>
+<aside><span id="targets"></span><label>Compare with
+<select id="against"><option value="stock">Astropy</option>
+<option value="previous">Selection</option></select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<p></p>
+<div class="examples"><pre></pre><pre></pre></div>
+<small>Use a fresh FITS output path for each run. Shorter bars mean less time. Each pair has its own scale. Medians of paired ratios, with 95% intervals for these four hosts. Noisy repeats hide the speedup.</small>
+</section></main>
+<script>
+const inputs={"write": {"label": "Write FITS", "rows": [{"operation": "write", "label": "Write FITS", "control": [1.0019520791571692, 0.9922722810483975, 1.007834298901733], "stable": true, "note": "", "ratio": 1.544672727463042, "low": 1.5282314866332163, "high": 1.5605468460959644, "additional": [1.3903712929763552, 1.3800441499082527, 1.4170981759022756], "stock": 4.163533, "repeat": 4.2151005, "previous": 3.7248265, "scoped": 2.707158, "caption": "10,000 targets · g band", "size": "medium", "name": "10,000 rows"}, {"operation": "write", "label": "Write FITS", "control": [1.0029121719057688, 0.9958902503214231, 1.0113011201888442], "stable": true, "note": "", "ratio": 1.814103748810981, "low": 1.7961617498394737, "high": 1.8380440094631583, "additional": [1.8023059325446888, 1.7547709052416356, 1.820551866399722], "stock": 13.1447325, "repeat": 12.978965, "previous": 12.9645995, "scoped": 7.327761, "caption": "105,783 targets · g band", "size": "large", "name": "105,783 rows"}, {"operation": "write", "label": "Write FITS", "control": [0.9950254936453061, 0.9855419412390978, 1.009187156494647], "stable": true, "note": "", "ratio": 1.7036657061567921, "low": 1.6562532647173005, "high": 1.7744646771086816, "additional": [1.7409411377499806, 1.7206944196452192, 1.7768760090002278], "stock": 78.8082395, "repeat": 77.6385405, "previous": 80.6180735, "scoped": 46.2214805, "caption": "105,783 targets · five bands", "size": "super", "name": "528,915 rows"}, {"operation": "write", "label": "Write FITS", "control": [0.9997692013974614, 0.9935740001280369, 1.007682674978638], "stable": true, "note": "", "ratio": 2.101760300527042, "low": 2.0825352438903573, "high": 2.122112519039196, "additional": null, "stock": 664.034341, "repeat": 683.239206, "previous": null, "scoped": 318.0542735, "caption": "Five bands repeated 8 times", "size": "stress", "name": "4,231,320 rows"}]}, "job": {"label": "FITS to FITS", "rows": [{"operation": "fits job", "label": "FITS to FITS", "control": [1.0001012232413062, 0.9882143120668931, 1.0047444965019343], "stable": true, "note": "", "ratio": 24.51616961895115, "low": 23.9396292509713, "high": 24.749736427482716, "additional": [1.1430673529983246, 1.1336864532616597, 1.1615929639217697], "stock": 173.62616, "repeat": 173.746786, "previous": 8.275188, "scoped": 7.27884, "caption": "10,000 targets · g band", "size": "medium", "name": "10,000 rows"}, {"operation": "fits job", "label": "FITS to FITS", "control": [0.9987386930117335, 0.9933973445232979, 1.0030529832777355], "stable": true, "note": "", "ratio": 69.23021893486546, "low": 67.95425484487981, "high": 71.8855525086375, "additional": [1.2419034968830036, 1.2019861630456368, 1.295726301295534], "stock": 1801.2102495, "repeat": 1797.885609, "previous": 33.3391675, "scoped": 27.639989, "caption": "105,783 targets · g band", "size": "large", "name": "105,783 rows"}, {"operation": "fits job", "label": "FITS to FITS", "control": [1.0030807011719995, 0.9946396118636316, 1.0073306325404703], "stable": true, "note": "", "ratio": 13.614955449812417, "low": 13.240842024814816, "high": 13.78446410048922, "additional": [1.1952939003292615, 1.1817264358238757, 1.2024053197040518], "stock": 2460.224186, "repeat": 2447.356722, "previous": 217.956265, "scoped": 184.2231885, "caption": "105,783 targets · five bands", "size": "super", "name": "528,915 rows"}]}};
+const charts=document.querySelector("#charts"),against=document.querySelector("#against");
+let task="job";
+function element(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+const buttons=Array.from(document.querySelectorAll("nav button"));
+function render(){
+ const job=task==="job";
+ if(!job)against.value="stock";
+ against.parentElement.hidden=!job;
+ const ref=against.value,label=against.selectedOptions[0].textContent;
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.task===task));
+ document.querySelector("#targets").textContent=job?"SDSS DR7 · read, index, select, write":"SDSS DR7 · write a prepared table";
+ charts.replaceChildren();
+ for(const r of inputs[task].rows){
+  const [ratio,low,high]=ref==="stock"?[r.ratio,r.low,r.high]:r.additional;
+  const article=element(charts,"article"),head=element(article,"header"),left=element(head,"div");
+  element(left,"b",r.name);element(left,"small",r.caption);
+  element(head,"strong",r.stable?ratio.toFixed(2)+"×":"—");
+  const max=Math.max(r[ref],r.scoped);
+  for(const [i,ms] of [r[ref],r.scoped].entries()){
+   const bar=element(article,"div",null,"line "+(i?"fast":"ref"));
+   element(bar,"span",i?"Rastropy":label);
+   element(element(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   element(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  let note="Noisy Astropy repeat · speedup withheld";
+  if(r.stable){
+   const change=100*(1-1/ratio);
+   const effect=(low>1&&ratio>1.05)||(high<1&&ratio<0.95)?Math.abs(change).toFixed(1)+(change>0?"% less time":"% more time"):"No clear gain";
+   note=effect+" · interval "+low.toFixed(2)+"–"+high.toFixed(2)+"×";
+  }
+  element(article,"small",note);
+ }
+ const base=`t = Table.read(source)
+t.add_index("name")`;
+ const stock=`${base}
+pos = t.loc_indices[names]
+rows = t[pos]`;
+ const select=`${base}
+with rt.accelerate_index_lookup():
+    pos = t.loc_indices[names]
+with rt.accelerate_indexed_slicing():
+    rows = t[pos]`;
+ const [before,after]=document.querySelectorAll(".examples pre");
+ before.textContent="# "+label+"\n"+(job?(ref==="stock"?stock:select)+"\n":"")+"rows.write(path)";
+ after.textContent="# Rastropy\n"+(job?select+"\n":"")+"with rt.accelerate_fits_tables():\n    rows.write(path)";
+ document.querySelector("p").textContent=(job?"Selection speeds up the search and row gathering. Rastropy also packs output records in Rust. Each size has 32 paired rounds.":"Astropy handles the header and file. Rust packs the records. The last row repeats the same observations eight times for a size test. It has 24 paired rounds, the others have 32.")+" The examples use import rastropy as rt.";
+}
+for(const b of buttons)b.onclick=()=>{task=b.dataset.task;render()};
+against.onchange=render;render();
+</script></body></html>

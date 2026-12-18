@@ -26,10 +26,10 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 167 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 174 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 106 examples,
+Expand a result for timings and a link to the study. In 110 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -54,7 +54,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [positions with units](#how-fast-is-collecting-positions-with-units), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -97,6 +97,7 @@ block. The links explain which inputs can use Rust.
 |---|---|---|
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
+| `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
 | `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development336/README.md) | [Convert row numbers once and update the copied index](rust/src/index_dense.rs) |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L475) |
@@ -139,6 +140,48 @@ links the calls, input sizes, measured revisions and confidence intervals.
 Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
+
+### How fast is writing a FITS table?
+
+Writing **105,783 SDSS rows** took **13.145 ms with Astropy** and
+**7.328 ms with Rastropy**. The same call writes the same bytes.
+Rust packs numeric values and fixed-width byte strings into their
+on-disk order. Astropy builds the header and writes the file.
+
+```python
+import rastropy
+
+rows.write("original.fits")             # Astropy
+with rastropy.accelerate_fits_tables():
+    rows.write("accelerated.fits")      # Same table with Rastropy
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/write-mobile.svg">
+  <img src="docs/benchmarks/development346/write.svg" alt="Writing FITS files. For 10,000 rows 1.54×, 105,783 rows 1.81×, 528,915 rows 1.70× and 4,231,320 rows of repeated measurements 2.10× as fast as Astropy.">
+</picture>
+
+The last row repeats the five-band data eight times to test a
+317 MB file. These are repeated measurements of the same quasars.
+
+**How much does that save in the full job?** For 105,783 rows, reading
+FITS, building an index, selecting by name and writing the result took
+**1.801 s with Astropy**, **33.339 ms with Rust selection** and
+**27.640 ms with Rust selection and output**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/job-mobile.svg">
+  <img src="docs/benchmarks/development346/job.svg" alt="SDSS FITS input to output. For 10,000 rows 24.52×, 105,783 rows 69.23× and 528,915 rows 13.61× as fast as Astropy.">
+</picture>
+
+**Selection** uses the earlier Rust lookup and row gathering. **Rastropy**
+adds the new writer. On the same hosts that change gave another **1.24×**
+at 105,783 rows. The 69.23× speedup over Astropy is the median of 32
+paired ratios. It includes the lookup and slicing improvements.
+
+[Full example and limits](docs/benchmarks/development346/README.md) ·
+[Times and intervals](docs/benchmarks/development346/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development346/compare.html)
 
 ### How much faster is FITS metadata handling?
 
@@ -323,6 +366,10 @@ The array path skipped the list and took **133.56 ms** in total.
 [Check parity](docs/benchmarks/development342/PROOF.md)
 
 ## How fast is lookup by catalog name?
+
+This earlier study isolates the name search. It used Astropy for output
+on a different set of hosts. The [FITS writer study](#how-fast-is-writing-a-fits-table)
+compares the two output methods on the same machines.
 
 Selecting **105,783 SDSS quasars** by name took **4.183 s with Astropy**
 and **21.463 ms with Rastropy**. That’s **183.80×** for the returned

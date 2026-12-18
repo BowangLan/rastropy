@@ -77,6 +77,7 @@ local import does not bypass the replacement.
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
+| `rows.write(path)` | [`accelerate_fits_tables()`](benchmarks/development346/README.md) | Pack scalar numeric and byte string fields into binary FITS records |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
 | `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development336/README.md) | Convert a position list once and update the copied index |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
@@ -320,6 +321,17 @@ includes the time left for sampling or scanning under the 100× goal
 after accounting for setup and file parsing. The
 [parity checks](benchmarks/development295/PROOF.md) cover all three
 likelihood inputs, the posterior and CPU-dependent rounding.
+
+## Writing binary FITS tables
+
+The [SDSS writer comparison](benchmarks/development346/README.md) measures
+output alone and three complete jobs that read, index, select and write
+the photometry catalog. Search the dashboard for `accelerate_fits_tables`.
+The separate 317 MB case repeats five-band observations for a memory
+and throughput test. Its 4,231,320 rows are not unique observations.
+The [report](benchmarks/development346/REPORT.md) includes the effect
+of the writer over Rust selection, both wall and CPU time, the
+Astropy repeat, and each host's peak memory use.
 
 ## FITS fields and header copies
 

@@ -34,8 +34,10 @@ returned by `loc_indices`. The [SDSS name study](benchmarks/development335/READM
 uses that interface on the [DR7 quasar catalog](https://classic.sdss.org/dr7/products/value_added/qsocat_dr7.php).
 It measures how returning five bands per name changes the cost of
 selection. A [follow-up](benchmarks/development336/README.md) measures
-copying rows and updating their index after the search. These constructed
-examples add no project votes.
+copying rows and updating their index after the search. Later studies
+isolate [dense lookup](benchmarks/development345/README.md) and
+[binary FITS output](benchmarks/development346/README.md). They use
+the same source rows. These constructed examples add no project votes.
 
 ## Rebuilding catalog tables
 
