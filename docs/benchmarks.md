@@ -8,6 +8,13 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 ## Astropy methods and Rastropy scopes
 
+Open [`docs/compare.html`](compare.html) from a local checkout to switch
+between methods, file-based jobs and ten projects. Expand a row with
+Enter or Space to see the matching code or measurement details.
+The page is self-contained. The report links go to GitHub.
+Run `uv run --locked python -m scripts.compare_benchmarks` to regenerate
+it from the archived paired measurements.
+
 Use the same input and the same Astropy import for both runs. The second
 call below uses Rust to locate exact matches in an existing index. Astropy
 still selects and returns the rows.

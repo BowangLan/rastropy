@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#19263b,#edf3fb));
+ --quiet:var(--muted-foreground,light-dark(#53647c,#a9b7c9));
+ --rule:var(--border,light-dark(#d9e0e9,#384353));
+ --original:var(--chart-2,light-dark(#385582,#9fc5ff));
+ --rust:var(--chart-1,light-dark(#be285c,#ff86ad));
+ --focus:var(--ring,light-dark(#387ce1,#98bef9));
+ --soft:var(--secondary,light-dark(#edf2f8,#253142));
+ --corner:var(--radius,8px);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{min-width:0;max-width:960px;margin:auto}
+header,nav,.legend{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+nav{gap:4px;background:var(--soft);padding:3px;border-radius:var(--corner)}
+button{font:inherit;font-size:13px;cursor:pointer;padding:6px 12px;border-radius:calc(var(--corner)*.8);border:1px solid transparent;background:transparent;color:var(--quiet)}
+button[aria-pressed=true]{font-weight:600;background:var(--card,light-dark(white,#3a465a));border-color:var(--rule);color:var(--ink)}
+summary:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.legend{font-weight:600;font-size:13px;gap:17px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:currentColor;margin-right:6px;vertical-align:-1px}
+.stock{color:var(--original)}
+.fast{color:var(--rust)}
+.cols,summary{display:grid;grid-template-columns:minmax(210px,1.3fr) minmax(90px,1fr) 101px 115px 16px;align-items:center;gap:12px}
+.cols,small,footer,.muted{color:var(--quiet);font-size:12px}
+.cols{padding:5px 0 9px}
+.cols span:nth-child(2){grid-column:2/4;text-align:right}
+.cols span:nth-child(3){text-align:right}
+details{border-top:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;padding:10px 0;min-height:66px}
+summary::-webkit-details-marker{display:none}
+summary:hover .label b{text-decoration:underline;text-underline-offset:3px}
+.label b{font-weight:600;overflow-wrap:anywhere}
+small{display:block;line-height:1.45}
+.times,.gain{text-align:right}
+.times{font-size:13px;font-weight:500;display:grid;gap:3px}
+.gain strong{font-size:18px;font-weight:650}
+.plot{display:grid;gap:13px;height:33px}
+.line{display:block;height:10px;border-radius:2px;position:relative;background:color-mix(in srgb,var(--rule) 38%,transparent)}
+.line span{display:block;height:10px;background:currentColor;position:relative}
+.line span:after{content:"";position:absolute;right:-1px;width:2px;height:10px;background:currentColor}
+.expand{width:8px;height:8px;border-bottom:1.6px solid var(--quiet);border-right:1.6px solid var(--quiet);transform:rotate(45deg);justify-self:center}
+details[open] .expand{transform:rotate(225deg)}
+section{padding:0 0 15px;font-size:13px}
+code{font:12px var(--font-mono,monospace);color:var(--ink);overflow-wrap:anywhere}
+p{margin:5px 0}
+footer{border-top:1px solid var(--rule);padding:12px 0 2px;line-height:1.6}
+@media(max-width:634px){
+header{gap:12px;flex-direction:column;align-items:flex-start}
+summary{grid-template-columns:minmax(0,1fr) 96px 12px;gap:7px 8px;padding:12px 0}
+.cols{display:flex;justify-content:space-between}.cols span:nth-child(2){display:none}
+.label{grid-column:1}.label b{font-size:13px}
+.gain{grid-column:2}.gain strong{font-size:17px}.gain small{font-size:11px}
+.expand{grid-column:3}
+.plot{grid-row:2;grid-column:1}.times{grid-row:2;grid-column:2 / 4}
+}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.label .scope{color:var(--rust)}
+.label small{font-size:11.5px;overflow-wrap:anywhere}
+.hint{font-size:12px;color:var(--quiet);margin:0 0 8px}
+.cols{font-weight:600}
+header{margin-bottom:9px}
+footer{padding-top:8px}
+pre{white-space:pre-wrap;margin:8px 0;line-height:1.4}
+a{color:var(--original)}
+[hidden]{display:none}
+@media(max-width:634px){
+  header{gap:8px}
+  button{padding:5px 9px;font-size:12px}
+  .legend{font-size:12px}
+  .cols{padding-bottom:5px}
+  summary{padding:9px 0;gap:6px 7px}
+}
+@media print{
+  header nav{display:none}
+  main>div[hidden]{display:block}
+  details{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav aria-label="Benchmarks" hidden>
+<button aria-pressed="true" aria-controls="methods">Methods</button>
+<button aria-pressed="false" aria-controls="files">File to file</button>
+<button aria-pressed="false" aria-controls="projects">Projects</button>
+</nav>
+<div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
+</header>
+<div id="methods">
+<p class="hint">The lower bar uses the scope shown under each call. Open a row for Python code.</p>
+<div class="cols"><span>Astropy call</span><span>Median elapsed time</span><span>Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>WCS(header)</b><small class="scope">accelerate_wcs_headers()</small><small>TESS · TAN-SIP image header</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:9.73700%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.286 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.807 ms</span>
+</span>
+<span class="gain"><strong>10.23×</strong><small>10.06–10.31×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust prepares the FITS cards and SIP coefficients. Astropy builds the projection.</p><pre><code>original = WCS(header)
+with rastropy.accelerate_wcs_headers():
+    accelerated = WCS(header)</code></pre>
+<small>Paired speedup 10.230× · 95% interval [10.064, 10.308] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development304/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>series.loc[keys]</b><small class="scope">accelerate_index_lookup()</small><small>Kepler · 2,088 indexed times</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.40659%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,615.776 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.636 ms</span>
+</span>
+<span class="gain"><strong>245.96×</strong><small>231.24–273.55×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust finds times in a prepared index. Astropy selects and returns the rows.</p><pre><code>original = series.loc[keys]
+with rastropy.accelerate_index_lookup():
+    accelerated = series.loc[keys]</code></pre>
+<small>Paired speedup 245.964× · 95% interval [231.240, 273.547] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Time(…).to_value(…)</b><small class="scope">accelerate_time_scales()</small><small>NANOGrav · 829,357 dates</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.85736%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,976.780 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>25.522 ms</span>
+</span>
+<span class="gain"><strong>116.74×</strong><small>115.24–117.97×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust parses decimal MJD text and formats Julian dates in memory.</p><pre><code>original = Time(dates, format=&quot;mjd&quot;, scale=&quot;utc&quot;).to_value(&quot;jd&quot;, subfmt=&quot;bytes&quot;)
+with rastropy.accelerate_time_scales():
+    accelerated = Time(dates, format=&quot;mjd&quot;, scale=&quot;utc&quot;).to_value(&quot;jd&quot;, subfmt=&quot;bytes&quot;)</code></pre>
+<small>Paired speedup 116.738× · 95% interval [115.242, 117.973] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development305/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>jackknife_stats(x, np.mean)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 7,441 redshift residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.19192%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>123.846 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.238 ms</span>
+</span>
+<span class="gain"><strong>519.20×</strong><small>513.38–538.66×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes leave-one-out means without constructing each omitted sample.</p><pre><code>original = stats.jackknife_stats(x, np.mean)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.mean)</code></pre>
+<small>Paired speedup 519.199× · 95% interval [513.383, 538.657] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development309/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>TimeSeries(time=t)</b><small class="scope">accelerate_time_order()</small><small>1,048,576 ordered times</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:18.38563%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>126.797 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>23.312 ms</span>
+</span>
+<span class="gain"><strong>5.45×</strong><small>5.41–5.46×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks that the times are ordered so Astropy can skip sorting.</p><pre><code>original = TimeSeries(time=t)
+with rastropy.accelerate_time_order():
+    accelerated = TimeSeries(time=t)</code></pre>
+<small>Paired speedup 5.449× · 95% interval [5.415, 5.462] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>TimeSeries(time=t)</b><small class="scope">accelerate_time_order()</small><small>1,048,576 shuffled times</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:99.88690%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>183.858 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>184.066 ms</span>
+</span>
+<span class="gain"><strong>1.00×</strong><small>Astropy sort</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The same dates are shuffled. Astropy sorts them and the interval includes 1×.</p><pre><code>original = TimeSeries(time=t)
+with rastropy.accelerate_time_order():
+    accelerated = TimeSeries(time=t)</code></pre>
+<small>Paired speedup 0.999× · 95% interval [0.993, 1.003] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="files">
+<p class="hint">These jobs include local file input and output. Open a row for the measured steps.</p>
+<div class="cols"><span>File-based job</span><span>Median elapsed time</span><span>Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>TESS sky footprints</b><small class="scope">accelerate_wcs_headers()</small><small>10 FITS images → 80 sky corners</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:36.55119%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>164.655 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>60.184 ms</span>
+</span>
+<span class="gain"><strong>2.73×</strong><small>2.73–2.75×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.</p>
+<small>Paired speedup 2.733× · 95% interval [2.728, 2.749] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development304/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Kepler event selection</b><small class="scope">accelerate_index_lookup()</small><small>17 FITS files → 2,088 events</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.06233%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,955.276 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>98.983 ms</span>
+</span>
+<span class="gain"><strong>19.73×</strong><small>19.21–20.24×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.</p>
+<small>Paired speedup 19.730× · 95% interval [19.212, 20.240] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>NANOGrav timestamps</b><small class="scope">accelerate_time_scales()</small><small>829,357 dates · MJD → JD</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.81682%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,663.042 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>66.551 ms</span>
+</span>
+<span class="gain"><strong>55.00×</strong><small>54.70–55.40×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and convert decimal timestamps from the NANOGrav sample and write ASCII.</p>
+<small>Paired speedup 55.002× · 95% interval [54.702, 55.401] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development305/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS jackknife estimates</b><small class="scope">accelerate_jackknife()</small><small>283,225 spectra → 199 bins</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.33999%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.289 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.475 s</span>
+</span>
+<span class="gain"><strong>42.75×</strong><small>41.84–43.32×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.</p>
+<small>Paired speedup 42.747× · 95% interval [41.837, 43.321] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development309/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="projects">
+<p class="hint">Original uses the unmodified packages. Rastropy can accelerate Astropy or its caller.</p>
+<div class="cols"><span>Astronomy project</span><span>Median elapsed time</span><span>Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>lenstronomy</b><small>Three-lens cosmology</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.96084%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>182.19 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.75 s</span>
+</span>
+<span class="gain"><strong>104.28×</strong><small>103.10–105.08×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 10 paired rounds. Original / repeat 1.000× [0.989, 1.003].</p>
+<small>Paired speedup 104.280× · 95% interval [103.104, 105.081] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development298/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccdproc</b><small>Detector calibration</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.98881%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>90.26 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>24.36 ms</span>
+</span>
+<span class="gain"><strong>3.71×</strong><small>3.68–3.72×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 32 paired rounds. Original / repeat 1.002× [1.001, 1.005].</p>
+<small>Paired speedup 3.707× · 95% interval [3.684, 3.716] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development313/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gammapy</b><small>Crab gamma-ray spectrum</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:19.16244%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>108.40 s</span>
+<span class="fast"><span class="sr">Rastropy </span>20.77 s</span>
+</span>
+<span class="gain"><strong>5.20×</strong><small>5.10–5.29×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The three scopes accelerate sensitivity, covariance and WStat evaluations. 8 paired rounds. Original / repeat 1.003× [1.000, 1.013].</p>
+<small>Paired speedup 5.201× · 95% interval [5.101, 5.294] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development317/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>reproject</b><small>Eight-tile M17 mosaic</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:53.23863%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.43 s</span>
+<span class="fast"><span class="sr">Rastropy </span>5.55 s</span>
+</span>
+<span class="gain"><strong>1.88×</strong><small>1.87–1.89×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 8 paired rounds. Original / repeat 1.000× [0.996, 1.008].</p>
+<small>Paired speedup 1.876× · 95% interval [1.870, 1.894] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development311/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Lightkurve</b><small>Kepler-69 transit search</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:55.76271%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>34.09 s</span>
+<span class="fast"><span class="sr">Rastropy </span>19.01 s</span>
+</span>
+<span class="gain"><strong>1.80×</strong><small>1.78–1.81×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 8 paired rounds. Original / repeat 1.001× [0.994, 1.005].</p>
+<small>Paired speedup 1.801× · 95% interval [1.779, 1.807] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development299/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SunPy</b><small>Solar image reprojection</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:68.05185%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6.25 s</span>
+<span class="fast"><span class="sr">Rastropy </span>4.25 s</span>
+</span>
+<span class="gain"><strong>1.47×</strong><small>1.46–1.49×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 8 paired rounds. Original / repeat 1.000× [0.991, 1.010].</p>
+<small>Paired speedup 1.475× · 95% interval [1.463, 1.486] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development310/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Specutils</b><small>SDSS equivalent width</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:86.23112%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>163.49 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>140.98 ms</span>
+</span>
+<span class="gain"><strong>1.16×</strong><small>1.15–1.17×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 32 paired rounds. Original / repeat 1.020× [1.010, 1.028].</p>
+<small>Paired speedup 1.162× · 95% interval [1.151, 1.171] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development316/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>photutils</b><small>Aperture photometry</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.79022%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>470.28 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>417.56 ms</span>
+</span>
+<span class="gain"><strong>1.13×</strong><small>1.12–1.14×</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p> 20 paired rounds. Original / repeat 0.998× [0.993, 1.003].</p>
+<small>Paired speedup 1.131× · 95% interval [1.122, 1.136] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development296/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Astroplan</b><small>Corrected schedule</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:51.01074%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.45 s</span>
+<span class="fast"><span class="sr">Rastropy </span>5.33 s</span>
+</span>
+<span class="gain"><strong>1.96×</strong><small>Corrected</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>This schedule needed a correction before it could run. 8 paired rounds. Original / repeat 0.980× [0.954, 1.009].</p>
+<small>Paired speedup 1.963× · 95% interval [1.933, 1.973] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development282/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>spectral-cube</b><small>H I maps only</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:98.21376%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>311.96 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>317.63 ms</span>
+</span>
+<span class="gain"><strong>0.98×</strong><small>Partial</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>This run stops at the H I velocity plot. 8 paired rounds. Original / repeat 0.998× [0.997, 1.002].</p>
+<small>Paired speedup 0.984× · 95% interval [0.978, 0.994] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development300/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals. One of ten selected projects cleared 100×. Usage frequencies are unknown.</footer>
+</div>
+</main>
+<script>
+const nav = document.querySelector("nav");
+const buttons = nav.querySelectorAll("button");
+function select(button) {
+  for (const tab of buttons) {
+    tab.setAttribute("aria-pressed", String(tab === button));
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== button;
+  }
+  document.getElementById("ref").textContent =
+    button.getAttribute("aria-controls") === "projects" ? "Original" : "Astropy";
+}
+for (const button of buttons) button.addEventListener("click", () => select(button));
+select(buttons[0]);
+nav.hidden = false;
+</script>
+</body>
+</html>

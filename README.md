@@ -10,6 +10,10 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 Compare [individual methods](#astropy-vs-rastropy), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
+**Explore all 20 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+in a browser from a local checkout. Select a row to see the Python calls,
+timing interval or study details. The charts work offline.
+
 ## Astropy vs. Rastropy
 
 Each row pairs an **Astropy call** with the **Rastropy scope** that

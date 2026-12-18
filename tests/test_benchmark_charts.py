@@ -1,7 +1,9 @@
 """Measurement checks for the README and local charts, independent of machine speed."""
 
+import re
 from collections import Counter
 from copy import deepcopy
+from html import unescape
 from itertools import permutations
 from xml.etree import ElementTree
 
@@ -11,6 +13,37 @@ import pytest
 from examples.benchmark_methods import ARMS, comparison, schedule, visit
 from examples.compare_methods import Example
 from scripts.benchmark_charts import chart, summarize, verify_method
+from scripts.compare_benchmarks import OUTPUT, REPORTS, item, render
+
+
+def test_portable_comparisons():
+    page = render()
+    assert page == OUTPUT.read_text()
+    assert "<script src=" not in page and "<link " not in page
+    assert page.count("<details>") == 20
+    for pane, count in (("methods", 6), ("files", 4), ("projects", 10)):
+        assert page.count(f'aria-controls="{pane}"') == 1
+        panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
+        assert panel.count("<summary>") == count
+    examples = re.findall(r"<code>(.*?)</code>", page, re.S)
+    assert len(examples) == 6
+    for example in examples:
+        source = unescape(example)
+        compile(source, "<chart>", "exec")
+        original, scope, accelerated = source.splitlines()
+        assert scope.startswith("with rastropy.")
+        assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
+    reports = re.findall(r'href="([^"]+)"', page)
+    assert len(reports) == 20
+    for url in reports:
+        assert url.startswith(REPORTS + "/")
+        assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
+    assert "Astropy sort" in page and "Corrected" in page and "Partial" in page
+
+
+def test_portable_comparison_rejects_unstable_control():
+    with pytest.raises(ValueError, match="unstable"):
+        item("case", "size", {"stable": False}, "", 0)
 
 
 def record():
