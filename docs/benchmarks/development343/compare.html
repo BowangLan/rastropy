@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZTF DR24 · Iteration</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 94px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>ZTF DR24 · 899,259 sky positions</b>
+<nav aria-label="Workload"><button aria-pressed="true">Full catalog</button><button aria-pressed="false">list(degrees)</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Astropy</button><button aria-pressed="false">Prior Rastropy</button><button aria-pressed="false">Astropy array</button></nav>
+<div class="legend" aria-label="Elapsed times"><span class="stock" id="original"></span><span class="grid">Rastropy</span></div>
+<section aria-live="polite"></section>
+<pre aria-label="Measured Python operations"></pre>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "task": "iteration",
+    "tier": "medium",
+    "n": 16384,
+    "times": [
+      16.765457,
+      16.94072,
+      16.9837805,
+      15.135577
+    ],
+    "control": [
+      1.0106466869883377,
+      0.9799924956319225,
+      1.030540441341117
+    ],
+    "stable": true,
+    "stock": [
+      1.1574906800921503,
+      1.0944367046083314,
+      1.2367041483921455
+    ],
+    "prior": [
+      1.16979972407759,
+      1.0790308338429664,
+      1.1971786475381823
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "iteration",
+    "tier": "large",
+    "n": 131072,
+    "times": [
+      227.8007155,
+      223.6832155,
+      221.4426205,
+      205.965828
+    ],
+    "control": [
+      1.0027530322123215,
+      0.9915524303354478,
+      1.0238792204909375
+    ],
+    "stable": true,
+    "stock": [
+      1.1035783898722795,
+      1.0535942561669556,
+      1.1264091477891296
+    ],
+    "prior": [
+      1.1094454328106513,
+      1.0554310251576562,
+      1.1290794757606268
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "iteration",
+    "tier": "super",
+    "n": 899259,
+    "times": [
+      1930.7752955,
+      1939.4750225,
+      1933.976548,
+      1845.2051785
+    ],
+    "control": [
+      1.0015835676618794,
+      0.9899408322920603,
+      1.0061877815972207
+    ],
+    "stable": true,
+    "stock": [
+      1.0579212419460535,
+      1.0300876284568834,
+      1.0824099568327332
+    ],
+    "prior": [
+      1.0536540324398596,
+      1.0347935239948614,
+      1.0790898120252614
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "total",
+    "tier": "medium",
+    "n": 16384,
+    "times": [
+      56.0023935,
+      55.5074145,
+      23.662262,
+      21.675556,
+      5.8236035
+    ],
+    "control": [
+      1.0089165190352691,
+      1.000594927708161,
+      1.0111644108213245
+    ],
+    "stable": true,
+    "stock": [
+      2.6319184387077392,
+      2.526059233219459,
+      2.6879222977425408
+    ],
+    "prior": [
+      1.0990688139490363,
+      1.0733211454888452,
+      1.1357714036036086
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "total",
+    "tier": "large",
+    "n": 131072,
+    "times": [
+      748.2299115,
+      722.6266825,
+      249.566239,
+      230.605484,
+      20.679441
+    ],
+    "control": [
+      1.0127903403187262,
+      0.9898026306834751,
+      1.0305459830773018
+    ],
+    "stable": true,
+    "stock": [
+      3.125217141105659,
+      2.9633594036941058,
+      3.2959213621908097
+    ],
+    "prior": [
+      1.090748400884077,
+      1.0494900200481452,
+      1.1022441288564075
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "total",
+    "tier": "super",
+    "n": 899259,
+    "times": [
+      4987.4694945,
+      5010.9636485,
+      2128.8697005,
+      2026.3051645,
+      129.57677
+    ],
+    "control": [
+      1.0029177779548188,
+      0.9828200348373304,
+      1.0145390810039403
+    ],
+    "stable": true,
+    "stock": [
+      2.460798523571173,
+      2.436052494039414,
+      2.5914134901393737
+    ],
+    "prior": [
+      1.048052348490557,
+      1.0316177559216622,
+      1.069401431660313
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  }
+]
+</script>
+<script>
+const rows=JSON.parse(document.querySelector("#measurements").textContent);
+const navs=document.querySelectorAll("nav");
+const active=[0,0];
+function format(ms) {
+  if (ms>=1000) return (ms/1000).toFixed(3)+" s";
+  if (ms<1) return (ms*1000).toFixed(2)+" µs";
+  return ms.toFixed(3)+" ms";
+}
+function show() {
+  const full=active[0]===0;
+  navs[1].querySelectorAll("button")[2].hidden=!full;
+  if(!full && active[1]===2) active[1]=0;
+  const arm=active[1];
+  const label=["Astropy","Prior Rastropy","Astropy array"][arm];
+  document.querySelector("#original").textContent=label;
+  const section=document.querySelector("section");
+  section.replaceChildren();
+  for (const r of rows.filter(row=>row.task===(full?"total":"iteration"))) {
+    const start=r.times[[0,2,4][arm]], end=r.times[3];
+    const speeds=r[arm?"prior":"stock"];
+    const decision=r[arm?"incremental":"decision"];
+    const [gain,low,high]=speeds;
+    const array=arm===2;
+    const headline=array ? "Array control" : (r.stable ? gain.toFixed(arm===1?3:2)+"×" : "Noisy repeat");
+    const limits=array ? "No object list" : (r.stable ? low.toFixed(2)+"–"+high.toFixed(2)+"×" : "No speed claim");
+    const saved=array ? "" : (decision==="Faster" ? (100*(1-1/gain)).toFixed(1)+"% less time" : decision==="Inconclusive" ? "Inconclusive" : decision==="Slower" ? "Slower" : "");
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="heading"><div><b>${r.n.toLocaleString("en-US")} positions</b><small>${full?"Parquet to Galactic sky":"Building Quantity rows"}</small></div><div><strong>${headline}</strong> <span class="saving">${saved}</span><small>${limits}</small></div></div>`;
+    [start,end].forEach((val,i)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(i?"grid":"stock");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(i?"Rastropy":label)+", "+format(val));
+      bar.innerHTML=`<div class="track"><span class="fill" style="width:${100*val/Math.max(start,end)}%"></span></div><span>${format(val)}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  }
+  const call="list(degrees)";
+  function code(name,scope) {
+    const indent=scope?"    ":"";
+    const start=scope?"with rastropy.accelerate_quantities():\n":"";
+    return start+indent+(full?"points = "+call+"\n"+indent+name+" = u.Quantity(points, unit=u.rad)":name+" = "+call);
+  }
+  const original=[code("original",false),"# Prior build 1211660\n"+code("prior",true),"direct = degrees.to(u.rad)"][arm];
+  document.querySelector("pre").textContent=original+"\n"+code("result",true);
+  const intro=full?"Includes local Parquet input, the operations above and the transform to Galactic coordinates.":"Starts with degree pairs in an array. Each row is a separate Quantity sharing the original storage.";
+  const detail=["Rust checks each row as the iterator yields it. NumPy creates the view.","The prior build accelerated collection alone. A gain needs a paired median above 1.05× and a lower bound above 1×.","The array path skips the list. Use it when you already have numeric columns."][arm];
+  document.querySelector("footer").textContent=intro+" "+detail+" Shorter bars are faster. "+(arm===2?"The array control uses a different representation.":"Ratios use eight paired hosts and 95% bootstrap intervals.");
+  navs.forEach((nav,k)=>nav.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(active[k]===i))));
+}
+navs.forEach((nav,k)=>nav.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{active[k]=i;show()})));
+show();
+</script></body></html>

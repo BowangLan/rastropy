@@ -71,6 +71,7 @@ local import does not bypass the replacement.
 |---|---|---|
 | `grouped.groups.aggregate(np.nanmin)` or `np.nanmax` | [`accelerate_tables(aggregate=True)`](benchmarks/development329/README.md) | Select the brightest or faintest magnitude per source, skipping rejected visits |
 | `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development328/README.md) | Compute pixels and propagate independent standard deviations |
+| `list(degrees)` | [`accelerate_quantities()`](benchmarks/development343/README.md) | Check the live unit and yield each position on demand |
 | `u.Quantity(points, unit=u.rad)` | [`accelerate_quantities()`](benchmarks/development342/README.md) | Check and gather individual measurements in order |
 | `WCS.deepcopy()` | [`accelerate_wcs_copies()`](benchmarks/development341/README.md) | Copy celestial coordinate metadata and preserve shared references |
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
@@ -966,6 +967,12 @@ uv run --locked --no-sync python -m benchmarks.run --tier super --cases sky_name
 ```
 
 ## Quantity collections
+
+The [iteration study](benchmarks/development343/README.md) places
+`list(degrees)` and the constructor inside one scope. For 899,259
+positions the full catalog ran 2.46× as fast as Astropy. The separate
+iteration clock measured 1.06×. [View all timing intervals](benchmarks/development343/REPORT.md)
+or check [sharing, metadata and iterator lifetime](benchmarks/development343/PROOF.md).
 
 The [ZTF DR24 comparison](benchmarks/development342/README.md) measures
 16,384, 131,072 and 899,259 observed position pairs. It times the

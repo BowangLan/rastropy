@@ -328,6 +328,69 @@ with rastropy.accelerate_wcs_copies():
 </details>
 <details>
 <summary>
+<span class="label"><b>list(degrees)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.27834%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>16.765 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>15.136 ms</span>
+</span>
+<span class="gain"><strong data-saved="13.6%">1.16×</strong><small><span data-saved="8.6% to 19.1%">1.09–1.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build a list of sky positions from a two-column Quantity. Rust checks the unit on each step. NumPy returns a view that shares the original storage. Prior Rastropy took 16.984 ms.</p><pre><code>original = list(degrees)
+with rastropy.accelerate_quantities():
+    accelerated = list(degrees)</code></pre>
+<small>Paired speedup 1.157× · 95% interval [1.094, 1.237] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>list(degrees)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.41492%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>227.801 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>205.966 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.4%">1.10×</strong><small><span data-saved="5.1% to 11.2%">1.05–1.13×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build a list of sky positions from a two-column Quantity. Rust checks the unit on each step. NumPy returns a view that shares the original storage. Prior Rastropy took 221.443 ms.</p><pre><code>original = list(degrees)
+with rastropy.accelerate_quantities():
+    accelerated = list(degrees)</code></pre>
+<small>Paired speedup 1.104× · 95% interval [1.054, 1.126] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>list(degrees)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:95.56810%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,930.775 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,845.205 ms</span>
+</span>
+<span class="gain"><strong data-saved="5.5%">1.06×</strong><small><span data-saved="2.9% to 7.6%">1.03–1.08×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build a list of sky positions from a two-column Quantity. Rust checks the unit on each step. NumPy returns a view that shares the original storage. Prior Rastropy took 1,933.977 ms.</p><pre><code>original = list(degrees)
+with rastropy.accelerate_quantities():
+    accelerated = list(degrees)</code></pre>
+<small>Paired speedup 1.058× · 95% interval [1.030, 1.082] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>u.Quantity(points, unit=u.rad)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -473,7 +536,64 @@ with rastropy.accelerate_quantities():
 </details>
 <details>
 <summary>
-<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="label"><b>Galactic catalog · iteration and collection</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:38.70470%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>56.002 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>21.676 ms</span>
+</span>
+<span class="gain"><strong data-saved="62.0%">2.63×</strong><small><span data-saved="60.4% to 62.8%">2.53–2.69×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read Parquet, iterate over position pairs, combine them in radians and transform to Galactic coordinates. The scope covers both iteration and collection. Vectorized Astropy skipped the list and took 5.824 ms. Prior Rastropy took 23.662 ms.</p>
+<small>Paired speedup 2.632× · 95% interval [2.526, 2.688] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog · iteration and collection</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:30.82014%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>748.230 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>230.605 ms</span>
+</span>
+<span class="gain"><strong data-saved="68.0%">3.13×</strong><small><span data-saved="66.3% to 69.7%">2.96–3.30×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read Parquet, iterate over position pairs, combine them in radians and transform to Galactic coordinates. The scope covers both iteration and collection. Vectorized Astropy skipped the list and took 20.679 ms. Prior Rastropy took 249.566 ms.</p>
+<small>Paired speedup 3.125× · 95% interval [2.963, 3.296] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog · iteration and collection</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:40.62792%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,987.469 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2,026.305 ms</span>
+</span>
+<span class="gain"><strong data-saved="59.4%">2.46×</strong><small><span data-saved="58.9% to 61.4%">2.44–2.59×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read Parquet, iterate over position pairs, combine them in radians and transform to Galactic coordinates. The scope covers both iteration and collection. Vectorized Astropy skipped the list and took 129.577 ms. Prior Rastropy took 2,128.870 ms.</p>
+<small>Paired speedup 2.461× · 95% interval [2.436, 2.591] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development343/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog · collection only</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:41.52585%"></span></span>
@@ -492,7 +612,7 @@ with rastropy.accelerate_quantities():
 </details>
 <details>
 <summary>
-<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="label"><b>Galactic catalog · collection only</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:34.87775%"></span></span>
@@ -511,7 +631,7 @@ with rastropy.accelerate_quantities():
 </details>
 <details>
 <summary>
-<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="label"><b>Galactic catalog · collection only</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
 <span class="line fast"><span style="width:41.78860%"></span></span>

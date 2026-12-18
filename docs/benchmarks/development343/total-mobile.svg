@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="539" viewBox="0 0 360 539" font-family="Arial, sans-serif" role="img">
+<title>Full catalog · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<style>.baseline{fill:#78559d}@media(prefers-color-scheme:dark){.baseline{fill:#c5a9ed}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Full catalog</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">16,384 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Parquet to Galactic coordinates</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.63×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">62.0% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">56.002 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="62.533" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">23.662 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Array</text>
+<rect x="86" y="106" width="15.390" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">5.824 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="131" width="57.283" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">21.676 ms</text>
+</g>
+<g transform="translate(0 207)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">131,072 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Parquet to Galactic coordinates</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.13×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">68.0% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">748.230 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="49.364" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">249.566 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Array</text>
+<rect x="86" y="106" width="4.090" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">20.679 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="131" width="45.614" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">230.605 ms</text>
+</g>
+<g transform="translate(0 369)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">899,259 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Parquet to Galactic coordinates</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.46×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">59.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">4,987.469 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="63.173" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">2,128.870 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Array</text>
+<rect x="86" y="106" width="3.845" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">129.577 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="131" width="60.129" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">2,026.305 ms</text>
+</g>
+</svg>

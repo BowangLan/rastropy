@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 149 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 155 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -236,6 +236,53 @@ describes supported TAN, TAN-SIP and SIN images.
 
 ## How fast is collecting positions with units?
 
+**The full ZTF catalog ran 2.46× as fast.** Reading 899,259 positions,
+building individual degree pairs, collecting them in radians and
+transforming to Galactic coordinates took **4.987 s with Astropy**
+and **2.026 s with Rastropy**. If you can keep the numeric columns
+together, vectorized Astropy finished in **130 ms**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/total-mobile.svg">
+  <img src="docs/benchmarks/development343/total.svg" alt="Full ZTF catalog for 16,384, 131,072 and 899,259 positions. Rastropy ran 2.63×, 3.13× and 2.46× as fast as Astropy. Array skips creating individual objects.">
+</picture>
+
+**What changed?** Prior Rastropy accelerated the constructor. The new
+scope also covers `list(degrees)`. Rust checks the current unit as each
+position is requested. NumPy builds a view that shares the original
+storage. On the full catalog this step alone ran **1.06×** as fast as
+Astropy. The full job's **1.048×** gain over prior Rastropy fell below
+the study's 1.05× threshold.
+
+```python
+from astropy import units as u
+import rastropy
+
+points = list(degrees)                  # Astropy, one Quantity per position
+original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    points = list(degrees)              # Rastropy accelerates both calls
+    result = u.Quantity(points, unit=u.rad)
+```
+
+<details>
+<summary>Compare the time spent building the list</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/iteration-mobile.svg">
+  <img src="docs/benchmarks/development343/iteration.svg" alt="Building the list of degree pairs ran 1.16×, 1.10× and 1.06× as fast as Astropy across the three catalog sizes.">
+</picture>
+
+</details>
+
+[Compare iteration and the full job](docs/benchmarks/development343/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development343/compare.html) ·
+[Check iterator behavior](docs/benchmarks/development343/PROOF.md)
+
+### What if I already have a list?
+
+The earlier [constructor study](docs/benchmarks/development342/README.md)
+placed only the collection call inside the scope.
 For 899,259 ZTF positions already stored as individual Quantities,
 `u.Quantity(points, unit=u.rad)` took **3,020 ms with Astropy** and
 **45.66 ms with Rastropy**. The paired speedup was **69.15×**

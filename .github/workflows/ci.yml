@@ -183,21 +183,24 @@ jobs:
           for kind in 'scalar fields' 'shallow cards'; do
             grep -Eq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": [1-9]" "$out/audit"
           done
-      - name: Verify ZTF position collection and compare upstream Astropy units tests
+      - name: Verify ZTF position collection and iteration and compare upstream Astropy units tests
         if: matrix.python == '3.12'
         run: |
           export PYTHONPATH="$PWD"
-          study=docs/benchmarks/development342
-          bash -n "$study/measure.sh"
-          uv run --locked --no-sync ruff check "$study"/*.py examples/ztf_positions.py
-          uv run --locked --no-sync python -B "$study/verify.py"
-          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
-          uv run --locked --no-sync python -B "$study/charts.py" --check
+          for study in docs/benchmarks/development{342,343}; do
+            bash -n "$study/measure.sh"
+            uv run --locked --no-sync ruff check "$study"/*.py examples/ztf_positions.py
+            uv run --locked --no-sync python -B "$study/verify.py"
+            uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+            uv run --locked --no-sync python -B "$study/charts.py" --check
+          done
+          observer=docs/benchmarks/development342/upstream.py
           out=$(mktemp -d)
           for mode in stock scoped; do
-            uv run --locked --no-sync python -B "$study/upstream.py" "$mode" "$out/$mode.json"
+            uv run --locked --no-sync python -B "$observer" "$mode" "$out/$mode.json"
           done
-          uv run --locked --no-sync python -B "$study/upstream.py" compare "$out"
+          uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
+          grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
       - name: Verify WCS copies, the paired Crab tutorial and the complete four-node corpus
         if: matrix.python == '3.12'
         run: |

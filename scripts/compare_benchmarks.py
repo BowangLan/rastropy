@@ -11,6 +11,7 @@ from docs.benchmarks.development336 import report as gathers
 from docs.benchmarks.development339 import analysis as fits
 from docs.benchmarks.development341 import analysis as wcs
 from docs.benchmarks.development342 import analysis as quantities
+from docs.benchmarks.development343 import analysis as iteration
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -492,8 +493,38 @@ def quantity_rows(task):
             f"<p>{note} Prior Rastropy took {prior:,.3f} ms. The vectorized Astropy "
             f"control took {array:,.4f} ms. {control}</p>"
         )
-        name = "u.Quantity(points, unit=u.rad)" if method else "Galactic catalog"
+        name = "u.Quantity(points, unit=u.rad)" if method else "Galactic catalog · collection only"
         yield item(name, f"ZTF DR24 · {r['n']:,} positions", result, extra, 342, method=method)
+
+
+def iteration_rows(task):
+    method = task == "iteration"
+    for r in iteration.rows():
+        if r["task"] != task:
+            continue
+        base, _, prior, current, *control = r["times"]
+        ratio, low, high = r["stock"]
+        name = "list(degrees)" if method else "Galactic catalog · iteration and collection"
+        note = (
+            "Build a list of sky positions from a two-column Quantity. Rust checks the unit "
+            "on each step. NumPy returns a view that shares the original storage."
+            if method
+            else "Read Parquet, iterate over position pairs, combine them in radians and "
+            "transform to Galactic coordinates. The scope covers both iteration and collection. "
+            f"Vectorized Astropy skipped the list and took {control[0]:,.3f} ms."
+        )
+        result = dict(
+            scope="accelerate_quantities",
+            call="list(degrees)",
+            stock=base,
+            scoped=current,
+            ratio=ratio if r["stable"] else None,
+            stable=r["stable"],
+            low=low,
+            high=high,
+        )
+        extra = f"<p>{note} Prior Rastropy took {prior:,.3f} ms.</p>"
+        yield item(name, f"ZTF DR24 · {r['n']:,} positions", result, extra, 343, method=method)
 
 
 def wcs_rows():
@@ -702,13 +733,18 @@ def render():
             "methods",
             "Astropy call",
             "The lower bar uses the scope shown under each call. Open a row for Python code.",
-            [*astropy_rows(True), *wcs_rows(), *quantity_rows("collect")],
+            [
+                *astropy_rows(True),
+                *wcs_rows(),
+                *iteration_rows("iteration"),
+                *quantity_rows("collect"),
+            ],
         ),
         panel(
             "files",
             "File-based job",
             "These jobs include local file input and output. Open a row for the measured steps.",
-            [*astropy_rows(False), *quantity_rows("total")],
+            [*astropy_rows(False), *iteration_rows("total"), *quantity_rows("total")],
         ),
         panel(
             "projects",
