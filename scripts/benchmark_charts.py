@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from math import log10
 from pathlib import Path
 from statistics import median
 from xml.sax.saxutils import escape
@@ -266,6 +267,98 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
     return "\n".join([*svg, "</svg>", ""])
 
 
+def surveys():
+    """Pair two separate studies of each call by source and dispatch scope."""
+    for method, job in zip(METHODS[:4], FILES, strict=True):
+        name, detail, study, case = method
+        m = measurements(study, case, scopes=METHOD_SCOPES)
+        label, sample, report, key = job
+        full = measurements(report, key, scopes=FILE_SCOPES)
+        if study != report or m["scope"] != full["scope"] or not m["stable"] or not full["stable"]:
+            raise ValueError(f"Review {name} and {label} before pairing results")
+        program, _, task = label.partition(" ")
+        yield (
+            program,
+            case,
+            key,
+            dict(label=name, input=detail, **m),
+            dict(label=task, input=sample, **full),
+        )
+
+
+def overview(pairs, mobile):
+    """Show ratios on a common decade axis. Each job has its own stock baseline."""
+    width, left, span, step = (360, 72, 219, 116) if mobile else (900, 393, 417, 92)
+    start = 70 if mobile else 54
+    height = start + len(pairs) * step + 8
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" font-family="Arial, sans-serif" role="img">',
+        "<title>Rastropy speedup over Astropy by survey</title>",
+        "<desc>Each step to the right is ten times faster. Circles mark the call alone. "
+        "Squares mark a related job including reading and writing files.</desc>",
+        """<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.call{fill:#bb1745}.job{fill:#006f68}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.call{fill:#ff809d}.job{fill:#75dbcb}}
+</style>""",
+        '<rect width="100%" height="100%" rx="12" class="bg"/>',
+    ]
+
+    def label(x, y, text, size, style="", weight="normal", anchor="start"):
+        svg.append(
+            f'<text x="{x}" y="{y}" class="{style}" font-size="{size}" '
+            f'font-weight="{weight}" text-anchor="{anchor}">{escape(text)}</text>'
+        )
+
+    margin = 12 if mobile else 22
+    label(margin, 28, "Rastropy speedup over Astropy", 17 if mobile else 19, weight="bold")
+    for i, tick in enumerate(("1×", "10×", "100×", "1,000×")):
+        x = left + i * span // 3
+        label(x, start - 14 if mobile else 28, tick, 14 if mobile else 16, "sub", anchor="middle")
+    for i, (program, _, _, method, job) in enumerate(pairs):
+        svg.append(f'<g transform="translate(0 {start + i * step})">')
+        svg.append(f'<path d="M{margin} 0H{width - margin}" class="rule"/>')
+        label(
+            margin,
+            22 if mobile else 26,
+            program + " · " + job["label"],
+            16 if mobile else 18,
+            weight="bold",
+        )
+        label(margin, 43 if mobile else 49, method["label"], 14 if mobile else 16, "sub")
+        if not mobile:
+            label(margin, 72, method["scope"] + "()", 16, "call")
+        top = 68 if mobile else 31
+        for j in range(4):
+            x = left + j * span // 3
+            svg.append(f'<path d="M{x} {top - 11}v51" class="rule"/>')
+        for j, (name, style, row) in enumerate(
+            [("Call", "call", method), ("File job", "job", job)]
+        ):
+            ratio = row["ratio"]
+            if not 1 <= ratio <= 1000:
+                raise ValueError("Speedup outside the overview axis")
+            y = top + j * 28
+            x = left + span * log10(ratio) / 3
+            label(margin if mobile else 315, y + 5, name, 14 if mobile else 16, style, "bold")
+            svg.append(
+                f'<rect x="{left}" y="{y - 2}" width="{x - left:.2f}" height="4" class="{style}"/>'
+            )
+            if j == 0:
+                svg.append(f'<circle cx="{x:.2f}" cy="{y}" r="6" class="call"/>')
+            else:
+                svg.append(
+                    f'<rect x="{x - 5:.2f}" y="{y - 5}" width="10" height="10" class="job"/>'
+                )
+            label(round(x) + 12, y + 5, f"{ratio:.2f}×", 15 if mobile else 18, style, "bold")
+        svg.append("</g>")
+    return "\n".join([*svg, "</svg>", ""])
+
+
 def check_description(readme, name, rows):
     if f'srcset="assets/{name}-mobile.svg"' not in readme:
         raise ValueError(f"Missing mobile figure for {name}")
@@ -300,6 +393,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail on stale figures")
     args = parser.parse_args()
+    pairs = list(surveys())
+    if args.check:
+        check_description(
+            (ROOT / "README.md").read_text(),
+            "survey-speedups",
+            [("", "", m) for *_, method, job in pairs for m in (method, job)],
+        )
+    for mobile in (False, True):
+        path = ROOT / "assets" / ("survey-speedups" + ("-mobile" if mobile else "") + ".svg")
+        content = overview(pairs, mobile).encode()
+        if args.check:
+            if path.read_bytes() != content:
+                raise SystemExit(
+                    f"Stale {path.name}. Run uv run python scripts/benchmark_charts.py"
+                )
+        else:
+            path.write_bytes(content)
     figures = {}
     for name, title, cases, scopes in [
         ("method-timings", "Astropy call · Rastropy scope", METHODS, METHOD_SCOPES),

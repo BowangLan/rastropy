@@ -13,7 +13,7 @@ import pytest
 
 from examples.benchmark_methods import ARMS, comparison, schedule, visit
 from examples.compare_methods import Example
-from scripts.benchmark_charts import chart, summarize, verify_method
+from scripts.benchmark_charts import chart, overview, summarize, surveys, verify_method
 from scripts.compare_benchmarks import OUTPUT, REPORTS, item, quick_compare, render, saved
 
 
@@ -291,3 +291,22 @@ def test_ccd_arithmetic_compares_the_same_call_across_revisions(case):
     batch.pop()
     with pytest.raises(ValueError, match="batch"):
         row()
+
+
+@pytest.mark.parametrize("mobile", [False, True])
+def test_survey_axis_uses_paired_ratios(mobile):
+    pairs = list(surveys())
+    root = ElementTree.fromstring(overview(pairs, mobile))
+    ticks = root.findall("{*}text")[1:]
+    assert [t.text for t in ticks] == ["1×", "10×", "100×", "1,000×"]
+    start, step, *_ = np.diff([0, *[int(t.get("x")) for t in ticks]])
+    for group, (*_, method, job) in zip(root.findall("{*}g"), pairs, strict=True):
+        x_call = float(group.find("{*}circle").get("cx"))
+        square = group.findall("{*}rect")[-1]
+        x_job = float(square.get("x")) + float(square.get("width")) / 2
+        for x, measurement in [(x_call, method), (x_job, job)]:
+            assert x == pytest.approx(start + step * np.log10(measurement["ratio"]), abs=0.006)
+            assert f"{measurement['ratio']:.2f}×" in group.itertext()
+    pairs[0][-1]["ratio"] = 1001
+    with pytest.raises(ValueError, match="axis"):
+        overview(pairs, mobile)

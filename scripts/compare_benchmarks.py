@@ -12,6 +12,7 @@ from scripts.benchmark_charts import (
     METHODS,
     ROOT,
     measurements,
+    surveys,
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
@@ -78,20 +79,13 @@ def example(name, m, context):
 def quick_compare():
     """Show paired clocks for a method and a related job on separate scales."""
     groups = []
-    for method, job in zip(METHODS[:4], FILES, strict=True):
-        name, detail, study, case = method
-        m = measurements(study, case, scopes=METHOD_SCOPES)
-        label, sample, report, key = job
-        full = measurements(report, key, scopes=FILE_SCOPES)
-        if study != report or m["scope"] != full["scope"] or not m["stable"] or not full["stable"]:
-            raise ValueError(f"Review {name} and {label} before pairing results")
-        program, _, task = label.partition(" ")
+    for program, case, key, m, full in surveys():
         groups.append(
             dict(
                 name=program,
-                code=example(name, m, m["scope"] + "()"),
+                code=example(m["label"], m, m["scope"] + "()"),
                 note=METHOD_NOTES[case] + " " + FILE_NOTES[key],
-                rows=[dict(label=name, input=detail, **m), dict(label=task, input=sample, **full)],
+                rows=[m, full],
             )
         )
     payload = json.dumps(groups, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")

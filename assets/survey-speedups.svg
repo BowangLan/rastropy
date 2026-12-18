@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="Arial, sans-serif" role="img">
+<title>Rastropy speedup over Astropy by survey</title>
+<desc>Each step to the right is ten times faster. Circles mark the call alone. Squares mark a related job including reading and writing files.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.call{fill:#bb1745}.job{fill:#006f68}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.call{fill:#ff809d}.job{fill:#75dbcb}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="28" class="" font-size="19" font-weight="bold" text-anchor="start">Rastropy speedup over Astropy</text>
+<text x="393" y="28" class="sub" font-size="16" font-weight="normal" text-anchor="middle">1×</text>
+<text x="532" y="28" class="sub" font-size="16" font-weight="normal" text-anchor="middle">10×</text>
+<text x="671" y="28" class="sub" font-size="16" font-weight="normal" text-anchor="middle">100×</text>
+<text x="810" y="28" class="sub" font-size="16" font-weight="normal" text-anchor="middle">1,000×</text>
+<g transform="translate(0 54)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="26" class="" font-size="18" font-weight="bold" text-anchor="start">TESS · sky footprints</text>
+<text x="22" y="49" class="sub" font-size="16" font-weight="normal" text-anchor="start">WCS(header)</text>
+<text x="22" y="72" class="call" font-size="16" font-weight="normal" text-anchor="start">accelerate_wcs_headers()</text>
+<path d="M393 20v51" class="rule"/>
+<path d="M532 20v51" class="rule"/>
+<path d="M671 20v51" class="rule"/>
+<path d="M810 20v51" class="rule"/>
+<text x="315" y="36" class="call" font-size="16" font-weight="bold" text-anchor="start">Call</text>
+<rect x="393" y="29" width="140.38" height="4" class="call"/>
+<circle cx="533.38" cy="31" r="6" class="call"/>
+<text x="545" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">10.23×</text>
+<text x="315" y="64" class="job" font-size="16" font-weight="bold" text-anchor="start">File job</text>
+<rect x="393" y="57" width="60.70" height="4" class="job"/>
+<rect x="448.70" y="54" width="10" height="10" class="job"/>
+<text x="466" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">2.73×</text>
+</g>
+<g transform="translate(0 146)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="26" class="" font-size="18" font-weight="bold" text-anchor="start">Kepler · event selection</text>
+<text x="22" y="49" class="sub" font-size="16" font-weight="normal" text-anchor="start">series.loc[keys]</text>
+<text x="22" y="72" class="call" font-size="16" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<path d="M393 20v51" class="rule"/>
+<path d="M532 20v51" class="rule"/>
+<path d="M671 20v51" class="rule"/>
+<path d="M810 20v51" class="rule"/>
+<text x="315" y="36" class="call" font-size="16" font-weight="bold" text-anchor="start">Call</text>
+<rect x="393" y="29" width="332.33" height="4" class="call"/>
+<circle cx="725.33" cy="31" r="6" class="call"/>
+<text x="737" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">245.96×</text>
+<text x="315" y="64" class="job" font-size="16" font-weight="bold" text-anchor="start">File job</text>
+<rect x="393" y="57" width="180.02" height="4" class="job"/>
+<rect x="568.02" y="54" width="10" height="10" class="job"/>
+<text x="585" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">19.73×</text>
+</g>
+<g transform="translate(0 238)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="26" class="" font-size="18" font-weight="bold" text-anchor="start">NANOGrav · timestamps</text>
+<text x="22" y="49" class="sub" font-size="16" font-weight="normal" text-anchor="start">Time(…).to_value(…)</text>
+<text x="22" y="72" class="call" font-size="16" font-weight="normal" text-anchor="start">accelerate_time_scales()</text>
+<path d="M393 20v51" class="rule"/>
+<path d="M532 20v51" class="rule"/>
+<path d="M671 20v51" class="rule"/>
+<path d="M810 20v51" class="rule"/>
+<text x="315" y="36" class="call" font-size="16" font-weight="bold" text-anchor="start">Call</text>
+<rect x="393" y="29" width="287.34" height="4" class="call"/>
+<circle cx="680.34" cy="31" r="6" class="call"/>
+<text x="692" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">116.74×</text>
+<text x="315" y="64" class="job" font-size="16" font-weight="bold" text-anchor="start">File job</text>
+<rect x="393" y="57" width="241.91" height="4" class="job"/>
+<rect x="629.91" y="54" width="10" height="10" class="job"/>
+<text x="647" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">55.00×</text>
+</g>
+<g transform="translate(0 330)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="26" class="" font-size="18" font-weight="bold" text-anchor="start">SDSS · jackknife estimates</text>
+<text x="22" y="49" class="sub" font-size="16" font-weight="normal" text-anchor="start">jackknife_stats(x, np.mean)</text>
+<text x="22" y="72" class="call" font-size="16" font-weight="normal" text-anchor="start">accelerate_jackknife()</text>
+<path d="M393 20v51" class="rule"/>
+<path d="M532 20v51" class="rule"/>
+<path d="M671 20v51" class="rule"/>
+<path d="M810 20v51" class="rule"/>
+<text x="315" y="36" class="call" font-size="16" font-weight="bold" text-anchor="start">Call</text>
+<rect x="393" y="29" width="377.43" height="4" class="call"/>
+<circle cx="770.43" cy="31" r="6" class="call"/>
+<text x="782" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">519.20×</text>
+<text x="315" y="64" class="job" font-size="16" font-weight="bold" text-anchor="start">File job</text>
+<rect x="393" y="57" width="226.70" height="4" class="job"/>
+<rect x="614.70" y="54" width="10" height="10" class="job"/>
+<text x="632" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">42.75×</text>
+</g>
+</svg>

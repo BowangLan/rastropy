@@ -9,23 +9,21 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 
 ## Astropy vs. Rastropy
 
-Each pair times **the same Python call on the same data**. The top bar
-is stock Astropy. The bottom bar uses the Rastropy scope printed under
-the call. Shorter is faster.
+Looking up 2,088 Kepler events with `series.loc[keys]` took **2.62 s
+with Astropy and 10.64 ms with Rastropy**.
+Reading 17 FITS files, building the time series, selecting those events
+and writing the result ran **19.73× as fast**.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
-  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
+  <source media="(max-width: 640px)" srcset="assets/survey-speedups-mobile.svg">
+  <img src="assets/survey-speedups.svg" alt="Rastropy speedups over Astropy for the call alone and a related file job. TESS WCS with accelerate_wcs_headers 10.23× and 2.73×. Kepler series.loc with accelerate_index_lookup 245.96× and 19.73×. NANOGrav Time with accelerate_time_scales 116.74× and 55.00×. SDSS jackknife mean with accelerate_jackknife 519.20× and 42.75×.">
 </picture>
 
-Compare within a row. A dot marks a bar shorter than two pixels.
-Time saved comes from the paired speedup. For example, 10× saves 90%
-of the original time. Shuffling the same 1,048,576 timestamps makes
-Rastropy fall back to Astropy’s sort, with no clear gain.
-
-**A faster call can have a smaller effect on a whole job.** The Kepler
-lookup ran 245.96× as fast. The [file-to-file job](#how-much-faster-is-the-whole-job)
-ran 19.73× as fast. [One of ten projects](#how-fast-are-the-ten-projects)
+**Each step to the right is a tenfold speedup.** Each dot compares the
+[same Astropy call](#how-fast-is-each-astropy-call) with and without
+the Rastropy scope. Each square compares a [related file job](#how-much-faster-is-the-whole-job)
+including I/O. The two benchmarks use separate runs and can have different
+inputs. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
@@ -39,6 +37,22 @@ Jump to [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
 The full file job reached 16.89×.
+
+### How fast is each Astropy call?
+
+Each pair times **the same Python call on the same data**. The top bar
+is stock Astropy. The bottom bar uses the Rastropy scope printed under
+the call. Shorter is faster.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
+  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
+</picture>
+
+Compare within a row. A dot marks a bar shorter than two pixels.
+Time saved comes from the paired speedup. For example, 10× saves 90%
+of the original time. Shuffling the same 1,048,576 timestamps makes
+Rastropy fall back to Astropy’s sort, with no clear gain.
 
 For the TESS header, `WCS(header)` took **8.286 ms with Astropy**
 and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
