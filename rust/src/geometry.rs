@@ -583,7 +583,9 @@ pub(crate) fn cartesian_translate(
         || (na != 1 && na != n)
         || (nb != 1 && nb != n)
         || !(1..=8).contains(&workers)
-        || scales.iter().any(|s| !(1e-25..=1e25).contains(s))
+        // Mpc to mm is about 3.09e25. All accepted scale factors
+        // are below 2^87, leaving ample headroom for the sum.
+        || scales.iter().any(|s| !(1e-26..=1e26).contains(s))
         || left.iter().any(|q| !vector(q, na))
         || right.iter().any(|q| !vector(q, nb))
         || output.iter().any(|q| !vector(q, n) || !q.is_c_contiguous())

@@ -388,6 +388,15 @@ jobs:
           study=docs/benchmarks/development279
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python "$study/prove.py"
           PYTHONPATH="$PWD" uv run --locked --no-sync python -B "$study/upstream.py"
+      - name: Check Cartesian translation bounds, all length pairs and the 67-million-position limit
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development310
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/qualify.py" --large
       - name: Verify Kepler and ZTF results, decisions and chart
         run: |
           study=docs/benchmarks/development278

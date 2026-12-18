@@ -20,6 +20,12 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
+      - name: Record the measured source after expanding the unit scale range
+        run: |
+          git diff --exit-code HEAD
+          git rev-parse HEAD
+          sha256sum "$STUDY/run.py" "$STUDY/worker.py" "$STUDY/METHOD.md" \
+            "$STUDY/measure.sh" src/rastropy/_geometry.py rust/src/geometry.rs
       - name: Compare Astropy, previous release build and Cartesian translations on one CPU
         run: bash "$STUDY/measure.sh" "$RUNNER_TEMP/solar"
       - name: Preserve measurements in the public job log

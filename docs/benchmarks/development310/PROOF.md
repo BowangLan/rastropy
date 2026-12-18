@@ -33,8 +33,8 @@ original method.
    needed. Each axis has its own scale. A reversed subtraction exchanges
    operands **before** selecting axes and scales.
 2. The kernel rejects finite magnitudes above 2⁴⁰⁰ and scales outside
-   [10⁻²⁵, 10²⁵]. Since 10²⁵ < 2⁸⁴, the scaled value is bounded by
-   2⁴⁸⁴ and the sum or difference by 2⁴⁸⁵. Neither operation can overflow.
+   [10⁻²⁶, 10²⁶]. Since 10²⁶ < 2⁸⁷, the scaled value is bounded by
+   2⁴⁸⁷ and the sum or difference by 2⁴⁸⁸. Neither operation can overflow.
    Each multiplication rounds before the add or subtract. Multiplication
    by one preserves finite binary64 values including the sign of zero.
    Under these arithmetic assumptions the finite operations reproduce
@@ -54,6 +54,19 @@ original method.
    IEEE guarantee.
 
 ## Checked behavior and open gaps
+
+The [Z3 checks](prove.py) establish the partition claim for one to
+eight workers, scalar indexing, the two supported byte strides and the
+quiet NaN selection rule in an integer and bit-vector model. They do
+not check compiled machine code or prove NumPy's behavior. The
+[boundary comparison](qualify.py) exercises every ordered pair of
+the nine length units in both operations and checks the maximum-size
+result against batches of the original Astropy arithmetic.
+
+The first implementation admitted all nine units in Python but its
+native scale guard rejected the two mm and Mpc directions. The unit
+sweep exposed the resulting `ValueError`. The expanded scale bounds
+above cover both directions. The regression suite includes both.
 
 The [tests](../../../tests/test_cartesian_translation.py) compare bytes,
 signed zeros, class, unit identity, flags, shape, strides, base ownership,

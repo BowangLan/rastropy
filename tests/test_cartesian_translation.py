@@ -97,7 +97,10 @@ def compare(a, b, op, native=True, *, workers=1, reverse=False):
 @pytest.mark.parametrize("op", [operator.add, operator.sub])
 @pytest.mark.parametrize("mode", ["left", "right", "pair"])
 @pytest.mark.parametrize("packed", [True, False])
-@pytest.mark.parametrize("units", [(u.m, u.au), (u.kpc, u.pc), (u.one, u.one), (u.cm, u.Mpc)])
+@pytest.mark.parametrize(
+    "units",
+    [(u.m, u.au), (u.kpc, u.pc), (u.one, u.one), (u.cm, u.Mpc), (u.mm, u.Mpc), (u.Mpc, u.mm)],
+)
 def test_translations(shape, op, mode, packed, units):
     a = positions(() if mode == "left" else shape, units[0], packed)
     b = positions(() if mode == "right" else shape, units[1], not packed, 418)
@@ -127,7 +130,10 @@ def test_parallel_late_decline_and_nan_payloads(bad, op):
 def test_observer_shift_with_distance(op, reverse, observer_unit):
     a = positions((64, 128), u.m)
     b = C(0 * u.m, 0 * u.cm, Distance(1.2, observer_unit))
-    compare(b, a, op) if reverse else compare(a, b, op)
+    if reverse:
+        compare(b, a, op)
+    else:
+        compare(a, b, op)
     # Some axes of the result can be negative Distances. Astropy preserves
     # the subclass through the ufunc and allows the result as a new operand.
     c = a - b
