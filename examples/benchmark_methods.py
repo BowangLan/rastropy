@@ -28,6 +28,7 @@ REPS = {
     "ordered_series": 12,
     "shuffled_series": 12,
     "positions": 1,
+    "latitude_cut": 1,
 }
 
 
@@ -94,6 +95,7 @@ def main():
     print(f"{'Example':20} {'Astropy':>10} {'Rastropy':>10} {'Speedup':>9}   Warm-up")
     labels = [(label, METHOD_SCOPES[study, key][0]) for label, _, study, key in METHODS]
     labels.append((CALL, SCOPE))
+    labels.append(("SkyCoord · Galactic cut", SCOPE))
     for example, (name, scope) in zip(cases(), labels, strict=True):
         record = measure(example)
         if record["scope"] != scope:

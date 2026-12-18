@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="452" viewBox="0 0 360 452" font-family="Arial, sans-serif" role="img">
+<title>ZTF · SkyCoord · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">ZTF · SkyCoord</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">8,192 positions</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_angle_parsing()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">ICRS decimal degrees</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">65.48×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">289.992 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="2.261" height="13" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">4.431 ms</text>
+</g>
+<g transform="translate(0 178)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">65,536 positions</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_angle_parsing()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">ICRS decimal degrees</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">99.73×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">2,873.953 ms</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="1.493" height="13" class="scoped"/>
+<circle cx="87.493" cy="108.5" r="3.5" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">28.983 ms</text>
+</g>
+<g transform="translate(0 311)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">262,144 positions</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_angle_parsing()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">ICRS decimal degrees</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">106.93×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">17.245 s</text>
+<text x="13" y="114" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="102" width="1.388" height="13" class="scoped"/>
+<circle cx="87.388" cy="108.5" r="3.5" class="scoped"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">0.162 s</text>
+</g>
+</svg>

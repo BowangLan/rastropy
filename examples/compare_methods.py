@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 import numpy as np
 from astropy import stats
+from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.time import Time
@@ -88,6 +89,14 @@ def cases():
         return np.column_stack((coords.ra.deg, coords.dec.deg))
 
     yield Example(rt.accelerate_angle_parsing, positions, degrees, "1,024 decimal pairs")
+
+    names = [f"J{i % 24:02d}{i % 60:02d}12.53{(-1) ** i * (i % 90):+03d}2410.2" for i in range(512)]
+
+    def latitude_cut():
+        sky = SkyCoord(names, unit=(u.hourangle, u.deg))
+        return np.abs(sky.galactic.b) >= 45 * u.deg
+
+    yield Example(rt.accelerate_angle_parsing, latitude_cut, np.asarray, "512 names · |b| ≥ 45°")
 
 
 def check(example, result, stock):

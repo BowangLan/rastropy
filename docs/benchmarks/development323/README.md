@@ -3,6 +3,9 @@
 [Timings, intervals and memory](REPORT.md) · [How to reproduce](METHOD.md) ·
 [Parity and limits](PROOF.md) · [Supported input](../../angle-parsing.md#combined-sky-positions)
 
+This study measured the earlier parser that copied Python strings into a Unicode array.
+See the [new comparison on the same ZTF lists and SDSS names](../development324/README.md).
+
 For 262,144 ZTF positions in a list of strings, the Astropy constructor
 took **17.182 seconds**. The same call with Rastropy took **0.232 seconds**.
 Rust parses both decimal fields. Astropy builds the ICRS frame and the
@@ -81,3 +84,10 @@ Use `verify.py --git` with history containing the measured revision to
 check the original source digests. To repeat the full-shard check, use
 the [benchmark environment and input download](../../../.github/workflows/ztf-positions.yml)
 and run `.venv/bin/python -sB "$study/full.py" "$RUNNER_TEMP/ztf.parquet"`.
+
+## Original summary
+
+<picture>
+  <source media="(max-width: 640px)" srcset="ztf-positions-mobile.svg">
+  <img src="ztf-positions.svg" alt="SkyCoord with accelerate_angle_parsing ran 74.34× as fast as Astropy on decimal ZTF positions. The file job including transformation to Galactic coordinates ran 29.34× as fast.">
+</picture>

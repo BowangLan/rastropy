@@ -20,8 +20,8 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 48
-    assert page.count('<strong data-saved="') == 48 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 49
+    assert page.count('<strong data-saved="') == 49 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 6
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
@@ -30,7 +30,7 @@ def test_portable_comparisons():
         ("projects", 10),
         ("bootstrap", 12),
         ("scatter", 10),
-        ("positions", 6),
+        ("positions", 7),
     ):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
@@ -48,7 +48,10 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 48
+    assert len(reports) == 49
+    assert page.count("The previous Rastropy build took") == 6
+    assert page.count("73,277 at |b| ≥ 45°") == 1
+    assert reports.count(f"{REPORTS}/development324/REPORT.md") == 7
     for url in reports:
         assert url.startswith(REPORTS + "/")
         assert (OUTPUT.parent / "benchmarks" / url[len(REPORTS) + 1 :]).is_file()
@@ -84,6 +87,32 @@ def test_bootstrap_chart_keeps_times_and_withholds_unstable_speedup():
     assert "<strong>—</strong>" in html
     assert "data-saved" not in html
     assert all(f"{m[k]:.3f} ms" in html for k in ("stock", "scoped"))
+
+
+def test_noisy_position_control_keeps_raw_times_without_speedups(monkeypatch):
+    from scripts import position_charts as positions
+    from scripts.compare_benchmarks import position_rows
+
+    original = positions.read
+
+    def slow_repeat(tier, study):
+        doc = original(tier, study)
+        for sample in doc["records"][1:]:
+            arms = sample["arms"]
+            for arm in ("control", "stock"):
+                clocks = arms[arm]
+                ns = [200 if arm == "control" else 100] * 2
+                if tier == "sdss":
+                    clocks["clocks"] = ns
+                else:
+                    clocks["ns"] = dict.fromkeys(positions.STAGES, ns)
+        return doc
+
+    monkeypatch.setattr(positions, "read", slow_repeat)
+    for row in position_rows():
+        assert "Noisy repeat" in row and "Speedup withheld" in row
+        assert "Previous / current" not in row and "data-saved" not in row
+        assert " ms" in row
 
 
 def record():

@@ -1,0 +1,114 @@
+{
+  "input": "d062798eacd410cc29b60b172b1f714f78f19d4aa6ccf249f6a52329a577eb30",
+  "text": "07032ed2668aa9bf70df443efe3ecbdaf8086e6d63829a7a0adb153064a31580",
+  "versions": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "stock": {
+      "calls": {},
+      "observed": {
+        "ra": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "f101c2ae9315da268a01958ce73440e4faa4e37d8d126daba4f21ad036efbb9f"
+        },
+        "dec": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "1e0a8316d74cd0e7305f83b0824d42782d9f94282adb7ea49ca4ccc3c795dfa1"
+        },
+        "l": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "e5633a0e3253170ca311bb07dd7891b1496ee11485af4f06a36da336bf7cdc46"
+        },
+        "b": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "038e4851da87ef040e57b1581d83d29489b843bd2686efefb4309a490623f8bd"
+        },
+        "file": "de9a9fcbd13fab844261bdb7149adb9e443dd86014f6931142dd26bd08c60423"
+      }
+    },
+    "current": {
+      "calls": {
+        "coordinates.SkyCoord.__init__|rust|ICRS decimal degrees": 1
+      },
+      "observed": {
+        "ra": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "f101c2ae9315da268a01958ce73440e4faa4e37d8d126daba4f21ad036efbb9f"
+        },
+        "dec": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "1e0a8316d74cd0e7305f83b0824d42782d9f94282adb7ea49ca4ccc3c795dfa1"
+        },
+        "l": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "e5633a0e3253170ca311bb07dd7891b1496ee11485af4f06a36da336bf7cdc46"
+        },
+        "b": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "038e4851da87ef040e57b1581d83d29489b843bd2686efefb4309a490623f8bd"
+        },
+        "file": "de9a9fcbd13fab844261bdb7149adb9e443dd86014f6931142dd26bd08c60423"
+      }
+    },
+    "numeric": {
+      "calls": {},
+      "observed": {
+        "ra": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "f101c2ae9315da268a01958ce73440e4faa4e37d8d126daba4f21ad036efbb9f"
+        },
+        "dec": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "1e0a8316d74cd0e7305f83b0824d42782d9f94282adb7ea49ca4ccc3c795dfa1"
+        },
+        "l": {
+          "cls": "Longitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "e5633a0e3253170ca311bb07dd7891b1496ee11485af4f06a36da336bf7cdc46"
+        },
+        "b": {
+          "cls": "Latitude",
+          "unit": "deg",
+          "dtype": "<f8",
+          "n": 899259,
+          "digest": "038e4851da87ef040e57b1581d83d29489b843bd2686efefb4309a490623f8bd"
+        },
+        "file": "de9a9fcbd13fab844261bdb7149adb9e443dd86014f6931142dd26bd08c60423"
+      }
+    }
+  }
+}

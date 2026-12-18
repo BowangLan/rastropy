@@ -14,7 +14,7 @@ from scripts.benchmark_charts import (
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
-from scripts.position_charts import CALL, STAGES
+from scripts.position_charts import CALL, STAGES, sdss_row
 from scripts.position_charts import rows as position_measurements
 from scripts.scatter_charts import rows as scatter_measurements
 from scripts.workflow_charts import elapsed, projects
@@ -176,6 +176,13 @@ def scatter_rows():
 
 
 def position_rows():
+    def details(note, m):
+        low, high = m["repeat_interval"]
+        return (
+            f"<p>{note} {m['rounds']} rounds. Stock / repeat "
+            f"{m['control']:.3f}× [{low:.3f}, {high:.3f}].</p>"
+        )
+
     for stage in STAGES:
         for label, detail, m in position_measurements(stage):
             method = stage == "constructor"
@@ -187,12 +194,19 @@ def position_rows():
                 "and write the result. Reading numeric columns with NumPy and using "
                 f"stock Astropy took {m['numeric']:,.3f} ms for the same job."
             )
-            low, high = m["repeat_interval"]
-            info = (
-                f"<p>{note} {m['rounds']} rounds. Stock / repeat "
-                f"{m['control']:.3f}× [{low:.3f}, {high:.3f}].</p>"
-            )
-            yield item(name, f"{label} · {detail}", m, info, 323, method=method)
+            note += f" The previous Rastropy build took {m['previous']:,.3f} ms."
+            if m["stable"]:
+                ratio, lo, hi = m["change"]
+                note += f" Previous / current {ratio:.3f}× [{lo:.3f}, {hi:.3f}]."
+            yield item(name, f"{label} · {detail}", m, details(note, m), 324, method=method)
+    name, detail, m = sdss_row()
+    note = (
+        f"Run {escape(m['call'])} on SDSS DR7 quasar names in memory and select "
+        "73,277 at |b| ≥ 45°. Includes the Galactic transformation and scope entry and exit. "
+        f"Extracting digits at fixed offsets with NumPy took {m['numeric']:,.3f} ms "
+        "for the same selection. That approach requires this exact name format."
+    )
+    yield item(name, detail, m, details(note, m), 324)
 
 
 def panel(key, heading, hint, rows):
@@ -243,9 +257,9 @@ def render():
         ),
         panel(
             "positions",
-            "ZTF target lists",
-            "The first three rows time SkyCoord. The next three include reading, "
-            "transforming and writing the same positions. Open those rows for numeric input times.",
+            "Sky positions",
+            "The first three rows time SkyCoord on ZTF lists. The next three include file I/O "
+            "and a Galactic transform. The SDSS selection starts with names in memory.",
             position_rows(),
         ),
     ]

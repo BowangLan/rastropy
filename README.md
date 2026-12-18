@@ -10,7 +10,7 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 48 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 49 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Search across all tabs by method,
 scope, survey or project. Select **Show time saved** to switch
 from speedup to the percentage of runtime saved. Open any row for the
@@ -75,6 +75,7 @@ block. The links explain which inputs can use Rust.
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | Compute leave-one-out means |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
+| `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](docs/benchmarks/development324/README.md#sdss-quasar-names) | Parse compact J-prefixed names |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
 
 To see which calls used Rust or fell back, add
@@ -167,9 +168,10 @@ describes supported TAN, TAN-SIP and SIN images.
 
 ## How fast is SkyCoord on text?
 
-For 262,144 ZTF positions, `SkyCoord` took **17.182 s with Astropy**
-and **0.232 s with Rastropy**. Rust reads decimal right ascension and
-declination. Astropy still builds the coordinate object.
+For 262,144 ZTF positions, `SkyCoord` took **17.245 s with Astropy**
+and **0.162 s with Rastropy**. Rust parses the list of strings directly.
+Astropy builds the coordinate object. The paired speedup was **106.93×**
+with a 95% interval of 104.55–107.37×.
 
 ```python
 from astropy.coordinates import SkyCoord
@@ -182,14 +184,17 @@ with rastropy.accelerate_angle_parsing():
 ```
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development323/ztf-positions-mobile.svg">
-  <img src="docs/benchmarks/development323/ztf-positions.svg" alt="SkyCoord with accelerate_angle_parsing ran 74.34× as fast as Astropy on decimal ZTF positions. The file job including transformation to Galactic coordinates ran 29.34× as fast.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development324/sky-positions-mobile.svg">
+  <img src="docs/benchmarks/development324/sky-positions.svg" alt="SkyCoord with accelerate_angle_parsing ran 106.93× as fast as Astropy on 262,144 decimal ZTF positions. The whole file job ran 33.17× as fast. The Galactic latitude selection on 105,783 SDSS quasar names ran 100.32× as fast.">
 </picture>
 
-The file job includes reading text, transforming to Galactic coordinates
-and writing the results. It took **0.598 s** with Rastropy. If you can
-read this file as numeric columns, NumPy and stock Astropy completed the
-same job in **0.402 s**. See [all three input sizes and both approaches](docs/benchmarks/development323/README.md).
+The ZTF file job includes reading text, transforming to Galactic coordinates
+and writing results. It took **0.532 s** with Rastropy. If the file has
+two numeric columns, NumPy and stock Astropy completed it in **0.402 s**.
+
+The SDSS job starts with quasar names in memory. Both versions selected
+the same 73,277 objects. Its interval of **98.66–101.17×** crosses 100×.
+See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs/benchmarks/development324/README.md).
 
 ## How fast is a variability search?
 

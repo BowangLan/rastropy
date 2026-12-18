@@ -1,0 +1,48 @@
+{
+  "source": "5312ed73869be74a70d1d027243c4c3262bdec2aaea606d80eeaa8b0468e0e99",
+  "versions": [
+    "7.2.4",
+    "2.5.5"
+  ],
+  "selected": 73277,
+  "observed": [
+    [
+      "Longitude",
+      "deg",
+      "<f8",
+      "2e0f1f1a4ab0117897f9412a292a5867bf1a35941b5e789d97dae6e609bbaa64"
+    ],
+    [
+      "Latitude",
+      "deg",
+      "<f8",
+      "4560bd7496bad7f9e40515a13d5f28c0b66f23dfe82a2f031da559eba9ce220a"
+    ],
+    [
+      "Longitude",
+      "deg",
+      "<f8",
+      "5f30539984e7677f9aea0710b4935fdb62ba48c49b026db2503af5209809c435"
+    ],
+    [
+      "Latitude",
+      "deg",
+      "<f8",
+      "aa7b7752baef4a9f3f7676d75d0020a75484e3f14cc03373e97aad511b13fc16"
+    ],
+    [
+      "ndarray",
+      "",
+      "|b1",
+      "12c123912fcb7c2b6d65b3cd751f3231fca389f36ab6bc01e44253fa85ed7fe9"
+    ]
+  ],
+  "dispatch": {
+    "stock": {},
+    "current": {
+      "coordinates.SkyCoord.__init__|rust|ICRS sexagesimal pairs": 1
+    },
+    "fixed": {}
+  },
+  "native": "1e575cde7a369efa154ba710089127af8ec84322c2de032a67af37e4b13f91b9"
+}

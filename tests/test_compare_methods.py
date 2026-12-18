@@ -23,6 +23,7 @@ ROUTES = {
     "ordered_series": {"time.argsort"},
     "shuffled_series": set(),
     "positions": {"coordinates.SkyCoord.__init__"},
+    "latitude_cut": {"coordinates.SkyCoord.__init__"},
 }
 
 
