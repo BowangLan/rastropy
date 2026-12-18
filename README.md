@@ -25,6 +25,8 @@ A 10× speedup saves 90% of the original time. The last two rows show
 why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
+[Compare 32 transit searches](#how-fast-is-a-transit-search) that took
+14.48 seconds with Astropy and 0.137 seconds with Rastropy.
 [See one SDSS job from FITS input to output](#how-fast-is-building-a-name-index).
 The charts separate index construction, row selection and total runtime.
 For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
@@ -34,10 +36,10 @@ For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-ar
 with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 252 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 258 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 164 examples,
+Expand a result for timings and a link to the study. In 170 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -1276,16 +1278,58 @@ between independent Astropy controls made the speed comparison inconclusive.
 In a separate [full-tile FITS check](docs/benchmarks/development273/FITS.md),
 all five statistics matched stock Astropy for all 195,600 eligible objects.
 
-For transits, `uv run python -m rastropy --scope transit-search --audit search.py`
-accelerates eligible Astropy box least squares searches. In the
-[Kepler-69 and ZTF study](docs/benchmarks/development283/README.md),
-the complete offline Lightkurve notebook ran 1.76× faster than stock
-Astropy. Its two search cells ran 5.96× faster. The original batch of
-32 ZTF light curves ran 69.13× faster. A separate [short-window search](examples/short_transits.py)
-on 64 candidates ran 288.99× faster. Both surveys exclude data loading
-and target selection. The [paired measurements](docs/benchmarks/development283/REPORT.md)
-include independent controls. [Input rounding](docs/benchmarks/development283/PARITY.md)
-can change the winning period even in stock Astropy.
+### How fast is a transit search?
+
+**Searching 32 ZTF light curves took 14.48 seconds with Astropy and
+0.137 seconds with Rastropy** on one CPU. The paired speedup was
+106.05× with a 95% interval of 104.93–106.37×. The same search ran
+85.88× as fast for one star and 93.99× as fast for eight.
+
+Blue shows Astropy, teal shows the prior Rust search and red shows
+the new version. Rust sorts the occupied phase bins by position and
+input order. It can then check four possible transit windows at once.
+On 32 stars the new search was 1.52× as fast as the previous one.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/ztf-mobile.svg">
+  <img src="docs/benchmarks/development355/ztf.svg" alt="Astropy, prior Rastropy and current Rastropy for ZTF field 558. 1 star 85.88×. 8 stars 93.99×. 32 stars 106.05×.">
+</picture>
+
+Both versions call Astropy's `BoxLeastSquares.power`. With an existing
+model, trial periods and durations, the only code change is the scope.
+
+```python
+import rastropy
+
+original = bls.power(periods, durations, method="fast")
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = bls.power(periods, durations, method="fast")
+```
+
+The chart includes converting magnitudes to flux, searching 2,048
+periods per star, selecting the strongest signal and computing a mask
+and fitted model. It starts with the selected light curves in memory.
+The [second sample](examples/short_transits.py) comes from four other
+ZTF fields and uses 512 periods and shorter transit durations.
+
+For 64 white dwarf candidates, runtime fell from 21.05 seconds to
+57 ms. The paired speedup was **368.92×** with a 95% interval of
+366.10–372.79×. Both surveys use one logical CPU per job.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/holdout-mobile.svg">
+  <img src="docs/benchmarks/development355/holdout.svg" alt="Astropy, prior Rastropy and current Rastropy for White dwarf candidates. 4 candidates 240.52×. 16 candidates 333.45×. 64 candidates 368.92×.">
+</picture>
+
+Use `uv run python -m rastropy --scope transit-search --audit search.py`
+to keep existing Astropy imports. See the [timings and paired intervals](docs/benchmarks/development355/REPORT.md),
+[parity checks](docs/benchmarks/development355/PROOF.md) and
+[interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development355/compare.html).
+These are targeted searches on sparsely sampled stars. The [complete
+Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
+also loads files and plots the results. Its measured gain remains 2.30×.
+
+### Exposure windows and transit predictions
 
 For time arithmetic, use [UTC exposure windows](docs/time-offsets.md).
 A column of photon times plus a row of offsets produces an array of

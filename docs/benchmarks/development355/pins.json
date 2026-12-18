@@ -1,0 +1,53 @@
+{
+  "build_inputs": {
+    ".github/workflows/transit-sparse.yml": "f6921b01cf9b78e4d3d9e308c62ae27f2b19a3e89cc9263e6bdd374c051950b2",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development355/METHOD.md": "ac2fc59fdd51ae2622f763117dd234de7e774ae5d20c6e84646642095c90d85d",
+    "docs/benchmarks/development355/measure.sh": "37aa2eb010c2ccd7ff14462a7bac578c0ab4fdcae2f33d24f9b253f21e90f3bb",
+    "docs/benchmarks/development355/seal.py": "8459e26ca0465f378ccbfcd5a5be214c5f3d3bd80022de615fcf1f85869d19d6",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/bls.rs": "cbc1b1e5b661aabdbe8dee6293807b726ef041fd4890e7ceafb8a7c9eeeb8514",
+    "rust/src/bls/short.rs": "52769a3e204aeff66166cb1b452b73b1f130eafa5fc62e2597b594882b0d8280",
+    "src/rastropy/_bls_scope.py": "510945c9ceface05c58fc3c469753f8ccbe376777094a7b20cde5a5acfc46cf4"
+  },
+  "checks": {
+    "current.json": "93fb7c0f5f1d95c18f5c74f2e4f9f967c0013b44e2b25bd62d581460469bfc85",
+    "kepler.json": "24779f07d8c7deeb36ccfa0e14e50060223f89bc2d58682f49779354ffbefa87",
+    "kepler.py": "946e561c4833e1d95bdd9390fb2d9893724c2c9933d8f2efcb5a19f0c8e11613",
+    "oracle.json": "761ec875240165ce99d2ad5c4d098025795f20bde2f55245dba648294a78220a",
+    "oracle.py": "aaa29c04d64801b9ebe0ad02f7c9848f1bbf30b816870cbae85e54421c6c85a1",
+    "prove.py": "83aa038e8dbde8f0317e5f9b7c48974c5373e204e7a4f5fb63ad14cb140bd371",
+    "stock.json": "72953c2dd49081d177d9e3fc8d77bfff9406ef5e5e8f41d1049b5fb92b51640f",
+    "work.json": "b9d938358883328128191ad07617f5503ac173b0caea6aac853690c2d774b131",
+    "work.py": "f0f4c9a84fca508d4397319fda349148bac47bf291fca69de73c7ffcf88d018a"
+  },
+  "kernels": {
+    "current": "cbc1b1e5b661aabdbe8dee6293807b726ef041fd4890e7ceafb8a7c9eeeb8514",
+    "previous": "1246180599c5a241542c09f73bb2fcafdacc6fdbd4753814b6a505b058fc7001"
+  },
+  "records": {
+    "holdout": "ad1cd10868e6c8b9d52eea5d08e76ac1722b532cc49b2d9a997148fdfcb56387",
+    "ztf": "976dc525da0b76e386c373752654ccaf508f92bde041c6896dd7f66f687fa30d"
+  },
+  "sources": {
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "benchmarks/transit_survey.py": "5e30bfff0d6db64a20d895b49a83e68dbcd30cbfe171c851320079983d10d014",
+    "benchmarks/ztf.py": "20f336edf2948b942f9ca79591bde6f2b2f7fc47036509b32607adfa9749c5ca",
+    "docs/benchmarks/development215/notebook/base_snapshot.py": "76faba97fcb8e020aa1e3e8ab682983572fd06a1e45f08d05662747a75734582",
+    "docs/benchmarks/development215/notebook/capture.py": "af0e71807beb5185e0b0d7f493d5a87917e19bf7eebaee84456542d5eee23d3b",
+    "docs/benchmarks/development215/notebook/check_saved.py": "38127b8ab8ec2e952b8b6c6b896e7d1d42e37749fd6e41a62898ae78a6c449ff",
+    "docs/benchmarks/development215/notebook/data.json": "804ab7c68ac4aa9f206bf8d4e936a645e9d2b33a036379327b4ac0163a20cbf7",
+    "docs/benchmarks/development215/notebook/exoplanets-identifying-transiting-planet-signals.ipynb": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4",
+    "docs/benchmarks/development215/notebook/frontend209.py": "2b395f6e59ba06852d2d61080e787bc0b3b7332b4cf3fede44c5023e9c7ce8f6",
+    "docs/benchmarks/development215/notebook/measure.py": "977790bd2518f01964a9f01eadb116ba871815ba0f46ee2ba264f729fc621dbc",
+    "docs/benchmarks/development215/notebook/observer209.py": "499606b7bcba7bc2a4eb73b6d6acc1a49fd0cc4ad4bb26eaa4af58f7da3d4b18",
+    "docs/benchmarks/development215/notebook/replay.py": "82ee32182c7e4b39582cae651bba2dd0549638c3fd2f0b2fd2b2569ebc0e77b4",
+    "docs/benchmarks/development215/notebook/uv.lock": "c5d5a205b055b3d5a35f542805ee4efe16c6359d168a64fa5886195d5e659160",
+    "docs/benchmarks/development272/kepler_inputs.py": "a1efb76629edd4dad8e193c0821d393c11a0253acbe446c244e79123a24992dd",
+    "docs/benchmarks/development272/report.py": "683a238bdbeee1cf262f9c86250c8741874f60fe634d5fc2a32ac1c781b41761",
+    "docs/benchmarks/development278/replay.sh": "deaff085816d0ce1de75940c3bc2447fe8176235e30cad3d8821f083deebb5fa",
+    "docs/benchmarks/development278/run.py": "b5662ea49dafefc4957e4715e10885fa69eabbd1a874d0659418b8dce6e011cc",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}

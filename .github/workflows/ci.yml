@@ -210,6 +210,18 @@ jobs:
           done
           uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
           grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
+      - name: Check sparse transit evidence and ZTF charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development355
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
       - name: Check Photutils and Palomar image rendering parity and timings
         if: matrix.python == '3.12'
         run: |

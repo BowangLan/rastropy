@@ -39,8 +39,8 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 252
-    assert page.count('<strong data-saved="') == 252 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 258
+    assert page.count('<strong data-saved="') == 258 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
@@ -50,7 +50,7 @@ def test_portable_comparisons():
         ("fits", 36),
         ("catalogs", 81),
         ("bootstrap", 12),
-        ("scatter", 19),
+        ("scatter", 25),
         ("positions", 7),
         ("solar", 15),
         ("arithmetic", 13),
@@ -61,7 +61,10 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 164
+    assert len(examples) == 170
+    assert page.count(f"{REPORTS}/development355/REPORT.md") == 6
+    assert sum("accelerate_transit_search(workers=1)" in e for e in examples) == 6
+    assert sum(e.count("search(curves)") == 2 for e in examples) == 6
     (legend,) = [e for e in examples if "ax.get_legend()" in e]
     assert legend.count("ax.get_legend().get_window_extent()") == 2
     assert page.count(f"{REPORTS}/development353/REPORT.md") == 10
@@ -119,7 +122,7 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 252
+    assert len(reports) == 258
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

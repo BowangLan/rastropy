@@ -1,0 +1,52 @@
+{
+  "script": "946e561c4833e1d95bdd9390fb2d9893724c2c9933d8f2efcb5a19f0c8e11613",
+  "observer": "ed8dc23acb64bda1e9cd413e58742dd18a45f71ea41865c8946da6055ff14f4e",
+  "driver": "977790bd2518f01964a9f01eadb116ba871815ba0f46ee2ba264f729fc621dbc",
+  "comparator": "38127b8ab8ec2e952b8b6c6b896e7d1d42e37749fd6e41a62898ae78a6c449ff",
+  "notebook": "bdf54f6554cbc0ecbe8edd35c71866c54f9d339ebc2dbbdf1cbeeb7bd03e42d4",
+  "frontend": {
+    "IPython": "9.19.1",
+    "matplotlib": "3.11.2",
+    "lightkurve": "2.6.0",
+    "numpy": "2.5.5",
+    "astropy": "7.2.4",
+    "active_mime": [
+      "text/plain",
+      "text/html",
+      "text/markdown",
+      "image/svg+xml",
+      "image/png",
+      "application/pdf",
+      "image/jpeg",
+      "text/latex",
+      "application/json",
+      "application/javascript"
+    ]
+  },
+  "native": "22bc21e3712ea62ecc86ef43e324c297585a5803ba6aaf7acaaf7668be73cb14",
+  "dispatch": {
+    "accepted": 2,
+    "declined": 0,
+    "restored": true
+  },
+  "plots": 9,
+  "cells": 17,
+  "checks": {
+    "portable_replay": true,
+    "inline_pngs_reference": 9,
+    "terminal_sha256": [
+      "1cc17a9aedf7627f17842fb9a49b4555ba95de643c12918303414a1b6f12db2f",
+      "b52b4209ab2ddb1d90c7865e109bd393154ce3153fa8705080cf6d2816d17a8e"
+    ],
+    "numeric_array_references_per_role": 15836,
+    "object_array_references_per_role": 17,
+    "unique_numeric_blobs": [
+      539,
+      539
+    ],
+    "different_observations": [],
+    "selected_observations_match": true,
+    "full_state_proven": false,
+    "speed_qualified": false
+  }
+}

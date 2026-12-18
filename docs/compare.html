@@ -3632,9 +3632,135 @@ with rastropy.accelerate_bootstrap():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="scatter">
-<p class="hint">Compare ZTF scatter, Kepler binning and ZTF brightness ranges. File jobs include I/O.</p>
+<p class="hint">Compare transits, scatter, binning and brightness ranges. File jobs include I/O.</p>
 <div class="cols"><span>Light curves</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 1 star</b><small class="scope">accelerate_transit_search(workers=1)</small><small>77 visits · 2,048 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.16395%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>386.944 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.504 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.8%">85.88×</strong><small><span data-saved="98.8% to 98.9%">84.36–87.60×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF field 558. Import search from benchmarks.transit_survey. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 5.502 ms. Stock / repeat 0.999× [0.995, 1.004].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 85.878× · 95% interval [84.357, 87.604] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 8 stars</b><small class="scope">accelerate_transit_search(workers=1)</small><small>1,253 visits · 16,384 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.06761%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,870.256 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>41.319 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">93.99×</strong><small><span data-saved="98.9% to 98.9%">92.53–94.76×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF field 558. Import search from benchmarks.transit_survey. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 64.083 ms. Stock / repeat 0.996× [0.992, 1.003].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 93.989× · 95% interval [92.531, 94.756] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 32 stars</b><small class="scope">accelerate_transit_search(workers=1)</small><small>4,144 visits · 65,536 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.94361%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.483 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.137 s</span>
+</span>
+<span class="gain"><strong data-saved="99.1%">106.05×</strong><small><span data-saved="99.0% to 99.1%">104.93–106.37×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF field 558. Import search from benchmarks.transit_survey. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 206.468 ms. Stock / repeat 1.001× [1.001, 1.002].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 106.055× · 95% interval [104.931, 106.371] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 4 candidates</b><small class="scope">accelerate_transit_search(workers=1)</small><small>307 visits · 2,048 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.41588%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,215.367 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.054 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">240.52×</strong><small><span data-saved="99.6% to 99.6%">231.35–244.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF white dwarf candidates. Import search from examples.short_transits. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 6.297 ms. Stock / repeat 0.998× [0.991, 1.020].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 240.521× · 95% interval [231.348, 244.237] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 16 candidates</b><small class="scope">accelerate_transit_search(workers=1)</small><small>1,266 visits · 8,192 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.30009%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,095.555 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>15.291 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.7%">333.45×</strong><small><span data-saved="99.7% to 99.7%">329.77–338.72×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF white dwarf candidates. Import search from examples.short_transits. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 21.469 ms. Stock / repeat 0.999× [0.991, 1.004].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 333.446× · 95% interval [329.775, 338.715] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF transits · 64 candidates</b><small class="scope">accelerate_transit_search(workers=1)</small><small>5,194 visits · 32,768 trials</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.27079%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>21.053 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.057 s</span>
+</span>
+<span class="gain"><strong data-saved="99.7%">368.92×</strong><small><span data-saved="99.7% to 99.7%">366.10–372.79×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>ZTF white dwarf candidates. Import search from examples.short_transits. Each batch converts magnitudes to flux and calls BoxLeastSquares.power, transit_mask and model. Selected curves start in memory. Prior Rastropy took 81.593 ms. Stock / repeat 1.005× [1.003, 1.009].</p><pre><code>original = search(curves)
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = search(curves)</code></pre>
+<small>Paired speedup 368.920× · 95% interval [366.104, 372.790] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development355/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>ZTF · Grouped scatter</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>

@@ -22,6 +22,7 @@ from docs.benchmarks.development350 import charts as indexing
 from docs.benchmarks.development351 import analysis as minuit
 from docs.benchmarks.development353 import analysis as legends
 from docs.benchmarks.development354 import analysis as rendering
+from docs.benchmarks.development355 import analysis as transits
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -871,6 +872,36 @@ def project_rows():
         yield item(name, m["detail"], m, extra, m["study"])
 
 
+def transit_rows():
+    for task in transits.COUNTS:
+        label = "ZTF field 558" if task == "ztf" else "ZTF white dwarf candidates"
+        package = "benchmarks.transit_survey" if task == "ztf" else "examples.short_transits"
+        for row in transits.samples(task):
+            speed, lo, hi = row["stock"]
+            stable = row["decision"] != "Unstable"
+            m = dict(
+                stock=1000 * row["times"]["stock"],
+                scoped=1000 * row["times"]["current"],
+                ratio=speed if stable else None,
+                low=lo,
+                high=hi,
+                stable=stable,
+                scope="accelerate_transit_search",
+                arguments="workers=1",
+                call="search(curves)",
+            )
+            if row["decision"] == "Inconclusive":
+                m["note"] = "No clear gain"
+            info = (
+                f"<p>{label}. Import search from {package}. Each batch converts magnitudes "
+                "to flux and calls BoxLeastSquares.power, transit_mask and model. "
+                "Selected curves start in memory. "
+                f"Prior Rastropy took {1000 * row['times']['previous']:,.3f} ms. "
+                f"Stock / repeat {transits.interval(row['control'])}.</p>"
+            )
+            yield item("ZTF transits · " + row["name"], row["detail"], m, info, 355, method=True)
+
+
 def scatter_rows():
     for section in ("callback", "total", "kepler"):
         for label, detail, m in scatter_measurements(section):
@@ -1154,8 +1185,8 @@ def render():
         panel(
             "scatter",
             "Light curves",
-            "Compare ZTF scatter, Kepler binning and ZTF brightness ranges. File jobs include I/O.",
-            scatter_rows(),
+            "Compare transits, scatter, binning and brightness ranges. File jobs include I/O.",
+            [*transit_rows(), *scatter_rows()],
         ),
         panel(
             "positions",

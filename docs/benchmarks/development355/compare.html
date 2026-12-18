@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZTF transit searches · Rastropy</title>
+<style>
+:root {color-scheme:light dark;--blue:var(--chart-2,light-dark(#365f98,#a4caff));--red:var(--chart-1,light-dark(#bd234c,#ff94b3));--teal:var(--chart-3,light-dark(#08756b,#78d3c6));--rule:var(--border,light-dark(#d3dbe6,#3e4d64));--sub:var(--muted-foreground,light-dark(#516179,#b5c5d7))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#172942,#eaf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:860px;padding:8px 0;--base:var(--blue)}
+main.prior{--base:var(--teal)}
+nav,header,.key,.title{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,.title{justify-content:space-between}header b{font-size:16px}
+nav{gap:4px}nav[hidden]{display:none}
+button{font:inherit;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font-size:12px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{border-color:var(--rule);color:inherit;background:var(--secondary,light-dark(#ebf1fa,#26364e));font-weight:650}
+p{margin:8px 0;color:var(--sub);font-size:13px}
+.key{gap:6px 17px;font-size:12px;font-weight:650;margin:10px 0}
+.key span:before{display:inline-block;width:10px;height:10px;border-radius:2px;content:"";background:currentColor;margin-right:6px}
+.base{color:var(--base)}.now{color:var(--red)}
+small,footer{font-size:12px;color:var(--sub)}small{display:block}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.title{margin-bottom:6px;flex-wrap:nowrap}.title div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-0.4px}.save{font-size:12px;color:var(--sub)}
+.bar{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 96px;white-space:nowrap;text-align:right;line-height:20px;font-size:13px;font-weight:650}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 40%, transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor;min-width:1px}
+summary{cursor:pointer;font-size:13px;font-weight:650}
+pre{font:12px/1.45 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:10px;border-left:3px solid var(--rule)}
+details{margin:4px 0 10px}
+@media(max-width:550px){.title b{font-size:13px}.title div:last-child{min-width:96px}.save{display:block}strong{font-size:17px}small{font-size:11px}nav{gap:2px}button{padding:5px 6px}}
+</style>
+<body>
+<main>
+<header><b>ZTF transit searches</b>
+<nav aria-label="Light curve sample">
+<button data-key="ztf" aria-pressed="true">Field 558</button><button data-key="holdout">White dwarf candidates</button>
+</nav></header>
+<p id="about"></p>
+<nav aria-label="Baseline"><small>Compare with</small><button>Astropy</button><button>Prior Rastropy</button></nav>
+<div class="key"><span class="base"></span><span class="now">Rastropy</span></div>
+<section aria-live="polite"></section>
+<details><summary>Compare the calls</summary><pre></pre><p id="scope"></p></details>
+<footer></footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "ztf": [
+    {
+      "name": "1 star",
+      "detail": "77 visits · 2,048 trials",
+      "times": {
+        "stock": 0.3869442695,
+        "control": 0.387045041,
+        "previous": 0.0055022225,
+        "current": 0.0045038435
+      },
+      "control": [
+        0.9991707093302689,
+        0.9948447568837223,
+        1.0039339234939062
+      ],
+      "stock": [
+        85.87793121039805,
+        84.35695180066301,
+        87.60443553714869
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.2297333559778791,
+        1.192171416433357,
+        1.2487349076945342
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 0.386940738,
+        "control": 0.3870374035,
+        "previous": 0.0055057235,
+        "current": 0.0045073085
+      },
+      "rss": {
+        "stock": 154.99609375,
+        "control": 154.99609375,
+        "previous": 154.99609375,
+        "current": 154.99609375
+      }
+    },
+    {
+      "name": "8 stars",
+      "detail": "1,253 visits · 16,384 trials",
+      "times": {
+        "stock": 3.870255655,
+        "control": 3.874650807,
+        "previous": 0.0640830835,
+        "current": 0.041319182
+      },
+      "control": [
+        0.9963834689713008,
+        0.991689545400675,
+        1.0029035750331208
+      ],
+      "stock": [
+        93.98909138323174,
+        92.53050251203,
+        94.75618472454576
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.5506024853307516,
+        1.5291645211815308,
+        1.5609890911421083
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 3.8700646915,
+        "control": 3.874480703,
+        "previous": 0.0640882585,
+        "current": 0.0413242935
+      },
+      "rss": {
+        "stock": 154.99609375,
+        "control": 154.99609375,
+        "previous": 154.99609375,
+        "current": 154.99609375
+      }
+    },
+    {
+      "name": "32 stars",
+      "detail": "4,144 visits · 65,536 trials",
+      "times": {
+        "stock": 14.4826709655,
+        "control": 14.468008405,
+        "previous": 0.2064676095,
+        "current": 0.136660497
+      },
+      "control": [
+        1.0013213225970887,
+        1.0007089425988345,
+        1.0017894199768973
+      ],
+      "stock": [
+        106.05463078294602,
+        104.9309902205141,
+        106.3708057841833
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.5195921704503448,
+        1.4931690033364786,
+        1.530391420394645
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 14.478736496,
+        "control": 14.467381373,
+        "previous": 0.2064590675,
+        "current": 0.1366598985
+      },
+      "rss": {
+        "stock": 154.99609375,
+        "control": 154.99609375,
+        "previous": 154.99609375,
+        "current": 154.99609375
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "name": "4 candidates",
+      "detail": "307 visits · 2,048 trials",
+      "times": {
+        "stock": 1.215367083,
+        "control": 1.214080229,
+        "previous": 0.006297237,
+        "current": 0.0050544445
+      },
+      "control": [
+        0.9978187446989171,
+        0.9910827695741308,
+        1.0203907115771196
+      ],
+      "stock": [
+        240.52138948054883,
+        231.34760627315598,
+        244.23735059720968
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.2416175231392845,
+        1.194359881555796,
+        1.2593328189718185
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 1.2153593895,
+        "control": 1.21405983,
+        "previous": 0.006301209,
+        "current": 0.005066095
+      },
+      "rss": {
+        "stock": 82.70703125,
+        "control": 82.70703125,
+        "previous": 83.1953125,
+        "current": 83.1875
+      }
+    },
+    {
+      "name": "16 candidates",
+      "detail": "1,266 visits · 8,192 trials",
+      "times": {
+        "stock": 5.095555285,
+        "control": 5.128338029,
+        "previous": 0.0214689705,
+        "current": 0.015291103
+      },
+      "control": [
+        0.9985688180229766,
+        0.9905831384616818,
+        1.0036143787301346
+      ],
+      "stock": [
+        333.44596536144786,
+        329.77459587152447,
+        338.71530401738295
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.399689416731646,
+        1.3704173753668856,
+        1.458436231156868
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 5.09271613,
+        "control": 5.1282403245,
+        "previous": 0.02147444,
+        "current": 0.0152959285
+      },
+      "rss": {
+        "stock": 82.70703125,
+        "control": 82.70703125,
+        "previous": 83.26171875,
+        "current": 83.375
+      }
+    },
+    {
+      "name": "64 candidates",
+      "detail": "5,194 visits · 32,768 trials",
+      "times": {
+        "stock": 21.052764773,
+        "control": 20.933075048,
+        "previous": 0.081593139,
+        "current": 0.0570092405
+      },
+      "control": [
+        1.0049194739629677,
+        1.0026284296666221,
+        1.0087456583972745
+      ],
+      "stock": [
+        368.92003417524944,
+        366.10377551214276,
+        372.790419145242
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.4376046803401525,
+        1.4071690184746255,
+        1.4521858556431868
+      ],
+      "incremental": "Faster",
+      "cpu": {
+        "stock": 21.046666917,
+        "control": 20.9326598975,
+        "previous": 0.0815989565,
+        "current": 0.057012859
+      },
+      "rss": {
+        "stock": 82.70703125,
+        "control": 82.70703125,
+        "previous": 83.1796875,
+        "current": 83.26171875
+      }
+    }
+  ]
+}
+</script>
+<script>
+const records=JSON.parse(document.querySelector("#timings").textContent);
+const one=selector=>document.querySelector(selector);
+const [jobs,bases]=document.querySelectorAll("nav");
+let key="ztf", prior=false;
+const fmt=x=>x>=1?x.toFixed(3)+" s":(x*1000).toFixed(2)+" ms";
+function show(){
+  jobs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.key===key)));
+  bases.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed", String(i===Number(prior))));
+  one("main").classList.toggle("prior",prior);
+  const label=prior?"Prior Rastropy":"Astropy";
+  one(".base").textContent=label;
+  one("#about").textContent=(key==="ztf"?
+    "2,048 periods per star · 1–10 days · five transit durations from 5 to 80 minutes.":
+    "512 periods per candidate · 1–40 days · five transit durations from 2 to 32 minutes.")+
+    (prior?" Both builds use the same script. Prior uses the earlier sparse search.":"");
+  const output=one("section");
+  output.replaceChildren();
+  records[key].forEach(v=>{
+    const [gain,lo,hi]=prior?v.extra:v.stock;
+    const status=prior?v.incremental:v.decision;
+    const speed=status==="Unstable"?"Withheld":gain.toFixed(2)+"×";
+    const interval=status==="Unstable"?"Noisy repeat":lo.toFixed(2)+"–"+hi.toFixed(2)+"×";
+    const note=status==="Faster"?(100*(1-1/gain)).toFixed(1)+"% less time":
+      status==="Inconclusive"?"No clear gain":status==="Slower"?"Slower":"";
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="title"><div><b>${v.name}</b><small>${v.detail}</small></div>
+    <div><strong>${speed}</strong> <span class="save">${note}</span><small>${interval}</small></div></div>`;
+    const times=[prior?v.times.previous:v.times.stock,v.times.current];
+    times.forEach((x,j)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(j?"now":"base");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(j?"Rastropy":label)+", "+fmt(x));
+      bar.innerHTML=`<div class="track"><div class="fill" style="width:${100*x/Math.max(...times)}%"></div></div><span>${fmt(x)}</span>`;
+      row.append(bar);
+    });
+    output.append(row);
+  });
+  const call='bls.power(periods, durations, method="fast")';
+  one("pre").textContent="import rastropy\n\noriginal = "+call+
+      "\nwith rastropy.accelerate_transit_search(workers=1):\n    accelerated = "+call;
+  one("#scope").textContent="The code shows the search inside each job. Both versions use Astropy’s BoxLeastSquares class. Rust sorts short light curves by phase and checks four possible transit windows together.";
+  one("footer").textContent="Each job starts with selected ZTF measurements in memory and includes flux conversion, the search, masks and fitted models. Shorter bars are faster. Each row has its own scale. Eight paired rounds on one CPU with 95% bootstrap intervals. These survey jobs carry no extra weight in the ten-project comparison.";
+}
+jobs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;show()}));
+bases.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{prior=i===1;show()}));
+show();
+</script></body></html>

@@ -71,6 +71,22 @@ duplicates. On exhausting the vector budget the caller discards the
 partial peak and rebuilds from the original indices. No approximation
 or partial result is returned.
 
+## How often does the budget apply?
+
+The [work model](work.py) computes the phase positions independently
+from the timestamps. For each end position it finds the earliest
+occupied sample strictly inside the widest duration by binary search.
+The number of candidate starts is the distance to that sample plus
+one. Each four-lane block consumes the largest such count in its
+lanes, with a minimum of two iterations. Sum those counts and compare
+with five times the number of prefix entries including the sentinels.
+The [model results](work.json) predict restarts for 10 of 65,536
+periods on 32 stars and none of 32,768 periods on 64 candidates.
+This is a prediction from bin occupancy. The timing jobs record Rust
+dispatch per light curve without instrumenting individual periods.
+To repeat the calculation, pass the same two files to `work.py` as
+to `oracle.py` below.
+
 ## What was observed
 
 * The [Rust tests](../../../rust/src/bls.rs) compare both objectives
@@ -95,6 +111,14 @@ or partial result is returned.
   fields at all 2,508 selected trial and objective combinations. It
   shares the input preparation conventions and binary64 operations.
   The checks do not establish physical validity of any candidate.
+* A [complete offline Kepler-69 replay](kepler.json) with the same wheel
+  matched the original on the selected observations from 17 unmodified
+  cells, 539 distinct numerical arrays per run and nine inline plots.
+  Both dense BLS calls used Rust. This is a regression check, with no
+  new timing claim. The [launcher](kepler.py) uses the previous
+  [locked Lightkurve environment and observer](../development353/METHOD.md).
+  Pass a fresh output directory followed by the path containing an
+  installed release wheel.
 
 The survey record uses the local release build. The timing jobs build
 their own wheels. To rerun the independent comparison, set PYTHONPATH

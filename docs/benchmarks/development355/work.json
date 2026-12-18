@@ -1,0 +1,43 @@
+{
+  "script": "f0f4c9a84fca508d4397319fda349148bac47bf291fca69de73c7ffcf88d018a",
+  "ztf": {
+    "1": {
+      "periods": 2048,
+      "over_budget": 0,
+      "changes": 159301,
+      "vector_steps": 123091
+    },
+    "8": {
+      "periods": 16384,
+      "over_budget": 5,
+      "changes": 2565663,
+      "vector_steps": 2889450
+    },
+    "32": {
+      "periods": 65536,
+      "over_budget": 10,
+      "changes": 8504247,
+      "vector_steps": 8890801
+    }
+  },
+  "holdout": {
+    "4": {
+      "periods": 2048,
+      "over_budget": 0,
+      "changes": 159055,
+      "vector_steps": 94617
+    },
+    "16": {
+      "periods": 8192,
+      "over_budget": 0,
+      "changes": 655577,
+      "vector_steps": 396304
+    },
+    "64": {
+      "periods": 32768,
+      "over_budget": 0,
+      "changes": 2688555,
+      "vector_steps": 1626098
+    }
+  }
+}

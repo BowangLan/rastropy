@@ -1172,6 +1172,14 @@ native sample limit. Both cases run six durations and require an observed
 single-worker Rust dispatch. [Results and independent checks](benchmarks/development215/REPORT.md)
 also cover the complete offline Lightkurve transit notebook.
 
+For irregularly sampled stars, the [ZTF transit benchmarks](benchmarks/development355/README.md)
+compare unmodified Astropy, an independent stock repeat and two Rust
+builds on the same CPU. The two largest searches examine 32 stars at
+2,048 periods each and 64 white dwarf candidates at 512 periods each.
+They include flux conversion, trial selection, masks and models. The
+[separate parity run](benchmarks/development355/PROOF.md) checks both
+objectives and independently enumerates windows for selected periods.
+
 The separate broad-PSF case uses 257 × 257 kernels (33 × 33 for smoke), useful
 for expensive background/PSF smoothing. A broad smoothing kernel is intentionally
 not presented as typical of every telescope PSF. Scientific use cases include

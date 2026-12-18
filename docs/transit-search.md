@@ -93,6 +93,17 @@ across durations. Ties select the same duration and phase as the original
 loop. Unsorted widths and clusters with too many candidate intervals
 use two moving cursors instead. The public API and grid stay unchanged.
 
+On Linux x86-64 with AVX2, sparse grids with 32 to 256 samples can
+use [a four-lane search](benchmarks/development355/README.md) when
+the weighted signal is nonzero and two or more rounded widths are
+nondecreasing. Rust sorts packed phase and row numbers, keeps the
+original summation order within each bin and tests four end positions
+at once. All surviving windows use the scalar objective. Ties prefer
+the shortest eligible width and then the earliest start. Exceeding
+the work budget restarts the original sparse calculation. The
+[proof notes](benchmarks/development355/PROOF.md) distinguish
+the sorting and index arguments from the numerical comparisons.
+
 On Linux x86-64 the workers check the floating-point environment.
 AVX2 computes bounds around cycle and bin indices. If either decision
 is ambiguous, all four lanes repeat the divisions in the reference order.
