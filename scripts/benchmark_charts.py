@@ -145,12 +145,24 @@ def summarize(stock, scoped, repeat, seed):
 
 
 def chart(
-    title, rows, mobile, *, seconds_at_ms=10000, stock_label="Astropy", scoped_label="Rastropy"
+    title,
+    rows,
+    mobile,
+    *,
+    seconds_at_ms=10000,
+    stock_label="Astropy",
+    scoped_label="Rastropy",
+    show_saved=False,
+    previous_label=None,
 ):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     methods = all("scope" in row for _, _, row in rows)
     if methods:
         step = 133 if mobile else 95
+    arms = [("stock", stock_label), ("scoped", scoped_label)]
+    if previous_label:
+        arms.insert(1, ("previous", previous_label))
+        step += 25
     height = 53 + step * len(rows)
     edge = width - margin
     svg = [
@@ -169,6 +181,12 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 </style>""",
         '<rect width="100%" height="100%" rx="12" class="bg"/>',
     ]
+
+    if previous_label:
+        svg.append(
+            "<style>.previous{fill:#08756b}"
+            "@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>"
+        )
 
     def label(x, y, text, size, style="", bold=False, end=False):
         weight = "bold" if bold else "normal"
@@ -199,12 +217,14 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             label(margin, 24 if mobile else 34, name, 15 if mobile else 19, bold=True)
             label(margin, 44 if mobile else 57, detail, 14 if mobile else 16, "sub")
         note = m.get("note", "No clear gain" if m["low"] <= 1 <= m["high"] else "")
+        if show_saved and not note and m["ratio"] and m["ratio"] > 1:
+            note = f"{100 * (1 - 1 / m['ratio']):.1f}% saved"
         label(
             edge,
             26 if mobile else (52 if methods else 45),
             f"{m['ratio']:.2f}×" if m["ratio"] is not None else "—",
             18 if mobile else 23,
-            "sub" if note else "",
+            "sub" if note and not note.endswith("% saved") else "",
             bold=True,
             end=True,
         )
@@ -217,8 +237,8 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
                 "sub",
                 end=True,
             )
-        longest = max(m["stock"], m["scoped"])
-        for j, (key, backend) in enumerate([("stock", stock_label), ("scoped", scoped_label)]):
+        longest = max(m[k] for k, _ in arms)
+        for j, (key, backend) in enumerate(arms):
             y = (56 if mobile else 20) + j * 25
             if methods:
                 y += 21 if mobile else 8
@@ -282,7 +302,11 @@ def main():
         for mobile in (False, True):
             path = ROOT / "assets" / (name + ("-mobile" if mobile else "") + ".svg")
             content = chart(
-                title, rows, mobile, seconds_at_ms=0 if name == "sdss-files" else 10000
+                title,
+                rows,
+                mobile,
+                seconds_at_ms=0 if name == "sdss-files" else 10000,
+                show_saved=scopes is not None,
             ).encode()
             if args.check:
                 if path.read_bytes() != content:

@@ -168,6 +168,19 @@ Astropy handles correlations, unit conversions, unsupported layouts
 and other nonfinite errors. See [the original restrictions](benchmarks/development284/PROOF.md)
 and [whole reductions and gain timing](benchmarks/development284/REPORT.md).
 
+## CCDData arithmetic
+
+Use `with rastropy.accelerate_uncertainties(ccd_arithmetic=True) as run:`
+or `python -m rastropy --scope ccd-arithmetic --audit script.py` for
+default CCDData arithmetic on plain float64 images. Inspect
+`run.arithmetic` for Rust pixel operations, `run.propagated` for those
+with errors and `run.copies` for Python/NumPy copies. The original
+`accepted` and `declined` counters cover standalone propagation only.
+
+The [three-way comparison](benchmarks/development327/README.md) shows
+where the option helps and where it costs time. The [contract](benchmarks/development327/PROOF.md)
+describes the supported inputs, reference behavior and unresolved gaps.
+
 ## Apply the scope to existing code
 
 Use Python 3.12 on Linux x86-64 for the tested profile. From the repository

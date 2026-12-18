@@ -29,13 +29,13 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>
 <text x="13" y="21" font-size="16" font-weight="700" class="" text-anchor="start">ccdproc</text>
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Detector calibration</text>
-<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">6.83×</text>
+<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">7.34×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
 <text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
-<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">90.47 ms</text>
-<rect x="86" y="70" width="23.106" height="11" rx="1" class="scoped"/>
+<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">90.14 ms</text>
+<rect x="86" y="70" width="21.538" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
-<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">13.23 ms</text>
+<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">12.29 ms</text>
 </g>
 <g transform="translate(0,224)">
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>

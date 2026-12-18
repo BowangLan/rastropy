@@ -115,7 +115,8 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
 <button aria-pressed="false" aria-controls="positions">Sky positions</button>
-<button aria-pressed="false" aria-controls="ccd">CCD images</button>
+<button aria-pressed="false" aria-controls="arithmetic">CCD arithmetic</button>
+<button aria-pressed="false" aria-controls="ccd">Cosmic rays</button>
 </nav>
 <div class="controls">
   <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
@@ -371,18 +372,18 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>ccdproc</b><small>Detector calibration</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:14.62423%"></span></span>
+<span class="line fast"><span style="width:13.63171%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>90.47 ms</span>
-<span class="fast"><span class="sr">Rastropy </span>13.23 ms</span>
+<span class="stock"><span class="sr">Original </span>90.14 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.29 ms</span>
 </span>
-<span class="gain"><strong data-saved="85.4%">6.83×</strong><small><span data-saved="85.3% to 85.5%">6.78–6.88×</span></small></span>
+<span class="gain"><strong data-saved="86.4%">7.34×</strong><small><span data-saved="86.3% to 86.4%">7.32–7.35×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Run all 31 guide statements with accelerate_ccdproc() and accelerate_uncertainties(). Enabling the separable median filters gave a further 1.68× over the same build with lacosmic=False. 32 paired rounds. Original / repeat 1.000× [0.998, 1.001].</p>
-<small>Paired speedup 6.830× · 95% interval [6.782, 6.875] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>All 31 guide statements with accelerate_ccdproc() and accelerate_uncertainties(ccd_arithmetic=True). Rust handled 14 CCDData operations. With the arithmetic option off the same build took 13.01 ms. 32 paired rounds. Original / repeat 1.001× [1.001, 1.001].</p>
+<small>Paired speedup 7.339× · 95% interval [7.324, 7.346] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -1146,6 +1147,283 @@ with rastropy.accelerate_angle_parsing():
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
+<div id="arithmetic">
+<p class="hint">All three image sizes come from one Palomar exposure. The guide uses a small example. Open a row for the original and accelerated calls.</p>
+<div class="cols"><span>CCDData arithmetic</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>Subtract and apply gain</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:82.04522%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.595 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.163 ms</span>
+</span>
+<span class="gain"><strong data-saved="-21.6%">0.82×</strong><small>Slower</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the measured sky model, then convert ADU to electrons in one scope. With the option off, the same Rastropy build took 2.711 ms. Includes scope costs. 16 paired rounds.</p><pre><code>original = ccd.subtract(sky).multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky).multiply(gain)</code></pre>
+<small>Paired speedup 0.822× · 95% interval [0.810, 0.827] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Subtract and apply gain</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:86.32046%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.378 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>17.590 ms</span>
+</span>
+<span class="gain"><strong data-saved="13.7%">1.16×</strong><small><span data-saved="12.2% to 15.3%">1.14–1.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the measured sky model, then convert ADU to electrons in one scope. With the option off, the same Rastropy build took 16.003 ms. Includes scope costs. 12 paired rounds.</p><pre><code>original = ccd.subtract(sky).multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky).multiply(gain)</code></pre>
+<small>Paired speedup 1.159× · 95% interval [1.138, 1.181] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Subtract and apply gain</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:83.66644%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>79.112 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>66.190 ms</span>
+</span>
+<span class="gain"><strong data-saved="16.4%">1.20×</strong><small><span data-saved="16.2% to 16.8%">1.19–1.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the measured sky model, then convert ADU to electrons in one scope. With the option off, the same Rastropy build took 61.358 ms. Includes scope costs. 8 paired rounds.</p><pre><code>original = ccd.subtract(sky).multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky).multiply(gain)</code></pre>
+<small>Paired speedup 1.196× · 95% interval [1.193, 1.203] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.multiply(gain)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:98.07644%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1.896 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.933 ms</span>
+</span>
+<span class="gain"><strong data-saved="-2.1%">0.98×</strong><small>Slower</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Multiply a CCDData exposure by a gain of 1.1 electrons per ADU. With the option off, the same Rastropy build took 2.054 ms. Includes scope costs. 16 paired rounds.</p><pre><code>original = ccd.multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.multiply(gain)</code></pre>
+<small>Paired speedup 0.980× · 95% interval [0.961, 0.993] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.multiply(gain)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:66.24720%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.389 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.207 ms</span>
+</span>
+<span class="gain"><strong data-saved="33.4%">1.50×</strong><small><span data-saved="33.0% to 34.9%">1.49–1.54×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Multiply a CCDData exposure by a gain of 1.1 electrons per ADU. With the option off, the same Rastropy build took 9.510 ms. Includes scope costs. 12 paired rounds.</p><pre><code>original = ccd.multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.multiply(gain)</code></pre>
+<small>Paired speedup 1.502× · 95% interval [1.492, 1.536] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.multiply(gain)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:66.65886%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>45.648 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>30.428 ms</span>
+</span>
+<span class="gain"><strong data-saved="33.3%">1.50×</strong><small><span data-saved="32.9% to 33.8%">1.49–1.51×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Multiply a CCDData exposure by a gain of 1.1 electrons per ADU. With the option off, the same Rastropy build took 38.727 ms. Includes scope costs. 8 paired rounds.</p><pre><code>original = ccd.multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.multiply(gain)</code></pre>
+<small>Paired speedup 1.500× · 95% interval [1.490, 1.512] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.subtract(sky)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:59.17590%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1.128 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.906 ms</span>
+</span>
+<span class="gain"><strong data-saved="-69.5%">0.59×</strong><small>Slower</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the fixed background estimated from the column medians. With the option off, the same Rastropy build took 1.202 ms. Includes scope costs. 16 paired rounds.</p><pre><code>original = ccd.subtract(sky)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky)</code></pre>
+<small>Paired speedup 0.590× · 95% interval [0.577, 0.596] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.subtract(sky)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:99.57222%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>9.082 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.043 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the fixed background estimated from the column medians. With the option off, the same Rastropy build took 5.955 ms. Includes scope costs. 12 paired rounds.</p><pre><code>original = ccd.subtract(sky)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.subtract(sky)</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:89.93412%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>31.919 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>35.491 ms</span>
+</span>
+<span class="gain"><strong data-saved="-11.1%">0.90×</strong><small>Slower</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Subtract the fixed background estimated from the column medians. With the option off, the same Rastropy build took 22.338 ms. Includes scope costs. 8 paired rounds.</p><pre><code>original = ccd.subtract(sky)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky)</code></pre>
+<small>Paired speedup 0.900× · 95% interval [0.895, 0.910] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.copy()</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 512 × 544</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:75.79377%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.615 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.811 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy the pixels and standard deviations. This path uses Python and NumPy. With the option off, the same Rastropy build took 0.827 ms. Includes scope costs. 16 paired rounds.</p><pre><code>original = ccd.copy()
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.copy()</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.copy()</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 1,536 × 1,568</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:67.73452%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.554 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.762 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy the pixels and standard deviations. This path uses Python and NumPy. With the option off, the same Rastropy build took 5.891 ms. Includes scope costs. 12 paired rounds.</p><pre><code>original = ccd.copy()
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.copy()</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ccd.copy()</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>Palomar · 4,128 × 2,080</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:66.94529%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.131 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>13.476 ms</span>
+</span>
+<span class="gain"><strong data-saved="33.1%">1.50×</strong><small><span data-saved="32.7% to 33.4%">1.49–1.50×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy the pixels and standard deviations. This path uses Python and NumPy. With the option off, the same Rastropy build took 20.415 ms. Includes scope costs. 8 paired rounds.</p><pre><code>original = ccd.copy()
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.copy()</code></pre>
+<small>Paired speedup 1.496× · 95% interval [1.486, 1.501] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Full CCDProc guide</b><small class="scope">accelerate_uncertainties(ccd_arithmetic=True)</small><small>31 statements</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:13.63171%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>90.138 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.287 ms</span>
+</span>
+<span class="gain"><strong data-saved="86.4%">7.34×</strong><small><span data-saved="86.3% to 86.4%">7.32–7.35×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All 31 statements. Both scoped runs also use accelerate_ccdproc(). With the option off, the same Rastropy build took 13.013 ms. Includes scope costs. 32 paired rounds.</p>
+<small>Paired speedup 7.339× · 95% interval [7.324, 7.346] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development327/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
 <div id="ccd">
 <p class="hint">The first four rows use detector fusion. Open a row for the default time on the same host. The remaining rows come from an earlier study of median filters.</p>
 <div class="cols"><span>CCDProc and Astro-SCRAPPY</span><span>Median elapsed time</span>
@@ -1227,7 +1505,7 @@ with rastropy.accelerate_ccdproc(fused_lacosmic=True):
 <span class="gain"><strong data-saved="82.1%">5.57×</strong><small><span data-saved="81.8% to 82.3%">5.51–5.64×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Both Rastropy runs also use accelerate_uncertainties(). The Projects tab uses the default configuration from a different run. With fusion off, the same build took 18.409 ms. 32 paired rounds. Default / fused 0.948× [0.937, 0.967]. The default was faster.</p>
+<section><p>Both Rastropy runs also use accelerate_uncertainties(). Projects uses the default detector and optional arithmetic on another host. With fusion off, the same build took 18.409 ms. 32 paired rounds. Default / fused 0.948× [0.937, 0.967]. The default was faster.</p>
 <small>Paired speedup 5.574× · 95% interval [5.509, 5.638] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development326/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
@@ -1392,7 +1670,8 @@ function filter() {
   statusLine.textContent = looking ?
     (count ? count + (count === 1 ? " match" : " matches") : "No matches. Try a different name.") : "";
   document.getElementById("ref").textContent =
-    document.getElementById("projects").hidden && document.getElementById("ccd").hidden
+    document.getElementById("projects").hidden && document.getElementById("ccd").hidden &&
+    document.getElementById("arithmetic").hidden
       ? "Astropy" : "Original";
 }
 function select(button) {

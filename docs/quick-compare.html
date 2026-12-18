@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · calls and complete jobs</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --old:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --new:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--ink);max-width:810px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,8px);border:1px solid var(--rule);color:inherit;background:transparent;padding:7px 2px}
+button[aria-pressed=true]{font-weight:650;background:var(--wash);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--new))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+strong{font-size:23px;letter-spacing:-.6px;white-space:nowrap}
+b{font-size:15px}small{display:block;font-size:12px;color:var(--quiet)}
+.row{display:grid;grid-template-columns:74px minmax(42px,1fr) 105px;align-items:center;gap:9px;height:30px}
+.track{height:12px;background:var(--wash);border-radius:3px;overflow:hidden}
+i{height:12px;display:block;min-width:2px;border-radius:3px;background:currentColor}
+.row span:last-child{text-align:right;font-weight:550}
+.old{color:var(--old)}.new{color:var(--new)}
+article>small{margin-top:6px}
+article+article{margin-top:12px;border-top:1px solid var(--rule)}
+pre{margin:14px 0 6px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));padding:12px;font:12px/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0}
+@media(max-width:530px){
+ nav{grid-template-columns:1fr 1fr} b{font-size:14px}strong{font-size:20px}
+ .row{grid-template-columns:62px minmax(40px,1fr) 93px;font-size:13px;gap:6px}
+}
+</style></head><body>
+<main>
+<nav aria-label="Choose an astronomy dataset"></nav>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre><p></p>
+<small>Shorter is faster. Each pair has its own scale. Medians and 95% intervals come from paired runs on one CPU. The two tasks were timed separately.</small>
+</section>
+</main>
+<script>
+const inputs=[{"name": "TESS", "code": "original = WCS(header)\nwith rastropy.accelerate_wcs_headers():\n    accelerated = WCS(header)", "note": "Rust prepares the FITS cards and SIP coefficients. Astropy builds the projection. Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.", "rows": [{"label": "WCS(header)", "input": "TESS · TAN-SIP image header", "stock": 8.285833875, "scoped": 0.8067917250000001, "ratio": 10.230432742448505, "low": 10.063805798027259, "high": 10.30827172216615, "stable": true, "repeat_interval": [0.9976072876258619, 1.0057298976761713], "scope": "accelerate_wcs_headers"}, {"label": "sky footprints", "input": "10 FITS images → 80 sky corners", "stock": 164.655438, "scoped": 60.1835245, "ratio": 2.7334944758733837, "low": 2.727737604254576, "high": 2.748675688878236, "stable": true, "repeat_interval": [0.9983953556610221, 1.0025329452015583], "scope": "accelerate_wcs_headers"}]}, {"name": "Kepler", "code": "original = series.loc[keys]\nwith rastropy.accelerate_index_lookup():\n    accelerated = series.loc[keys]", "note": "Rust finds times in a prepared index. Astropy selects and returns the rows. Read ten FITS headers and write 80 sky positions. Pixel data stays on disk.", "rows": [{"label": "series.loc[keys]", "input": "Kepler · 2,088 indexed times", "stock": 2615.776006, "scoped": 10.635603, "ratio": 245.96398756445421, "low": 231.23994199087974, "high": 273.5465542517967, "stable": true, "repeat_interval": [0.9960277237862849, 1.0029140730326942], "scope": "accelerate_index_lookup"}, {"label": "event selection", "input": "17 FITS files → 2,088 events", "stock": 1955.2757235, "scoped": 98.9825025, "ratio": 19.73003651914332, "low": 19.211780334563546, "high": 20.240374644638464, "stable": true, "repeat_interval": [0.9937493163996058, 1.017288986039616], "scope": "accelerate_index_lookup"}]}, {"name": "NANOGrav", "code": "original = Time(dates, format=\"mjd\", scale=\"utc\").to_value(\"jd\", subfmt=\"bytes\")\nwith rastropy.accelerate_time_scales():\n    accelerated = Time(dates, format=\"mjd\", scale=\"utc\").to_value(\"jd\", subfmt=\"bytes\")", "note": "Rust parses decimal MJD text and formats Julian dates in memory. Read and convert decimal timestamps from the NANOGrav sample and write ASCII.", "rows": [{"label": "Time(…).to_value(…)", "input": "NANOGrav · 829,357 dates", "stock": 2976.7798315, "scoped": 25.521576, "ratio": 116.73818494747846, "low": 115.24187219095592, "high": 117.97263540207021, "stable": true, "repeat_interval": [0.9819680078129172, 1.0077911769330508], "scope": "accelerate_time_scales"}, {"label": "timestamps", "input": "829,357 dates · MJD → JD", "stock": 3663.041584, "scoped": 66.550932, "ratio": 55.00171664290261, "low": 54.70183819758401, "high": 55.400894354439636, "stable": true, "repeat_interval": [0.9963377866050689, 1.0088886331314448], "scope": "accelerate_time_scales"}]}, {"name": "SDSS", "code": "original = stats.jackknife_stats(x, np.mean)\nwith rastropy.accelerate_jackknife():\n    accelerated = stats.jackknife_stats(x, np.mean)", "note": "Rust computes leave-one-out means without constructing each omitted sample. Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.", "rows": [{"label": "jackknife_stats(x, np.mean)", "input": "SDSS · 7,441 redshift residuals", "stock": 123.846146, "scoped": 0.2376883203125, "ratio": 519.1985053084212, "low": 513.3827340570416, "high": 538.6571416748526, "stable": true, "repeat_interval": [0.9688999630187414, 1.0293003279871584], "scope": "accelerate_jackknife"}, {"label": "jackknife estimates", "input": "283,225 spectra → 199 bins", "stock": 20289.014406, "scoped": 474.760957, "ratio": 42.746577825077395, "low": 41.83672119362775, "high": 43.32063498943831, "stable": true, "repeat_interval": [0.9854089384584533, 0.9939112949718263], "scope": "accelerate_jackknife"}]}];
+const nav=document.querySelector("nav"), charts=document.querySelector("#charts");
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function pick(d){
+ for(const button of nav.children)button.setAttribute("aria-pressed",String(button.textContent===d.name));
+ charts.replaceChildren();
+ for(const [i,row] of d.rows.entries()){
+  const item=make(charts,"article"), header=make(item,"header"), left=make(header,"div");
+  make(left,"b",i?"File to file · "+row.label:row.label);
+  make(left,"small",row.input);
+  make(header,"strong",row.ratio.toFixed(2)+"×");
+  const max=Math.max(row.stock,row.scoped);
+  for(const [idx,ms] of [row.stock,row.scoped].entries()){
+   const bar=make(item,"div",null,"row "+(idx?"new":"old"));
+   make(bar,"span",idx?"Rastropy":"Astropy");
+   make(make(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   make(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  make(item,"small",(100*(1-1/row.ratio)).toFixed(1)+"% less time · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+ }
+ document.querySelector("pre").textContent=d.code;
+ document.querySelector("p").textContent=d.note;
+}
+for(const d of inputs)make(nav,"button",d.name).onclick=()=>pick(d);
+pick(inputs[0]);
+</script></body></html>

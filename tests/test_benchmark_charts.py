@@ -14,16 +14,34 @@ import pytest
 from examples.benchmark_methods import ARMS, comparison, schedule, visit
 from examples.compare_methods import Example
 from scripts.benchmark_charts import chart, summarize, verify_method
-from scripts.compare_benchmarks import OUTPUT, REPORTS, item, render, saved
+from scripts.compare_benchmarks import OUTPUT, REPORTS, item, quick_compare, render, saved
+
+
+def test_quick_comparisons():
+    page = quick_compare()
+    assert OUTPUT.with_name("quick-compare.html").read_text() == page
+    assert "<script src=" not in page and "<link " not in page
+    groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
+    assert [g["name"] for g in groups] == ["TESS", "Kepler", "NANOGrav", "SDSS"]
+    for g in groups:
+        compile(g["code"], "<quick comparison>", "exec")
+        original, scope, fast = g["code"].splitlines()
+        assert original.partition(" = ")[2] == fast.partition(" = ")[2]
+        method, job = g["rows"]
+        assert method["scope"] == job["scope"] and method["scope"] in scope
+        for row in g["rows"]:
+            assert row["stable"] and row["low"] > 1
+            assert row["stock"] > row["scoped"] > 0
+            assert row["low"] <= row["ratio"] <= row["high"]
 
 
 def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 59
-    assert page.count('<strong data-saved="') == 59 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 7
+    assert page.count("<details>") == 72
+    assert page.count('<strong data-saved="') == 72 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 8
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
@@ -32,13 +50,14 @@ def test_portable_comparisons():
         ("bootstrap", 12),
         ("scatter", 10),
         ("positions", 7),
+        ("arithmetic", 13),
         ("ccd", 10),
     ):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 31
+    assert len(examples) == 43
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -52,11 +71,13 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 59
+    assert len(reports) == 72
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
     assert reports.count(f"{REPORTS}/development324/REPORT.md") == 7
-    assert reports.count(f"{REPORTS}/development325/REPORT.md") == 7
+    assert reports.count(f"{REPORTS}/development325/REPORT.md") == 6
+    assert reports.count(f"{REPORTS}/development327/REPORT.md") == 14
+    assert sum("ccd_arithmetic=True" in call for call in examples) == 12
     assert reports.count(f"{REPORTS}/development326/REPORT.md") == 4
     for url in reports:
         assert url.startswith(REPORTS + "/")

@@ -30,11 +30,11 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <line x1="22" x2="878" y1="0" y2="0" class="rule"/>
 <text x="22" y="24" font-size="18" font-weight="700" class="" text-anchor="start">ccdproc</text>
 <text x="22" y="45" font-size="16" font-weight="400" class="sub" text-anchor="start">Detector calibration</text>
-<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">6.83×</text>
+<text x="878" y="37" font-size="22" font-weight="700" class="" text-anchor="end">7.34×</text>
 <rect x="244" y="15" width="190.000" height="11" rx="1" class="stock"/>
-<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">90.47 ms</text>
-<rect x="244" y="32" width="27.786" height="11" rx="1" class="scoped"/>
-<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">13.23 ms</text>
+<text x="580" y="36" font-size="18" font-weight="400" class="stock" text-anchor="end">90.14 ms</text>
+<rect x="244" y="32" width="25.900" height="11" rx="1" class="scoped"/>
+<text x="722" y="36" font-size="18" font-weight="400" class="scoped" text-anchor="end">12.29 ms</text>
 </g>
 <g transform="translate(0,162)">
 <line x1="22" x2="878" y1="0" y2="0" class="rule"/>

@@ -2,34 +2,39 @@
 
 # Rastropy
 
-Rastropy runs selected Astropy operations in Rust through PyO3 and NumPy.
-Keep your Astropy imports and wrap the calls you want to accelerate in
-a `with` block. Unsupported inputs go to the installed Astropy.
+Keep your Astropy imports. Wrap a call in a Rastropy `with` block to
+run supported operations in Rust. Other inputs go to the installed Astropy.
 
-[Install with uv](#install-with-uv) · [Run an existing script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
-
-Compare [individual methods](#astropy-vs-rastropy), [sky positions](#how-fast-is-skycoord-on-text), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
-
-**Explore all 59 comparisons** by opening [`docs/compare.html`](docs/compare.html)
-in a browser from a local checkout. Search across all tabs by method,
-scope, survey or project. Select **Show time saved** to switch
-from speedup to the percentage of runtime saved. Open any row for the
-Python calls, timing interval or study details. The charts work offline.
+[Install with uv](#install-with-uv) · [Run a script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes) · [Compare ten projects](#how-fast-are-the-ten-projects)
 
 ## Astropy vs. Rastropy
 
-Each row pairs an **Astropy call** with the **Rastropy scope** that
-accelerates it. The top bar times the original call. The bottom bar
-times the same call inside the scope. Shorter is faster.
+Each pair times **the same Python call on the same data**. The top bar
+is stock Astropy. The bottom bar uses the Rastropy scope printed under
+the call. Shorter is faster.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
   <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 519.20×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
 </picture>
 
-Compare bars within a row. A dot marks a bar shorter than two pixels.
-The last two rows use the same 1,048,576 simulated timestamps.
-Shuffling them makes Rastropy fall back to Astropy.
+Compare within a row. A dot marks a bar shorter than two pixels.
+Time saved comes from the paired speedup. For example, 10× saves 90%
+of the original time. Shuffling the same 1,048,576 timestamps makes
+Rastropy fall back to Astropy’s sort, with no clear gain.
+
+**A faster call can have a smaller effect on a whole job.** The Kepler
+lookup ran 245.96× as fast. The [file-to-file job](#how-much-faster-is-the-whole-job)
+ran 19.73× as fast. [One of ten projects](#how-fast-are-the-ten-projects)
+cleared 100×. The share of all astronomers’ workflows is unknown.
+
+**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
+or [all 72 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+and open the saved HTML in a browser. Both work offline. In the full
+[dashboard](docs/compare.html), search by method, scope, survey or project.
+Expand a result for code, timings and a link to the study.
+
+Jump to [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -70,6 +75,7 @@ block. The links explain which inputs can use Rust.
 
 | Original call | Rastropy scope | Work done in Rust |
 |---|---|---|
+| `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development327/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | Prepare the image header |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | Look up times in a prebuilt index |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
@@ -86,9 +92,9 @@ inspect `calls` afterward. See the [Kepler lookup example](docs/benchmarks.md#as
 
 ### How much faster is the whole job?
 
-A Kepler lookup ran **245.96×** as fast on an existing index. Reading
-17 FITS files, building the series, retrieving the events and writing
-ECSV ran **19.73×** as fast. Each job below includes local file I/O.
+Each job includes local file I/O. The Kepler job reads 17 FITS files,
+builds the time series, retrieves the events and writes ECSV. The
+method and file benchmarks are separate runs on different hosts.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/file-timings-mobile.svg">
@@ -110,7 +116,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.83×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 7.34×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -196,6 +202,40 @@ The SDSS job starts with quasar names in memory. Both versions selected
 the same 73,277 objects. Its interval of **98.66–101.17×** crosses 100×.
 See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs/benchmarks/development324/README.md).
 
+## How fast is CCD arithmetic?
+
+On an 8.59-million-pixel Palomar exposure, `ccd.multiply(gain)` took
+**45.65 ms with Astropy and 30.43 ms with Rastropy**. Background
+subtraction on its own was slower with CCD mode. Here is the two-step
+calibration on three sizes of the same exposure.
+
+```python
+import rastropy
+
+# ccd and sky are Astropy CCDData images. gain is in electrons per ADU.
+original = ccd.subtract(sky).multiply(gain)
+with rastropy.accelerate_uncertainties():
+    errors = ccd.subtract(sky).multiply(gain)
+with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
+    accelerated = ccd.subtract(sky).multiply(gain)
+```
+
+**Errors** accelerates independent standard deviations. **CCD mode** also
+computes pixels in Rust. Speedup compares CCD mode with stock Astropy.
+All three start with images in memory. Scope setup and teardown are timed.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development327/calibrate-mobile.svg">
+  <img src="docs/benchmarks/development327/calibrate.svg" alt="Background subtraction followed by gain correction with accelerate_uncertainties. CCD mode relative to Astropy was slower on the medium frame at 0.82×, then faster on large and full frames at 1.16× and 1.20×. Errors alone was fastest on both larger frames.">
+</picture>
+
+For these two calls, use stock Astropy on the small crop and Errors
+on the larger frames. Across the [31-statement CCDProc guide](docs/benchmarks/development327/README.md),
+CCD mode reduced the time from 13.01 to 12.29 ms with the default
+cosmic-ray filters enabled. Stock packages took 90.14 ms.
+[Compare each operation](docs/benchmarks/development327/README.md#individual-operations)
+or [check the supported inputs](docs/benchmarks/development327/PROOF.md).
+
 ## How fast is cosmic-ray removal?
 
 The full Palomar frame took **12.96 s with CCDProc**, **1.68 s with
@@ -223,7 +263,7 @@ enlarged images. Peak memory fell from 691.5 to 377.5 MiB on the full
 frame. On the small guide image, **the default was faster**. The 31
 statements took 18.41 ms with the default and 19.23 ms with fusion on
 that host. The [ten-project chart](#how-fast-are-the-ten-projects)
-uses the [earlier default run](docs/benchmarks/development325/README.md).
+uses the [default detector with CCD arithmetic](docs/benchmarks/development327/README.md).
 See the [three-way comparison](docs/benchmarks/development326/README.md)
 and [supported detector settings](docs/ccdproc-spatial.md#tiled-detector).
 
@@ -675,8 +715,8 @@ On large images with recurring detector levels the same scope can use
 It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
-arithmetic. The [32-round CCDProc guide replay](docs/benchmarks/development325/README.md)
-ran 6.83× as fast as stock with both scopes. Opening both for just
+arithmetic. The [32-round guide replay](docs/benchmarks/development327/README.md)
+ran 7.34× as fast as stock with both scopes and `ccd_arithmetic=True`. Opening both for just
 one noise estimate slowed the medium Palomar case. See the
 [paired timings](docs/benchmarks/development306/REPORT.md).
 

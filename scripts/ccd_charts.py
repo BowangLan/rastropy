@@ -11,6 +11,14 @@ from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
 
 HERE = STUDIES / "development325"
 FUSED = STUDIES / "development326"
+ARITHMETIC = STUDIES / "development327"
+OPERATIONS = {
+    "calibrate": ("Subtract and apply gain", "ccd.subtract(sky).multiply(gain)"),
+    "multiply": ("ccd.multiply(gain)", "ccd.multiply(gain)"),
+    "subtract": ("ccd.subtract(sky)", "ccd.subtract(sky)"),
+    "copy": ("ccd.copy()", "ccd.copy()"),
+    "reduction": ("Full CCDProc guide", None),
+}
 SIZES = {"medium": "512 × 544", "large": "1,536 × 1,568", "super": "4,128 × 2,080"}
 ROUNDS = {"guide": 32, "medium": 16, "large": 12, "super": 8}
 SEED = 2842026
@@ -18,11 +26,11 @@ CALL = "ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)"
 SCOPE = "accelerate_ccdproc"
 
 
-def measure(doc, case, *, fused=False):
+def measure(doc, case, *, fused=False, arithmetic=False):
     tier = doc["tier"]
     rounds = doc["samples"]
     n = 3 if case == "reduction" else 1
-    if case == "filter7":
+    if case == "filter7" or (arithmetic and tier != "guide"):
         n = {"medium": 5, "large": 3, "super": 1}[tier]
     count = 17 if case == "clean" else 1
     if len(rounds) != ROUNDS[tier]:
@@ -38,6 +46,14 @@ def measure(doc, case, *, fused=False):
                     "current": [1, 1 if tier == "guide" else 4, 0],
                     "previous": [0, 0, 5 if tier == "guide" else 17],
                 }.get(arm)
+            if arithmetic:
+                ops = {"calibrate": 2, "copy": 0, "reduction": 14}.get(case, 1)
+                propagated = 8 if case == "reduction" else ops
+                copies = 15 if case == "reduction" else int(case == "copy")
+                token = {
+                    "previous": [0, 0, 0, propagated, 0],
+                    "current": [ops, propagated, copies, 0, 0],
+                }.get(arm)
             if len(group) != n or any(x["route"] != token or x["wall"] <= 0 for x in group):
                 raise ValueError("Changed detector dispatch or batch")
             values.append(mean(x["wall"] for x in group))
@@ -51,9 +67,30 @@ def measure(doc, case, *, fused=False):
         # A separate paired estimate for the incremental change.
         change = summarize(previous, current, previous, SEED)
         m["change"] = (change["ratio"], change["low"], change["high"])
+    if arithmetic:
+        if m["high"] < 1:
+            m["note"] = "Slower"
+        m.update(
+            scope="accelerate_uncertainties",
+            arguments="ccd_arithmetic=True",
+            scope_label="ccd_arithmetic=True",
+            call=OPERATIONS[case][1],
+        )
     if not m["stable"]:
         m.update(note="Noisy repeat", ratio=None)
     return m
+
+
+def arithmetic_rows(case):
+    for tier, shape in ({"guide": "31 statements"} if case == "reduction" else SIZES).items():
+        doc = json.loads((ARITHMETIC / f"{tier}.json").read_bytes())
+        if doc["tier"] != tier:
+            raise ValueError("Wrong arithmetic input")
+        yield (
+            OPERATIONS[case][0],
+            shape if tier == "guide" else f"Palomar · {shape}",
+            measure(doc, case, arithmetic=True),
+        )
 
 
 def rows(case):
@@ -84,6 +121,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
+    for case in OPERATIONS:
+        if case == "reduction":
+            continue
+        points = list(arithmetic_rows(case))
+        for mobile in (False, True):
+            path = ARITHMETIC / (case + ("-mobile" if mobile else "") + ".svg")
+            content = chart(
+                "CCDData · sky and gain" if case == "calibrate" else "CCDData · " + case,
+                points,
+                mobile,
+                previous_label="Errors",
+                scoped_label="CCD mode",
+            ).encode()
+            if not check:
+                path.write_bytes(content)
+            elif path.read_bytes() != content:
+                raise SystemExit(f"Refresh {path.name}")
+        if check:
+            for folder in [ROOT, ARITHMETIC] if case == "calibrate" else [ARITHMETIC]:
+                page = (folder / "README.md").read_text()
+                alt = re.search(rf'src="[^"]*{case}\.svg" alt="([^"]+)"', page)
+                ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
+                if (
+                    not alt
+                    or re.findall(r"[\d.]+×", alt[1]) != ratios
+                    or f"{case}-mobile.svg" not in page
+                ):
+                    raise SystemExit(f"Check {case} chart description in {folder}")
     for case, name, title in (
         ("fused", "detector", "Tiled cosmic-ray detection"),
         ("clean", "palomar", "Cosmic-ray cleaning"),

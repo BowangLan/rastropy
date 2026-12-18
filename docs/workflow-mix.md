@@ -337,11 +337,18 @@ The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
 the same sources, data cuts and one-way selection. It separately checks
 cached and uncached matching and has the same zero additional weight.
 
+The [CCDData arithmetic replay](benchmarks/development327/REPORT.md)
+times all 31 statements with the default cosmic-ray filters and
+`accelerate_uncertainties(ccd_arithmetic=True)`. The guide ran 7.339×
+as fast as stock (7.324–7.346) and 1.059× as fast as the same build
+with that option off (1.057–1.061). All 62 observations matched. This
+replaces the earlier CCDProc measurement and keeps one vote below 100×.
+
 The [tiled detector replay](benchmarks/development326/REPORT.md)
 adds an optional detector to the same 31 statements. It ran 5.574×
 as fast as stock (5.509–5.638) and 0.948× as fast as the default
 configuration (0.937–0.967). The project table retains the default
-measurement. Both runs are below 100×. The larger Palomar images
+detector. Both runs are below 100×. The larger Palomar images
 exercise the detector alone and have no separate vote.
 
 The [CCDProc cosmic-ray study](benchmarks/development325/README.md)

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="527" viewBox="0 0 360 527" font-family="Arial, sans-serif" role="img">
+<title>CCDData · multiply · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">CCDData · multiply</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.multiply(gain)</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 512 × 544</text>
+<text x="347" y="26" class="sub" font-size="18" font-weight="bold" text-anchor="end">0.98×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">Slower</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="136.559" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">1.896 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="148.000" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">2.054 ms</text>
+<text x="13" y="139" class="scoped" font-size="14" font-weight="normal" text-anchor="start">CCD mode</text>
+<rect x="86" y="127" width="139.237" height="13" class="scoped"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">1.933 ms</text>
+</g>
+<g transform="translate(0 203)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.multiply(gain)</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 1,536 × 1,568</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.50×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">12.389 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="113.608" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">9.510 ms</text>
+<text x="13" y="139" class="scoped" font-size="14" font-weight="normal" text-anchor="start">CCD mode</text>
+<rect x="86" y="127" width="98.046" height="13" class="scoped"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">8.207 ms</text>
+</g>
+<g transform="translate(0 361)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.multiply(gain)</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 4,128 × 2,080</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.50×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="148.000" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">45.648 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="125.562" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">38.727 ms</text>
+<text x="13" y="139" class="scoped" font-size="14" font-weight="normal" text-anchor="start">CCD mode</text>
+<rect x="86" y="127" width="98.655" height="13" class="scoped"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">30.428 ms</text>
+</g>
+</svg>

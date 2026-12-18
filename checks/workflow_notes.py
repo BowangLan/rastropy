@@ -33,7 +33,7 @@ def links(tracked):
         DOCS / "workflow-timings.md",
         *(
             BENCH / study / p
-            for study in ("development325", "development326")
+            for study in ("development325", "development326", "development327")
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
         *(
@@ -340,6 +340,7 @@ def reports(tracked):
     check_ccd_uncertainties(tracked, edition["ccd_missing_errors"], ccd, missing=True)
     check_ccd_uncertainties(tracked, edition["ccd_lacosmic"], ccd, lacosmic=True)
     check_ccd_uncertainties(tracked, edition["ccd_tiled"], ccd, tiled=True)
+    check_ccd_uncertainties(tracked, edition["ccd_arithmetic"], ccd, arithmetic=True)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -1379,7 +1380,16 @@ def check_ccdproc(tracked, edition, ccd, selected):
 
 
 def check_ccd_uncertainties(
-    tracked, edition, ccd, *, palette=False, noise=False, missing=False, lacosmic=False, tiled=False
+    tracked,
+    edition,
+    ccd,
+    *,
+    palette=False,
+    noise=False,
+    missing=False,
+    lacosmic=False,
+    tiled=False,
+    arithmetic=False,
 ):
     from statistics import mean, median
 
@@ -1394,11 +1404,13 @@ def check_ccd_uncertainties(
         study, key = "development325", "lacosmic"
     if tiled:
         study, key = "development326", "tiled_detector"
+    if arithmetic:
+        study, key = "development327", "ccd_arithmetic"
     path = BENCH / study / "guide.json"
     check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
     check(sha(path) == edition["sha256"], "CCD follow-up digest")
     result = ccd[key]
-    data = load(path) if lacosmic or tiled else load(path)["guide"]
+    data = load(path) if lacosmic or tiled or arithmetic else load(path)["guide"]
     check(result["measurements"] == edition["path"], "CCD follow-up link")
     check(result["timed_commit"] == data["host"]["revision"], "CCD build")
     check(data["processes"]["stock"]["input"] == ccd["controlled_replay"]["code_sha256"], "code")
@@ -1420,6 +1432,8 @@ def check_ccd_uncertainties(
                 expected = 5
             if tiled:
                 expected = [1, 1, 0]
+            if arithmetic:
+                expected = [14, 8, 15, 0, 0]
             check(all(v["route"] == expected for b in batches for v in b), "CCD dispatch")
         times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
         check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")

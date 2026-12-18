@@ -18,6 +18,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_wcs_headers()</text>
 <text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">10 FITS images → 80 sky corners</text>
 <text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.73×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">63.4% saved</text>
 <text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="86" y="77" width="148.000" height="13" class="stock"/>
 <text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">164.655 ms</text>
@@ -31,6 +32,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
 <text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">17 FITS files → 2,088 events</text>
 <text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">19.73×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">94.9% saved</text>
 <text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="86" y="77" width="148.000" height="13" class="stock"/>
 <text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">1,955.276 ms</text>
@@ -44,6 +46,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_time_scales()</text>
 <text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">829,357 dates · MJD → JD</text>
 <text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">55.00×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">98.2% saved</text>
 <text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="86" y="77" width="148.000" height="13" class="stock"/>
 <text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">3,663.042 ms</text>
@@ -57,6 +60,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_jackknife()</text>
 <text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">283,225 spectra → 199 bins</text>
 <text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">42.75×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">97.7% saved</text>
 <text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="86" y="77" width="148.000" height="13" class="stock"/>
 <text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">20.289 s</text>

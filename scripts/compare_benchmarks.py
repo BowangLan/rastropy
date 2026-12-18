@@ -1,6 +1,7 @@
 """Generate portable interactive versions of the README comparisons."""
 
 import argparse
+import json
 from html import escape
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from scripts.benchmark_charts import (
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
+from scripts.ccd_charts import OPERATIONS, arithmetic_rows
 from scripts.ccd_charts import rows as ccd_measurements
 from scripts.position_charts import CALL, STAGES, sdss_row
 from scripts.position_charts import rows as position_measurements
@@ -41,9 +43,9 @@ FILE_NOTES = {
 }
 DETAILS = {
     "ccdproc": (
-        "Run all 31 guide statements with accelerate_ccdproc() and accelerate_uncertainties(). "
-        "Enabling the separable median filters gave a further 1.68× over the same build "
-        "with lacosmic=False."
+        "All 31 guide statements with accelerate_ccdproc() and "
+        "accelerate_uncertainties(ccd_arithmetic=True). Rust handled 14 CCDData operations. "
+        "With the arithmetic option off the same build took 13.01 ms."
     ),
     "Gammapy": (
         "Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. "
@@ -63,6 +65,39 @@ def saved(ratio):
     return f"{value:z.1f}%"
 
 
+def example(name, m, context):
+    call = {
+        "Time(…).to_value(…)": (
+            'Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")'
+        ),
+        "jackknife_stats(x, np.mean)": "stats.jackknife_stats(x, np.mean)",
+    }.get(name, m.get("call", name))
+    return f"original = {call}\nwith rastropy.{context}:\n    accelerated = {call}"
+
+
+def quick_compare():
+    """Show paired clocks for a method and a related job on separate scales."""
+    groups = []
+    for method, job in zip(METHODS[:4], FILES, strict=True):
+        name, detail, study, case = method
+        m = measurements(study, case, scopes=METHOD_SCOPES)
+        label, sample, report, key = job
+        full = measurements(report, key, scopes=FILE_SCOPES)
+        if study != report or m["scope"] != full["scope"] or not m["stable"] or not full["stable"]:
+            raise ValueError(f"Review {name} and {label} before pairing results")
+        program, _, task = label.partition(" ")
+        groups.append(
+            dict(
+                name=program,
+                code=example(name, m, m["scope"] + "()"),
+                note=METHOD_NOTES[case] + " " + FILE_NOTES[key],
+                rows=[dict(label=name, input=detail, **m), dict(label=task, input=sample, **full)],
+            )
+        )
+    payload = json.dumps(groups, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")
+    return TEMPLATE.with_name("quick_compare.html").read_text().replace("RECORDS", payload)
+
+
 def item(name, detail, m, extra, study, *, method=False):
     """One independent linear scale per pair. Keep both numbers readable without color."""
     if not m["stable"] and ("ratio" not in m or m["ratio"] is not None):
@@ -75,13 +110,7 @@ def item(name, detail, m, extra, study, *, method=False):
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
-            call = {
-                "Time(…).to_value(…)": (
-                    'Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")'
-                ),
-                "jackknife_stats(x, np.mean)": "stats.jackknife_stats(x, np.mean)",
-            }.get(name, m.get("call", name))
-            code = f"original = {call}\nwith rastropy.{context}:\n    accelerated = {call}"
+            code = example(name, m, context)
             extra += f"<pre><code>{escape(code)}</code></pre>"
     else:
         first, second = (elapsed(m, arm) for arm in ("stock", "scoped"))
@@ -215,12 +244,29 @@ def position_rows():
     yield item(name, detail, m, details(note, m), 324)
 
 
+def detector_arithmetic():
+    notes = {
+        "calibrate": "Subtract the measured sky model, then convert ADU to electrons in one scope.",
+        "multiply": "Multiply a CCDData exposure by a gain of 1.1 electrons per ADU.",
+        "subtract": "Subtract the fixed background estimated from the column medians.",
+        "copy": "Copy the pixels and standard deviations. This path uses Python and NumPy.",
+        "reduction": "All 31 statements. Both scoped runs also use accelerate_ccdproc().",
+    }
+    for case in OPERATIONS:
+        for label, detail, m in arithmetic_rows(case):
+            info = (
+                f"<p>{notes[case]} With the option off, the same Rastropy build took "
+                f"{m['previous']:,.3f} ms. Includes scope costs. {m['rounds']} paired rounds.</p>"
+            )
+            yield item(label, detail, m, info, 327, method=case != "reduction")
+
+
 def ccd_rows():
     for label, detail, m in ccd_measurements("fused"):
         guide = label == "Full CCDProc guide"
         description = (
             "Both Rastropy runs also use accelerate_uncertainties(). "
-            "The Projects tab uses the default configuration from a different run."
+            "Projects uses the default detector and optional arithmetic on another host."
             if guide
             else "All four iterations, mask expansion and repair run in Rust. "
             "The exposure is in memory before timing."
@@ -307,6 +353,13 @@ def render():
             position_rows(),
         ),
         panel(
+            "arithmetic",
+            "CCDData arithmetic",
+            "All three image sizes come from one Palomar exposure. The guide uses a "
+            "small example. Open a row for the original and accelerated calls.",
+            detector_arithmetic(),
+        ),
+        panel(
             "ccd",
             "CCDProc and Astro-SCRAPPY",
             "The first four rows use detector fusion. Open a row for the default time on the "
@@ -320,12 +373,18 @@ def render():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    data = render().encode()
-    if parser.parse_args().check:
-        if OUTPUT.read_bytes() != data:
-            raise SystemExit("Run uv run --locked python -m scripts.compare_benchmarks")
-    else:
-        OUTPUT.write_bytes(data)
+    check = parser.parse_args().check
+    for path, data in (
+        (OUTPUT, render()),
+        (OUTPUT.with_name("quick-compare.html"), quick_compare()),
+    ):
+        if check:
+            if path.read_bytes() != data.encode():
+                raise SystemExit(
+                    f"Stale {path.name}. Run uv run --locked python -m scripts.compare_benchmarks"
+                )
+        else:
+            path.write_bytes(data.encode())
 
 
 if __name__ == "__main__":

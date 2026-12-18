@@ -149,7 +149,7 @@ jobs:
         if: matrix.python == '3.12'
         run: |
           export PYTHONPATH="$PWD/src:$PWD"
-          for study in docs/benchmarks/development{325,326}; do
+          for study in docs/benchmarks/development{325,326,327}; do
             uv run --locked --no-sync ruff check scripts/ccd_charts.py "$study"/*.py
             uv run --locked --no-sync python -B "$study/verify.py"
             uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
