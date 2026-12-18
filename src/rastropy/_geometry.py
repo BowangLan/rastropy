@@ -169,9 +169,35 @@ def _components(rep):
     if type(rep) is not _C:
         return None
     state = vars(rep)
+    if any(type(k) is not str for k in state):
+        return None
+    if "_xyz" in state:
+        # For packed storage Astropy reads the cache, even if individual
+        # components were replaced. Read the same source of truth.
+        owner = state["_xyz"]
+        if (
+            state.keys() != {"_xyz", "_xyz_axis", "_x", "_y", "_z", "_differentials"}
+            or type(state["_differentials"]) is not dict
+            or state["_differentials"]
+            or type(state["_xyz_axis"]) is not int
+            or state["_xyz_axis"] != -1
+            or (type(owner) is not _Q and type(owner) is not Distance)
+            or not 2 <= owner.ndim <= 4
+            or owner.shape[-1] != 3
+            or min(owner.shape) < 2
+            or not _MIN <= owner.size // 3 <= _MAX
+            or owner.dtype is not _F64
+            or not owner.flags.aligned
+            or not owner.flags.c_contiguous
+            or any(type(k) is not str for k in vars(owner))
+            or vars(owner).keys() != {"_unit"}
+            or type(owner.unit) not in (Unit, CompositeUnit, IrreducibleUnit, PrefixUnit)
+        ):
+            return None
+        packed = np.asarray(owner)
+        return owner, packed[..., 0], packed[..., 1], packed[..., 2]
     if (
-        any(type(k) is not str for k in state)
-        or state.keys() != {"_x", "_y", "_z", "_differentials"}
+        state.keys() != {"_x", "_y", "_z", "_differentials"}
         or type(state["_differentials"]) is not dict
         or state["_differentials"]
     ):
@@ -415,40 +441,11 @@ def _from_xyz(cls, cart, workers):
         or not _converter_ready("c2s" if cls is _U else "p2s")
     ):
         return None
-    state = vars(cart)
-    if any(type(k) is not str for k in state):
+    data = _components(cart)
+    if data is None:
         return None
-    if "_xyz" in state:
-        # For packed storage Astropy reads the cache, even if individual
-        # components were replaced. Read the same source of truth.
-        owner = state["_xyz"]
-        if (
-            state.keys() != {"_xyz", "_xyz_axis", "_x", "_y", "_z", "_differentials"}
-            or type(state["_differentials"]) is not dict
-            or state["_differentials"]
-            or type(state["_xyz_axis"]) is not int
-            or state["_xyz_axis"] != -1
-            or (type(owner) is not _Q and type(owner) is not Distance)
-            or not 2 <= owner.ndim <= 4
-            or owner.shape[-1] != 3
-            or min(owner.shape) < 2
-            or not _MIN <= owner.size // 3 <= _MAX
-            or owner.dtype is not _F64
-            or not owner.flags.aligned
-            or not owner.flags.c_contiguous
-            or any(type(k) is not str for k in vars(owner))
-            or vars(owner).keys() != {"_unit"}
-            or type(owner.unit) not in (Unit, CompositeUnit, IrreducibleUnit, PrefixUnit)
-        ):
-            return None
-        shape = owner.shape[:-1]
-        x, y, z = np.asarray(owner).reshape(-1, 3).T
-    else:
-        data = _components(cart)
-        if data is None:
-            return None
-        owner, x, y, z = data
-        shape = x.shape
+    owner, x, y, z = data
+    shape = x.shape
     a, b = np.empty(shape), np.empty(shape)
     r = None if cls is _U else np.empty(shape)
     if not _INVERSE(_flat(x), _flat(y), _flat(z), _flat(a), _flat(b), _flat(r), workers):

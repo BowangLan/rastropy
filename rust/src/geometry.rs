@@ -93,6 +93,39 @@ fn rotate(m: &[f64; 9], x: f64, y: f64, z: f64, out: &mut [f64]) -> bool {
     true
 }
 
+// A rotation between axis conventions can be just a permutation and
+// sign changes. Accept the exact coefficients only, never a near-zero tilt.
+fn signed_axes(m: &[f64; 9]) -> Option<[(usize, f64); 3]> {
+    let mut seen = 0;
+    let mut axes = [(0, 0.); 3];
+    for (entry, row) in axes.iter_mut().zip(m.chunks_exact(3)) {
+        let j = row.iter().position(|&x| x != 0.)?;
+        if row[j].abs() != 1. || seen & (1 << j) != 0 || row[j + 1..].iter().any(|&x| x != 0.) {
+            return None;
+        }
+        seen |= 1 << j;
+        *entry = (j, row[j]);
+    }
+    Some(axes)
+}
+
+#[inline(always)]
+fn permute(axes: &[(usize, f64); 3], point: [f64; 3], out: &mut [f64]) -> bool {
+    if point.iter().any(|v| v.to_bits() & ABS > BOUND) {
+        // Even a zero times a NaN contributes a NaN to ERFA's result.
+        if !supported_triple(point[0], point[1], point[2]) {
+            return false;
+        }
+        let missing = point.into_iter().find(|x| x.is_nan()).unwrap();
+        out.fill(missing);
+    } else {
+        for (dst, &(col, sign)) in out.iter_mut().zip(axes) {
+            *dst = 0.0 + point[col] * sign;
+        }
+    }
+    true
+}
+
 fn bad() -> PyErr {
     PyValueError::new_err("invalid coordinate buffer")
 }
@@ -142,6 +175,17 @@ pub(crate) fn cartesian_rows(
     let (xa, ya, za) = (a.as_array(), b.as_array(), c.as_array());
     let chunk = chunk_size(n, workers);
     let parts = target.as_slice_mut()?.chunks_mut(3 * chunk);
+    if let Some(axes) = signed_axes(&m) {
+        return Ok(apply_chunks(chunk, parts, |offset, out| {
+            for (j, row) in out.chunks_exact_mut(3).enumerate() {
+                let i = offset + j;
+                if !permute(&axes, [xa[i], ya[i], za[i]], row) {
+                    return false;
+                }
+            }
+            true
+        }));
+    }
     Ok(apply_chunks(chunk, parts, |offset, out| {
         for (j, row) in out.chunks_exact_mut(3).enumerate() {
             let i = offset + j;
@@ -531,12 +575,32 @@ pub(crate) fn cartesian_product(
     {
         return Err(bad());
     }
+    // A normal public norm passes the same three arrays twice. Preserve
+    // validation of all six arguments on other private-binding calls.
+    let same_norm = matches!(op, Operation::Norm)
+        && [x, y, z]
+            .iter()
+            .zip([u, v, w])
+            .all(|(a, b)| a.data() == b.data() && a.strides() == b.strides());
     let [x, y, z, u, v, w] = inputs.map(|a| a.try_readonly());
     let arrays = [x?, y?, z?, u?, v?, w?];
     let [x, y, z, u, v, w] = std::array::from_fn(|i| arrays[i].as_array());
     let mut target = dst.try_readwrite()?;
     let chunk = chunk_size(n, workers);
     let parts = target.as_slice_mut()?.chunks_mut(chunk * width);
+    if same_norm {
+        return Ok(apply_chunks(chunk, parts, |offset, out| {
+            for (j, dst) in out.iter_mut().enumerate() {
+                let i = offset + j;
+                let (a, b, c) = (x[i], y[i], z[i]);
+                if !supported_triple(a, b, c) {
+                    return false;
+                }
+                *dst = ((a * a + b * b) + c * c).sqrt();
+            }
+            true
+        }));
+    }
     Ok(apply_chunks(chunk, parts, |offset, out| {
         for (j, row) in out.chunks_exact_mut(width).enumerate() {
             let i = offset + j;
@@ -682,7 +746,13 @@ pub(crate) fn spherical_rows(
             if x.abs() > 8. || y.abs() > 2. {
                 return false;
             }
-            row.copy_from_slice(&rectangular(x, y, d));
+            // Off-disk distances have no Cartesian components. All
+            // products contain the same already-validated quiet NaN.
+            if d.is_nan() {
+                row.fill(d);
+            } else {
+                row.copy_from_slice(&rectangular(x, y, d));
+            }
         }
         true
     }))
@@ -739,7 +809,13 @@ pub(crate) fn polar_rows(
                 if !supported_triple(a, b, c) {
                     return false;
                 }
-                let (theta, phi, norm) = polar(a, b, c);
+                // Keep the general path for partially missing triples.
+                // In particular ERFA uses positive zero latitude for z == 0.
+                let (theta, phi, norm) = if a.is_nan() && b.is_nan() && c.is_nan() {
+                    (a, a, a)
+                } else {
+                    polar(a, b, c)
+                };
                 lon[j] = theta;
                 lat[j] = phi;
                 if let Some(r) = radius.as_deref_mut() {
@@ -831,6 +907,47 @@ mod tests {
         );
         assert!(translated(missing, f64::NAN, 1.0, false).is_none());
         assert!(translated(f64::INFINITY, 1.0, 1.0, true).is_none());
+    }
+
+    #[test]
+    fn signed_permutations_match_rxp_and_validate_before_use() {
+        let nan = f64::from_bits(0xfff8_0000_0000_1234);
+        let tiny = f64::from_bits(1);
+        for order in [
+            [0, 1, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [0, 2, 1],
+            [1, 0, 2],
+            [2, 1, 0],
+        ] {
+            for signed in 0..8 {
+                let mut matrix = [-0.0; 9];
+                for (j, &axis) in order.iter().enumerate() {
+                    matrix[3 * j + axis] = if signed & (1 << j) == 0 { 1. } else { -1. };
+                }
+                let axes = signed_axes(&matrix).unwrap();
+                for x in [nan, -0., 0., -tiny, 1., f64::INFINITY, 1e125] {
+                    for y in [-0., tiny, -1., nan, -nan] {
+                        let mut a = [0.; 3];
+                        let mut b = [0.; 3];
+                        let ok = rotate(&matrix, x, y, -0., &mut a);
+                        assert_eq!(permute(&axes, [x, y, -0.], &mut b), ok);
+                        if ok {
+                            assert_eq!(a.map(f64::to_bits), b.map(f64::to_bits));
+                        }
+                    }
+                }
+            }
+        }
+        for m in [
+            [0.; 9],
+            [1., 0., 0., 1., 0., 0., 0., 0., 1.],
+            [1., tiny, 0., 0., 1., 0., 0., 0., 1.],
+            [1., 0., 0., 0., 1., 0., 0., 0., 1. - f64::EPSILON],
+        ] {
+            assert!(signed_axes(&m).is_none());
+        }
     }
 
     #[test]

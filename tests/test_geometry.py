@@ -93,7 +93,7 @@ def components(size=N, unit=u.m, layout="split", dtype="f8"):
 
 @pytest.mark.parametrize("unit", [u.one, u.m, u.pc, u.au, u.km / u.s])
 @pytest.mark.parametrize("n", [4096, 4097, 8191, 16231])
-@pytest.mark.parametrize("layout", ["split", "interleaved"])
+@pytest.mark.parametrize("layout", ["split", "interleaved", "combined"])
 @pytest.mark.parametrize("kind", ["identity", "transpose", "scale", "cancel"])
 def test_transform_unit_state_and_storage(unit, n, layout, kind):
     c = components(n, unit, layout)
@@ -153,7 +153,7 @@ def test_declines_raw_state_and_original_failures(kind):
     elif kind == "view":
         c = components(layout="reverse")
     elif kind == "packed":
-        c = components(layout="combined")
+        c = C(c.xyz, xyz_axis=0, copy=False)
     elif kind == "matrix_units":
         m = m * u.km
     elif kind == "angles":

@@ -714,3 +714,69 @@ def test_seeded_product_cubes():
         for workers in (1, 3):
             for operation in ("norm", "dot", "cross"):
                 check_product(left, right, operation, workers=workers)
+
+
+@pytest.mark.parametrize("shape", [(4096,), (63, 71), (4, 64, 512)])
+@pytest.mark.parametrize("operation", ["norm", "dot", "cross"])
+@pytest.mark.parametrize("layout", ["packed", "both", "different", "distance"])
+def test_cached_products(shape, operation, layout):
+    rng = np.random.default_rng(311)
+    packed = rng.uniform(1, 9, (*shape, 3))
+    packed.reshape(-1, 3)[::29] = np.nan
+    packed.reshape(-1, 3)[1] = [-0.0, 0.0, -0.0]
+    cls = Distance if layout == "distance" else u.Quantity
+    left = C(cls(packed, u.pc, copy=False), xyz_axis=-1, copy=False)
+    if layout == "different":
+        # get_xyz(-1) reads the cache even if one component is replaced.
+        left._x = u.Quantity(np.zeros(shape), u.km)
+    left._xyz.flags.writeable = False
+    data = rng.normal(size=(*shape, 3)) * u.km
+    if layout in ("both", "distance"):
+        right = C(data, xyz_axis=-1, copy=False)
+    else:
+        right = C(*np.moveaxis(data, -1, 0), copy=False)
+    check_product(left, right, operation)
+    if operation != "norm":
+        check_product(right, left, operation)
+
+
+@pytest.mark.parametrize("op", ["norm", "dot", "cross", "transform"])
+@pytest.mark.parametrize("case", ["inf", "huge", "mixed", "signaling", "extra", "strided"])
+def test_cached_late_decline(op, case):
+    x = np.ones((131073, 3))
+    if case == "inf":
+        x[-1, -1] = np.inf
+    elif case == "huge":
+        x[-1, 0] = np.nextafter(2.0**400, np.inf)
+    elif case == "mixed":
+        x[-1] = [np.nan, -np.nan, 0]
+    elif case == "signaling":
+        x.view("u8")[-1, 2] = 0x7FF0000000000011
+    elif case == "strided":
+        x = x[::-1]
+    left = C(u.Quantity(x, u.m, copy=False), xyz_axis=-1, copy=False)
+    if case == "extra":
+        left._xyz.note = "extra"
+    if op == "transform":
+        observe(left, lambda: left.transform(np.eye(3)), op, False, workers=3)
+    else:
+        check_product(left, left, op, False)
+
+
+@pytest.mark.parametrize("workers", [1, 3])
+@pytest.mark.parametrize("bits", [0x7FF8000000000000, 0xFFF8000000001234, 0x7FFFFFFFFFFFFFFF])
+def test_missing_radius_and_inverse_preserve_payload(bits, workers):
+    n = 131073
+    index = np.arange(n)
+    lon = np.linspace(-179, 179, n)
+    lat = np.linspace(-90, 90, n)
+    missing = np.uint64(bits).view("f8")
+    radius = np.where(index % 5 == 0, 2.0, missing)
+    angles = S(lon * u.deg, lat * u.deg, radius * u.m)
+    observe(angles, lambda: angles.to_cartesian(), "to_cartesian", workers=workers)
+    points = angles.to_cartesian()
+    points.z[0::7] = -0.0 * u.m
+    observe(points, lambda: S.from_cartesian(points), "from_cartesian", workers=workers)
+    observe(points, lambda: U.from_cartesian(points), "from_cartesian", workers=workers)
+    for matrix in [np.eye(3), np.array([[0, 0, -1], [1, 0, 0], [0, 1, 0]])]:
+        observe(points, lambda: points.transform(matrix), "transform", workers=workers)
