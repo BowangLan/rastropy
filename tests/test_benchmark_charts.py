@@ -60,7 +60,11 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 150
+    assert len(examples) == 151
+    (mosaic,) = [e for e in examples if "bounded_roundtrip=True" in e]
+    assert mosaic.count("reproject_interp((image, detector), target, shape_out=shape)") == 2
+    assert "accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(" in mosaic
+    assert page.count(f"{REPORTS}/development352/REPORT.md") == 1
     lookups = [e for e in examples if "table.loc[names]" in e or "table.loc[ids]" in e]
     assert len(lookups) == 19
     for example in lookups:

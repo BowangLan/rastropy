@@ -1085,6 +1085,16 @@ All 36 processes matched the recorded products. The earlier parallel
 measurements used different machines and worker settings. Only the full
 guide has project weight, and Reproject still falls short of 100×.
 
+The [small-field return check](benchmarks/development352/REPORT.md)
+keeps the same guide and one-CPU setting. The 36 processes on the
+eight-image job matched the recorded products. Full elapsed time was
+13.12 s for stock, 6.92 s for the previous settings and 5.87 s with the
+new check. The paired ratios were 2.230× over stock (2.222–2.240) and
+1.178× over the previous settings (1.170–1.179). The 15.151× result for
+the final coadd includes coordinate reuse and carries no separate vote.
+Peak RSS was 631 MiB for stock and 770 MiB for either accelerated arm.
+The two smaller jobs and the full-grid parity checks add no votes.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

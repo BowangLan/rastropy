@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M17 mosaics · Astropy and Rastropy</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:10px 0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+main.prior{--stock:var(--chart-3,light-dark(#08756b,#78d3c6))}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{line-height:1.45;font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+details{margin:4px 0 12px}summary{cursor:pointer;font-size:13px;font-weight:600}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+@media(max-width:420px){header+nav{display:grid;grid-template-columns:1fr 1fr}header+nav small{grid-column:1/-1}header+nav button{padding:5px 2px}}
+</style><body><main>
+<header><b>M17 · 2MASS mosaics</b><nav aria-label="Workload"><button aria-pressed="true">Full jobs</button><button aria-pressed="false">First pass</button><button aria-pressed="false">Final pass</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Astropy + Reproject</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · bounded return</span></div>
+<section aria-live="polite"></section>
+<details><summary>Compare the same call in Python</summary><pre aria-label="Reproject call with each configuration"></pre>
+<small>One call from the reduction. Enter the scopes once for the whole job. Start each comparison with fresh images and WCS objects.</small></details>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "title": "2 tiles · Reduction",
+    "subtitle": "2 passes",
+    "times": [
+      1.2391986335,
+      1.2456988545,
+      0.6090204585,
+      0.4095930735
+    ],
+    "stock": [
+      3.025075561979737,
+      3.0061195158985443,
+      3.0472205720322667
+    ],
+    "extra": [
+      1.4839538679726894,
+      1.472622060976158,
+      1.497312233238378
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "4 tiles · Reduction",
+    "subtitle": "2 passes",
+    "times": [
+      2.880998211,
+      2.8843036725,
+      1.344889941,
+      0.8762368275
+    ],
+    "stock": [
+      3.3164205651445973,
+      3.2352887312350385,
+      3.341457236184419
+    ],
+    "extra": [
+      1.5110784008255473,
+      1.4680297556354676,
+      1.598529889708682
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "8 tiles · Full guide",
+    "subtitle": "3 passes and plots",
+    "times": [
+      13.1150115515,
+      13.099368889,
+      6.9162633555,
+      5.8749429295
+    ],
+    "stock": [
+      2.2303480022394115,
+      2.2215724152967993,
+      2.240089676546283
+    ],
+    "extra": [
+      1.1779295284066313,
+      1.1696846963419945,
+      1.1786201767241553
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "2 tiles · First coadd",
+    "subtitle": "new coordinates",
+    "times": [
+      0.619309334,
+      0.6221215675,
+      0.509396177,
+      0.3105191295
+    ],
+    "stock": [
+      1.9901066926125495,
+      1.9845034839364413,
+      2.008288509059239
+    ],
+    "extra": [
+      1.6378891209829882,
+      1.6313733108736752,
+      1.6505578118619546
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "4 tiles · First coadd",
+    "subtitle": "new coordinates",
+    "times": [
+      1.4283227785,
+      1.430329886,
+      1.144806484,
+      0.684350368
+    ],
+    "stock": [
+      2.096871869758839,
+      2.0644371958844636,
+      2.1353554709889613
+    ],
+    "extra": [
+      1.6456729697683987,
+      1.5856799209231112,
+      1.7502858516924087
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "8 tiles · First coadd",
+    "subtitle": "new coordinates",
+    "times": [
+      3.0565052675,
+      3.048463991,
+      2.580200239,
+      1.553762616
+    ],
+    "stock": [
+      1.963573459411554,
+      1.9563363934572224,
+      1.9819885992822819
+    ],
+    "extra": [
+      1.6599118888185274,
+      1.6504404719369328,
+      1.6755722329903326
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "title": "2 tiles · Final coadd",
+    "subtitle": "background matching",
+    "times": [
+      0.5783468395,
+      0.580046083,
+      0.0362058805,
+      0.035260695
+    ],
+    "stock": [
+      16.399573555467263,
+      15.691733347591546,
+      16.75788716667989
+    ],
+    "extra": [
+      1.0054408750357058,
+      0.9950115118117098,
+      1.0393913592566892
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "title": "4 tiles · Final coadd",
+    "subtitle": "background matching",
+    "times": [
+      1.3713936645,
+      1.380805218,
+      0.0984242195,
+      0.091430778
+    ],
+    "stock": [
+      15.04103319905002,
+      14.749584223682426,
+      15.402804199044606
+    ],
+    "extra": [
+      1.0820986216244273,
+      0.9686856258255738,
+      1.1086947850541313
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "title": "8 tiles · Final coadd",
+    "subtitle": "background matching",
+    "times": [
+      2.9882866915,
+      2.988049747,
+      0.2000798995,
+      0.197443939
+    ],
+    "stock": [
+      15.150555155627984,
+      15.062418315032778,
+      15.217824696279596
+    ],
+    "extra": [
+      1.013023843278651,
+      1.0107771872896611,
+      1.0344950597467037
+    ],
+    "stable": true,
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const views = document.querySelectorAll("nav");
+let scan = 0, usePrior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const prior = usePrior;
+  document.querySelector("main").classList.toggle("prior", prior);
+  const stock = "Astropy + Reproject";
+  const info = [
+    "The eight-tile guide includes three passes and plots. The smaller jobs include two passes.",
+    "The first pass builds new coordinates. Rust checks the return trip on small fields. Astropy still supplies the forward projection.",
+    "Both Rastropy settings reuse coordinates on the last pass. This pass includes background matching."
+  ][scan];
+  document.querySelector("footer").textContent = info + " Each pass is part of the full job. Shorter bars are faster. Each row has its own scale. Ratios show paired medians and 95% bootstrap intervals across eight rounds on one CPU. A gain needs more than 5% and a lower bound above 1.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === (j ? Number(prior) : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : stock;
+  document.querySelector("#original").textContent = baseline;
+  const code = document.querySelector("pre");
+  const call = "reproject_interp((image, detector), target, shape_out=shape)";
+  function snippet(label, bounded) {
+    return `with (
+    rt.accelerate_wcs_headers(),
+    rt.accelerate_pixel_mappings(
+        reproject=True, workers=1, max_bytes=256 * 2**20,
+        bounded_roundtrip=${bounded},
+    ),
+):
+    ${label} = ${call}`;
+  }
+  code.textContent = `import rastropy as rt
+from reproject import reproject_interp
+
+${prior ? snippet("previous", "False") : "original = " + call}
+
+${snippet("accelerated", "True")}`;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if (Math.floor(i / 3) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${v.title}</b><small>${v.subtitle}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val < 1 ? (1000*val).toFixed(2) + " ms" : val.toFixed(3) + " s"}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else scan = i;
+    show();
+  });
+}));
+show();
+</script></body></html>

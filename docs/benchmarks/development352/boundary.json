@@ -1,0 +1,28 @@
+[
+  {
+    "bounded": 262144,
+    "coverage": "a26652873a38f6ac75d00d873b7f876fb7c422aba4a7734a6b032ec13627f286",
+    "finite": 257005,
+    "output": "a8cb6a204184c6c3e5aac24cb99e1b52cfdd37e8fae399a8af40d796048b84c2",
+    "peak_retained_bytes": 8392936,
+    "positions": 262144,
+    "shape": [
+      512,
+      512
+    ],
+    "source": "641b5d0f11fae4e4100d90de9714577310596b712768153d68e69f861b41f04b"
+  },
+  {
+    "bounded": 16777216,
+    "coverage": "d20c05a95a01de8960d127c3b3837edd2856c5f595c74789048f525d0832c1dc",
+    "finite": 514070,
+    "output": "b85342cdefbe147cf4d28e65886f6329999ef359007853d6ae43fc9df07c4b10",
+    "peak_retained_bytes": 536875240,
+    "positions": 16777216,
+    "shape": [
+      4096,
+      4096
+    ],
+    "source": "641b5d0f11fae4e4100d90de9714577310596b712768153d68e69f861b41f04b"
+  }
+]

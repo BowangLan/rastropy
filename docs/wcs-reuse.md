@@ -131,6 +131,49 @@ restrictions include image size and NaN representation. See [the
 complete contract](benchmarks/development291/PROOF.md) and [the
 original M17 exposures](benchmarks/development291/README.md).
 
+## Checking small fields
+
+Reproject normally sends the projected coordinates back through the
+inverse transformation to catch invalid positions. For a small, plain
+TAN or SIN field you can opt into a geometric check in Rust. It reads
+the actual forward pixel values and leaves them unchanged. Any tile
+outside the guard goes through the existing return transformation.
+The option is off by default. The [error argument](benchmarks/development352/PROOF.md)
+depends on assumptions about floating-point error in the projection library.
+
+Try the [same script](../examples/reproject_field.py) twice from a
+[built checkout](../README.md#install-with-uv). It reprojects two images
+of the same sky patch. The covered area stays constant and the pixel
+checksum changes when the source brightness doubles.
+
+```sh
+uv run --locked --no-sync --with reproject==0.21.0 python examples/reproject_field.py
+uv run --locked --no-sync --with reproject==0.21.0 python -m rastropy --scope reproject-bounded --audit examples/reproject_field.py
+```
+
+Both commands should print the same two lines. On supported builds,
+the audit on standard error reports one `bounded roundtrip`, one
+`repeated mapping` and two bilinear samples. The launcher allows up
+to four workers and retains up to 256 MiB. To reproduce the single
+worker setting used in the [M17 guide](benchmarks/development352/README.md),
+choose the worker count in Python.
+
+```python
+import rastropy as rt
+from reproject import reproject_interp
+
+with rt.accelerate_wcs_headers(), rt.accelerate_pixel_mappings(
+    reproject=True, max_bytes=256 * 2**20, workers=1, bounded_roundtrip=True
+) as maps:
+    flux, footprint = reproject_interp((image, detector), target, shape_out=shape)
+print(maps.bounded_pixels)
+```
+
+`bounded_pixels` counts accepted positions in newly computed mappings.
+Cache hits reuse the coordinates without adding to that count. For
+measuring the change alone compare with `bounded_roundtrip=False` and
+fresh inputs. Keep the scopes around all passes of the job.
+
 ## Mapping exposures to the same detector
 
 If your loop calls [`pixel_to_pixel`](https://docs.astropy.org/en/stable/api/astropy.wcs.utils.pixel_to_pixel.html)

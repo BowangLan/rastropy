@@ -552,7 +552,15 @@ include wall time, CPU time, storage differences and peak memory.
 
 ## Repeated image grids
 
-The [M17 mosaic charts](benchmarks/development311/README.md) compare
+The [M17 return check](benchmarks/development352/README.md) compares
+the same Reproject workflow with stock Astropy, prior Rastropy and
+`bounded_roundtrip=True`. The eight-image guide took 13.12, 6.92 and
+5.87 seconds respectively. The [offline chart](benchmarks/development352/compare.html)
+switches between full jobs, first coadds and cached final coadds, with
+either stock or the previous settings as the baseline. Try the
+[example script](wcs-reuse.md#checking-small-fields) on two images.
+
+The earlier [M17 mosaic charts](benchmarks/development311/README.md) compare
 stock Astropy with Rastropy on a single CPU. The first chart includes
 the initial coordinate transforms. The second isolates the final
 background-matched mosaic, when the coordinates can be reused. The

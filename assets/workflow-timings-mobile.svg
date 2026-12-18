@@ -53,13 +53,13 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>
 <text x="13" y="21" font-size="16" font-weight="700" class="" text-anchor="start">reproject</text>
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Eight-tile M17 mosaic</text>
-<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.88×</text>
+<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">2.23×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
 <text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
-<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">10.43 s</text>
-<rect x="86" y="70" width="84.117" height="11" rx="1" class="scoped"/>
+<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">13.12 s</text>
+<rect x="86" y="70" width="70.777" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
-<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">5.55 s</text>
+<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">5.87 s</text>
 </g>
 <g transform="translate(0,408)">
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>

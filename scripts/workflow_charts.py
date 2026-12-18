@@ -15,7 +15,7 @@ PROJECTS = [
     ("lenstronomy", "Three-lens cosmology", 298, "notebook", 10),
     ("ccdproc", "Detector calibration", 328, "guide", 40),
     ("Gammapy", "Crab gamma-ray spectrum", 351, "slot", 8),
-    ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
+    ("reproject", "Eight-tile M17 mosaic", 352, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 339, "kepler", 8),
     ("SunPy", "Solar image reprojection", 330, "measurements", 8),
     ("Specutils", "SDSS equivalent width", 316, "guide", 32),
@@ -41,6 +41,7 @@ SEED_STUDY = {
     341: 317,
     344: 317,
     351: 317,
+    352: 311,
 }
 
 
@@ -82,7 +83,7 @@ def clocks(study, case, n):
         return
 
     def elapsed(v):
-        if study == 311:
+        if study in (311, 352):
             return v["clocks"]["wall"]
         if study in (310, 330):
             return v["series"]["gallery"]["wall_ns"]

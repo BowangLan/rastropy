@@ -106,6 +106,7 @@ For example, `polynomial-fits` opens `accelerate_polynomial_fits()`,
 | `photutils-centroids` | `accelerate_cutouts(photutils=True)` |
 | [`wcs-headers`](wcs.md#reading-image-headers) | `accelerate_wcs_headers()` |
 | [`reproject`](wcs-reuse.md) | `reuse_pixel_mappings(reproject=True)` |
+| [`reproject-bounded`](wcs-reuse.md#checking-small-fields) | `accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20, bounded_roundtrip=True)` |
 | [`reproject-mappings`](wcs-reuse.md#project-a-grid-once) | `accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20)` |
 
 Use the Python API for other options or to limit acceleration to part

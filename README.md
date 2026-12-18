@@ -28,13 +28,14 @@ sorting to Astropy and the speedup disappears.
 [See one SDSS job from FITS input to output](#how-fast-is-building-a-name-index).
 The charts separate index construction, row selection and total runtime.
 For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
-with stock Gammapy, prior Rastropy and Rust batching.
+with stock Gammapy, prior Rastropy and Rust batching. For imaging,
+[see where an eight-image mosaic saves 7.24 seconds](#where-does-the-time-go-in-an-image-mosaic).
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
 or [all 234 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 150 examples,
+Expand a result for timings and a link to the study. In 151 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -383,7 +384,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, reproject 2.23×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -1328,6 +1329,49 @@ Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
 
 ### Where does the time go in an image mosaic?
 
+**Eight 2MASS images of the Omega Nebula took 13.12 seconds with
+Astropy and Reproject, 6.92 seconds with the previous Rastropy settings
+and 5.87 seconds with the new return check.** All three ran on one CPU.
+The first row covers the whole guide, from local files through three
+mosaics and their plots. Both coadds below it are included in that time.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development352/guide-mobile.svg">
+  <img src="docs/benchmarks/development352/guide.svg" alt="Astropy and Reproject versus prior and current Rastropy on eight M17 images. The complete guide ran 2.23× as fast as stock. The first coadd ran 1.96× as fast and the cached final coadd ran 15.15× as fast.">
+</picture>
+
+[Reproject](https://github.com/astropy/reproject/blob/v0.21.0/reproject/_wcs_utils.py)
+normally maps each pixel back to check that it returns within one pixel.
+Astropy still computes the forward projection. On small fields,
+[Rust](rust/src/wcs_roundtrip.rs) checks the return using geometry.
+The two Rastropy configurations differ only in `bounded_roundtrip`.
+
+```python
+import rastropy as rt
+from reproject import reproject_interp
+
+# One call from the mosaic. Keep the scopes open for all passes.
+original = reproject_interp((image, detector), target, shape_out=shape)
+with rt.accelerate_wcs_headers(), rt.accelerate_pixel_mappings(
+    reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True
+):
+    accelerated = reproject_interp((image, detector), target, shape_out=shape)
+```
+
+The new check made the **first pass 1.66× faster than prior Rastropy**
+and the **whole job 1.18× faster**. Both configurations already reuse
+coordinates for the final pass. Peak process memory was **631 MiB for
+stock and 770 MiB for either Rastropy configuration**. The return check
+is opt-in because its numerical error assumptions remain open.
+
+[Try the same script](docs/wcs-reuse.md#checking-small-fields) ·
+[Compare two, four and eight images](docs/benchmarks/development352/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development352/compare.html) ·
+[Review the error bounds](docs/benchmarks/development352/PROOF.md)
+
+<details>
+<summary>Earlier study of sampling directly from saved coordinates</summary>
+
 The [M17 guide](docs/benchmarks/development311/README.md) combines eight
 2MASS exposures into a mosaic of the Omega Nebula. The first row includes
 reading the files, projecting the images and rendering three plots.
@@ -1345,6 +1389,8 @@ memory rose from **631 to 766 MiB**. The [paired results](docs/benchmarks/develo
 also compare the previous Rastropy build. Reading saved coordinates
 directly sped up the final pass by 1.16×. Its effect on the full guide
 fell below the 5% threshold for a gain.
+
+</details>
 
 ### More benchmarks and parity checks
 

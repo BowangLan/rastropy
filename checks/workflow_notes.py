@@ -114,6 +114,10 @@ def links(tracked):
             for p in ("README.md", "REPORT.md", "initial/REPORT.md", "PROOF.md", "METHOD.md")
         ),
         *(
+            BENCH / "development352" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development311" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -384,6 +388,7 @@ def reports(tracked):
     check_m17_parallel(tracked, edition, project, sampling=True)
     check_m17_headers(tracked, edition["wcs_headers"], project)
     check_m17_grid(tracked, edition["m17_grid"], project)
+    check_m17_grid(tracked, edition["m17_return"], project, 352, "m17_return")
     project = next(p for p in projects if p["project"] == "Gammapy")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_crab(tracked, edition["crab_sensitivity"], project, selected)
@@ -1307,12 +1312,12 @@ def check_m17_headers(tracked, edition, project):
             check(info["pair"]["low"] < 100 and not project["qualified_100x_vote"], "WCS vote")
 
 
-def check_m17_grid(tracked, edition, project):
+def check_m17_grid(tracked, edition, project, study_number=311, run_key="m17_grid"):
     """The background-matched coadd is nested inside the complete guide."""
     from statistics import median
 
-    study = BENCH / "development311"
-    runs = project["m17_grid"]
+    study = BENCH / f"development{study_number}"
+    runs = project[run_key]
     tiers = {"medium": 2, "large": 4, "super": 8}
     pins = load(study / "pins.json")
     check(set(tiers) == set(runs["results"]) == set(pins["records"]), "grid tiers")
@@ -1324,6 +1329,10 @@ def check_m17_grid(tracked, edition, project):
     for name, digest in edition.items():
         path = study / name
         check(path in tracked and sha(path) == digest, "M17 grid checksum")
+    if study_number == 352:
+        for name, digest in pins["checks"].items():
+            path = study / name
+            check(path in tracked and sha(path) == digest, "M17 return observer")
     for t, n in tiers.items():
         path = study / (t + ".json")
         result = runs["results"][t]
@@ -1348,6 +1357,10 @@ def check_m17_grid(tracked, edition, project):
             check(route["sampled"] == n + hits and route["projected"] == n, "grid dispatch")
             check(route["hits"] == row["current"]["status"]["fused"] == hits, "grid reuse")
             check(route["retained_bytes"] == 0 and route["restored"], "grid exit")
+            if study_number == 352:
+                check(row["previous"]["status"]["bounded"] == 0, "previous return test")
+                count = row["current"]["status"]["bounded"]
+                check(count == result["bounded"] and count >= n * 500_000, "bounded pixels")
         if n == 8:
             check(len(ref["steps"]) == 26 and len(ref["arrays"]) == 6, "M17 guide products")
             check(["wcs.init", "rust", "image", 80] in visits[0]["current"]["calls"], "headers")
@@ -1368,6 +1381,12 @@ def check_m17_grid(tracked, edition, project):
             v["stock"]["clocks"]["stages"][-1] / v["current"]["clocks"]["stages"][-1] for v in rows
         ]
         check(median(final) == result["final_pass_stock"][0], "grid last pass")
+        if study_number == 352:
+            first = [
+                v["stock"]["clocks"]["stages"][0] / v["current"]["clocks"]["stages"][0]
+                for v in rows
+            ]
+            check(median(first) == result["first_pass_stock"][0], "grid first pass")
         check(
             result["full_ratios"]["stock"][1] < 100 and not project["qualified_100x_vote"], "vote"
         )

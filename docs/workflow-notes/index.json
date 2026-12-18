@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "d9c77f744ae029a311963abe44433fab164e19786f2162f3384a84306666c9f4",
+    "sha256": "5d6e4dfcf652159b9a4b1873663513f401f69cb9ff81f1717a7d415bbaceed65",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -427,6 +427,14 @@
     "crab_minuit": {
       "path": "docs/benchmarks/development351/digests.json",
       "sha256": "1e5799717cf7ea14d085825a3e6018eb3b0dbf0b210661aebaaf1517ad8acaaa"
+    },
+    "m17_return": {
+      "medium.json": "f184f299fbf60913a2adaffc2e6dd72d14cbfce40038b74aace79b81c45210f0",
+      "large.json": "8d9e4c81a4e09e7330e5a1b58e523f576f93c1e88b327ea1c093f67eff8511ce",
+      "super.json": "8485485d96b692fc1042c9fb5ba27822c1db20dbaa9e658caaf27919921fd1d8",
+      "REPORT.md": "8c94e52a20ea0855b38376e6b5cdedb0f9b6c3f9920d39dbb63d3fb1561f7246",
+      "pins.json": "5e2d73580a0ad99411b2ae4fd2c908f5a8eec6b6a9e8396aa2a015592b03bac1",
+      "boundary.json": "3e5b33fcc299d0a13889b68b305135ca4e1b94ff98c80b8211bd9b044460953c"
     }
   }
 ]

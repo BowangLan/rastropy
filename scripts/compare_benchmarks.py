@@ -61,6 +61,11 @@ FILE_NOTES = {
     "survey": "Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.",
 }
 DETAILS = {
+    "reproject": (
+        "The eight M17 tiles go through three coadds. Astropy supplies the forward projection. "
+        "Rust checks the return on the first pass and reuses the coordinates on later passes. "
+        "The full time includes local reads, background matching and three plots."
+    ),
     "Lightkurve": (
         "The 17 cells include all nine plots. The FITS scopes add card indexing "
         "and faster I/O to earlier unit and time series scopes. Together the FITS "
@@ -838,6 +843,15 @@ def project_rows():
                 "with rastropy.accelerate_gammapy_regions(maps=True), "
                 "rastropy.accelerate_wcs_copies():\n"
                 "    accelerated = datasets.slice_by_energy(low, high)</code></pre>"
+            )
+        if name == "reproject":
+            call = "reproject_interp((image, detector), target, shape_out=shape)"
+            extra += (
+                "<p>One call from the guide. Keep both scopes open for all three passes.</p>"
+                f"<pre><code>original = {call}\n"
+                "with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings("
+                "reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True):\n"
+                f"    accelerated = {call}</code></pre>"
             )
         yield item(name, m["detail"], m, extra, m["study"])
 

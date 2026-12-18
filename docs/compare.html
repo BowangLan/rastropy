@@ -863,18 +863,20 @@ with rastropy.accelerate_gammapy_regions(maps=True), rastropy.accelerate_wcs_cop
 <span class="label"><b>reproject</b><small>Eight-tile M17 mosaic</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:53.23863%"></span></span>
+<span class="line fast"><span style="width:44.79556%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>10.43 s</span>
-<span class="fast"><span class="sr">Rastropy </span>5.55 s</span>
+<span class="stock"><span class="sr">Original </span>13.12 s</span>
+<span class="fast"><span class="sr">Rastropy </span>5.87 s</span>
 </span>
-<span class="gain"><strong data-saved="46.7%">1.88×</strong><small><span data-saved="46.5% to 47.2%">1.87–1.89×</span></small></span>
+<span class="gain"><strong data-saved="55.2%">2.23×</strong><small><span data-saved="55.0% to 55.4%">2.22–2.24×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p> 8 paired rounds. Original / repeat 1.000× [0.996, 1.008].</p>
-<small>Paired speedup 1.876× · 95% interval [1.870, 1.894] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development311/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>The eight M17 tiles go through three coadds. Astropy supplies the forward projection. Rust checks the return on the first pass and reuses the coordinates on later passes. The full time includes local reads, background matching and three plots. 8 paired rounds. Original / repeat 1.002× [0.996, 1.007].</p><p>One call from the guide. Keep both scopes open for all three passes.</p><pre><code>original = reproject_interp((image, detector), target, shape_out=shape)
+with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(reproject=True, workers=1, max_bytes=256 * 2**20, bounded_roundtrip=True):
+    accelerated = reproject_interp((image, detector), target, shape_out=shape)</code></pre>
+<small>Paired speedup 2.230× · 95% interval [2.222, 2.240] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development352/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

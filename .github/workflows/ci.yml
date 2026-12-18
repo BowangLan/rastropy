@@ -210,6 +210,18 @@ jobs:
           done
           uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
           grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
+      - name: Check M17 return bounds, timing controls and charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development352
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/reproject_field.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
       - name: Check the H.E.S.S. Minuit fit timings, tutorial outputs and figures
         if: matrix.python == '3.12'
         run: |
@@ -954,7 +966,7 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg
           bash -n "$study/measure.sh"
           uv run --no-sync --locked ruff check "$study"/*.py examples/register_images.py
-          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_pixel_mappings.py tests/test_wcs_roundtrip.py
+          uv run --no-sync --locked --project "$consumer" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_pixel_mappings.py tests/test_wcs_roundtrip.py tests/test_script.py::test_reproject_bounded_cli
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --no-sync --locked python -B "$study/verify.py"
           uv run --no-sync --locked python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
