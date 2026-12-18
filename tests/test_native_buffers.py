@@ -174,6 +174,7 @@ def native_cases():
         (_native.image_limit_ranks, [np.arange(32, dtype="u1"), "u2", True, [0.1, 0.9]]),
         (_native.lensing_samples_match, [np.zeros((2, 128), np.uint8), bytes(256)]),
         (_native.asimov_counts, [np.ones(8), np.ones(8), np.ones(2), 1.25]),
+        (_native.asimov_grid, [np.ones(8), np.ones(8), np.ones(2), np.array([0.5, 1.25])]),
         (_native.overlay_radians, [np.ones((4, 2))]),
         (_native.overlay_angles, [x, x.copy()]),
         (_native.wstat_profile, [np.ones((4, 8)), 1.25]),
