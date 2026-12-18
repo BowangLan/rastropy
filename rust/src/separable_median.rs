@@ -102,7 +102,7 @@ unsafe fn vectorized<const N: usize>(image: &[f32], out: &mut [f32], w: usize) {
     filter::<N>(image, out, w);
 }
 
-fn run<const N: usize>(image: &[f32], out: &mut [f32], w: usize) {
+pub(crate) fn run<const N: usize>(image: &[f32], out: &mut [f32], w: usize) {
     #[cfg(target_arch = "x86_64")]
     if is_x86_feature_detected!("avx2") {
         // SAFETY: the CPU and OS support the enabled vector instructions.

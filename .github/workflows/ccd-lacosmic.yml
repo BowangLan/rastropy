@@ -1,4 +1,4 @@
-name: CCDProc guide and Palomar cosmic-ray cleaning
+name: CCDProc guide and tiled L.A.Cosmic
 on:
   workflow_dispatch:
   push:
@@ -16,7 +16,7 @@ jobs:
       matrix:
         tier: [guide, medium, large, super]
     env:
-      STUDY: docs/benchmarks/development325
+      STUDY: docs/benchmarks/development326
       TIER: ${{ matrix.tier }}
       CONSUMER: docs/benchmarks/development267/consumer
     steps:

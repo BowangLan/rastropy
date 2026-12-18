@@ -41,10 +41,12 @@ def bindings(scope, active):
     package, detector, filters = _MODULES
     original = getattr(detector, "detect_cosmics", None)
 
+    public = original
+
     def compatible():
         return (
             getattr(package, "__version__", None) == "1.3.0"
-            and getattr(package, "detect_cosmics", None) is original
+            and getattr(package, "detect_cosmics", None) is public
             and getattr(detector, "detect_cosmics", None) is original
             and getattr(original, "__globals__", None) is vars(detector)
             and sys.modules.get("astroscrappy") is package
@@ -96,6 +98,11 @@ def bindings(scope, active):
 
         return ((detector, name, wrapper, func),)
 
-    # Only the detector's private imports change. Public utilities retain
-    # identity, including earlier aliases of the full detector.
-    return tuple(entry for side in (5, 7, 9) for entry in binding(side))
+    entries = tuple(entry for side in (5, 7, 9) for entry in binding(side))
+    if scope._fused_lacosmic and len(entries) == 3:
+        from . import _lacosmic
+
+        public = _lacosmic.wrap(scope, active, compatible, original, _MODULES, entries)
+        if public is not original:
+            return (*entries, (package, "detect_cosmics", public, original))
+    return entries

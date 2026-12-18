@@ -206,7 +206,7 @@ def accelerate_uncertainties():
     return UncertaintyScope()
 
 
-def accelerate_ccdproc(*, lacosmic=True):
+def accelerate_ccdproc(*, lacosmic=True, fused_lacosmic=False):
     """Accelerate CCDProc stacks, spatial medians, detector noise and cosmic-ray cleaning.
 
     Enter on the main thread with CCDProc installed. The scope includes
@@ -217,6 +217,10 @@ def accelerate_ccdproc(*, lacosmic=True):
     calls, including the inner array operation for CCDData inputs.
     `separable_medians` counts supported Astro-SCRAPPY filters inside
     `cosmicray_lacosmic`. Pass lacosmic=False to leave those filters alone.
+    With fused_lacosmic=True the scope can also run the whole detector
+    in Rust. `detectors` counts these calls and `detector_iterations`
+    counts their executed iterations. Earlier detect_cosmics aliases
+    continue through the individual filter hooks.
     `palette_medians` counts the subset using compressed histograms.
     `deviations` counts native noise planes in create_deviation.
     `resolved_windows` counts windows that required exact selection
@@ -226,7 +230,11 @@ def accelerate_ccdproc(*, lacosmic=True):
 
     if type(lacosmic) is not bool:
         raise TypeError("lacosmic must be a bool")
-    return _SigmaScope(ccdproc=True, lacosmic=lacosmic)
+    if type(fused_lacosmic) is not bool:
+        raise TypeError("fused_lacosmic must be a bool")
+    if fused_lacosmic and not lacosmic:
+        raise ValueError("fused_lacosmic requires lacosmic=True")
+    return _SigmaScope(ccdproc=True, lacosmic=lacosmic, fused_lacosmic=fused_lacosmic)
 
 
 def accelerate_coordinate_formatting():

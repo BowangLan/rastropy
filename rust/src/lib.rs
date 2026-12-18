@@ -25,6 +25,7 @@ mod flat_distance;
 mod flat_model;
 mod image_limits;
 mod interpolate;
+mod lacosmic;
 mod lens_ensemble;
 mod lensing_kde;
 mod measure_blocks;
@@ -585,6 +586,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
     module.add_function(wrap_pyfunction!(ccd::ccd_deviation, module)?)?;
     module.add_function(wrap_pyfunction!(ccd::ccd_clean, module)?)?;
+    module.add_function(wrap_pyfunction!(lacosmic::lacosmic, module)?)?;
     module.add_function(wrap_pyfunction!(
         spatial_median::reflected_median_info,
         module

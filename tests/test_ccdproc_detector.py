@@ -1,0 +1,240 @@
+"""Exercise the whole L.A.Cosmic adapter against the unmodified detector."""
+
+import contextlib
+import io
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import Context, copy_context
+
+import numpy as np
+import pytest
+from astropy import units as u
+from astropy.nddata import CCDData, StdDevUncertainty
+
+import rastropy as rt
+from rastropy import _native
+
+cp = pytest.importorskip("ccdproc")
+ac = pytest.importorskip("astroscrappy")
+original = ac.detect_cosmics
+clean = cp.cosmicray_lacosmic
+pytestmark = pytest.mark.skipif(
+    (cp.__version__, ac.__version__, np.__version__) != ("2.5.1", "1.3.0", "2.5.5"),
+    reason="requires the locked CCDProc consumer",
+)
+
+
+def state(a):
+    if type(a) is tuple:
+        return tuple(map(state, a))
+    if type(a) is CCDData:
+        s = a.uncertainty
+        return (
+            type(a),
+            a.unit,
+            list(a.meta.items()),
+            state(a.data),
+            state(a.mask),
+            None if s is None else (type(s), s.unit, state(s.array), s.parent_nddata is a),
+        )
+    if a is None:
+        return None
+    return type(a), a.shape, a.dtype.str, a.strides, a.flags.num, a.tobytes()
+
+
+def observe(func, *args, **kw):
+    output = io.StringIO()
+    with warnings.catch_warnings(record=True) as log, contextlib.redirect_stdout(output):
+        warnings.simplefilter("always")
+        try:
+            value = state(func(*args, **kw))
+        except Exception as exc:
+            value = (type(exc), str(exc), type(exc.__cause__), str(exc.__cause__))
+    return value, [(w.category, str(w.message)) for w in log], output.getvalue()
+
+
+def scene(h=39, w=53):
+    x = np.random.default_rng(189).normal(50, 15, (h, w))
+    x[5:8, 9:12] = 77000
+    x[h // 2, w // 2] = 22019
+    return x
+
+
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+@pytest.mark.parametrize(
+    "shape",
+    [
+        (9, 31),
+        (31, 9),
+        (16, 16),
+        (33, 41),
+        (96, 256),
+        (97, 257),
+        (105, 265),
+        (194, 513),
+        (318, 790),
+    ],
+)
+def test_tile_halos_corners_and_masked_means(shape, dtype):
+    h, w = shape
+    x = scene(h, w).astype(dtype)
+    mask = np.zeros(shape, "?")
+    for y in (0, 1, 2, 89, 95, 96, 98, h - 1):
+        if y < h:
+            for j in (0, 2, 249, 255, 256, 262, w - 2):
+                if j < w:
+                    x[y, j] = 7503.53125
+    mask[h // 2, w // 3] = True
+    x.flags.writeable = mask.flags.writeable = False
+    before = (state(x), state(mask))
+    opt = dict(inmask=mask, gain=1.12345678, readnoise=3.345, sigclip=3.03, satlevel=61000.25)
+    results = []
+    for n in (1, 2, 4):
+        truth = original(x, niter=n, **opt)
+        with rt.accelerate_ccdproc(fused_lacosmic=True) as s, rt.capture_dispatch() as events:
+            m, z = ac.detect_cosmics(x, niter=n, **opt)
+        assert s.detectors == 1 and 1 <= s.detector_iterations <= n and s.separable_medians == 0
+        assert events["astroscrappy.detect_cosmics", "rust", "tiled detector"] == 1
+        assert s.restored and ac.detect_cosmics is original
+        assert state((m, z)) == state(truth)
+        assert not np.shares_memory(m, mask) and not np.shares_memory(z, x)
+        results.append(m)
+    assert before == (state(x), state(mask))
+    assert all(np.all(a <= b) for a, b in zip(results, results[1:]))
+
+
+@pytest.mark.parametrize("case", range(40))
+def test_random_parameters(case):
+    rng = np.random.default_rng(case)
+    x = rng.normal(5, 50, (72, 63)).astype("f4" if case % 2 else "f8")
+    x[rng.random(x.shape) < 0.05] += rng.uniform(800, 65500)
+    options = dict(
+        sigclip=rng.uniform(0.01, 8),
+        sigfrac=rng.uniform(0.01, 1.2),
+        objlim=rng.uniform(0.1, 8),
+        gain=rng.uniform(0.15, 4),
+        readnoise=rng.uniform(0, 20),
+        niter=case % 6 + 1,
+        satlevel=rng.uniform(10000, 65000),
+    )
+    if case % 3:
+        options["inmask"] = (rng.random(x.shape) < 0.05).astype(bool if case % 3 == 1 else "u1")
+    truth = original(x, **options)
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as s:
+        result = ac.detect_cosmics(x, **options)
+    assert s.detectors == 1 and state(result) == state(truth)
+
+
+def test_no_candidates_and_edits_during_scope():
+    x = np.full((97, 257), 500.0, dtype="f4")
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as scope:
+        m, z = ac.detect_cosmics(x, niter=16)
+        assert not m.any() and state(x) == state(z) and scope.detector_iterations == 1
+        x[90, 250] = 9876.0
+        m2, z2 = ac.detect_cosmics(x, niter=3)
+    assert state((m2, z2)) == state(original(x, niter=3)) and m2.any()
+    assert scope.detectors == 2 and scope.detector_iterations == 3 and not m.any()
+
+
+@pytest.mark.parametrize("as_ccd", [False, True])
+def test_public_ccdproc_alias(as_ccd):
+    a = scene()
+    if as_ccd:
+        a = CCDData(
+            a,
+            unit=u.adu,
+            mask=a < 0,
+            meta={"OBJECT": "star"},
+            uncertainty=StdDevUncertainty(np.sqrt(np.abs(a))),
+        )
+    before = state(a)
+    options = dict(gain=1.1, readnoise=5.0, sigclip=5, gain_apply=False)
+    truth = observe(clean, a, **options)
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as scope:
+        assert clean is cp.cosmicray_lacosmic
+        assert observe(clean, a, **options) == truth
+    assert state(a) == before and scope.detectors == 1
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"verbose": True},
+        {"niter": 0},
+        {"niter": None},
+        {"niter": 1 << 44},
+        {"sepmed": False},
+        {"fsmode": "convolve"},
+        {"fsmode": "invalid"},
+        {"cleantype": "medmask"},
+        {"cleantype": "invalid", "sigclip": 1.0},
+        {"gain": "1"},
+        {"gain": 0.001},
+        {"satlevel": float("inf")},
+        {"psfsize": None},
+        {"invalid": True},
+        {"invar": np.full((39, 53), 2.0, "f4")},
+        {"inbkg": np.ones((39, 53), "f4")},
+        {"inmask": np.zeros((2, 7), bool)},
+    ],
+)
+def test_unchanged_delegated_failures_warnings_and_output(options):
+    x = scene()
+    truth = observe(original, x, **options)
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as s:
+        assert observe(ac.detect_cosmics, x, **options) == truth
+    assert s.detectors == s.detector_iterations == 0 and s.restored
+
+
+def test_noncanonical_masks_signed_zero_layout_and_settings():
+    x = scene()
+    negzero = x.copy()
+    negzero[-1, -1] = -0.0
+    mask = (x > 65535).astype("u1") * 2
+    for data, options in [(x.T, {}), (x.astype(">f8"), {}), (negzero, {}), (x, {"inmask": mask})]:
+        expected = observe(original, data, **options)
+        with rt.accelerate_ccdproc(fused_lacosmic=True) as s:
+            assert observe(ac.detect_cosmics, data, **options) == expected
+        assert s.detectors == 0
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as s, np.errstate(all="raise"):
+        assert observe(ac.detect_cosmics, x) == observe(original, x)
+    assert s.detectors == 0
+
+
+def test_missing_arguments_alias_context_and_replacement(monkeypatch):
+    x = scene()
+    truth = state(original(x))
+    with rt.accelerate_ccdproc(fused_lacosmic=True) as s:
+        wrapper = ac.detect_cosmics
+        assert wrapper is not original and original is ac.astroscrappy.detect_cosmics
+        assert observe(wrapper) == observe(original)
+        assert observe(wrapper, x, indat=x) == observe(original, x, indat=x)
+        assert state(original(x)) == truth and s.separable_medians > 0
+        with rt.use_backend("astropy"):
+            assert state(wrapper(x)) == truth
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            assert state(pool.submit(copy_context().run, wrapper, x).result()) == truth
+        assert state(Context().run(wrapper, x)) == truth
+        with monkeypatch.context() as change:
+            change.setattr(_native, "lacosmic", None)
+            assert state(wrapper(x)) == truth
+        assert not s.detectors
+        assert state(wrapper(indat=x)) == truth and s.detectors == 1
+    assert state(wrapper(x)) == truth and s.detectors == 1 and ac.detect_cosmics is original
+    with monkeypatch.context() as change:
+        change.setattr(ac.astroscrappy, "dilate3", lambda a: a)
+        with rt.accelerate_ccdproc(fused_lacosmic=True):
+            assert ac.detect_cosmics is original
+    with pytest.raises(TypeError, match="fused_lacosmic must be a bool"):
+        rt.accelerate_ccdproc(fused_lacosmic=1)
+    with pytest.raises(ValueError, match="requires"):
+        rt.accelerate_ccdproc(lacosmic=False, fused_lacosmic=True)
+    try:
+        with (
+            pytest.raises(RuntimeError, match="replacement"),
+            rt.accelerate_ccdproc(fused_lacosmic=True),
+        ):
+            ac.detect_cosmics = None
+        assert ac.detect_cosmics is None
+    finally:
+        ac.detect_cosmics = original
