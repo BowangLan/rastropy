@@ -1,8 +1,10 @@
 """Batch collection on original Quantity objects inside an explicit scope."""
 
 import functools
+import sys
 import threading
 from contextvars import ContextVar
+from types import MethodType
 
 import astropy
 import numpy as np
@@ -13,7 +15,7 @@ from astropy.units.quantity_helper.function_helpers import FUNCTION_HELPERS
 from astropy.units.utils import is_effectively_unity
 
 from . import _native
-from ._config import acceleration_enabled, record_dispatch
+from ._config import _backend, _dispatch, acceleration_enabled, record_dispatch
 
 _CONTEXT = ContextVar("rastropy_quantities", default=None)
 _ACTIVE = None
@@ -21,6 +23,18 @@ _ORIGINAL = Quantity.__array_function__
 _NEW_DESCRIPTOR = vars(Quantity)["__new__"]
 _NEW = Quantity.__new__
 _COLLECT = getattr(_native, "quantity_collect", None)
+_ROW = getattr(_native, "quantity_row", None)
+_ITER = Quantity.__iter__
+_VIEW = Quantity._new_view
+_F32, _F64 = np.dtype(np.float32), np.dtype(np.float64)
+_ARRAY = np.array
+_SET_UNIT = Quantity._set_unit
+_FINALIZE = Quantity.__array_finalize__
+_UNIT = Quantity.unit
+_UNIT_KEY = sys.intern("_unit")
+_VALUE = Quantity.value
+_SCALAR = Quantity.isscalar
+_PLAIN_UNITS = (u.Unit, u.IrreducibleUnit, u.CompositeUnit, u.PrefixUnit)
 _STACK = np.stack
 _JOIN = np.concatenate
 _VERTICAL = np.vstack
@@ -177,7 +191,7 @@ def _batch(function, args, kwargs):
         return None
     data, units, labels = packed
     unit = units[0]
-    if type(unit) not in (u.Unit, u.IrreducibleUnit, u.CompositeUnit, u.PrefixUnit):
+    if type(unit) not in _PLAIN_UNITS:
         return None
     if labels is not None and not _scale(data, units, labels):
         return None
@@ -206,9 +220,8 @@ def _batch(function, args, kwargs):
     return result
 
 
-_ARRAY = np.array
 _OPTIONS = {"unit", "dtype", "copy", "ndmin", "order", "subok"}
-_UNIT_TYPES = (str, u.Unit, u.CompositeUnit, u.IrreducibleUnit, u.PrefixUnit)
+_UNIT_TYPES = (str, *_PLAIN_UNITS)
 
 
 def _construct(scope, args, kwargs):
@@ -271,8 +284,64 @@ def _construct(scope, args, kwargs):
     return value.to(target) if convert else value
 
 
+def _iteration(scope, supported):
+    owner = threading.get_ident()
+
+    @functools.wraps(_VIEW)
+    def row(source, item):
+        # map may be consumed from a different thread or long after exit.
+        if (
+            _ACTIVE is scope
+            and _CONTEXT.get() is scope
+            and threading.get_ident() == owner
+            and _backend.get() != "astropy"
+            and Quantity.__iter__ is iterate
+            and Quantity._set_unit is _SET_UNIT
+            and Quantity.__array_finalize__ is _FINALIZE
+            and Quantity.unit is _UNIT
+        ):
+            # Like _new_view, turn a NumPy scalar into an independent 0-d
+            # array. Higher ranks are already ndarray views of source.value.
+            array = item if type(item) is np.ndarray else _ARRAY(item, copy=None, subok=True)
+            result = _ROW(source, array, Quantity, _PLAIN_UNITS)
+            if result is not None:
+                if _dispatch.get() is not None:
+                    record_dispatch("Quantity.__iter__", "rust", "measurement")
+                return result
+        return _VIEW(source, item)
+
+    @functools.wraps(_ITER)
+    def iterate(self):
+        if (
+            supported
+            and type(self) is Quantity
+            and _ACTIVE is scope
+            and _CONTEXT.get() is scope
+            and threading.get_ident() == owner
+            and Quantity.__iter__ is iterate
+            and _ROW is not None
+            and getattr(_native, "quantity_row", None) is _ROW
+            and Quantity._new_view is _VIEW
+            and Quantity.value is _VALUE
+            and Quantity.isscalar is _SCALAR
+            and Quantity.value.fget is Quantity.to_value
+            and np.array is _ARRAY
+            and all(getattr(Quantity, k) is v for k, v in _METHODS.items())
+            and len(vars(self)) == 1
+            and next(iter(vars(self))) is _UNIT_KEY
+            and self.ndim
+            and (self.dtype is _F64 or self.dtype is _F32)
+            and acceleration_enabled()
+        ):
+            # Retain map's exact iteration, consumption and pickle protocol.
+            return map(MethodType(row, self), self.value)
+        return _ITER(self)
+
+    return iterate
+
+
 class QuantityScope:
-    """Install reversible constructor and NumPy hooks. Other contexts delegate."""
+    """Install reversible construction, iteration and NumPy hooks."""
 
     def __init__(self):
         self.used = self.restored = False
@@ -286,6 +355,9 @@ class QuantityScope:
             raise RuntimeError("nested or reused quantity scope")
         if Quantity.__array_function__ is not _ORIGINAL or (
             vars(Quantity).get("__new__") is not _NEW_DESCRIPTOR
+            or Quantity.__iter__ is not _ITER
+            or getattr(_ITER, "__module__", None) != "astropy.units.quantity"
+            or getattr(_ITER, "__qualname__", None) != "Quantity.__iter__"
             or getattr(_NEW, "__module__", None) != "astropy.units.quantity"
             or getattr(_NEW, "__qualname__", None) != "Quantity.__new__"
             or getattr(_ORIGINAL, "__module__", None) != "astropy.units.quantity"
@@ -347,12 +419,16 @@ class QuantityScope:
 
         self._builder = staticmethod(build)
         self._wrapper = dispatch
+        self._iterator = _iteration(self, supported)
         self._token = _CONTEXT.set(self)
         _ACTIVE = self
         Quantity.__array_function__ = dispatch
         try:
             Quantity.__new__ = self._builder
+            Quantity.__iter__ = self._iterator
         except BaseException:
+            if vars(Quantity).get("__new__") is self._builder:
+                Quantity.__new__ = _NEW_DESCRIPTOR
             Quantity.__array_function__ = _ORIGINAL
             _CONTEXT.reset(self._token)
             _ACTIVE = None
@@ -367,10 +443,13 @@ class QuantityScope:
         _ACTIVE = None
         own_new = vars(Quantity).get("__new__") is self._builder
         own_dispatch = Quantity.__array_function__ is self._wrapper
+        own_iter = Quantity.__iter__ is self._iterator
+        if own_iter:
+            Quantity.__iter__ = _ITER
         if own_new:
             Quantity.__new__ = _NEW_DESCRIPTOR
         if own_dispatch:
             Quantity.__array_function__ = _ORIGINAL
-        if not own_new or not own_dispatch:
+        if not own_new or not own_dispatch or not own_iter:
             raise RuntimeError("refusing to overwrite a replacement Quantity binding")
         self.restored = True

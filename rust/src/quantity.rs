@@ -37,6 +37,98 @@ fn layout(n: usize, shape: &[usize], join: bool) -> Option<(usize, Vec<usize>)> 
     Some((width, dims))
 }
 
+// Read the live instance state without invoking descriptors or equality.
+fn plain_unit<'py>(
+    py: Python<'py>,
+    item: &Bound<'py, PyAny>,
+    unit_key: &Bound<'py, pyo3::types::PyString>,
+) -> PyResult<Option<Bound<'py, PyAny>>> {
+    // SAFETY: CPython returns a new reference to the object's real
+    // attribute dictionary, or NULL with an exception. No attribute
+    // override can replace the dictionary used for the state check.
+    let attrs = unsafe {
+        Bound::from_owned_ptr_or_err(
+            py,
+            pyo3::ffi::PyObject_GenericGetDict(item.as_ptr(), std::ptr::null_mut()),
+        )
+    };
+    let attrs = match attrs {
+        Ok(d) => d,
+        Err(err) if err.is_instance_of::<pyo3::exceptions::PyAttributeError>(py) => {
+            return Ok(None)
+        }
+        Err(err) => return Err(err),
+    };
+    let Ok(dict) = attrs.cast_exact::<PyDict>() else {
+        return Ok(None);
+    };
+    // A user-supplied method can alter conversions even on an instance
+    // of the exact class. Decline any additional attributes.
+    if dict.len() != 1 {
+        return Ok(None);
+    }
+    // Check the actual stored key. A lookup by value can run __eq__
+    // on a non-string key supplied by the caller. Astropy's _set_unit
+    // writes an interned attribute name.
+    let Some((key, unit)) = dict.iter().next() else {
+        return Ok(None);
+    };
+    if !key.is(unit_key) {
+        return Ok(None);
+    }
+    Ok(Some(unit))
+}
+
+/// Finish one element of Quantity.__iter__ on demand. NumPy itself owns the
+/// view/base chain. Do not cache an input pointer, unit, or metadata across
+/// calls to next(): the caller may have changed any of them.
+#[pyfunction]
+pub(crate) fn quantity_row<'py>(
+    py: Python<'py>,
+    source: &Bound<'py, PyAny>,
+    row: &Bound<'py, PyAny>,
+    cls: &Bound<'py, PyType>,
+    unit_types: &Bound<'py, PyTuple>,
+) -> PyResult<Option<Bound<'py, PyAny>>> {
+    if !source.get_type().is(cls) || source.cast::<PyUntypedArray>().is_err() {
+        return Ok(None);
+    }
+    let Ok(array) = row.cast_exact::<PyUntypedArray>() else {
+        return Ok(None);
+    };
+    let dtype = array.dtype();
+    if !dtype.is(numpy::dtype::<f64>(py)) && !dtype.is(numpy::dtype::<f32>(py)) {
+        return Ok(None);
+    }
+    let key = pyo3::intern!(py, "_unit");
+    let Some(unit) = plain_unit(py, source, key)? else {
+        return Ok(None);
+    };
+    let unit_type = unit.get_type();
+    if !unit_types.iter().any(|ty| unit_type.is(&ty)) {
+        return Ok(None);
+    }
+    // Same view operation as Astropy. This invokes the ndarray-input
+    // finalizer. On a plain Quantity the second finalizer would see a
+    // non-None unit, and there is no info field to propagate.
+    // SAFETY: the exact ndarray row is live, cls is the actual type of
+    // the checked NumPy source, and NULL keeps the original descriptor.
+    // PyArray_View returns a new reference, or NULL with an exception.
+    let result = unsafe {
+        Bound::from_owned_ptr_or_err(
+            py,
+            numpy::npyffi::PY_ARRAY_API.PyArray_View(
+                py,
+                array.as_array_ptr(),
+                std::ptr::null_mut(),
+                cls.as_type_ptr(),
+            ),
+        )?
+    };
+    result.setattr(key, unit)?;
+    Ok(Some(result))
+}
+
 fn gather<'py, T: Element + Copy>(
     py: Python<'py>,
     entries: &Bound<'py, PyAny>,
@@ -76,39 +168,9 @@ fn gather<'py, T: Element + Copy>(
         if item.get_type_ptr() != row_type {
             return Ok(None);
         }
-        // SAFETY: CPython returns a new reference to the object's real
-        // attribute dictionary, or NULL with an exception. No attribute
-        // override can replace the dictionary used for the state check.
-        let attrs = unsafe {
-            Bound::from_owned_ptr_or_err(
-                py,
-                pyo3::ffi::PyObject_GenericGetDict(item.as_ptr(), std::ptr::null_mut()),
-            )
-        };
-        let attrs = match attrs {
-            Ok(d) => d,
-            Err(err) if err.is_instance_of::<pyo3::exceptions::PyAttributeError>(py) => {
-                return Ok(None)
-            }
-            Err(err) => return Err(err),
-        };
-        let Ok(dict) = attrs.cast_exact::<PyDict>() else {
+        let Some(unit) = plain_unit(py, &item, unit_key)? else {
             return Ok(None);
         };
-        // A user-supplied method can alter conversions even on an instance
-        // of the exact class. Decline any additional attributes.
-        if dict.len() != 1 {
-            return Ok(None);
-        }
-        // Check the actual stored key. A lookup by value can run __eq__
-        // on a non-string key supplied by the caller. Astropy's _set_unit
-        // writes an interned attribute name.
-        let Some((key, unit)) = dict.iter().next() else {
-            return Ok(None);
-        };
-        if !key.is(unit_key) {
-            return Ok(None);
-        }
         let code = match units.iter().position(|u| unit.is(u)) {
             Some(k) => k,
             None if units.len() == MAX_UNITS => return Ok(None),

@@ -1,0 +1,48 @@
+name: ZTF DR24 Quantity iteration in Astropy and Rastropy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ztf-quantity-rows.yml']
+permissions:
+  contents: read
+
+jobs:
+  iterate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      STUDY: docs/benchmarks/development343
+      SLOT: ${{ matrix.slot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build both releases and compare positions for three sample sizes
+        run: bash "$STUDY/measure.sh" "$SLOT" "$RUNNER_TEMP/quantity-rows"
+      - name: Preserve raw clocks and observations
+        if: always() && hashFiles('docs/benchmarks/development343/measure.py') != ''
+        run: |
+          test -f "$RUNNER_TEMP/quantity-rows/data.json" || exit 0
+          python3 -IS - "$RUNNER_TEMP/quantity-rows/data.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+
+          data = Path(sys.argv[1]).read_bytes()
+          print("ROWS_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("ROWS_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quantity-rows-${{ matrix.slot }}
+          path: ${{ runner.temp }}/quantity-rows/data.json

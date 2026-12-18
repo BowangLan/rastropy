@@ -779,6 +779,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(sky_batch::sky_degrees, module)?)?;
     module.add_function(wrap_pyfunction!(sky_batch::sky_degree_words, module)?)?;
     module.add_function(wrap_pyfunction!(quantity::quantity_collect, module)?)?;
+    module.add_function(wrap_pyfunction!(quantity::quantity_row, module)?)?;
     module.add_function(wrap_pyfunction!(table_rows::table_row_indices, module)?)?;
     module.add_function(wrap_pyfunction!(table_rows::table_row_columns, module)?)?;
     module.add_function(wrap_pyfunction!(spectral::spectral_convert, module)?)?;

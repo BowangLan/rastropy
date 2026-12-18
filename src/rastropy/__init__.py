@@ -380,8 +380,9 @@ def accelerate_lomb_scargle():
 def accelerate_quantities():
     """Batch lists and tuples of ordinary measurements on the original Quantity.
 
-    A main-thread context temporarily wraps Quantity.__new__ and
-    Quantity.__array_function__.
+    A main-thread context temporarily wraps Quantity.__new__,
+    Quantity.__iter__ and Quantity.__array_function__. Iteration yields
+    ordinary Quantity views or independent scalars, one at a time.
     Quantity construction, np.stack and supported concatenations can use
     Rust to collect same-shape floating measurements. Other calls delegate.
     """

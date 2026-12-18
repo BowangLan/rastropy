@@ -42,15 +42,39 @@ Use the [catalog example](../examples/ztf_positions.py) to compare all
 three routes from the same file. The [copy and conversion checks](benchmarks/development342/PROOF.md)
 explain how the implementation preserves two different rounding steps.
 
+## Iterating over measurements
+
+When your program needs individual objects, keep iteration inside the
+scope. The iterator remains lazy, so a loop can stop early.
+
+```python
+positions = u.Quantity([[2., 3.], [4., 5.]], u.deg)
+with rastropy.accelerate_quantities():
+    points = list(positions)
+    points[0][0] = 6 * u.deg
+    angles = u.Quantity(points, unit=u.rad)
+assert positions[0, 0] == 6 * u.deg
+```
+
+For ordinary native float32 and float64 Quantities, each yielded row
+shares memory with its input. Iteration over a one-dimensional array
+produces independent scalar Quantities. The native path reads the live
+unit for each element. Adding column metadata causes later elements
+to use Astropy. The environment switch is read when the iterator is
+created. The active scope, execution context, thread and backend are
+checked at each step. An iterator kept beyond scope exit continues
+through Astropy. Dispatch auditing records one `Quantity.__iter__`
+event per native result. The scope's collection counters exclude rows.
+
 ## Scope and limits
 
-The scope temporarily wraps the original constructor and NumPy dispatch
-method of Quantity. Use it on the main thread. The owning context and copies
+The scope temporarily wraps the original constructor, iterator and NumPy
+dispatch method of Quantity. Use it on the main thread. The owning context and copies
 on that thread can accelerate until it exits. Other contexts use Astropy.
 The class bindings themselves are process-wide and visible to reflection.
 Scopes are single use and cannot nest. Exit restores the original descriptors
 even on an exception, unless a third party replaced one. In that case exit
-preserves the foreign replacement, restores the other owned descriptor and
+preserves the foreign replacement, restores the other owned descriptors and
 raises an error. Avoid concurrent modification of inputs, classes or units.
 
 * The optimized constructor takes a built-in list or tuple of 2 to 2,000,000

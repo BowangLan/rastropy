@@ -285,6 +285,7 @@ def native_cases():
         (_native.sky_degrees, [x, x]),
         (_native.sky_degrees, [x.astype("f4"), x.astype("f4")]),
         (_native.quantity_collect, [[1 * u.m, 2 * u.m], u.Quantity, False]),
+        (_native.quantity_row, [x * u.m, x[:2], u.Quantity, (type(u.m),)]),
         (_native.table_list_positions, [list(np.arange(256, dtype=np.intp)), 256]),
         (_native.table_row_indices, [[source[1], source[0]], Row, source, len(source)]),
         (_native.table_row_columns, [[{"z": 1.1}, {"z": 2.5}], False]),
@@ -478,6 +479,17 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
         if isinstance(value, np.ndarray) and value.dtype.alignment > 1:
             invalid = args.copy()
             invalid[index] = unaligned(value)
+            if function is _native.quantity_row:
+                # No Rust slice is created. The exact ndarray row goes
+                # through NumPy's view API with its alignment unchanged.
+                result = function(*invalid)
+                if index == 0:
+                    assert result is None  # stripped of its Quantity class
+                else:
+                    assert result.unit is u.m and not result.flags.aligned
+                    assert np.shares_memory(result, invalid[index])
+                    assert result.value.tobytes() == value.tobytes()
+                continue
             if function is _native.stddev_factor:
                 assert function(*invalid) is False
                 continue
