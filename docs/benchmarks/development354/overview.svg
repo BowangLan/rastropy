@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="465" viewBox="0 0 900 465" font-family="Arial, sans-serif" role="img">
+<title>Image display · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">Image display</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Photutils guide</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">35 blocks · 4 renders</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.12×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">10.9% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">439.519 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="196.217" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">392.004 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="195.303" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">390.178 ms</text>
+</g>
+<g transform="translate(0 148)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">FITS to RGBA</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">1 frame · 8.6 M pixels</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">2.59×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">61.4% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">157.416 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="137.713" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">98.537 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="84.744" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">60.637 ms</text>
+</g>
+<g transform="translate(0 251)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">FITS to RGBA</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">8 frames · 68.7 M pixels</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">2.61×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">61.6% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">1.229 s</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="143.428" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">0.801 s</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="84.002" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">0.469 s</text>
+</g>
+<g transform="translate(0 354)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">FITS to RGBA</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">24 frames · 206.1 M pixels</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">3.05×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">67.2% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">4.129 s</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="130.284" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">2.445 s</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="72.272" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">1.356 s</text>
+</g>
+</svg>

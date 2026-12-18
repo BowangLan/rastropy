@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astropy image rendering · Rastropy</title>
+<style>
+:root {color-scheme:light dark;--blue:var(--chart-2,light-dark(#365f98,#a4caff));--red:var(--chart-1,light-dark(#bd234c,#ff94b3));--teal:var(--chart-3,light-dark(#08756b,#78d3c6));--rule:var(--border,light-dark(#d3dbe6,#3e4d64));--sub:var(--muted-foreground,light-dark(#516179,#b5c5d7))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#172942,#eaf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:860px;padding:8px 0;--base:var(--blue)}
+main.prior{--base:var(--teal)}
+nav,header,.key,.title{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,.title{justify-content:space-between}header b{font-size:16px}
+nav{gap:4px}nav[hidden]{display:none}
+button{font:inherit;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font-size:12px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{border-color:var(--rule);color:inherit;background:var(--secondary,light-dark(#ebf1fa,#26364e));font-weight:650}
+p{margin:8px 0;color:var(--sub);font-size:13px}
+.key{gap:6px 17px;font-size:12px;font-weight:650;margin:10px 0}
+.key span:before{display:inline-block;width:10px;height:10px;border-radius:2px;content:"";background:currentColor;margin-right:6px}
+.base{color:var(--base)}.now{color:var(--red)}
+small,footer{font-size:12px;color:var(--sub)}small{display:block}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.title{margin-bottom:6px;flex-wrap:nowrap}.title div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-0.4px}.save{font-size:12px;color:var(--sub)}
+.bar{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 96px;white-space:nowrap;text-align:right;line-height:20px;font-size:13px;font-weight:650}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 40%, transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor;min-width:1px}
+summary{cursor:pointer;font-size:13px;font-weight:650}
+pre{font:12px/1.45 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:10px;border-left:3px solid var(--rule)}
+details{margin:4px 0 10px}
+@media(max-width:550px){.title b{font-size:13px}.title div:last-child{min-width:96px}.save{display:block}strong{font-size:17px}small{font-size:11px}nav{gap:2px}button{padding:5px 6px}}
+</style>
+<body>
+<main>
+<header><b>Astropy image rendering</b>
+<nav aria-label="Job or frame count">
+<button data-key="overview" aria-pressed="true">Full jobs</button><button data-key="medium">1 frame</button>
+<button data-key="large">8 frames</button><button data-key="super">24 frames</button>
+</nav></header>
+<p id="about"></p>
+<nav aria-label="Baseline"><small>Compare with</small><button>Original packages</button><button>Prior Rastropy</button></nav>
+<div class="key"><span class="base"></span><span class="now">Rastropy + image rendering</span></div>
+<section aria-live="polite"></section>
+<details><summary>Compare the calls</summary><pre></pre><p id="scope"></p></details>
+<footer></footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "overview": [
+    {
+      "name": "Photutils guide",
+      "detail": "35 blocks · 4 renders",
+      "times": {
+        "stock": 0.439518526,
+        "control": 0.438341765,
+        "previous": 0.392004441,
+        "current": 0.3901779735
+      },
+      "control": [
+        1.0005653081791865,
+        0.9974179903856536,
+        1.004257956746305
+      ],
+      "stock": [
+        1.1229099269448422,
+        1.1179851471158244,
+        1.1274959894106666
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.0049670498613934,
+        1.0013171975736592,
+        1.0066605498219683
+      ],
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "FITS to RGBA",
+      "detail": "1 frame · 8.6 M pixels",
+      "times": {
+        "stock": 0.157415795,
+        "control": 0.1573405495,
+        "previous": 0.098537236,
+        "current": 0.0606365715
+      },
+      "control": [
+        1.00051114002996,
+        0.9957758647140535,
+        1.007033190027717
+      ],
+      "stock": [
+        2.5938450069366565,
+        2.5704750185006118,
+        2.6100889588075207
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.6272734823534063,
+        1.580100180068911,
+        1.650302441002278
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "FITS to RGBA",
+      "detail": "8 frames · 68.7 M pixels",
+      "times": {
+        "stock": 1.2286343035,
+        "control": 1.2218330425,
+        "previous": 0.8010052545,
+        "current": 0.469128113
+      },
+      "control": [
+        1.0013144965709493,
+        0.9939415516837125,
+        1.012655616166441
+      ],
+      "stock": [
+        2.6051462117260145,
+        2.582663642397499,
+        2.6332708280999904
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.694018653766976,
+        1.685864063313062,
+        1.7183731127655475
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "FITS to RGBA",
+      "detail": "24 frames · 206.1 M pixels",
+      "times": {
+        "stock": 4.1290714435,
+        "control": 4.1261135985,
+        "previous": 2.445226818,
+        "current": 1.3564361085
+      },
+      "control": [
+        1.0021167039289463,
+        0.9937675472435077,
+        1.0069711896445561
+      ],
+      "stock": [
+        3.0455326246457584,
+        3.0326847729448376,
+        3.0617780862828523
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.8081327632328457,
+        1.7958467360067987,
+        1.8170282470474555
+      ],
+      "incremental": "Faster"
+    }
+  ],
+  "medium": [
+    {
+      "name": "FITS to RGBA",
+      "detail": "Read, scale and color",
+      "times": {
+        "stock": 0.157415795,
+        "control": 0.1573405495,
+        "previous": 0.098537236,
+        "current": 0.0606365715
+      },
+      "control": [
+        1.00051114002996,
+        0.9957758647140535,
+        1.007033190027717
+      ],
+      "stock": [
+        2.5938450069366565,
+        2.5704750185006118,
+        2.6100889588075207
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.6272734823534063,
+        1.580100180068911,
+        1.650302441002278
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "ImageNormalize",
+      "detail": "norm(image)",
+      "times": {
+        "stock": 0.032933707,
+        "control": 0.033010098,
+        "previous": 0.032532551,
+        "current": 0.019152671
+      },
+      "control": [
+        0.9949357831947334,
+        0.9891520362717312,
+        1.0058163955639121
+      ],
+      "stock": [
+        1.7032931044280117,
+        1.683373886017828,
+        1.7244562901401155
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.685334538736061,
+        1.5821790346176605,
+        1.739201520692636
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "Matplotlib Colormap",
+      "detail": "cmap(intensity, bytes=True)",
+      "times": {
+        "stock": 0.0529337625,
+        "control": 0.052634939,
+        "previous": 0.054995712,
+        "current": 0.030421129
+      },
+      "control": [
+        1.001527186992658,
+        0.9934606578308658,
+        1.0110442573765521
+      ],
+      "stock": [
+        1.73766477724485,
+        1.722347498951671,
+        1.7541422440549503
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.8008103760779004,
+        1.7773168140126143,
+        1.8262229137805452
+      ],
+      "incremental": "Faster"
+    }
+  ],
+  "large": [
+    {
+      "name": "FITS to RGBA",
+      "detail": "Read, scale and color",
+      "times": {
+        "stock": 1.2286343035,
+        "control": 1.2218330425,
+        "previous": 0.8010052545,
+        "current": 0.469128113
+      },
+      "control": [
+        1.0013144965709493,
+        0.9939415516837125,
+        1.012655616166441
+      ],
+      "stock": [
+        2.6051462117260145,
+        2.582663642397499,
+        2.6332708280999904
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.694018653766976,
+        1.685864063313062,
+        1.7183731127655475
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "ImageNormalize",
+      "detail": "norm(image)",
+      "times": {
+        "stock": 0.262693887,
+        "control": 0.262299023,
+        "previous": 0.2676105045,
+        "current": 0.141330159
+      },
+      "control": [
+        1.0004148003466715,
+        0.9926169648242564,
+        1.0088450458015061
+      ],
+      "stock": [
+        1.853354148260113,
+        1.8361190941356451,
+        1.8912872140009123
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.8835891133989695,
+        1.8665047313028116,
+        1.8926658009272397
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "Matplotlib Colormap",
+      "detail": "cmap(intensity, bytes=True)",
+      "times": {
+        "stock": 0.4299745095,
+        "control": 0.4255025995,
+        "previous": 0.4370244905,
+        "current": 0.2526611295
+      },
+      "control": [
+        1.002396077928228,
+        0.9955997997640382,
+        1.0138940049806242
+      ],
+      "stock": [
+        1.6929979470742675,
+        1.6740806279690097,
+        1.7090831029083846
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.71246876359594,
+        1.7067631516208577,
+        1.7456153278740527
+      ],
+      "incremental": "Faster"
+    }
+  ],
+  "super": [
+    {
+      "name": "FITS to RGBA",
+      "detail": "Read, scale and color",
+      "times": {
+        "stock": 4.1290714435,
+        "control": 4.1261135985,
+        "previous": 2.445226818,
+        "current": 1.3564361085
+      },
+      "control": [
+        1.0021167039289463,
+        0.9937675472435077,
+        1.0069711896445561
+      ],
+      "stock": [
+        3.0455326246457584,
+        3.0326847729448376,
+        3.0617780862828523
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.8081327632328457,
+        1.7958467360067987,
+        1.8170282470474555
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "ImageNormalize",
+      "detail": "norm(image)",
+      "times": {
+        "stock": 0.801738114,
+        "control": 0.799179059,
+        "previous": 0.816811752,
+        "current": 0.4196803155
+      },
+      "control": [
+        1.0025939919616458,
+        0.9973366269945213,
+        1.0079364315432924
+      ],
+      "stock": [
+        1.9074731248872223,
+        1.8950462457409494,
+        1.9238722542600595
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.958920223793506,
+        1.9279429982269805,
+        1.9693281741749578
+      ],
+      "incremental": "Faster"
+    },
+    {
+      "name": "Matplotlib Colormap",
+      "detail": "cmap(intensity, bytes=True)",
+      "times": {
+        "stock": 1.303605325,
+        "control": 1.3016893235,
+        "previous": 1.3329810235,
+        "current": 0.716050663
+      },
+      "control": [
+        1.004589602496374,
+        0.9985851971436531,
+        1.0077970975078772
+      ],
+      "stock": [
+        1.8186085389849964,
+        1.8130419675655793,
+        1.8335501140337278
+      ],
+      "decision": "Faster",
+      "extra": [
+        1.8618520280037592,
+        1.8542155428945934,
+        1.8900147720000258
+      ],
+      "incremental": "Faster"
+    }
+  ]
+}
+</script>
+<script>
+const records=JSON.parse(document.querySelector("#timings").textContent);
+const one=selector=>document.querySelector(selector);
+const [jobs,bases]=document.querySelectorAll("nav");
+let key="overview", prior=false;
+const fmt=x=>x>=1?x.toFixed(3)+" s":(x*1000).toFixed(2)+" ms";
+function show(){
+  jobs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.key===key)));
+  bases.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed", String(i===Number(prior))));
+  one("main").classList.toggle("prior",prior);
+  const label=prior?"Prior Rastropy":"Stock Astropy + original packages";
+  one(".base").textContent=label;
+  const pixels={medium:"8,586,240",large:"68,689,920",super:"206,069,760"}[key];
+  one("#about").textContent=(key==="overview"?
+    "The Photutils guide includes four file renders. Each Palomar job reads FITS files and keeps the full color images in memory for a viewer.":
+    "Palomar · "+pixels+" pixels. The full time includes FITS input and the two steps below. It ends before PNG encoding.")+
+    (prior?" Prior uses image limits plus Gaussian rendering for Photutils or FITS acceleration for Palomar.":"");
+  const output=one("section");
+  output.replaceChildren();
+  records[key].forEach(v=>{
+    const [gain,lo,hi]=prior?v.extra:v.stock;
+    const status=prior?v.incremental:v.decision;
+    const speed=status==="Unstable"?"Withheld":gain.toFixed(2)+"×";
+    const interval=status==="Unstable"?"Noisy repeat":lo.toFixed(2)+"–"+hi.toFixed(2)+"×";
+    const note=status==="Faster"?Math.round(100*(1-1/gain))+"% less time":
+      status==="Inconclusive"?"No clear gain":status==="Slower"?"Slower":"";
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="title"><div><b>${v.name}</b><small>${v.detail}</small></div>
+    <div><strong>${speed}</strong> <span class="save">${note}</span><small>${interval}</small></div></div>`;
+    const times=[prior?v.times.previous:v.times.stock,v.times.current];
+    times.forEach((x,j)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(j?"now":"base");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(j?"Rastropy":label)+", "+fmt(x));
+      bar.innerHTML=`<div class="track"><div class="fill" style="width:${100*x/Math.max(...times)}%"></div></div><span>${fmt(x)}</span>`;
+      row.append(bar);
+    });
+    output.append(row);
+  });
+  const calls="intensity = norm(image)\nrgba = cmap(intensity, bytes=True)";
+  one("pre").textContent="import rastropy as rt\n\n# Stock display calls\n"+calls+
+      "\n\n# Same calls with Rust kernels\nwith rt.accelerate_image_rendering():\n    "+calls.replaceAll("\n","\n    ");
+  one("#scope").textContent="For Palomar, norm applies a clipped square root stretch using each frame’s 99% interval. The palette is viridis. The full job also uses the prior settings.";
+  one("footer").textContent="Shorter bars are faster. Each row has its own scale. Speedups use paired medians and 95% bootstrap intervals on one CPU. "+
+      (key==="overview"?"The guide uses 24 rounds. The three CCD jobs use 16, 12 and 8 rounds.":({medium:16,large:12,super:8})[key]+" matched rounds.")+
+      " Gains must exceed 5% with a lower bound above one.";
+}
+jobs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;show()}));
+bases.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{prior=i===1;show()}));
+show();
+</script></body></html>

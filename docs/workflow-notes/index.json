@@ -183,7 +183,7 @@
     "source": "docs/workflow-replay/execution-status.json",
     "source_sha256": "d01e542840d601db1696dc3e8abf8667fd3024864395696a85c4d10a7bd2ad49",
     "file": "project-results.json",
-    "sha256": "b5204aaa1a2e425c948be9f9e421e8a7cdce9c884dfd43b2c50cf46a3655833d",
+    "sha256": "137848010d7b416584ddef2b5a6f095bd3673018a552cb4b46bab1dd49b5c53e",
     "supplement": {
       "path": "docs/benchmarks/development264/observations.json",
       "sha256": "3dd50b2787d085f8bc35ab0ac6eb9f947f9916413cf8069d29d53a96c2b400a2"
@@ -277,7 +277,8 @@
     },
     "display": {
       "hosted": "f22650a7a2d699fe4b0c2247e317f4551a68c09b5aa15b6ed6498994a0776343",
-      "replica": "d25558566d7bea25652b02c67b09fe82cadaacb85a4ee68d9af6f77f9dc6b857"
+      "replica": "d25558566d7bea25652b02c67b09fe82cadaacb85a4ee68d9af6f77f9dc6b857",
+      "rendering": "88f26f52bd09fde5ace2be0dca2965f5dcffba3b0400ee772806565c954f3e85"
     },
     "ensembles": {
       "notebook": "f6a04582bb6ebf0bf4688d14c7ab9b97454d67e489f3747eda23577cbe808df2",

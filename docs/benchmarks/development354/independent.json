@@ -1,0 +1,204 @@
+{
+  "calls": {
+    "fits.header:rust:card images": 24,
+    "fits.scale:rust:private read": 24,
+    "matplotlib.Colormap:rust:bytes": 24,
+    "visualization.AsymmetricPercentileInterval.get_limits:rust:": 24,
+    "visualization.ImageNormalize:rust:sqrt": 24
+  },
+  "images": {
+    "ccd.001.0.fits": {
+      "limits": [
+        1121.0,
+        1368.0
+      ],
+      "normalized": "8032b0dab779e17a1adf05e5f0ef43b923ac56f3d97b2bf7df930f02527e4643",
+      "rgba": "d9484c2cceaece48713723ebbab9d6f1fade9049eae1d17c61bb01211ba8a9b5"
+    },
+    "ccd.002.0.fits": {
+      "limits": [
+        1113.0,
+        1356.0
+      ],
+      "normalized": "aed8e76a63ed52ee2f63094431bb8e08d56a793cc9061cb6cb7da15b011d7518",
+      "rgba": "04610e93d6d2d6bf508266157b74a3900e47ba43a3fa5d9056daa84ce2526d7d"
+    },
+    "ccd.003.0.fits": {
+      "limits": [
+        1110.0,
+        1351.0
+      ],
+      "normalized": "fc262224be619d1ed9b92ffe1e2df7bd0a954b0ef1ad69e68b88301f09f9fef6",
+      "rgba": "ee1b84d0201986242c7da796356be70f0b40432ed934ce0962ebdc89068264a6"
+    },
+    "ccd.004.0.fits": {
+      "limits": [
+        1109.0,
+        1349.0
+      ],
+      "normalized": "127d17d1522bee9a1830fbbeef15aa022f854c548064064eab0bc9e6f1bb4a80",
+      "rgba": "092ea870261c95f98d5c5dc16f773b3767820ca5bfd593c130589f5564b64853"
+    },
+    "ccd.005.0.fits": {
+      "limits": [
+        1108.0,
+        1349.0
+      ],
+      "normalized": "e8c8520456e2a902e789c27d7c1810292057b5c37aad8b14038fca1c5b80828d",
+      "rgba": "c3e3df4c145be00a233abe469fed21d208ce47c8f74134cf52d4fd76af0942e7"
+    },
+    "ccd.006.0.fits": {
+      "limits": [
+        1108.0,
+        1348.0
+      ],
+      "normalized": "0fc2f45fa8bbc8b59335dc5d6cd8830418b2a1f861579e979aad25c9cba3212b",
+      "rgba": "53db94f00110fa0f7a6f1857b86df71188426c72e19b17ab333f541575c3c316"
+    },
+    "ccd.014.0.fits": {
+      "limits": [
+        1131.0,
+        22208.0
+      ],
+      "normalized": "889d8caae1710e0684de78dfa966abe7e8924a71dbe4e3c8a93eba54c19c2037",
+      "rgba": "7c34362a0de1b389036bca103c1ad6f344a7fb9dedb5512118ff65bfd3e5ccca"
+    },
+    "ccd.015.0.fits": {
+      "limits": [
+        1131.0,
+        22205.0
+      ],
+      "normalized": "b10609da880971c265ff42beab408ab71340f1e617cb98dccf6a4cf2d7f3b7eb",
+      "rgba": "eb83e063559a714582b8bd0ce787148747d8fc1ef0ac59547e7d1e853e7e7add"
+    },
+    "ccd.016.0.fits": {
+      "limits": [
+        1132.0,
+        22193.0
+      ],
+      "normalized": "62f24b63cf03588af125ec48df54820706521aff0f5c00893a8f0158ba7fc834",
+      "rgba": "8b02b3a42ed82fa856c9b88bd3c73760bd2790060aceb4542d07244647eabadd"
+    },
+    "ccd.017.0.fits": {
+      "limits": [
+        1132.0,
+        23008.0
+      ],
+      "normalized": "4e3459a95fd5699369b0ef2e696b3c858624b6a978073b3102b582753dc91551",
+      "rgba": "a15bd27c7f7f57ecf2f6b8353c18f414deb732812c701f8784eb640550a57742"
+    },
+    "ccd.018.0.fits": {
+      "limits": [
+        1127.0,
+        23019.0
+      ],
+      "normalized": "8dc7787026e51159e716d227cc911d7d8ff2ce8aaefae53900d3896bb8456396",
+      "rgba": "ae0e98347b1eaf472548cdb2d31ef98a5134abae513f5890293e558467c0cf33"
+    },
+    "ccd.019.0.fits": {
+      "limits": [
+        1126.0,
+        23038.0
+      ],
+      "normalized": "e6360e80ca1aaaebf4e9c65272e1b9f25ca2362818e6b1d4e5ac9de15fb7a3bd",
+      "rgba": "307117a006dd91fa6b5ccd4c73aa5cd813170cafde17628b00e00a9705955b56"
+    },
+    "ccd.037.0.fits": {
+      "limits": [
+        1107.0,
+        2342.0
+      ],
+      "normalized": "c046547dee20872c5f9f00a487e389e89709b307c05bf147bb1fbbb8369d659b",
+      "rgba": "02c25f4f77307901c1185050d001be11fb2a63c028a3aa4d6d7c779ae04bc889"
+    },
+    "ccd.043.0.fits": {
+      "limits": [
+        1111.0,
+        5758.0
+      ],
+      "normalized": "4e29733d3c4250c1afa5c375d09c47afc0f169d2b9e88f8940f87d371e1b02ce",
+      "rgba": "6b3d5f9eb9a0673c9e2375103e571a10fdd25394c544947c73011dd7e69aaa57"
+    },
+    "darks/ccd.002.0.fits": {
+      "limits": [
+        1161.0,
+        1405.0
+      ],
+      "normalized": "fd5f2e84c0fb3a00c0b34f3650bd828c76bbd8392d4ea717abe6cae829aaf544",
+      "rgba": "3af95cb88e8b5eb2a1b1323f4f17e50bd83ce4bbac33d36cec61d99e63356ec3"
+    },
+    "darks/ccd.013.0.fits": {
+      "limits": [
+        1173.0,
+        1513.0
+      ],
+      "normalized": "035d4f4824fa5c05c904ae1bbb8de324fa00e3b309157bca5dc7186fc3a3507d",
+      "rgba": "b6e1b4a5858684ac211b002e600b53b7ada1e2d76962d9415b736f1554ccda5d"
+    },
+    "darks/ccd.014.0.fits": {
+      "limits": [
+        1173.0,
+        1513.0
+      ],
+      "normalized": "ccda6605f6c193b548b8e563e55c5dc250e8e47d6efeb7a3e187f101b70564f7",
+      "rgba": "1c5f0627c06a561b526ce359b1166a454bb8143dfcfc93882d7d4008c70380a4"
+    },
+    "darks/ccd.015.0.fits": {
+      "limits": [
+        1173.0,
+        1513.0
+      ],
+      "normalized": "318b0c5f5634e42a89bd70c97573dbb8d7f2a6581da87bcba955decd97a2fded",
+      "rgba": "84ecd03147558a2bd3badf41dff626e3b8e724364380978bf23e7f72404a5aa6"
+    },
+    "darks/ccd.017.0.fits": {
+      "limits": [
+        1168.0,
+        1424.0
+      ],
+      "normalized": "39a1427df6626284fe15a0b46cb3f5423f6a64347f730bd69892bca88da033d4",
+      "rgba": "2c89c9444051711728251e54dd59b580a7834c133d77be28307c2531e55c4014"
+    },
+    "darks/ccd.018.0.fits": {
+      "limits": [
+        1168.0,
+        1424.0
+      ],
+      "normalized": "28d3fdb8f56f013fb6031b74265ba3e29910f106c735e01ce56b0d1318d05432",
+      "rgba": "947237204ac6a193d852fcef5c86bddf181193cc2f7535326cbff8a355e7112d"
+    },
+    "darks/ccd.019.0.fits": {
+      "limits": [
+        1167.0,
+        1424.0
+      ],
+      "normalized": "a9ebd14bc3ef869f9f20f9a0d065ceff269a02547bd3544291e6d5c2ca4e17d5",
+      "rgba": "591ed1f21c49f84f06a169a6e1244c58a3aa9ba4d1fe6c34381900d1a9a20296"
+    },
+    "darks/ccd.023.0.fits": {
+      "limits": [
+        1158.0,
+        1406.0
+      ],
+      "normalized": "5a79d6ce30337fc82d6073ffe0fe99d024ee7621086b1623bf16e590e9bfbd2b",
+      "rgba": "4a077474cc5d4ffcd4d45201d727746f4cead7c6eca18e759c2b2419bd1b2a8e"
+    },
+    "darks/ccd.024.0.fits": {
+      "limits": [
+        1157.0,
+        1405.0
+      ],
+      "normalized": "156d13e391250c42040cfe832fc94927e171121b710674baf9f6cedb6d7a5ec3",
+      "rgba": "e9f77899b2e26452c43af8cc06f60888b22fd5489c001622cc8df21f8bd7705a"
+    },
+    "darks/ccd.025.0.fits": {
+      "limits": [
+        1157.0,
+        1405.0
+      ],
+      "normalized": "74ed5becb7fc2e17e891bea0334d352310ab6429e8a5989f91b1e6c62b0d6a92",
+      "rgba": "f9af42f1a8998691338a43e3e221e677e03ef2d2a95bc383569dadd242be10b9"
+    }
+  },
+  "palette": "ddad3698f5129ceb1792a445371286c08bc9080298e657b3054aea19c9659ef9"
+}

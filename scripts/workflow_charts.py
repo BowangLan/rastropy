@@ -19,7 +19,7 @@ PROJECTS = [
     ("reproject", "Eight-tile M17 mosaic", 352, "super", 8),
     ("SunPy", "Solar image reprojection", 330, "measurements", 8),
     ("Specutils", "SDSS equivalent width", 316, "guide", 32),
-    ("photutils", "Aperture photometry", 296, "guide", 20),
+    ("photutils", "Aperture photometry", 354, "guide", 24),
     ("Astroplan", "Corrected schedule", 282, "adapted", 8),
     ("spectral-cube", "H I maps only", 318, "tutorial", 16),
 ]

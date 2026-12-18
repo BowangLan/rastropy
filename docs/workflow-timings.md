@@ -29,7 +29,7 @@ lensing run and excludes timing for individual steps.
 | [reproject](benchmarks/development352/REPORT.md) | Eight-tile M17 mosaic | 8 | 13.12 s | 5.87 s | 2.230× [2.222, 2.240] | 1.002× [0.996, 1.007] |
 | [SunPy](benchmarks/development330/REPORT.md) | Solar image reprojection | 8 | 8.28 s | 5.24 s | 1.583× [1.567, 1.600] | 1.013× [0.997, 1.026] |
 | [Specutils](benchmarks/development316/REPORT.md) | SDSS equivalent width | 32 | 163.49 ms | 140.98 ms | 1.162× [1.151, 1.171] | 1.020× [1.010, 1.028] |
-| [photutils](benchmarks/development296/REPORT.md) | Aperture photometry | 20 | 470.28 ms | 417.56 ms | 1.131× [1.122, 1.136] | 0.998× [0.993, 1.003] |
+| [photutils](benchmarks/development354/REPORT.md) | Aperture photometry | 24 | 439.52 ms | 390.18 ms | 1.123× [1.118, 1.127] | 1.001× [0.997, 1.004] |
 
 ## Adapted or partial runs
 

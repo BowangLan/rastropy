@@ -1,0 +1,78 @@
+{
+  "color": [
+    {
+      "calls": {},
+      "input": "b565bd18eadf281744506a3fdb1d1c686c59dc8910a4090f278fed2b2e336c97",
+      "n": 4095,
+      "sha256": "cdc1225777988e55b7aa5310d246176b7894b6ff1b720f2c019648eed5c0292d"
+    },
+    {
+      "calls": {
+        "matplotlib.Colormap:rust:bytes": 1
+      },
+      "input": "05e20ed25e7f8f82eee57fa4bd30466ab77d73d5c534ec38eeabf4b0d05e8fdb",
+      "n": 4096,
+      "sha256": "2875cce9058bb68a0d73490e249185f729e3ad93a84a90b8db68ea5f62bcc97f"
+    },
+    {
+      "calls": {
+        "matplotlib.Colormap:rust:bytes": 1
+      },
+      "input": "8077533f04806c084c82d72dc1ee60933b1de082f9a6ea07f68adb0dc636e108",
+      "n": 4097,
+      "sha256": "d69d8e0ad38a19ec377d86e385bb65b1768732fd9d22cc0eddf20d8e7fb8f4fa"
+    },
+    {
+      "calls": {
+        "matplotlib.Colormap:rust:bytes": 1
+      },
+      "input": "93efa71c23d22689c122bc8afd013b0c6c62d62cd2802c300fa53c073bd63668",
+      "n": 67108864,
+      "sha256": "c3059ddb3cbc377a44f3792f618cbf3dc8920a7e4ef3f73e1c3383848323ce1c"
+    },
+    {
+      "calls": {},
+      "input": "01a53c8dc2ff318acfc6a72436eff4dc533eb67be45e142f0c71d4a7d63ec24b",
+      "n": 67108865,
+      "sha256": "5f5dd2711921a3ae835711dfdd110d0e649c59c90d57823416da2bb008444bb6"
+    }
+  ],
+  "normalize": [
+    {
+      "calls": {},
+      "input": "29bf303523936d8c4516a180e6117f66261010349156f9608b9112d160e31dc9",
+      "n": 4095,
+      "sha256": "66ece227629d33d53609ede98904c133b3d8cc14491cc9a498956581d5322113"
+    },
+    {
+      "calls": {
+        "visualization.ImageNormalize:rust:sqrt": 1
+      },
+      "input": "4d7c4fc6e781f99d1b9f3eef9473dcdda69d7f2f7f8c18f482e36e18ff9f5c2c",
+      "n": 4096,
+      "sha256": "824a858d9c25bfafcafb17d0a545783b9e03daec7354702b3afe85cd7369caf1"
+    },
+    {
+      "calls": {
+        "visualization.ImageNormalize:rust:sqrt": 1
+      },
+      "input": "5eb2dcd148a390ada58163f4201c3f896918a461060a5af43162359c008f0a30",
+      "n": 4097,
+      "sha256": "aeed897164db96304f54a1eaf28b95bb53e6a65dda6134aa781bc7ed70f6dad0"
+    },
+    {
+      "calls": {
+        "visualization.ImageNormalize:rust:sqrt": 1
+      },
+      "input": "a7e87c3c466152685c8daee511eaebda64d9c34c5ce6ffc39ade3f9118e08572",
+      "n": 67108864,
+      "sha256": "773e82d8da502cd0e60974dfc8c51ca51f24e2796005cf8d9cefcad29f11bfcc"
+    },
+    {
+      "calls": {},
+      "input": "3ee243080b8af99c4018d79fb7620482e6720aeee44922d41677127e2dd41b68",
+      "n": 67108865,
+      "sha256": "bdcaf9966d233aff75cd6447387e023ac9153493fa417727bfe123e41d356720"
+    }
+  ]
+}

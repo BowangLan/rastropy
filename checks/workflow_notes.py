@@ -149,10 +149,11 @@ def links(tracked):
         DOCS / "unit-parsing.md",
         *(
             BENCH / f"development{n}" / p
-            for n in (339, 340, 353)
+            for n in (339, 340, 353, 354)
             for p in ("README.md", "REPORT.md", "METHOD.md")
         ),
         BENCH / "development353/PROOF.md",
+        BENCH / "development354/PROOF.md",
         BENCH / "development353/sky/METHOD.md",
         BENCH / "development339/PROOF.md",
         BENCH / "development299/README.md",
@@ -363,6 +364,7 @@ def reports(tracked):
     check_integration(tracked, edition["gaussian_integration"], photo)
     check_aperture(tracked, edition["aperture"], photo)
     check_display(tracked, edition["display"], photo)
+    check_rendering(tracked, edition["display"], photo)
     ccd = next(p for p in projects if p["project"] == "ccdproc")
     selected = next(p for p in original["projects"] if p["id"] == ccd["id"])
     check_ccdproc(tracked, edition["ccdproc"], ccd, selected)
@@ -1696,8 +1698,7 @@ def check_aperture(tracked, edition, photo):
 
 
 def check_display(tracked, edition, photo):
-    """Only the hosted Photutils replay counts toward the selected project."""
-    from statistics import median
+    """Retain the earlier display measurements and their two original hosts."""
 
     result = photo["display"]
     path = BENCH / "development296/guide.json"
@@ -1730,6 +1731,29 @@ def check_display(tracked, edition, photo):
             check(
                 row["output"] == ref and row["restored"] and not row["warnings"], "display parity"
             )
+    check_display_times(result, photo, rounds)
+
+
+def check_rendering(tracked, edition, photo):
+    """Only the guide carries project weight. Require parity on the same CPU setting."""
+    from docs.benchmarks.development354.verify import guide_checks, reference, verify
+
+    path = BENCH / "development354/guide.json"
+    result = photo["rendering"]
+    check(path in tracked and ROOT / result["path"] == path, "color replay")
+    check(sha(path) == edition["rendering"], "color pin")
+    run = load(path)
+    check(run["host"]["revision"] == result["revision"], "color revision")
+    check(len(run["rounds"]) - 1 == result["rounds"] == 24, "color rounds")
+    guide_checks()
+    verify("guide", run, load(path.with_name("pins.json"))["sources"], reference("guide"))
+    check_display_times(result, photo, run["rounds"][1:])
+
+
+def check_display_times(result, photo, rounds):
+    from statistics import median
+
+    times = {k: [] for k in ("stock", "control", "previous", "current")}
     for group in rounds:
         for arm, row in group["entries"].items():
             times[arm].append(row["wall"])

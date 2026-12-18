@@ -29,6 +29,15 @@ references continue to call their original functions. The scope is
 synchronous and opt-in. A call to `use_backend("astropy")` or setting
 `RASTROPY_DISABLE_ACCELERATION=1` disables native dispatch.
 
+## Apply the stretch and palette
+
+The separate `accelerate_image_rendering()` scope accelerates eligible
+`ImageNormalize` and Matplotlib colormap calls after the limits are set.
+The [Palomar example](scripts.md#rendering-a-fits-image) combines it
+with FITS reading and this percentile scope. See [three sizes and a
+Photutils comparison](benchmarks/development354/README.md) and the
+[version and array restrictions](benchmarks/development354/PROOF.md).
+
 ## Try the detector example
 
 From a checkout with a Python 3.12 release build, install the optional

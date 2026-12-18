@@ -341,6 +341,17 @@ same cube. The [example](../examples/hi4pi_smooth.py) passes either
 Astropy's `convolve_fft` or the callback from `reuse_fft_kernels()` to
 `SpectralCube.spatial_smooth`. Each trial reads and writes a FITS file.
 
+## FITS to color images
+
+The [full-resolution display study](benchmarks/development354/README.md)
+measures one, eight and 24 Palomar exposures and all 35 blocks of
+the aperture photometry guide. For the detector jobs, compare
+`norm(image)` and `cmap(intensity, bytes=True)` with the same calls
+in `accelerate_image_rendering()`. The [timing tables](benchmarks/development354/REPORT.md)
+separate full work from nested calls, with matched controls and process
+memory. See the [independent pixel check](benchmarks/development354/PROOF.md)
+and [example CLI](scripts.md#rendering-a-fits-image).
+
 ## Sky maps and light curves
 
 [See the comparisons](benchmarks/development353/README.md) or

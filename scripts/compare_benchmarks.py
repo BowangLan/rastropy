@@ -20,6 +20,8 @@ from docs.benchmarks.development348 import charts as direct
 from docs.benchmarks.development349 import charts as table_io
 from docs.benchmarks.development350 import charts as indexing
 from docs.benchmarks.development351 import analysis as minuit
+from docs.benchmarks.development353 import analysis as legends
+from docs.benchmarks.development354 import analysis as rendering
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -65,6 +67,11 @@ DETAILS = {
         "The eight M17 tiles go through three coadds. Astropy supplies the forward projection. "
         "Rust checks the return on the first pass and reuses the coordinates on later passes. "
         "The full time includes local reads, background matching and three plots."
+    ),
+    "photutils": (
+        "The aperture guide runs all 35 blocks and writes four images in memory. "
+        "Gaussian rendering and image limits took 392.00 ms. Adding image rendering "
+        "took 390.18 ms. The additional gain was below the 5% threshold."
     ),
     "Lightkurve": (
         "The 17 cells include all nine plots. Transit search, clipping, binning, units "
@@ -1005,6 +1012,84 @@ def ccd_rows():
             yield item(label, detail, m, info, 325, method=method)
 
 
+def display_rows():
+    """Show one whole operation and two separate clocks for each input size."""
+
+    def case(row, scope, call):
+        mid, lo, hi = row["stock"]
+        stable = row["decision"] != "Unstable"
+        m = dict(
+            stock=1000 * row["times"]["stock"],
+            scoped=1000 * row["times"]["current"],
+            ratio=mid if stable else None,
+            low=lo,
+            high=hi,
+            stable=stable,
+            scope=scope,
+            call=call,
+        )
+        if row["decision"] == "Inconclusive":
+            m["note"] = "No clear gain"
+        return m
+
+    fields = rendering.study()
+    labels = {
+        "wall": (
+            "FITS to RGBA",
+            None,
+            "Read FITS, select 99% limits and keep full color planes. Excludes PNG encoding.",
+        ),
+        "normalize": (
+            "ImageNormalize",
+            "norm(image)",
+            'Use norm = simple_norm(image, "sqrt", percent=99, clip=True). Time only norm(image).',
+        ),
+        "color": (
+            "Matplotlib Colormap",
+            "cmap(intensity, bytes=True)",
+            "Map those normalized pixels to viridis RGBA bytes.",
+        ),
+    }
+    for k, (name, call, note) in labels.items():
+        for task in ("medium", "large", "super"):
+            v = fields[task][k]
+            m = case(v, "accelerate_image_rendering", call)
+            if k == "wall":
+                m.update(second_scope="accelerate_fits", third_scope="accelerate_image_limits")
+            info = (
+                f"<p>{note} Prior Rastropy with FITS and percentile acceleration took "
+                f"{1000 * v['times']['previous']:,.3f} ms. {rendering.CASES[task]} matched rounds. "
+                f"Stock / repeat {rendering.fmt(v['control'])}.</p>"
+            )
+            yield item(
+                name, "Palomar · " + rendering.description(task), m, info, 354, method=bool(call)
+            )
+    _, fields = legends.results()
+    labels = {
+        "job": (
+            "Sky map to PNG",
+            None,
+            "Read the catalog, create SkyCoord and WCSAxes, plot points and encode an image.",
+        ),
+        "legend": (
+            "Legend placement",
+            "legend.get_window_extent(renderer)",
+            "Place a legend on a prepared WCSAxes figure. Includes scope entry and exit.",
+        ),
+        "count": (
+            "Ten point counts",
+            "[box.count_contains(xy) for box in boxes]",
+            "Test ten rectangles on display coordinates inside an open scope.",
+        ),
+    }
+    for k, (name, call, note) in labels.items():
+        for task, n in legends.SIZES.items():
+            v = fields[task][k]
+            m = case(v, "accelerate_plot_legends", call)
+            info = f"<p>{note} 12 matched rounds. Stock / repeat {legends.fmt(v['control'])}.</p>"
+            yield item(name, f"ZTF DR24 · {n:,} positions", m, info, 353, method=bool(call))
+
+
 def panel(key, heading, hint, rows):
     footer = "Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals."
     if key == "projects":
@@ -1099,6 +1184,13 @@ def render():
             "The first four rows use fusion. Expand for default and prior Rust times on the "
             "same host. The remaining rows come from an earlier study of median filters.",
             ccd_rows(),
+        ),
+        panel(
+            "display",
+            "Image display",
+            "Palomar loads FITS images into a viewer. ZTF plots a sky catalog. "
+            "The smaller operations explain individual costs and overlap with the full jobs.",
+            display_rows(),
         ),
     ]
     return TEMPLATE.read_text().replace("<!-- comparisons -->", "\n".join(panels))

@@ -113,6 +113,24 @@ Use the Python API for other options or to limit acceleration to part
 of a script. Earlier imports, original bindings and nested scopes matter.
 For instance, avoid selecting a scope already entered by the script.
 
+## Rendering a FITS image
+
+[The example](../examples/ccd_rgba.py) reads two-dimensional FITS primary
+images, uses the central 99% of values for a square root stretch and
+maps pixels to viridis. It keeps all RGBA planes in memory, then saves
+one PNG per frame with the first FITS row at the bottom. Use fresh
+output directories. To compare a single image from a checkout, run
+
+```sh
+uv run --locked --with matplotlib==3.11.2 python examples/ccd_rgba.py stock science.fits
+uv run --locked --with matplotlib==3.11.2 python -m rastropy --scope fits --scope image-limits --scope image-rendering --audit examples/ccd_rgba.py fast science.fits
+cmp stock/000.png fast/000.png
+```
+
+The [benchmark](benchmarks/development354/README.md) times the
+in-memory render through the last frame. It excludes the PNG writer.
+The largest sample retained 24 planes and used about 1 GiB peak RSS.
+
 ## Plotting a sky map
 
 For a [sky map with automatic legend placement](benchmarks/development353/README.md),

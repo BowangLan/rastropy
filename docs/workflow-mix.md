@@ -973,12 +973,22 @@ timestamps and deterministic rendering leave the natural replay and full
 object-state questions open. Larger SDSS map renders measure one component
 and contribute no project votes.
 
-The [new aperture replay](benchmarks/development296/README.md) includes
+The [earlier aperture replay](benchmarks/development296/README.md) includes
 display percentiles on the same 35 blocks. The hosted comparison
 measured 1.131× over stock (95% interval 1.122–1.136×) with a stable
 stock control. Relative to Gaussian rendering alone the ratio was
 1.005× (0.997–1.007×). Both configurations include plotting and table
 output. The local repeat and Palomar detector previews add no votes.
+
+The [full image rendering replay](benchmarks/development354/README.md)
+now supplies the Photutils vote. All 35 blocks took 439.52 ms with stock
+and 390.18 ms with the added normalizer and palette. The 24 paired rounds
+measured 1.123× [1.118, 1.127] over stock. The incremental ratio against
+Gaussian and interval acceleration was 1.005× [1.001, 1.007], below
+the 5% threshold. All 28 observations agreed within the run. A separate
+[stock CPU comparison](benchmarks/development354/PROOF.md#why-the-stock-image-changed)
+reproduced both image hashes across the earlier and newer studies.
+The Palomar color planes are supporting measurements with no extra vote.
 
 The [M17 reference preparation](workflow-notes/reproject-m17-preparation09.md)
 now retains the selected 29-unit source, a separate locked 44-distribution

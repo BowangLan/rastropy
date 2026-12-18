@@ -210,6 +210,21 @@ jobs:
           done
           uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
           grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
+      - name: Check Photutils and Palomar image rendering parity and timings
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development354
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/ccd_rgba.py
+          PYTHONPATH="$PWD/src:$PWD" MPLBACKEND=Agg uv run --no-project --python 3.12 \
+            --with numpy==2.4.6 --with astropy==7.2.4 --with scipy==1.18.1 \
+            --with matplotlib==3.11.2 --with pytest==9.2.0 python -Bs -m pytest -q tests/test_image_rendering.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
       - name: Check Kepler and ZTF plotting evidence, timings and charts
         if: matrix.python == '3.12'
         run: |

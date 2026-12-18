@@ -14,9 +14,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "All 35 original units executed, including the independent plot with four file renders, with fixed datetime and rendering inputs.",
-      "parity": "All 28 fields match within and across the two controlled display jobs. Full object state is unverified. The first uncontrolled run preserves its natural time and artifact differences.",
-      "native_dispatch": "Each display audit with both scopes recorded two ordered Gaussian catalog renders and one exact percentile interval.",
-      "end_to_end_speed": "The hosted 35-block replay measured 1.131× over stock [1.122, 1.136] with a stable control. Compared with Gaussian rendering alone the ratio was 1.005× [0.997, 1.007]. The local repeat and previous study had unstable controls. Detector tasks carry no extra votes.",
+      "parity": "All 28 recorded outputs match within each controlled host. NumPy CPU selection reproduces a difference in the two synthetic images across hosts. The 26 other outputs match across both studies. Full state remains unverified.",
+      "native_dispatch": "The rendering audit adds four square-root normalizations and four color lookups to two Gaussian images and a display interval.",
+      "end_to_end_speed": "The 24-round guide measured 1.123× over stock [1.118, 1.127]. Adding normalization and color lookup to earlier scopes measured 1.005× [1.001, 1.007], below the specified 5% threshold.",
       "qualified_100x_vote": false,
       "historical_uncontrolled": {
         "scientific_execution": "all35 selected source units executed; both reference and candidate; preserved0.6 profile",
@@ -136,6 +136,23 @@
             "control_ratio": 1.0020545070198787,
             "decision": "Gain"
           }
+        }
+      },
+      "rendering": {
+        "path": "docs/benchmarks/development354/guide.json",
+        "revision": "1731f9faf0c07a262738eb168d9c992a2732b512",
+        "rounds": 24,
+        "full_state_proven": false,
+        "median_elapsed_s": {
+          "stock": 0.439518526,
+          "control": 0.438341765,
+          "previous": 0.392004441,
+          "current": 0.3901779735
+        },
+        "median_paired_ratio": {
+          "stock_current": 1.1229099269448422,
+          "previous_current": 1.0049670498613934,
+          "stock_control": 1.0005653081791865
         }
       }
     },

@@ -139,6 +139,7 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="solar">Solar</button>
 <button aria-pressed="false" aria-controls="arithmetic">CCD arithmetic</button>
 <button aria-pressed="false" aria-controls="ccd">Cosmic rays</button>
+<button aria-pressed="false" aria-controls="display">Image display</button>
 </nav>
 <div class="controls">
   <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
@@ -943,18 +944,18 @@ with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(repro
 <span class="label"><b>photutils</b><small>Aperture photometry</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:88.79022%"></span></span>
+<span class="line fast"><span style="width:88.77395%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>470.28 ms</span>
-<span class="fast"><span class="sr">Rastropy </span>417.56 ms</span>
+<span class="stock"><span class="sr">Original </span>439.52 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>390.18 ms</span>
 </span>
-<span class="gain"><strong data-saved="11.6%">1.13×</strong><small><span data-saved="10.8% to 12.0%">1.12–1.14×</span></small></span>
+<span class="gain"><strong data-saved="10.9%">1.12×</strong><small><span data-saved="10.6% to 11.3%">1.12–1.13×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p> 20 paired rounds. Original / repeat 0.998× [0.993, 1.003].</p>
-<small>Paired speedup 1.131× · 95% interval [1.122, 1.136] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development296/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>The aperture guide runs all 35 blocks and writes four images in memory. Gaussian rendering and image limits took 392.00 ms. Adding image rendering took 390.18 ms. The additional gain was below the 5% threshold. 24 paired rounds. Original / repeat 1.001× [0.997, 1.004].</p>
+<small>Paired speedup 1.123× · 95% interval [1.118, 1.127] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -4964,6 +4965,378 @@ with rastropy.accelerate_ccdproc():
 <section><p>One internal Astro-SCRAPPY filter on a prepared Palomar electron plane. The full cleaning call also detects cosmic rays, grows the mask and repairs pixels. Each measurement includes scope entry and exit. With lacosmic=False the same build took 703.707 ms. 8 paired rounds.</p>
 <small>Paired speedup 37.766× · 95% interval [37.623, 38.057] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development325/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="display">
+<p class="hint">Palomar loads FITS images into a viewer. ZTF plots a sky catalog. The smaller operations explain individual costs and overlap with the full jobs.</p>
+<div class="cols"><span>Image display</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>FITS to RGBA</b><small class="scope">accelerate_image_rendering()</small><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Palomar · 1 frame · 8.6 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:38.52000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>157.416 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>60.637 ms</span>
+</span>
+<span class="gain"><strong data-saved="61.4%">2.59×</strong><small><span data-saved="61.1% to 61.7%">2.57–2.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, select 99% limits and keep full color planes. Excludes PNG encoding. Prior Rastropy with FITS and percentile acceleration took 98.537 ms. 16 matched rounds. Stock / repeat 1.001× [0.996, 1.007].</p>
+<small>Paired speedup 2.594× · 95% interval [2.570, 2.610] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to RGBA</b><small class="scope">accelerate_image_rendering()</small><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Palomar · 8 frames · 68.7 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:38.18289%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,228.634 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>469.128 ms</span>
+</span>
+<span class="gain"><strong data-saved="61.6%">2.61×</strong><small><span data-saved="61.3% to 62.0%">2.58–2.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, select 99% limits and keep full color planes. Excludes PNG encoding. Prior Rastropy with FITS and percentile acceleration took 801.005 ms. 12 matched rounds. Stock / repeat 1.001× [0.994, 1.013].</p>
+<small>Paired speedup 2.605× · 95% interval [2.583, 2.633] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to RGBA</b><small class="scope">accelerate_image_rendering()</small><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Palomar · 24 frames · 206.1 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:32.85088%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,129.071 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,356.436 ms</span>
+</span>
+<span class="gain"><strong data-saved="67.2%">3.05×</strong><small><span data-saved="67.0% to 67.3%">3.03–3.06×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, select 99% limits and keep full color planes. Excludes PNG encoding. Prior Rastropy with FITS and percentile acceleration took 2,445.227 ms. 8 matched rounds. Stock / repeat 1.002× [0.994, 1.007].</p>
+<small>Paired speedup 3.046× · 95% interval [3.033, 3.062] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ImageNormalize</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 1 frame · 8.6 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:58.15522%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>32.934 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.153 ms</span>
+</span>
+<span class="gain"><strong data-saved="41.3%">1.70×</strong><small><span data-saved="40.6% to 42.0%">1.68–1.72×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use norm = simple_norm(image, "sqrt", percent=99, clip=True). Time only norm(image). Prior Rastropy with FITS and percentile acceleration took 32.533 ms. 16 matched rounds. Stock / repeat 0.995× [0.989, 1.006].</p><pre><code>original = norm(image)
+with rastropy.accelerate_image_rendering():
+    accelerated = norm(image)</code></pre>
+<small>Paired speedup 1.703× · 95% interval [1.683, 1.724] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ImageNormalize</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 8 frames · 68.7 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:53.80032%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>262.694 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>141.330 ms</span>
+</span>
+<span class="gain"><strong data-saved="46.0%">1.85×</strong><small><span data-saved="45.5% to 47.1%">1.84–1.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use norm = simple_norm(image, "sqrt", percent=99, clip=True). Time only norm(image). Prior Rastropy with FITS and percentile acceleration took 267.611 ms. 12 matched rounds. Stock / repeat 1.000× [0.993, 1.009].</p><pre><code>original = norm(image)
+with rastropy.accelerate_image_rendering():
+    accelerated = norm(image)</code></pre>
+<small>Paired speedup 1.853× · 95% interval [1.836, 1.891] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ImageNormalize</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 24 frames · 206.1 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:52.34631%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>801.738 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>419.680 ms</span>
+</span>
+<span class="gain"><strong data-saved="47.6%">1.91×</strong><small><span data-saved="47.2% to 48.0%">1.90–1.92×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use norm = simple_norm(image, "sqrt", percent=99, clip=True). Time only norm(image). Prior Rastropy with FITS and percentile acceleration took 816.812 ms. 8 matched rounds. Stock / repeat 1.003× [0.997, 1.008].</p><pre><code>original = norm(image)
+with rastropy.accelerate_image_rendering():
+    accelerated = norm(image)</code></pre>
+<small>Paired speedup 1.907× · 95% interval [1.895, 1.924] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colormap</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 1 frame · 8.6 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:57.47018%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>52.934 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>30.421 ms</span>
+</span>
+<span class="gain"><strong data-saved="42.5%">1.74×</strong><small><span data-saved="41.9% to 43.0%">1.72–1.75×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Map those normalized pixels to viridis RGBA bytes. Prior Rastropy with FITS and percentile acceleration took 54.996 ms. 16 matched rounds. Stock / repeat 1.002× [0.993, 1.011].</p><pre><code>original = cmap(intensity, bytes=True)
+with rastropy.accelerate_image_rendering():
+    accelerated = cmap(intensity, bytes=True)</code></pre>
+<small>Paired speedup 1.738× · 95% interval [1.722, 1.754] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colormap</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 8 frames · 68.7 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:58.76189%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>429.975 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>252.661 ms</span>
+</span>
+<span class="gain"><strong data-saved="40.9%">1.69×</strong><small><span data-saved="40.3% to 41.5%">1.67–1.71×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Map those normalized pixels to viridis RGBA bytes. Prior Rastropy with FITS and percentile acceleration took 437.024 ms. 12 matched rounds. Stock / repeat 1.002× [0.996, 1.014].</p><pre><code>original = cmap(intensity, bytes=True)
+with rastropy.accelerate_image_rendering():
+    accelerated = cmap(intensity, bytes=True)</code></pre>
+<small>Paired speedup 1.693× · 95% interval [1.674, 1.709] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Matplotlib Colormap</b><small class="scope">accelerate_image_rendering()</small><small>Palomar · 24 frames · 206.1 M pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:54.92849%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,303.605 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>716.051 ms</span>
+</span>
+<span class="gain"><strong data-saved="45.0%">1.82×</strong><small><span data-saved="44.8% to 45.5%">1.81–1.83×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Map those normalized pixels to viridis RGBA bytes. Prior Rastropy with FITS and percentile acceleration took 1,332.981 ms. 8 matched rounds. Stock / repeat 1.005× [0.999, 1.008].</p><pre><code>original = cmap(intensity, bytes=True)
+with rastropy.accelerate_image_rendering():
+    accelerated = cmap(intensity, bytes=True)</code></pre>
+<small>Paired speedup 1.819× · 95% interval [1.813, 1.834] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Sky map to PNG</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:94.58072%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>103.913 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>98.282 ms</span>
+</span>
+<span class="gain"><strong data-saved="6.4%">1.07×</strong><small><span data-saved="5.4% to 9.0%">1.06–1.10×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog, create SkyCoord and WCSAxes, plot points and encode an image. 12 matched rounds. Stock / repeat 1.009× [1.001, 1.026].</p>
+<small>Paired speedup 1.068× · 95% interval [1.057, 1.098] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Sky map to PNG</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.91506%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>245.294 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>178.856 ms</span>
+</span>
+<span class="gain"><strong data-saved="27.0%">1.37×</strong><small><span data-saved="26.6% to 27.7%">1.36–1.38×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog, create SkyCoord and WCSAxes, plot points and encode an image. 12 matched rounds. Stock / repeat 1.011× [0.991, 1.021].</p>
+<small>Paired speedup 1.370× · 95% interval [1.362, 1.383] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Sky map to PNG</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:57.16624%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,166.450 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>666.816 ms</span>
+</span>
+<span class="gain"><strong data-saved="42.8%">1.75×</strong><small><span data-saved="42.7% to 43.0%">1.75–1.76×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog, create SkyCoord and WCSAxes, plot points and encode an image. 12 matched rounds. Stock / repeat 0.997× [0.991, 1.000].</p>
+<small>Paired speedup 1.749× · 95% interval [1.746, 1.756] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Legend placement</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:40.15756%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.934 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.580 ms</span>
+</span>
+<span class="gain"><strong data-saved="59.9%">2.50×</strong><small><span data-saved="59.7% to 61.4%">2.48–2.59×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Place a legend on a prepared WCSAxes figure. Includes scope entry and exit. 12 matched rounds. Stock / repeat 0.999× [0.977, 1.007].</p><pre><code>original = legend.get_window_extent(renderer)
+with rastropy.accelerate_plot_legends():
+    accelerated = legend.get_window_extent(renderer)</code></pre>
+<small>Paired speedup 2.497× · 95% interval [2.480, 2.589] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Legend placement</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:30.80993%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.867 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>13.823 ms</span>
+</span>
+<span class="gain"><strong data-saved="69.1%">3.24×</strong><small><span data-saved="68.9% to 69.7%">3.22–3.30×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Place a legend on a prepared WCSAxes figure. Includes scope entry and exit. 12 matched rounds. Stock / repeat 1.009× [1.000, 1.022].</p><pre><code>original = legend.get_window_extent(renderer)
+with rastropy.accelerate_plot_legends():
+    accelerated = legend.get_window_extent(renderer)</code></pre>
+<small>Paired speedup 3.236× · 95% interval [3.218, 3.305] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Legend placement</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:28.57776%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>330.437 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>94.432 ms</span>
+</span>
+<span class="gain"><strong data-saved="71.5%">3.51×</strong><small><span data-saved="71.3% to 71.6%">3.49–3.53×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Place a legend on a prepared WCSAxes figure. Includes scope entry and exit. 12 matched rounds. Stock / repeat 0.997× [0.992, 1.009].</p><pre><code>original = legend.get_window_extent(renderer)
+with rastropy.accelerate_plot_legends():
+    accelerated = legend.get_window_extent(renderer)</code></pre>
+<small>Paired speedup 3.506× · 95% interval [3.486, 3.526] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Ten point counts</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.70596%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.815 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.104 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Test ten rectangles on display coordinates inside an open scope. 12 matched rounds. Stock / repeat 1.001× [0.983, 1.056].</p><pre><code>original = [box.count_contains(xy) for box in boxes]
+with rastropy.accelerate_plot_legends():
+    accelerated = [box.count_contains(xy) for box in boxes]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Ten point counts</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.69876%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.183 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.394 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.3%">59.08×</strong><small><span data-saved="98.3% to 98.3%">58.39–59.48×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Test ten rectangles on display coordinates inside an open scope. 12 matched rounds. Stock / repeat 0.981× [0.964, 0.994].</p><pre><code>original = [box.count_contains(xy) for box in boxes]
+with rastropy.accelerate_plot_legends():
+    accelerated = [box.count_contains(xy) for box in boxes]</code></pre>
+<small>Paired speedup 59.084× · 95% interval [58.392, 59.484] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Ten point counts</b><small class="scope">accelerate_plot_legends()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.32520%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>199.936 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.650 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.7%">75.35×</strong><small><span data-saved="98.7% to 98.7%">74.61–75.78×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Test ten rectangles on display coordinates inside an open scope. 12 matched rounds. Stock / repeat 1.002× [0.997, 1.012].</p><pre><code>original = [box.count_contains(xy) for box in boxes]
+with rastropy.accelerate_plot_legends():
+    accelerated = [box.count_contains(xy) for box in boxes]</code></pre>
+<small>Paired speedup 75.353× · 95% interval [74.611, 75.782] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

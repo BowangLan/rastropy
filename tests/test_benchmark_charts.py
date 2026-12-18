@@ -39,9 +39,9 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 234
-    assert page.count('<strong data-saved="') == 234 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 11
+    assert page.count("<details>") == 252
+    assert page.count('<strong data-saved="') == 252 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 21),
@@ -55,15 +55,20 @@ def test_portable_comparisons():
         ("solar", 15),
         ("arithmetic", 13),
         ("ccd", 10),
+        ("display", 18),
     ):
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 152
-    (legend,) = [e for e in examples if "accelerate_plot_legends()" in e]
+    assert len(examples) == 164
+    (legend,) = [e for e in examples if "ax.get_legend()" in e]
     assert legend.count("ax.get_legend().get_window_extent()") == 2
-    assert page.count(f"{REPORTS}/development353/REPORT.md") == 1
+    assert page.count(f"{REPORTS}/development353/REPORT.md") == 10
+    assert page.count(f"{REPORTS}/development354/REPORT.md") == 10
+    assert sum("accelerate_plot_legends()" in e for e in examples) == 7
+    assert sum("accelerate_image_rendering()" in e for e in examples) == 6
+    assert sum("cmap(intensity, bytes=True)" in e for e in examples) == 3
     (mosaic,) = [e for e in examples if "bounded_roundtrip=True" in e]
     assert mosaic.count("reproject_interp((image, detector), target, shape_out=shape)") == 2
     assert "accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(" in mosaic
@@ -114,7 +119,7 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 234
+    assert len(reports) == 252
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

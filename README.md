@@ -34,10 +34,10 @@ For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-ar
 with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 234 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 252 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 152 examples,
+Expand a result for timings and a link to the study. In 164 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -155,8 +155,7 @@ links the calls, input sizes, measured revisions and confidence intervals.
 Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
-For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
-with the time spent placing a legend.
+For detector data, see [how 24 FITS frames become color images](#how-fast-is-displaying-a-fits-image).
 
 ### How much do FITS reads and writes cost?
 
@@ -388,7 +387,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.23×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.23×, SunPy 1.58×, Specutils 1.16×, photutils 1.12×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -1330,6 +1329,62 @@ to reuse checked mappings and sample supported FITS image planes in Rust.
 Eligible grids with at least
 262,144 positions can use up to four workers by default.
 Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
+
+### How fast is displaying a FITS image?
+
+**Turning 24 Palomar FITS exposures into full-resolution color images
+took 4.13 seconds with Astropy and Matplotlib and 1.36 seconds with
+Rastropy.** All 206,069,760 pixels matched an
+[independent reconstruction](docs/benchmarks/development354/PROOF.md#checking-the-detector-images).
+The clock stops when the color planes are ready in memory. Saving
+PNGs would take additional time.
+
+Blue runs the original packages. Teal adds earlier Rastropy settings
+for FITS and percentile limits. Red also uses Rust to apply the
+square root stretch and look up colors. That last change saved
+**1.09 seconds** on the largest job. The Photutils guide uses Gaussian
+rendering in place of FITS reading. Its additional gain from the
+new scope was only 0.5%, below the 5% reporting threshold.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development354/overview-mobile.svg">
+  <img src="docs/benchmarks/development354/overview.svg" alt="Original packages compared with prior and current Rastropy. Photutils aperture guide 1.12×, FITS to color for one frame 2.59×, eight frames 2.61×, 24 frames 3.05×.">
+</picture>
+
+These are the two display calls for a detector array `image`. The
+normalization object and palette are the same for both paths.
+
+```python
+from astropy.visualization import simple_norm
+from matplotlib import colormaps
+import rastropy as rt
+
+norm = simple_norm(image, "sqrt", percent=99, clip=True)
+cmap = colormaps["viridis"]
+
+# Original Astropy and Matplotlib
+intensity = norm(image)
+rgba = cmap(intensity, bytes=True)
+
+# Same calls with Rastropy
+with rt.accelerate_image_rendering():
+    intensity = norm(image)
+    rgba = cmap(intensity, bytes=True)
+```
+
+The first row includes FITS input and limit selection. The next
+two show time spent inside the calls above, summed over 24 exposures.
+Each row compares times on its own scale.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development354/super-mobile.svg">
+  <img src="docs/benchmarks/development354/super.svg" alt="24 Palomar frames with stock, prior and current settings. Complete job 3.05×, Astropy ImageNormalize 1.91×, Matplotlib color lookup 1.82×.">
+</picture>
+
+[Try a FITS file](docs/scripts.md#rendering-a-fits-image) ·
+[Compare sizes and memory](docs/benchmarks/development354/README.md) ·
+[Download interactive charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development354/compare.html) ·
+[Assumptions and CPU differences](docs/benchmarks/development354/PROOF.md)
 
 ### How much faster are sky maps and light curves?
 
