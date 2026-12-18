@@ -1,0 +1,35 @@
+name: Check the original Photutils image with two NumPy CPU settings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/photutils-hosts.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Record both images from clean stock interpreters
+        run: |
+          consumer=docs/benchmarks/development266/consumer
+          uv sync --locked --project "$consumer" --python 3.12.16
+          export PYTHONPATH="$PWD" TZ=UTC PYTHONHASHSEED=0 MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+          py="$consumer/.venv/bin/python"
+          cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" "$py" -Bs docs/benchmarks/development354/compare_hosts.py "$RUNNER_TEMP" | tee "$RUNNER_TEMP/hosts.json"
+          sha256sum "$RUNNER_TEMP/hosts.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-${{ matrix.replicate }}
+          path: ${{ runner.temp }}/hosts.json
