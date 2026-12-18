@@ -301,6 +301,17 @@ def native_cases():
         (_native.fixed_width_columns, [[" 7  .45"] * 128, [(0, 3, True), (3, None, True)]]),
         (_native.rotate_spherical, [x, x, np.eye(3).reshape(-1)]),
         (_native.convolve_fft, [image, kernel, [1, 1], [32, 32]]),
+        (
+            _native.fft_plane,
+            [
+                image.view("u1"),
+                [32, 32],
+                [35, 36],
+                False,
+                bytes(32 * 32),
+                np.zeros((32, 32), dtype="u1"),
+            ],
+        ),
         (_native.interpolate_f64, [image, kernel, "fill", 0.0]),
         (_native.interpolate_f32, [image.astype("f4"), kernel, "fill", 0.0]),
         (_native.convolve_fft_weighted, [image, image, kernel, [1, 1], [32, 32], 9.0, 0.05]),

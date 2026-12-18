@@ -89,7 +89,8 @@ finally:
 assert errno_after == 33, (case, dtype, errno_after)
 assert flags_after == (36 if case == "inexact" else 4), (case, dtype, flags_after)
 if case != "inexact":
-    assert native._pnm_state_key(before) == native._pnm_state_key(after), (case, dtype)
+    prior, current = native._pnm_state_key(before), native._pnm_state_key(after)
+    assert prior == current, (case, dtype, prior.hex(), current.hex())
 assert values.tobytes() == data_before and starts.tobytes() == starts_before
 if case == "bad_layout":
     assert type(caught) is ValueError and "needs rank1 C layout" in str(caught)
