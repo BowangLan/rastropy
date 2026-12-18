@@ -39,12 +39,12 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 231
-    assert page.count('<strong data-saved="') == 231 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 234
+    assert page.count('<strong data-saved="') == 234 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 18),
+        ("methods", 21),
         ("files", 10),
         ("projects", 10),
         ("fits", 36),
@@ -60,7 +60,7 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 147
+    assert len(examples) == 150
     lookups = [e for e in examples if "table.loc[names]" in e or "table.loc[ids]" in e]
     assert len(lookups) == 19
     for example in lookups:
@@ -75,7 +75,13 @@ def test_portable_comparisons():
     assert sum("accelerate_gammapy_regions(maps=True)" in call for call in examples) == 4
     assert sum("m.copy() for m in systems" in call for call in examples) == 3
     assert page.count(f"{REPORTS}/development341/REPORT.md") == 3
-    assert page.count(f"{REPORTS}/development344/REPORT.md") == 4
+    assert page.count(f"{REPORTS}/development344/REPORT.md") == 3
+    assert page.count(f"{REPORTS}/development351/REPORT.md") == 4
+    fits = [e for e in examples if "minuit_batch=True" in e]
+    assert len(fits) == 3
+    for e in fits:
+        assert e.count("fit.optimize(datasets=spectra)") == 2
+        assert "accelerate_gammapy_covariance(shared_model=True)" in e
     assert page.count(f"{REPORTS}/development342/REPORT.md") == 6
     assert page.count(f"{REPORTS}/development343/REPORT.md") == 6
     assert sum("accelerate_quantities()" in call for call in examples) == 6
@@ -101,7 +107,7 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 231
+    assert len(reports) == 234
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

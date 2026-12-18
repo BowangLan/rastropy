@@ -155,8 +155,21 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [WCS copy replay](benchmarks/development341/README.md) supplies
+The [Minuit replay](benchmarks/development351/README.md) supplies
 the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
+Across eight hosts the 107 statements took 100.79 s with the original
+packages, 9.92 s with the previous scopes and 9.87 s with batching enabled
+during Minuit fits. The full speedup was 10.213× (95% interval 9.440–10.773×).
+The extra 1.015× over the previous settings fell below the 5% threshold.
+The 132 fits inside the estimators improved by 1.175× over the previous
+settings. These fits and three standalone sizes carry no extra votes.
+
+The [earlier map study](benchmarks/development344/README.md) measured
+9.905× over stock. Each replay measures all arms on the same hosts.
+Use the paired comparisons within a replay to assess individual options.
+
+In the [WCS copy replay](benchmarks/development341/README.md),
+the previous settings included region slicing.
 The full 107-statement tutorial took **110.71 s with Gammapy and Astropy**,
 **11.44 s with the previous scopes** and **11.24 s with WCS copies added**.
 The median paired speedup over stock was **9.94×** (95% interval 9.84–10.01×).

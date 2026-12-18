@@ -47,6 +47,7 @@ def links(tracked):
                 "development338",
                 "development341",
                 "development344",
+                "development351",
             )
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -396,6 +397,7 @@ def reports(tracked):
     check_crab_replay(tracked, edition["crab_regions"], project, 338, "regions_replay")
     check_crab_replay(tracked, edition["crab_wcs"], project, 341, "wcs_replay")
     check_crab_replay(tracked, edition["crab_maps"], project, 344, "maps_replay")
+    check_crab_replay(tracked, edition["crab_minuit"], project, 351, "minuit_replay")
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -1004,35 +1006,39 @@ def check_crab_replay(tracked, edition, project, study, key):
         check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
         check(record["info"]["job"] == replay["run"], "Crab job")
         rows = record["results"]
-        if study in (317, 320, 322, 332, 333, 337, 338, 341, 344):
+        if study in (317, 320, 322, 332, 333, 337, 338, 341, 344, 351):
             current = next(r for r in rows if r["phase"] == "timed" and r["role"] == "current")
             prefix = "gammapy.WStatFitStatistic.stat_sum_dataset|"
             for label, suffix in (("native", "rust|profile"), ("reference", "gammapy|reference")):
                 check(current["calls"][prefix + suffix] == replay[label][i] > 0, "WStat route")
-            if study in (322, 332, 333, 337, 338, 341, 344):
+            if study in (322, 332, 333, 337, 338, 341, 344, 351):
                 route = "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|grid"
                 calls = current["calls"][route]
                 check(calls == replay["grid"][i] > 3000, "sensitivity grid")
                 check(len(current["searches"]) == 41, "sensitivity search count")
-            if study == 344:
+            if study == 351:
+                count = current["calls"]["gammapy.Datasets.stat_sum|rust|minuit norm"]
+                check(count == replay["minuit"][i] > 0, "Minuit normalization batch")
+                check(len(current["optimizations"]) == 132, "Minuit fits")
+            if study in (344, 351):
                 count = current["calls"]["gammapy.RegionNDMap._init_copy|rust|geometry"]
                 check(count == replay["maps"][i] > 0, "spectrum map copy")
-            if study in (341, 344):
+            if study in (341, 344, 351):
                 count = current["calls"]["wcs.deepcopy|rust|celestial components"]
                 check(count == replay["components"][i] > 0, "WCS component copy")
                 direct = current["calls"]["wcs.deepcopy|python|direct initialization"]
                 check(direct == replay["direct"][i] >= count, "WCS initialization")
-            if study in (338, 341, 344):
+            if study in (338, 341, 344, 351):
                 prefix = "gammapy.RegionGeom._init_copy|rust|"
                 for label, kind in (("circles", "Circle"), ("compounds", "Compound")):
                     count = current["calls"][prefix + kind + "SkyRegion"]
                     check(count == replay[label][i] > 0, "region copy")
                 check(len(current["slices"]) == 41, "energy slices")
-            if study in (337, 338, 341, 344):
+            if study in (337, 338, 341, 344, 351):
                 total = current["calls"]["gammapy.Datasets.stat_sum|rust|shared norm"]
                 check(total == replay["batch"][i] > 0, "batched WStat")
                 check(4 * total <= replay["native"][i], "native observations")
-            if study in (333, 337, 338, 341, 344):
+            if study in (333, 337, 338, 341, 344, 351):
                 for name, operation in (
                     ("joint", "WStatFitStatistic.stat_sum_dataset|rust"),
                     ("integrals", "MapEvaluator.compute_flux_spectral|reuse"),
@@ -1040,7 +1046,7 @@ def check_crab_replay(tracked, edition, project, study, key):
                 ):
                     count = current["calls"]["gammapy." + operation + "|joint spectrum"]
                     check(count == replay[name][i] > 0, "joint fit dispatch")
-            if study in (332, 333, 337, 338, 341, 344):
+            if study in (332, 333, 337, 338, 341, 344, 351):
                 for kind in ("chi2", "distrib", "profile"):
                     prefix = "gammapy.FluxPointsDataset.stat_array|"
                     check(
@@ -1048,7 +1054,7 @@ def check_crab_replay(tracked, edition, project, study, key):
                         "flux trials",
                     )
                     check(current["calls"][prefix + "gammapy|" + kind] == 2, "flux first trials")
-            if study in (320, 322, 332, 333, 337, 338, 341, 344):
+            if study in (320, 322, 332, 333, 337, 338, 341, 344, 351):
                 prefix = "gammapy.Datasets.models|"
                 for label, suffix in (
                     ("shared", "rust|shared variance"),

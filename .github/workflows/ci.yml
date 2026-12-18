@@ -210,6 +210,18 @@ jobs:
           done
           uv run --locked --no-sync python -B "$observer" compare "$out" | tee "$out/results.json"
           grep -E '"Quantity\.__iter__\|rust\|measurement": [1-9]' "$out/results.json"
+      - name: Check the H.E.S.S. Minuit fit timings, tutorial outputs and figures
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development351
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          bash -n "$study/scaling.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/gammapy_minuit.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
       - name: Check the H.E.S.S. map copy timings, tutorial outputs and figures
         if: matrix.python == '3.12'
         run: |
@@ -645,6 +657,7 @@ jobs:
           uv run --no-sync --locked --project "$study/consumer" python -B -m pytest -q --tb=short tests/test_gammapy_sensitivity.py tests/test_gammapy_grid.py tests/test_gammapy_covariance.py tests/test_gammapy_fits.py tests/test_gammapy_flux.py tests/test_gammapy_joint.py tests/test_gammapy_models.py tests/test_gammapy_batch.py tests/test_gammapy_optimizer.py tests/test_gammapy_regions.py tests/test_gammapy_maps.py
           fit=docs/benchmarks/development317
           python_fit="$study/consumer/.venv/bin/python"
+          "$python_fit" -B -m examples.gammapy_minuit
           "$python_fit" -B examples/gammapy_flux.py
           "$python_fit" -B docs/benchmarks/development320/verify.py --direct
           "$python_fit" -B "$fit/qualify.py" | cmp - "$fit/numeric.json"

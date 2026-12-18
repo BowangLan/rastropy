@@ -479,6 +479,39 @@ copy hooks, cycles and unsupported cached state use Gammapy. See the
 [copy contract](benchmarks/development338/PROOF.md) and
 [measurements on H.E.S.S. data](benchmarks/development338/README.md).
 
+## Fitting a shared source normalization
+
+Run the [self-contained example](../examples/gammapy_minuit.py) after
+building the release extension from the repository root.
+
+```sh
+consumer=docs/benchmarks/development292/consumer
+uv sync --project "$consumer" --locked --python 3.12.16
+PYTHONPATH="$PWD/src:$PWD" uv run --project "$consumer" --locked --no-sync python -m examples.gammapy_minuit
+```
+
+The example constructs four ON/OFF spectra twice and checks the fitted
+normalization, objective, evaluation count and actual Rust dispatch.
+On fresh inputs, replace `fit.optimize(datasets=spectra)` with the
+following block.
+
+```python
+import rastropy
+
+with (
+    rastropy.accelerate_gammapy_covariance(shared_model=True),
+    rastropy.accelerate_gammapy_fits(minuit_batch=True),
+):
+    result = fit.optimize(datasets=spectra)
+```
+
+Use the standard Minuit backend in one thread with no callbacks. The
+observations must share a single source normalization. Minuit picks each
+trial value. Rust batches eligible spectra at that value. The separate
+`batch=True` switch applies to scans and confidence searches.
+[Compare the measured fits](benchmarks/development351/README.md) and
+[check eligibility](benchmarks/development351/PROOF.md).
+
 ## Scanning a shared source normalization
 
 Use Gammapy’s `Fit.stat_profile` when several ON/OFF spectra share one

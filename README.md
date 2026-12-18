@@ -27,12 +27,14 @@ sorting to Astropy and the speedup disappears.
 
 [See one SDSS job from FITS input to output](#how-fast-is-building-a-name-index).
 The charts separate index construction, row selection and total runtime.
+For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
+with stock Gammapy, prior Rastropy and Rust batching.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 231 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 234 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 147 examples,
+Expand a result for timings and a link to the study. In 150 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -381,7 +383,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.90×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -1084,6 +1086,63 @@ with rastropy.accelerate_wcs_copies():
 
 ### Where did Gammapy save time?
 
+The full H.E.S.S. Crab spectrum tutorial took **100.79 s with Gammapy
+and Astropy** and **9.87 s with Rastropy**. That’s **10.21× as fast**
+across eight hosts (95% interval 9.44–10.77×). **Prior** shows the same
+Rastropy build with Minuit batching off.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development351/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development351/tutorial.svg" alt="Gammapy with Astropy, prior Rastropy and Rastropy with Minuit batching. Full tutorial 10.21×, both estimators 16.47×, 132 Minuit fits 8.78×, energy slices 0.94× with no clear gain.">
+</picture>
+
+The two estimators include all 132 fits and 41 energy slices. Turning
+on batching reduced fit time from **1.310 s to 1.131 s** (1.18× as fast
+as Prior). The full tutorial gained only **1.5%** over Prior, below the
+study’s 5% threshold. Energy slicing showed no clear gain over stock.
+
+**What changed in `fit.optimize()`?** Gammapy evaluates each observation
+separately. At each eligible trial value, Rastropy sends all observations
+through [Rust](rust/src/wstat.rs) together, keeping each spectrum’s mask
+and summation order. Minuit still picks the next value. Use a fresh
+fitter and fresh spectra for each run because fitting changes the model.
+
+This example uses four synthetic spectra from the repository.
+
+```python
+from gammapy.modeling import Fit
+from examples.gammapy_minuit import observations
+import rastropy
+
+fit, spectra = Fit(), observations()
+original = fit.optimize(datasets=spectra)
+
+fit, spectra = Fit(), observations()
+with (
+    rastropy.accelerate_gammapy_covariance(shared_model=True),
+    rastropy.accelerate_gammapy_fits(minuit_batch=True),
+):
+    accelerated = fit.optimize(datasets=spectra)
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development351/fits-mobile.svg">
+  <img src="docs/benchmarks/development351/fits.svg" alt="Standalone Fit.optimize with 27 energy bins. Rastropy was 6.46× as fast on 4 spectra, 5.29× on 32 spectra and 6.01× on 256 spectra.">
+</picture>
+
+The timed standalone fits use four observed spectra and repeat them for
+the larger sizes. At 256 spectra, one fit took **4.341 s** with Gammapy
+and Astropy, **0.808 s** with Rastropy’s earlier WStat and covariance
+options, and **0.722 s** with batching. These timings include scope costs.
+
+[Run the example](docs/scripts.md#fitting-a-shared-source-normalization) ·
+[Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development351/compare.html) ·
+[See all timings](docs/benchmarks/development351/REPORT.md) ·
+[Check parity and limitations](docs/benchmarks/development351/PROOF.md)
+
+<details>
+<summary>Earlier comparison of Gammapy map copies</summary>
+
 The H.E.S.S. Crab spectrum tutorial ran **9.90× as fast** with Rastropy
 (95% interval 9.68–10.26×). All 107 statements took **96.08 s** with
 Gammapy and Astropy, **9.74 s** with the earlier Rastropy settings and
@@ -1126,6 +1185,8 @@ as fast (95% interval 1.50–1.61×). The previous copy settings took
 The batches repeat four observed count maps. They measure copy volume
 separately from the full analysis. [Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development344/compare.html) ·
 [See all timings](docs/benchmarks/development344/REPORT.md) · [Review the checks](docs/benchmarks/development344/PROOF.md)
+
+</details>
 
 <details>
 <summary>Earlier measurement of sky region copies</summary>

@@ -449,6 +449,14 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
+The [Minuit charts](benchmarks/development351/README.md) compare
+`fit.optimize(datasets=spectra)` with and without batching at 4, 32
+and 256 spectra. The full 107-statement H.E.S.S. tutorial ran 10.21×
+as fast with all scopes. [Switch the baseline](benchmarks/development351/compare.html)
+to see the effect of `minuit_batch=True` alone. The [audit](benchmarks/development351/PROOF.md)
+compares 2,690 local objective evaluations and checks the functions
+retained by Minuit after fitting.
+
 The [Gammapy count map charts](benchmarks/development344/README.md)
 time `RegionNDMap.copy()` on four observed spectra and the complete Crab
 tutorial. [Switch baselines](benchmarks/development344/compare.html)

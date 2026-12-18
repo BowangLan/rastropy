@@ -19,6 +19,7 @@ from docs.benchmarks.development347 import report as packed
 from docs.benchmarks.development348 import charts as direct
 from docs.benchmarks.development349 import charts as table_io
 from docs.benchmarks.development350 import charts as indexing
+from docs.benchmarks.development351 import analysis as minuit
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -72,8 +73,8 @@ DETAILS = {
     ),
     "Gammapy": (
         "The full tutorial includes sensitivity, covariance, WStat, spectrum fits and copies "
-        "of sky regions, WCS and maps. Enabling maps=True had no clear effect on the full "
-        "tutorial. Its 41 energy selections took 22% longer than with the previous settings."
+        "of sky regions, WCS and maps. For 132 normalization fits, Minuit chooses trial "
+        "values. Rastropy evaluates eligible observations together at the same value."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -790,6 +791,38 @@ def map_rows():
         yield item("RegionNDMap.copy()", f"Gammapy · {n:,} copies · 4 maps", result, note, 344)
 
 
+def minuit_rows():
+    for n, values in minuit.scales():
+        base, _, prior, current = values["times"]
+        ratio, lo, hi = values["stock"]
+        result = dict(
+            scope="accelerate_gammapy_covariance",
+            arguments="shared_model=True",
+            second_scope="accelerate_gammapy_fits",
+            second_arguments="minuit_batch=True",
+            call="fit.optimize(datasets=spectra)",
+            stock=1000 * base,
+            scoped=1000 * current,
+            low=lo,
+            high=hi,
+            ratio=ratio if values["stable"] else None,
+            stable=values["stable"],
+        )
+        source = "four H.E.S.S. observations"
+        if n > 4:
+            source += f" repeated {n // 4} times"
+        note = (
+            f"<p>Fit one normalization to {source}. Use a fresh fit and spectra for each call. "
+            "Gammapy evaluates each observation separately. Rastropy batches observations "
+            "in Rust at each eligible trial value. Minuit still chooses the next value. "
+            f"Earlier WStat and covariance scopes took {prior * 1000:,.3f} ms. "
+            f"Stock repeat interval {minuit.interval(values['control'])}.</p>"
+        )
+        yield item(
+            "Fit.optimize()", f"Gammapy · {n} spectra · 27 bins", result, note, 351, method=True
+        )
+
+
 def project_rows():
     for m in projects():
         name = m["name"]
@@ -974,6 +1007,7 @@ def render():
                 *astropy_rows(True),
                 *wcs_rows(),
                 *map_rows(),
+                *minuit_rows(),
                 *iteration_rows("iteration"),
                 *quantity_rows("collect"),
             ],

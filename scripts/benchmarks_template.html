@@ -103,6 +103,14 @@ a{color:var(--original)}
   .cols{padding-bottom:5px}
   summary{padding:9px 0;gap:6px 7px}
 }
+@media(max-width:460px){
+  summary:has(.scope){row-gap:3px}
+  summary:has(.scope) .label{display:contents}
+  summary:has(.scope) .label small{grid-column:1/-1}
+  summary:has(.scope) .gain{grid-area:1/2}
+  summary:has(.scope) .expand{grid-area:1/3}
+  summary:has(.scope) :is(.plot,.times){grid-row:auto;margin-top:4px}
+}
 @media(max-width:350px){
   .label b{font-size:12px}
   .paired code{font-size:11px}
@@ -153,6 +161,13 @@ const main = document.querySelector("main");
 const search = document.getElementById("query");
 const clear = document.getElementById("clear");
 const statusLine = document.getElementById("matches");
+// Let long calls wrap at argument boundaries without changing copied Python.
+function wrapCall(node, text) {
+  const pieces = text.split(/(?<=\()(?=[^)]|$)/);
+  node.textContent = pieces.shift();
+  for (const part of pieces) node.append(document.createElement("wbr"), part);
+}
+for (const scope of main.querySelectorAll(".label .scope")) wrapCall(scope, scope.textContent);
 // Keep one copyable Python example. The labels use the colors of the bars.
 for (const code of main.querySelectorAll("pre code")) {
   const [original, ...rest] = code.textContent.split("\n");
@@ -160,7 +175,7 @@ for (const code of main.querySelectorAll("pre code")) {
   const parts = [original, rest.join("\n")].map((text, index) => {
     const block = document.createElement("span");
     block.dataset.label = index ? "Same call with Rastropy" : "Original call";
-    block.textContent = text;
+    wrapCall(block, text);
     return block;
   });
   code.parentElement.classList.add("paired");

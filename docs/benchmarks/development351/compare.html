@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · Minuit fits</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:10px 0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{line-height:1.45;font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Crab spectrum</b><nav aria-label="Workload"><button aria-pressed="true">Tutorial</button><button aria-pressed="false">Standalone fit</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Gammapy + Astropy</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · batched Minuit</span></div>
+<section aria-live="polite"></section>
+<pre aria-label="Same call in both implementations"></pre>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      100.789714841,
+      101.013300428,
+      9.920119689,
+      9.868279602
+    ],
+    "control": [
+      1.0074678523021008,
+      0.9959810718350064,
+      1.02500673842458
+    ],
+    "stable": true,
+    "stock": [
+      10.21343991090051,
+      9.440137323792577,
+      10.773027920727989
+    ],
+    "extra": [
+      1.0154710250897303,
+      1.003576122311541,
+      1.039603040027336
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      93.2428512645,
+      93.392676458,
+      5.763436234,
+      5.6607453445
+    ],
+    "control": [
+      1.0078615344941868,
+      0.995888269256068,
+      1.0229485320524474
+    ],
+    "stable": true,
+    "stock": [
+      16.471915209784527,
+      14.784876467851829,
+      17.491810915839952
+    ],
+    "extra": [
+      1.0289591027254996,
+      1.0180193363627572,
+      1.0592888526732775
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      10.1983694505,
+      10.1980698545,
+      1.309915176,
+      1.131008394
+    ],
+    "control": [
+      1.003443845264537,
+      0.9937926763500976,
+      1.0255072832637135
+    ],
+    "stable": true,
+    "stock": [
+      8.778920332291264,
+      8.314067444691515,
+      9.030204334039167
+    ],
+    "extra": [
+      1.1748536357591481,
+      1.1577649387812647,
+      1.218570547797043
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.5538289665,
+      1.554815732,
+      1.6458897885,
+      1.6953815965
+    ],
+    "control": [
+      1.0013744559451436,
+      0.9933189489249743,
+      1.0169218462510274
+    ],
+    "stable": true,
+    "stock": [
+      0.9394681407167111,
+      0.804303003995673,
+      1.0889238189633006
+    ],
+    "extra": [
+      0.9820769105205422,
+      0.9644749601488488,
+      1.0410487963498265
+    ],
+    "decision": "Inconclusive",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      0.139439283,
+      0.139577811,
+      0.0245514145,
+      0.0215553965
+    ],
+    "control": [
+      0.9946362799716972,
+      0.9910177416005242,
+      1.005834532253707
+    ],
+    "stable": true,
+    "stock": [
+      6.462335880818645,
+      6.424973190714941,
+      6.521102886751911
+    ],
+    "extra": [
+      1.138730292919034,
+      1.1287359680779112,
+      1.1619246801016692
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.375228677,
+      0.3756318515,
+      0.077842151,
+      0.0709546365
+    ],
+    "control": [
+      0.9978317191434604,
+      0.9952390078754563,
+      1.0026838716157738
+    ],
+    "stable": true,
+    "stock": [
+      5.290931857668385,
+      5.266808469675412,
+      5.337206708469649
+    ],
+    "extra": [
+      1.0964061424955496,
+      1.09423414069911,
+      1.1040999102647455
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      4.3409734835,
+      4.349114998,
+      0.807978194,
+      0.7221868895
+    ],
+    "control": [
+      0.9985148507578947,
+      0.9946997009740735,
+      0.9999430032924077
+    ],
+    "stable": true,
+    "stock": [
+      6.006878067007064,
+      5.978644587050977,
+      6.019079989926154
+    ],
+    "extra": [
+      1.1190334207495511,
+      1.1177102179477383,
+      1.1211286585587972
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · 4 observations"],
+  ["Both estimators", "Included in the full tutorial"],
+  ["Minuit fits", "132 fits inside the estimators"],
+  ["Energy slices", "41 calls inside the estimators"],
+  ["4 spectra", "4 H.E.S.S. exposures"],
+  ["32 spectra", "4 exposures repeated 8 times"],
+  ["256 spectra", "4 exposures repeated 64 times"],
+];
+const views = document.querySelectorAll("nav");
+let scan = false, usePrior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const prior = usePrior;
+  const stock = "Gammapy + Astropy";
+  views[1].querySelector("button").textContent = stock;
+  const info = scan
+    ? "One normalization fit per visit, including setup and teardown of the scopes. Use a fresh fitter and fresh spectra for each call. Intervals cover eight rounds on one host per size."
+    : "The full tutorial includes both estimators. The fits and energy slices are part of those estimators. Intervals cover eight matched hosts.";
+  document.querySelector("footer").textContent = info + " Previous Rastropy runs one WStat calculation per observation during Minuit. Batching combines observations at the same trial value. Shorter bars are faster. Ratios show paired medians and 95% bootstrap intervals. A gain needs more than 5% and a lower bound above 1.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(Boolean(i) === (j ? prior : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : stock;
+  document.querySelector("#original").textContent = baseline;
+  const code = document.querySelector("pre");
+  code.hidden = !scan;
+  const call = "fit.optimize(datasets=spectra)";
+  const scope = "with (\n    rt.accelerate_gammapy_covariance(shared_model=True),\n    rt.accelerate_gammapy_fits(";
+  code.textContent = "import rastropy as rt\n" +
+    (prior ? scope + "),\n):\n    previous = " : "original = ") + call +
+    "\n" + scope + "minuit_batch=True),\n):\n    accelerated = " + call;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 4) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val < 1 ? (1000*val).toFixed(2) + " ms" : val.toFixed(3) + " s"}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else scan = Boolean(i);
+    show();
+  });
+}));
+show();
+</script></body></html>

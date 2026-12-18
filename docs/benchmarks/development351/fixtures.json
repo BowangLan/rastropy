@@ -1,0 +1,13 @@
+{
+  "fermi-3fhl-crab/Fermi-LAT-3FHL_data_Fermi-LAT.fits": "cd05a430195cd2d37ad3abbbaed1580c3bcc81d5693b5e0b097caed2bd0ca7f6",
+  "fermi-3fhl-crab/Fermi-LAT-3FHL_datasets.yaml": "8958a4daf7a851ed3e965cda1244a57157277d5c701e60f535be9efe0c407229",
+  "fermi-3fhl-crab/Fermi-LAT-3FHL_models.yaml": "2efd5496d114ff810e1ff90407ebcd92bb7487631079387a1f64c2f525cd342e",
+  "joint-crab/spectra/hess/arf_obs23523.fits": "9b620b7b5cd909ac57a6aec0ccf0e5335dfa34589e8b41cc34998ddeab01f7af",
+  "joint-crab/spectra/hess/arf_obs23526.fits": "4d0a1471b395fe6449d1c8042da1fc117b5d10cab26c58f9004b816f1943eb65",
+  "joint-crab/spectra/hess/bkg_obs23523.fits": "31e1f56571bc8144a3b7f17647a538c058d924a0e528ba37a60141b0e657f246",
+  "joint-crab/spectra/hess/bkg_obs23526.fits": "ded90b4d3c5d0ac5759f784238602a41c790af31e86859c7f095d190e79cb15e",
+  "joint-crab/spectra/hess/pha_obs23523.fits": "da6ab07ce7e2dfbe76fe59948eee067646a7ea47f769595ee2650a1361d6e64a",
+  "joint-crab/spectra/hess/pha_obs23526.fits": "7f5573778b2583c2695c26afe7261804d341fcfef4c5d8aedefca4051c3d579f",
+  "joint-crab/spectra/hess/rmf_obs23523.fits": "422239684d1d37e3a5620d89204a838b34db97cc1befc75737bc678701133a62",
+  "joint-crab/spectra/hess/rmf_obs23526.fits": "7bc34f4f203edb53f25c0ebab67ff13daecd0effbc5e424538822325e1ce8ac5"
+}
