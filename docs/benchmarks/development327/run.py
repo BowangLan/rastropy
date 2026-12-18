@@ -18,6 +18,7 @@ from docs.benchmarks.development275.schedule import ROOT, require, sha
 from docs.benchmarks.development313.run import MISSING, prepare
 from docs.benchmarks.development325 import run as protocol
 from docs.benchmarks.development325.run import ARMS, BLOCKS, canonical, digest
+from docs.benchmarks.development325.run import events as filter_events
 
 HERE = Path(__file__).resolve().parent
 SOURCES = (
@@ -42,7 +43,7 @@ def batches(tier):
 
 def events(case, arm="current"):
     if case == "reduction" and arm in ("current", "previous"):
-        return protocol.events(case)
+        return filter_events(case)
     return {}
 
 

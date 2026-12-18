@@ -44,7 +44,7 @@ jobs:
           uv sync --locked --python 3.12.16 --no-install-project
           uv run --locked --no-sync maturin develop --locked --release --skip-install
           uv sync --locked --project "$CONSUMER" --python "$PWD/.venv/bin/python"
-      - name: Verify observations and run paired comparisons on one CPU
+      - name: Check guide routes and measure paired comparisons on one CPU
         run: |
           export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
           export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1

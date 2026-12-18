@@ -41,3 +41,10 @@ means with central 95% bootstrap intervals (10,000 resamples, seed
 interval leaves 0.95–1.05. Require a median above 1.05 and lower bound
 above one for a clear improvement. A 100× success requires the lower
 bound to reach 100. Compare within each row.
+
+The [first launch](https://github.com/BowangLan/rastropy/actions/runs/50270715180)
+stopped at the guide warm-up because the controller called its own
+dispatch check recursively. Before reviewing any timing results, restart
+the complete four-tier study on the corrected revision. Use only this
+restart for all estimates. The change saves the original guide check
+before replacing the controller binding. The worker is unchanged.
