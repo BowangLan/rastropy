@@ -16,9 +16,9 @@ def read(tier):
     return json.loads((HERE / f"{tier}.json").read_bytes())
 
 
-def summary(doc, key):
+def summary(doc, key, *, solar_rounds=12):
     rows = doc["rounds"][1:]
-    if not doc["complete"] or len(rows) != (32 if doc["tier"] == "guide" else 12):
+    if not doc["complete"] or len(rows) != (32 if doc["tier"] == "guide" else solar_rounds):
         raise ValueError("missing observations")
 
     def clock(arm, field="wall"):

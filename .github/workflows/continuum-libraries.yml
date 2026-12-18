@@ -1,0 +1,53 @@
+name: Check stock solar fits across numerical libraries
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/continuum-libraries.yml']
+permissions:
+  contents: read
+jobs:
+  libraries:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [one, two, three]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Compare four BLAS choices without importing Rastropy
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/continuum"
+          mkdir "$out"
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          export TZ=UTC SOURCE_DATE_EPOCH=1483228800 PYTHONHASHSEED=0 MPLBACKEND=Agg
+          curl --proto '=https' --retry 3 --max-time 480 -fsSL https://www.astro.physik.uni-goettingen.de/research/flux_atlas/solar_atlas_V1_405-1065 -o "$out/solar"
+          consumer=docs/benchmarks/development268/consumer
+          uv sync --project "$consumer" --locked --python 3.12.16
+          py="$consumer/.venv/bin/python"
+          cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
+          export PYTHONPATH="$PWD"
+          taskset -c "$cpu" "$py" -Bs docs/benchmarks/development316/diagnostic.py "$out"
+      - name: Record SHA-256 and compressed measurement bytes
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/continuum/probe.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("LIBRARY_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("LIBRARY_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuum-libraries-${{ matrix.tier }}
+          path: ${{ runner.temp }}/continuum/probe.json

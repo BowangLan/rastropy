@@ -129,12 +129,16 @@ def check(tier, data, sources):
             and v["inputs"] == inputs,
             "identity",
         )
+    visits(tier, data, inputs, 8 if tier == "guide" else 3)
+
+
+def visits(tier, data, inputs, blocks):
     tasks = {"guide"} if tier == "guide" else {"fit", "values", "basis"}
     refs = data["reference"]
     require(set(refs) == tasks, "tasks")
     science(tier, inputs, refs)
     expected = {k: digest(json.dumps(v, sort_keys=True).encode()) for k, v in refs.items()}
-    plan = [list(ARMS), *orders(ARMS, 8 if tier == "guide" else 3)]
+    plan = [list(ARMS), *orders(ARMS, blocks)]
     require(len(plan) == len(data["rounds"]), "rounds")
     for i, (order, row) in enumerate(zip(plan, data["rounds"])):
         require(
