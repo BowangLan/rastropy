@@ -1,7 +1,6 @@
-//! Conservative integer-only parsing of canonical sexagesimal Unicode rows.
+//! Conservative parsing of canonical sexagesimal and decimal Unicode rows.
 //!
-//! The Python adapter retains the reference
-//! arithmetic, unit construction, fallback, and observable-state boundaries.
+//! The adapter retains sexagesimal arithmetic, unit construction and fallback.
 use numpy::{
     IntoPyArray, PyArray1, PyArray2, PyArrayDescrMethods, PyArrayMethods, PyUntypedArrayMethods,
 };
@@ -190,7 +189,8 @@ pub fn angle_sexagesimal_components<'py>(
     words: &Bound<'py, PyAny>,
     hour: &Bound<'py, PyAny>,
 ) -> PyResult<Option<ComponentArrays<'py>>> {
-    let Some((owned, n, width, hour)) = snapshot(words, hour)? else {
+    let hour = mode(hour)?;
+    let Some((owned, n, width)) = snapshot(words)? else {
         return Ok(None);
     };
     // All Python buffer reads finish before releasing the GIL. Only owned
@@ -211,13 +211,16 @@ fn arrays(py: Python<'_>, result: Components) -> ComponentArrays<'_> {
     )
 }
 
-type Snapshot = (Vec<u32>, usize, usize, bool);
+type Snapshot = (Vec<u32>, usize, usize);
 
-fn snapshot(words: &Bound<'_, PyAny>, hour: &Bound<'_, PyAny>) -> PyResult<Option<Snapshot>> {
-    let hour = hour
+fn mode(hour: &Bound<'_, PyAny>) -> PyResult<bool> {
+    Ok(hour
         .cast::<PyBool>()
         .map_err(|_| PyValueError::new_err("native angle mode must be a Python bool"))?
-        .is_true();
+        .is_true())
+}
+
+fn snapshot(words: &Bound<'_, PyAny>) -> PyResult<Option<Snapshot>> {
     let array = words.cast::<PyArray2<u32>>().map_err(|_| {
         PyValueError::new_err("native angle words must be a two-dimensional uint32 array")
     })?;
@@ -250,7 +253,7 @@ fn snapshot(words: &Bound<'_, PyAny>, hour: &Bound<'_, PyAny>) -> PyResult<Optio
         owned.extend_from_slice(source);
         owned
     };
-    Ok(Some((owned, n, width, hour)))
+    Ok(Some((owned, n, width)))
 }
 
 /// Convert the compact J prefix notation into the same space-separated
@@ -345,7 +348,8 @@ pub fn skycoord_sexagesimal_components<'py>(
     words: &Bound<'py, PyAny>,
     hour: &Bound<'py, PyAny>,
 ) -> PyResult<Option<(ComponentArrays<'py>, ComponentArrays<'py>)>> {
-    let Some((owned, n, width, hour)) = snapshot(words, hour)? else {
+    let hour = mode(hour)?;
+    let Some((owned, n, width)) = snapshot(words)? else {
         return Ok(None);
     };
     let parsed = py
@@ -600,5 +604,113 @@ mod tests {
         assert!(parse_rows(&[], MAX_ROWS + 1, MAX_WIDTH, false)
             .unwrap()
             .is_none());
+    }
+}
+
+// Bound both operands before a single binary64 division. With at most 15
+// digits the integer numerator and power of ten are exactly representable.
+// The scalar Angle lexer converts the positive literal and applies its sign.
+fn decimal(text: &[u32], latitude: bool) -> Option<f64> {
+    let (negative, digits) = match text.split_first()? {
+        (45, rest) if latitude => (true, rest),
+        (43, rest) => (false, rest),
+        _ => (false, text),
+    };
+    let dot = digits.iter().position(|&word| word == 46)?;
+    let places = digits.len() - dot - 1;
+    if !(1..=3).contains(&dot) || !(1..=12).contains(&places) {
+        return None;
+    }
+    let mut number = 0_u64;
+    for &word in digits[..dot].iter().chain(&digits[dot + 1..]) {
+        let digit = word.wrapping_sub(48);
+        if digit > 9 {
+            return None;
+        }
+        number = number * 10 + u64::from(digit);
+    }
+    let scale = 10_u64.pow(places as u32);
+    if (latitude && number > 90 * scale) || (!latitude && number >= 360 * scale) {
+        return None;
+    }
+    let value = (number as f64) / (scale as f64);
+    Some(if negative { -value } else { value })
+}
+
+fn decimal_pair(padded: &[u32]) -> Option<(f64, f64)> {
+    let end = padded.iter().position(|&c| c == 0).unwrap_or(padded.len());
+    let text = &padded[..end];
+    if padded[end..].iter().any(|&c| c != 0) {
+        return None;
+    }
+    let split = text.iter().position(|&c| c == 32)?;
+    Some((
+        decimal(&text[..split], false)?,
+        decimal(&text[split + 1..], true)?,
+    ))
+}
+
+type DegreeColumns<'py> = (Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>);
+
+/// Parse only whole batches of two fixed-point ICRS degree fields.
+#[pyfunction]
+pub fn skycoord_decimal_degrees<'py>(
+    py: Python<'py>,
+    words: &Bound<'py, PyAny>,
+) -> PyResult<Option<DegreeColumns<'py>>> {
+    let Some((owned, n, width)) = snapshot(words)? else {
+        return Ok(None);
+    };
+    let mut ra = Vec::new();
+    let mut dec = Vec::new();
+    for axis in [&mut ra, &mut dec] {
+        axis.try_reserve_exact(n)
+            .map_err(|_| PyMemoryError::new_err("could not allocate degree columns"))?;
+    }
+    let columns = py.detach(move || {
+        for row in owned.chunks_exact(width) {
+            let (lon, lat) = decimal_pair(row)?;
+            ra.push(lon);
+            dec.push(lat);
+        }
+        Some((ra, dec))
+    });
+    Ok(columns.map(|(x, y)| (x.into_pyarray(py), y.into_pyarray(py))))
+}
+
+#[cfg(test)]
+mod decimal_tests {
+    use super::*;
+    fn parse(s: &str) -> Option<(f64, f64)> {
+        decimal_pair(&s.chars().map(u32::from).collect::<Vec<_>>())
+    }
+    #[test]
+    fn signed_zero_padding_and_extremes() {
+        let (x, y) = parse("+359.999999999999 -00.0\0\0").unwrap();
+        assert_eq!(x, 359.999999999999);
+        assert_eq!(y.to_bits(), (-0.0_f64).to_bits());
+        assert_eq!(parse("0.0 -90.00"), Some((0., -90.)));
+        assert_eq!(parse("001.000000000001 +90.0"), Some((1.000000000001, 90.)));
+    }
+    #[test]
+    fn reject_noncanonical_or_invalid_decimal() {
+        for bad in [
+            "",
+            "1.2",
+            "1 2",
+            "0.0  1.0",
+            "1.0 -90.000000000001",
+            "-0.0 0.0",
+            "360.0 0.0",
+            "1.0 1.0\0x",
+            "1e0 2.0",
+            "1.2 3.4.5",
+            "0000.1 +0.2",
+            "3.1 0.1234567890123",
+            "1.0 −1.0",
+            "2.0 1.０",
+        ] {
+            assert_eq!(parse(bad), None, "{bad:?}");
+        }
     }
 }

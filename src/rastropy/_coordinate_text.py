@@ -18,6 +18,7 @@ from ._config import record_dispatch
 
 _INIT = SkyCoord.__init__
 _NATIVE = getattr(_native, "skycoord_sexagesimal_components", None)
+_DECIMAL = getattr(_native, "skycoord_decimal_degrees", None)
 _PARSE = parsers._parse_one_coord_str
 _PATTERN = parsers.J_PREFIXED_RA_DEC_RE
 _SPLIT = parsers.PLUS_MINUS_RE
@@ -149,11 +150,28 @@ def prepare(data, kw, scope=None):
     if words is None:
         return None
     n = len(data)
-    packed = _NATIVE(words, lon_unit is u.hourangle)
-    if packed is None or not all(angle._components(v, n) for v in packed):
-        return None
+    # A decimal longitude starts with up to three digits and an optional
+    # plus sign. Only dispatch on this hint. Rust checks both complete fields
+    # in every row, including padding, before returning either column.
+    if lon_unit is u.deg and 46 in words[0, :5]:
+        if (
+            type(_DECIMAL) is not types.BuiltinFunctionType
+            or _DECIMAL.__self__ is not _native
+            or _DECIMAL.__name__ != "skycoord_decimal_degrees"
+            or getattr(_native, "skycoord_decimal_degrees", None) is not _DECIMAL
+        ):
+            return None
+        values = _DECIMAL(words)
+        if values is None:
+            return None
+        reason = "ICRS decimal degrees"
+    else:
+        packed = _NATIVE(words, lon_unit is u.hourangle)
+        if packed is None or not all(angle._components(v, n) for v in packed):
+            return None
+        values = tuple(_values(p) for p in packed)
+        reason = "ICRS sexagesimal pairs"
     first, last = _PARSE(data[0]), _PARSE(data[-1])
-    values = tuple(_values(p) for p in packed)
     for j, unit in enumerate((lon_unit, u.deg)):
         # Exercise the real lexer and leave its final input intact. The
         # reference text path performs 3*N+2 more normalizations per axis
@@ -164,7 +182,7 @@ def prepare(data, kw, scope=None):
     if scope is not None:
         scope.counts["coordinate_batches"] += 1
         scope.counts["coordinate_rows"] += n
-    record_dispatch(_OPERATION, "rust", "ICRS sexagesimal pairs")
+    record_dispatch(_OPERATION, "rust", reason)
     return values
 
 

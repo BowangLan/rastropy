@@ -130,6 +130,10 @@ def native_cases():
             [np.arange(256, dtype=np.intp), np.arange(255, -1, -1, dtype=np.intp)],
         ),
         (
+            _native.skycoord_decimal_degrees,
+            [np.full(256, "359.0 -0.25", dtype="U16").view(np.uint32).reshape(256, 16)],
+        ),
+        (
             _native.skycoord_sexagesimal_components,
             [np.full(256, "J235959+002400", dtype="U16").view(np.uint32).reshape(256, 16), True],
         ),

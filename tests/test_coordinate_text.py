@@ -20,6 +20,7 @@ from rastropy.coordinates import SkyCoord as Local
 
 UNITS = (u.hourangle, u.deg)
 ROUTE = ("coordinates.SkyCoord.__init__", "rust", "ICRS sexagesimal pairs")
+DECIMAL = (*ROUTE[:2], "ICRS decimal degrees")
 SAMPLE = [
     "J000000-000000",
     "J235959.99+900000.00",
@@ -86,7 +87,7 @@ def observe(cls, seq, kw):
     return result, [(w.category, str(w.message)) for w in log], cache, saved
 
 
-def compare(data, kw, scoped, expected=True):
+def compare(data, kw, scoped, expected=True, route=ROUTE):
     before = Angle.__new__, SkyCoord.__init__
     truth = observe(SkyCoord, data, kw)
     original = data.copy() if isinstance(data, np.ndarray) else list(data)
@@ -96,7 +97,8 @@ def compare(data, kw, scoped, expected=True):
         if owner is not None:
             assert owner.snapshot()["counts"]["coordinate_batches"] == int(expected)
     assert actual == truth
-    assert calls[ROUTE] == int(expected)
+    assert calls[route] == int(expected)
+    assert calls[DECIMAL if route == ROUTE else ROUTE] == 0
     assert before == (Angle.__new__, SkyCoord.__init__)
     if isinstance(data, np.ndarray):
         np.testing.assert_array_equal(data, original)
@@ -265,3 +267,81 @@ def test_private_bounds_and_all_or_none():
         parse(words[:, ::-1], True)
     with pytest.raises(ValueError):
         parse(words, 1)
+
+
+@pytest.mark.parametrize("scoped", [False, True])
+@pytest.mark.parametrize("unit", ["deg", u.deg, ("deg", "deg"), [u.deg, u.deg]])
+@pytest.mark.parametrize("container", ["list", "tuple", "array"])
+def test_decimal_icrs_signed_zero_and_precision(unit, scoped, container):
+    values = [
+        "+359.999999999999 -0.0",
+        "0.0 -90.000000000000",
+        "000.001 +090.00",
+        "00.000000000001 -00.000000000001",
+        "1.234567890123 0.125",
+        "12.02 -24.2876",
+    ] * 43
+    if container == "tuple":
+        values = tuple(values)
+    if container == "array":
+        values = np.array(values, dtype="U32")
+        values.flags.writeable = False
+    compare(values, {"unit": unit, "frame": ICRS}, scoped, route=DECIMAL)
+
+
+@pytest.mark.parametrize("at", [0, 121, 255])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "1.0 2.0\x00",
+        "12.0 -0.2\x00x",
+        "12.1  1.1",
+        "−0.5 +1.1",
+        "1.0 +90.000000000001",
+        "12.0 -90.1",
+        "360.0 0.0",
+        "-0.2 0.1",
+        "3.0 1.2345678901234",
+        "2.0 nan",
+        "00:10:01 +12:23:34",
+        "2e-3 4.0",
+        "1 2",
+        "12.5 4.4deg",
+    ],
+)
+def test_decimal_whole_batch_delegates(at, bad):
+    values = ["12.0 30.0"] * 256
+    values[at] = bad
+    compare(values, {"unit": "deg"}, at == 121, False, DECIMAL)
+
+
+def test_decimal_units_and_replaced_native(monkeypatch):
+    values = ["12.0 -0.0"] * 256
+    compare(values, {"unit": UNITS}, True, False, DECIMAL)
+    with rastropy.use_backend("astropy"):
+        compare(values, {"unit": "deg"}, False, False, DECIMAL)
+    monkeypatch.setattr(_native, "skycoord_decimal_degrees", lambda *_: pytest.fail("called"))
+    compare(values, {"unit": "deg"}, True, False, DECIMAL)
+
+
+def test_decimal_native_bounds_and_fraction_oracle():
+    parse = _native.skycoord_decimal_degrees
+    rng = np.random.default_rng(3232026)
+    rows = []
+    for places in range(1, 13):
+        for major, f in zip(rng.integers(360, size=1024), rng.integers(10**places, size=1024)):
+            sign = "-" if places < 12 or major < 100 else ""
+            rows.append(f"{major}.{f:0{places}d} {sign}{major % 90}.{f:0{places}d}")
+    assert max(map(len, rows)) == 32
+    words = np.array(rows, dtype="U32").view(np.uint32).reshape(-1, 32)
+    ra, dec = parse(words)
+    truth = np.array([r.split() for r in rows], dtype=float)
+    assert ra.tobytes() == truth[:, 0].tobytes()
+    assert dec.tobytes() == truth[:, 1].tobytes()
+    words.fill(0)
+    assert ra.tobytes() == truth[:, 0].tobytes()
+    assert parse(words) is None
+    assert parse(np.zeros((1_000_001, 1), np.uint32)) is None
+    assert parse(np.zeros((1, 33), np.uint32)) is None
+    with pytest.raises(ValueError):
+        parse(words[::-1])

@@ -233,7 +233,7 @@ class _CompatibleSkyCoordInfo(_SkyCoordInfo):
 class SkyCoord(_SkyCoord):
     """SkyCoord subclass accelerating plain ICRS/Galactic direction catalogs.
 
-    Supports degree columns, direction batches and ICRS sexagesimal text.
+    Supports degree columns, direction batches and ICRS decimal or sexagesimal text.
     Distances, motions, auxiliary frame attributes, masks, other frames and
     custom transform graphs retain the reference transformation methods.
     """
