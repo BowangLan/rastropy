@@ -108,6 +108,7 @@ mod unit_text;
 mod vincenty;
 mod wcs;
 mod wcs_cache;
+mod wcs_components;
 mod wcs_header;
 mod wcs_overlay;
 mod wcs_sample;
@@ -609,6 +610,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(unit_text::unit_candidates, module)?)?;
     module.add_function(wrap_pyfunction!(unit_text::unit_keys_match, module)?)?;
     module.add_function(wrap_pyfunction!(frame_copy::frame_info_copy, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        wcs_components::wcs_components_copy,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(region_copy::region_copy, module)?)?;
     module.add_function(wrap_pyfunction!(metadata_copy::metadata_copy, module)?)?;
     module.add_function(wrap_pyfunction!(

@@ -621,6 +621,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "skycoord_text_rows",  # Exact list or tuple of strings. See test_coordinate_text.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
+        "wcs_components_copy",  # Python cache tuple, memo and type controls only.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "region_copy",  # Python graph and a tuple of types. No array buffer access.
@@ -722,6 +723,14 @@ def test_fits_header_copy_rejects_array_arguments(position):
     args[position] = np.arange(10)[::2]
     with pytest.raises(TypeError):
         _native.fits_header_copy(*args)
+
+
+@pytest.mark.parametrize("position", range(3))
+def test_wcs_components_rejects_arrays(position):
+    args = [(), {}, ()]
+    args[position] = np.arange(10)[::2]
+    with pytest.raises(TypeError):
+        _native.wcs_components_copy(*args)
 
 
 @pytest.mark.parametrize("position", range(5))

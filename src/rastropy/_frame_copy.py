@@ -164,7 +164,7 @@ def _original_wcs_constructor(cls):
     return cls is LocalWCS and cls.__init__ is _header.local_init and _header._INIT is _WCS_INIT
 
 
-def copy_wcs(x, memo, cls):
+def copy_wcs(x, memo, cls, *, components=None):
     """Skip only the temporary blank two-axis WCS which the reference discards."""
     if (
         type(x) is not cls
@@ -224,7 +224,9 @@ def copy_wcs(x, memo, cls):
         (_COPY(x.det2im1, memo), _COPY(x.det2im2, memo)),
     )
     for key, val in state.items():
-        if key == _CACHE and type(val) is tuple and not _owned():
+        if key == _CACHE and type(val) is tuple and components is not None:
+            out.__dict__[key] = components(val, memo)
+        elif key == _CACHE and type(val) is tuple and not _owned():
             out.__dict__[key] = _cached(val, memo)
         else:
             out.__dict__[key] = _COPY(val, memo)
@@ -240,8 +242,8 @@ def inherited_copy(x, memo):
 
 
 @contextmanager
-def scope():
-    """Use exact-class dispatch for bound imports, reverting only owned bindings."""
+def scope(*, components=None):
+    """A WCS-only component copier leaves the global frame registry untouched."""
     global _HOOK
     if (
         threading.current_thread() is not threading.main_thread()
@@ -259,12 +261,13 @@ def scope():
 
     def wcs(x, memo):
         if _ACTIVE.get() is owner and _owned():
-            return copy_wcs(x, memo, WCS)
+            return copy_wcs(x, memo, WCS, components=components)
         return _WCS_COPY(x, memo)
 
+    registrations = _FRAMES if components is None else ()
     token = _ACTIVE.set(owner)
     try:
-        for cls in _FRAMES:
+        for cls in registrations:
             _DISPATCH[cls] = frame
         _HOOK = wcs
         WCS.__deepcopy__ = wcs
@@ -274,7 +277,7 @@ def scope():
         if vars(WCS).get("__deepcopy__") is wcs:
             WCS.__deepcopy__ = _WCS_COPY
         _HOOK = None
-        for cls in _FRAMES:
+        for cls in registrations:
             if _DISPATCH.get(cls) is frame:
                 del _DISPATCH[cls]
         _ACTIVE.reset(token)
