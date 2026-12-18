@@ -39,12 +39,12 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 140
-    assert page.count('<strong data-saved="') == 140 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 143
+    assert page.count('<strong data-saved="') == 143 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 6),
+        ("methods", 9),
         ("files", 4),
         ("projects", 10),
         ("fits", 14),
@@ -60,12 +60,13 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 91
+    assert len(examples) == 94
     assert sum("table[positions]" in call for call in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
     assert sum("accelerate_gammapy_regions()" in call for call in examples) == 1
-    assert page.count(f"{REPORTS}/development338/REPORT.md") == 1
+    assert sum("accelerate_wcs_copies()" in call for call in examples) == 4
+    assert page.count(f"{REPORTS}/development341/REPORT.md") == 4
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -84,7 +85,7 @@ def test_portable_comparisons():
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
     assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 140
+    assert len(reports) == 143
     assert reports.count(f"{REPORTS}/development339/REPORT.md") == 6
     assert reports.count(f"{REPORTS}/development340/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development336/REPORT.md") == 9
@@ -986,3 +987,55 @@ def test_fits_charts_use_the_same_paired_clocks_as_the_archives():
             assert [v for v in labels if v.endswith("×")] == [
                 f"{r['stock'][0]:.2f}×" for r in rows if r["stable"]
             ]
+
+
+def test_wcs_comparison_checks_all_four_arms_and_nested_timings():
+    folder = OUTPUT.parent / "benchmarks" / "development341"
+    page = (folder / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    data = page.split('<script id="measurements" type="application/json">')[1]
+    rows = json.loads(data.split("</script>")[0])
+    measures = []
+    for i in range(8):
+        doc = json.loads((folder / f"slot{i}.json").read_text())
+        visits = {r["role"]: r for r in doc["results"] if r["phase"] == "timed"}
+        arms = []
+        for key in ("stock", "control", "previous", "current"):
+            visit = visits[key]
+            times = [v[0] for v in visit["times"]]
+            slices = [v[0] for v in visit["slices"]]
+            assert len(times) == 109 and len(slices) == 41
+            values = [sum(times), times[72] + times[105], sum(slices)]
+            for n in (256, 2048, 16384):
+                batch = visit["copies"][str(n)]
+                assert batch["hits"] == (n if key == "current" else 0)
+                values.append(batch["times"][0])
+            arms.append(values)
+        measures.append(arms)
+    pairs = np.asarray(measures).transpose(2, 0, 1)
+    assert pairs.shape == (6, 8, 4)
+    draws = np.random.default_rng(3172026).integers(8, size=(10000, 8))
+    for row, clocks in zip(rows, pairs, strict=True):
+        assert row["times"] == list(np.median(clocks, axis=0) / 1e9)
+        for label, a, b in (("control", 0, 1), ("stock", 0, 3), ("extra", 2, 3)):
+            ratios = clocks[:, a] / clocks[:, b]
+            bounds = np.percentile(np.median(ratios[draws], axis=1), [2.5, 97.5])
+            assert row[label] == [np.median(ratios), *bounds]
+        assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
+        for field in ("decision", "incremental"):
+            assert row["stable"] == (row[field] != "Unstable")
+    for name, subset in (("tutorial", rows[:3]), ("copies", rows[3:])):
+        for suffix in ("", "-mobile"):
+            image = ElementTree.parse(folder / f"{name}{suffix}.svg")
+            labels = " ".join(image.getroot().itertext())
+            assert labels.count("Noisy repeat") == sum(not r["stable"] for r in subset)
+            for row in subset:
+                if row["stable"]:
+                    assert f"{row['stock'][0]:.2f}×" in labels
+    home = (OUTPUT.parent.parent / "README.md").read_text()
+    for doc in (home, (folder / "README.md").read_text()):
+        assert "accelerate_wcs_copies()" in doc
+        assert "copies-mobile.svg" in doc
+        for row in rows[3:]:
+            if row["stable"]:
+                assert f"{row['stock'][0]:.2f}×" in doc

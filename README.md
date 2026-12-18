@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 140 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 143 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -178,7 +178,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.47×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.94×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -737,7 +737,57 @@ a Gammapy Crab analysis. Generated names, timestamps and related
 checksums differed. See the [copy contract](docs/metadata-copies.md)
 for the assumptions and the limits of the solver and graph tests.
 
+### How fast is copying a sky projection?
+
+Each batch cycles through the sky projections of four H.E.S.S. observations.
+For **16,384 copies**, Astropy took **1.800 s**, the earlier Rastropy
+frame scope took **1.195 s** and the WCS scope took **0.887 s**.
+The median paired speedup over Astropy was **2.11×** (95% interval 1.97–2.26×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development341/copies-mobile.svg">
+  <img src="docs/benchmarks/development341/copies.svg" alt="Astropy, earlier frame copies and Rastropy WCS copies. 256 copies 2.04×, 2,048 copies 2.07×, 16,384 copies 2.11×.">
+</picture>
+
+**Astropy** builds a blank WCS and copies cached sky coordinates in
+Python. **Prior** uses `accelerate_frame_copies()`. **Rastropy** uses
+[Rust](rust/src/wcs_components.rs) to copy supported coordinate metadata
+and lets Astropy copy the projection. A change to the copy’s reference
+pixel leaves the original intact.
+
+```python
+import rastropy
+
+original = w.deepcopy()
+with rastropy.accelerate_wcs_copies():
+    accelerated = w.deepcopy()
+```
+
+[Try the example](docs/scripts.md#copying-a-sky-projection) ·
+[Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development341/compare.html) · [Review the copy checks](docs/benchmarks/development341/PROOF.md)
+
 ### Where did Gammapy save time?
+
+The full 107-statement tutorial took **110.71 s with Gammapy and Astropy**,
+**11.44 s with the previous scopes** and **11.24 s with WCS copies added**.
+The median paired speedup over stock was **9.94×** (95% interval 9.84–10.01×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development341/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development341/tutorial.svg" alt="Gammapy with Astropy, earlier scopes and Rastropy with WCS copies. Full tutorial 9.94×, Both estimators 15.71×, Energy slices 1.23×.">
+</picture>
+
+The previous scopes already accelerate spectrum fitting, covariance,
+sensitivity and region copies. The red bars add WCS copies.
+Adding the WCS scope gave **1.025×** over the previous configuration
+(95% interval 1.018–1.029×). That falls below the study’s 5% threshold.
+Within the tutorial, the 41 energy selections improved by **1.067×**.
+
+[See all three comparisons](docs/benchmarks/development341/README.md#what-changes-for-a-full-spectrum-analysis)
+or [inspect the paired clocks](docs/benchmarks/development341/REPORT.md).
+
+<details>
+<summary>Earlier measurement of sky region copies</summary>
 
 The [Crab spectrum tutorial](docs/benchmarks/development338/README.md)
 took **103.00 s with Gammapy and Astropy** and **10.73 s with Rastropy**.
@@ -773,6 +823,8 @@ with rastropy.accelerate_gammapy_regions():
 [Compare 4, 16 and 64 spectra](docs/benchmarks/development338/README.md#selecting-27-energy-bins) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development338/compare.html) ·
 [See the parity checks](docs/benchmarks/development338/PROOF.md)
+
+</details>
 
 <details>
 <summary>Earlier measurement of batched WStat</summary>

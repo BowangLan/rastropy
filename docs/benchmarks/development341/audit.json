@@ -1,0 +1,36 @@
+{
+  "copies": 4899,
+  "graph_nodes": 1200681,
+  "memo_entries": 478357,
+  "native": "36ff7e06d8fa26b1459110a8077d4bc0c3d6f0d275553ca6bd973cba59baa059",
+  "observer": "28b258a21bdc824af812ed52ced608a47fdaf0b6cdb6b46111d1dddfac0bf5f3",
+  "projections": 8,
+  "records_sha256": "ffababea2d26cb34df3a061ee9540fc57edd7ee4f0144b045d88bfc030c74f4f",
+  "rust": 4495,
+  "rust_statements": {
+    "25": 1,
+    "33": 1,
+    "36": 125,
+    "43": 48,
+    "57": 8,
+    "71": 2572,
+    "102": 228,
+    "104": 1512
+  },
+  "statements": {
+    "25": 1,
+    "33": 1,
+    "36": 133,
+    "43": 48,
+    "57": 8,
+    "58": 32,
+    "63": 140,
+    "67": 7,
+    "71": 2680,
+    "82": 24,
+    "85": 10,
+    "102": 247,
+    "104": 1568
+  },
+  "warnings_sha256": "3792a80324f1233f7f77149c97cc7f6913a447353ac1e7d04e6447ffad38963c"
+}

@@ -263,6 +263,69 @@ with rastropy.accelerate_time_order():
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
+<details>
+<summary>
+<span class="label"><b>WCS.deepcopy()</b><small class="scope">accelerate_wcs_copies()</small><small>256 copies · 4 projections</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:49.05777%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>29.400 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>14.423 ms</span>
+</span>
+<span class="gain"><strong data-saved="50.9%">2.04×</strong><small><span data-saved="49.8% to 54.0%">1.99–2.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Repeat this call 64 times on four H.E.S.S. counts maps. Astropy copies the sky coordinate metadata in Python. Rust copies the cached components and preserves shared references. Astropy copies the projection. The earlier accelerate_frame_copies() scope took 19.703 ms. Stock repeat interval 1.001× [0.989, 1.011].</p><pre><code>original = [w.deepcopy() for w in systems]
+with rastropy.accelerate_wcs_copies():
+    accelerated = [w.deepcopy() for w in systems]</code></pre>
+<small>Paired speedup 2.035× · 95% interval [1.991, 2.176] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>WCS.deepcopy()</b><small class="scope">accelerate_wcs_copies()</small><small>2,048 copies · 4 projections</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:48.56960%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>229.340 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>111.390 ms</span>
+</span>
+<span class="gain"><strong data-saved="51.7%">2.07×</strong><small><span data-saved="49.4% to 55.5%">1.98–2.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Repeat this call 512 times on four H.E.S.S. counts maps. Astropy copies the sky coordinate metadata in Python. Rust copies the cached components and preserves shared references. Astropy copies the projection. The earlier accelerate_frame_copies() scope took 150.322 ms. Stock repeat interval 0.996× [0.987, 1.023].</p><pre><code>original = [w.deepcopy() for w in systems]
+with rastropy.accelerate_wcs_copies():
+    accelerated = [w.deepcopy() for w in systems]</code></pre>
+<small>Paired speedup 2.071× · 95% interval [1.978, 2.245] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>WCS.deepcopy()</b><small class="scope">accelerate_wcs_copies()</small><small>16,384 copies · 4 projections</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:49.27512%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,799.897 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>886.901 ms</span>
+</span>
+<span class="gain"><strong data-saved="52.5%">2.11×</strong><small><span data-saved="49.3% to 55.7%">1.97–2.26×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Repeat this call 4,096 times on four H.E.S.S. counts maps. Astropy copies the sky coordinate metadata in Python. Rust copies the cached components and preserves shared references. Astropy copies the projection. The earlier accelerate_frame_copies() scope took 1,195.222 ms. Stock repeat interval 1.002× [0.993, 1.023].</p><pre><code>original = [w.deepcopy() for w in systems]
+with rastropy.accelerate_wcs_copies():
+    accelerated = [w.deepcopy() for w in systems]</code></pre>
+<small>Paired speedup 2.107× · 95% interval [1.974, 2.258] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="files">
@@ -394,20 +457,20 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>Gammapy</b><small>Crab gamma-ray spectrum</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:10.42085%"></span></span>
+<span class="line fast"><span style="width:10.15380%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>103.00 s</span>
-<span class="fast"><span class="sr">Rastropy </span>10.73 s</span>
+<span class="stock"><span class="sr">Original </span>110.71 s</span>
+<span class="fast"><span class="sr">Rastropy </span>11.24 s</span>
 </span>
-<span class="gain"><strong data-saved="89.4%">9.47×</strong><small><span data-saved="89.2% to 89.8%">9.22–9.81×</span></small></span>
+<span class="gain"><strong data-saved="89.9%">9.94×</strong><small><span data-saved="89.8% to 90.0%">9.84–10.01×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Gammapy selects the energy bins. Rust copies eligible sky regions. The 41 selections ran 1.13× as fast as stock and 1.53× as fast as the previous Rastropy settings. The full tutorial also accelerates covariance, sensitivity, WStat and spectrum fitting. 8 paired rounds. Original / repeat 0.986× [0.977, 1.001].</p><p>For the energy selection step alone, use the same observations and bounds.</p><pre><code>original = datasets.slice_by_energy(low, high)
-with rastropy.accelerate_gammapy_regions():
+<section><p>The tutorial runs sensitivity, covariance, WStat, spectrum fitting, region copies and WCS copies together. The example shows the two copy scopes during energy selection. 8 paired rounds. Original / repeat 0.996× [0.989, 1.008].</p><p>For the energy selection step alone, use the same observations and bounds.</p><pre><code>original = datasets.slice_by_energy(low, high)
+with rastropy.accelerate_gammapy_regions(), rastropy.accelerate_wcs_copies():
     accelerated = datasets.slice_by_energy(low, high)</code></pre>
-<small>Paired speedup 9.471× · 95% interval [9.220, 9.810] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development338/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<small>Paired speedup 9.944× · 95% interval [9.840, 10.005] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

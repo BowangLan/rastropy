@@ -71,6 +71,7 @@ local import does not bypass the replacement.
 |---|---|---|
 | `grouped.groups.aggregate(np.nanmin)` or `np.nanmax` | [`accelerate_tables(aggregate=True)`](benchmarks/development329/README.md) | Select the brightest or faintest magnitude per source, skipping rejected visits |
 | `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development328/README.md) | Compute pixels and propagate independent standard deviations |
+| `WCS.deepcopy()` | [`accelerate_wcs_copies()`](benchmarks/development341/README.md) | Copy celestial coordinate metadata and preserve shared references |
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
@@ -364,6 +365,14 @@ RSS and paired rendering times. See the [input and epoch limits](benchmarks/deve
 and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
+
+The [WCS copy charts](benchmarks/development341/README.md) time
+`WCS.deepcopy()` in batches of 256, 2,048 and 16,384 requests on four
+H.E.S.S. projections. The [offline comparison](benchmarks/development341/compare.html)
+switches between stock Astropy and the earlier Rastropy copy path.
+Choose **Tutorial** to compare all 107 statements of the Crab spectrum
+analysis. The [copy audit](benchmarks/development341/PROOF.md) checks
+projection values and object sharing separately.
 
 The [energy selection charts](benchmarks/development338/README.md)
 compare the original tutorial, the previous scopes and the addition of

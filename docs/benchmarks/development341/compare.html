@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · WCS copies</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{line-height:1.45;font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. · Copying WCS metadata</b><nav aria-label="Workload"><button aria-pressed="true">Tutorial</button><button aria-pressed="false">WCS.deepcopy()</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Gammapy + Astropy</button><button aria-pressed="false">Previous Rastropy</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy · WCS copies</span></div>
+<section aria-live="polite"></section>
+<pre aria-label="Same call in both implementations"></pre>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      110.7075452935,
+      111.286563154,
+      11.441864337,
+      11.2410247905
+    ],
+    "control": [
+      0.9955988955131024,
+      0.9890550326301711,
+      1.0078657487542144
+    ],
+    "stable": true,
+    "stock": [
+      9.944250726278923,
+      9.839759975833854,
+      10.005261178560417
+    ],
+    "extra": [
+      1.0249378588387912,
+      1.0183489482539272,
+      1.02923283459456
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      102.3176604915,
+      102.818341348,
+      6.773380123,
+      6.5846311015
+    ],
+    "control": [
+      0.995197695544283,
+      0.9891707620315935,
+      1.0079632810777062
+    ],
+    "stable": true,
+    "stock": [
+      15.707969629526405,
+      15.450207964932435,
+      15.902746791032923
+    ],
+    "extra": [
+      1.0383439313030982,
+      1.035391469596961,
+      1.043235879066723
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "times": [
+      1.715930676,
+      1.714047788,
+      1.516677935,
+      1.438926627
+    ],
+    "control": [
+      0.9987781096238355,
+      0.984812897016654,
+      1.008712634948633
+    ],
+    "stable": true,
+    "stock": [
+      1.2311842165619815,
+      1.1555467042893102,
+      1.2576635235034597
+    ],
+    "extra": [
+      1.0670625444799864,
+      1.0462170076674742,
+      1.082179543762168
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.0293997845,
+      0.029253215,
+      0.019702666,
+      0.014422879
+    ],
+    "control": [
+      1.001140986202183,
+      0.9892565338289055,
+      1.0108212084763961
+    ],
+    "stable": true,
+    "stock": [
+      2.035494295147786,
+      1.9910550635372593,
+      2.175798863903116
+    ],
+    "extra": [
+      1.3670586521155395,
+      1.3368293489348673,
+      1.382683490684542
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      0.229340474,
+      0.227019199,
+      0.150321943,
+      0.111389742
+    ],
+    "control": [
+      0.9955093253972365,
+      0.9865363178330623,
+      1.0232716648741826
+    ],
+    "stable": true,
+    "stock": [
+      2.0712248011117174,
+      1.9775113418459307,
+      2.2448886501652163
+    ],
+    "extra": [
+      1.3526256772166043,
+      1.3390174727689108,
+      1.3659407010717972
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.7998965945,
+      1.7884827015,
+      1.1952215805,
+      0.8869011615
+    ],
+    "control": [
+      1.0023359186992309,
+      0.9931163371069371,
+      1.0229680026970223
+    ],
+    "stable": true,
+    "stock": [
+      2.1070243346325714,
+      1.9736015024284725,
+      2.258116492043742
+    ],
+    "extra": [
+      1.3470590365144797,
+      1.3297826455388961,
+      1.3800312701038713
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · 4 observations"],
+  ["Both estimators", "Included in the full tutorial"],
+  ["Energy slices", "41 calls inside the estimators"],
+  ["256 copies", "4 projections × 64 batches"],
+  ["2,048 copies", "4 projections × 512 batches"],
+  ["16,384 copies", "4 projections × 4,096 batches"],
+];
+const views = document.querySelectorAll("nav");
+let scan = true, usePrior = false;
+function show() {
+  const legend = document.querySelector("#second").textContent;
+  const prior = usePrior;
+  const stock = scan ? "Astropy" : "Gammapy + Astropy";
+  views[1].querySelector("button").textContent = stock;
+  const info = scan
+    ? "Astropy copies the coordinate metadata in Python. Rastropy copies eligible cached components in Rust. Previous Rastropy uses frame copies. Each batch reuses four observed projections."
+    : "Previous Rastropy already accelerates spectrum fitting and region copies. The new scope adds WCS copies. Both estimators and their energy slices are part of the full tutorial.";
+  document.querySelector("footer").textContent = info + " Shorter bars are faster. Ratios show paired medians and 95% bootstrap intervals across eight hosts.";
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(Boolean(i) === (j ? prior : scan)));
+  }));
+  const baseline = prior ? "Previous Rastropy" : stock;
+  document.querySelector("#original").textContent = baseline;
+  const code = document.querySelector("pre");
+  code.hidden = !scan;
+  code.textContent = (prior
+    ? "with rastropy.accelerate_frame_copies():\n    previous = w.deepcopy()"
+    : "original = w.deepcopy()") +
+    "\nwith rastropy.accelerate_wcs_copies():\n    accelerated = w.deepcopy()";
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    if ((i >= 3) !== scan) return;
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val < 1 ? (1000*val).toFixed(2) + " ms" : val.toFixed(3) + " s"}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else scan = Boolean(i);
+    show();
+  });
+}));
+show();
+</script></body></html>

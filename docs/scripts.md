@@ -205,6 +205,38 @@ cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
 The [property guide](cosmology.md#lazy-hubble-quantities) describes
 the first-access checks and per-model cache.
 
+## Copying a sky projection
+
+Run the [standalone example](../examples/wcs_copies.py) on CPython 3.12
+with Astropy 7.2.4. It moves the reference pixel of a cutout and checks
+that the original sky position is unchanged.
+
+```sh
+uv run --locked python examples/wcs_copies.py
+uv run --locked python -m rastropy --scope wcs-copies --audit examples/wcs_copies.py
+```
+
+In your own code, start with an ordinary Astropy WCS. A call such as
+`pixel_to_world` populates the coordinate metadata used in this example.
+
+```python
+import rastropy
+
+original = w.deepcopy()
+with rastropy.accelerate_wcs_copies():
+    accelerated = w.deepcopy()
+```
+
+The scope preserves the C projection copy and avoids constructing a
+temporary blank WCS. A `celestial components` entry in the audit means
+Rust copied the cached coordinate metadata. A `direct initialization`
+entry alone means Python handled the remaining fields. SIP and other
+distorted projections use the ordinary Astropy path. For repeated calls,
+put the scope around the loop. Use this scope on its own or alongside
+Gammapy region copies. With `accelerate_frame_copies()` the outermost
+copy scope takes precedence. See [the timing charts](benchmarks/development341/README.md)
+and [the supported domain](benchmarks/development341/PROOF.md).
+
 ## Gammapy spectrum sensitivity
 
 For an existing Gammapy 2.2 analysis with a shared source normalization

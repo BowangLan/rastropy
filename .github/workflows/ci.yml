@@ -183,6 +183,22 @@ jobs:
           for kind in 'scalar fields' 'shallow cards'; do
             grep -Eq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": [1-9]" "$out/audit"
           done
+      - name: Verify WCS copies, the paired Crab tutorial and the complete four-node corpus
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development341
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/wcs_copies.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/graphs.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          out=$(mktemp -d)
+          uv run --locked --no-sync python -B examples/wcs_copies.py > "$out/stock"
+          uv run --locked --no-sync python -B -m rastropy --scope wcs-copies --audit examples/wcs_copies.py > "$out/scoped" 2> "$out/audit"
+          cmp "$out/stock" "$out/scoped"
+          grep -F '"backend": "rust", "reason": "celestial components", "calls": 1' "$out/audit"
       - name: Verify region copies, H.E.S.S. energy slices and sweep controls
         if: matrix.python == '3.12'
         run: |

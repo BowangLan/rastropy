@@ -140,8 +140,18 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [region copy replay](benchmarks/development338/README.md) supplies
+The [WCS copy replay](benchmarks/development341/README.md) supplies
 the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
+The full 107-statement tutorial took **110.71 s with Gammapy and Astropy**,
+**11.44 s with the previous scopes** and **11.24 s with WCS copies added**.
+The median paired speedup over stock was **9.94×** (95% interval 9.84–10.01×).
+Adding the WCS scope gave **1.025×** over the previous configuration
+(95% interval 1.018–1.029×). That falls below the study’s 5% threshold.
+Within the tutorial, the 41 energy selections improved by **1.067×**.
+The three standalone WCS batches carry no additional votes.
+
+In the [earlier region copy replay](benchmarks/development338/README.md),
+the baseline was the batched spectrum configuration.
 Across eight hosts the full tutorial ran 9.471× as fast as stock
 (95% interval 9.220–9.810×). Adding region copies gave 1.040× over
 the previous configuration, below the 5% threshold. The nested energy

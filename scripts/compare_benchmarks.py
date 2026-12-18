@@ -9,6 +9,7 @@ from docs.benchmarks.development334 import confirmation as catalogs
 from docs.benchmarks.development335 import report as names
 from docs.benchmarks.development336 import report as gathers
 from docs.benchmarks.development339 import analysis as fits
+from docs.benchmarks.development341 import analysis as wcs
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -61,10 +62,8 @@ DETAILS = {
         "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
-        "Gammapy selects the energy bins. Rust copies eligible sky regions. The 41 "
-        "selections ran 1.13× as fast as stock and 1.53× as fast as the previous "
-        "Rastropy settings. The full tutorial also accelerates covariance, sensitivity, "
-        "WStat and spectrum fitting."
+        "The tutorial runs sensitivity, covariance, WStat, spectrum fitting, region copies "
+        "and WCS copies together. The example shows the two copy scopes during energy selection."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -459,6 +458,33 @@ def fits_rows():
             yield item(name, detail, m, extra, 339 if table else 340)
 
 
+def wcs_rows():
+    for n, values in wcs.scales():
+        base, _, prior, current = values["times"]
+        ratio, lo, hi = values["stock"]
+        active = values["stable"]
+        result = dict(
+            scope="accelerate_wcs_copies",
+            call="[w.deepcopy() for w in systems]",
+            stock=1000 * base,
+            scoped=1000 * current,
+            low=lo,
+            high=hi,
+            ratio=ratio if active else None,
+            stable=active,
+        )
+        note = (
+            f"<p>Repeat this call {n // 4:,} times on four H.E.S.S. counts maps. "
+            "Astropy copies the sky coordinate metadata in Python. Rust copies the cached "
+            "components and preserves shared references. Astropy copies the projection. "
+            f"The earlier accelerate_frame_copies() scope took {prior * 1000:,.3f} ms. "
+            f"Stock repeat interval {wcs.interval(values['control'])}.</p>"
+        )
+        yield item(
+            "WCS.deepcopy()", f"{n:,} copies · 4 projections", result, note, 341, method=True
+        )
+
+
 def project_rows():
     for m in projects():
         name = m["name"]
@@ -471,7 +497,7 @@ def project_rows():
             extra += (
                 "<p>For the energy selection step alone, use the same observations and bounds.</p>"
                 "<pre><code>original = datasets.slice_by_energy(low, high)\n"
-                "with rastropy.accelerate_gammapy_regions():\n"
+                "with rastropy.accelerate_gammapy_regions(), rastropy.accelerate_wcs_copies():\n"
                 "    accelerated = datasets.slice_by_energy(low, high)</code></pre>"
             )
         yield item(name, m["detail"], m, extra, m["study"])
@@ -638,7 +664,7 @@ def render():
             "methods",
             "Astropy call",
             "The lower bar uses the scope shown under each call. Open a row for Python code.",
-            astropy_rows(True),
+            [*astropy_rows(True), *wcs_rows()],
         ),
         panel(
             "files",
