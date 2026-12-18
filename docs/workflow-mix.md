@@ -898,6 +898,16 @@ projection and sampling alone, the ratio was 1.040× (1.036–1.047),
 below the prespecified 1.05× threshold. This leaves Reproject below
 100×. The Kepler and TESS header cases and footprint export add no votes.
 
+The [one-CPU replay](benchmarks/development311/README.md) samples the same
+eight images directly from retained coordinates on 16 repeated grids.
+The complete guide ran 1.876× as fast as stock (1.870–1.894), with peak
+RSS of 766 MiB versus 631 MiB for stock. Relative to the previous build
+on the same CPU, the last pass improved by 1.157× (1.139–1.190). The
+complete run changed by 1.012× (1.008–1.017), below the 5% threshold.
+All 36 processes matched the recorded products. The earlier parallel
+measurements used different machines and worker settings. Only the full
+guide has project weight, and Reproject still falls short of 100×.
+
 The [first Specutils reference execution](workflow-notes/specutils-exploratory07.md)
 now retains all 24 selected source units, the original cached SDSS input,
 actual Spectrum/model/fitter/Quantity results and two explicitly exploratory

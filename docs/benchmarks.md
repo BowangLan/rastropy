@@ -254,6 +254,13 @@ include wall time, CPU time, storage differences and peak memory.
 
 ## Repeated image grids
 
+The [M17 mosaic charts](benchmarks/development311/README.md) compare
+stock Astropy with Rastropy on a single CPU. The first chart includes
+the initial coordinate transforms. The second isolates the final
+background-matched mosaic, when the coordinates can be reused. The
+[paired measurements](benchmarks/development311/REPORT.md) also show how
+much of the gain comes from sampling the retained coordinates directly.
+
 The [FITS sampling study](benchmarks/development291/README.md)
 uses 2, 4 and 8 observed exposures. The [report](benchmarks/development291/REPORT.md)
 compares new image interpolation with the same optimized mappings

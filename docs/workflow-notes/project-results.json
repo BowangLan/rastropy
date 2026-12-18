@@ -283,9 +283,9 @@
       "engineering_weight": 0.1,
       "population_weight": null,
       "scientific_execution": "26 source units executed with the original eight tiles and two offline SIA selections. Three upstream skips retained. Includes three coadds and PNG, SVG and PDF renders.",
-      "parity": "All 52 visits in the final campaign matched the recorded science products, outputs, render hashes, RNG and service requests. Hidden state and universal equivalence remain open.",
-      "native_dispatch": "80 Rust WCS header preparations, eight parallel projections, sixteen hits on checked mappings and 24 Rust image sampling calls in the complete guide.",
-      "end_to_end_speed": "12 paired rounds. Stock / combined 2.476× (gain). Adding header preparation to mapping and sampling 1.040× (inconclusive). Below 100×.",
+      "parity": "All 36 guide processes matched the recorded arrays, WCS headers, plots, streams, warnings, requests and final random state. Hidden state and universal equivalence remain open.",
+      "native_dispatch": "80 Rust WCS header preparations, eight serial projections and 24 Rust image samples in the eight-tile guide. Sixteen samples used retained coordinate pairs directly.",
+      "end_to_end_speed": "Eight paired rounds on one CPU. Stock / current 1.876× (gain). Previous / current 1.012× (below the 5% threshold). The last pass alone has no project weight.",
       "qualified_100x_vote": false,
       "historical_10": {
         "scientific_execution": "complete_original29_reference_and_three_controlled_roles_with_declared_offline_RNG_and_plot_adaptations",
@@ -613,6 +613,110 @@
               "high": 1.0467631621342324
             },
             "increment": "Inconclusive"
+          }
+        }
+      },
+      "m17_grid": {
+        "timed_commit": "71e2a3508d86d287c6aceca66f92c433c7afdc3c",
+        "hosted_run": 50197935152,
+        "rounds": 8,
+        "logical_cpus": 1,
+        "results": {
+          "medium": {
+            "measurements": "docs/benchmarks/development311/medium.json",
+            "selected_guide": false,
+            "median_seconds": {
+              "stock": 1.1065286115,
+              "control": 1.10638042,
+              "previous": 0.552096334,
+              "current": 0.545247271
+            },
+            "full_ratios": {
+              "control": [
+                0.9964019091268268,
+                0.9703870396524159,
+                1.0178167865009924
+              ],
+              "stock": [
+                2.0313624900004807,
+                1.9851955293572672,
+                2.084569506485352
+              ],
+              "previous": [
+                1.020154545220025,
+                1.0104111442317425,
+                1.0255751491003755
+              ]
+            },
+            "final_pass_stock": [
+              17.304293623386798,
+              16.532784203546147,
+              18.30136231545496
+            ]
+          },
+          "large": {
+            "measurements": "docs/benchmarks/development311/large.json",
+            "selected_guide": false,
+            "median_seconds": {
+              "stock": 2.4979191205,
+              "control": 2.4982683625,
+              "previous": 1.2028434375,
+              "current": 1.186082316
+            },
+            "full_ratios": {
+              "control": [
+                1.0001337134621078,
+                0.9938786994168635,
+                1.0071733761708497
+              ],
+              "stock": [
+                2.108881663906449,
+                2.089443768991247,
+                2.1234314074273843
+              ],
+              "previous": [
+                1.01104487038373,
+                1.0036864566391899,
+                1.0178516781311098
+              ]
+            },
+            "final_pass_stock": [
+              15.329798790278737,
+              14.85197219041241,
+              15.613863510127649
+            ]
+          },
+          "super": {
+            "measurements": "docs/benchmarks/development311/super.json",
+            "selected_guide": true,
+            "median_seconds": {
+              "stock": 10.430206588,
+              "control": 10.411072235,
+              "previous": 5.6347072845,
+              "current": 5.5528994985
+            },
+            "full_ratios": {
+              "control": [
+                1.000082965881973,
+                0.9962023489711529,
+                1.0075297351442274
+              ],
+              "stock": [
+                1.8760714301884267,
+                1.869940799144511,
+                1.894453419305355
+              ],
+              "previous": [
+                1.0119252540794181,
+                1.0075876259904055,
+                1.0170671437698544
+              ]
+            },
+            "final_pass_stock": [
+              13.712018072948545,
+              13.477704160917956,
+              13.912590136204525
+            ]
           }
         }
       }

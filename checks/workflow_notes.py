@@ -31,6 +31,10 @@ def links(tracked):
     n = 0
     paths = [
         *(
+            BENCH / "development311" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development310" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -282,6 +286,7 @@ def reports(tracked):
     check_m17_parallel(tracked, edition, project)
     check_m17_parallel(tracked, edition, project, sampling=True)
     check_m17_headers(tracked, edition["wcs_headers"], project)
+    check_m17_grid(tracked, edition["m17_grid"], project)
     project = next(p for p in projects if p["project"] == "Gammapy")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_crab(tracked, edition["crab_sensitivity"], project, selected)
@@ -1041,6 +1046,72 @@ def check_m17_headers(tracked, edition, project):
             check(data["reference"] == reference, "archived M17 outcome")
             check(rows[0]["current"]["calls"] == {"wcs.init|rust|image": 80}, "WCS dispatch")
             check(info["pair"]["low"] < 100 and not project["qualified_100x_vote"], "WCS vote")
+
+
+def check_m17_grid(tracked, edition, project):
+    """The background-matched coadd is nested inside the complete guide."""
+    from statistics import median
+
+    study = BENCH / "development311"
+    runs = project["m17_grid"]
+    tiers = {"medium": 2, "large": 4, "super": 8}
+    pins = load(study / "pins.json")
+    check(set(tiers) == set(runs["results"]) == set(pins["records"]), "grid tiers")
+    check(runs["hosted_run"] == pins["run"] and runs["timed_commit"] == pins["revision"], "source")
+    check(
+        set(edition) == {t + ".json" for t in tiers} | {"pins.json", "REPORT.md", "boundary.json"},
+        "grid files",
+    )
+    for name, digest in edition.items():
+        path = study / name
+        check(path in tracked and sha(path) == digest, "M17 grid checksum")
+    for t, n in tiers.items():
+        path = study / (t + ".json")
+        result = runs["results"][t]
+        check(ROOT / result["measurements"] == path and pins["records"][t] == sha(path), "grid")
+        doc = load(path)
+        plan = doc["plan"]
+        check(plan["tier"] == t and result["selected_guide"] is (n == 8), "M17 guide")
+        check(plan["host"]["revision"] == pins["revision"], "grid build")
+        check(len(plan["host"]["cpus"]) == runs["logical_cpus"] == 1, "grid CPU count")
+        ref = load(BENCH / f"development290/{t}.json")["reference"]["mosaic"]
+        payload = json.dumps(ref, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
+        check(plan["digest"] == hashlib.sha256(payload).hexdigest(), "grid science")
+        visits = [r["entries"] for r in doc["rounds"]]
+        check(len(visits) - 1 == runs["rounds"] == 8, "grid rounds")
+        for row in visits:
+            check(set(row) == {"stock", "control", "previous", "current"}, "grid roles")
+            for item in row.values():
+                check(item["restored"] and item["digest"] == plan["digest"], "grid observations")
+                check(item["cpus"] == plan["host"]["cpus"], "grid affinity")
+            route = row["current"]["clocks"]["route"]
+            hits = n * (2 if n == 8 else 1)
+            check(route["sampled"] == n + hits and route["projected"] == n, "grid dispatch")
+            check(route["hits"] == row["current"]["status"]["fused"] == hits, "grid reuse")
+            check(route["retained_bytes"] == 0 and route["restored"], "grid exit")
+        if n == 8:
+            check(len(ref["steps"]) == 26 and len(ref["arrays"]) == 6, "M17 guide products")
+            check(["wcs.init", "rust", "image", 80] in visits[0]["current"]["calls"], "headers")
+        rows = visits[1:]
+        times = {arm: [v[arm]["clocks"]["wall"] for v in rows] for arm in rows[0]}
+        check(result["median_seconds"] == {k: median(v) / 1e9 for k, v in times.items()}, "wall")
+        for key, top, bottom in (
+            ("stock", "stock", "current"),
+            ("previous", "previous", "current"),
+            ("control", "stock", "control"),
+        ):
+            mid, low, high = result["full_ratios"][key]
+            nums = [a / b for a, b in zip(times[top], times[bottom], strict=True)]
+            check(low <= mid == median(nums) <= high, "grid paired speed")
+            if key == "control":
+                check(0.95 <= low <= high <= 1.05, "grid repeat")
+        final = [
+            v["stock"]["clocks"]["stages"][-1] / v["current"]["clocks"]["stages"][-1] for v in rows
+        ]
+        check(median(final) == result["final_pass_stock"][0], "grid last pass")
+        check(
+            result["full_ratios"]["stock"][1] < 100 and not project["qualified_100x_vote"], "vote"
+        )
 
 
 def check_specutils(tracked, edition, spec, selected):

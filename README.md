@@ -47,6 +47,7 @@ ECSV ran **19.73×** as fast. Each job below includes local file I/O.
 Each speedup is the median of paired runs after warm-up on one CPU.
 The [benchmark guide](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 links the calls, input sizes, measured revisions and confidence intervals.
+For an image example, [compare the complete mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 
 Rastropy is experimental. **One of the [ten selected project workflows](docs/workflow-mix.md)
 has cleared 100× on one CPU**, a three-lens cosmology notebook. The examples
@@ -209,9 +210,11 @@ includes the input and output files.
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 42 have
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 43 have
 a guarded native path, 42 can use native work for part of the operation,
-and 19 delegate entirely to Astropy. For example, [high-precision Julian
+and 18 delegate entirely to Astropy. These counts describe available paths.
+They do not measure how often a workload uses them.
+For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
 text input and output while retaining Astropy's two-part storage.
 On 829,357 [NANOGrav timestamps](docs/benchmarks/development305/README.md)
@@ -365,8 +368,28 @@ to reuse checked mappings and sample supported FITS image planes in Rust.
 Eligible grids with at least
 262,144 positions can use up to four workers by default.
 Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
-The [M17 sampling study](docs/benchmarks/development291/README.md)
-compares complete mosaics with [coordinate acceleration alone](docs/benchmarks/development290/README.md).
+
+### Where does the time go in an image mosaic?
+
+The [M17 guide](docs/benchmarks/development311/README.md) combines eight
+2MASS exposures into a mosaic of the Omega Nebula. The first row includes
+reading the files, projecting the images and rendering three plots.
+The second row zooms in on the final pass **already included** in the first.
+Rust can read the saved coordinates directly on this pass, while sampling
+the current image pixels.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development311/guide-mobile.svg">
+  <img src="docs/benchmarks/development311/guide.svg" alt="Eight M17 tiles on one CPU. The full guide ran 1.88× as fast as stock Astropy. The final pass with background matching ran 13.71× as fast.">
+</picture>
+
+With header preparation and image sampling enabled on one CPU, peak
+memory rose from **631 to 766 MiB**. The [paired results](docs/benchmarks/development311/REPORT.md)
+also compare the previous Rastropy build. Reading saved coordinates
+directly sped up the final pass by 1.16×. Its effect on the full guide
+fell below the 5% threshold for a gain.
+
+### More benchmarks and parity checks
 
 For repeated image grids, [`rastropy.reuse_pixel_mappings()`](docs/wcs-reuse.md)
 retains Astropy's pixel coordinates in Rust. Use `--scope reproject`

@@ -79,7 +79,7 @@ def measurements(study, case):
     )
 
 
-def chart(title, rows, mobile):
+def chart(title, rows, mobile, *, seconds_at_ms=10000):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     height = 53 + step * len(rows)
     edge = width - margin
@@ -139,7 +139,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
                 f'height="13" class="{key}"/>'
             )
             # Use the same unit on both sides, including sub-millisecond calls.
-            time = f"{m[key] / 1000:.3f} s" if longest >= 10000 else f"{m[key]:,.3f} ms"
+            time = f"{m[key] / 1000:.3f} s" if longest >= seconds_at_ms else f"{m[key]:,.3f} ms"
             label(edge if mobile else 763, y + 12, time, 14 if mobile else 17, end=True)
         svg.append("</g>")
     return "\n".join([*svg, "</svg>", ""])

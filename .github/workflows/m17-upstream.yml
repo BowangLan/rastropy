@@ -1,0 +1,50 @@
+name: Compare installed Astropy and Reproject tests on M17 builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/m17-upstream.yml']
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build locked release and consumer
+        run: |
+          uv sync --locked --python 3.12.16 --config-settings-package 'rastropy:maturin.build-args=--profile release --locked'
+          uv sync --locked --project docs/benchmarks/development269/consumer --python "$PWD/.venv/bin/python"
+      - name: Compare outcomes and warnings in two fresh processes
+        run: |
+          set -euo pipefail
+          study=docs/benchmarks/development311
+          consumer=docs/benchmarks/development269/consumer
+          out="$RUNNER_TEMP/m17-installed"
+          export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          mkdir "$out"
+          pids=()
+          for mode in stock current
+          do
+            (
+              export MPLCONFIGDIR="$RUNNER_TEMP/mpl-$mode" XDG_CACHE_HOME="$RUNNER_TEMP/cache-$mode"
+              export HYPOTHESIS_STORAGE_DIRECTORY="$RUNNER_TEMP/hypothesis-$mode" UV_CACHE_DIR="$HOME/.cache/uv"
+              uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 --with hypothesis==6.170.29 python -B "$study/upstream.py" "$mode" "$out"
+            ) &
+            pids+=("$!")
+          done
+          wait "${pids[0]}"
+          wait "${pids[1]}"
+          uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 --with hypothesis==6.170.29 python -B "$study/upstream.py" compare "$out" | tee "$out/observed.json"
+          sha256sum "$out/observed.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m17-installed
+          path: ${{ runner.temp }}/m17-installed

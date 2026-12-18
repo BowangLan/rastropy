@@ -31,6 +31,17 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Check repeated M17 grids, paired controls and both charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development311
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short

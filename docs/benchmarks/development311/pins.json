@@ -1,0 +1,37 @@
+{
+  "records": {
+    "large": "f3b37ad62adfa9625a0204c92d0f064c1103fcbd0d0107f97095b211c02b1392",
+    "medium": "0784866c2f48efab714aa9d92bfe88f535a173e9b004a85c927a254b0bf46440",
+    "super": "27573b025fbc95221f0eef4a720f98a3a6d4a269a8080e5779f26ba921e28736"
+  },
+  "revision": "71e2a3508d86d287c6aceca66f92c433c7afdc3c",
+  "run": 50197935152,
+  "sources": {
+    ".github/workflows/m17-grid.yml": "291f7316963d4370c138eabc6dcaddfacde1715ebc4e82d72671019ec7643801",
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "benchmarks/m17.py": "119b076dec83341e1e9a01586bfda279aa5f31f4fa4294db6c50694b764661b7",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development269/consumer/pyproject.toml": "0346055b1344a5cf623be33bd3b230661911ab25e0b26643c8358359319028b8",
+    "docs/benchmarks/development269/consumer/uv.lock": "f4b859f71c55d4daa2648fecbb988c129ec7316b34008937261e5d9269e2184d",
+    "docs/benchmarks/development269/inputs.json": "67a9c1190554a4848d82b926ef2906f4edc21c22c4ef8eb345da8a47ecd36fbd",
+    "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "docs/benchmarks/development285/run.py": "60e3e5a9d70906f48a53d6358715750ba64479c61641de9d7cbd8d5b394f7cd7",
+    "docs/benchmarks/development286/run.py": "5406614d4504dc6220a8afcbcebb47cb3e968000124ac0657e344dc7c1f76861",
+    "docs/benchmarks/development290/run.py": "4e4b90346fb988f73ee64cf8a0fba7e4ec461b99a11b803f81340c0c6722a747",
+    "docs/benchmarks/development291/observe.py": "32459e9728f1d1017a5b555e2afefd2cb574c86061a93fc63cbba8af36048655",
+    "docs/benchmarks/development311/METHOD.md": "94c396ce7a259db5d3515fd0b57b9a0ed29bccda069aa11fa458e8e5e218a2b3",
+    "docs/benchmarks/development311/measure.sh": "4a7505087a2dc766bc39e54c9d22d11bbad383d9ed664547a5577a6db5060e4c",
+    "docs/benchmarks/development311/run.py": "8a2115344530b633f4d97cb654360f0cb744a7f1cfeb25152eb450dd58d50a6e",
+    "docs/benchmarks/development311/worker.py": "62f2777b6720f25b0f8b18f7e99a77496de514ba60e81b29c9a9101eb8a94f7f",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/wcs_cache.rs": "af2f7a43cbf2370866f059e82aa69c46419cdb63cc2c4d4444f674b2c5b10a2d",
+    "rust/src/wcs_sample.rs": "f7c16259a23fd1286aaa3d467fd5406665fd1c23040abc0d5c76812c1e215e2f",
+    "src/rastropy/wcs/_grid.py": "ef3e9057e3839816d2ae0d750c4452736957c012facd130f4bc206fa5902bd05",
+    "src/rastropy/wcs/_header.py": "16355b0aeac5789199b753b186cad9e4584b26aec300fc7c43187ed1a8d30344",
+    "src/rastropy/wcs/_mapping.py": "f06912da87ae371628809ad198cfd2de8d9f911c68aa40a32729887185b68f0f",
+    "src/rastropy/wcs/_reuse.py": "786b85bdd4fbee536a68650c1d2eede0d263533c9762c772b99e48652dff3b88",
+    "src/rastropy/wcs/_sample.py": "490f9bb7eac8630c11c71916a0cebe12eba5607f5895777762edec16fa2a7631",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}

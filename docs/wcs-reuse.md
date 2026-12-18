@@ -100,7 +100,7 @@ from reproject import reproject_interp
 with rastropy.accelerate_pixel_mappings(reproject=True, max_bytes=256 * 2**20) as run:
     flux, coverage = reproject_interp(hdu, target, shape_out=shape, order="bilinear")
     nearest, footprint = reproject_interp(hdu, target, shape_out=shape, order="nearest-neighbor")
-print(run.sampled, run.sample_fallbacks, run.hits)
+print(run.sampled, run.sample_fallbacks, run.hits, run.grid_samples)
 ```
 
 `sampled` counts image planes successfully processed in Rust.
@@ -111,6 +111,17 @@ Higher interpolation orders, unsupported arrays and invalid coordinates
 use the reference sampler. Set `interpolate=False` to keep the original
 sampler for every plane. Both `reuse_pixel_mappings` and the direct
 `pixel_to_pixel` import leave image sampling alone.
+
+With positive `max_bytes`, a repeated full output grid can skip building
+the mesh and copying the coordinates into a second array. Rust checks
+every input coordinate before marking the original mapping as a regular
+grid. On a matching call it reads those coordinates and samples the
+current image directly. `grid_samples` counts these calls. Each also
+counts as one hit and one sampled plane. Changing the image, overwriting
+the first result or switching between the two supported orders does
+not invalidate a mapping. Changing the WCS or output shape can.
+See the [admission rules](benchmarks/development311/PROOF.md) and
+[timings for repeated M17 grids](benchmarks/development311/README.md).
 
 The kernel accepts ordinary contiguous 2D float32 and float64 images
 in either byte order and 4,096 to 16,777,216 output positions. FITS
