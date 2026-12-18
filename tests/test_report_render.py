@@ -123,12 +123,18 @@ const document = {
 };
 const context = {document};
 vm.createContext(context);
-vm.runInContext(source, context);
+// Keep the ten-second execution limit for the entire script and all
+// redraws, independent of cold Node startup on shared CI runners.
+const budget = 10000;
+const start = performance.now();
+vm.runInContext(source, context, {timeout:budget});
 const result = {options: document.querySelector('#tier').children
  .map(o=>[o.value,o.textContent]), views:{}};
 for (const option of document.querySelector('#tier').children) {
  document.querySelector('#tier').value=option.value;
- context.draw();
+ const remaining = Math.ceil(budget - (performance.now() - start));
+ if(remaining <= 0) throw new Error("Report rendering exceeded its time budget");
+ vm.runInContext("draw()", context, {timeout:remaining});
  result.views[option.value] = {
   description:document.querySelector('#description').textContent,
   provenance:document.querySelector('#provenance').innerHTML,
@@ -141,7 +147,7 @@ for (const option of document.querySelector('#tier').children) {
 process.stdout.write(JSON.stringify(result));
 """
     output = subprocess.run(
-        [NODE, "-e", script, str(report)], check=True, capture_output=True, text=True, timeout=10
+        [NODE, "-e", script, str(report)], check=True, capture_output=True, text=True, timeout=45
     )
     return json.loads(output.stdout)
 
