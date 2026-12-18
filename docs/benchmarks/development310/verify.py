@@ -7,7 +7,10 @@ import re
 import subprocess
 from collections import Counter
 from copy import deepcopy
-from itertools import pairwise, permutations
+from fractions import Fraction
+from itertools import combinations_with_replacement, pairwise, permutations
+from math import factorial, prod
+from statistics import median
 
 from analysis import summary
 from run import (
@@ -196,6 +199,44 @@ def negatives(data, *args):
     return len(corruptions)
 
 
+def check_bootstrap(data):
+    """Cross-check the archived Monte Carlo estimates with exact resampling weights."""
+    rounds = data["rounds"][1:]
+    require(len(rounds) == 8, "bootstrap sample size")
+    # Each sorted draw represents 8! / product(multiplicity!) ordered draws.
+    # Only the two middle ranks contribute to the median of eight observations.
+    mass = Counter()
+    for ranks in combinations_with_replacement(range(8), 8):
+        multiplicities = Counter(ranks).values()
+        mass[ranks[3:5]] += factorial(8) // prod(factorial(m) for m in multiplicities)
+    require(sum(mass.values()) == 8**8, "bootstrap mass")
+
+    def exact(case, top, bottom):
+        def clock(r, key):
+            return r["entries"][key]["series"][case]["wall_ns"]
+
+        x = sorted(Fraction(clock(r, top), clock(r, bottom)) for r in rounds)
+        distribution = sorted(((x[i] + x[j]) / 2, n) for (i, j), n in mass.items())
+
+        def quantile(numerator):
+            count = 0
+            for value, weight in distribution:
+                count += weight
+                if 40 * count >= numerator * 8**8:
+                    return value
+            raise ValueError("missing bootstrap quantile")
+
+        return median(x), quantile(1), quantile(39)
+
+    pairs = (("stock", "control"), ("stock", "current"), ("previous", "current"))
+    for case, row in zip(CASES, summary(data), strict=True):
+        for pair, estimate in zip(pairs, row["ratios"], strict=True):
+            truth = exact(case, *pair)
+            # Agreement at report precision is specific to these two archives.
+            for target, observed in zip(truth, estimate, strict=True):
+                require(f"{float(target):.3f}" == f"{observed:.3f}", f"{case} {pair} bootstrap")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--git", action="store_true", help="also inspect both measured commits")
@@ -220,6 +261,7 @@ def main():
                 require(tracked[file] == checksum, "measuring code changed " + file)
         params = revision, hashes, archive["series"]["gallery"]
         audit(data, *params)
+        check_bootstrap(data)
         baseline = data["rounds"][0]["entries"]["stock"]["series"]
         comparisons.append((data["plan"]["grids"], {k: v["arrays"] for k, v in baseline.items()}))
         warning_count = 7 if name == "initial.json" else 1

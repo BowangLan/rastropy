@@ -90,6 +90,14 @@ verifier checks 36 processes and 144 observations per archive, exercises
 21 deliberate corruptions and tests suppression of both performance
 judgments when the stock repeat is unstable.
 
+As an independent check on the 10,000-draw estimates, the verifier
+counts all 16,777,216 ordered bootstrap resamples of eight rounds.
+It groups them into 6,435 sorted draws and weights each by its number
+of permutations. Using exact ratios of the integer clocks, it recovers
+all 24 paired medians and their percentile limits to the three decimals
+in the report. This checks the calculation for the measured rounds.
+It cannot establish how well eight rounds represent other machines.
+
 For new timings on Linux x86-64, use the measured source in a fresh
 worktree. The [driver](measure.sh) needs network access for the pinned
 public example, data and packages. It builds both release wheels and
