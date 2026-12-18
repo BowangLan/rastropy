@@ -135,3 +135,41 @@ def test_type_errors_cleanup_and_exit():
             Fit().stat_profile(ds, est.parameter)
             assert not log
     assert Datasets.stat_sum is original
+
+
+@pytest.mark.parametrize("initial", [0, 1, 9])
+def test_integer_parent_covariance_and_borrowed_references(initial):
+    def scan(enabled):
+        est, ds = example(9, 4)
+        sky = ds[0]._models[0]
+        p = est.parameter
+        p.error = 0.0
+        p.scan_values = np.linspace(0.45, 1.85, 25)
+        parent = np.array([[initial]], dtype=np.int64)
+        ds._covariance = Covariance(Parameters([p]))
+        ds._covariance.data = parent
+        ds.models
+        old = [m._covariance.data for m in (sky, sky.spectral_model)]
+        p.error = 0.35
+        with (
+            rt.capture_dispatch() as calls,
+            rt.accelerate_gammapy_covariance(shared_model=True) if enabled else nullcontext(),
+            rt.accelerate_gammapy_fits(batch=True) if enabled else nullcontext(),
+        ):
+            view = ds.models
+            assert view._covariance.data is parent
+            result = Fit().stat_profile(ds, p)
+        new = [m._covariance.data for m in (sky, sky.spectral_model)]
+        assert parent.dtype == np.int64
+        assert all(m.dtype == np.float64 and m.flags.owndata for m in new)
+        assert not any(np.shares_memory(a, b) for a in old + [parent] for b in new)
+        assert not np.shares_memory(*new)
+        assert calls[FAST] == (24 if enabled and initial == 0 else 0)
+        return (
+            array(result["stat_scan"]),
+            array(view._covariance._variance),
+            [array(m) for m in [*old, *new, parent]],
+            state(est, ds),
+        )
+
+    assert scan(False) == scan(True)

@@ -66,7 +66,7 @@ def _eligible(ds, p):
 def _syncable(ds, sky, p):
     if ds._covariance is None:
         return True
-    parent = models._scalar(ds._covariance, p)
+    parent = models._scalar(ds._covariance, p, parent=True)
     first = models._scalar(sky._covariance, p)
     second = models._scalar(sky.spectral_model._covariance, p)
     return (

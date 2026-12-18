@@ -37,7 +37,7 @@ _BINDINGS = tuple(
 _STACK = vars(Parameters)["from_stack"]
 
 
-def _scalar(cov, parameter):
+def _scalar(cov, parameter, *, parent=False):
     if type(cov) is not Covariance:
         return None
     pars = blocks._parameters(vars(cov).get("parameters"))
@@ -48,13 +48,17 @@ def _scalar(cov, parameter):
     if (
         type(a) is np.ndarray
         and a.shape == (1, 1)
-        and a.dtype is blocks._DTYPE
         and a.flags.owndata
         and a.flags.aligned
         and a.flags.writeable
-        and abs(float(a[0, 0])) <= 1e200
     ):
-        return a
+        if a.dtype is blocks._DTYPE and abs(float(a[0, 0])) <= 1e200:
+            return a
+        # A new ScaleSpectralModel starts with error=0 (an integer).
+        # Its parent retains that dtype even after the first lookup has
+        # converted both children to double via Covariance(data=...).
+        if parent and a.dtype == np.dtype("int64") and a[0, 0] == 0:
+            return a
     return None
 
 
@@ -91,7 +95,7 @@ def _lookup(ds):
         or "_set_quantity_str_float" in vars(p)
     ):
         return None
-    parent = _scalar(ds._covariance, p)
+    parent = _scalar(ds._covariance, p, parent=True)
     first = _scalar(sky._covariance, p)
     second = _scalar(spectral._covariance, p)
     if (
@@ -109,11 +113,12 @@ def _lookup(ds):
     result = DatasetModels([sky])
     result._covariance = Covariance(Parameters([p]))
     result._covariance.data = parent
-    new_sky = blocks._EXTRACT(parent, [0])
-    new_spectral = blocks._EXTRACT(parent, [0])
+    values = parent if parent.dtype is blocks._DTYPE else parent.astype(np.float64)
+    new_sky = blocks._EXTRACT(values, [0])
+    new_spectral = blocks._EXTRACT(values, [0])
     if new_sky is None or new_spectral is None:
         return None
-    error = np.sqrt(parent[0, 0])
+    error = np.sqrt(values[0, 0])
     # The getter synchronizes old arrays with the incoming error *before*
     # it replaces them. References held across the lookup observe this.
     variance = result._covariance._variance[0]
