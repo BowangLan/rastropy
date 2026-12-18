@@ -4,6 +4,9 @@ use numpy::{IntoPyArray, PyReadonlyArray1};
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
 
+#[cfg(target_arch = "x86_64")]
+mod short;
+
 #[derive(Default)]
 struct Peak {
     score: f64,
@@ -661,16 +664,34 @@ fn search<const LIKELIHOOD: bool>(
                     // SAFETY: AVX2 detected. Sparse periods always allocate ids.
                     unsafe { fold(t, p, step, &mut ids) };
                 }
-                events.build(&ids, &weighted, wrap, oversample)?;
                 if widths.iter().any(|&width| width == 0 || width >= count) {
                     return None;
                 }
-                let pairs = if ordered && !zero_flux {
-                    events.pairs::<LIKELIHOOD>(&grid, &widths)
+                let ordered_pairs = ordered && !zero_flux;
+                #[cfg(target_arch = "x86_64")]
+                let batch = if vector && ordered_pairs && t.len() <= short::LIMIT {
+                    // SAFETY: AVX2 detected. Valid, sorted widths and nonoverlapping padding.
+                    unsafe {
+                        short::screen::<LIKELIHOOD>(
+                            &ids, &weighted, wrap, oversample, &grid, &widths,
+                        )
+                    }
                 } else {
                     None
                 };
-                if let Some(best) = pairs {
+                #[cfg(not(target_arch = "x86_64"))]
+                let batch = None;
+                let selected = if batch.is_some() {
+                    batch
+                } else {
+                    events.build(&ids, &weighted, wrap, oversample)?;
+                    if ordered_pairs {
+                        events.pairs::<LIKELIHOOD>(&grid, &widths)
+                    } else {
+                        None
+                    }
+                };
+                if let Some(best) = selected {
                     peak = best;
                 } else {
                     for &width in &widths {
@@ -1021,7 +1042,7 @@ mod tests {
             total_flux: total.flux,
             total_weight: total.weight,
         };
-        let state = |p: Peak| {
+        let state = |p: &Peak| {
             (
                 p.found,
                 p.start,
@@ -1036,7 +1057,7 @@ mod tests {
                 grid.consider::<LIKELIHOOD>(i, width, &mut reference);
             }
             events.scan::<LIKELIHOOD>(&grid, width, &mut actual);
-            assert_eq!(state(reference), state(actual));
+            assert_eq!(state(&reference), state(&actual));
         }
         for start in 1..count {
             let mut widths: Vec<_> = (start..count).step_by(2).collect();
@@ -1047,8 +1068,16 @@ mod tests {
                     grid.consider::<LIKELIHOOD>(i, width, &mut reference);
                 }
             }
+            #[cfg(target_arch = "x86_64")]
+            if is_x86_feature_detected!("avx2") {
+                // SAFETY: AVX2 detected. Enumerate every four-row placement.
+                let batch = unsafe {
+                    short::screen::<LIKELIHOOD>(ids, weighted, wrap, pad, &grid, &widths)
+                };
+                assert_eq!(state(&reference), state(&batch.unwrap()));
+            }
             if let Some(best) = events.pairs::<LIKELIHOOD>(&grid, &widths) {
-                assert_eq!(state(reference), state(best));
+                assert_eq!(state(&reference), state(&best));
             }
         }
     }
