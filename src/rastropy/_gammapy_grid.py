@@ -49,27 +49,34 @@ def _standard():
 
 def statistics(plan, values):
     template, background, anchors, inputs, zero = plan
-    blocks = _GRID(template, background, anchors, values)
-    if blocks is None:
-        return None
     n = len(values)
-    planes = blocks.reshape(n, 2, len(inputs), *zero.shape)
-    off, alpha, masks = zip(*inputs, strict=True)
-    # Convert separately, as in wstat, before mixing integer or endian dtypes.
-    off = np.stack(off, dtype=np.float64)
-    alpha = np.stack(alpha)
-    totals = []
-    for signal in (planes[:, 0], zero):
-        terms = sensitivity.stats.wstat(planes[:, 1], off, alpha, signal)
-        np.nan_to_num(terms, copy=False)
-        total = np.zeros(n)
-        for i, mask in enumerate(masks):
-            # Boolean indexing can put the trial dimension last in memory.
-            # A strided reduction need not use NumPy's pairwise sum.
-            selected = np.ascontiguousarray(terms[:, i][:, mask])
-            total += np.sum(selected, axis=1)
-        totals.append(total + 0.0)
-    return totals[1] - totals[0]
+    width = zero.size
+    if not 1 <= n <= 101 or not 1 <= width <= 1024 or not 1 <= len(inputs) <= 1024:
+        return None
+    # Keep whole spectra together. Accumulate individual observations,
+    # never a partial sum over a block, to retain the left-to-right order.
+    step = (1 << 18) // (n * width)
+    totals = [np.zeros(n), np.zeros(n)]
+    for lo in range(0, len(inputs), step):
+        hi = min(lo + step, len(inputs))
+        flat = slice(lo * width, hi * width)
+        blocks = _GRID(template[flat], background[flat], anchors[lo:hi], values)
+        if blocks is None:
+            return None
+        planes = blocks.reshape(n, 2, hi - lo, *zero.shape)
+        off, alpha, masks = zip(*inputs[lo:hi], strict=True)
+        # Convert separately, as in wstat, before mixing integer or endian dtypes.
+        off = np.stack(off, dtype=np.float64)
+        alpha = np.stack(alpha)
+        for total, signal in zip(totals, (planes[:, 0], zero), strict=True):
+            terms = sensitivity.stats.wstat(planes[:, 1], off, alpha, signal)
+            np.nan_to_num(terms, copy=False)
+            for i, mask in enumerate(masks):
+                # Boolean indexing can put the trial dimension last in memory.
+                # A strided reduction need not use NumPy's pairwise sum.
+                selected = np.ascontiguousarray(terms[:, i][:, mask])
+                total += np.sum(selected, axis=1)
+    return (totals[1] + 0.0) - (totals[0] + 0.0)
 
 
 def prepare(plan, values, value, expected):

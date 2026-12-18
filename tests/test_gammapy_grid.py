@@ -176,3 +176,41 @@ def test_no_stale_inputs_or_cross_search_reuse():
             with rt.use_backend("astropy"), rt.capture_dispatch() as control:
                 assert array(e.run(d)) == array(current)
                 assert not control
+
+
+def test_block_boundary_preserves_sum_and_discards_failed_tail(monkeypatch):
+    # 101 trials at width 129 fit exactly 20 complete spectra per call.
+    rng = np.random.default_rng(3222026)
+    rows, width = 41, 129
+    shape = (width, 1, 1)
+    x = np.linspace(1.01, 2, 101)
+    off = rng.integers(0, 100, size=(rows, *shape)).astype(">i4")
+    alpha = np.linspace(0.01, 0.8, rows * width).reshape(rows, *shape)
+    mask = rng.random(off.shape) > 0.25
+    mask[20] = False
+    template = rng.uniform(size=rows * width)
+    background = (off * alpha).ravel()
+    anchors = np.ones(rows)
+    plan = (
+        template,
+        background,
+        anchors,
+        list(zip(off, alpha, mask, strict=True)),
+        np.zeros(shape),
+    )
+    kernel = grid._GRID
+    sizes = []
+
+    def observe(t, b, a, v):
+        sizes.append((len(a), len(t) * len(v)))
+        return kernel(t, b, a, v)
+
+    monkeypatch.setattr(grid, "_GRID", observe)
+    expected = np.array([a._statistic(plan, float(v)) for v in x])
+    assert array(grid.statistics(plan, x)) == array(expected)
+    assert sizes == [(20, 260580), (20, 260580), (1, 13029)]
+    sizes.clear()
+    anchors[-1] = x[-1]
+    assert grid.statistics(plan, x) is None
+    assert len(sizes) == 3
+    assert not np.shares_memory(template, expected)
