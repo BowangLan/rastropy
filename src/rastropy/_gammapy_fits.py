@@ -22,6 +22,7 @@ from . import _gammapy_sensitivity as sensitivity
 from . import _native
 from ._config import acceleration_enabled, record_dispatch
 
+_RUN = Fit.run
 _W = stats.WStatFitStatistic
 _SUM = vars(_W)["stat_sum_dataset"]
 _ORIGINAL = {name: getattr(Fit, name) for name in ("optimize", "confidence", "stat_profile")}
@@ -40,7 +41,6 @@ _SLOTS = tuple(
         (_W, "stat_array_dataset"),
         (MapEvaluator, "parameters_changed"),
         (MapEvaluator, "_compute_npred"),
-        (Fit, "run"),
         (fit.Registry, "get"),
     )
 )
@@ -252,11 +252,14 @@ def _admit(name, args, kwargs):
 
 
 @contextmanager
-def scope():
+def scope(*, flux_points=False):
+    if type(flux_points) is not bool:
+        raise TypeError("flux_points must be a bool")
     if (
         _ACTIVE.get() is not None
         or threading.current_thread() is not threading.main_thread()
         or not acceleration_enabled()
+        or Fit.run is not _RUN
         or vars(_W).get("stat_sum_dataset") is not _SUM
         or any(vars(Fit).get(k) is not v for k, v in _ORIGINAL.items())
         or not _profile()
@@ -272,6 +275,7 @@ def scope():
             and acceleration_enabled()
             and sys.gettrace() is None
             and sys.getprofile() is None
+            and Fit.run is wrappers.get("run", _RUN)
             and vars(_W).get("stat_sum_dataset") is calculate
             and getattr(_native, "wstat_profile", None) is _KERNEL
             and all(vars(Fit).get(k) is v for k, v in wrappers.items())
@@ -325,6 +329,21 @@ def scope():
         return result
 
     wrappers = {k: protect(k, v) for k, v in _ORIGINAL.items()}
+    originals = _ORIGINAL.copy()
+    if flux_points:
+        from . import _gammapy_flux as flux
+
+        if flux.available():
+
+            @wraps(_RUN)
+            def run(*args, **kwargs):
+                if active() and _TRIALS.get() is None:
+                    with flux.trials(active, args, kwargs):
+                        return _RUN(*args, **kwargs)
+                return _RUN(*args, **kwargs)
+
+            originals["run"] = _RUN
+            wrappers["run"] = run
     token = _ACTIVE.set(owner)
     try:
         for name, method in wrappers.items():
@@ -335,6 +354,6 @@ def scope():
         _ACTIVE.reset(token)
         for name, method in wrappers.items():
             if vars(Fit).get(name) is method:
-                setattr(Fit, name, _ORIGINAL[name])
+                setattr(Fit, name, originals[name])
         if vars(_W).get("stat_sum_dataset") is calculate:
             _W.stat_sum_dataset = _SUM

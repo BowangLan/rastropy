@@ -52,6 +52,7 @@ mod fits_image;
 mod fits_text;
 mod fixed_width;
 mod flat_mask;
+mod flux_stat;
 mod frame_copy;
 mod fused_stack;
 mod gammapy_covariance;
@@ -613,6 +614,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(asimov::asimov_grid, module)?)?;
     module.add_function(wrap_pyfunction!(wcs_overlay::overlay_radians, module)?)?;
     module.add_function(wrap_pyfunction!(wcs_overlay::overlay_angles, module)?)?;
+    module.add_function(wrap_pyfunction!(flux_stat::flux_statistics, module)?)?;
     module.add_function(wrap_pyfunction!(wstat::wstat_profile, module)?)?;
     module.add_function(wrap_pyfunction!(
         gammapy_covariance::covariance_update,
