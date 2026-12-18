@@ -26,6 +26,8 @@ type OwnedInputs<T> = (Vec<T>, Vec<isize>);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Operation {
+    Min,
+    Max,
     Mean,
     Median,
     Variance,
@@ -37,6 +39,8 @@ impl TryFrom<&str> for Operation {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         match value {
+            "nanmin" => Ok(Self::Min),
+            "nanmax" => Ok(Self::Max),
             "nanmean" => Ok(Self::Mean),
             "nanmedian" => Ok(Self::Median),
             "nanvar" => Ok(Self::Variance),
@@ -89,7 +93,8 @@ fn valid_starts(n: usize, starts: &[isize]) -> bool {
     true
 }
 
-trait Kernel: Copy {
+trait Kernel: Copy + PartialOrd {
+    fn same_bits(self, other: Self) -> bool;
     fn supported(self) -> bool;
     fn is_nan(self) -> bool;
     fn zero() -> Self;
@@ -106,6 +111,10 @@ fn normal_or_zero_f64(value: f64) -> bool {
 }
 
 impl Kernel for f64 {
+    fn same_bits(self, other: Self) -> bool {
+        self.to_bits() == other.to_bits()
+    }
+
     fn supported(self) -> bool {
         let bits = self.to_bits() & 0x7fff_ffff_ffff_ffff;
         if bits >> 52 == 0x7ff {
@@ -153,6 +162,10 @@ impl Kernel for f64 {
 }
 
 impl Kernel for f32 {
+    fn same_bits(self, other: Self) -> bool {
+        self.to_bits() == other.to_bits()
+    }
+
     fn supported(self) -> bool {
         let bits = self.to_bits() & 0x7fff_ffff;
         if bits >> 23 == 0xff {
@@ -245,6 +258,23 @@ fn scatter<T: Kernel>(group: &[T], work: &mut Vec<T>, op: Operation) -> Option<T
     })
 }
 
+// Every non-missing value is finite. The only equal values with different
+// words are signed zeros. NumPy can resolve that tie in SIMD-dependent order.
+fn extremum<T: Kernel>(group: &[T], minimum: bool) -> Option<T> {
+    let mut observed = group.iter().copied().filter(|v| !v.is_nan());
+    let mut best = observed.next()?;
+    for value in observed {
+        if value == best {
+            if !value.same_bits(best) {
+                return None;
+            }
+        } else if (value < best) == minimum {
+            best = value;
+        }
+    }
+    Some(best)
+}
+
 fn reduce_owned<T: Kernel>(
     values: &mut [T],
     starts: &[isize],
@@ -258,7 +288,8 @@ fn reduce_owned<T: Kernel>(
         return Ok(None);
     }
     let spread = matches!(operation, Operation::Variance | Operation::Std);
-    if spread && !crate::short_stack_mad::short_stack_fp_supported() {
+    let bounded = spread || matches!(operation, Operation::Min | Operation::Max);
+    if bounded && !crate::short_stack_mad::short_stack_fp_supported() {
         return Ok(None);
     }
     let mut all_nan = Vec::new();
@@ -271,7 +302,7 @@ fn reduce_owned<T: Kernel>(
             .get(group_index + 1)
             .copied()
             .unwrap_or(values.len() as isize);
-        if spread && (stop - start) as usize > MAX_SCATTER_ROWS {
+        if bounded && (stop - start) as usize > MAX_SCATTER_ROWS {
             return Ok(None);
         }
         if values[start as usize..stop as usize]
@@ -297,6 +328,9 @@ fn reduce_owned<T: Kernel>(
             .unwrap_or(values.len() as isize);
         let group = &mut values[start as usize..stop as usize];
         let result = match operation {
+            // Empty groups always delegate, even if allow_all_nan was set.
+            Operation::Min => extremum(group, true),
+            Operation::Max => extremum(group, false),
             Operation::Variance | Operation::Std => scatter(group, &mut work, operation),
             Operation::Mean => {
                 let mut count = 0;
@@ -464,6 +498,24 @@ mod tests {
     }
 
     #[test]
+    fn extrema_preserve_the_original_observation_or_delegate() {
+        for op in [Operation::Min, Operation::Max] {
+            for zeros in [[0.0_f64, -0.0], [-0.0, 0.0]] {
+                assert!(run(&zeros, &[0], op).is_none());
+            }
+            assert!(run(&[2.0f32, f32::NAN], &[0, 1], op).is_none());
+            assert!(run(&[f32::NEG_INFINITY, 1.0], &[0], op).is_none());
+            assert!(run(&[1.0f64; MAX_SCATTER_ROWS + 1], &[0], op).is_none());
+            if crate::short_stack_mad::short_stack_fp_supported() {
+                let a = [f32::NAN, -0.0, -0.0, 7.0, f32::NAN, -1.0, 7.0];
+                let out = run(&a, &[0, 3], op).unwrap();
+                assert_eq!(out.values[0].to_bits(), (-0.0f32).to_bits());
+                assert_eq!(out.values[1], if op == Operation::Min { -1.0 } else { 7.0 });
+            }
+        }
+    }
+
+    #[test]
     fn scatter_guards_and_finite_count() {
         for op in [Operation::Std, Operation::Variance] {
             assert!(reduce_owned(&mut [1.0f32, f32::NAN], &[0, 1], op, false)
@@ -628,9 +680,12 @@ mod tests {
 
     #[test]
     fn all_nan_decline_happens_before_any_group_arithmetic() {
-        #[derive(Clone, Copy)]
+        #[derive(Clone, Copy, PartialEq, PartialOrd)]
         struct Word(bool);
         impl Kernel for Word {
+            fn same_bits(self, _other: Self) -> bool {
+                panic!("unexpected comparison")
+            }
             fn supported(self) -> bool {
                 true
             }
@@ -657,6 +712,8 @@ mod tests {
             }
         }
         for op in [
+            Operation::Min,
+            Operation::Max,
             Operation::Mean,
             Operation::Median,
             Operation::Variance,

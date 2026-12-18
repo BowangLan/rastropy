@@ -62,9 +62,13 @@ _FUNCTIONS = (
     (np.ma.var, "ma.var"),
     (np.nanmedian, "nanmedian"),
     (np.nanmean, "nanmean"),
+    (np.nanmin, "nanmin"),
+    (np.nanmax, "nanmax"),
     (np.nanstd, "nanstd"),
     (np.nanvar, "nanvar"),
 )
+_EXTREMA = {"nanmin": (np.nanmin, np.amin), "nanmax": (np.nanmax, np.amax)}
+_BATCHED_NAN = ("nanstd", "nanvar", *_EXTREMA)
 _MIN_GROUPS = 128
 _MAX_GROUP_ROWS = 4096
 _DEFAULT_ERRORS = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}
@@ -323,12 +327,21 @@ def _missing_reduction(column, values, indices, operation):
     if np.__version__ != _F32_REFERENCE_NUMPY or np.getbufsize() != _F32_REFERENCE_BUFFER:
         return None
     masked = type(column) is MaskedColumn
-    if operation in ("nanmean", "nanmedian", "nanstd", "nanvar"):
+    if operation in ("nanmean", "nanmedian", *_BATCHED_NAN):
         # MaskedColumn is a subclass with different partition, division and
         # warning semantics. Never translate its mask into NaNs.
         if masked:
             return None
-        if operation in ("nanstd", "nanvar"):
+        if operation in _EXTREMA:
+            callback, reducer = _EXTREMA[operation]
+            if (
+                astropy.__version__ != "7.2.4"
+                or getattr(np, operation, None) is not callback
+                or getattr(np, "a" + operation[3:], None) is not reducer
+                or vars(column).get("indices")
+            ):
+                return None
+        if operation in _BATCHED_NAN:
             if column.dtype.metadata is not None or np.geterrcall() is not None:
                 return None
             # ColumnGroups gives a user-supplied reduceat priority over
@@ -429,7 +442,7 @@ def _reduce_column(column, indices, operation):
         reduced = reduce(values, indices, "mad" if mad else operation)
     if reduced is None:
         return None
-    if operation in ("nanstd", "nanvar") and not reduced.flags.owndata:
+    if operation in _BATCHED_NAN and not reduced.flags.owndata:
         # A direct column exposes the NumPy-owned array built from the
         # reference list. Avoid leaking the native vector as its base.
         reduced = reduced.copy()
@@ -490,7 +503,7 @@ def _aggregate_column(groups, func, reference, allowed_parent_types):
                 operation
                 or _biweight_operation(func)
                 or next(
-                    (name for f, name in _FUNCTIONS if f is func and name in ("nanstd", "nanvar")),
+                    (name for f, name in _FUNCTIONS if f is func and name in _BATCHED_NAN),
                     None,
                 )
             )

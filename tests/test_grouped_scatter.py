@@ -23,6 +23,7 @@ SUPPORTED = (
     and astropy.__version__ == "7.2.4"
 )
 CALLS = (np.nanstd, np.nanvar)
+EXTREMA = (np.nanmin, np.nanmax)
 LENGTHS = (1, 2, 3, 7, 8, 9, 15, 16, 31, 64, 127, 128, 129, 255, 256, 257, 4095, 4096)
 
 
@@ -78,7 +79,7 @@ def compare(build, fn, native=True, **kwargs):
     assert log[f"{op}.groups.aggregate", "rust", fn.__name__] == int(native and SUPPORTED), log
 
 
-@pytest.mark.parametrize("fn", CALLS)
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
 @pytest.mark.parametrize("dtype", ("f4", "f8", ">f4", ">f8"))
 @pytest.mark.parametrize("cls", (Table, QTable))
 @pytest.mark.parametrize("direct", [False, True])
@@ -139,7 +140,7 @@ def test_boundaries_and_whole_column_fallback(fn, direct, case):
     compare(lambda: make(case), fn, native=case in ("payload", "constant"), direct=direct)
 
 
-@pytest.mark.parametrize("fn", CALLS)
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
 @pytest.mark.parametrize("direct", [False, True])
 def test_warning_as_error_and_errstate(fn, direct):
     compare(lambda: make("many"), fn, False, direct=direct, policy="error")
@@ -165,11 +166,14 @@ def test_batches_never_split_a_source_or_return_partial_results(fn, dtype):
     assert grouped._masked_batches(x, edges, None, fn.__name__, 10, 3) is None
 
 
-@pytest.mark.parametrize("fn", CALLS)
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
 def test_saved_aliases_local_classes_and_strided_column(fn):
     from rastropy.table import Table as Local
 
     a = make("payload")
+    if fn in EXTREMA:
+        # Mixed zero signs in the original fixture force the separate tie fallback.
+        a["x"][a["x"] == 0] = 0.0
     b = Local(a).group_by("k")
     expected = a.groups.aggregate(fn)
     with rt.capture_dispatch() as log:
@@ -186,7 +190,7 @@ def test_saved_aliases_local_classes_and_strided_column(fn):
     assert column_state(second) == column_state(first)
 
 
-@pytest.mark.parametrize("fn", CALLS)
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
 @pytest.mark.parametrize("repeat", [False, True])
 def test_packed_order_scatter_and_repeated_source_fallback(fn, repeat):
     from rastropy.table.lightcurve import LightCurves
@@ -207,7 +211,7 @@ def test_packed_order_scatter_and_repeated_source_fallback(fn, repeat):
     assert log["table.lightcurves.aggregate", "rust", fn.__name__] == int(SUPPORTED and not repeat)
 
 
-@pytest.mark.parametrize("fn", CALLS)
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
 def test_real_strides_on_an_existing_partition(fn):
     # group_by returns compact storage. Rebind the validated partition to a
     # strided column to check conversion to native contiguous storage.
@@ -226,11 +230,58 @@ def test_real_strides_on_an_existing_partition(fn):
     assert log["column.groups.aggregate", "rust", fn.__name__] == int(SUPPORTED)
 
 
-@pytest.mark.parametrize("fn", CALLS)
-def test_user_reduceat_is_called_instead_of_native_scatter(monkeypatch, fn):
+@pytest.mark.parametrize("fn", CALLS + EXTREMA)
+def test_user_reduceat_is_called_instead_of_native_reduction(monkeypatch, fn):
     def reduction(values, starts):
         return np.full(len(starts), 42.0)
 
     monkeypatch.setattr(fn, "reduceat", reduction, raising=False)
     for direct in (False, True):
         compare(lambda: make("constant"), fn, native=False, direct=direct)
+
+
+@pytest.mark.parametrize("fn", EXTREMA)
+@pytest.mark.parametrize("direct", [False, True])
+@pytest.mark.parametrize(
+    "case",
+    ["payload", "constant", "small", "long", "masked", "int", "inf", "snan", "empty", "many"],
+)
+def test_nan_extrema_fallback(fn, direct, case):
+    def build():
+        table = make(case)
+        if case in ("payload", "empty", "many", "inf", "snan"):
+            # Leave only one sign of zero. Keep any all-missing groups unchanged.
+            x = table["x"]
+            x[x == 0] = 0.0
+        return table
+
+    compare(build, fn, native=case in ("payload", "constant"), direct=direct)
+
+
+@pytest.mark.parametrize("fn", EXTREMA)
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+@pytest.mark.parametrize("direct", [False, True])
+def test_nan_extrema_tie_and_sign(fn, dtype, direct):
+    def build(last):
+        values = np.resize(np.array([-0.0, np.nan, -0.0], dtype), 128 * 3)
+        values[-1] = last
+        return Table({"k": np.repeat(np.arange(128), 3), "x": values}).group_by("k")
+
+    compare(lambda: build(-0.0), fn, direct=direct)
+    compare(lambda: build(0.0), fn, False, direct=direct)
+
+
+@pytest.mark.parametrize("fn", EXTREMA)
+@pytest.mark.parametrize("dtype", ["f4", "f8"])
+def test_nan_extrema_batches(fn, dtype):
+    x = np.resize(np.array([1, 2, np.nan, -1, 5, 0, 7, 3, 1], dtype), 270)
+    edges = np.arange(0, 271, 9, dtype=np.intp)
+    expected = fn(x.reshape(-1, 9), axis=1)
+    for limit in (9, 10, 26, 36):
+        out = grouped._masked_batches(x, edges, None, fn.__name__, limit, 3)
+        if _native.short_stack_fp_supported():
+            assert out.dtype == expected.dtype and out.tobytes() == expected.tobytes()
+        else:
+            assert out is None
+    x[-9:] = np.nan
+    assert grouped._masked_batches(x, edges, None, fn.__name__, 10, 3) is None

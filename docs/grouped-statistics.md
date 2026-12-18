@@ -2,7 +2,7 @@
 
 The local `Table.groups`/`QTable.groups` interface adds guarded segmented
 reductions for `np.median`, `np.std`, `np.var`, `np.min`, `np.max`,
-[NaN-aware scatter](#scatter-with-missing-visits),
+[brightness ranges](#brightness-ranges), [NaN-aware scatter](#scatter-with-missing-visits),
 [sigma-clipped statistics](#sigma-clipped-statistics),
 [biweight estimators](#biweight-estimators),
 [robust scatter](#robust-scatter) and
@@ -16,6 +16,30 @@ Astropy's compiled ufunc alternative. Other callbacks and partials, including a 
 classes or NumPy functions. The explicit
 [`accelerate_tables(aggregate=True)` context](accelerate-tables.md) can route
 original Astropy tables through the same guarded reducer.
+
+## Brightness ranges
+
+To measure the peak-to-peak magnitude of each source, leave rejected
+visits in an ordinary float32 or float64 column as NaNs. Use the original
+Astropy calls inside the table scope.
+
+```python
+import numpy as np
+import rastropy
+
+with rastropy.accelerate_tables(aggregate=True):
+    grouped = visits["objectid", "mag"].group_by("objectid")
+    bright = grouped.groups.aggregate(np.nanmin)
+    faint = grouped.groups.aggregate(np.nanmax)
+    span = faint["mag"] - bright["mag"]
+```
+
+Smaller magnitudes are brighter. The two extrema retain the original
+precision and column metadata. Add `columns=True` to use the same
+callbacks directly on `grouped["mag"].groups`. For example, if any
+source has only missing visits, Astropy processes the entire magnitude
+column and owns the warnings. The [assumptions and parity argument](benchmarks/development329/PROOF.md)
+cover supported group sizes, signed zeros and other boundaries.
 
 ## Scatter with missing visits
 
