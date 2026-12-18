@@ -1,0 +1,53 @@
+name: Kepler-69 six-hour scatter on a hosted CPU
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kepler-scatter.yml']
+permissions:
+  contents: read
+
+jobs:
+  scatter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      STUDY: docs/benchmarks/development321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release extension and verify the 17 Kepler-69 FITS files
+        run: |
+          uv sync --locked --python 3.12.16 --no-install-project
+          uv run --locked --no-sync maturin develop --locked --release --skip-install
+          .venv/bin/python -B docs/benchmarks/development272/kepler_inputs.py
+      - name: Check both data representations and measure 12 paired rounds
+        run: |
+          export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          export PYTHONPATH="$PWD/src:$PWD"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" .venv/bin/python -B "$STUDY/kepler.py" | cmp - "$STUDY/kepler.json"
+          taskset -c "$cpu" .venv/bin/python -B "$STUDY/binning.py" "$RUNNER_TEMP/data.json"
+      - name: Preserve raw clocks and observations
+        if: always()
+        run: |
+          test -f "$RUNNER_TEMP/data.json" || exit 0
+          python3 -IS - "$RUNNER_TEMP/data.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+
+          data = Path(sys.argv[1]).read_bytes()
+          print("KEPLER_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("KEPLER_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kepler-scatter
+          path: ${{ runner.temp }}/data.json

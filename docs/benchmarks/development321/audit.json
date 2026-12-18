@@ -1,0 +1,248 @@
+{
+  "binary": "3aadf3ad775861368087abfef19219cd76eab2679d53624504365887dc51662d",
+  "results": {
+    "large": {
+      "data": {
+        "good": 1990364,
+        "input": [
+          [
+            "<i8",
+            [
+              28089
+            ],
+            "d6348ba59810fac53c75eb2ccadecca31f25fb3de89650cea5d4b77ba7c98a33"
+          ],
+          [
+            "<i8",
+            [
+              28089
+            ],
+            "b34d7e2c1302bf6800a97ae2750281d0b0ed5f7c1d6ebd150786552a6d3c66ab"
+          ],
+          [
+            "<f4",
+            [
+              2014776
+            ],
+            "4caf5ad7bd9dd943054453d11c577f9c4f89046c488db0992d55b4337cdf6ce3"
+          ]
+        ],
+        "longest": 298,
+        "missing": 381369,
+        "raw": 2426783,
+        "retained": 16213,
+        "sources": 28089,
+        "visits": 2014776
+      },
+      "edges": [
+        "<i8",
+        [
+          28090
+        ],
+        "ff2fe5dc81e7833578960cd64ad399e0afa771323902e7763f3c789c1cf7ac0f"
+      ],
+      "scores": [
+        [
+          "<i8",
+          [
+            28089
+          ],
+          "55914fe6191111210c3318769fc9b6d7b936da4458d32d6514500ab465bad9d0"
+        ],
+        [
+          "<f4",
+          [
+            28089
+          ],
+          "c10e72607c325ffc6828d2d1de2afe73402e0445723771c76cef900c641abd4d"
+        ]
+      ],
+      "selected": [
+        [
+          "<i8",
+          [
+            16213
+          ],
+          "383b16401e2fe49e74e3aa09e560c2d30cae08b4454fea43a796087265655ad5"
+        ],
+        [
+          "<f4",
+          [
+            16213
+          ],
+          "25ff2bb2719577623dbdbd7173b327135e9b61b839ba8ac76af14dde3b788b09"
+        ]
+      ],
+      "variance": [
+        "<f4",
+        [
+          28089
+        ],
+        "2ad3f0c36f34c03d22409e1dfeea27f54d7c58bf4012de7c8e14b48d88c91f1c"
+      ],
+      "widths": 249
+    },
+    "medium": {
+      "data": {
+        "good": 353410,
+        "input": [
+          [
+            "<i8",
+            [
+              5138
+            ],
+            "33bea7d14a1823a6ba4f1d3863cbbcfa4e3f47c90edaee1253ebc894926bf30f"
+          ],
+          [
+            "<i8",
+            [
+              5138
+            ],
+            "13cd48798336b563165e318386696463fd3537b64df2447ebae40048ee5cec84"
+          ],
+          [
+            "<f4",
+            [
+              331689
+            ],
+            "acf22483a4502d6bfa1919ae42a9d5eeec67e0f9e63e8ad66239540745cea626"
+          ]
+        ],
+        "longest": 298,
+        "missing": 45596,
+        "raw": 404066,
+        "retained": 3059,
+        "sources": 5138,
+        "visits": 331689
+      },
+      "edges": [
+        "<i8",
+        [
+          5139
+        ],
+        "7940400bb897e039eed4d8be5fae39fed2e67538c95c929bd456a61804ffcd67"
+      ],
+      "scores": [
+        [
+          "<i8",
+          [
+            5138
+          ],
+          "fc0c189e94be2f5e813e7c93987a9dd2b86b21202cca693d9813c549b5d732cb"
+        ],
+        [
+          "<f4",
+          [
+            5138
+          ],
+          "1103997dd0f3760345097f885d625777e5e88733abe21e55ab0c60f1a514177b"
+        ]
+      ],
+      "selected": [
+        [
+          "<i8",
+          [
+            3059
+          ],
+          "2065751049e50f42642b51ead14755103bb72478ef5ffc5bf7c59e3cbc1602b3"
+        ],
+        [
+          "<f4",
+          [
+            3059
+          ],
+          "c948461dc0a69c5486307b376ee6a6f5cc647247dde813af11343740c7fa6bdf"
+        ]
+      ],
+      "variance": [
+        "<f4",
+        [
+          5138
+        ],
+        "637f8716c6701e35d2c92ec3ca285493f074065df1cb3730ef4c3098fd4747d8"
+      ],
+      "widths": 215
+    },
+    "super": {
+      "data": {
+        "good": 16417450,
+        "input": [
+          [
+            "<i8",
+            [
+              195600
+            ],
+            "ba0a8e79dede5757c2505180b1c0ffbc41420fc985097234960de1bf032b7899"
+          ],
+          [
+            "<i8",
+            [
+              195600
+            ],
+            "45a7763b619cf9fc7b92cb24f3aeb0f93240fd350128fcc8947b25d06aaa5e7f"
+          ],
+          [
+            "<f4",
+            [
+              15944659
+            ],
+            "10066e9485a454bdd64f1a741055a3c67f2724d49c1bd6469fb85833eaecb49a"
+          ]
+        ],
+        "longest": 315,
+        "missing": 1994075,
+        "raw": 18700759,
+        "retained": 119013,
+        "sources": 195600,
+        "visits": 15944659
+      },
+      "edges": [
+        "<i8",
+        [
+          195601
+        ],
+        "122d28fb906689d87b459bcca250e9286742129bd8cf77ad3e820b50c5153178"
+      ],
+      "scores": [
+        [
+          "<i8",
+          [
+            195600
+          ],
+          "42d6f19a2517bef419f458228cfa953092fc578c7beb380f6454bdf5c9ac04c7"
+        ],
+        [
+          "<f4",
+          [
+            195600
+          ],
+          "d4c5ed23af6620d9817f090c88e07330c7d08b9e184c35d188c0ae747faf923a"
+        ]
+      ],
+      "selected": [
+        [
+          "<i8",
+          [
+            119013
+          ],
+          "fe45f65e1d46b014dee82a5303ace43d95a4e0dc2fa68b693c65426b0ac3d0c3"
+        ],
+        [
+          "<f4",
+          [
+            119013
+          ],
+          "3e525251a4b094bba0784906e94e9e9d68795cf55859814caf54f44fb4ba9527"
+        ]
+      ],
+      "variance": [
+        "<f4",
+        [
+          195600
+        ],
+        "c4e4e2bd1aab1c50b35253f19319024150feda70a06cda6033bfc475271ad0cf"
+      ],
+      "widths": 296
+    }
+  }
+}
