@@ -175,6 +175,17 @@ settings. Small inputs can spend more time entering a scope than they
 save. The [published measurements](#in-memory-operations) use larger
 samples and separate timing protocols.
 
+## Constructing catalogs from records
+
+The [SDSS DR7 charts](benchmarks/development334/README.md) compare
+`Table(rows=rows)` for already prepared Astropy Row objects, tuples
+and dictionaries. The fourth clock covers reading FITS, sorting
+the row objects by redshift, rebuilding the table and writing FITS.
+The [first measurements](benchmarks/development334/REPORT.md) retain
+eight unstable comparisons. The [four-host study](benchmarks/development334/RESULTS.md)
+reports 48 paired rounds per size with the same code. The 528,915-row
+FITS job ran 4.50× as fast as stock. See [input limits and an example](table.md#constructing-tables-from-rows).
+
 ## Jackknife uncertainty estimates
 
 The [SDSS study](benchmarks/development309/README.md) compares a

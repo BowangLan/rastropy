@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="365" viewBox="0 0 900 365" font-family="Arial, sans-serif" role="img">
+<title>SDSS · 105,783 rows · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">SDSS · 105,783 rows</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Astropy rows</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Rebuild from a sorted Row list</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">28.01×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">96.4% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">922.765 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="7.476" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">31.358 ms</text>
+</g>
+<g transform="translate(0 123)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">FITS to FITS</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Read, sort, rebuild and write</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">5.83×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">82.9% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">1.094 s</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="38.517" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">0.192 s</text>
+</g>
+<g transform="translate(0 201)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Python tuples</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Table from seven-field tuples</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">7.36×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">86.4% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">58.790 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="30.499" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">8.150 ms</text>
+</g>
+<g transform="translate(0 279)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Python dictionaries</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Table from keyed records</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">13.98×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">92.8% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">136.599 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="15.725" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">9.764 ms</text>
+</g>
+</svg>

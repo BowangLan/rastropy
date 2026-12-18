@@ -5,6 +5,7 @@ import json
 from html import escape
 from pathlib import Path
 
+from docs.benchmarks.development334 import confirmation as catalogs
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -221,6 +222,8 @@ def item(name, detail, m, extra, study, *, method=False):
         gain = "<strong>—</strong>"
         remark = remark or "Noisy repeat"
         estimate = "Speedup withheld because the two original runs disagreed"
+    report_path = "RESULTS.md" if study == 334 else "REPORT.md"
+    report_url = f"{REPORTS}/development{study}/{report_path}"
     return f"""<details>
 <summary>
 <span class="label"><b>{escape(name)}</b>{scope}<small>{escape(detail)}</small></span>
@@ -237,7 +240,7 @@ def item(name, detail, m, extra, study, *, method=False):
 </summary>
 <section>{extra}
 <small>{estimate} ·
-<a href="{REPORTS}/development{study}/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
 
@@ -248,6 +251,51 @@ def astropy_rows(method):
         m = measurements(study, case, scopes=scopes)
         notes = METHOD_NOTES if method else FILE_NOTES
         yield item(name, detail, m, f"<p>{notes[case]}</p>", study, method=method)
+
+
+def catalog_rows():
+    jobs = catalogs.load()
+    for size, n in catalogs.SIZES.items():
+        for m in catalogs.rows(jobs, size):
+            left, right = m["repeat_interval"]
+            extra = (
+                f"<p>{m['work']} Six run orders twice on each of four hosts. "
+                f"Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
+            )
+            yield item(m["label"], f"SDSS DR7 · {n:,} rows", m, extra, 334, method=bool(m["call"]))
+
+
+def catalog_compare():
+    jobs = catalogs.load()
+    captions = (
+        "Prepared Row list",
+        "Read, sort, rebuild, write",
+        "Prepared records",
+        "Prepared records",
+    )
+    groups = []
+    for size, n in catalogs.SIZES.items():
+        rows = [
+            dict(m, input=f"SDSS · {caption}")
+            for m, caption in zip(catalogs.rows(jobs, size), captions, strict=True)
+        ]
+        bands = (
+            "Five bands on 105,783 quasars."
+            if size == "super"
+            else "One g-band measurement per quasar."
+        )
+        groups.append(
+            dict(
+                name=f"{n:,} rows",
+                rows=rows,
+                code=example("Table(rows=rows)", {}, "accelerate_table_rows()"),
+                note=f"{bands} The FITS job contains the first call. The last two calls use "
+                "the same values as tuples or dictionaries. For tuples, also pass names=names.",
+            )
+        )
+    return comparison_page(groups, "Each size includes all four hosts.").replace(
+        "paired runs on one CPU", "48 paired rounds, one CPU per host"
+    )
 
 
 def bootstrap_rows():
@@ -465,6 +513,13 @@ def render():
             project_rows(),
         ),
         panel(
+            "catalogs",
+            "SDSS DR7 tables",
+            "Each FITS export includes the Row constructor. Tuple and dictionary clocks "
+            "start with prepared records. All five bands give 528,915 rows for 105,783 quasars.",
+            catalog_rows(),
+        ),
+        panel(
             "bootstrap",
             "SDSS bootstrap",
             "Compare each pair within its row. Open a row for vectorized NumPy and repeat times.",
@@ -517,6 +572,7 @@ def main():
         (OUTPUT.with_name("quick-compare.html"), quick_compare()),
         (OUTPUT.parent / "benchmarks/development329/compare.html", range_compare()),
         (solar.HERE / "compare.html", solar_compare()),
+        (catalogs.HERE / "compare.html", catalog_compare()),
     ):
         if check:
             if path.read_bytes() != data.encode():

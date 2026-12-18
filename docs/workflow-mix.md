@@ -26,6 +26,17 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Rebuilding catalog tables
+
+The [public call survey](benchmarks/development229/SURVEY.md) counted 89
+direct `Table` calls in seven projects. [Gammapy builds a table from
+dataset summaries](https://github.com/gammapy/gammapy/blob/238150f754406a0520136f44637078d9aef6c405/gammapy/datasets/core.py#L587-L601).
+The [SDSS experiment](benchmarks/development334/README.md) examines
+the input representation separately using records from a real catalog.
+It compares three row containers and a FITS job. Neither the spelling
+count nor the benchmark establishes how many public calls actually
+have a supported row layout. This study adds no project votes.
+
 ## Resampling survey measurements
 
 The [Astropy jackknife example](https://docs.astropy.org/en/stable/api/astropy.stats.jackknife_stats.html)

@@ -46,9 +46,9 @@ def digest(value):
     return type(value) is str and re.fullmatch("[0-9a-f]{64}", value)
 
 
-def validate(size, data):
+def validate(size, data, *, rev=REVISION, run=RUN, files=FILES, schedule=ORDER):
     info = data["info"]
-    require(info["revision"] == REVISION and info["job"] == RUN, "measurement identity")
+    require(info["revision"] == rev and info["job"] == run, "measurement identity")
     require(
         info["size"] == size and info["rows"] == SIZES[size] and info["inputs"] == SDSS_SHA,
         "SDSS size",
@@ -59,7 +59,7 @@ def validate(size, data):
     )
     require(info["environment"] == ENV and len(info["cpus"]) == 1 and info["model"], "host")
     require(
-        info["sources"].keys() == set(FILES)
+        info["sources"].keys() == set(files)
         and info["schedule"] == info["sources"]["docs/benchmarks/development275/schedule.py"],
         "sources",
     )
@@ -72,18 +72,16 @@ def validate(size, data):
     )
     require(len({ref[k] for k in KINDS}) == 1, "same output")
     expected = {f"table.rows|rust|{k}": 1 for k in KINDS}
-    rss = 0
-    require(len(data["rounds"]) == len(ORDER), "rounds")
-    for i, (group, order) in enumerate(zip(data["rounds"], ORDER, strict=True)):
+    rss = 1
+    require(len(data["rounds"]) == len(schedule), "rounds")
+    for i, (group, order) in enumerate(zip(data["rounds"], schedule, strict=True)):
         require(tuple(r["arm"] for r in group) == order, "order")
         for row in group:
             require(row["observed"] == ref, "state changed")
             counts = expected if i == 0 and row["arm"] == "rust" else {}
             require(row["routes"] == counts, "routes")
             require(
-                type(row["peak_kib"]) is int
-                and row["peak_kib"] >= rss
-                and row["peak_kib"] > 0,
+                type(row["peak_kib"]) is int and row["peak_kib"] >= rss,
                 "peak RSS",
             )
             rss = row["peak_kib"]
@@ -113,40 +111,45 @@ def read(size):
 
 def measurements(data, clock=0):
     rounds = [{r["arm"]: r["ns"] for r in group} for group in data["rounds"][1:]]
-    for key, (name, call, note) in TASKS.items():
+    for key in TASKS:
         stock, repeat, rust = (np.array([r[a][key][clock] for r in rounds]) for a in ARMS)
         m = summarize(stock, rust, repeat, SEED)
-        if not m["stable"]:
-            verdict = "Unstable"
-            m["ratio"] = None
-        elif m["ratio"] > 1.05 and m["low"] > 1:
-            verdict = "Faster"
-        elif m["ratio"] < 0.95 and m["high"] < 1:
-            verdict = "Slower"
-        else:
-            verdict = "Inconclusive"
-        m.update(
-            repeat=float(np.median(repeat) / 1e6),
-            control=float(np.median(stock / repeat)),
-            note={
-                "Faster": "",
-                "Slower": "Slower",
-                "Unstable": "Noisy repeat",
-                "Inconclusive": "No clear gain",
-            }[verdict],
-            verdict=verdict,
-            operation=key,
-            label=name,
-            call=call,
-            work=note,
-            scope="accelerate_table_rows",
-        )
-        yield m
+        yield annotate(m, key, stock, repeat)
 
 
-def check_git(sources):
+def annotate(m, key, stock, repeat):
+    name, call, note = TASKS[key]
+    if not m["stable"]:
+        verdict = "Unstable"
+        m["ratio"] = None
+    elif m["ratio"] > 1.05 and m["low"] > 1:
+        verdict = "Faster"
+    elif m["ratio"] < 0.95 and m["high"] < 1:
+        verdict = "Slower"
+    else:
+        verdict = "Inconclusive"
+    m.update(
+        repeat=float(np.median(repeat) / 1e6),
+        control=float(np.median(stock / repeat)),
+        note={
+            "Faster": "",
+            "Slower": "Slower",
+            "Unstable": "Noisy repeat",
+            "Inconclusive": "No clear gain",
+        }[verdict],
+        verdict=verdict,
+        operation=key,
+        label=name,
+        call=call,
+        work=note,
+        scope="accelerate_table_rows",
+    )
+    return m
+
+
+def check_git(sources, revision=REVISION):
     for name, h in sources.items():
-        content = subprocess.check_output(["git", "show", f"{REVISION}:{name}"], cwd=ROOT)
+        content = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
         require(hashlib.sha256(content).hexdigest() == h, name)
 
 

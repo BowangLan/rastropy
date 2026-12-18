@@ -45,6 +45,10 @@ def links(tracked):
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
         *(
+            BENCH / "development334" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "CONFIRM.md", "RESULTS.md")
+        ),
+        *(
             BENCH / "development322" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "SCALING.md")
         ),

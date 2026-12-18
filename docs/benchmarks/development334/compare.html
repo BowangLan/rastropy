@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · calls and complete jobs</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --old:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --new:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--ink);max-width:810px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,8px);border:1px solid var(--rule);color:inherit;background:transparent;padding:7px 2px}
+button[aria-pressed=true]{font-weight:650;background:var(--wash);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--new))}
+header{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+strong{font-size:23px;letter-spacing:-.6px;white-space:nowrap}
+b{font-size:15px}small{display:block;font-size:12px;color:var(--quiet)}
+.row{display:grid;grid-template-columns:74px minmax(42px,1fr) 105px;align-items:center;gap:9px;height:30px}
+.track{height:12px;background:var(--wash);border-radius:3px;overflow:hidden}
+i{height:12px;display:block;min-width:2px;border-radius:3px;background:currentColor}
+.row span:last-child{text-align:right;font-weight:550}
+.old{color:var(--old)}.new{color:var(--new)}
+article>small{margin-top:6px}
+article+article{margin-top:12px;border-top:1px solid var(--rule)}
+pre{margin:14px 0 6px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));padding:12px;font:12px/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0}
+@media(max-width:530px){
+ nav{grid-template-columns:1fr 1fr} b{font-size:14px}strong{font-size:20px}
+ .row{grid-template-columns:62px minmax(40px,1fr) 93px;font-size:13px;gap:6px}
+}
+</style></head><body>
+<main>
+<nav aria-label="Choose an astronomy dataset"></nav>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre><p></p>
+<small>Shorter is faster. Each pair has its own scale. Medians and 95% intervals come from 48 paired rounds, one CPU per host. Each size includes all four hosts.</small>
+</section>
+</main>
+<script>
+const inputs=[{"name": "10,000 rows", "rows": [{"stock": 62.4444405, "scoped": 1.6984665, "ratio": 35.46116188014189, "low": 34.07053748332733, "high": 36.59661888943057, "stable": true, "repeat_interval": [0.9967943376684063, 1.0063540073184445], "repeat": 62.546441, "control": 1.0038973398009454, "note": "", "verdict": "Faster", "operation": "indexed rows", "label": "Astropy rows", "call": "Table(rows=rows)", "work": "Rust checks row indices. NumPy gathers each column.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared Row list"}, {"stock": 80.2042775, "scoped": 19.0795525, "ratio": 4.315648713407191, "low": 4.205649191131785, "high": 4.350141047306065, "stable": true, "repeat_interval": [0.9966874736074387, 1.0063132825372907], "repeat": 80.521928, "control": 1.001937464790065, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read, sort Python rows by redshift, build a table and write FITS.", "scope": "accelerate_table_rows", "input": "SDSS · Read, sort, rebuild, write"}, {"stock": 5.7640265, "scoped": 1.107407, "ratio": 5.248010869202103, "low": 5.120146004869953, "high": 5.355847615268941, "stable": true, "repeat_interval": [0.9876581442021937, 1.0038347878795086], "repeat": 5.7923705, "control": 0.995115589623377, "note": "", "verdict": "Faster", "operation": "sequences", "label": "Python tuples", "call": "Table(rows=records, names=names)", "work": "Rust transposes numeric tuples into separate arrays.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}, {"stock": 13.067241, "scoped": 1.274889, "ratio": 10.246407975152426, "low": 10.04743084998182, "high": 10.367728668678431, "stable": true, "repeat_interval": [0.9970435338320571, 1.0035009066538425], "repeat": 13.025565, "control": 0.9990093759041297, "note": "", "verdict": "Faster", "operation": "dictionaries", "label": "Python dictionaries", "call": "Table(rows=records)", "work": "Rust checks each key and copies numeric fields into columns.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}], "code": "original = Table(rows=rows)\nwith rastropy.accelerate_table_rows():\n    accelerated = Table(rows=rows)", "note": "One g-band measurement per quasar. The FITS job contains the first call. The last two calls use the same values as tuples or dictionaries. For tuples, also pass names=names."}, {"name": "105,783 rows", "rows": [{"stock": 922.765333, "scoped": 31.357537, "ratio": 28.012247871010437, "low": 26.134678958627717, "high": 30.938843387281878, "stable": true, "repeat_interval": [0.9975616845812059, 1.0139024022777114], "repeat": 948.252849, "control": 1.006242134641302, "note": "", "verdict": "Faster", "operation": "indexed rows", "label": "Astropy rows", "call": "Table(rows=rows)", "work": "Rust checks row indices. NumPy gathers each column.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared Row list"}, {"stock": 1094.426805, "scoped": 191.607308, "ratio": 5.8344163289225675, "low": 5.7501861446219955, "high": 5.921069486549102, "stable": true, "repeat_interval": [0.9971132355223716, 1.0124395485026763], "repeat": 1110.581688, "control": 1.0057710580792687, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read, sort Python rows by redshift, build a table and write FITS.", "scope": "accelerate_table_rows", "input": "SDSS · Read, sort, rebuild, write"}, {"stock": 58.7902035, "scoped": 8.1501395, "ratio": 7.361919953310055, "low": 7.267523450262839, "high": 7.605674760942067, "stable": true, "repeat_interval": [0.9871392163740977, 1.0034977789779431], "repeat": 58.8786145, "control": 0.9958814454544489, "note": "", "verdict": "Faster", "operation": "sequences", "label": "Python tuples", "call": "Table(rows=records, names=names)", "work": "Rust transposes numeric tuples into separate arrays.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}, {"stock": 136.59897, "scoped": 9.7635765, "ratio": 13.975037253324318, "low": 13.834631296514868, "high": 14.184474278554518, "stable": true, "repeat_interval": [0.9966605883478293, 1.0045837338187416], "repeat": 136.1113485, "control": 0.9999326187906699, "note": "", "verdict": "Faster", "operation": "dictionaries", "label": "Python dictionaries", "call": "Table(rows=records)", "work": "Rust checks each key and copies numeric fields into columns.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}], "code": "original = Table(rows=rows)\nwith rastropy.accelerate_table_rows():\n    accelerated = Table(rows=rows)", "note": "One g-band measurement per quasar. The FITS job contains the first call. The last two calls use the same values as tuples or dictionaries. For tuples, also pass names=names."}, {"name": "528,915 rows", "rows": [{"stock": 3834.107169, "scoped": 150.2459695, "ratio": 24.730091702385174, "low": 24.032818180514365, "high": 25.04378231329069, "stable": true, "repeat_interval": [0.9997714253844066, 1.007045923649269], "repeat": 3825.3951005, "control": 1.0015439271020368, "note": "", "verdict": "Faster", "operation": "indexed rows", "label": "Astropy rows", "call": "Table(rows=rows)", "work": "Rust checks row indices. NumPy gathers each column.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared Row list"}, {"stock": 4727.1712715, "scoped": 1051.9778865, "ratio": 4.504500725071525, "low": 4.454768288487266, "high": 4.534739418305394, "stable": true, "repeat_interval": [0.9985011213032556, 1.008562579247652], "repeat": 4712.065746, "control": 1.0052838959714827, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read, sort Python rows by redshift, build a table and write FITS.", "scope": "accelerate_table_rows", "input": "SDSS · Read, sort, rebuild, write"}, {"stock": 318.8057555, "scoped": 39.7748815, "ratio": 8.192627438526799, "low": 8.083456639508581, "high": 8.429860126570784, "stable": true, "repeat_interval": [0.9937896588568589, 1.006975517954435], "repeat": 320.061032, "control": 1.0038914032120267, "note": "", "verdict": "Faster", "operation": "sequences", "label": "Python tuples", "call": "Table(rows=records, names=names)", "work": "Rust transposes numeric tuples into separate arrays.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}, {"stock": 689.953756, "scoped": 47.830415, "ratio": 14.403787449085815, "low": 14.367572345640703, "high": 14.469861658647094, "stable": true, "repeat_interval": [0.9979193793118866, 1.0055021694470523], "repeat": 681.372081, "control": 1.000847347622357, "note": "", "verdict": "Faster", "operation": "dictionaries", "label": "Python dictionaries", "call": "Table(rows=records)", "work": "Rust checks each key and copies numeric fields into columns.", "scope": "accelerate_table_rows", "input": "SDSS · Prepared records"}], "code": "original = Table(rows=rows)\nwith rastropy.accelerate_table_rows():\n    accelerated = Table(rows=rows)", "note": "Five bands on 105,783 quasars. The FITS job contains the first call. The last two calls use the same values as tuples or dictionaries. For tuples, also pass names=names."}];
+const nav=document.querySelector("nav"), charts=document.querySelector("#charts");
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function pick(d){
+ for(const button of nav.children)button.setAttribute("aria-pressed",String(button.textContent===d.name));
+ charts.replaceChildren();
+ for(const row of d.rows){
+  const item=make(charts,"article"), header=make(item,"header"), left=make(header,"div");
+  make(left,"b",row.label);
+  make(left,"small",row.input);
+  make(header,"strong",row.stable?row.ratio.toFixed(2)+"×":"—");
+  const max=Math.max(row.stock,row.scoped);
+  for(const [idx,ms] of [row.stock,row.scoped].entries()){
+   const bar=make(item,"div",null,"row "+(idx?"new":"old"));
+   make(bar,"span",idx?"Rastropy":"Astropy");
+   make(make(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   make(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  if(!row.stable){
+   make(item,"small","Speedup withheld because the Astropy repeat was noisy.");
+  }else{
+   const saved=100*(1-1/row.ratio);
+   const delta=row.note==="No clear gain" || (row.low<=1 && row.high>=1) ? "No clear change" :
+    Math.abs(saved).toFixed(1)+(saved<0?"% more time":"% less time");
+   make(item,"small",delta+" · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+  }
+ }
+ document.querySelector("pre").textContent=d.code;
+ document.querySelector("p").textContent=d.note;
+}
+for(const d of inputs)make(nav,"button",d.name).onclick=()=>pick(d);
+pick(inputs[0]);
+</script></body></html>

@@ -126,6 +126,23 @@ jobs:
           uv run --locked --no-sync python -B "$study/charts.py" --check
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/upstream.py" "$(mktemp -d)" | sed -n '/^{$/,$p' | cmp - "$study/upstream.json"
+      - name: Verify SDSS row construction, FITS file observations and paired clocks
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development334
+          export PYTHONPATH="$PWD"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/catalog_rows.py
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/confirmation.py" | cmp - "$study/RESULTS.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          out=$(mktemp -d)
+          uv run --locked --no-sync python -B examples/catalog_rows.py "$out/stock.fits"
+          uv run --locked --no-sync python -B -m rastropy --scope table-rows --audit examples/catalog_rows.py "$out/scoped.fits" 2> "$out/calls"
+          cmp "$out/stock.fits" "$out/scoped.fits"
+          for kind in 'indexed rows' 'sequences' 'dictionaries'; do
+            grep -Fq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": 1}" "$out/calls"
+          done
       - name: Verify joint spectrum fits, H.E.S.S. responses and profile scans
         if: matrix.python == '3.12'
         run: |

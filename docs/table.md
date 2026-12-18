@@ -7,6 +7,46 @@ follow Astropy 7.2. Importing the module leaves Astropy methods and registries
 intact. The ECSV scope temporarily wraps methods on the original reader and
 data classes.
 
+## Constructing tables from rows
+
+For [row-oriented input](https://docs.astropy.org/en/stable/table/construct_table.html#list-of-rows)
+keep the same `Table` or `QTable` class and the same arguments.
+
+```python
+from astropy.table import Table
+import rastropy
+
+original = Table(rows=records)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records)
+```
+
+* For dictionaries with the same key order, Rust checks each key and
+  groups the values by field. For tuples and lists pass `rows=records`
+  and optionally `names=names`. A positional list of lists still means columns.
+* For a list of `Row` objects from one numeric table, Rust validates the
+  indices and NumPy selects whole columns. Astropy builds the result.
+  As with the stock row constructor, source column descriptions, units
+  and formats are lost on scalar extraction. Use ordinary table slicing
+  if you need to keep those attributes.
+* Importing `Table` from `rastropy.table` enables the same row preparation
+  directly. Use the temporary scope on the main thread for Astropy imports.
+  Keep inputs unchanged during construction. Missing fields, masks, mixed
+  types, custom row classes and small lists use the original initializer.
+
+[Compare SDSS rows, tuples and dictionaries](benchmarks/development334/README.md)
+and see the [limits and evidence](benchmarks/development334/PROOF.md).
+To run the same [Python script](../examples/catalog_rows.py) on 10,000
+simulated records twice, start at a release-built clone.
+
+```sh
+out=$(mktemp -d)
+uv run --locked --no-sync python examples/catalog_rows.py "$out/stock.fits"
+uv run --locked --no-sync python -m rastropy --scope table-rows --audit \
+    examples/catalog_rows.py "$out/scoped.fits"
+cmp "$out/stock.fits" "$out/scoped.fits"
+```
+
 ## Stable sorting and index construction
 
 Use `with rastropy.accelerate_column_sort():` around `table.add_index("id")`,

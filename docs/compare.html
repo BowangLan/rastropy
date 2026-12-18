@@ -112,6 +112,7 @@ a{color:var(--original)}
 <button aria-pressed="true" aria-controls="methods">Methods</button>
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
+<button aria-pressed="false" aria-controls="catalogs">Catalogs</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
 <button aria-pressed="false" aria-controls="positions">Sky positions</button>
@@ -542,6 +543,258 @@ with rastropy.accelerate_gammapy_covariance(shared_model=True), rastropy.acceler
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals. One of ten selected projects cleared 100×. Usage frequencies are unknown.</footer>
+</div>
+<div id="catalogs">
+<p class="hint">Each FITS export includes the Row constructor. Tuple and dictionary clocks start with prepared records. All five bands give 528,915 rows for 105,783 quasars.</p>
+<div class="cols"><span>SDSS DR7 tables</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>Astropy rows</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.71996%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>62.444 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.698 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.2%">35.46×</strong><small><span data-saved="97.1% to 97.3%">34.07–36.60×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks row indices. NumPy gathers each column. Six run orders twice on each of four hosts. Stock repeat interval [0.997, 1.006].</p><pre><code>original = Table(rows=rows)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=rows)</code></pre>
+<small>Paired speedup 35.461× · 95% interval [34.071, 36.597] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:23.78870%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>80.204 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.080 ms</span>
+</span>
+<span class="gain"><strong data-saved="76.8%">4.32×</strong><small><span data-saved="76.2% to 77.0%">4.21–4.35×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, sort Python rows by redshift, build a table and write FITS. Six run orders twice on each of four hosts. Stock repeat interval [0.997, 1.006].</p>
+<small>Paired speedup 4.316× · 95% interval [4.206, 4.350] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python tuples</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:19.21239%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.764 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.107 ms</span>
+</span>
+<span class="gain"><strong data-saved="80.9%">5.25×</strong><small><span data-saved="80.5% to 81.3%">5.12–5.36×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust transposes numeric tuples into separate arrays. Six run orders twice on each of four hosts. Stock repeat interval [0.988, 1.004].</p><pre><code>original = Table(rows=records, names=names)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records, names=names)</code></pre>
+<small>Paired speedup 5.248× · 95% interval [5.120, 5.356] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python dictionaries</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:9.75637%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>13.067 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.275 ms</span>
+</span>
+<span class="gain"><strong data-saved="90.2%">10.25×</strong><small><span data-saved="90.0% to 90.4%">10.05–10.37×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks each key and copies numeric fields into columns. Six run orders twice on each of four hosts. Stock repeat interval [0.997, 1.004].</p><pre><code>original = Table(rows=records)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records)</code></pre>
+<small>Paired speedup 10.246× · 95% interval [10.047, 10.368] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Astropy rows</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.39821%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>922.765 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>31.358 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">28.01×</strong><small><span data-saved="96.2% to 96.8%">26.13–30.94×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks row indices. NumPy gathers each column. Six run orders twice on each of four hosts. Stock repeat interval [0.998, 1.014].</p><pre><code>original = Table(rows=rows)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=rows)</code></pre>
+<small>Paired speedup 28.012× · 95% interval [26.135, 30.939] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.50755%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,094.427 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>191.607 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.9%">5.83×</strong><small><span data-saved="82.6% to 83.1%">5.75–5.92×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, sort Python rows by redshift, build a table and write FITS. Six run orders twice on each of four hosts. Stock repeat interval [0.997, 1.012].</p>
+<small>Paired speedup 5.834× · 95% interval [5.750, 5.921] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python tuples</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:13.86309%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>58.790 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.150 ms</span>
+</span>
+<span class="gain"><strong data-saved="86.4%">7.36×</strong><small><span data-saved="86.2% to 86.9%">7.27–7.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust transposes numeric tuples into separate arrays. Six run orders twice on each of four hosts. Stock repeat interval [0.987, 1.003].</p><pre><code>original = Table(rows=records, names=names)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records, names=names)</code></pre>
+<small>Paired speedup 7.362× · 95% interval [7.268, 7.606] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python dictionaries</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.14762%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>136.599 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.764 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.8%">13.98×</strong><small><span data-saved="92.8% to 93.0%">13.83–14.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks each key and copies numeric fields into columns. Six run orders twice on each of four hosts. Stock repeat interval [0.997, 1.005].</p><pre><code>original = Table(rows=records)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records)</code></pre>
+<small>Paired speedup 13.975× · 95% interval [13.835, 14.184] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Astropy rows</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.91867%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,834.107 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>150.246 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.0%">24.73×</strong><small><span data-saved="95.8% to 96.0%">24.03–25.04×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks row indices. NumPy gathers each column. Six run orders twice on each of four hosts. Stock repeat interval [1.000, 1.007].</p><pre><code>original = Table(rows=rows)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=rows)</code></pre>
+<small>Paired speedup 24.730× · 95% interval [24.033, 25.044] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:22.25386%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,727.171 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,051.978 ms</span>
+</span>
+<span class="gain"><strong data-saved="77.8%">4.50×</strong><small><span data-saved="77.6% to 77.9%">4.45–4.53×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read, sort Python rows by redshift, build a table and write FITS. Six run orders twice on each of four hosts. Stock repeat interval [0.999, 1.009].</p>
+<small>Paired speedup 4.505× · 95% interval [4.455, 4.535] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python tuples</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:12.47621%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>318.806 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>39.775 ms</span>
+</span>
+<span class="gain"><strong data-saved="87.8%">8.19×</strong><small><span data-saved="87.6% to 88.1%">8.08–8.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust transposes numeric tuples into separate arrays. Six run orders twice on each of four hosts. Stock repeat interval [0.994, 1.007].</p><pre><code>original = Table(rows=records, names=names)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records, names=names)</code></pre>
+<small>Paired speedup 8.193× · 95% interval [8.083, 8.430] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Python dictionaries</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:6.93241%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>689.954 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>47.830 ms</span>
+</span>
+<span class="gain"><strong data-saved="93.1%">14.40×</strong><small><span data-saved="93.0% to 93.1%">14.37–14.47×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks each key and copies numeric fields into columns. Six run orders twice on each of four hosts. Stock repeat interval [0.998, 1.006].</p><pre><code>original = Table(rows=records)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=records)</code></pre>
+<small>Paired speedup 14.404× · 95% interval [14.368, 14.470] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development334/RESULTS.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="bootstrap">
 <p class="hint">Compare each pair within its row. Open a row for vectorized NumPy and repeat times.</p>

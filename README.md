@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 96 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 108 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -200,6 +200,40 @@ celestial image headers, use `--scope wcs-headers`. The
 [TESS footprint example](examples/tess_footprints.py) writes sky
 corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
 describes supported TAN, TAN-SIP and SIN images.
+
+## How fast is Table construction from rows?
+
+For 528,915 SDSS band measurements, `Table(rows=rows)` took **3.834 s
+with Astropy** and **0.150 s with Rastropy**. The same FITS job,
+including reading, sorting the Python rows by redshift and writing a
+new table, took **4.727 s** and **1.052 s** respectively.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development334/super-mobile.svg">
+  <img src="docs/benchmarks/development334/super.svg" alt="SDSS DR7, five bands on 105,783 quasars. Astropy Row input 24.73×, complete FITS job 4.50×, tuples 8.19× and dictionaries 14.40×.">
+</picture>
+
+The first row is part of the FITS job. The last two use the same
+values supplied as tuples or dictionaries. Each speedup is the median
+of 48 paired ratios across four hosts.
+
+```python
+from astropy.table import Table
+import rastropy
+
+original = Table(rows=rows)
+with rastropy.accelerate_table_rows():
+    accelerated = Table(rows=rows)
+```
+
+For rows from one numeric table, Astropy looks up each cell individually.
+[Rust](rust/src/table_rows.rs) checks the indices in one pass and
+NumPy gathers each column. Astropy builds the table. You can also use
+`from rastropy.table import Table` to enable the same path directly.
+
+[Compare three sizes](docs/benchmarks/development334/README.md) ·
+[Try the example with uv](docs/table.md#constructing-tables-from-rows) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development334/compare.html)
 
 ## How fast is SkyCoord on text?
 

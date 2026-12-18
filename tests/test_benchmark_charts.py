@@ -39,14 +39,15 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 96
-    assert page.count('<strong data-saved="') == 96 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 9
+    assert page.count("<details>") == 108
+    assert page.count('<strong data-saved="') == 108 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 10
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
         ("files", 4),
         ("projects", 10),
+        ("catalogs", 12),
         ("bootstrap", 12),
         ("scatter", 19),
         ("positions", 7),
@@ -58,7 +59,8 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 62
+    assert len(examples) == 71
+    assert sum("accelerate_table_rows()" in call for call in examples) == 9
     assert sum("accelerate_gammapy_fits(joint=True)" in call for call in examples) == 1
     assert page.count(f"{REPORTS}/development333/REPORT.md") == 1
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
@@ -77,7 +79,8 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 96
+    assert len(reports) == 108
+    assert reports.count(f"{REPORTS}/development334/RESULTS.md") == 12
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
     assert reports.count(f"{REPORTS}/development329/REPORT.md") == 9
@@ -565,3 +568,78 @@ def test_joint_fit_chart_separates_nested_clocks_from_scaled_scans():
             for r in group:
                 if r["stable"]:
                     assert f"{r['stock'][0]:.2f}×" in labels
+
+
+def test_sdss_tables_show_all_clocks_and_preserve_host_pairing():
+    from docs.benchmarks.development334 import confirmation as study
+    from scripts.compare_benchmarks import catalog_compare
+
+    page = catalog_compare()
+    assert page == (study.HERE / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
+    assert len(groups) == 3
+    jobs = study.load()
+    rng = np.random.default_rng(334202612)
+    picked = rng.integers(12, size=(10000, 4, 12))
+    for (size, n), group in zip(study.SIZES.items(), groups, strict=True):
+        assert group["name"] == f"{n:,} rows"
+        assert "accelerate_table_rows()" in group["code"]
+        labels = []
+        for row, key in zip(group["rows"], study.report.TASKS, strict=True):
+            assert row["operation"] == key
+            values = []
+            for job in jobs:
+                arm_times = []
+                for triplet in job[size]["rounds"][1:]:
+                    wall = {v["arm"]: v["ns"][key][0] for v in triplet}
+                    arm_times.append([wall[a] for a in ("stock", "repeat", "rust")])
+                values.append(arm_times)
+            t = np.array(values)
+            assert t.shape == (4, 12, 3)
+            assert [row[k] for k in ("stock", "repeat", "scoped")] == list(
+                np.median(t, axis=(0, 1)) / 1e6
+            )
+            for arm in (1, 2):
+                ratios = t[:, :, 0] / t[:, :, arm]
+                sample = np.hstack([ratios[i][picked[:, i]] for i in range(4)])
+                interval = np.percentile(np.median(sample, axis=1), [2.5, 97.5])
+                if arm == 1:
+                    assert row["repeat_interval"] == list(interval)
+                    stable = 0.95 <= interval[0] and interval[1] <= 1.05
+                    assert row["stable"] == stable
+                else:
+                    assert [row["low"], row["high"]] == list(interval)
+                    assert row["ratio"] == (np.median(ratios) if stable else None)
+            labels.append(f"{row['ratio']:.2f}×" if stable else "Noisy repeat")
+        for suffix in ("", "-mobile"):
+            svg = ElementTree.parse(study.HERE / (size + suffix + ".svg"))
+            found = [t.text for t in svg.iter("{http://www.w3.org/2000/svg}text")]
+            assert [label for label in found if label in labels] == labels
+
+
+@pytest.mark.parametrize(
+    "damage", ["order", "output", "nested", "routes", "host", "source", "missing"]
+)
+def test_sdss_confirmation_rejects_changed_evidence(damage):
+    from docs.benchmarks.development334 import confirmation as study
+
+    data = json.loads((study.HERE / "host0.json").read_bytes())
+    d = data["tiers"]["super"]
+    row = d["rounds"][1][0]
+    if damage == "order":
+        d["rounds"][1].reverse()
+    elif damage == "output":
+        row["observed"]["fits"] = "0" * 64
+    elif damage == "nested":
+        row["ns"]["fits job"] = row["ns"]["indexed rows"]
+    elif damage == "routes":
+        d["rounds"][0][-1]["routes"].clear()
+    elif damage == "host":
+        data["slot"] = 3
+    elif damage == "source":
+        d["info"]["sources"]["rust/src/table_rows.rs"] = "0" * 64
+    elif damage == "missing":
+        d["rounds"].pop()
+    with pytest.raises(ValueError):
+        study.validate(0, data, {s: study.report.read(s) for s in study.SIZES})
