@@ -206,7 +206,7 @@ def accelerate_uncertainties():
     return UncertaintyScope()
 
 
-def accelerate_ccdproc():
+def accelerate_ccdproc(*, lacosmic=True):
     """Accelerate CCDProc stacks, spatial medians, detector noise and cosmic-ray cleaning.
 
     Enter on the main thread with CCDProc installed. The scope includes
@@ -215,6 +215,8 @@ def accelerate_ccdproc():
     `fused` counts whole-list calls. Earlier aliases use the Combiner hooks.
     `spatial_medians` counts supported median_filter and cosmicray_median
     calls, including the inner array operation for CCDData inputs.
+    `separable_medians` counts supported Astro-SCRAPPY filters inside
+    `cosmicray_lacosmic`. Pass lacosmic=False to leave those filters alone.
     `palette_medians` counts the subset using compressed histograms.
     `deviations` counts native noise planes in create_deviation.
     `resolved_windows` counts windows that required exact selection
@@ -222,7 +224,9 @@ def accelerate_ccdproc():
     """
     from ._sigma_scope import _SigmaScope
 
-    return _SigmaScope(ccdproc=True)
+    if type(lacosmic) is not bool:
+        raise TypeError("lacosmic must be a bool")
+    return _SigmaScope(ccdproc=True, lacosmic=lacosmic)
 
 
 def accelerate_coordinate_formatting():

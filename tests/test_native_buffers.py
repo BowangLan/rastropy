@@ -108,6 +108,7 @@ def native_cases():
         (_native.centroid_stamps, [np.ones((8, 8), dtype="f4"), np.ones(2), np.ones(2), (3, 3)]),
         (_native.gaussian_integrals, [np.linspace(0.1, 0.9, 21).reshape(1, 21)]),
         (_native.gaussian_image, [stamp, np.ones(4), 2, 2]),
+        (_native.separable_median, [np.ones((17, 17), dtype="f4"), 7]),
         (_native.reflected_median, [np.ones((3, 3)), 3]),
         (_native.reflected_median_info, [np.ones((3, 3)), 3]),
         (_native.ccd_deviation, [np.ones((3, 3)), 1.0, 25.0, False]),
@@ -464,6 +465,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 continue
             if function in (
                 _native.reproject_sample,
+                _native.separable_median,
                 _native.cube_moment,
                 _native.gaussian_nodes,
                 _native.centroid_stamps,

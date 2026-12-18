@@ -264,13 +264,15 @@ def direct_clip(data, sigma, lower, upper, limit, center, scale, *, masked, retu
 
 
 class _SigmaScope:
-    def __init__(self, *, ccdproc=False):
+    def __init__(self, *, ccdproc=False, lacosmic=False):
+        self._lacosmic = lacosmic
         self._ccdproc = ccdproc
         self.used = self.restored = False
         self.accepted = self.declined = 0
         self.stacks = 0
         self.reductions = self.combinations = 0
         self.fused = 0
+        self.separable_medians = 0
         self.spatial_medians = 0
         self.deviations = 0
         self.palette_medians = 0

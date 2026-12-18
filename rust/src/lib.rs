@@ -75,6 +75,7 @@ mod quadrature;
 mod quantity;
 mod robust;
 mod segmented_biweight;
+mod separable_median;
 mod short_stack_mad;
 mod sigma_axis;
 mod sigma_state;
@@ -577,6 +578,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(cutouts::centroid_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_stamps, module)?)?;
     module.add_function(wrap_pyfunction!(gaussian::gaussian_image, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        separable_median::separable_median,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(spatial_median::reflected_median, module)?)?;
     module.add_function(wrap_pyfunction!(ccd::ccd_deviation, module)?)?;
     module.add_function(wrap_pyfunction!(ccd::ccd_clean, module)?)?;

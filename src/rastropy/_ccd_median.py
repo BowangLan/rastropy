@@ -207,7 +207,13 @@ def bindings(scope, active):
         or getattr(_MAXIMUM, "__module__", None) != "scipy.ndimage._filters"
     ):
         return ()
+    detector = ()
+    if scope._lacosmic:
+        from . import _separable_median
+
+        detector = _separable_median.bindings(scope, lambda: active() and _versions())
     return (
+        *detector,
         *_ccd_deviation.bindings(scope, lambda: active() and _versions(), source),
         *_binding("median_filter", _median, scope, active),
         *_binding("cosmicray_median", _cosmic, scope, active),
