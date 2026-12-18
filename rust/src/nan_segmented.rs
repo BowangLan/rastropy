@@ -226,7 +226,11 @@ fn scatter<T: Kernel>(group: &[T], work: &mut Vec<T>, op: Operation) -> Option<T
             count += 1;
         }
     }
-    // The preflight delegates a column containing any empty group to Astropy.
+    // With explicit permission the caller replays these groups in Astropy,
+    // replacing this placeholder with the actual scalar and any warnings.
+    if count == 0 {
+        return Some(T::placeholder());
+    }
     let center = T::mean(work, count)?;
     for (out, &x) in work.iter_mut().zip(group) {
         if !x.is_nan() {
@@ -277,7 +281,7 @@ fn reduce_owned<T: Kernel>(
             all_nan.push(group_index as isize);
         }
     }
-    if (spread || !allow_all_nan) && !all_nan.is_empty() {
+    if !allow_all_nan && !all_nan.is_empty() {
         return Ok(None);
     }
     let mut work = Vec::new();
@@ -462,11 +466,16 @@ mod tests {
     #[test]
     fn scatter_guards_and_finite_count() {
         for op in [Operation::Std, Operation::Variance] {
-            assert!(run(&[1.0f32, f32::NAN], &[0, 1], op).is_none());
+            assert!(reduce_owned(&mut [1.0f32, f32::NAN], &[0, 1], op, false)
+                .unwrap()
+                .is_none());
             assert!(run(&[1.0f64; MAX_SCATTER_ROWS + 1], &[0], op).is_none());
             assert!(run(&[0.0f32, 1e-25], &[0], op).is_none());
             assert!(run(&[1e29f32, -1e29], &[0], op).is_none());
             if crate::short_stack_mad::short_stack_fp_supported() {
+                let gaps = run(&[f32::NAN, 7.0, f32::NAN], &[0, 1, 2], op).unwrap();
+                assert_eq!(gaps.all_nan_groups, [0, 2]);
+                assert!(gaps.values[0].is_nan() && gaps.values[2].is_nan());
                 let x = [1.0, f64::NAN, 5.0, -0.0, f64::NAN];
                 let expected = if op == Operation::Std { 2.0 } else { 4.0 };
                 let a = run(&x, &[0, 3], op).unwrap();

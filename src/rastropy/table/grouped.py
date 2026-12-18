@@ -331,6 +331,10 @@ def _missing_reduction(column, values, indices, operation):
         if operation in ("nanstd", "nanvar"):
             if column.dtype.metadata is not None or np.geterrcall() is not None:
                 return None
+            # ColumnGroups gives a user-supplied reduceat priority over
+            # slicing. Never bypass that hook on a NumPy dispatcher.
+            if hasattr(getattr(np, operation), "reduceat"):
+                return None
             if values.size > 10_000_000 or len(indices) > 1_000_001:
                 return _masked_batches(values, indices, None, operation)
         reduce = (

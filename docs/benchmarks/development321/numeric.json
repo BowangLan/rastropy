@@ -1,0 +1,28 @@
+{
+  "f4": {
+    "groups": 400,
+    "missing": 60309,
+    "nanstd": {
+      "changed_by_compaction": 76,
+      "sha256": "a27af90d46388cfb67f6894aac3d3b47a8e26b67a0f4e31dbb95e8b3c8218e9c"
+    },
+    "nanvar": {
+      "changed_by_compaction": 113,
+      "sha256": "3f24f8ce3169b3931790520edfcb8cd796cb45729daf51eef31007597ac0dc28"
+    },
+    "values": 161344
+  },
+  "f8": {
+    "groups": 400,
+    "missing": 60309,
+    "nanstd": {
+      "changed_by_compaction": 63,
+      "sha256": "bd3ae57f246e8ce54382696ffbc27d9f0475a94073c6ea072760f152ee28ade2"
+    },
+    "nanvar": {
+      "changed_by_compaction": 98,
+      "sha256": "7dfb8b8467091261accd416543489ddbec3aa06a7947ec935778c21ab133e79c"
+    },
+    "values": 161344
+  }
+}

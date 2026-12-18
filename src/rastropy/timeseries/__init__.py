@@ -15,7 +15,7 @@ from rastropy._config import record_dispatch as _record
 _cache_aliases(_reference)
 __all__ = [name for name in dir(_reference) if not name.startswith("_")]
 _ORIGINAL = _reference.aggregate_downsample
-_REDUCERS = (None, _np.nanmean, _np.nanmedian)
+_REDUCERS = (None, _np.nanmean, _np.nanmedian, _np.nanstd, _np.nanvar)
 
 
 @_functools.wraps(_ORIGINAL)

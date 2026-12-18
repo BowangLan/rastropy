@@ -224,3 +224,13 @@ def test_real_strides_on_an_existing_partition(fn):
         actual = build().aggregate(fn)
     assert column_state(actual) == column_state(reference)
     assert log["column.groups.aggregate", "rust", fn.__name__] == int(SUPPORTED)
+
+
+@pytest.mark.parametrize("fn", CALLS)
+def test_user_reduceat_is_called_instead_of_native_scatter(monkeypatch, fn):
+    def reduction(values, starts):
+        return np.full(len(starts), 42.0)
+
+    monkeypatch.setattr(fn, "reduceat", reduction, raising=False)
+    for direct in (False, True):
+        compare(lambda: make("constant"), fn, native=False, direct=direct)

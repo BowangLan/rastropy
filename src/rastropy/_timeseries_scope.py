@@ -1,7 +1,7 @@
 # ruff: noqa: E402
 """Explicit original-Astropy downsample helper acceleration, no import-time patch.
 
-Public scopes admit only explicit genuine np.nanmean/np.nanmedian callbacks.
+Public scopes admit explicit NumPy nanmean, nanmedian, nanstd and nanvar callbacks.
 A private default_mean flag additionally replaces default-mean preparation;
 its NumPy division/NaN/masked reconstruction and all time/bin work stay original.
 Finite fixtures validate selected behavior; full FENV/private-state,
@@ -49,6 +49,8 @@ _AGGREGATE = vars(_downsample)["aggregate_downsample"]
 _DEFAULT_MEAN = vars(_downsample)["nanmean_reduceat"]
 _RELATIVE = vars(_downsample)["_to_relative_longdouble"]
 _MEAN, _MEDIAN, _NOVALUE = np.nanmean, np.nanmedian, np._NoValue
+_STD, _VAR = np.nanstd, np.nanvar
+_STD_IMPLEMENTATION, _VAR_IMPLEMENTATION = _STD.__wrapped__, _VAR.__wrapped__
 _MEAN_IMPLEMENTATION, _MEDIAN_IMPLEMENTATION = _MEAN.__wrapped__, _MEDIAN.__wrapped__
 _DIFF, _DIFF_IMPLEMENTATION = np.diff, np.diff.__wrapped__
 _NATIVE_FUNCTIONS = tuple(
@@ -143,6 +145,10 @@ _NP_BINDINGS = tuple(
     for name in (
         "nanmean",
         "nanmedian",
+        "nanstd",
+        "nanvar",
+        "sqrt",
+        "multiply",
         "array",
         "asarray",
         "asanyarray",
@@ -224,6 +230,9 @@ _SOURCE_FUNCTIONS = (
     _RELATIVE,
     _MEAN.__wrapped__,
     _MEDIAN.__wrapped__,
+    _STD.__wrapped__,
+    _VAR.__wrapped__,
+    _nanfunctions._copyto,
     np.block.__wrapped__,
     _GETBUF,
     _nanfunctions._replace_nan,
@@ -295,6 +304,9 @@ _METHOD_BINDINGS = tuple(
             (
                 "nanmean",
                 "nanmedian",
+                "nanstd",
+                "nanvar",
+                "_copyto",
                 "np",
                 "warnings",
                 "_replace_nan",
@@ -401,6 +413,13 @@ def _source_matches():
             and type(_COLUMN_INFO_DESCRIPTOR) is _COLUMN_INFO
             and type(_MEAN) is _DISPATCHER
             and type(_MEDIAN) is _DISPATCHER
+            and all(
+                type(f) is _DISPATCHER
+                and f.__wrapped__.__defaults__ == (None, None, None, 0, _NOVALUE)
+                and f.__wrapped__.__kwdefaults__
+                == {"where": _NOVALUE, "mean": _NOVALUE, "correction": _NOVALUE}
+                for f in (_STD, _VAR)
+            )
             and _ORIGINAL.__defaults__ is None
             and _ORIGINAL.__kwdefaults__ is None
             and tuple(_AGGREGATE.__kwdefaults__)
@@ -786,6 +805,10 @@ def _guards_impl(scope, *, entering=False):
         and _DIFF.__wrapped__ is _DIFF_IMPLEMENTATION
         and _MEAN.__wrapped__ is _MEAN_IMPLEMENTATION
         and _MEDIAN.__wrapped__ is _MEDIAN_IMPLEMENTATION
+        and _STD.__wrapped__ is _STD_IMPLEMENTATION
+        and _VAR.__wrapped__ is _VAR_IMPLEMENTATION
+        and "reduceat" not in vars(_STD)
+        and "reduceat" not in vars(_VAR)
         and "reduceat" not in vars(_MEAN)
         and "reduceat" not in vars(_MEDIAN)
         and _GETBUF() == 8192
@@ -1054,7 +1077,7 @@ def _column_safe(array):
     return descriptor.get("_default_factory") is dict and descriptor.get("copy") is True
 
 
-def _arrays(array, indices):
+def _arrays(array, indices, scatter=False):
     column = type(array) is _COLUMN
     return (
         (type(array) is _ARRAY or column)
@@ -1064,11 +1087,16 @@ def _arrays(array, indices):
         and (
             (
                 column
+                and not scatter
                 and array.dtype.kind in "iu"
                 and array.dtype.itemsize in (1, 2, 4, 8)
                 and _column_safe(array)
             )
-            or (not column and array.dtype.kind == "f" and array.dtype.itemsize in (4, 8))
+            or (
+                array.dtype.kind == "f"
+                and array.dtype.itemsize in (4, 8)
+                and (not column or (scatter and _column_safe(array)))
+            )
         )
         and type(indices) is _ARRAY
         and indices.ndim == 1
@@ -1085,14 +1113,14 @@ def _arrays(array, indices):
 def _pack(array):
     column = type(array) is _COLUMN
     plain = _VIEW(array, type=_ARRAY) if column else array
-    if column:
+    if column and plain.dtype.kind in "iu":
         if np.any(plain > 2**53) or (plain.dtype.kind == "i" and np.any(plain < -(2**53))):
             return None
         return _ASTYPE(plain, _F64, order="C", copy=True, subok=False), True
     dtype = _F32 if plain.dtype.itemsize == 4 else _F64
     if plain.dtype is dtype and plain.flags.c_contiguous and plain.flags.aligned:
-        return plain, False
-    return _ASTYPE(plain, dtype, order="C", copy=True, subok=False), False
+        return plain, column
+    return _ASTYPE(plain, dtype, order="C", copy=True, subok=False), column
 
 
 def _outputs(result, values_in, indices):
@@ -1158,10 +1186,18 @@ class DownsamplingScope:
                     return fallback("default_mean_configuration_drift")
                 answer, reason = _default_nanmean(scope, array, indices, default_native)
                 return fallback(reason) if reason is not None else answer
-            operation = (
-                "nanmean" if function is _MEAN else "nanmedian" if function is _MEDIAN else None
-            )
-            if operation is None or not _arrays(array, indices):
+            if function is _MEAN:
+                operation = "nanmean"
+            elif function is _MEDIAN:
+                operation = "nanmedian"
+            elif function is _STD:
+                operation = "nanstd"
+            elif function is _VAR:
+                operation = "nanvar"
+            else:
+                return fallback("function_or_array_domain")
+            scatter = operation in ("nanstd", "nanvar")
+            if not _arrays(array, indices, scatter):
                 return fallback("function_or_array_domain")
             if operation == "nanmean" and (type(array) is _COLUMN or not array.dtype.isnative):
                 # NumPy's integer-to-float and byte-swap reduction buffers
@@ -1177,12 +1213,28 @@ class DownsamplingScope:
             scope.counts["native_attempts"] += 1
             native = native32 if values_in.dtype is _F32 else native64
             try:
-                result = native(values_in, indices, operation, allow_all_nan=ignored is not None)
+                result = native(
+                    values_in, indices, operation, allow_all_nan=scatter or ignored is not None
+                )
             except (TypeError, ValueError):
                 return fallback("native_buffer_domain")
             if result is None or not _outputs(result, values_in, indices):
                 return fallback("native_value_or_partition_domain")
             values, empty = result
+            if scatter and empty.size:
+                # A warning sink can modify samples before the next group.
+                # _warnings_ordinary has excluded custom hooks and filters.
+                # Also decline redirected output unless recording to a list.
+                if not (
+                    type(warnings._showwarnmsg_impl) is types.BuiltinMethodType
+                    or (
+                        sys.stderr is sys.__stderr__
+                        and warnings.formatwarning is warnings._formatwarning_orig
+                    )
+                ):
+                    return fallback("scatter_warning_sink")
+                if empty.size == indices.size:
+                    return fallback("no_finite_groups")
             answer = copy_array(values, copy=True, order="C", subok=False)
             if column:
                 stop = int(indices[1]) if indices.size > 1 else array.size
@@ -1194,7 +1246,19 @@ class DownsamplingScope:
                     return fallback("column_metadata_drift")
             if values_in is not array:
                 scope.counts["packed_arrays"] += 1
-            if empty.size:
+            if scatter and empty.size:
+                # Use exactly the original reduceat callback site, in input
+                # order. NumPy supplies the NaN words, warnings and failures.
+                one_group = copy_array([0], dtype=_INTP)
+                for missing in empty:
+                    group = int(missing)
+                    if not (column and group == 0):  # first Column group already ran above
+                        start = int(indices[group])
+                        stop = int(indices[group + 1]) if group + 1 < indices.size else array.size
+                        one = original(array[start:stop], one_group, function)
+                        answer[group] = one[0]
+                    scope.counts["all_nan_original_groups"] += 1
+            elif empty.size:
                 # allow_all_nan=False returns None before native FP work.
                 # Only verified suppressed nanmedian warnings can reach here.
                 if ignored is None or not _filters_unchanged(ignored):
@@ -1294,6 +1358,8 @@ class DownsamplingScope:
                     "accepted",
                     "nanmean",
                     "nanmedian",
+                    "nanstd",
+                    "nanvar",
                     "rows",
                     "groups",
                     "all_nan_original_groups",
@@ -1328,6 +1394,7 @@ class DownsamplingScope:
             },
             "default_mean_postprocessing_original": True,
             "all_nan_fast_path": "nanmedian_exact_leading_official_ignore_only",
+            "scatter_all_nan_groups": "replay_in_original_order_with_ordinary_warning_sink",
             "nanmean_domain": "native_endian_plain_float_arrays_only",
             "full_state_equivalence_proven": False,
         }

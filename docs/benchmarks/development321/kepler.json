@@ -1,0 +1,90 @@
+{
+  "finite_times": {
+    "nanstd": {
+      "accepted": 2,
+      "bins": 5838,
+      "fallbacks": {},
+      "inputs": "d63d559d9646839b7ba326124f227c8faeea301982825f07ee19d5fcc91600a2",
+      "invalid": 57,
+      "meta": {},
+      "missing": 1595,
+      "names": [
+        "time_bin_start",
+        "time_bin_size",
+        "signal",
+        "samples"
+      ],
+      "omitted": 365,
+      "outputs": "072fbce89ed306004d63b4aa4d778aca217c2bed621905a23487096083be30ad",
+      "replayed": 114,
+      "samples": 66388,
+      "unit": "h",
+      "warnings": 114
+    },
+    "nanvar": {
+      "accepted": 2,
+      "bins": 5838,
+      "fallbacks": {},
+      "inputs": "d63d559d9646839b7ba326124f227c8faeea301982825f07ee19d5fcc91600a2",
+      "invalid": 57,
+      "meta": {},
+      "missing": 1595,
+      "names": [
+        "time_bin_start",
+        "time_bin_size",
+        "signal",
+        "samples"
+      ],
+      "omitted": 365,
+      "outputs": "ab59e3dc1465c1215d3a7bf3b0c9a4e6c544d503f68e46c75b216b65fd92d48f",
+      "replayed": 114,
+      "samples": 66388,
+      "unit": "h",
+      "warnings": 114
+    }
+  },
+  "quality_zero": {
+    "nanstd": {
+      "accepted": 2,
+      "bins": 5838,
+      "fallbacks": {},
+      "inputs": "0174fcfc17b678147c88ea1cb3a66a49aea0a566b366d970319b5122fe13a0f0",
+      "invalid": 0,
+      "meta": {},
+      "missing": 0,
+      "names": [
+        "time_bin_start",
+        "time_bin_size",
+        "signal",
+        "samples"
+      ],
+      "omitted": 503,
+      "outputs": "df74e185d70f0b60d0363151119e646c4fbc5972fed0d60e792ffbe71bc9a71d",
+      "replayed": 0,
+      "samples": 58938,
+      "unit": "h",
+      "warnings": 0
+    },
+    "nanvar": {
+      "accepted": 2,
+      "bins": 5838,
+      "fallbacks": {},
+      "inputs": "0174fcfc17b678147c88ea1cb3a66a49aea0a566b366d970319b5122fe13a0f0",
+      "invalid": 0,
+      "meta": {},
+      "missing": 0,
+      "names": [
+        "time_bin_start",
+        "time_bin_size",
+        "signal",
+        "samples"
+      ],
+      "omitted": 503,
+      "outputs": "a9ecb5b779fd51ec00657bf15121d6fe6f891012be0de58e90cd8b357ed2c23a",
+      "replayed": 0,
+      "samples": 58938,
+      "unit": "h",
+      "warnings": 0
+    }
+  }
+}
