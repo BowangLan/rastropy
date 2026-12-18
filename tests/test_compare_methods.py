@@ -33,6 +33,8 @@ ROUTES = {
     "minimum": {"table.groups.aggregate"},
     "maximum": {"table.groups.aggregate"},
     "scatter": {"table.groups.aggregate"},
+    "nearby_names": {"column.argsort"},
+    "shuffled_names": set(),
     "catalog_names": DIRECT | {"table.index_lookup.runs"},
     "native_ids": DIRECT,
     "fits_ids": DIRECT,
@@ -83,3 +85,4 @@ def test_chart_examples(backend, monkeypatch):
         assert observed == ROUTES
     else:
         assert not observed["shuffled_series"]
+        assert not observed["shuffled_names"]

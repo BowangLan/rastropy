@@ -36,6 +36,8 @@ REPS = {
     "minimum": 1,
     "maximum": 1,
     "scatter": 1,
+    "nearby_names": 3,
+    "shuffled_names": 1,
     "catalog_names": 1,
     "native_ids": 1,
     "fits_ids": 1,
@@ -125,6 +127,7 @@ def main():
     labels.extend(
         (f"groups.aggregate(np.{op})", "accelerate_tables") for op in ("nanmin", "nanmax", "nanstd")
     )
+    labels.extend([('names.argsort(kind="stable")', "accelerate_column_sort")] * 2)
     labels.extend((f"table.loc[{key}]", "catalog_selection") for key in ("names", "ids", "ids"))
     labels.extend(
         (call, "accelerate_fits_tables")

@@ -47,6 +47,9 @@ holds the direct name lookup constant across Rastropy versions. It
 also tests a file containing eight copies of the same observations.
 The [survey reads](benchmarks/development349/SURVEY-RESULTS.md) check
 the original DR12Q superset and ZTF visit data against field offsets.
+The [name index study](benchmarks/development350/README.md) varies
+the order of the same DR7 measurements to expose the cost of sorting
+and the fallback when names are far out of order.
 These overlapping cases add no project votes.
 
 ## Rebuilding catalog tables

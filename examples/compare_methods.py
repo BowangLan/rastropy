@@ -10,7 +10,7 @@ from astropy import stats
 from astropy import units as u
 from astropy.coordinates import CartesianRepresentation, SkyCoord, SphericalRepresentation
 from astropy.io import fits
-from astropy.table import Table
+from astropy.table import Column, Table
 from astropy.time import Time
 from astropy.timeseries import TimeSeries
 from astropy.wcs import WCS
@@ -177,6 +177,22 @@ def cases():
             "256 sources · 4,096 visits",
             {"aggregate": True},
         )
+
+    # Two observations per source. Exchange occasional neighbors in the
+    # first catalog, then permute the very same names for the control.
+    keys = np.array([f"J{i:09d}" for i in range(32768)], dtype="S19")
+    keys[::64], keys[1::64] = keys[1::64].copy(), keys[::64].copy()
+    near = Column(np.repeat(keys, 2), name="name")
+    mixed = Column(np.random.default_rng(350).permutation(near), name="name")
+
+    def nearby_names():
+        return near.argsort(kind="stable")
+
+    def shuffled_names():
+        return mixed.argsort(kind="stable")
+
+    yield Example(rt.accelerate_column_sort, nearby_names, np.asarray, "65,536 · near sorted")
+    yield Example(rt.accelerate_column_sort, shuffled_names, np.asarray, "65,536 · shuffled")
 
     # Each query selects the same five bands for each of 1,024 objects.
     # Keep the other fields identical when changing integer byte order.

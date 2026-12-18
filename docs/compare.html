@@ -1671,9 +1671,253 @@ with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="catalogs">
-<p class="hint">The first twelve compare Table.loc and the full FITS job by name and ID. The next nine check ID byte order. Earlier studies isolate gathering and search.</p>
+<p class="hint">Compare index construction, Table.loc and full FITS jobs in two input orders. Earlier studies compare names and IDs, byte order, gathering and search.</p>
 <div class="cols"><span>SDSS DR7 tables</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>table.add_index(&quot;name&quot;)</b><small class="scope">accelerate_column_sort()</small><small>SDSS DR7 · name index · 10,000 rows · g band · Catalog order · Rust sort</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:98.32990%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.363 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.357 ms</span>
+</span>
+<span class="gain"><strong data-saved="-0.2%">1.00×</strong><small><span data-saved="-4.1% to 2.0%">0.96–1.02×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use tables = iter([Table.read(path), Table.read(path)]) before timing. Each call builds an index in place and returns None. Rust orders the fixed-width names. Astropy attaches the index. With all the same scopes except column sorting this stage took 0.368 ms. Stock repeat interval [0.98880, 1.01635].</p><pre><code>original = next(tables).add_index(&quot;name&quot;)
+with rastropy.accelerate_column_sort():
+    accelerated = next(tables).add_index(&quot;name&quot;)</code></pre>
+<small>Paired speedup 0.998× · 95% interval [0.961, 1.021] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.add_index(&quot;name&quot;)</b><small class="scope">accelerate_column_sort()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Catalog order · Rust sort</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:62.29489%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.346 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.461 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.8%">1.61×</strong><small><span data-saved="36.9% to 38.8%">1.58–1.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use tables = iter([Table.read(path), Table.read(path)]) before timing. Each call builds an index in place and returns None. Rust orders the fixed-width names. Astropy attaches the index. With all the same scopes except column sorting this stage took 2.384 ms. Stock repeat interval [0.98259, 1.01087].</p><pre><code>original = next(tables).add_index(&quot;name&quot;)
+with rastropy.accelerate_column_sort():
+    accelerated = next(tables).add_index(&quot;name&quot;)</code></pre>
+<small>Paired speedup 1.607× · 95% interval [1.584, 1.633] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.add_index(&quot;name&quot;)</b><small class="scope">accelerate_column_sort()</small><small>SDSS DR7 · name index · 528,915 rows · five bands · Catalog order · Rust sort</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:63.97091%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.248 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.835 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use tables = iter([Table.read(path), Table.read(path)]) before timing. Each call builds an index in place and returns None. Rust orders the fixed-width names. Astropy attaches the index. With all the same scopes except column sorting this stage took 12.390 ms. Stock repeat interval [0.99391, 1.05045].</p><pre><code>original = next(tables).add_index(&quot;name&quot;)
+with rastropy.accelerate_column_sort():
+    accelerated = next(tables).add_index(&quot;name&quot;)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.add_index(&quot;name&quot;)</b><small class="scope">accelerate_column_sort()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Redshift order · Astropy sort</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:98.70805%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.609 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>20.878 ms</span>
+</span>
+<span class="gain"><strong data-saved="-1.1%">0.99×</strong><small><span data-saved="-2.3% to -0.8%">0.98–0.99×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use tables = iter([Table.read(path), Table.read(path)]) before timing. Each call builds an index in place and returns None. The bounded sort declined. Astropy computed the order. With all the same scopes except column sorting this stage took 20.904 ms. Stock repeat interval [0.99620, 1.01883].</p><pre><code>original = next(tables).add_index(&quot;name&quot;)
+with rastropy.accelerate_column_sort():
+    accelerated = next(tables).add_index(&quot;name&quot;)</code></pre>
+<small>Paired speedup 0.989× · 95% interval [0.977, 0.992] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · name index · 10,000 rows · g band · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.61909%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>253.194 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.567 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.4%">169.38×</strong><small><span data-saved="99.4% to 99.4%">167.67–170.38×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Select all requested rows after building the name index. With all the same scopes except column sorting this stage took 1.603 ms. Stock repeat interval [0.99626, 1.00250].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 169.375× · 95% interval [167.665, 170.382] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.39371%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,753.116 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.839 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">257.71×</strong><small><span data-saved="99.6% to 99.6%">256.94–261.83×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Select all requested rows after building the name index. With all the same scopes except column sorting this stage took 10.913 ms. Stock repeat interval [0.99955, 1.00290].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 257.713× · 95% interval [256.945, 261.827] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · name index · 528,915 rows · five bands · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.28787%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,384.669 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>43.590 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.7%">79.12×</strong><small><span data-saved="98.7% to 98.7%">76.14–79.93×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Select all requested rows after building the name index. With all the same scopes except column sorting this stage took 43.908 ms. Stock repeat interval [0.99685, 1.00589].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 79.118× · 95% interval [76.137, 79.934] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Redshift order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.38809%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,762.964 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.723 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.6%">262.63×</strong><small><span data-saved="99.6% to 99.6%">259.47–279.16×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Select all requested rows after building the name index. With all the same scopes except column sorting this stage took 10.653 ms. Stock repeat interval [0.99709, 1.00747].</p><pre><code>original = table.loc[names]
+with rastropy.accelerate_index_lookup(), rastropy.accelerate_indexed_slicing():
+    accelerated = table.loc[names]</code></pre>
+<small>Paired speedup 262.626× · 95% interval [259.466, 279.164] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_column_sort()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · name index · 10,000 rows · g band · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.50350%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>262.833 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.208 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.6%">29.23×</strong><small><span data-saved="96.6% to 96.6%">29.11–29.40×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the table, index names, select in redshift order and export. With all the same scopes except column sorting this stage took 9.293 ms. Stock repeat interval [0.99653, 1.00225].</p>
+<small>Paired speedup 29.229× · 95% interval [29.110, 29.404] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_column_sort()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.99692%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,783.995 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>27.754 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.1%">105.37×</strong><small><span data-saved="99.0% to 99.1%">104.81–105.70×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the table, index names, select in redshift order and export. With all the same scopes except column sorting this stage took 28.670 ms. Stock repeat interval [0.99960, 1.00279].</p>
+<small>Paired speedup 105.373× · 95% interval [104.812, 105.696] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_column_sort()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · name index · 528,915 rows · five bands · Catalog order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.43408%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,536.655 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>121.452 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.6%">29.25×</strong><small><span data-saved="96.6% to 96.6%">29.16–29.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the table, index names, select in redshift order and export. With all the same scopes except column sorting this stage took 126.962 ms. Stock repeat interval [0.99738, 1.00613].</p>
+<small>Paired speedup 29.249× · 95% interval [29.159, 29.609] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS to FITS</b><small class="scope">accelerate_column_sort()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small class="scope">accelerate_fits_tables()</small><small>SDSS DR7 · name index · 105,783 rows · g band · Redshift order</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.69504%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,814.768 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>47.711 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.3%">59.65×</strong><small><span data-saved="98.3% to 98.4%">59.42–60.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the table, index names, select in redshift order and export. With all the same scopes except column sorting this stage took 47.839 ms. Stock repeat interval [0.99715, 1.00732].</p>
+<small>Paired speedup 59.647× · 95% interval [59.423, 60.626] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development350/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>table.loc[names]</b><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · direct loc · quasar name · 10,000 rows</small></span>

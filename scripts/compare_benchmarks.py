@@ -18,6 +18,7 @@ from docs.benchmarks.development346 import charts as writer
 from docs.benchmarks.development347 import report as packed
 from docs.benchmarks.development348 import charts as direct
 from docs.benchmarks.development349 import charts as table_io
+from docs.benchmarks.development350 import charts as indexing
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -223,8 +224,9 @@ def item(name, detail, m, extra, study, *, method=False):
         if second_scope := m.get("second_scope"):
             arg = m.get("second_arguments", "")
             scope += f'<small class="scope">{escape(second_scope)}({escape(arg)})</small>'
-        if third_scope := m.get("third_scope"):
-            scope += f'<small class="scope">{escape(third_scope)}()</small>'
+        for key in ("third_scope", "fourth_scope"):
+            if more := m.get(key):
+                scope += f'<small class="scope">{escape(more)}()</small>'
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
@@ -278,6 +280,39 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    for key, group in indexing.panels(indexing.report.load()).items():
+        for m in group["rows"]:
+            detail = f"SDSS DR7 · name index · {m['name']} · {m['caption']}"
+            if key == "index":
+                name = 'table.add_index("name")'
+                m.update(scope="accelerate_column_sort", call='next(tables).add_index("name")')
+                note = (
+                    "Use tables = iter([Table.read(path), Table.read(path)]) before timing. "
+                    "Each call builds an index in place and returns None. "
+                )
+                if m["size"] == "redshift":
+                    note += "The bounded sort declined. Astropy computed the order."
+                else:
+                    note += "Rust orders the fixed-width names. Astropy attaches the index."
+            elif key == "selection":
+                name = "table.loc[names]"
+                m.update(scope="accelerate_index_lookup", second_scope="accelerate_indexed_slicing")
+                note = "Select all requested rows after building the name index."
+            else:
+                name = "FITS to FITS"
+                m.update(
+                    scope="accelerate_column_sort",
+                    second_scope="accelerate_index_lookup",
+                    third_scope="accelerate_indexed_slicing",
+                    fourth_scope="accelerate_fits_tables",
+                )
+                note = "Read the table, index names, select in redshift order and export."
+            extra = (
+                f"<p>{note} With all the same scopes except column sorting this stage "
+                f"took {m['previous']:,.3f} ms. Stock repeat interval "
+                f"[{m['control'][1]:.5f}, {m['control'][2]:.5f}].</p>"
+            )
+            yield item(name, detail, m, extra, 350, method=key != "job")
     groups = list(direct.panels(direct.study.load()))
     for panel in groups:
         for m in panel["rows"]:
@@ -965,8 +1000,8 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "The first twelve compare Table.loc and the full FITS job by name and ID. "
-            "The next nine check ID byte order. Earlier studies isolate gathering and search.",
+            "Compare index construction, Table.loc and full FITS jobs in two input orders. "
+            "Earlier studies compare names and IDs, byte order, gathering and search.",
             catalog_rows(),
         ),
         panel(

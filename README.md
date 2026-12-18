@@ -25,11 +25,14 @@ A 10× speedup saves 90% of the original time. The last two rows show
 why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
+[See one SDSS job from FITS input to output](#how-fast-is-building-a-name-index).
+The charts separate index construction, row selection and total runtime.
+
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 219 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 231 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 139 examples,
+Expand a result for timings and a link to the study. In 147 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -54,7 +57,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [FITS reads and writes](#how-much-do-fits-reads-and-writes-cost), [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [building a name index](#how-fast-is-building-a-name-index), [FITS reads and writes](#how-much-do-fits-reads-and-writes-cost), [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -74,7 +77,7 @@ with rastropy.accelerate_wcs_headers():
     accelerated = WCS(header)           # Same call with Rastropy
 ```
 
-**Chart 21 calls on your machine** from a clone with uv. The
+**Chart 23 calls on your machine** from a clone with uv. The
 [local benchmark](examples/benchmark_methods.py) uses small synthetic
 inputs, checks selected outputs byte for byte and reports which
 operations used Rust during warm-up.
@@ -83,7 +86,8 @@ operations used Rust during warm-up.
 uv run --locked --python 3.12 python -m examples.benchmark_methods
 ```
 
-Open `benchmark-results/methods/methods.svg`. The catalog rows compare
+Open `benchmark-results/methods/methods.svg`. Two rows compare stable sorting of the same
+65,536 names before and after shuffling. The catalog rows compare
 5,120 measurements by name and by integer ID in two byte orders.
 The last three rows show how reading a single missing value changes
 the FITS path and how long writing the table takes. A dash means two stock
@@ -100,6 +104,7 @@ block. The links explain which inputs can use Rust.
 |---|---|---|
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
+| `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
@@ -180,6 +185,42 @@ with rastropy.accelerate_fits_tables():
 [Full code with selection](docs/benchmarks/development349/README.md) ·
 [Read and write timings](docs/benchmarks/development349/REPORT.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development349/compare.html)
+
+### How fast is building a name index?
+
+For **105,783 SDSS quasars in catalog order**, Astropy built the index
+in **2.346 ms**. Rastropy took **1.461 ms**. Rust puts the fixed-width
+names in order and keeps ties stable. Astropy creates the index in
+both cases. Use a fresh table for each call because indexing changes it.
+
+```python
+from astropy.table import Table
+import rastropy
+
+original = Table.read(path)
+accelerated = Table.read(path)
+
+original.add_index("name")               # Astropy
+with rastropy.accelerate_column_sort():
+    accelerated.add_index("name")        # Rastropy
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development350/large-mobile.svg">
+  <img src="docs/benchmarks/development350/large.svg" alt="105,783 SDSS quasars in catalog order. Building the name index ran 1.61× as fast with Rastropy, selecting rows with Table.loc ran 257.71× as fast and the complete FITS job ran 105.37× as fast.">
+</picture>
+
+The **105.37×** result includes FITS input, indexing, selection and
+output. Most of the time saved came from `Table.loc`. The median
+speedup on each of four hosts was **93.23×, 87.82×, 113.74× and
+148.12×**. Just two hosts cleared 100×. With the same input rows
+already arranged by redshift, the sort fell back to Astropy and the
+full job ran **59.65×** as fast. These are paired speedups, so dividing
+the two median times can give a different number.
+
+[Compare both input orders and see all four scopes](docs/benchmarks/development350/README.md) ·
+[Host results](docs/benchmarks/development350/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development350/compare.html)
 
 ### How fast is Table.loc?
 

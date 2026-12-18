@@ -51,10 +51,26 @@ cmp "$out/stock.fits" "$out/scoped.fits"
 
 Use `with rastropy.accelerate_column_sort():` around `table.add_index("id")`,
 `table.argsort("mjd", kind="stable")` or `table.sort("mjd", kind="stable")`
-to accelerate supported numeric Columns. The local Table and QTable
+to accelerate eligible numeric and byte string Columns. The local Table and QTable
 classes also accelerate eligible single-key calls directly. Default
 quicksort requests retain Astropy's ordering. See the [domain, algorithm
-and tests](benchmarks/development259/PROOF.md).
+and tests](benchmarks/development259/PROOF.md) for numeric columns.
+
+For a FITS catalog with nearly sorted names, use the same scope
+around the original call.
+
+```python
+with rastropy.accelerate_column_sort():
+    catalog.add_index("name")
+```
+
+Rust orders the byte strings by shifting larger keys only. Equal names
+keep their original order. The attempt has a linear work limit. If it
+would move too many keys, Astropy sorts the original column. The
+[modeled bounds and input rules](benchmarks/development350/PROOF.md)
+include S1–S64 names, positive row strides through 4,096 bytes and
+4,096–32,000,000 rows. The [paired charts](benchmarks/development350/README.md)
+compare indexing and full catalog retrieval in two input orders.
 
 ## Exact times and windows
 

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS quasar names · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+#call{padding:7px 10px;border-radius:var(--radius,6px);background:var(--wash);font-family:var(--font-mono,monospace)}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:540px){
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Benchmark"></nav>
+<aside><span id="sample"></span><label>Compare with
+<select id="against"><option value="stock">Astropy</option><option value="previous">Prior Rastropy</option></select></label></aside>
+<section aria-live="polite">
+<p id="call"></p>
+<div id="charts"></div>
+<p></p>
+<small id="limits"></small>
+</section></main>
+<script>
+const panels={"large": {"title": "Overview", "rows": [{"operation": "index", "label": "Build index", "control": [0.9917695594437638, 0.982587757201856, 1.010873253190451], "stable": true, "note": "", "ratio": 1.607106465782381, "low": 1.584120112676548, "high": 1.6330438763322077, "additional": [1.6337675436222618, 1.6046209483440144, 1.649151436156473], "stock": 2.346047, "repeat": 2.3350205, "previous": 2.3836255, "scoped": 1.4614675, "size": "large", "name": "table.add_index(\"name\")", "caption": "Build the name index", "scope": "", "scope_label": "accelerate_column_sort()", "work": "Rust orders the names. Astropy builds the index."}, {"operation": "selection", "label": "Table.loc", "control": [1.0009101697411569, 0.9995505130394291, 1.0028982863596472], "stable": true, "note": "", "ratio": 257.7134973859288, "low": 256.9448195070015, "high": 261.82692926202253, "additional": [1.010038809453217, 0.9880219579380669, 1.0289324221548486], "stock": 2753.116403, "repeat": 2750.7548005, "previous": 10.912913, "scoped": 10.839412, "size": "large", "name": "table.loc[names]", "caption": "Select every quasar", "scope": "", "scope_label": "2 selection scopes", "work": "Rust searches names and gathers matching rows."}, {"operation": "fits job", "label": "FITS to FITS", "control": [1.0009203633131722, 0.9995965571296006, 1.002791235760891], "stable": true, "note": "", "ratio": 105.37272699658666, "low": 104.8116306382748, "high": 105.69647127956955, "additional": [1.0389621965810556, 1.0243080787457568, 1.0467612116865073], "stock": 2783.995136, "repeat": 2781.524714, "previous": 28.6699945, "scoped": 27.7541445, "size": "large", "name": "Read → index → select → write", "caption": "Complete FITS job", "scope": "", "scope_label": "All 4 scopes", "work": "Includes both calls and FITS input and output."}]}, "index": {"title": "Table.add_index", "rows": [{"operation": "index", "label": "Build index", "control": [1.0105590238330158, 0.9887960669322533, 1.0163473688778382], "stable": true, "note": "", "ratio": 0.9982398933264996, "low": 0.9606987553677502, "high": 1.0206249454518306, "additional": [0.9889820553946937, 0.9746034228006273, 1.022467661586301], "stock": 0.363211, "repeat": 0.3593395, "previous": 0.3677755, "scoped": 0.357145, "size": "medium", "name": "10,000 rows · g band", "caption": "Catalog order · Rust sort"}, {"operation": "index", "label": "Build index", "control": [0.9917695594437638, 0.982587757201856, 1.010873253190451], "stable": true, "note": "", "ratio": 1.607106465782381, "low": 1.584120112676548, "high": 1.6330438763322077, "additional": [1.6337675436222618, 1.6046209483440144, 1.649151436156473], "stock": 2.346047, "repeat": 2.3350205, "previous": 2.3836255, "scoped": 1.4614675, "size": "large", "name": "105,783 rows · g band", "caption": "Catalog order · Rust sort"}, {"operation": "index", "label": "Build index", "control": [1.0100442294572891, 0.9939077635350511, 1.0504526426991763], "stable": false, "note": "Noisy repeat", "ratio": null, "low": null, "high": null, "additional": [null, null, null], "stock": 12.247661, "repeat": 12.263507, "previous": 12.3898375, "scoped": 7.8349405, "size": "super", "name": "528,915 rows · five bands", "caption": "Catalog order · Rust sort"}, {"operation": "index", "label": "Build index", "control": [1.00174173839379, 0.9961970969514182, 1.01883077407004], "stable": true, "note": "", "ratio": 0.9889983748270684, "low": 0.977069176630193, "high": 0.9920678973515781, "additional": [0.996056361156966, 0.990903694907919, 1.007340537927532], "stock": 20.60871, "repeat": 20.7626185, "previous": 20.904361, "scoped": 20.8784495, "size": "redshift", "name": "105,783 rows · g band", "caption": "Redshift order · Astropy sort"}]}, "selection": {"title": "Table.loc", "rows": [{"operation": "selection", "label": "Table.loc", "control": [1.0009702866100443, 0.9962581657147906, 1.002502249426622], "stable": true, "note": "", "ratio": 169.37521404983443, "low": 167.66505852592866, "high": 170.38208275321756, "additional": [1.0179036503428853, 0.9975529784614254, 1.0298151198160386], "stock": 253.193819, "repeat": 253.1407715, "previous": 1.602676, "scoped": 1.5674905, "size": "medium", "name": "10,000 rows · g band", "caption": "Catalog order"}, {"operation": "selection", "label": "Table.loc", "control": [1.0009101697411569, 0.9995505130394291, 1.0028982863596472], "stable": true, "note": "", "ratio": 257.7134973859288, "low": 256.9448195070015, "high": 261.82692926202253, "additional": [1.010038809453217, 0.9880219579380669, 1.0289324221548486], "stock": 2753.116403, "repeat": 2750.7548005, "previous": 10.912913, "scoped": 10.839412, "size": "large", "name": "105,783 rows · g band", "caption": "Catalog order"}, {"operation": "selection", "label": "Table.loc", "control": [0.9994878786072567, 0.9968525066224455, 1.0058887044480052], "stable": true, "note": "", "ratio": 79.11829323501767, "low": 76.13734660513036, "high": 79.9338630826046, "additional": [0.9989894982775966, 0.9786358857296995, 1.031842506581877], "stock": 3384.668611, "repeat": 3383.4797755, "previous": 43.9082435, "scoped": 43.590099, "size": "super", "name": "528,915 rows · five bands", "caption": "Catalog order"}, {"operation": "selection", "label": "Table.loc", "control": [0.9990972207849547, 0.9970856670986297, 1.0074657408485945], "stable": true, "note": "", "ratio": 262.62623733646836, "low": 259.46574903113276, "high": 279.1644436558417, "additional": [1.003929365743069, 0.9958771108559181, 1.0163706523315716], "stock": 2762.964189, "repeat": 2751.2303455, "previous": 10.6530425, "scoped": 10.7227545, "size": "redshift", "name": "105,783 rows · g band", "caption": "Redshift order"}]}, "job": {"title": "FITS to FITS", "rows": [{"operation": "fits job", "label": "FITS to FITS", "control": [1.0010693534957436, 0.9965344979775572, 1.002251621042894], "stable": true, "note": "", "ratio": 29.228541472109672, "low": 29.11010435508871, "high": 29.40425723963844, "additional": [1.006265053054031, 0.99173687212172, 1.0149611199294053], "stock": 262.83259, "repeat": 262.8128915, "previous": 9.293456, "scoped": 9.2083315, "size": "medium", "name": "10,000 rows · g band", "caption": "Catalog order"}, {"operation": "fits job", "label": "FITS to FITS", "control": [1.0009203633131722, 0.9995965571296006, 1.002791235760891], "stable": true, "note": "", "ratio": 105.37272699658666, "low": 104.8116306382748, "high": 105.69647127956955, "additional": [1.0389621965810556, 1.0243080787457568, 1.0467612116865073], "stock": 2783.995136, "repeat": 2781.524714, "previous": 28.6699945, "scoped": 27.7541445, "size": "large", "name": "105,783 rows · g band", "caption": "Catalog order"}, {"operation": "fits job", "label": "FITS to FITS", "control": [0.999799446289764, 0.9973789784605439, 1.0061311406610467], "stable": true, "note": "", "ratio": 29.249181272205412, "low": 29.15896298203223, "high": 29.60901734143424, "additional": [1.0426986153957882, 1.025106747768243, 1.0521652546874747], "stock": 3536.655137, "repeat": 3533.0595575, "previous": 126.9619685, "scoped": 121.45173, "size": "super", "name": "528,915 rows · five bands", "caption": "Catalog order"}, {"operation": "fits job", "label": "FITS to FITS", "control": [0.9997309869346012, 0.9971531889326408, 1.0073175936281111], "stable": true, "note": "", "ratio": 59.646693497274, "low": 59.42252645332238, "high": 60.626126315370286, "additional": [1.002985916244549, 0.996067200759184, 1.0165876455867124], "stock": 2814.7682665, "repeat": 2800.9370295, "previous": 47.8386535, "scoped": 47.7113595, "size": "redshift", "name": "105,783 rows · g band", "caption": "Redshift order"}]}};
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+const calls={
+ large:"105,783 quasars · g band · catalog order",
+ index:'table.add_index("name")',
+ selection:'table.loc[names]',
+ job:'Table.read → add_index → loc → Table.write'
+};
+const notes={
+ large:"The file job includes both calls plus reading and writing. Only two of four hosts exceeded 100× on the complete job. Host medians ranged from 87.82× to 148.12×. Select a stage to compare input orders.",
+ index:"Rastropy’s accelerate_column_sort() uses Rust to order the names. Astropy builds the index in both cases. When the file is in redshift order, Rastropy returns the sort to Astropy.",
+ selection:"Both calls return all requested rows in redshift order. Rastropy searches names in Rust and gathers matching rows. This clock excludes building the index.",
+ job:"Each job reads the FITS table, indexes names, selects all quasars in redshift order and writes a new file. Rastropy also accelerates FITS input and output. The two g-band files with 105,783 rows differ only in order."
+};
+let key="large";
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+function render(){
+ const ref=against.value;
+ document.querySelector("#call").textContent=calls[key];
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ document.querySelector("#sample").textContent="SDSS DR7 · 4 hosts · 32 pairs";
+ charts.replaceChildren();
+ for(const m of panels[key].rows){
+  const [gain,low,high]=ref==="stock"?[m.ratio,m.low,m.high]:m.additional;
+  const article=add(charts,"article"),head=add(article,"header"),left=add(head,"div");
+  add(left,"b",m.name);add(left,"small",m.caption);
+  add(head,"strong",m.stable?gain.toFixed(2)+"×":"—");
+  const longest=Math.max(m[ref],m.scoped);
+  for(const [label,ms,cls] of [[ref==="stock"?"Astropy":"Prior",m[ref],"ref"],["Rastropy",m.scoped,"fast"]]){
+    const line=add(article,"div","","line "+cls);
+    add(line,"span",label);
+    add(add(line,"div","","track"),"i").style.width=(100*ms/longest)+"%";
+    add(line,"span",longest>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  const bounds=m.stable?[low,high]:m.control.slice(1);
+  add(article,"small",(m.stable?"95% interval ":"Noisy stock repeat · ")+bounds.map(x=>x.toFixed(m.stable?2:5)).join("–")+"×");
+ }
+ const prior=ref==="previous"?" Prior uses the same FITS and selection scopes. It leaves all name sorting to Astropy.":"";
+ document.querySelector("#charts+p").textContent=notes[key]+prior;
+ document.querySelector("#limits").textContent="Shorter is faster. Each row has its own scale. Times and paired speedups are medians. Intervals resample rounds within each host. A dash means the stock repeat interval exceeded the 5% tolerance.";
+}
+for(const [id,p] of Object.entries(panels)){
+ const b=add(nav,"button",p.title);b.dataset.key=id;
+ b.onclick=()=>{key=id;render()};
+}
+against.onchange=render;render();
+</script></body></html>

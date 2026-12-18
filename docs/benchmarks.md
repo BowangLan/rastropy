@@ -77,6 +77,7 @@ local import does not bypass the replacement.
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
+| `table.add_index("name")` | [`accelerate_column_sort()`](benchmarks/development350/README.md) | Order nearly sorted fixed-width byte names |
 | `Table.read(path)` | [`accelerate_fits_tables()`](benchmarks/development349/README.md) | Check whether FITS masks would be empty |
 | `rows.write(path)` | [`accelerate_fits_tables()`](benchmarks/development346/README.md) | Pack scalar numeric and byte string fields into binary FITS records |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
@@ -139,7 +140,7 @@ Use `--check` to verify them without changing any files.
 
 ## Make a local comparison
 
-Run 21 examples on small synthetic inputs from the repository root.
+Run 23 examples on small synthetic inputs from the repository root.
 Four calls use a 256² grid with missing positions outside a disk. They
 measure the same operations as the [solar study](benchmarks/development330/README.md).
 Each call has its own scope here. Packed norms stay with Astropy.
@@ -147,6 +148,11 @@ The next three measure minimum, maximum and standard deviation on the
 same grouped magnitude column with missing visits. The local clocks
 include entering and leaving the scope. The checks compare source IDs and
 values against Astropy after each call.
+
+Two examples call `names.argsort(kind="stable")` on the same 65,536
+fixed-width byte names. The first swaps occasional neighbors in an
+otherwise ordered list. The second shuffles the list. Each checks the
+entire permutation, including the order within repeated names.
 
 Three examples select the same 5,120 rows on indexes of
 names, native integers and FITS-order integers. The local
@@ -204,6 +210,17 @@ quasar names or integer row IDs to compare the same targets. The
 row numbers. The [report](benchmarks/development348/REPORT.md) separates
 selection on a prepared index from the file job. The
 [example](table.md#direct-batch-selection-with-tableloc) shows both scopes.
+
+## Building a name index
+
+Search for `table.add_index` in the [dashboard](compare.html). The
+[SDSS comparison](benchmarks/development350/README.md) times
+`Table.add_index`, `Table.loc` and full FITS jobs separately.
+Two files contain identical g-band measurements in different
+orders. The redshift-ordered case includes the cost of trying
+the Rust sort and returning to Astropy. The [paired report](benchmarks/development350/REPORT.md)
+also compares the same read, lookup and write scopes with the new
+sort switched off.
 
 ## FITS input and output in catalog jobs
 
