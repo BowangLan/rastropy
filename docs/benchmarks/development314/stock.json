@@ -1,0 +1,15 @@
+{
+  "calls": {},
+  "counts": {
+    "passed": 91,
+    "skipped": 10
+  },
+  "digest": "01376078b46fb2ca4481422ebc90ac8ead70fb8712ca944a0f0f4603e46922f7",
+  "files": {
+    "test_core.py": "89a2b1cbf7a013b97154a2eac17316dc8228ef04008a64cfccf008bde3595640",
+    "test_covariance.py": "e48ec67ffcf0790310ff4ea7a4427b550d51ef116a2d720f5c4c51d6ee60d6af",
+    "test_fit.py": "5ae0666fe6318c64da7122b3400e4165cee76ec17a0abf3b4cba32e2388357b7",
+    "test_management.py": "d003c7045c5f39cffd277948eaad6e3baf1eab3ca2c811eae93deb26a53b89b1",
+    "test_parameter.py": "bb8e4218895b0f9b8dedc29753265e50329636eb090a11dbd5435a56e41668ec"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "calls": {
+    "gammapy.Covariance.get_subcovariance|rust|": 55683,
+    "gammapy.Covariance.set_subcovariance|rust|": 127314,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|gammapy|reference": 82,
+    "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|normalization": 4518
+  },
+  "cases": {
+    "read 1x1": 48148,
+    "read 5x1": 5980,
+    "read 5x5": 1555,
+    "write 1x1": 100989,
+    "write 5x1": 21445,
+    "write 5x5": 4880
+  },
+  "files": {
+    "modeling/covariance.py": "4a3234267fdce02944392c4d6e920460c75c2f720665422e2d3d0d5cf29ed2b5",
+    "modeling/parameter.py": "498cc5da3300870e5376c3a10e7b25f32d0e409ea19f7293ffb3428c92734d0c",
+    "utils/parallel.py": "ae89a3da574565849eac2d59c45deba69994e3af036f6d77bfeba8292244b28b"
+  },
+  "fits": [
+    86.11856659141594,
+    8.19809348750123
+  ],
+  "model": [
+    [
+      0.02453322828102012,
+      -2.653700283085378e-13,
+      0.0,
+      -0.00745595954566131,
+      0.0
+    ],
+    [
+      -2.653700283085378e-13,
+      1.2960062670898376e-23,
+      0.0,
+      1.3822706460864234e-13,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.00745595954566131,
+      1.3822706460864234e-13,
+      0.0,
+      0.0028968576597639267,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "native": "d336974d649b6e7c46935835c231dd7d2d8647f94944f6ecc5ab82f19222070d",
+  "trace": "1b14b9de3c731a0499e7cfc81375d05b371c86f49dd73da05463c3ca5b345111",
+  "warnings": [
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ],
+    [
+      "builtins",
+      "UserWarning",
+      "This axis already has a converter set and is updating to a potentially incompatible converter",
+      "spectral.py",
+      675
+    ]
+  ]
+}
