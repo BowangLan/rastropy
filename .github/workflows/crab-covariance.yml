@@ -1,0 +1,53 @@
+name: H.E.S.S. spectral analysis and covariance blocks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/crab-covariance.yml']
+permissions:
+  contents: read
+
+jobs:
+  crab:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDY: docs/benchmarks/development314
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare covariance and sensitivity scopes with two stock processes per round
+        run: bash "$STUDY/measure.sh" "${{ matrix.task }}" "$RUNNER_TEMP/crab"
+      - name: Record checksums and public measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/crab" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          path = root / "measurements.json"
+          if path.exists():
+              data = path.read_bytes()
+          else:
+              entries = {p.stem: json.loads(p.read_bytes()) for p in sorted((root/"raw").glob("*.json")) if p.stat().st_size}
+              data = json.dumps(dict(incomplete=entries), sort_keys=True, allow_nan=False).encode()
+          print("COV_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("COV_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crab-${{ matrix.task }}
+          path: |
+            ${{ runner.temp }}/crab/measurements.json
+            ${{ runner.temp }}/crab/raw/*.json

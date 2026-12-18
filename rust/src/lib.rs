@@ -50,6 +50,7 @@ mod fixed_width;
 mod flat_mask;
 mod frame_copy;
 mod fused_stack;
+mod gammapy_covariance;
 mod gap_mask;
 mod gaussian;
 mod gaussian_line;
@@ -594,6 +595,14 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(asimov::asimov_counts, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        gammapy_covariance::covariance_update,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(
+        gammapy_covariance::covariance_extract,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(gap_mask::downsample_gap_keep, module)?)?;
     module.add_function(wrap_pyfunction!(index_dense::index_dense_relabel, module)?)?;
     module.add_function(wrap_pyfunction!(index_lookup::index_lookup, module)?)?;

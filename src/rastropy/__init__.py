@@ -38,6 +38,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
+    "accelerate_gammapy_covariance",
     "accelerate_gammapy_sensitivity",
     "accelerate_gaussian_integration",
     "accelerate_gaussians",
@@ -528,6 +529,17 @@ def accelerate_absorption_distance():
 def accelerate_hubble_scales():
     """Accelerate lazy h, Hubble distance and Hubble time on standard FLRW models."""
     from ._hubble_scales import scope
+
+    return scope()
+
+
+def accelerate_gammapy_covariance():
+    """Accelerate Gammapy 2.2 covariance blocks in a fixed, Ray-free environment.
+
+    Use on the main thread with exclusive access to the model. Keep the
+    installation, import machinery and working directory fixed in the scope.
+    """
+    from ._gammapy_covariance import scope
 
     return scope()
 

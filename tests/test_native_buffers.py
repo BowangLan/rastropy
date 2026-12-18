@@ -172,6 +172,8 @@ def native_cases():
         (_native.image_limit_ranks, [np.arange(32, dtype="u1"), "u2", True, [0.1, 0.9]]),
         (_native.lensing_samples_match, [np.zeros((2, 128), np.uint8), bytes(256)]),
         (_native.asimov_counts, [np.ones(8), np.ones(8), np.ones(2), 1.25]),
+        (_native.covariance_extract, [np.eye(4), [2, 1]]),
+        (_native.covariance_update, [np.eye(4), np.ones((2, 2)), [2, 1]]),
         (_native.lensing_kde, [np.zeros((128, 2)), np.ones(128) / 128, 0.5, 1.0, 2.0, 3.0]),
         (_native.wcdm_interval_integrals, [x, x, 0.3, -0.9, nodes, weights]),
         (
