@@ -48,6 +48,12 @@ fn gather<'py, T: Element + Copy>(
     let Ok(array) = first.cast::<PyArrayDyn<T>>() else {
         return Ok(None);
     };
+    // The first array establishes the exact NumPy subtype. Every subsequent
+    // row must have this same type, even for a scalar with no dimensions.
+    let row_type = array.get_type_ptr();
+    if row_type.cast() != cls.as_ptr() {
+        return Ok(None);
+    }
     let shape = array.shape().to_vec();
     let Some((width, dims)) = layout(n, &shape, join) else {
         return Ok(None);
@@ -67,7 +73,7 @@ fn gather<'py, T: Element + Copy>(
             (_, Some(seq)) => seq.get_item(i)?,
             _ => return Ok(None),
         };
-        if !item.get_type().is(cls) {
+        if item.get_type_ptr() != row_type {
             return Ok(None);
         }
         // SAFETY: CPython returns a new reference to the object's real
@@ -94,9 +100,15 @@ fn gather<'py, T: Element + Copy>(
         if dict.len() != 1 {
             return Ok(None);
         }
-        let Some(unit) = dict.get_item(unit_key)? else {
+        // Check the actual stored key. A lookup by value can run __eq__
+        // on a non-string key supplied by the caller. Astropy's _set_unit
+        // writes an interned attribute name.
+        let Some((key, unit)) = dict.iter().next() else {
             return Ok(None);
         };
+        if !key.is(unit_key) {
+            return Ok(None);
+        }
         let code = match units.iter().position(|u| unit.is(u)) {
             Some(k) => k,
             None if units.len() == MAX_UNITS => return Ok(None),
@@ -113,10 +125,14 @@ fn gather<'py, T: Element + Copy>(
             labels.push(code as u8);
         }
 
-        let Ok(a) = item.cast::<PyUntypedArray>() else {
+        // SAFETY: exact type equality to the checked first NumPy array,
+        // independent of the Python type argument. Dtype and shape are
+        // per-instance properties and must still be checked on every row.
+        let a = unsafe { item.cast_unchecked::<PyUntypedArray>() };
+        if !a.dtype().is(&dtype) || a.ndim() != shape.len() || !a.is_c_contiguous() {
             return Ok(None);
-        };
-        if !a.dtype().is(&dtype) || a.shape() != shape || !a.is_c_contiguous() {
+        }
+        if !shape.is_empty() && a.shape() != shape {
             return Ok(None);
         }
         // SAFETY: a is a NumPy array with the canonical T descriptor. The
@@ -128,7 +144,12 @@ fn gather<'py, T: Element + Copy>(
         if src.is_null() || src.align_offset(std::mem::align_of::<T>()) != 0 {
             return Ok(None);
         }
-        unsafe { std::ptr::copy_nonoverlapping(src, row.as_mut_ptr(), width) };
+        if width == 1 {
+            // No dynamic-size memcpy for each scalar measurement.
+            row[0] = unsafe { src.read() };
+        } else {
+            unsafe { std::ptr::copy_nonoverlapping(src, row.as_mut_ptr(), width) };
+        }
     }
     drop(target);
     let codes = (!labels.is_empty()).then(|| labels.into_pyarray(py).into_any());

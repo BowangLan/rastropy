@@ -337,3 +337,113 @@ def test_scale_limits(dtype, exponent):
         xs = [Quantity(np.array(x, dtype=dtype), unit) for unit in [u.m, u.cm]]
         routes = compare(Quantity, xs)
         assert any(k[1] == "rust" for k in routes) is accelerated
+
+
+_EXPLICIT = ("Quantity.__new__", "rust", "collection options")
+
+
+@pytest.mark.parametrize("dt", [np.float32, np.float64])
+@pytest.mark.parametrize("shape", [(), (1,), (2,), (2, 3)])
+@pytest.mark.parametrize("target", [None, u.deg, u.rad, "arcmin", u.Hz])
+@pytest.mark.parametrize(
+    "options",
+    [
+        {},
+        {"copy": True, "ndmin": 3},
+        {"copy": False, "dtype": np.float32},
+        {"copy": None, "dtype": float, "order": "F"},
+    ],
+)
+def test_explicit_constructor_protocol(dt, shape, target, options):
+    items = [
+        Quantity(np.full(shape, a, dtype=dt), b)
+        for a, b in [(-0.0, u.deg), (0.41, u.arcmin), (93.011, u.deg)]
+    ]
+    items[-1].flags.writeable = False
+    routes = compare(Quantity, items, unit=target, **options)
+    assert routes[_EXPLICIT] == 1
+    assert compare(Quantity, tuple(items), target, **options)[_EXPLICIT] == 1
+
+
+@pytest.mark.parametrize("dt", [np.float32, np.float64])
+def test_explicit_constructor_precision_and_ownership(dt):
+    rows = Quantity(np.array([[12.79, -31.21], [19.34, -26.2]], dtype=dt), u.deg)
+    coords = list(rows)
+    expected = Quantity(value=coords, unit=u.rad, dtype=np.float64)
+    with r.accelerate_quantities() as scope, r.capture_dispatch() as calls:
+        actual = Quantity(value=coords, unit=u.rad, dtype=np.float64)
+        same = Quantity(coords, "deg", copy=False)
+    assert scope.accepted == calls[_EXPLICIT] == 2
+    assert snapshot(actual) == snapshot(expected)
+    assert snapshot(same) == snapshot(Quantity(coords, "deg", copy=False))
+    assert not np.shares_memory(actual, same)
+    for value in (actual, same):
+        assert not np.shares_memory(value, rows)
+        value[0, 1] = 0 * u.deg
+    assert rows[0, 1].value == dt(-31.21)
+    if dt is np.float32:
+        # First narrowing to radians, then widening the result loses information.
+        assert actual[0, 0].value != rows.to(u.rad)[0, 0].value
+
+
+def test_explicit_constructor_equivalency_and_declines():
+    data = [10.5 * u.nm, 12.5 * u.nm]
+    with u.set_enabled_equivalencies(u.spectral()):
+        assert compare(Quantity, data, u.Hz)[_EXPLICIT] == 1
+    for options in (
+        {"order": "bad"},
+        {"ndmin": -1},
+        {"ndmin": 65},
+        {"unit": "this_unit_is_invalid"},
+        {"unit": u.rad, "dtype": np.float32},
+    ):
+        compare(Quantity, data, **options)
+    for options in ({"subok": True}, {"dtype": int}, {"bogus": "bad"}):
+        assert not compare(Quantity, data, u.nm, **options)[_EXPLICIT]
+    assert not compare(Quantity, data, u.nm, unit=u.nm)[_EXPLICIT]
+    assert compare(Quantity, [*data, 1.0 * u.m], unit=u.cm)[_EXPLICIT] == 1
+    for last in (np.zeros(3) * u.nm, 1.0 * u.kg, Quantity(1.0, u.nm, dtype="f4")):
+        assert not compare(Quantity, [*data, last], unit=u.cm)[_EXPLICIT]
+
+
+def test_explicit_constructor_unit_before_any_input_callbacks():
+    log = []
+
+    class Late(Quantity):
+        def __array_function__(self, *args):
+            log.append("array")
+            raise ArithmeticError("late member")
+
+    xs = [1 * u.m, 2 * u.m, (3 * u.m).view(Late)]
+    with r.accelerate_quantities() as scope:
+        with pytest.raises(ValueError, match="not a valid unit"):
+            Quantity(xs, "not_a_unit_342")
+        assert not log
+        with pytest.raises(ArithmeticError, match="late member"):
+            Quantity(xs, "km")
+    assert log == ["array"] and scope.accepted == 0 and scope.restored
+
+
+def test_native_unit_key_cannot_call_an_untrusted_equality_method():
+    class Key:
+        def __hash__(self):
+            return hash("_unit")
+
+        def __eq__(self, other):
+            raise AssertionError("unexpected equality check")
+
+    x = 3.4 * u.s
+    x.__dict__ = {Key(): u.s}
+    assert _native.quantity_collect([2.1 * u.s, x], Quantity, False) is None
+
+
+def test_explicit_constructor_preserves_rounding_order():
+    # Three conversions would not be interchangeable in float32.
+    a = Quantity(np.array(-0.0, dtype="f4"), u.m)
+    b = Quantity(np.array(12.31, dtype="f4"), u.cm)
+    ref = Quantity([a, b], unit=u.km, dtype=np.float64)
+    with r.accelerate_quantities(), r.capture_dispatch() as calls:
+        out = Quantity([a, b], unit=u.km, dtype=np.float64)
+    assert calls[_EXPLICIT] == 1
+    assert out[1].value != b.astype("f8").to_value(u.km)
+    assert snapshot(out) == snapshot(ref)

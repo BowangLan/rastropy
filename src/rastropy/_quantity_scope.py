@@ -7,7 +7,8 @@ from contextvars import ContextVar
 import astropy
 import numpy as np
 from astropy import units as u
-from astropy.units import Quantity
+from astropy.units import Quantity, Unit
+from astropy.units import quantity as _quantity
 from astropy.units.quantity_helper.function_helpers import FUNCTION_HELPERS
 from astropy.units.utils import is_effectively_unity
 
@@ -33,6 +34,7 @@ _METHODS = {
         "unit",
         "_to_own_unit",
         "to_value",
+        "to",
         "__array_finalize__",
         "_set_unit",
         "__getitem__",
@@ -204,6 +206,71 @@ def _batch(function, args, kwargs):
     return result
 
 
+_ARRAY = np.array
+_OPTIONS = {"unit", "dtype", "copy", "ndmin", "order", "subok"}
+_UNIT_TYPES = (str, u.Unit, u.CompositeUnit, u.IrreducibleUnit, u.PrefixUnit)
+
+
+def _construct(scope, args, kwargs):
+    """Use one checked walk for explicit units and ordinary numeric options."""
+    if len(args) == 1 and "value" in kwargs:
+        kwargs = kwargs.copy()
+        seq = kwargs.pop("value")
+    elif len(args) == 2 or (len(args) == 3 and "unit" not in kwargs):
+        seq = args[1]
+    else:
+        return None
+    if (
+        type(seq) not in (tuple, list)
+        or not 2 <= len(seq) <= 2_000_000
+        or type(seq[0]) is not Quantity
+        or not kwargs.keys() <= _OPTIONS
+        or kwargs.get("subok", False) is not False
+        or _quantity.Unit is not Unit
+        or u.Unit is not Unit
+        or np.array is not _ARRAY
+        or not acceleration_enabled()
+    ):
+        return None
+    dtype = kwargs.get("dtype")
+    order = kwargs.get("order")
+    ndmin = kwargs.get("ndmin", 0)
+    unit = args[2] if len(args) == 3 else kwargs.get("unit")
+    if (
+        not any(dtype is t for t in (None, np.inexact, float, np.float32, np.float64))
+        or (order is not None and type(order) is not str)
+        or type(ndmin) is not int
+        or (unit is not None and not any(type(unit) is cls for cls in _UNIT_TYPES))
+    ):
+        return None
+
+    # Astropy parses the target before inspecting the remaining input. On a
+    # decline, pass the resolved unit to Astropy so a string is parsed once.
+    target = Unit(unit) if unit is not None else None
+    stacked = _batch(_STACK, (seq,), {})
+    if stacked is None:
+        options = kwargs.copy()
+        options["unit"] = target
+        return _NEW(Quantity, seq, **options)
+
+    scope.accepted += 1
+    record_dispatch("Quantity.__new__", "rust", "collection options")
+    # After np.stack, Quantity.__new__ overrides copy even if supplied by
+    # the caller. Do dtype/order changes BEFORE converting the output unit.
+    source = Unit(stacked.unit)
+    convert = target is not None and target is not source
+    value = np.array(
+        stacked,
+        dtype=None if dtype is np.inexact else dtype,
+        copy=_quantity.COPY_IF_NEEDED if convert else False,
+        order=order,
+        subok=True,
+        ndmin=ndmin,
+    ).view(Quantity)
+    value._set_unit(source)
+    return value.to(target) if convert else value
+
+
 class QuantityScope:
     """Install reversible constructor and NumPy hooks. Other contexts delegate."""
 
@@ -257,20 +324,25 @@ class QuantityScope:
             # Gather validates every member and yields the same stack view.
             # Preserve the constructor's *second* Quantity view over it.
             if (
-                len(args) == 2
+                1 <= len(args) <= 3
                 and args[0] is Quantity
-                and not kwargs
-                and type(args[1]) in (tuple, list)
+                and type(args[1] if len(args) > 1 else kwargs.get("value")) in (tuple, list)
                 and supported
+                and vars(Quantity).get("__new__") is self._builder
                 and _ACTIVE is self
                 and _CONTEXT.get() is self
                 and Quantity.__array_function__ is dispatch
                 and threading.current_thread() is threading.main_thread()
             ):
-                stacked = _batch(_STACK, (args[1],), {})
-                if stacked is not None:
-                    self.accepted += 1
-                    return stacked.view(Quantity)
+                if len(args) == 2 and not kwargs:
+                    stacked = _batch(_STACK, (args[1],), {})
+                    if stacked is not None:
+                        self.accepted += 1
+                        return stacked.view(Quantity)
+                else:
+                    value = _construct(self, args, kwargs)
+                    if value is not None:
+                        return value
             return _NEW(*args, **kwargs)
 
         self._builder = staticmethod(build)
