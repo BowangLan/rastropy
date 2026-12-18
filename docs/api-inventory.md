@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 43 G rows, 43 P rows and 17 R rows in this deliberately selected list.
+There are 44 G rows, 43 P rows and 16 R rows in this deliberately selected list.
+The [HI4PI study](benchmarks/development315/README.md) moves row 71
+to guarded native for repeated calls through the scoped callback.
 The [solar line study](benchmarks/development312/README.md) moves row 87
 to partial. The model and solver remain Astropy objects.
 The [offset study](benchmarks/development307/README.md) moves row 22
@@ -306,13 +308,14 @@ separately require exact counts/edge bytes and callback/protocol preservation.
 [Convolution contract](convolution.md) and
 [differential tests](../tests/test_convolution.py) cover boundary modes, output
 dtypes, input/kernel/mask state, weighted NaN interpolation, normalization,
-warning/failure fallback and an independent tap-by-tap oracle. FFT rounding
-parity is tolerance-based; the documented error budget is not a formal bound.
+warning/failure fallback and an independent tap-by-tap oracle. The FFT
+implementation of `convolve` uses a tolerance for rounding. The separate
+`convolve_fft` callback checks byte equality against Astropy on the same host.
 
 | # | Entry point | Route | Native domain / evidence / remaining gap |
 | --- | --- | --- | --- |
 | 70 | `convolution.convolve` | G | Real 1D–3D arrays, odd kernels with ≥81 elements and array×kernel work≥2,000,000; finite signed/Ricker filters use L1/condition guards. NaN interpolation remains nonnegative-only; explicit filling can use signed kernels. |
-| 71 | `convolution.convolve_fft` | R | Original FFT implementation; independent production baseline must remain visible in performance comparisons. |
+| 71 | `convolution.convolve_fft` | G | [Repeated 2D images](benchmarks/development315/PROOF.md) with matching kernel and missing pixels. Rust checks and packs each plane. Astropy prepares the spectrum and weights. NumPy transforms each new image. |
 | 72 | `convolution.Gaussian2DKernel` | P | [Scoped pixel integration](convolution.md#integrated-gaussians) can use Rust for the initial nested quadrature. Astropy retains construction and normalization. |
 | 73 | `convolution.Gaussian1DKernel` | P | [Scoped bin integration](convolution.md#integrated-gaussians) uses the same panel rule. Adaptive integration and the default center sampling remain with the original libraries. |
 | 74 | `convolution.interpolate_replace_nans` | G | [Sparse direct interpolation](convolution.md#interpolating-missing-pixels) for plain float32/64 spectra, images and cubes with supported nonnegative kernels. Other callbacks use Astropy. |

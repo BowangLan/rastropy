@@ -79,7 +79,8 @@ ECSV ran **19.73×** as fast. Each job below includes local file I/O.
 Each speedup is the median of paired runs after warm-up on one CPU.
 The [benchmark guide](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
 links the calls, input sizes, measured revisions and confidence intervals.
-Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale) or
+Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
+[smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 
 ### How fast are the ten projects?
@@ -284,9 +285,9 @@ to confirm the remaining gains.
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 43 have
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 44 have
 a guarded native path, 43 can use native work for part of the operation,
-and 17 delegate entirely to Astropy. These counts describe available paths.
+and 16 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
@@ -626,6 +627,20 @@ The [HI4PI example](examples/hi4pi_moments.py) uses the optional
 observation and making three maps measured 5.11× with automatic method
 selection. The [rendered tutorial](docs/benchmarks/development300/REPORT.md)
 showed no clear gain.
+
+For spatial smoothing, pass the callback from `reuse_fft_kernels()`
+to `spectral-cube`. The [HI4PI smoothing example](examples/hi4pi_smooth.py)
+uses Astropy's `convolve_fft` by default. Add `--reuse` for Rastropy.
+On the full cube, reading, smoothing and writing took **838 ms with
+Astropy and 388 ms with Rastropy**. A specialized NumPy callback took
+371 ms. Compare [all three sizes and both baselines](docs/benchmarks/development315/README.md).
+
+```python
+with rastropy.reuse_fft_kernels() as convolve_fft:
+    smoothed = cube.spatial_smooth(
+        kernel, convolve=convolve_fft, parallel=False, num_cores=1, use_memmap=False
+    )
+```
 
 For compound unit strings or repeated FITS unit warnings, use
 [`rastropy.accelerate_unit_parsing()`](docs/unit-parsing.md) around

@@ -2,7 +2,31 @@
 
 `rastropy.convolution` accelerates `convolve`, `interpolate_replace_nans`
 and `discretize_model`. The signatures match Astropy.
-`convolve_fft` and kernel classes remain reference objects.
+Kernel classes and the default `convolve_fft` are Astropy objects.
+
+## Repeated FFT convolution
+
+To smooth a stack of images with one kernel, give the first plane to
+Astropy and reuse its kernel spectrum and interpolation weights for
+later matching planes. Rust checks every missing pixel and packs the
+new image. NumPy still runs the forward and inverse transforms.
+
+```python
+import rastropy
+from astropy.convolution import Gaussian2DKernel
+
+kernel = Gaussian2DKernel(2.0)
+with rastropy.reuse_fft_kernels() as convolve_fft:
+    smoothed = [convolve_fft(plane, kernel) for plane in planes]
+```
+
+Use the returned function or look up `rastropy.convolution.convolve_fft`
+inside the block. The scope leaves `astropy.convolution.convolve_fft`
+and existing imports alone. A change in kernel bytes, image shape or
+missing-pixel pattern requires fresh preparation. Only one entry is
+kept and it expires on exit. Other algorithms and unsupported inputs
+go to Astropy. See the [eligibility and parity checks](benchmarks/development315/PROOF.md)
+and [spectral-cube timings](benchmarks/development315/README.md).
 
 ## Integrated Gaussians
 

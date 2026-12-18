@@ -36,6 +36,18 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Verify HI4PI smoothing and FFT reuse
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development315
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/hi4pi_smooth.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/upstream.py" "$(mktemp -d)" | sed -n '/^{$/,$p' | cmp - "$study/upstream.json"
       - name: Verify the eight Crab tutorial jobs and covariance checks
         if: matrix.python == '3.12'
         run: |

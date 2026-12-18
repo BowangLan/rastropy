@@ -151,6 +151,12 @@ The [method](benchmarks/development300/METHOD.md) compares each summation
 strategy with its own reference. The [proof](benchmarks/development300/PROOF.md)
 separates bounds on arithmetic and indexing from observed parity.
 
+For spatial smoothing, compare [stock FFT convolution, NumPy reuse and
+Rastropy](benchmarks/development315/README.md) on three cuts of that
+same cube. The [example](../examples/hi4pi_smooth.py) passes either
+Astropy's `convolve_fft` or the callback from `reuse_fft_kernels()` to
+`SpectralCube.spatial_smooth`. Each trial reads and writes a FITS file.
+
 ## Unit parsing and FITS metadata
 
 The [unit study](benchmarks/development299/README.md) tests 102 examples
