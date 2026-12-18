@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="601" viewBox="0 0 360 601" font-family="Arial, sans-serif" role="img">
+<title>Kepler-69 · 17 cells · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Kepler-69 · 17 cells</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Full notebook</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">17 cells · 9 plots</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.30×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">56.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">32.498 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="79.312" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">17.415 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="64.504" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">14.164 s</text>
+</g>
+<g transform="translate(0 182)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Five scatter cells</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Masking, folding and plots</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.00×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">66.7% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">5.600 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="129.531" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">4.901 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="49.332" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">1.867 s</text>
+</g>
+<g transform="translate(0 319)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Masked transits</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Cell 25 · two scatter layers</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.92×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">74.5% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">1.044 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="146.361" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">1.033 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="37.647" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.266 s</text>
+</g>
+<g transform="translate(0 456)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">Transit searches</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Cells 15 and 32 with plots</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">6.33×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">84.2% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Stock</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">17.137 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="24.276" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">2.811 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="23.384" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">2.708 s</text>
+</g>
+</svg>

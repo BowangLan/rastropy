@@ -149,9 +149,11 @@ def links(tracked):
         DOCS / "unit-parsing.md",
         *(
             BENCH / f"development{n}" / p
-            for n in (339, 340)
+            for n in (339, 340, 353)
             for p in ("README.md", "REPORT.md", "METHOD.md")
         ),
+        BENCH / "development353/PROOF.md",
+        BENCH / "development353/sky/METHOD.md",
         BENCH / "development339/PROOF.md",
         BENCH / "development299/README.md",
         BENCH / "development299/PROOF.md",
@@ -746,7 +748,7 @@ def check_kepler(tracked, edition, project, selected):
     ):
         ratio = median(g["stock"][clock] / g[arm][clock] for g in timed)
         check(ratio == grid[key], f"Kepler {key}")
-    for name, study in (("unit", 299), ("fits", 339)):
+    for name, study in (("unit", 299), ("fits", 339), ("plot", 353)):
         record = project[f"{name}_replay"]
         path = BENCH / f"development{study}/kepler.json"
         check(path in tracked and ROOT / record["measurements"] == path, "Kepler archive")
@@ -775,18 +777,23 @@ def check_kepler(tracked, edition, project, selected):
                     "Kepler unit audit",
                 )
             else:
-                check(set(expected) == {"current", "previous"}, "FITS audits")
+                check(set(expected) == {"current", "previous"}, f"Kepler {name} audits")
                 for arm, calls in expected.items():
                     audit = group["dispatch"][arm]
                     check(
                         audit["restored"] and audit["counts"] == (calls if i == 0 else {}),
-                        "Kepler FITS audit",
+                        f"Kepler {name} audit",
                     )
         active = expected if name == "unit" else expected["current"]
         check(active["units.parse|rust|generic"] > 0, "Kepler parser")
         if name == "fits":
             card = "fits.Card.__getitem__|rust|scalar fields"
             check(active[card] > 0 and card not in expected["previous"], "Kepler card decoding")
+        if name == "plot":
+            calls = active.copy()
+            check(calls.pop("Bbox.count_contains|rust|open rectangle") > 0, "Kepler Rust counts")
+            check(calls.pop("Legend._auto_legend_data|numpy|packed offsets") > 0, "packed offsets")
+            check(calls == expected["previous"], "Kepler incremental dispatch")
         timed = [g["samples"] for g in groups[1:]]
         times = {k: median(g[k]["elapsed_ns"] for g in timed) / 1e9 for k in timed[0]}
         check(times == record["median_process_s"], "Kepler process clock")

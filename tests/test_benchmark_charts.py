@@ -60,7 +60,10 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 151
+    assert len(examples) == 152
+    (legend,) = [e for e in examples if "accelerate_plot_legends()" in e]
+    assert legend.count("ax.get_legend().get_window_extent()") == 2
+    assert page.count(f"{REPORTS}/development353/REPORT.md") == 1
     (mosaic,) = [e for e in examples if "bounded_roundtrip=True" in e]
     assert mosaic.count("reproject_interp((image, detector), target, shape_out=shape)") == 2
     assert "accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(" in mosaic
@@ -130,7 +133,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development345/REPORT.md") == 9
     assert page.count("SDSS DR7 · grouped names ·") == 9
     assert sum("accelerate_index_lookup(dense_names=False)" in e for e in examples) == 3
-    assert reports.count(f"{REPORTS}/development339/REPORT.md") == 6
+    assert reports.count(f"{REPORTS}/development339/REPORT.md") == 5
     assert reports.count(f"{REPORTS}/development340/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development336/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development335/REPORT.md") == 9

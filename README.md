@@ -30,12 +30,14 @@ The charts separate index construction, row selection and total runtime.
 For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
 with stock Gammapy, prior Rastropy and Rust batching. For imaging,
 [see where an eight-image mosaic saves 7.24 seconds](#where-does-the-time-go-in-an-image-mosaic).
+For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
+with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
 or [all 234 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 151 examples,
+Expand a result for timings and a link to the study. In 152 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 ### What changes in my code?
@@ -153,6 +155,8 @@ links the calls, input sizes, measured revisions and confidence intervals.
 Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
+For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
+with the time spent placing a legend.
 
 ### How much do FITS reads and writes cost?
 
@@ -384,7 +388,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, reproject 2.23×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.23×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -1326,6 +1330,57 @@ to reuse checked mappings and sample supported FITS image planes in Rust.
 Eligible grids with at least
 262,144 positions can use up to four workers by default.
 Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
+
+### How much faster are sky maps and light curves?
+
+**The ZTF map took 1.17 seconds with stock Astropy and Matplotlib
+and 0.67 seconds with Rastropy.** Both read the same catalog, project
+899,259 positions with Astropy WCSAxes and produce the
+[same PNG](docs/benchmarks/development353/sky/field.png).
+
+The change is in Matplotlib’s automatic legend search. Matplotlib still
+chooses the position. Rastropy keeps scatter coordinates in arrays and
+uses Rust to count the points under each candidate. The first row
+measures the whole job. The next two time individual operations on a
+prepared figure or array. **75.35×** applies to ten point counts.
+The complete map ran **1.75×** faster.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development353/field-mobile.svg">
+  <img src="docs/benchmarks/development353/field.svg" alt="ZTF field with stock Astropy and Matplotlib versus Rastropy. Full map to PNG 1.75×, legend placement 3.51×, ten point counts 75.35×.">
+</picture>
+
+For an existing plot with `ax.legend(loc="best")`, keep the scope
+open through the draw. These are alternative ways to save a fresh figure.
+
+```python
+import rastropy as rt
+
+# Original Astropy WCSAxes plot with Matplotlib
+canvas.print_png(output)
+
+# Same call with Rust point counts
+with rt.accelerate_plot_legends():
+    canvas.print_png(output)
+```
+
+**The full Kepler-69 transit notebook fell from 32.50 to 14.16 seconds.**
+Blue shows unmodified Lightkurve, Astropy and Matplotlib. Teal uses
+Rastropy for transit searches, clipping, binning, units and FITS.
+Red adds the plotting scope, saving another **3.25 seconds** over teal.
+The other rows time parts of the same notebook. The masked transit
+cell is one of the five scatter cells.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development353/kepler-mobile.svg">
+  <img src="docs/benchmarks/development353/kepler.svg" alt="Kepler-69 with stock packages, prior Rastropy and plotting enabled. Speedups over stock for the full notebook 2.30×, five scatter cells 3.00×, masked transits 3.92×, transit search cells 6.33×.">
+</picture>
+
+[Try the same script both ways](docs/scripts.md#plotting-a-sky-map) ·
+[Compare three field sizes](docs/benchmarks/development353/README.md) ·
+[Download interactive charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development353/compare.html) ·
+[Timing intervals](docs/benchmarks/development353/REPORT.md) ·
+[Parity limits](docs/benchmarks/development353/PROOF.md)
 
 ### Where does the time go in an image mosaic?
 

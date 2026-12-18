@@ -341,6 +341,19 @@ same cube. The [example](../examples/hi4pi_smooth.py) passes either
 Astropy's `convolve_fft` or the callback from `reuse_fft_kernels()` to
 `SpectralCube.spatial_smooth`. Each trial reads and writes a FITS file.
 
+## Sky maps and light curves
+
+[See the comparisons](benchmarks/development353/README.md) or
+[run the sky map script](scripts.md#plotting-a-sky-map).
+For plots with `loc="best"`, `accelerate_plot_legends()` keeps scatter
+points in arrays and counts overlaps in Rust. Matplotlib still decides
+legend placement. Astropy still calculates the sky coordinates.
+The [timings](benchmarks/development353/REPORT.md) separate the whole
+WCSAxes draw from two diagnostics at 16,384 to 899,259 positions.
+The same scope saved another 3.25 seconds in the complete offline
+Lightkurve notebook with all earlier optimizations kept on.
+See the [limits and proof obligations](benchmarks/development353/PROOF.md).
+
 ## Unit parsing and FITS metadata
 
 The [unit study](benchmarks/development299/README.md) tests 102 examples
@@ -411,8 +424,9 @@ Astropy repeat, and each host's peak memory use.
 | `ccd.to_hdu()` | `accelerate_fits_header_copies()` | [Prepare Palomar images in memory](benchmarks/development340/REPORT.md) |
 | Read, write and verify checksums | Add the copy scope to `accelerate_fits()` | [Up to 120,207,360 pixels](benchmarks/development340/README.md#read-write-to-memory-and-verify) |
 
-The [full transit notebook](benchmarks/development339/README.md#lightkurve-transit-search)
-measures process launch through exit. Only that time contributes to the
+The [FITS replay](benchmarks/development339/README.md#lightkurve-transit-search)
+measures process launch through exit. The newer [plotting replay](benchmarks/development353/REPORT.md)
+uses the same boundaries and supplies the
 Lightkurve project result. File reads, nested cells and individual calls
 are supporting measurements.
 

@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import sys
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
@@ -22,9 +23,18 @@ from matplotlib.transforms import Affine2D, Bbox, BboxBase, TransformedBbox  # n
 
 from rastropy import _plot_legends as pl  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not pl._supported(), reason="requires the locked plotting stack")
+pytestmark = pytest.mark.skipif(
+    mpl.__version__ != "3.11.2"
+    or np.__version__ not in ("2.4.6", "2.5.5")
+    or sys.implementation.name != "cpython",
+    reason="requires the locked plotting stack",
+)
 NATIVE = ("Bbox.count_contains", "rust", "open rectangle")
 PACKED = ("Legend._auto_legend_data", "numpy", "packed offsets")
+
+
+def test_locked_bindings_are_supported():
+    assert pl._supported()
 
 
 def snapshot(fn, *args, **kwargs):

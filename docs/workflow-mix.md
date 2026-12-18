@@ -117,7 +117,17 @@ ten-project denominator and votes unchanged.
 
 ## Changes in brightness
 
-The [latest FITS replay](benchmarks/development339/README.md) runs all 17
+The [Kepler-69 plotting replay](benchmarks/development353/README.md)
+is the current Lightkurve measurement. Stock took 32.50 seconds,
+the previous settings took 17.42 seconds and adding automatic legend
+acceleration brought this to 14.16 seconds. Paired speedups were
+2.296× over stock and 1.229× over the previous settings. All 36
+processes agreed on the recorded outputs including nine plots.
+Only the full notebook counts. The five scatter cells, the search
+cells and the separate ZTF sky maps add no votes. This leaves one
+of ten selected projects above 100×.
+
+The [earlier FITS replay](benchmarks/development339/README.md) runs all 17
 Lightkurve cells. Its paired median is 1.646× over stock. Adding both
 FITS scopes gave 1.010× against the previous scopes on the same host.
 This falls below the prespecified 5% threshold. All 36 processes agreed

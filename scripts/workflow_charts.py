@@ -15,8 +15,8 @@ PROJECTS = [
     ("lenstronomy", "Three-lens cosmology", 298, "notebook", 10),
     ("ccdproc", "Detector calibration", 328, "guide", 40),
     ("Gammapy", "Crab gamma-ray spectrum", 351, "slot", 8),
+    ("Lightkurve", "Kepler-69 transit search", 353, "kepler", 8),
     ("reproject", "Eight-tile M17 mosaic", 352, "super", 8),
-    ("Lightkurve", "Kepler-69 transit search", 339, "kepler", 8),
     ("SunPy", "Solar image reprojection", 330, "measurements", 8),
     ("Specutils", "SDSS equivalent width", 316, "guide", 32),
     ("photutils", "Aperture photometry", 296, "guide", 20),
@@ -28,6 +28,7 @@ SEED_STUDY = {
     298: 297,
     299: 278,
     339: 278,
+    353: 278,
     313: 284,
     325: 284,
     327: 284,
@@ -89,13 +90,13 @@ def clocks(study, case, n):
             return v["series"]["gallery"]["wall_ns"]
         if study == 318:
             return v["ns"]["total"]
-        if study in (299, 339):
+        if study in (299, 339, 353):
             return v["elapsed_ns"]
         return v["wall"]
 
     # Round zero traces dispatch and validates results.
     for row in data["rounds"][1:]:
-        samples = row["samples" if study in (299, 318, 339) else "entries"]
+        samples = row["samples" if study in (299, 318, 339, 353) else "entries"]
         scoped = "serial" if study == 298 else "current"
         yield [elapsed(samples[k]) for k in ("stock", scoped, "control")]
 

@@ -1473,6 +1473,46 @@
             "units.suggest|rust|same registry": 150
           }
         }
+      },
+      "plot_replay": {
+        "measurements": "docs/benchmarks/development353/kepler.json",
+        "timed_commit": "5de84dd602294f40c19f33278c3dc3c340026ea1",
+        "rounds": 8,
+        "median_process_s": {
+          "stock": 32.497776725,
+          "control": 32.5328054755,
+          "previous": 17.4151909855,
+          "current": 14.163802644
+        },
+        "paired_ratio": 2.2959951905170075,
+        "incremental_ratio": 1.2288003993716279,
+        "control_ratio": 0.998903471277147,
+        "validation_dispatch": {
+          "current": {
+            "Bbox.count_contains|rust|open rectangle": 1743,
+            "Legend._auto_legend_data|numpy|packed offsets": 35,
+            "fits.Card.__getitem__|python|cached fields": 8103,
+            "fits.Card.__getitem__|rust|scalar fields": 1715,
+            "fits.columns|python|numeric record": 17,
+            "fits.columns|rust|binary header": 34,
+            "fits.header|rust|card images": 68,
+            "units.parse|astropy|reference": 153,
+            "units.parse|rust|generic": 108,
+            "units.suggest|rust|character bound": 3,
+            "units.suggest|rust|same registry": 150
+          },
+          "previous": {
+            "fits.Card.__getitem__|python|cached fields": 8103,
+            "fits.Card.__getitem__|rust|scalar fields": 1715,
+            "fits.columns|python|numeric record": 17,
+            "fits.columns|rust|binary header": 34,
+            "fits.header|rust|card images": 68,
+            "units.parse|astropy|reference": 153,
+            "units.parse|rust|generic": 108,
+            "units.suggest|rust|character bound": 3,
+            "units.suggest|rust|same registry": 150
+          }
+        }
       }
     },
     {

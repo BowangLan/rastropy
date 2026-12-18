@@ -113,6 +113,21 @@ Use the Python API for other options or to limit acceleration to part
 of a script. Earlier imports, original bindings and nested scopes matter.
 For instance, avoid selecting a scope already entered by the script.
 
+## Plotting a sky map
+
+For a [sky map with automatic legend placement](benchmarks/development353/README.md),
+compare the same [WCSAxes script](../examples/sky_legend.py) with and
+without the plotting scope. It generates 65,536 positions offline.
+Use `--table catalog.fits --ra RA --dec DEC` for your own columns in degrees.
+The optional scope must cover the draw. It works on the pinned Matplotlib
+stack with eligible scatter data. Fixed legend locations skip the search.
+
+```sh
+uv run --locked --with matplotlib==3.11.2 python examples/sky_legend.py stock.png
+uv run --locked --with matplotlib==3.11.2 python -m rastropy --scope plot-legends --audit examples/sky_legend.py scoped.png
+cmp stock.png scoped.png
+```
+
 ## FITS cards and header copies
 
 This [small script](../examples/fits_metadata.py) needs no data downloads.

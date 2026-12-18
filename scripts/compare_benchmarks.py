@@ -67,9 +67,9 @@ DETAILS = {
         "The full time includes local reads, background matching and three plots."
     ),
     "Lightkurve": (
-        "The 17 cells include all nine plots. The FITS scopes add card indexing "
-        "and faster I/O to earlier unit and time series scopes. Together the FITS "
-        "changes gave 1.01× over those settings, below the 5% threshold."
+        "The 17 cells include all nine plots. Transit search, clipping, binning, units "
+        "and FITS acceleration took 17.42 s. Adding accelerate_plot_legends() "
+        "brought this to 14.16 s on the same runner, a further 1.23×."
     ),
     "ccdproc": (
         "All 31 guide statements with accelerate_ccdproc() and "
@@ -843,6 +843,14 @@ def project_rows():
                 "with rastropy.accelerate_gammapy_regions(maps=True), "
                 "rastropy.accelerate_wcs_copies():\n"
                 "    accelerated = datasets.slice_by_energy(low, high)</code></pre>"
+            )
+        if name == "Lightkurve":
+            extra += (
+                "<p>To try just the legend search, use a scatter plot with an automatic "
+                "legend. For the full notebook keep the scope open through each draw.</p>"
+                "<pre><code>original = ax.get_legend().get_window_extent()\n"
+                "with rastropy.accelerate_plot_legends():\n"
+                "    accelerated = ax.get_legend().get_window_extent()</code></pre>"
             )
         if name == "reproject":
             call = "reproject_interp((image, detector), target, shape_out=shape)"

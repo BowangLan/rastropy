@@ -1,0 +1,49 @@
+{
+  "binary": "9bbc99dd4ef9e8b8db8e392f8b5172bbe4474acca86e32fe91bee528aebe6498",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "rows": [
+    {
+      "inside": 69,
+      "points": 255,
+      "rust": 0,
+      "sha256": "a9c457d366553941111d2aa19fbbb8638bda77b77f1bc42b74eb5e4fa1d6a37f"
+    },
+    {
+      "inside": 63,
+      "points": 256,
+      "rust": 1,
+      "sha256": "8e31d27bf77675927ab6992280ef38733a65243c142e7a5b03e81098049cc942"
+    },
+    {
+      "inside": 70,
+      "points": 257,
+      "rust": 1,
+      "sha256": "07640056ed4e43c5d8d2283713a4a3b1912a7f016c0ca10a5df9340a5b387c3f"
+    },
+    {
+      "inside": 2036,
+      "points": 8193,
+      "rust": 1,
+      "sha256": "54319aacafabb56be016dd8e5387291bf7e6ff3291d0cabc3a5fd0c32c8c020b"
+    },
+    {
+      "inside": 261801,
+      "points": 1048577,
+      "rust": 1,
+      "sha256": "74636dbcbccfd15d2b0faf64e2dd9fab38ea7b21fa58658c1ffbc758ae1e39a0"
+    },
+    {
+      "inside": 4187768,
+      "points": 16777216,
+      "rust": 1,
+      "sha256": "a86ef7e8c0884c017ab7e406f0a1259128cea425bcc42a3ba601530830b05236"
+    },
+    {
+      "inside": 4189082,
+      "points": 16777217,
+      "rust": 0,
+      "sha256": "b7a068d6862a5e25035f22635430da0aa615bcaabafab845ca090302483b9c40"
+    }
+  ]
+}

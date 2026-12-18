@@ -1,0 +1,509 @@
+{
+  "large": {
+    "current": {
+      "binary": "9bbc99dd4ef9e8b8db8e392f8b5172bbe4474acca86e32fe91bee528aebe6498",
+      "calls": [
+        {
+          "Bbox.count_contains|rust|open rectangle": 2,
+          "Legend._auto_legend_data|numpy|packed offsets": 2
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 3,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 43,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        }
+      ],
+      "state": {
+        "counts": [
+          4184,
+          10190,
+          19105,
+          31109,
+          40944,
+          46987,
+          46160,
+          32948,
+          14647,
+          1398
+        ],
+        "data": [
+          122.3296342729638,
+          120.35819392217707,
+          1097.0093585726636,
+          735.4139647583264
+        ],
+        "display": "39879fa7c4d18079edb881ce76f4bcff8f0695fda2244fd56f5bcae245cf0056",
+        "image": "1c429df24d056c3280e9943fad3ac390ed7c21ae92798790d4daefa3eb1398ea",
+        "mask": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "png": "2f013f9f404b9fbb5ebad03fb8cd2ced3bd4133508884839f6f1c02a24425c0e",
+        "shape": [
+          131072,
+          2
+        ],
+        "source": "1cc7b3c2e1dee4b33810547e8c275e4b8bd9e60758b89f435b5a7da82eea1860",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          700.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    },
+    "stock": {
+      "binary": null,
+      "calls": [
+        {},
+        {},
+        {}
+      ],
+      "state": {
+        "counts": [
+          4184,
+          10190,
+          19105,
+          31109,
+          40944,
+          46987,
+          46160,
+          32948,
+          14647,
+          1398
+        ],
+        "data": [
+          122.3296342729638,
+          120.35819392217707,
+          1097.0093585726636,
+          735.4139647583264
+        ],
+        "display": "39879fa7c4d18079edb881ce76f4bcff8f0695fda2244fd56f5bcae245cf0056",
+        "image": "1c429df24d056c3280e9943fad3ac390ed7c21ae92798790d4daefa3eb1398ea",
+        "mask": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+        "png": "2f013f9f404b9fbb5ebad03fb8cd2ced3bd4133508884839f6f1c02a24425c0e",
+        "shape": [
+          131072,
+          2
+        ],
+        "source": "1cc7b3c2e1dee4b33810547e8c275e4b8bd9e60758b89f435b5a7da82eea1860",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          700.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    }
+  },
+  "medium": {
+    "current": {
+      "binary": "9bbc99dd4ef9e8b8db8e392f8b5172bbe4474acca86e32fe91bee528aebe6498",
+      "calls": [
+        {
+          "Bbox.count_contains|rust|open rectangle": 2,
+          "Legend._auto_legend_data|numpy|packed offsets": 2
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 3,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 323,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        }
+      ],
+      "state": {
+        "counts": [
+          527,
+          1276,
+          2386,
+          3882,
+          5127,
+          5876,
+          5764,
+          4119,
+          1829,
+          170
+        ],
+        "data": [
+          123.23348675411944,
+          121.60386457463215,
+          1094.7018843849473,
+          735.0649192303233
+        ],
+        "display": "931622ab85e35df42b32e7acfa07ca4d410df5f58a9a134825ee6f4603bd60c4",
+        "image": "b48fbfd155eadaf2580805333d856c9ced629626ea0a2647e1b81de59ab0ba6b",
+        "mask": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+        "png": "96a54853018aec966770b39663dca74309c0e01b696d36c9f3056b62bda3fb87",
+        "shape": [
+          16384,
+          2
+        ],
+        "source": "0178c585ccc4c8a04469f02d4dcfc1c08a4d851e5d858c0143118e4b89882542",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          710.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    },
+    "stock": {
+      "binary": null,
+      "calls": [
+        {},
+        {},
+        {}
+      ],
+      "state": {
+        "counts": [
+          527,
+          1276,
+          2386,
+          3882,
+          5127,
+          5876,
+          5764,
+          4119,
+          1829,
+          170
+        ],
+        "data": [
+          123.23348675411944,
+          121.60386457463215,
+          1094.7018843849473,
+          735.0649192303233
+        ],
+        "display": "931622ab85e35df42b32e7acfa07ca4d410df5f58a9a134825ee6f4603bd60c4",
+        "image": "b48fbfd155eadaf2580805333d856c9ced629626ea0a2647e1b81de59ab0ba6b",
+        "mask": "c35020473aed1b4642cd726cad727b63fff2824ad68cedd7ffb73c7cbd890479",
+        "png": "96a54853018aec966770b39663dca74309c0e01b696d36c9f3056b62bda3fb87",
+        "shape": [
+          16384,
+          2
+        ],
+        "source": "0178c585ccc4c8a04469f02d4dcfc1c08a4d851e5d858c0143118e4b89882542",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          710.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    }
+  },
+  "super": {
+    "current": {
+      "binary": "9bbc99dd4ef9e8b8db8e392f8b5172bbe4474acca86e32fe91bee528aebe6498",
+      "calls": [
+        {
+          "Bbox.count_contains|rust|open rectangle": 2,
+          "Legend._auto_legend_data|numpy|packed offsets": 2
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 3,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        },
+        {
+          "Bbox.count_contains|rust|open rectangle": 13,
+          "Legend._auto_legend_data|numpy|packed offsets": 3
+        }
+      ],
+      "state": {
+        "counts": [
+          28702,
+          69928,
+          131040,
+          213373,
+          281025,
+          322498,
+          316728,
+          226068,
+          100545,
+          9567
+        ],
+        "data": [
+          122.32514114718083,
+          119.99253343507388,
+          1098.588370424637,
+          736.6788179875984
+        ],
+        "display": "2ac1747cd1c330aa4b2078c8c4e2085729464be53308ec63d50aa7919c8ede78",
+        "image": "15aa34c306eccd04e41a9a48064bef71dc7de0dab36c11996373d5b777455b44",
+        "mask": "1bb6af541fc6b0b24919c0913f8e4cf92267aa00cc4366d1e1d4b55b51766b63",
+        "png": "0e409ace6f6476ebe0d7f6d8f635f334f2654a36d18b0c95b1af2bba85747ae5",
+        "shape": [
+          899259,
+          2
+        ],
+        "source": "85bc15c5171afd648da0840ac272d00d995db8be124199e82e9fae39b50069fa",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          700.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    },
+    "stock": {
+      "binary": null,
+      "calls": [
+        {},
+        {},
+        {}
+      ],
+      "state": {
+        "counts": [
+          28702,
+          69928,
+          131040,
+          213373,
+          281025,
+          322498,
+          316728,
+          226068,
+          100545,
+          9567
+        ],
+        "data": [
+          122.32514114718083,
+          119.99253343507388,
+          1098.588370424637,
+          736.6788179875984
+        ],
+        "display": "2ac1747cd1c330aa4b2078c8c4e2085729464be53308ec63d50aa7919c8ede78",
+        "image": "15aa34c306eccd04e41a9a48064bef71dc7de0dab36c11996373d5b777455b44",
+        "mask": "1bb6af541fc6b0b24919c0913f8e4cf92267aa00cc4366d1e1d4b55b51766b63",
+        "png": "0e409ace6f6476ebe0d7f6d8f635f334f2654a36d18b0c95b1af2bba85747ae5",
+        "shape": [
+          899259,
+          2
+        ],
+        "source": "85bc15c5171afd648da0840ac272d00d995db8be124199e82e9fae39b50069fa",
+        "stale": [
+          false,
+          false
+        ],
+        "view": [
+          700.6892361111111,
+          545.661111111111,
+          883.3611111111111,
+          573.161111111111
+        ],
+        "warnings": [
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ],
+          [
+            "RuntimeWarning",
+            "invalid value encountered in do_format (vectorized)"
+          ]
+        ]
+      },
+      "versions": {
+        "astropy": "7.2.4",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.5",
+        "pyarrow": "23.0.0"
+      }
+    }
+  }
+}
