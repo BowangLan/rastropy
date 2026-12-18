@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -145,7 +145,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 8.23×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -633,34 +633,41 @@ for the assumptions and the limits of the solver and graph tests.
 
 ### Where did Gammapy save time?
 
-The [H.E.S.S. Crab tutorial](docs/benchmarks/development322/README.md)
-took **98.96 s with stock Gammapy and 13.62 s with Rastropy** on
-four real observations. Each row below includes the following rows.
-The 41 sensitivity searches ran 50.29× faster. Their speedup contributes
-to the **7.26×** gain across all 107 statements.
+The [Crab spectrum tutorial](docs/benchmarks/development332/README.md)
+ran **8.23× as fast** on four H.E.S.S. observations. Across eight hosts,
+median elapsed time fell from **91.30 s to 11.06 s**. The paired
+95% interval was 8.03–8.63×.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development322/tutorial-mobile.svg">
-  <img src="docs/benchmarks/development322/tutorial.svg" alt="Stock Gammapy versus Rastropy. Full tutorial 7.26×, both flux estimates 13.43× and 41 sensitivity searches 50.29×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development332/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development332/tutorial.svg" alt="Stock Gammapy with Astropy, prior Rastropy, and Rastropy with flux point reuse. Speedups over stock were 8.23× for the full tutorial, 2.81× for both figures, 2.86× for 27 energy bins and 2.77× for 14 bins.">
 </picture>
 
-Gammapy normally tests one normalization at a time. Rust can prepare
-predictions for a grid of values while Gammapy still chooses the root.
-Adding this option to the [previous scopes](docs/benchmarks/development320/README.md)
-gave a further 1.15× gain on the full tutorial in the same eight jobs.
+**Prior** includes the [batched sensitivity searches](docs/benchmarks/development322/README.md),
+shared covariance and WStat fits. **Rastropy** adds flux point reuse.
+That change alone took the full tutorial from 12.65 s to 11.06 s,
+a further **1.12×**. The last two rows split the six fits and plots
+by energy grid. Their times are included in the full tutorial.
+
+Gammapy normally rebuilds a sky model and reference quantities on
+each trial. Rust evaluates eligible residuals and likelihood curves
+using data saved during the first trial. Gammapy still evaluates the
+changing spectrum, applies masks and runs the optimizer.
 
 ```python
+from gammapy.modeling import Fit
 import rastropy
 
-with rastropy.accelerate_gammapy_sensitivity(batch=True):
-    sensitivity = estimator.run(datasets)
+# Start both fits from equivalent fresh datasets. Fit.run changes the model.
+original = Fit().run([first_dataset])
+with rastropy.accelerate_gammapy_fits(flux_points=True):
+    accelerated = Fit().run([second_dataset])
 ```
 
-Open the [interactive comparison](docs/benchmarks/development322/compare.html)
-locally to switch baselines and see the timing intervals.
-Try the [five-sigma example](docs/scripts.md#batching-sensitivity-trials)
-or inspect the [supported inputs and checks](docs/benchmarks/development322/PROOF.md).
-The full benchmark also enables WStat fitting and shared model covariance.
+[Run the same fit both ways](docs/scripts.md#fitting-a-flux-point-spectrum)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development332/compare.html)
+and open it locally to switch baselines. The [parity audit](docs/benchmarks/development332/PROOF.md)
+matched 7,754 bin values across all 370 trials.
 
 ### Catalogs, exposure windows and transit predictions
 

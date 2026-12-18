@@ -392,18 +392,20 @@ with rastropy.accelerate_time_order():
 <span class="label"><b>Gammapy</b><small>Crab gamma-ray spectrum</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:13.76159%"></span></span>
+<span class="line fast"><span style="width:12.11468%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>98.96 s</span>
-<span class="fast"><span class="sr">Rastropy </span>13.62 s</span>
+<span class="stock"><span class="sr">Original </span>91.30 s</span>
+<span class="fast"><span class="sr">Rastropy </span>11.06 s</span>
 </span>
-<span class="gain"><strong data-saved="86.2%">7.26×</strong><small><span data-saved="86.0% to 86.6%">7.12–7.48×</span></small></span>
+<span class="gain"><strong data-saved="87.9%">8.23×</strong><small><span data-saved="87.6% to 88.4%">8.03–8.63×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p>Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. The complete setup includes shared model covariance and WStat fitting. 8 paired rounds. Original / repeat 0.997× [0.989, 1.011].</p>
-<small>Paired speedup 7.257× · 95% interval [7.125, 7.482] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development322/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>Gammapy still fits the spectrum. Rust reuses reference fluxes and evaluates residuals and interpolated likelihoods. Adding flux_points=True to the shared covariance, WStat and sensitivity scopes gave a further 1.12× across all 107 statements. 8 paired rounds. Original / repeat 1.002× [0.990, 1.004].</p><p>Use a fresh copy of the dataset for each fit because the model changes.</p><pre><code>original = Fit().run([make_dataset()])
+with rastropy.accelerate_gammapy_fits(flux_points=True):
+    accelerated = Fit().run([make_dataset()])</code></pre>
+<small>Paired speedup 8.233× · 95% interval [8.033, 8.628] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development332/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

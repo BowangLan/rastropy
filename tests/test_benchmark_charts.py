@@ -58,7 +58,8 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 61
+    assert len(examples) == 62
+    assert sum("accelerate_gammapy_fits(flux_points=True)" in call for call in examples) == 1
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
@@ -474,3 +475,37 @@ def test_detector_chart_checks_three_references_and_matches_the_interactive_pane
     raw["samples"][0]["arms"]["baseline"][case][0]["route"] = []
     with pytest.raises(ValueError, match="dispatch"):
         measure(raw, case, fused=True, tiled=True)
+
+
+def test_flux_chart_uses_paired_timings_and_withholds_unstable_comparisons():
+    folder = OUTPUT.parent / "benchmarks" / "development332"
+    page = (folder / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    data = json.loads(
+        page.split('<script id="measurements" type="application/json">', 1)[1].split(
+            "</script>", 1
+        )[0]
+    )
+    assert len(data) == 4
+    clocks = []
+    for i in range(8):
+        rows = json.loads((folder / f"slot{i}.json").read_text())["results"]
+        visits = {r["role"]: r["times"] for r in rows if r["phase"] == "timed"}
+        clocks.append(
+            [[pair[0] for pair in visits[k]] for k in ("stock", "control", "previous", "current")]
+        )
+    clocks = np.array(clocks)
+    assert clocks.shape == (8, 4, 109)
+    for row, index in zip(data, [slice(None), [102, 107], [102], [107]], strict=True):
+        times = clocks[:, :, index].sum(axis=2)
+        assert row["times"] == list(np.median(times, axis=0) / 1e9)
+        for key, base, den in (("stock", 0, 3), ("extra", 2, 3), ("control", 0, 1)):
+            assert row[key][0] == np.median(times[:, base] / times[:, den])
+        assert row["stable"] == (row["control"][1] >= 0.95 and row["control"][2] <= 1.05)
+    for name in ("tutorial", "tutorial-mobile"):
+        image = ElementTree.parse(folder / (name + ".svg"))
+        labels = [n.text for n in image.iter("{http://www.w3.org/2000/svg}text")]
+        assert labels.count("Noisy repeat") == sum(not r["stable"] for r in data)
+        for row in data:
+            if row["stable"]:
+                assert f"{row['stock'][0]:.2f}×" in labels

@@ -39,6 +39,7 @@ def links(tracked):
                 "development327",
                 "development328",
                 "development331",
+                "development332",
             )
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -372,6 +373,7 @@ def reports(tracked):
     check_crab_replay(tracked, edition["crab_fits"], project, 317, "fit_replay")
     check_crab_replay(tracked, edition["crab_shared"], project, 320, "shared_model_replay")
     check_crab_replay(tracked, edition["crab_grid"], project, 322, "grid_replay")
+    check_crab_replay(tracked, edition["crab_flux"], project, 332, "flux_replay")
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -962,17 +964,25 @@ def check_crab_replay(tracked, edition, project, study, key):
         check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
         check(record["info"]["job"] == replay["run"], "Crab job")
         rows = record["results"]
-        if study in (317, 320, 322):
+        if study in (317, 320, 322, 332):
             current = next(r for r in rows if r["phase"] == "timed" and r["role"] == "current")
             prefix = "gammapy.WStatFitStatistic.stat_sum_dataset|"
             for label, suffix in (("native", "rust|profile"), ("reference", "gammapy|reference")):
                 check(current["calls"][prefix + suffix] == replay[label][i] > 0, "WStat route")
-            if study == 322:
+            if study in (322, 332):
                 route = "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|grid"
                 calls = current["calls"][route]
                 check(calls == replay["grid"][i] > 3000, "sensitivity grid")
                 check(len(current["searches"]) == 41, "sensitivity search count")
-            if study in (320, 322):
+            if study == 332:
+                for kind in ("chi2", "distrib", "profile"):
+                    prefix = "gammapy.FluxPointsDataset.stat_array|"
+                    check(
+                        current["calls"][prefix + "rust|" + kind] == replay[kind][i] > 0,
+                        "flux trials",
+                    )
+                    check(current["calls"][prefix + "gammapy|" + kind] == 2, "flux first trials")
+            if study in (320, 322, 332):
                 prefix = "gammapy.Datasets.models|"
                 for label, suffix in (
                     ("shared", "rust|shared variance"),

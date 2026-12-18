@@ -321,7 +321,13 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
-The [Crab charts](benchmarks/development322/README.md) compare all 107
+The [flux fitting charts](benchmarks/development332/README.md) compare
+the same four observations with stock Gammapy and two Rastropy
+configurations. The complete tutorial took 91.30 s, 12.65 s and 11.06 s
+respectively. [Try the fit](scripts.md#fitting-a-flux-point-spectrum)
+on 27 simulated energy bins or [inspect every trial check](benchmarks/development332/PROOF.md).
+
+The [earlier Crab charts](benchmarks/development322/README.md) compare all 107
 statements, both flux estimates and the 41 searches they contain.
 The complete tutorial took 98.96 s with Gammapy 2.2 and 13.62 s with
 Rastropy on four observations. Try the [five-sigma example](scripts.md#batching-sensitivity-trials)

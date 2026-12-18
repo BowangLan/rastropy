@@ -313,6 +313,42 @@ the model and observations throughout the search. Read the
 [input and state requirements](benchmarks/development322/PROOF.md)
 before enabling this experimental option.
 
+### Fitting a flux point spectrum
+
+[Run the example](../examples/gammapy_flux.py) to compare two fresh
+27-bin spectra without downloading survey files. Use the locked
+Gammapy environment and a release extension from the repository root.
+
+```sh
+uv sync --locked --python 3.12.16
+uv run --locked --no-sync maturin develop --locked --release --skip-install
+consumer=docs/benchmarks/development292/consumer
+PYTHONPATH="$PWD/src" uv run --locked --project "$consumer" --python 3.12.16 python examples/gammapy_flux.py
+```
+
+The script checks the fitted parameters, covariance matrix, statistic
+array, total and number of evaluations. It prints the spectral index,
+chi-square and dispatch counts. An unsupported environment may run
+entirely in Gammapy.
+
+For your own data, keep the usual fit call inside the scope.
+
+```python
+from gammapy.modeling import Fit
+import rastropy
+
+with rastropy.accelerate_gammapy_fits(flux_points=True):
+    result = Fit().run([flux_points_dataset])
+```
+
+Run default Minuit on the main thread with exclusive access to a single
+dataset, fixed observations and a fixed, independent reference spectrum.
+The first trial uses Gammapy. Eligible subsequent trials reuse the
+reference fluxes or the likelihood interpolation coefficients until the
+fit ends. The [Crab comparison](benchmarks/development332/README.md)
+times six fits and both plots. See the [limits](benchmarks/development332/PROOF.md)
+for the supported models and assumptions.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

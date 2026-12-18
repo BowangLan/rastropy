@@ -110,9 +110,15 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [batched sensitivity replay](benchmarks/development322/README.md)
-supplies the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
-The original 107 statements ran 7.257× as fast as stock (95% interval
+The [flux fitting replay](benchmarks/development332/README.md) supplies
+the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
+Across eight hosts the full tutorial ran 8.233× as fast as stock
+(95% interval 8.033–8.628×) and 1.124× as fast as the prior scopes.
+Six fits and their plots ran 2.807× as fast as stock. They contribute
+to the full tutorial time and carry no additional weight.
+
+In the [earlier sensitivity replay](benchmarks/development322/README.md),
+the original 107 statements ran 7.257× as fast as stock (95% interval
 7.125–7.482×) and 1.147× as fast as the previous configuration in
 the same eight jobs. The 41 nested sensitivity searches reached 50.286×.
 These searches and the synthetic grids have no separate votes.

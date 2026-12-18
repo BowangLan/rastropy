@@ -52,8 +52,9 @@ DETAILS = {
         "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
-        "Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. "
-        "The complete setup includes shared model covariance and WStat fitting."
+        "Gammapy still fits the spectrum. Rust reuses reference fluxes and evaluates "
+        "residuals and interpolated likelihoods. Adding flux_points=True to the shared "
+        "covariance, WStat and sensitivity scopes gave a further 1.12× across all 107 statements."
     ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
@@ -277,6 +278,13 @@ def project_rows():
             f"<p>{description} {m['rounds']} paired rounds. "
             f"Original / repeat {m['control']:.3f}× [{m['left']:.3f}, {m['right']:.3f}].</p>"
         )
+        if name == "Gammapy":
+            extra += (
+                "<p>Use a fresh copy of the dataset for each fit because the model changes.</p>"
+                "<pre><code>original = Fit().run([make_dataset()])\n"
+                "with rastropy.accelerate_gammapy_fits(flux_points=True):\n"
+                "    accelerated = Fit().run([make_dataset()])</code></pre>"
+            )
         yield item(name, m["detail"], m, extra, m["study"])
 
 

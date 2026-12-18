@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.S.S. Crab spectrum · compare two baselines</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 83px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>H.E.S.S. Crab spectrum</b><nav aria-label="Comparison baseline"><button aria-pressed="true">Original packages</button><button aria-pressed="false">Previous Rastropy</button></nav></header>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid">Rastropy · reuse flux points</span></div>
+<section aria-live="polite"></section>
+<footer>The six fits are part of the tutorial. The final two rows split their time by dataset. Shorter bars are faster. Times are medians across eight hosts. Speedups use paired ratios with 95% bootstrap intervals. A noisy repeat means the two stock runs varied too much to claim a speedup.</footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "times": [
+      91.2981457155,
+      90.927882056,
+      12.6528952545,
+      11.0604760015
+    ],
+    "control": [
+      1.0022118165498464,
+      0.9899811520444302,
+      1.00443744618117
+    ],
+    "stable": true,
+    "stock": [
+      8.232545151669928,
+      8.032939387075292,
+      8.628458932232133
+    ],
+    "extra": [
+      1.1243511198294998,
+      1.1195071865202713,
+      1.1369051552048766
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      2.2194031645,
+      2.212124798,
+      2.222161378,
+      0.7543352935
+    ],
+    "control": [
+      1.0007336231971837,
+      0.9870630626267343,
+      1.0074158338027985
+    ],
+    "stable": true,
+    "stock": [
+      2.8073158442135338,
+      2.681539433780921,
+      3.003955808600251
+    ],
+    "extra": [
+      2.7664172681345365,
+      2.653704878546273,
+      3.0175907167092255
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.187695382,
+      1.1773399305,
+      1.1774593285,
+      0.3898466895
+    ],
+    "control": [
+      1.0010910884262845,
+      0.9653142395087781,
+      1.0144959427845155
+    ],
+    "stable": true,
+    "stock": [
+      2.857469845551605,
+      2.7649607522034825,
+      3.0936576439081516
+    ],
+    "extra": [
+      2.8068629026690717,
+      2.754501411987068,
+      3.1104720195403375
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "times": [
+      1.0317077825,
+      1.0347848675,
+      1.0447020495,
+      0.364488604
+    ],
+    "control": [
+      1.0059345823159087,
+      0.9993516849373759,
+      1.0093929178039758
+    ],
+    "stable": true,
+    "stock": [
+      2.768978399064092,
+      2.5910406221033764,
+      2.8665698483129876
+    ],
+    "extra": [
+      2.7225012425038266,
+      2.5500673189402523,
+      2.9183542483938436
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  }
+]
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const labels = [
+  ["Full tutorial", "107 statements · four observations"],
+  ["Both figures", "Six fits with uncertainty bands"],
+  ["27 energy bins", "Three fits with upper limits"],
+  ["14 energy bins", "Three fits without upper limits"],
+];
+function show(prior) {
+  document.querySelectorAll("button").forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === prior));
+  });
+  const baseline = prior ? "Prior Rastropy" : "Gammapy + Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals.forEach((v, i) => {
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times[3];
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${labels[i][0]}</b><small>${labels[i][1]}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? "Rastropy · reuse flux points" : baseline) +
+          ", " + val.toFixed(3) + " seconds");
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${val.toFixed(3)} s</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+document.querySelectorAll("button").forEach((button, i) => {
+  button.addEventListener("click", () => show(i));
+});
+show(0);
+</script></body></html>
