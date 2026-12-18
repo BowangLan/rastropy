@@ -7,6 +7,7 @@ from pathlib import Path
 
 from docs.benchmarks.development334 import confirmation as catalogs
 from docs.benchmarks.development335 import report as names
+from docs.benchmarks.development336 import report as gathers
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -255,6 +256,23 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    gathered = gathers.load()
+    for size, n in gathers.SIZES.items():
+        for m in gathers.rows(gathered, size)[1:]:
+            single = m["operation"] == "gather"
+            m["scope"] = "accelerate_indexed_slicing"
+            label = "table[positions]" if single else m["label"]
+            notes = {
+                "gather": "Gather the rows and copy their index from a list of positions.",
+                "selection": "Search for names with accelerate_index_lookup() and gather rows.",
+                "fits job": "Read, index, use accelerate_index_lookup(), gather and write FITS.",
+            }
+            extra = (
+                f"<p>{notes[m['operation']]} The lookup scope alone took {m['previous']:,.3f} ms "
+                f"for this task. With an explicit array it took {m['baseline']:,.3f} ms. "
+                f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
+            )
+            yield item(label, f"SDSS gather · {n:,} rows", m, extra, 336, method=single)
     visits = names.load()
     for size, n in names.SIZES.items():
         for m in names.rows(visits, size):
@@ -559,8 +577,8 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "The first nine rows compare lookup by quasar name. The remaining rows compare "
-            "table construction. Five bands give 528,915 measurements of 105,783 quasars.",
+            "The first nine rows include native row gathering. The next nine use only "
+            "the name search. The final twelve compare table construction.",
             catalog_rows(),
         ),
         panel(

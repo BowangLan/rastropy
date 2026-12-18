@@ -69,9 +69,11 @@ Julian-date components, index rows, subsequent queries and restoration.
 The [Kepler-69 notebook](benchmarks/development214/REPORT.md) exercises this
 path together with clipping and transit search.
 
-Both mappings are O(N+K) on the usual average-case dictionary model. A separate
-`rastropy.accelerate_indexed_slicing()` context owns only
-`SlicedIndex.replace_rows`; the facade manages it automatically. Custom slicing
+Both mappings are O(N+K) on the usual average-case dictionary model.
+The time-series facade manages `SlicedIndex.replace_rows` automatically.
+The standalone `rastropy.accelerate_indexed_slicing()` context also wraps
+`Table._new_from_slice` to [convert row lists once](benchmarks/development336/PROOF.md).
+Pass `lists=False` for index relabeling alone. Custom slicing
 callbacks and changed supported Time formats delegate before native relabeling,
 preserving the reference callback order and specified failures.
 

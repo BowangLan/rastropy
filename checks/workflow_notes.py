@@ -42,6 +42,7 @@ def links(tracked):
                 "development332",
                 "development333",
                 "development335",
+                "development336",
             )
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),

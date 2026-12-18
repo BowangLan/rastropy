@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS · Astropy and Rastropy indexed tables</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --ref:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --fast:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;max-width:810px;color:var(--ink);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius,7px);padding:7px 4px;cursor:pointer}
+button[aria-pressed=true]{font-weight:650;border-color:var(--ref);background:var(--wash)}
+:focus-visible{outline:2px solid var(--ring,var(--fast))}
+aside,header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+aside{margin:10px 0 4px;flex-wrap:wrap;font-size:13px}
+select{padding:3px 5px}option{background:var(--background,Canvas)}
+#targets,small{color:var(--quiet);font-size:12px}
+article{border-top:1px solid var(--rule);padding:10px 0}
+header{margin-bottom:5px}
+header b{font-size:16px}
+strong{font-size:23px;white-space:nowrap;letter-spacing:-.5px}
+small{display:block}
+.line{display:grid;grid-template-columns:92px 1fr 106px;gap:8px;height:27px;align-items:center}
+.track{height:12px;border-radius:3px;background:var(--wash)}
+i{display:block;background:currentColor;border-radius:3px;height:12px;min-width:2px}
+.line span:last-child{text-align:right;font-weight:600}
+.ref{color:var(--ref)}.fast{color:var(--fast)}
+article>small{margin-top:4px}
+pre{margin:2px 0 8px;padding:11px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));font:12px/1.55 var(--font-mono,monospace);white-space:pre;overflow-x:auto}
+p{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:540px){
+ pre{font-size:11.5px;padding:8px}
+ button{font-size:12px;padding:7px 1px}
+ .line{grid-template-columns:89px 1fr 90px;gap:6px;font-size:13px}
+ header b{font-size:15px}strong{font-size:20px}aside{gap:5px}
+}
+</style></head><body><main>
+<nav aria-label="Catalog size"></nav>
+<aside><span id="targets"></span><label>Compare with
+<select id="against">
+<option value="stock">Astropy</option>
+<option value="previous">Lookup only</option>
+<option value="baseline">Manual array</option>
+</select></label></aside>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre>
+<p></p>
+<small>Shorter is faster. Each pair has its own scale. Timings are medians over 40 paired rounds on four hosts. Intervals show 95% bootstrap estimates for those hosts.</small>
+</section>
+</main>
+<script>
+const inputs=[{"size": "medium", "name": "10,000 rows", "targets": 10000, "bands": 1, "lookup": {"label": "Look up names", "operation": "positions", "stable": true, "control": [1.0003050737327093, 0.9975958870881108, 1.0043957508551682], "ratio": 128.90575406182637, "low": 126.89068472639887, "high": 129.55293294831893, "additional": [1.0038375832104252, 0.9975088148013802, 1.0096685519352393], "manual_ratio": [1.0022934577854041, 0.9952606323185151, 1.0066641647072647], "note": "", "stock": 194.956064, "repeat": 207.9309935, "previous": 1.533335, "baseline": 1.5300155, "scoped": 1.5547675}, "rows": [{"label": "Gather rows", "operation": "gather", "stable": true, "control": [1.0032126097399838, 0.9902830746000066, 1.0143385828898674], "ratio": 8.757536827664943, "low": 8.589304469752163, "high": 8.8872474181576, "additional": [8.169527638482329, 8.05033819059622, 8.299672308662128], "manual_ratio": [1.0706001191328118, 1.0448736897252309, 1.084993227228563], "note": "", "stock": 10.2722345, "repeat": 9.089613, "previous": 8.5899445, "baseline": 1.1393665, "scoped": 1.074119}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [1.000451390295731, 0.9982448701025383, 1.0048420329479142], "ratio": 77.89131675743675, "low": 77.0839920522713, "high": 79.4084746797925, "additional": [3.9124104556282586, 3.8959617304388994, 3.9708597285189655], "manual_ratio": [1.0307430224293603, 1.0222621164681807, 1.0367704400081426], "note": "", "stock": 204.4082525, "repeat": 217.2864425, "previous": 10.121152, "baseline": 2.6523505, "scoped": 2.61162}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [1.000374416328389, 0.9981516078341368, 1.0042338893094491], "ratio": 20.823295776120197, "low": 20.459040246849952, "high": 21.44612962683862, "additional": [1.7631265213757228, 1.7536292058903187, 1.7926558839622913], "manual_ratio": [1.0048893048025467, 0.9924261138361238, 1.0098282069737579], "note": "", "stock": 212.6869215, "repeat": 225.9211535, "previous": 17.9056385, "baseline": 10.142534, "scoped": 10.4116355}]}, {"size": "large", "name": "105,783 rows", "targets": 105783, "bands": 1, "lookup": {"label": "Look up names", "operation": "positions", "stable": true, "control": [0.999515330136421, 0.9962541485848608, 1.0028438456196096], "ratio": 88.5314075720644, "low": 86.112236124352, "high": 89.49490790245727, "additional": [0.9977936962867932, 0.9940494062974291, 1.0017156508545009], "manual_ratio": [1.000373607144292, 0.9955973177015378, 1.0039863644262166], "note": "", "stock": 2100.671133, "repeat": 2083.196865, "previous": 23.5130465, "baseline": 23.065087, "scoped": 23.0527085}, "rows": [{"label": "Gather rows", "operation": "gather", "stable": true, "control": [1.009570953617683, 0.9896935991808858, 1.0394036015966763], "ratio": 10.686877216887378, "low": 9.817323981390615, "high": 11.556359541693592, "additional": [10.931231804447663, 9.782138959641877, 11.676988858031487], "manual_ratio": [1.1583355302533072, 1.1159895660229524, 1.2106350299884874], "note": "", "stock": 118.564326, "repeat": 120.325595, "previous": 116.4638175, "baseline": 11.6340115, "scoped": 10.938457}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [1.0009093252449528, 0.994679181985356, 1.0035649014298067], "ratio": 62.72594189162868, "low": 60.33786799039799, "high": 63.61355501141567, "additional": [4.076139942871998, 3.888723535288432, 4.184571892857964], "manual_ratio": [1.0489317012877124, 1.030095933741069, 1.064374708252291], "note": "", "stock": 2217.8781005, "repeat": 2216.607775, "previous": 141.6474185, "baseline": 36.49896, "scoped": 34.1460835}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [1.0006459470514488, 0.9945891646699793, 1.003677128520843], "ratio": 39.00910861628801, "low": 38.44240285550842, "high": 39.59077968625905, "additional": [2.8785528185383935, 2.777945764836847, 2.9161465907932844], "manual_ratio": [1.0378560351635884, 1.018753451031747, 1.044184594152806], "note": "", "stock": 2238.956733, "repeat": 2238.4685455, "previous": 162.363865, "baseline": 58.4022875, "scoped": 55.2367375}]}, {"size": "super", "name": "528,915 rows", "targets": 105783, "bands": 5, "lookup": {"label": "Look up names", "operation": "positions", "stable": true, "control": [1.0012434200496751, 0.9934281718899547, 1.0055661075416749], "ratio": 29.657789717575547, "low": 28.190438971636272, "high": 31.67174054369412, "additional": [1.0149810870609532, 0.983809725699167, 1.0621599012357175], "manual_ratio": [1.0105365021821004, 0.9872488177683991, 1.0683092480673986], "note": "", "stock": 2185.336557, "repeat": 2173.4071115, "previous": 66.0334035, "baseline": 67.855955, "scoped": 67.064686}, "rows": [{"label": "Gather rows", "operation": "gather", "stable": true, "control": [0.9987019597282161, 0.9862242281772482, 1.0146436909804395], "ratio": 6.741996776938963, "low": 6.332127003899536, "high": 7.071659785655832, "additional": [6.474569209000744, 6.275499424093095, 6.649168160730646], "manual_ratio": [1.090376690002064, 1.0711158679211266, 1.1015521633083614], "note": "", "stock": 656.078996, "repeat": 647.786643, "previous": 649.428412, "baseline": 105.465218, "scoped": 99.7543825}, {"label": "Select by name", "operation": "selection", "stable": true, "control": [1.000197848641848, 0.9969307212969354, 1.004138288014676], "ratio": 15.666088622634023, "low": 15.498206708940451, "high": 16.50085721261064, "additional": [4.208851975879109, 4.108697453854814, 4.413080976671893], "manual_ratio": [1.0604565885905615, 1.0404096233489057, 1.0809633143701385], "note": "", "stock": 2841.448967, "repeat": 2819.532565, "previous": 718.10338, "baseline": 171.6036155, "scoped": 163.3396995}, {"label": "FITS to FITS", "operation": "fits job", "stable": true, "control": [0.9999555226340426, 0.9971130571581474, 1.0044796618223768], "ratio": 9.987119024976314, "low": 9.715135791951713, "high": 10.247274776757996, "additional": [2.9546426958392766, 2.8612751863996966, 3.0177977774235947], "manual_ratio": [1.037269603977789, 1.0247747437139543, 1.053526231731732], "note": "", "stock": 2947.401009, "repeat": 2926.449696, "previous": 830.7075935, "baseline": 287.023003, "scoped": 276.03158}]}];
+const nav=document.querySelector("nav"),charts=document.querySelector("#charts"),against=document.querySelector("#against");
+let selected=inputs[1];
+function element(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node;
+}
+const captions=["Start with the list of row numbers","Look up names and gather the rows","Also read, index and write FITS"];
+const notes={
+ stock:"Astropy searches for each name and slices every column with the list. Rastropy batches the search, converts the list once and updates the index in Rust.",
+ previous:"Both runs use Rust for the name search. Lookup only leaves row selection and index updates to Astropy.",
+ baseline:"Both runs use Rust for search and index updates. Manual array includes converting the list with np.asarray. Rastropy accepts the list directly."
+};
+function render(){
+ const d=selected,ref=against.value,label=against.selectedOptions[0].textContent;
+ for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===d.name));
+ document.querySelector("#targets").textContent="SDSS DR7 · "+d.targets.toLocaleString("en-US")+" names · "+d.bands+(d.bands===1?" band":" bands");
+ charts.replaceChildren();
+ for(const [ix,r] of d.rows.entries()){
+  const [ratio,low,high]=ref==="stock"?[r.ratio,r.low,r.high]:ref==="previous"?r.additional:r.manual_ratio;
+  const article=element(charts,"article"),head=element(article,"header"),left=element(head,"div");
+  element(left,"b",r.label);element(left,"small",captions[ix]);element(head,"strong",r.stable?ratio.toFixed(2)+"×":"—");
+  const max=Math.max(r[ref],r.scoped);
+  for(const [i,ms] of [r[ref],r.scoped].entries()){
+   const bar=element(article,"div",null,"line "+(i?"fast":"ref"));
+   element(bar,"span",i?"Rastropy":label);
+   element(element(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   element(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  let note="Speedup withheld because the Astropy repeat was noisy.";
+  if(r.stable){
+   const change=100*(1-1/ratio);
+   const effect=(low>1&&ratio>1.05)||(high<1&&ratio<0.95)?Math.abs(change).toFixed(1)+(change>0?"% less time":"% more time"):"No clear gain";
+   note=effect+" · interval "+low.toFixed(2)+"–"+high.toFixed(2)+"×";
+  }
+  element(article,"small",note);
+ }
+ const raw=ref==="baseline"?`with rt.accelerate_indexed_slicing(
+    lists=False
+):
+    key = np.asarray(
+        positions, dtype=np.intp
+    )
+    original = table[key]`:"original = table[positions]";
+ document.querySelector("pre").textContent=`import rastropy as rt
+
+# ${label}
+${raw}
+
+# Rastropy
+with rt.accelerate_indexed_slicing():
+    selected = table[positions]`;
+ document.querySelector("p").textContent=notes[ref]+" The last two timings include name lookup. Rastropy uses accelerate_index_lookup() for that step.";
+}
+for(const d of inputs)element(nav,"button",d.name).onclick=()=>{selected=d;render()};
+against.onchange=render;render();
+</script></body></html>

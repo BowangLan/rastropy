@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 117 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 126 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -97,6 +97,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development335/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L203) |
+| `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development336/README.md) | [Convert row numbers once and update the copied index](rust/src/index_dense.rs) |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L312) |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L75) |
@@ -204,35 +205,42 @@ describes supported TAN, TAN-SIP and SIN images.
 
 ## How fast is lookup by catalog name?
 
-On 105,783 SDSS quasars, finding row numbers ran **97.10×** as fast.
-Selecting the matching rows ran **17.23×** as fast. Reading the file,
-building the index, selecting rows and writing FITS gave **14.51×**.
+Selecting 105,783 SDSS quasars by name took **2.218 s with Astropy**
+and **34.146 ms with Rastropy**. That’s **62.73×** for the selection
+and **39.01×** when we include reading FITS, building the index and
+writing the selected catalog.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development335/large-mobile.svg">
-  <img src="docs/benchmarks/development335/large.svg" alt="SDSS DR7, one measurement per quasar. Lookup by name 97.10×, selection including lookup 17.23×, complete FITS job 14.51×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development336/large-mobile.svg">
+  <img src="docs/benchmarks/development336/large.svg" alt="SDSS DR7, one measurement per quasar. Gathering rows 10.69×, selecting by name 62.73× and the whole FITS job 39.01× as fast as Astropy.">
 </picture>
 
-Each row includes the work above it. Astropy searches for one name at
-a time. [Rust](rust/src/index_lookup.rs#L203) searches for the whole list
-in one call. Astropy still builds the index and gathers the rows.
+**Lookup** uses Rust only to find the row numbers. **Rastropy** also
+converts that list once for all columns and updates the copied index in
+Rust. Astropy still builds the table. Each row includes the work above
+it. Speedups compare Rastropy with stock Astropy over 40 paired rounds.
 
 ```python
 import rastropy
 
 table.add_index("name")
-original = table.loc_indices[names]           # Astropy     2.703 s
+positions = table.loc_indices[names]
+original = table[positions]                   # Astropy
+
 with rastropy.accelerate_index_lookup():
-    accelerated = table.loc_indices[names]    # Rastropy   27.682 ms
+    positions = table.loc_indices[names]
+with rastropy.accelerate_indexed_slicing():
+    selected = table[positions]               # Rastropy
 ```
 
-The same names can return five bands each. Gathering 528,915 rows then
-took **76.3%** of the accelerated job, and the full speedup fell to
-**3.73×**. These are medians of 48 paired rounds across four hosts.
+Returning five bands per name produces 528,915 rows. The full job ran
+**9.99×** as fast as Astropy and **2.95×** as fast as the same job
+with only the name search accelerated.
 
-[Compare three sizes](docs/benchmarks/development335/README.md) ·
+[Compare three sizes](docs/benchmarks/development336/README.md) ·
+[Isolate name lookup](docs/benchmarks/development335/README.md) ·
 [Run the example](docs/table.md#batch-lookup-by-catalog-name) ·
-[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development335/compare.html)
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development336/compare.html)
 
 ## How fast is Table construction from rows?
 

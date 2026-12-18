@@ -74,6 +74,8 @@ local import does not bypass the replacement.
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
+| `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development335/README.md) | Search for catalog names in a batch |
+| `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development336/README.md) | Convert a position list once and update the copied index |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
@@ -178,13 +180,14 @@ samples and separate timing protocols.
 
 ## Looking up targets by name
 
-In the **Catalogs** tab, search for `table.loc_indices` to see the
-call on a prepared name index. The [three-size comparison](benchmarks/development335/README.md)
-adds gathering the rows, then reading FITS, building the index and
-writing the selected catalog. The [report](benchmarks/development335/REPORT.md)
-gives elapsed and CPU times, stock repeat checks and the share of
-each file job spent gathering rows. The [example](table.md#batch-lookup-by-catalog-name)
-runs with ordinary Astropy imports.
+Search the dashboard for `table.loc_indices` to see the
+[lookup alone](benchmarks/development335/README.md) on a prepared
+name index. Search for `table[positions]` for the cost of copying the
+selected rows. The [selection charts](benchmarks/development336/README.md)
+compare both scopes with lookup alone and stock Astropy, including
+the full FITS job. The [report](benchmarks/development336/REPORT.md)
+also measures an explicit conversion to a NumPy array. The
+[example](table.md#batch-lookup-by-catalog-name) uses ordinary Astropy imports.
 
 ## Constructing catalogs from records
 

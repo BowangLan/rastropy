@@ -89,15 +89,34 @@ names of up to 32 characters. Pass text even when FITS stores bytes.
 Astropy treats a raw NumPy byte array differently. Missing names and
 unsupported inputs delegate the full request to Astropy.
 
-Run the [offline example](../examples/catalog_names.py) with its
-original Astropy imports. The audit should show one Rust call for ASCII.
+To select a table from those positions, the slicing scope can convert
+the list just once for all columns.
 
-```sh
-uv run --locked python -m rastropy --scope index-lookup --audit examples/catalog_names.py selected.fits
+```python
+with rastropy.accelerate_indexed_slicing():
+    selected = catalog[positions]
 ```
 
-See the [input rules, proof and limitations](benchmarks/development335/PROOF.md)
-and the [SDSS performance charts](benchmarks/development335/README.md).
+This supports lists of 128 to 4,000,000 in-bounds nonnegative Python
+integers or NumPy intp scalars on ordinary unmasked, unitless tables
+with up to ten million rows. For a full sorted index and a dense
+selection of distinct rows, Rust can also compute the copied index's
+new row numbers. Astropy retains its rules for rebuilding an index,
+repeated positions and invalid requests. See the
+[full conditions and limits](benchmarks/development336/PROOF.md).
+
+Run the [offline example](../examples/catalog_names.py) with its
+original Astropy imports. On a supported build the audit shows one
+ASCII lookup and one position conversion. The small selection in this
+example leaves index rebuilding to Astropy.
+
+```sh
+uv run --locked python -m rastropy --scope index-lookup --scope indexed-slicing \
+    --audit examples/catalog_names.py selected.fits
+```
+
+See the [lookup contract](benchmarks/development335/PROOF.md)
+and the [SDSS selection charts](benchmarks/development336/README.md).
 
 ## Batch lookup by observation ID
 
