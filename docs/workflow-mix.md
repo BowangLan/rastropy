@@ -216,6 +216,10 @@ notebook is the first qualifying 100× result.
   the velocity axis. The separate three-map calculation measured 5.11×
   on the full cube with automatic selection. All three sizes overlap
   and remain part of this one project.
+  The [WCSAxes replay](benchmarks/development318/README.md) now supplies
+  the H I row. Its 16 paired rounds measured 1.070× [1.064, 1.081]
+  with rendering through the velocity plot. The two Herschel variants
+  and the coordinate batches supply no additional project votes.
 
 The [observations manifest](benchmarks/development264/observations.json)
 ties the 10 process records to the measured build. The automated

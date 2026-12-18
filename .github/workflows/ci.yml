@@ -315,6 +315,15 @@ jobs:
           cp -f "$lib" "$site/rastropy/"
           export PYTHONPATH="$site:$PWD"
           uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 python -B -m pytest -q --tb=short tests/test_cube_moments.py tests/test_wcs_overlays.py
+          overlays=docs/benchmarks/development318
+          bash -n "$overlays/measure.sh"
+          bash -n "$overlays/grid.sh"
+          uv run --locked --no-sync ruff check "$overlays"/*.py examples/radio_overlay.py
+          uv run --locked --no-sync python -B "$overlays/verify.py"
+          uv run --locked --no-sync python -B "$overlays/results.py" | cmp - "$overlays/REPORT.md"
+          uv run --locked --no-sync python -B "$overlays/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$overlays/prove.py"
+          "$radio/.venv/bin/python" -B "$overlays/qualify.py" | cmp - "$overlays/qualify.json"
           for arm in stock scope; do
             uv run --locked --no-sync --project "$radio" --with pytest==9.2.0 --with pytest-astropy-header==0.2.2 python -B "$study/upstream.py" "$arm" "$site/$arm.json"
           done

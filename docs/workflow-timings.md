@@ -36,12 +36,12 @@ lensing run and excludes timing for individual steps.
 | Project | Task | Rounds | Stock | Rastropy | Speedup | Stock / repeat |
 |---|---|---:|---:|---:|---:|---:|
 | [Astroplan](benchmarks/development282/REPORT.md) | Corrected schedule | 8 | 10.45 s | 5.33 s | 1.963× [1.933, 1.973] | 0.980× [0.954, 1.009] |
-| [spectral-cube](benchmarks/development300/REPORT.md) | H I maps only | 8 | 311.96 ms | 317.63 ms | 0.984× [0.978, 0.994] | 0.998× [0.997, 1.002] |
+| [spectral-cube](benchmarks/development318/REPORT.md) | H I maps only | 16 | 597.05 ms | 555.66 ms | 1.070× [1.064, 1.081] | 1.008× [1.003, 1.015] |
 
 The original [Astroplan tutorial](benchmarks/development282/SCHEDULE.md)
-fails. We timed a corrected version. The [spectral-cube run](benchmarks/development300/README.md)
-stops at the H I velocity plot. The separate Herschel comparison used
-a different observation and had unstable stock timings. Neither row
+fails. We timed a corrected version. The [spectral-cube run](benchmarks/development318/README.md)
+stops at the H I velocity plot. The separate Herschel comparisons use
+a different image from the original ESA selection. Neither row
 can earn a 100× vote.
 
 ## How to read the uncertainty

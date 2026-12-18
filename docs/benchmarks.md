@@ -270,6 +270,15 @@ controls, paired intervals and process memory. See the
 [pruning argument and boundary checks](benchmarks/development293/PROOF.md)
 for a separate two-million-point analytic case.
 
+## WCSAxes overlays on H I and Herschel maps
+
+The [radio map charts](benchmarks/development318/README.md) compare the
+same WCSAxes calls in batches and a single stock call on each sky grid.
+The full field has 5,153,387 positions. The
+[timing tables](benchmarks/development318/REPORT.md) also measure peak
+RSS and paired rendering times. See the [input and epoch limits](benchmarks/development318/PROOF.md)
+and [example](../examples/radio_overlay.py).
+
 ## H.E.S.S. Crab spectral analysis
 
 The [fit charts](benchmarks/development317/README.md) compare all 107

@@ -32,6 +32,10 @@ def links(tracked):
     paths = [
         DOCS / "workflow-timings.md",
         *(
+            BENCH / "development318" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "GRID.md")
+        ),
+        *(
             BENCH / "development317" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "SCALING.md")
         ),
@@ -293,6 +297,7 @@ def reports(tracked):
     check_solar(tracked, edition["solar_translation"], solar, selected)
     radio = next(p for p in projects if p["project"] == "spectral-cube")
     check_radio(tracked, edition["radio_moments"], radio)
+    check_overlays(tracked, edition["radio_overlays"], radio)
     photo = next(p for p in projects if p["project"] == "photutils")
     check_centroids(tracked, edition["tess_centroids"], photo)
     check_integration(tracked, edition["gaussian_integration"], photo)
@@ -690,6 +695,34 @@ def check_kepler(tracked, edition, project, selected):
         ratio = median(g[numerator]["elapsed_ns"] / g[denominator]["elapsed_ns"] for g in timed)
         check(ratio == units[key], f"Kepler unit {key}")
     check(units["paired_ratio"] < 100 and not project["qualified_100x_vote"], "Kepler vote")
+
+
+def check_overlays(tracked, hashes, project):
+    """Count the partial H I and both Herschel draws as one unqualified project."""
+    from statistics import median
+
+    folder = BENCH / "development318"
+    check(hashes == load(folder / "pins.json"), "overlay pins")
+    for file, digest in hashes.items():
+        path = folder / file
+        check(path in tracked and sha(path) == digest, "overlay record")
+    results = project["overlay_replay"]
+    check(set(results) == {"tutorial", "hhli", "explicit"}, "overlay variants")
+    for name, entry in results.items():
+        data = load(folder / f"{name}.json")
+        check(data["complete"] and data["host"]["revision"] == entry["revision"], "WCSAxes build")
+        times = [
+            {k: v["ns"]["total"] for k, v in group["samples"].items()}
+            for group in data["rounds"][1:]
+        ]
+        check(len(times) == entry["rounds"] == (16 if name == "tutorial" else 8), "overlay rounds")
+        for num, den, metric in (
+            ("stock", "current", "speed"),
+            ("previous", "current", "extra"),
+            ("stock", "control", "control"),
+        ):
+            check(median(t[num] / t[den] for t in times) == entry[metric][0], "overlay timing")
+    check(not project["qualified_100x_vote"], "partial tutorial")
 
 
 def check_radio(tracked, hashes, project):

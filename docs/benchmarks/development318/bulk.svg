@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="443" viewBox="0 0 900 443" font-family="Arial, sans-serif" role="img">
+<title>One stock call vs. batches · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">One stock call vs. batches</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">512 positions</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">256 calls with Rastropy</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">0.18×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">Slower</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">One call</text>
+<rect x="416" y="20" width="39.768" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">1.652 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="220.000" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">9.141 ms</text>
+</g>
+<g transform="translate(0 123)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">48,000 positions</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">48 calls with Rastropy</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">1.02×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">No clear gain</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">One call</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">6.951 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="216.954" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">6.855 ms</text>
+</g>
+<g transform="translate(0 201)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">65,536 positions</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">16 calls with Rastropy</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.33×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">One call</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">9.404 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="164.548" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">7.033 ms</text>
+</g>
+<g transform="translate(0 279)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">1,048,576 positions</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">256 calls with Rastropy</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.37×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">One call</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">102.777 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="160.357" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">74.913 ms</text>
+</g>
+<g transform="translate(0 357)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">5,153,387 positions</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">1,259 calls with Rastropy</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.33×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">One call</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">516.700 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="166.011" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">389.900 ms</text>
+</g>
+</svg>

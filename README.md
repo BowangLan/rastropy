@@ -98,11 +98,11 @@ Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 
 The three-lens notebook took **182.19 s with Astropy and 1.75 s with
 Rastropy**. It is the only one of the [ten selected projects](docs/workflow-mix.md)
-to clear 100×. Most gains were smaller. The H I maps took slightly longer.
+to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 5.20×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 5.20×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -647,8 +647,30 @@ or run `uv run python -m rastropy --scope spectral-cube --audit analysis.py`.
 The [HI4PI example](examples/hi4pi_moments.py) uses the optional
 `spectral-cube==0.7.0` package. Reading the full 10.1-million-voxel
 observation and making three maps measured 5.11× with automatic method
-selection. The [rendered tutorial](docs/benchmarks/development300/REPORT.md)
-showed no clear gain.
+selection. The [earlier rendered tutorial](docs/benchmarks/development300/REPORT.md)
+showed no clear gain from those scopes.
+
+### Drawing a second coordinate grid
+
+For WCSAxes, keep `ax.get_coords_overlay("fk5")` and the canvas draw
+inside `with rastropy.accelerate_wcs_overlays():`. The
+[radio example](examples/radio_overlay.py) uses the same plotting code
+in both runs. [Run it with uv](docs/benchmarks/development318/README.md#use-the-same-astropy-calls)
+and compare the two PNG files.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development318/batches-mobile.svg">
+  <img src="docs/benchmarks/development318/batches.svg" alt="Matching FK5 to Galactic batches with and without accelerate_wcs_overlays. 512 positions 24.00×, 48,000 positions 6.88×, 65,536 positions 2.99×, 1,048,576 positions 4.28× and 5,153,387 positions 4.12×.">
+</picture>
+
+These bars time **coordinate transforms only**. If you can combine
+small batches, [one stock call](docs/benchmarks/development318/README.md#what-if-i-only-need-the-coordinates)
+can be faster. For all 5,153,387 positions, one Astropy call took
+517 ms, Astropy in batches took 1,606 ms and Rastropy in batches
+took 390 ms. The [H I tutorial through the velocity plot](docs/benchmarks/development318/REPORT.md)
+went from 597 ms to 556 ms with rendering included.
+
+### Smoothing radio images
 
 For spatial smoothing, pass the callback from `reuse_fft_kernels()`
 to `spectral-cube`. The [HI4PI smoothing example](examples/hi4pi_smooth.py)
