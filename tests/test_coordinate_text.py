@@ -362,3 +362,101 @@ def test_decimal_width_and_container_boundaries():
     for length, accepted in [(255, False), (256, True)]:
         compare(["0.00 +1.0"] * length, {"unit": "deg"}, True, accepted, DECIMAL)
     compare(np.full(256, "1.2 -3.4")[::-1], {"unit": "deg"}, False, False, DECIMAL)
+
+
+@pytest.mark.parametrize("container", [list, tuple])
+@pytest.mark.parametrize("decimal,hour", [(True, False), (False, False), (False, True)])
+def test_python_sequence_matches_padded_array_without_materialization(
+    container, decimal, hour, monkeypatch
+):
+    from rastropy import _coordinate_text as text
+
+    source = ["0.0 -0.0000", "+359.9 90.0", "18.5 +3.25"] if decimal else SAMPLE
+    data = container(source * 126)
+    words = np.asarray(data, dtype="U32").view(np.uint32).reshape(len(data), -1)
+    expected = (
+        _native.skycoord_decimal_degrees(words)
+        if decimal
+        else _native.skycoord_sexagesimal_components(words, hour)
+    )
+    actual = _native.skycoord_text_rows(data, decimal, hour)
+    for original, current in zip(expected, actual, strict=True):
+        for a, b in zip(
+            (original,) if decimal else original, (current,) if decimal else current, strict=True
+        ):
+            assert (a.shape, a.dtype, a.tobytes()) == (b.shape, b.dtype, b.tobytes())
+            assert b.flags.writeable and not np.shares_memory(a, b)
+    monkeypatch.setattr(text, "_words", lambda _: pytest.fail("sequence copied to UCS-4"))
+    compare(data, {"unit": UNITS if hour else "deg"}, True, route=DECIMAL if decimal else ROUTE)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "",
+        "12.3 -1.2\x00",
+        "12.3\x00 -1.2",
+        "J123456+010203\x00",
+        "12.3 −1.2",
+        "a" * 33,
+        "2.5 4.5é",
+        "12.3 \udfff",
+        "12.3 𝟡.0",
+        12.5,
+        None,
+    ],
+)
+def test_sequence_preflight_leaves_objects_untouched(bad):
+    import sys
+
+    parse = _native.skycoord_text_rows
+    size = sys.getsizeof(bad)
+    for decimal, first in ((True, "12.3 -1.2"), (False, "J123456+010203")):
+        for i in (0, 128, 255):
+            values = [first] * 256
+            values[i] = bad
+            assert parse(values, decimal, False) is None
+            assert values[i] is bad
+    assert sys.getsizeof(bad) == size
+
+
+def test_sequence_rejects_foreign_types_and_out_of_range_lengths():
+    class Trap(str):
+        def isascii(self):
+            pytest.fail("inspected a subclass")
+
+        def __len__(self):
+            pytest.fail("called a subclass length")
+
+    class OddList(list):
+        def __iter__(self):
+            pytest.fail("iterated a subclass")
+
+        def __len__(self):
+            pytest.fail("inspected a subclass")
+
+    parse = _native.skycoord_text_rows
+    sample = "1.0 2.0"
+    rows = [sample] * 256
+    for data in (
+        rows[:-1],
+        [sample] * 1_000_001,
+        OddList(rows),
+        [Trap(sample)] * 256,
+        iter(rows),
+        np.array(rows),
+        np.arange(256),
+        None,
+    ):
+        assert parse(data, True, False) is None
+    assert parse(rows, True, True) is None
+    for flags in ((1, False), (False, np.bool_(True))):
+        with pytest.raises(ValueError, match="Python bool"):
+            parse(rows, *flags)
+    assert parse([sample] * 1_000_000, True, False)[1][-1] == 2.0
+
+
+def test_sequence_binding_replaced_delegates(monkeypatch):
+    monkeypatch.setattr(_native, "skycoord_text_rows", lambda *_: pytest.fail("called"))
+    compare(["12.3 -1.2"] * 256, {"unit": "deg"}, True, False, DECIMAL)
+    compare(SAMPLE * 52, {"unit": UNITS}, False, False)

@@ -620,6 +620,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(index_lookup::time_index_ordered, module)?)?;
     module.add_function(wrap_pyfunction!(index_order::index_order, module)?)?;
     module.add_function(wrap_pyfunction!(build_info, module)?)?;
+    module.add_function(wrap_pyfunction!(angle_parse::skycoord_text_rows, module)?)?;
     module.add_function(wrap_pyfunction!(
         angle_parse::skycoord_decimal_degrees,
         module

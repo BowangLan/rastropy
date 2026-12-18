@@ -552,6 +552,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "unit_candidates",  # Text and a list of lowercased names.
         "unit_expression",  # Text and a format flag.
         "unit_keys_match",  # Two tuples, compared by object identity.
+        "skycoord_text_rows",  # Exact list or tuple of strings. See test_coordinate_text.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.

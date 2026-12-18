@@ -4,7 +4,7 @@ import functools
 import threading
 import types
 from collections import deque
-from itertools import repeat
+from itertools import repeat, starmap
 
 import numpy as np
 from astropy import units as u
@@ -19,6 +19,7 @@ from ._config import record_dispatch
 _INIT = SkyCoord.__init__
 _NATIVE = getattr(_native, "skycoord_sexagesimal_components", None)
 _DECIMAL = getattr(_native, "skycoord_decimal_degrees", None)
+_SEQUENCE = getattr(_native, "skycoord_text_rows", None)
 _PARSE = parsers._parse_one_coord_str
 _PATTERN = parsers.J_PREFIXED_RA_DEC_RE
 _SPLIT = parsers.PLUS_MINUS_RE
@@ -63,12 +64,6 @@ def _units(unit):
 
 
 def _words(data):
-    if type(data) in (list, tuple):
-        # Reject embedded NULs before converting. NumPy U padding would
-        # otherwise silently erase a trailing NUL on a genuine Python str.
-        if not all(type(s) is str and 0 < len(s) <= 32 and "\0" not in s for s in data):
-            return None
-        data = np.asarray(data)
     if (
         type(data) is not np.ndarray
         or data.ndim != 1
@@ -146,14 +141,27 @@ def prepare(data, kw, scope=None):
     lon_unit = _units(kw["unit"])
     if lon_unit is None:
         return None
-    words = _words(data)
-    if words is None:
-        return None
     n = len(data)
     # A decimal longitude starts with up to three digits and an optional
     # plus sign. Only dispatch on this hint. Rust checks both complete fields
     # in every row, including padding, before returning either column.
-    if lon_unit is u.deg and 46 in words[0, :5]:
+    sequence = type(data) in (list, tuple)
+    if sequence:
+        if (
+            type(data[0]) is not str
+            or type(_SEQUENCE) is not types.BuiltinFunctionType
+            or _SEQUENCE.__self__ is not _native
+            or _SEQUENCE.__name__ != "skycoord_text_rows"
+            or getattr(_native, "skycoord_text_rows", None) is not _SEQUENCE
+        ):
+            return None
+        decimal = lon_unit is u.deg and "." in data[0][:5]
+    else:
+        words = _words(data)
+        if words is None:
+            return None
+        decimal = lon_unit is u.deg and 46 in words[0, :5]
+    if decimal:
         if (
             type(_DECIMAL) is not types.BuiltinFunctionType
             or _DECIMAL.__self__ is not _native
@@ -161,12 +169,13 @@ def prepare(data, kw, scope=None):
             or getattr(_native, "skycoord_decimal_degrees", None) is not _DECIMAL
         ):
             return None
-        values = _DECIMAL(words)
+        values = _SEQUENCE(data, True, False) if sequence else _DECIMAL(words)
         if values is None:
             return None
         reason = "ICRS decimal degrees"
     else:
-        packed = _NATIVE(words, lon_unit is u.hourangle)
+        hour = lon_unit is u.hourangle
+        packed = _SEQUENCE(data, False, hour) if sequence else _NATIVE(words, hour)
         if packed is None or not all(angle._components(v, n) for v in packed):
             return None
         values = tuple(_values(p) for p in packed)
@@ -178,7 +187,8 @@ def prepare(data, kw, scope=None):
         # than the numeric constructor. Each scalar consumes two of them.
         for row in (first, last):
             angle._ORIGINAL(angle._ANGLE, row[j], unit, copy=angle._COPY_IF_NEEDED)
-        deque(map(angle._NORMALIZER, repeat(unit, 3 * n - 2)), maxlen=0)
+        # Reuse the argument tuple, keeping every genuine cache access.
+        deque(starmap(angle._NORMALIZER, repeat((unit,), 3 * n - 2)), maxlen=0)
     if scope is not None:
         scope.counts["coordinate_batches"] += 1
         scope.counts["coordinate_rows"] += n

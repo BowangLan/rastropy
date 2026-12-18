@@ -7,7 +7,7 @@ use numpy::{
 use pyo3::{
     exceptions::{PyMemoryError, PyValueError},
     prelude::*,
-    types::PyBool,
+    types::{PyBool, PyList, PyString, PyTuple},
 };
 use std::collections::TryReserveError;
 
@@ -652,6 +652,106 @@ fn decimal_pair(padded: &[u32]) -> Option<(f64, f64)> {
 
 type DegreeColumns<'py> = (Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>);
 
+fn degree_buffers(n: usize) -> PyResult<(Vec<f64>, Vec<f64>)> {
+    let mut ra = Vec::new();
+    let mut dec = Vec::new();
+    for axis in [&mut ra, &mut dec] {
+        axis.try_reserve_exact(n)
+            .map_err(|_| PyMemoryError::new_err("could not allocate degree columns"))?;
+    }
+    Ok((ra, dec))
+}
+
+/// Parse ordinary Python target lists without first materializing a NumPy
+/// Unicode array. No Python string or borrowed pointer escapes the iteration.
+#[pyfunction]
+pub fn skycoord_text_rows<'py>(
+    py: Python<'py>,
+    data: &Bound<'py, PyAny>,
+    decimal: &Bound<'py, PyAny>,
+    hour: &Bound<'py, PyAny>,
+) -> PyResult<Option<Bound<'py, PyTuple>>> {
+    let decimal = mode(decimal)?;
+    let hour = mode(hour)?;
+    let list = data.cast_exact::<PyList>().ok();
+    let tuple = data.cast_exact::<PyTuple>().ok();
+    let n = match (list, tuple) {
+        (Some(rows), _) => rows.len(),
+        (_, Some(rows)) => rows.len(),
+        _ => return Ok(None),
+    };
+    if (decimal && hour) || !(256..=MAX_ROWS).contains(&n) {
+        return Ok(None);
+    }
+    let ascii = pyo3::intern!(py, "isascii");
+    let scan = |accept: &mut dyn FnMut(&[u32]) -> bool| -> PyResult<bool> {
+        let mut scratch = [0_u32; MAX_WIDTH];
+        for i in 0..n {
+            let value = match (list, tuple) {
+                (Some(rows), _) => rows.get_item(i)?,
+                (_, Some(rows)) => rows.get_item(i)?,
+                _ => unreachable!(),
+            };
+            let Ok(text) = value.cast_exact::<PyString>() else {
+                return Ok(false);
+            };
+            // Reject before UTF-8 conversion. Non-ASCII strings can otherwise
+            // acquire a cached byte representation even on a declined call.
+            if !text.call_method0(ascii)?.is_truthy()? {
+                return Ok(false);
+            }
+            let bytes = text.to_str()?.as_bytes();
+            let Some(row) = scratch.get_mut(..bytes.len()) else {
+                return Ok(false);
+            };
+            // A NUL in str is content, never NumPy fixed-width padding.
+            for (slot, &byte) in row.iter_mut().zip(bytes) {
+                if byte == 0 {
+                    return Ok(false);
+                }
+                *slot = u32::from(byte);
+            }
+            if !accept(row) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    if decimal {
+        let (mut ra, mut dec) = degree_buffers(n)?;
+        if !scan(&mut |row| {
+            let Some((x, y)) = decimal_pair(row) else {
+                return false;
+            };
+            ra.push(x);
+            dec.push(y);
+            true
+        })? {
+            return Ok(None);
+        }
+        return Ok(Some(
+            (ra.into_pyarray(py), dec.into_pyarray(py)).into_pyobject(py)?,
+        ));
+    }
+
+    let allocate = || {
+        Components::with_capacity(n)
+            .map_err(|_| PyMemoryError::new_err("could not allocate native coordinate components"))
+    };
+    let (mut lon, mut lat) = (allocate()?, allocate()?);
+    if !scan(&mut |row| {
+        let Some((a, b)) = parse_pair(row, hour) else {
+            return false;
+        };
+        lon.push(a);
+        lat.push(b);
+        true
+    })? {
+        return Ok(None);
+    }
+    Ok(Some((arrays(py, lon), arrays(py, lat)).into_pyobject(py)?))
+}
+
 /// Parse only whole batches of two fixed-point ICRS degree fields.
 #[pyfunction]
 pub fn skycoord_decimal_degrees<'py>(
@@ -661,12 +761,7 @@ pub fn skycoord_decimal_degrees<'py>(
     let Some((owned, n, width)) = snapshot(words)? else {
         return Ok(None);
     };
-    let mut ra = Vec::new();
-    let mut dec = Vec::new();
-    for axis in [&mut ra, &mut dec] {
-        axis.try_reserve_exact(n)
-            .map_err(|_| PyMemoryError::new_err("could not allocate degree columns"))?;
-    }
+    let (mut ra, mut dec) = degree_buffers(n)?;
     let columns = py.detach(move || {
         for row in owned.chunks_exact(width) {
             let (lon, lat) = decimal_pair(row)?;
