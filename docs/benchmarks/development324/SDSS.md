@@ -3,7 +3,7 @@
 Repeat the [existing 45-degree selection](../development220/REPORT.md)
 with a built-in list of strings as would result from line-by-line input.
 The earlier study started with a Unicode array. These timings stand alone.
-Both use the [same survey file](../development210/inputs/sdss-dr7qso.dat.gz)
+Both use the [same survey file](https://das.sdss.org/va/qsocat/dr7qso.dat.gz)
 and the [same fixed-layout comparison](../../../benchmarks/coordinate_text.py).
 Designations encode truncated positions. Do not substitute them for the
 published astrometry in scientific work requiring full precision.
@@ -29,3 +29,9 @@ Use the [ZTF timing and repeatability rules](METHOD.md) with seed
 3242026 for the bootstrap. The [workflow](../../../.github/workflows/sdss-names.yml)
 builds the locked environment with uv and runs the measurement.
 The earlier SDSS timings and the ten-project score remain separate.
+
+
+The [first hosted attempt](https://github.com/BowangLan/rastropy/actions/runs/50258582208)
+failed before timing. The input existed only in the local data cache.
+The workflow now downloads it into that location and checks the archive
+hash before building. No results from the first attempt enter the sample.

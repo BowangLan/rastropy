@@ -19,6 +19,12 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
+      - name: Download and check the SDSS DR7 quasar catalogue
+        run: |
+          archive=docs/benchmarks/development210/inputs/sdss-dr7qso.dat.gz
+          mkdir -p "$(dirname "$archive")"
+          curl -fsSL --retry 3 --proto '=https' https://das.sdss.org/va/qsocat/dr7qso.dat.gz -o "$archive"
+          echo "7e6215ff20a8a6d366e4f495d135f2283aaf459dd611d9a936f19a542fdee1db  $archive" | sha256sum -c
       - name: Build release extension
         run: |
           uv sync --locked --extra benchmark-data --python 3.12.16 --no-install-project
