@@ -10,6 +10,7 @@ from docs.benchmarks.development335 import report as names
 from docs.benchmarks.development336 import report as gathers
 from docs.benchmarks.development339 import analysis as fits
 from docs.benchmarks.development341 import analysis as wcs
+from docs.benchmarks.development342 import analysis as quantities
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -458,6 +459,43 @@ def fits_rows():
             yield item(name, detail, m, extra, 339 if table else 340)
 
 
+def quantity_rows(task):
+    for r in quantities.rows():
+        if r["task"] != task:
+            continue
+        base, _, prior, current, array = r["times"]
+        ratio, low, high = r["stock"]
+        method = task == "collect"
+        result = dict(
+            scope="accelerate_quantities",
+            call="u.Quantity(points, unit=u.rad)",
+            stock=base,
+            scoped=current,
+            ratio=ratio if r["stable"] else None,
+            stable=r["stable"],
+            low=low,
+            high=high,
+        )
+        note = (
+            "Start with one degree Quantity per position. Rust collects the pairs. "
+            "Astropy converts them to radians."
+            if method
+            else "Read ZTF Parquet, make one Quantity per position, collect in radians, then "
+            "use SkyCoord to convert from ICRS to Galactic coordinates."
+        )
+        control = (
+            "Use degrees.to(u.rad) when the data already form a single Quantity."
+            if method
+            else "The array control skips creating individual Quantity objects."
+        )
+        extra = (
+            f"<p>{note} Prior Rastropy took {prior:,.3f} ms. The vectorized Astropy "
+            f"control took {array:,.4f} ms. {control}</p>"
+        )
+        name = "u.Quantity(points, unit=u.rad)" if method else "Galactic catalog"
+        yield item(name, f"ZTF DR24 · {r['n']:,} positions", result, extra, 342, method=method)
+
+
 def wcs_rows():
     for n, values in wcs.scales():
         base, _, prior, current = values["times"]
@@ -664,13 +702,13 @@ def render():
             "methods",
             "Astropy call",
             "The lower bar uses the scope shown under each call. Open a row for Python code.",
-            [*astropy_rows(True), *wcs_rows()],
+            [*astropy_rows(True), *wcs_rows(), *quantity_rows("collect")],
         ),
         panel(
             "files",
             "File-based job",
             "These jobs include local file input and output. Open a row for the measured steps.",
-            astropy_rows(False),
+            [*astropy_rows(False), *quantity_rows("total")],
         ),
         panel(
             "projects",

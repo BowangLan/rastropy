@@ -26,6 +26,22 @@ Constructing a scalar object per element is expensive. For example
 The [benchmarks](benchmarks/development219/REPORT.md) compare these input
 representations separately.
 
+## Collecting pairs of sky coordinates
+
+The [observed ZTF comparison](benchmarks/development342/README.md) includes
+the previous scope and vectorized Astropy. If `points` already holds one
+two-element degree Quantity per position, the scope also accelerates
+explicit unit requests.
+
+```python
+with rastropy.accelerate_quantities():
+    angles = u.Quantity(points, unit=u.rad)
+```
+
+Use the [catalog example](../examples/ztf_positions.py) to compare all
+three routes from the same file. The [copy and conversion checks](benchmarks/development342/PROOF.md)
+explain how the implementation preserves two different rounding steps.
+
 ## Scope and limits
 
 The scope temporarily wraps the original constructor and NumPy dispatch
@@ -38,8 +54,13 @@ preserves the foreign replacement, restores the other owned descriptor and
 raises an error. Avoid concurrent modification of inputs, classes or units.
 
 * The optimized constructor takes a built-in list or tuple of 2 to 2,000,000
-  plain quantities. It can also accelerate the stack inside a constructor
-  with options. Astropy still handles explicit output options. The NumPy
+  plain quantities. You can give the output unit as a positional argument
+  or with `unit=`, including strings such as `"rad"`. The constructor
+  also accepts the `value=` form, copy, order, ndmin, subok false and
+  ordinary keyword floating dtypes. The fast path stacks in the first
+  measurement’s unit, applies NumPy layout and dtype choices, then uses
+  Astropy to convert to the requested output unit. Other constructor
+  signatures can still benefit from an accelerated inner stack. The NumPy
   calls include `stack`, `concatenate`, `hstack`, `vstack` and `column_stack`.
   Ordinary integer axes are supported for stack and concatenate. Explicit
   dtype, casting and output arguments on those NumPy calls go to Astropy.

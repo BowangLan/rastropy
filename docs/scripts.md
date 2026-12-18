@@ -205,6 +205,21 @@ cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
 The [property guide](cosmology.md#lazy-hubble-quantities) describes
 the first-access checks and per-model cache.
 
+## Collecting ZTF coordinates
+
+Use `--scope quantities` to collect individual sky positions. With the
+[verified DR24 archive](benchmarks/development342/METHOD.md), run
+
+```sh
+uv run --locked --extra benchmark-data python examples/ztf_positions.py "$ZTF_CATALOG"
+uv run --locked --extra benchmark-data python -m rastropy --scope quantities --audit examples/ztf_positions.py "$ZTF_CATALOG"
+uv run --locked --extra benchmark-data python examples/ztf_positions.py "$ZTF_CATALOG" --array
+```
+
+The example prints the same three hashes for each route. Look for
+`collection options` in the audit. The [timing charts](benchmarks/development342/README.md)
+separate the constructor and complete catalog.
+
 ## Copying a sky projection
 
 Run the [standalone example](../examples/wcs_copies.py) on CPython 3.12

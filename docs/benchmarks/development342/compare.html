@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZTF DR24 · Quantities</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 94px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+pre{font:12px/1.5 var(--font-mono,monospace);padding:8px 10px;border-left:3px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>ZTF DR24 · Sky positions</b>
+<nav aria-label="Workload"><button aria-pressed="true">Quantity()</button><button aria-pressed="false">Full catalog</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Astropy</button><button aria-pressed="false">Prior Rastropy</button><button aria-pressed="false">Astropy array</button></nav>
+<div class="legend" aria-label="Elapsed times"><span class="stock" id="original"></span><span class="grid">Rastropy</span></div>
+<section aria-live="polite"></section>
+<pre aria-label="Measured Python collection calls"></pre>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+[
+  {
+    "task": "collect",
+    "tier": "medium",
+    "n": 16384,
+    "times": [
+      33.726138,
+      33.279429,
+      1.367605,
+      0.875594,
+      0.049153
+    ],
+    "control": [
+      1.0176540826838245,
+      0.9863249218709365,
+      1.0406471042439878
+    ],
+    "stable": true,
+    "stock": [
+      40.210520079752214,
+      33.786771274367084,
+      47.19902254883502
+    ],
+    "prior": [
+      1.707131105376014,
+      1.5017679936124102,
+      2.1458167256674154
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "collect",
+    "tier": "large",
+    "n": 131072,
+    "times": [
+      467.929534,
+      466.780058,
+      12.1039885,
+      7.19817,
+      0.118668
+    ],
+    "control": [
+      0.9999892676729804,
+      0.9867167700090662,
+      1.0283135224785844
+    ],
+    "stable": true,
+    "stock": [
+      62.46504986642657,
+      60.19732097496017,
+      72.59594913305527
+    ],
+    "prior": [
+      1.7665689904760467,
+      1.4704651176976204,
+      2.0050490127701277
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "collect",
+    "tier": "super",
+    "n": 899259,
+    "times": [
+      3020.0434855,
+      2915.2585265,
+      90.3837425,
+      45.6638175,
+      0.659862
+    ],
+    "control": [
+      1.0000253808651833,
+      0.9910166885000554,
+      1.018543346094027
+    ],
+    "stable": true,
+    "stock": [
+      69.1507166946549,
+      57.221194237198546,
+      74.13749603997272
+    ],
+    "prior": [
+      2.1686929754978275,
+      1.6689427627542157,
+      2.457441063083001
+    ],
+    "decision": "Faster",
+    "incremental": "Faster"
+  },
+  {
+    "task": "total",
+    "tier": "medium",
+    "n": 16384,
+    "times": [
+      56.108511,
+      56.7842485,
+      24.4367155,
+      23.2995355,
+      5.823434
+    ],
+    "control": [
+      1.0054098727838188,
+      0.9675351186251205,
+      1.035196374911756
+    ],
+    "stable": true,
+    "stock": [
+      2.3626272551128182,
+      2.3165301550023485,
+      2.507967249821029
+    ],
+    "prior": [
+      1.0348933946371313,
+      1.0082129518377108,
+      1.0680592454267996
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "task": "total",
+    "tier": "large",
+    "n": 131072,
+    "times": [
+      709.5324195,
+      710.9025755,
+      246.074059,
+      247.468949,
+      20.9484385
+    ],
+    "control": [
+      1.0026297415276801,
+      0.996617547609134,
+      1.0222732352789763
+    ],
+    "stable": true,
+    "stock": [
+      2.825682251160073,
+      2.7382650225237968,
+      2.883390743169559
+    ],
+    "prior": [
+      1.0015464373475027,
+      0.9889194045233873,
+      1.031121384591206
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  },
+  {
+    "task": "total",
+    "tier": "super",
+    "n": 899259,
+    "times": [
+      5107.420952,
+      5000.2556745,
+      2123.058869,
+      2134.3195105,
+      133.5616625
+    ],
+    "control": [
+      0.9961512383452922,
+      0.9860420507242738,
+      1.0127673063147444
+    ],
+    "stable": true,
+    "stock": [
+      2.3696489398567495,
+      2.346711965393071,
+      2.420215273650949
+    ],
+    "prior": [
+      1.0157954265530824,
+      0.9968571555024837,
+      1.033052531843584
+    ],
+    "decision": "Faster",
+    "incremental": "Inconclusive"
+  }
+]
+</script>
+<script>
+const rows=JSON.parse(document.querySelector("#measurements").textContent);
+const navs=document.querySelectorAll("nav");
+const active=[0,0];
+function format(ms) {
+  if (ms>=1000) return (ms/1000).toFixed(3)+" s";
+  if (ms<1) return (ms*1000).toFixed(2)+" µs";
+  return ms.toFixed(3)+" ms";
+}
+function show() {
+  const [full,arm]=active;
+  const label=["Astropy","Prior Rastropy","Astropy array"][arm];
+  document.querySelector("#original").textContent=label;
+  const section=document.querySelector("section");
+  section.replaceChildren();
+  for (const r of rows.filter(row=>row.task===(full?"total":"collect"))) {
+    const start=r.times[[0,2,4][arm]], end=r.times[3];
+    const speeds=r[arm?"prior":"stock"];
+    const decision=r[arm?"incremental":"decision"];
+    const [gain,low,high]=speeds;
+    const array=arm===2;
+    const headline=array ? "Array control" : (r.stable ? gain.toFixed(2)+"×" : "Noisy repeat");
+    const limits=array ? "No object list" : (r.stable ? low.toFixed(2)+"–"+high.toFixed(2)+"×" : "No speed claim");
+    const saved=array ? "" : (decision==="Faster" ? (100*(1-1/gain)).toFixed(1)+"% less time" : decision==="Inconclusive" ? "No clear gain" : decision==="Slower" ? "Slower" : "");
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="heading"><div><b>${r.n.toLocaleString("en-US")} positions</b><small>${full?"Parquet to Galactic sky":"Degrees to radians"}</small></div><div><strong>${headline}</strong> <span class="saving">${saved}</span><small>${limits}</small></div></div>`;
+    [start,end].forEach((val,i)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(i?"grid":"stock");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(i?"Rastropy":label)+", "+format(val));
+      bar.innerHTML=`<div class="track"><span class="fill" style="width:${100*val/Math.max(start,end)}%"></span></div><span>${format(val)}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  }
+  const call="u.Quantity(points, unit=u.rad)";
+  document.querySelector("pre").textContent=[
+    "original = "+call,
+    "# Same scope at commit 8fd4ce2\nwith rastropy.accelerate_quantities():\n    prior = "+call,
+    "direct = degrees.to(u.rad)"
+  ][arm]+"\nwith rastropy.accelerate_quantities():\n    result = "+call;
+  const intro=full?"Includes reading the data, preparing inputs, collecting positions and converting to Galactic coordinates.":"The timer starts with prepared positions, one Quantity per object.";
+  const detail=["Rust checks and gathers each pair in one pass. Astropy applies the requested unit.","Prior Rastropy still checked the full list in Python before the Rust stack.","The array path skips individual objects. Use it when your positions are already in a single Quantity."][arm];
+  document.querySelector("footer").textContent=intro+" "+detail+" Shorter bars are faster. "+(arm===2?"The array control uses a different representation.":"Ratios use eight paired hosts and 95% bootstrap intervals.");
+  navs.forEach((nav,k)=>nav.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(active[k]===i))));
+}
+navs.forEach((nav,k)=>nav.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{active[k]=i;show()})));
+show();
+</script></body></html>

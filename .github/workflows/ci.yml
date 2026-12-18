@@ -183,6 +183,21 @@ jobs:
           for kind in 'scalar fields' 'shallow cards'; do
             grep -Eq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": [1-9]" "$out/audit"
           done
+      - name: Verify ZTF position collection and compare upstream Astropy units tests
+        if: matrix.python == '3.12'
+        run: |
+          export PYTHONPATH="$PWD"
+          study=docs/benchmarks/development342
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/ztf_positions.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          out=$(mktemp -d)
+          for mode in stock scoped; do
+            uv run --locked --no-sync python -B "$study/upstream.py" "$mode" "$out/$mode.json"
+          done
+          uv run --locked --no-sync python -B "$study/upstream.py" compare "$out"
       - name: Verify WCS copies, the paired Crab tutorial and the complete four-node corpus
         if: matrix.python == '3.12'
         run: |

@@ -326,6 +326,69 @@ with rastropy.accelerate_wcs_copies():
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development341/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
+<details>
+<summary>
+<span class="label"><b>u.Quantity(points, unit=u.rad)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.59619%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.726 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.876 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.5%">40.21×</strong><small><span data-saved="97.0% to 97.9%">33.79–47.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with one degree Quantity per position. Rust collects the pairs. Astropy converts them to radians. Prior Rastropy took 1.368 ms. The vectorized Astropy control took 0.0492 ms. Use degrees.to(u.rad) when the data already form a single Quantity.</p><pre><code>original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    accelerated = u.Quantity(points, unit=u.rad)</code></pre>
+<small>Paired speedup 40.211× · 95% interval [33.787, 47.199] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>u.Quantity(points, unit=u.rad)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.53830%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>467.930 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.198 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.4%">62.47×</strong><small><span data-saved="98.3% to 98.6%">60.20–72.60×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with one degree Quantity per position. Rust collects the pairs. Astropy converts them to radians. Prior Rastropy took 12.104 ms. The vectorized Astropy control took 0.1187 ms. Use degrees.to(u.rad) when the data already form a single Quantity.</p><pre><code>original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    accelerated = u.Quantity(points, unit=u.rad)</code></pre>
+<small>Paired speedup 62.465× · 95% interval [60.197, 72.596] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>u.Quantity(points, unit=u.rad)</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.51203%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,020.043 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>45.664 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.6%">69.15×</strong><small><span data-saved="98.3% to 98.7%">57.22–74.14×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with one degree Quantity per position. Rust collects the pairs. Astropy converts them to radians. Prior Rastropy took 90.384 ms. The vectorized Astropy control took 0.6599 ms. Use degrees.to(u.rad) when the data already form a single Quantity.</p><pre><code>original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    accelerated = u.Quantity(points, unit=u.rad)</code></pre>
+<small>Paired speedup 69.151× · 95% interval [57.221, 74.137] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="files">
@@ -406,6 +469,63 @@ with rastropy.accelerate_wcs_copies():
 <section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.</p>
 <small>Paired speedup 42.747× · 95% interval [41.837, 43.321] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development309/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:41.52585%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>56.109 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>23.300 ms</span>
+</span>
+<span class="gain"><strong data-saved="57.7%">2.36×</strong><small><span data-saved="56.8% to 60.1%">2.32–2.51×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read ZTF Parquet, make one Quantity per position, collect in radians, then use SkyCoord to convert from ICRS to Galactic coordinates. Prior Rastropy took 24.437 ms. The vectorized Astropy control took 5.8234 ms. The array control skips creating individual Quantity objects.</p>
+<small>Paired speedup 2.363× · 95% interval [2.317, 2.508] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 131,072 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:34.87775%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>709.532 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>247.469 ms</span>
+</span>
+<span class="gain"><strong data-saved="64.6%">2.83×</strong><small><span data-saved="63.5% to 65.3%">2.74–2.88×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read ZTF Parquet, make one Quantity per position, collect in radians, then use SkyCoord to convert from ICRS to Galactic coordinates. Prior Rastropy took 246.074 ms. The vectorized Astropy control took 20.9484 ms. The array control skips creating individual Quantity objects.</p>
+<small>Paired speedup 2.826× · 95% interval [2.738, 2.883] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Galactic catalog</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 899,259 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:41.78860%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,107.421 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2,134.320 ms</span>
+</span>
+<span class="gain"><strong data-saved="57.8%">2.37×</strong><small><span data-saved="57.4% to 58.7%">2.35–2.42×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read ZTF Parquet, make one Quantity per position, collect in radians, then use SkyCoord to convert from ICRS to Galactic coordinates. Prior Rastropy took 2,123.059 ms. The vectorized Astropy control took 133.5617 ms. The array control skips creating individual Quantity objects.</p>
+<small>Paired speedup 2.370× · 95% interval [2.347, 2.420] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development342/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

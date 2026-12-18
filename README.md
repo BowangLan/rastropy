@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 143 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 149 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [positions with units](#how-fast-is-collecting-positions-with-units), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -233,6 +233,46 @@ celestial image headers, use `--scope wcs-headers`. The
 [TESS footprint example](examples/tess_footprints.py) writes sky
 corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
 describes supported TAN, TAN-SIP and SIN images.
+
+## How fast is collecting positions with units?
+
+For 899,259 ZTF positions already stored as individual Quantities,
+`u.Quantity(points, unit=u.rad)` took **3,020 ms with Astropy** and
+**45.66 ms with Rastropy**. The paired speedup was **69.15×**
+(95% interval 57.22–74.14×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development342/collect-mobile.svg">
+  <img src="docs/benchmarks/development342/collect.svg" alt="Collecting 16,384, 131,072 and 899,259 paired ZTF positions. Rastropy ran 40.21×, 62.47× and 69.15× as fast as Astropy.">
+</picture>
+
+**Astropy** checks the list in Python before stacking. **Prior**
+accelerates stacking. **Rastropy** now [checks and gathers the pairs in
+Rust](rust/src/quantity.rs) in the same pass. Astropy still converts
+degrees to radians.
+
+```python
+from astropy import units as u
+import rastropy
+
+original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    result = u.Quantity(points, unit=u.rad)
+```
+
+**Already have numeric columns?** Keep them together. The purple
+**Array** measurement uses `degrees.to(u.rad)` on a single Quantity.
+It took **0.660 ms** for the same conversion. Dots mark very short bars.
+
+Reading the catalog, creating the individual objects, collecting them
+and transforming to Galactic coordinates took **5.107 s with Astropy**
+and **2.134 s with Rastropy**. The full job ran **2.37×** as fast.
+The array path skipped the list and took **133.56 ms** in total.
+
+[Compare all three catalog sizes](docs/benchmarks/development342/README.md#from-parquet-to-galactic-coordinates) ·
+[Open the offline chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development342/compare.html) ·
+[Try the example](docs/benchmarks/development342/README.md#reproduce) ·
+[Check parity](docs/benchmarks/development342/PROOF.md)
 
 ## How fast is lookup by catalog name?
 

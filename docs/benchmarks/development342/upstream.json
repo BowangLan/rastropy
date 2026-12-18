@@ -1,0 +1,44 @@
+{
+  "outcomes_sha256": "852ef852eabfd1a2df5b74bbbdc9878b451a1b3785c53cca17222f1401fecd8c",
+  "phases": {
+    "call|passed": 3823,
+    "call|skipped": 3,
+    "setup|passed": 3826,
+    "setup|skipped": 23,
+    "teardown|passed": 3849
+  },
+  "routes": {
+    "Quantity.__new__|rust|collection options": 1,
+    "Quantity.column_stack|rust|scaled units": 1,
+    "Quantity.concatenate|astropy|reference collection": 4,
+    "Quantity.concatenate|rust|scaled units": 6,
+    "Quantity.hstack|rust|scaled units": 1,
+    "Quantity.stack|astropy|reference collection": 1,
+    "Quantity.stack|rust|common unit": 1,
+    "Quantity.stack|rust|scaled units": 9,
+    "Quantity.vstack|rust|scaled units": 1
+  },
+  "sources": {
+    "conftest.py": "7a1d13b4db73013c79688adf915d75de80d1cc2744444e14f7bfa7b893d42942",
+    "test_aliases.py": "fc3265adf6bd48a1df86b3111ed1554ba3832c1b7018690404c45f6af15db509",
+    "test_deprecated.py": "4237f22f805398f5c10a5af00f6e581e3f741607e1a5d3937796186c6e69f034",
+    "test_docgen.py": "1ef0bb6a4c5c60074f159a3c70fffd9854b2cbfea2a9d3d0ed354c5ccc9cda75",
+    "test_equivalencies.py": "1c39192813bdbf93f2e0e105a4e5b2608ba5465078ec0a262282bd707298d4e0",
+    "test_format.py": "4450db36381971eaf5b846f1ffb18f1c29d3646824a295f90b4a5c7bee25a26b",
+    "test_logarithmic.py": "9e6e6cb69501cc26e8265d1f4089f5cbc754c16be5f8680de20b621e225165dc",
+    "test_photometric.py": "805d12ee438ef2f88cb5355fbcb5948fde2f86b8219320913faa12034d3ea532",
+    "test_physical.py": "1a5bf8cf2a5a9d31e3e206225be21db953b1f7a2b5265d8ac3d37301bdf789da",
+    "test_quantity.py": "a363a50fd58616c36bcbe58101cb186e3235314be4a614ee5dba9a5a4611e0da",
+    "test_quantity_annotations.py": "2678d556c2ef1688df92afc9190ff916ac6186febc3ebfdf89aea31b639ec661",
+    "test_quantity_array_methods.py": "e5c2ad6490af99672e28cb0e187e38127bc0d6427dcc91921bad2c82c27e9691",
+    "test_quantity_decorator.py": "6b463951ea9a12c69e5112b6497b8560ce04c2f338d9df8a4086b5c083d8444e",
+    "test_quantity_erfa_ufuncs.py": "eee820e5fe9cf30948ed53f94838638a28bbeecbcc3dc561efc04b204395ab65",
+    "test_quantity_helpers.py": "9be333de6ef4ef966a7dea6ae6673cf2aadeb8673209aab65e5e9c6d5a7b4f70",
+    "test_quantity_info.py": "fb3915e6b5c90682962354fd91707a2079508350d2595965674032fd21419708",
+    "test_quantity_non_ufuncs.py": "9295afe9dbf23123bc5cb58a9e4216b229583513d73c011e5bb98c216e777f08",
+    "test_quantity_typing.py": "0ed4ff8bc56537fedba62ae1b56ae520292cf4ad9fbb1cf02dce47c208f41db3",
+    "test_quantity_ufuncs.py": "ccdda4f103ffadef652e9db35977708bd4107939eab69130c2005200144320ca",
+    "test_structured.py": "902560cd13e1f7795cea4f02d348a4e3a50d07932fd18dd2bbae41bdce78d99b",
+    "test_units.py": "8123c332ad062d1718499d61ca8d09169bcd31e515aac40ce630a22de51cdf69"
+  }
+}
