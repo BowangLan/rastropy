@@ -98,8 +98,17 @@ def release_sources(first):
     files["src/rastropy/__init__.py"] = (
         "98045950c76df73b5cc603be6de1608398ea9d102f1792636765e655fe3d5345"
     )
+    # Both measured commits precede the batched response grid. These are
+    # SHA-256 digests of the measured Git blobs, independent of the reports.
+    files["src/rastropy/_gammapy_sensitivity.py"] = (
+        "228648dbe912634ec408ab33082593dfd9d271627f5f0d68c739e359fcec2b04"
+    )
     if first:
         files["rust/src/asimov.rs"] = sha(HERE / "first/asimov.rs.txt")
+    else:
+        files["rust/src/asimov.rs"] = (
+            "da94ab82a65aee7be7d057f5e77e408482a1c3d2d143bc4e977cb7637dd1f8b7"
+        )
     return files
 
 
