@@ -1,9 +1,13 @@
 """Differential and boundary checks for the optional Gammapy block scope."""
 
+import json
+import os
+import subprocess
 import sys
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -19,6 +23,50 @@ from rastropy import _gammapy_covariance as g  # noqa: E402
 
 GET = ("gammapy.Covariance.get_subcovariance", "rust", "")
 PUT = ("gammapy.Covariance.set_subcovariance", "rust", "")
+
+
+def test_script_directory_is_visible_before_covariance_check(tmp_path):
+    folder = tmp_path / "nested"
+    folder.mkdir()
+    script = folder / "fit.py"
+    script.write_text(
+        """from gammapy.modeling import Covariance, Parameter, Parameters
+p = Parameters([Parameter("index", 1.0)])
+c = Covariance(p, [[4.0]])
+block = c.get_subcovariance(p)
+block.data[0, 0] = 9.0
+c.set_subcovariance(block)
+print(c.data[0, 0])
+"""
+    )
+    cmd = [
+        sys.executable,
+        "-B",
+        "-m",
+        "rastropy",
+        "--scope",
+        "gammapy-sensitivity",
+        "--scope",
+        "gammapy-covariance",
+        "--audit",
+        "nested/fit.py",
+    ]
+    env = dict(os.environ, PYTHONPATH=str(Path(rt.__file__).resolve().parents[1]))
+    env.pop("PYTHONSAFEPATH", None)
+    env.pop("RASTROPY_DISABLE_ACCELERATION", None)
+
+    def run():
+        result = subprocess.run(
+            cmd, cwd=tmp_path, env=env, capture_output=True, check=True, text=True, timeout=120
+        )
+        assert result.stdout.strip() == "9.0"
+        return json.loads(result.stderr)["rastropy_dispatch"]
+
+    assert run() == [
+        dict(operation=key[0], backend="rust", calls=1, reason="") for key in (GET, PUT)
+    ]
+    (folder / "ray.py").write_text("def is_initialized():\n    return False\n")
+    assert run() == []
 
 
 def state(a):

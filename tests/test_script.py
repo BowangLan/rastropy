@@ -94,6 +94,8 @@ def test_scope_composition_and_partial_entry(tmp_path, monkeypatch, entry_error)
     @contextmanager
     def tables(*, aggregate):
         assert aggregate is True
+        if not sys.flags.safe_path:
+            assert sys.path[0] == str(script.resolve().parent)
         events.append("enter tables")
         try:
             yield
@@ -115,6 +117,7 @@ def test_scope_composition_and_partial_entry(tmp_path, monkeypatch, entry_error)
     monkeypatch.setattr(launcher, "_script", events.append)
     argv = ["rastropy", "--scope", "tables-aggregate", "--scope", "fits", str(script)]
     monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
     if entry_error:
         with pytest.raises(RuntimeError, match="unavailable"):
             launcher.main()

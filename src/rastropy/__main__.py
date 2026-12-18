@@ -87,13 +87,15 @@ def _script(argv):
     module.__loader__ = SourceFileLoader("__main__", path)
     sys.modules["__main__"] = module
     sys.argv = argv
-    if not sys.flags.safe_path:
-        sys.path[0] = os.path.dirname(os.path.realpath(path))
     exec(code, vars(module))
 
 
 def main():
     opts = _arguments(sys.argv[1:])
+    # Match Python's script search path before scopes inspect available packages.
+    # The covariance guard must see any local ray module and a stable import path.
+    if not sys.flags.safe_path:
+        sys.path[0] = os.path.dirname(os.path.realpath(opts.script[0]))
     stderr = sys.stderr
     counts = None
     try:
