@@ -1,7 +1,8 @@
 # Grouped catalog statistics
 
 The local `Table.groups`/`QTable.groups` interface adds guarded segmented
-reductions for `np.median`, `np.std`, `np.var`, `np.min` and `np.max`,
+reductions for `np.median`, `np.std`, `np.var`, `np.min`, `np.max`,
+[NaN-aware scatter](#scatter-with-missing-visits),
 [sigma-clipped statistics](#sigma-clipped-statistics),
 [biweight estimators](#biweight-estimators),
 [robust scatter](#robust-scatter) and
@@ -15,6 +16,31 @@ Astropy's compiled ufunc alternative. Other callbacks and partials, including a 
 classes or NumPy functions. The explicit
 [`accelerate_tables(aggregate=True)` context](accelerate-tables.md) can route
 original Astropy tables through the same guarded reducer.
+
+## Scatter with missing visits
+
+Use `np.nanstd` or `np.nanvar` to measure the scatter of a source with
+NaNs in a plain magnitude or flux column. These functions use ddof zero.
+Keep the missing slots in the series. Dropping them first can change
+the order of floating-point additions. On a table Astropy also transfers
+the original unit annotation to the result, even for variance.
+
+```python
+import numpy as np
+import rastropy
+
+with rastropy.accelerate_tables(aggregate=True, columns=True):
+    grouped = visits.group_by("objectid")
+    std = grouped.groups.aggregate(np.nanstd)
+    variance = grouped["mag"].groups.aggregate(np.nanvar)
+```
+
+Float32 stays float32. The two reductions preserve missing slots and
+use the number of observed values for division. For float32 the absolute
+centered difference must be zero or in [2⁻⁶³, 2⁵⁶]. One unsupported
+segment or one all-NaN source sends the entire column through Astropy.
+See [the ZTF measurements](benchmarks/development321/README.md) and
+[the assumptions](benchmarks/development321/PROOF.md).
 
 ## Biweight estimators
 
@@ -271,6 +297,7 @@ print(routes)
 | `np.mean`, `np.sum` | Astropy's compiled reduceat path | Rust, same rules as masked mean or sum |
 | `np.min`, `np.max` | Existing Rust extrema | Rust, same rules as masked extrema |
 | `np.nanmean`, `np.nanmedian` | Rust, skip quiet NaNs | Astropy |
+| `np.nanstd`, `np.nanvar` | Rust, preserve positions of quiet NaNs | Astropy |
 | `np.median` | Rust | Astropy, including partition warnings |
 | `np.std`, `np.var` | Rust, input precision | Rust, float64 result |
 | `np.ma.std`, `np.ma.var` | Astropy | Rust, float64 result |
@@ -281,11 +308,12 @@ The masked and NaN-aware routes require the default NumPy error policy, NumPy 2.
 the default 8192 buffer size for both precisions. Their additional limits
 are 10 million input rows and 1 million groups per native call for the
 masked reducers other than clipping and for the NaN-aware functions.
-For an actual MaskedColumn, the masked reducers can handle up to 32 million
+The masked reducers on MaskedColumn and the two NaN-aware scatter
+callbacks on ordinary columns can handle up to 32 million
 rows and 4 million groups by passing complete groups in successive calls.
 Each group retains all its original slots. If any batch declines, Astropy
-receives the entire column. Ordinary columns and the NaN-aware functions
-retain the single-call limits. They accept
+receives the entire column. The other NaN-aware callbacks
+retain the single-call limits. These paths accept
 zeros and finite absolute magnitudes in [1e-100, 1e100] for float64 or
 [1e-30, 1e30] for float32, with bounds evaluated in that precision.
 Only NaN-aware callbacks admit unmasked quiet NaNs. Masked sums, means,

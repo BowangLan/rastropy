@@ -9,8 +9,9 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 ## Astropy methods and Rastropy scopes
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
-between methods, file-based jobs, ten projects and
-[SDSS bootstrap estimates](benchmarks/development319/README.md). Expand a row with
+between methods, file-based jobs, ten projects,
+[SDSS bootstrap estimates](benchmarks/development319/README.md) and
+[ZTF and Kepler light curves](benchmarks/development321/README.md). Expand a row with
 Enter or Space to see the matching code or measurement details.
 The page is self-contained. The report links go to GitHub.
 Run `uv run --locked python -m scripts.compare_benchmarks` to regenerate

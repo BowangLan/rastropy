@@ -98,6 +98,7 @@ a{color:var(--original)}
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
+<button aria-pressed="false" aria-controls="scatter">Light curves</button>
 </nav>
 <div class="controls">
   <div class="legend"><span class="stock" id="ref">Original</span><span class="fast">Rastropy</span></div>
@@ -763,6 +764,216 @@ with rastropy.accelerate_bootstrap():
 <section><p>Read SDSS spectra, bootstrap 1,000 medians per bin and export ECSV.</p><p>Vectorized NumPy took 8,638.262 ms. NumPy / Rastropy 2.56× [2.53, 2.60]. Stock repeat interval [0.9974, 1.0040].</p>
 <small>Paired speedup 3.183× · 95% interval [3.166, 3.194] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development319/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
+<div id="scatter">
+<p class="hint">Compare the ZTF reduction with the file job, then Kepler binning on two hosts.</p>
+<div class="cols"><span>Light curves</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>ZTF · Grouped scatter</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.10942%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>344.526 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.822 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">90.44×</strong><small><span data-saved="98.9% to 98.9%">88.47–92.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Time only the reduction on already grouped ZTF magnitude measurements. Original / repeat 1.000× [0.993, 1.005].</p><pre><code>original = grouped.groups.aggregate(np.nanstd)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanstd)</code></pre>
+<small>Paired speedup 90.443× · 95% interval [88.468, 92.428] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · Grouped scatter</b><small class="scope">accelerate_tables(aggregate=True)</small><small>28,089 sources · 2,014,776 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.71857%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,719.905 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.544 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.3%">140.83×</strong><small><span data-saved="99.3% to 99.3%">138.01–142.92×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Time only the reduction on already grouped ZTF magnitude measurements. Original / repeat 1.009× [0.992, 1.044].</p><pre><code>original = grouped.groups.aggregate(np.nanstd)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanstd)</code></pre>
+<small>Paired speedup 140.831× · 95% interval [138.014, 142.916] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · Grouped scatter</b><small class="scope">accelerate_tables(aggregate=True)</small><small>195,600 sources · 15,944,659 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.59172%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>18.601 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.110 s</span>
+</span>
+<span class="gain"><strong data-saved="99.4%">168.73×</strong><small><span data-saved="99.4% to 99.4%">167.54–172.33×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Time only the reduction on already grouped ZTF magnitude measurements. Original / repeat 1.001× [0.989, 1.025].</p><pre><code>original = grouped.groups.aggregate(np.nanstd)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanstd)</code></pre>
+<small>Paired speedup 168.730× · 95% interval [167.541, 172.331] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:48.93241%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>696.139 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>340.638 ms</span>
+</span>
+<span class="gain"><strong data-saved="51.1%">2.05×</strong><small><span data-saved="51.0% to 51.3%">2.04–2.05×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF data, filter, group, measure variability and write ECSV. Original / repeat 1.001× [0.996, 1.009].</p>
+<small>Paired speedup 2.047× · 95% interval [2.039, 2.054] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>28,089 sources · 2,014,776 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:12.59635%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,787.958 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>477.144 ms</span>
+</span>
+<span class="gain"><strong data-saved="87.5%">8.02×</strong><small><span data-saved="87.3% to 87.8%">7.88–8.19×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF data, filter, group, measure variability and write ECSV. Original / repeat 1.009× [0.995, 1.033].</p>
+<small>Paired speedup 8.020× · 95% interval [7.879, 8.186] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>195,600 sources · 15,944,659 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.94510%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>26.827 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.595 s</span>
+</span>
+<span class="gain"><strong data-saved="94.1%">16.89×</strong><small><span data-saved="94.0% to 94.1%">16.74–16.95×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the ZTF data, filter, group, measure variability and write ECSV. Original / repeat 1.006× [0.996, 1.014].</p>
+<small>Paired speedup 16.886× · 95% interval [16.743, 16.946] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Kepler · Hosted · Finite times</b><small class="scope">accelerate_downsampling()</small><small>66,388 flux samples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:44.42550%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>206.839 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>91.889 ms</span>
+</span>
+<span class="gain"><strong data-saved="55.8%">2.26×</strong><small><span data-saved="55.3% to 56.1%">2.24–2.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Bin the prepared Kepler-69 flux series into six-hour intervals. Original / repeat 0.997× [0.992, 1.001].</p><pre><code>original = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)
+with rastropy.accelerate_downsampling():
+    accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
+<small>Paired speedup 2.262× · 95% interval [2.239, 2.276] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Kepler · Hosted · Quality zero</b><small class="scope">accelerate_downsampling()</small><small>58,938 flux samples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:41.63082%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>194.860 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>81.122 ms</span>
+</span>
+<span class="gain"><strong data-saved="58.5%">2.41×</strong><small><span data-saved="58.1% to 58.7%">2.39–2.42×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Bin the prepared Kepler-69 flux series into six-hour intervals. Original / repeat 0.999× [0.990, 1.011].</p><pre><code>original = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)
+with rastropy.accelerate_downsampling():
+    accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
+<small>Paired speedup 2.407× · 95% interval [2.387, 2.422] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Kepler · Local · Finite times</b><small class="scope">accelerate_downsampling()</small><small>66,388 flux samples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:37.52895%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>630.837 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>236.747 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Bin the prepared Kepler-69 flux series into six-hour intervals. Original / repeat 0.976× [0.923, 1.023].</p><pre><code>original = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)
+with rastropy.accelerate_downsampling():
+    accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Kepler · Local · Quality zero</b><small class="scope">accelerate_downsampling()</small><small>58,938 flux samples</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:34.79270%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>600.577 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>208.957 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Bin the prepared Kepler-69 flux series into six-hour intervals. Original / repeat 1.004× [0.887, 1.083].</p><pre><code>original = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)
+with rastropy.accelerate_downsampling():
+    accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

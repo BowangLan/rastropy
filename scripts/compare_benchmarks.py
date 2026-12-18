@@ -14,6 +14,7 @@ from scripts.benchmark_charts import (
 )
 from scripts.bootstrap_charts import SIZES, STATS, interval
 from scripts.bootstrap_charts import measurements as bootstrap_measurements
+from scripts.scatter_charts import rows as scatter_measurements
 from scripts.workflow_charts import elapsed, projects
 
 TEMPLATE = Path(__file__).with_name("benchmarks_template.html")
@@ -58,7 +59,8 @@ def item(name, detail, m, extra, study, *, method=False):
     a, b = m["stock"], m["scoped"]
     scope = ""
     if "scope" in m:
-        scope = f'<small class="scope">{escape(m["scope"])}()</small>'
+        context = f"{m['scope']}({m.get('arguments', '')})"
+        scope = f'<small class="scope">{escape(context)}</small>'
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
@@ -68,7 +70,7 @@ def item(name, detail, m, extra, study, *, method=False):
                 ),
                 "jackknife_stats(x, np.mean)": "stats.jackknife_stats(x, np.mean)",
             }.get(name, m.get("call", name))
-            code = f"original = {call}\nwith rastropy.{m['scope']}():\n    accelerated = {call}"
+            code = f"original = {call}\nwith rastropy.{context}:\n    accelerated = {call}"
             extra += f"<pre><code>{escape(code)}</code></pre>"
     else:
         first, second = (elapsed(m, arm) for arm in ("stock", "scoped"))
@@ -144,6 +146,30 @@ def project_rows():
         yield item(name, m["detail"], m, extra, m["study"])
 
 
+def scatter_rows():
+    for section in ("callback", "total", "kepler"):
+        for label, detail, m in scatter_measurements(section):
+            if section == "kepler":
+                name = "Kepler · " + label
+                m["scope"] = "accelerate_downsampling"
+                m["call"] = (
+                    "aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)"
+                )
+                note = "Bin the prepared Kepler-69 flux series into six-hour intervals."
+            else:
+                name = "ZTF · Grouped scatter" if section == "callback" else "ZTF · Parquet to ECSV"
+                detail = f"{label} · {detail}"
+                m.update(scope="accelerate_tables", arguments="aggregate=True")
+                m["call"] = "grouped.groups.aggregate(np.nanstd)"
+                note = (
+                    "Time only the reduction on already grouped ZTF magnitude measurements."
+                    if section == "callback"
+                    else "Read the ZTF data, filter, group, measure variability and write ECSV."
+                )
+            control = "Original / repeat {:.3f}× [{:.3f}, {:.3f}].".format(*m["control"])
+            yield item(name, detail, m, f"<p>{note} {control}</p>", 321, method=section != "total")
+
+
 def panel(key, heading, hint, rows):
     footer = "Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals."
     if key == "projects":
@@ -183,6 +209,12 @@ def render():
             "SDSS bootstrap",
             "Compare each pair within its row. Open a row for vectorized NumPy and repeat times.",
             bootstrap_rows(),
+        ),
+        panel(
+            "scatter",
+            "Light curves",
+            "Compare the ZTF reduction with the file job, then Kepler binning on two hosts.",
+            scatter_rows(),
         ),
     ]
     return TEMPLATE.read_text().replace("<!-- comparisons -->", "\n".join(panels))

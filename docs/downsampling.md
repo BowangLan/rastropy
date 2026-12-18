@@ -1,6 +1,6 @@
 The working tree accelerates gap masking and indexed slicing in supported
 Astropy time-series downsampling calls, including the default mean. Explicit
-`np.nanmedian` and selected `np.nanmean` callbacks also use grouped Rust
+`np.nanmedian`, `np.nanmean`, `np.nanstd` and `np.nanvar` callbacks can use grouped Rust
 reductions. Astropy still constructs the original `TimeSeries`,
 `BinnedTimeSeries`, time bins, columns, units and metadata.
 
@@ -88,13 +88,13 @@ The following table describes the additional **reduction** admission rules.
 | Property | Rust admission |
 | --- | --- |
 | Reference | CPython 3.12, Astropy 7.2.4, NumPy 2.5.5, PyERFA 2.0.1.5, GNU/Linux x86-64 |
-| Callbacks | Exact original `np.nanmedian` or `np.nanmean` |
-| Float inputs | Exact one-dimensional float32/float64 NumPy arrays, no dtype metadata |
+| Callbacks | Exact original `np.nanmedian`, `np.nanmean`, `np.nanstd` or `np.nanvar` |
+| Float inputs | One-dimensional float32/float64 NumPy arrays without dtype metadata. Scatter also accepts ordinary unitless floating Columns |
 | Integer inputs | Exact ordinary non-unit Astropy `Column`; median only; each value within ±2⁵³ |
 | Layout | Median admits endian conversion, ordinary strides and read-only inputs through an internal owned pack; mean requires native endian floats |
 | Partition | Exact native, aligned, contiguous `np.intp` starts, strictly increasing from zero; final stop is input length |
 | Size | At least 64 groups, at most 1,000,000 groups and 10,000,000 rows; combined native input snapshots at most 128 MiB |
-| Segment size | No separate cap; resource and numerical guards still apply |
+| Segment size | At most 4,096 samples per group for scatter. The other callbacks use the overall limits |
 | Values | Signed zeros, quiet NaNs, and finite magnitudes in [10⁻³⁰, 10³⁰] for float32 or [10⁻¹⁰⁰, 10¹⁰⁰] for float64 |
 | Numerical controls | Default NumPy error policy, nearest rounding, masked traps, DAZ/FTZ off, ordinary warning machinery, verified bindings and sources |
 
@@ -105,7 +105,15 @@ changes NumPy's reduction order for some long groups. Eighteen cancellation
 regressions retain the four failures that exposed this issue and verify the
 conservative fallback. No length threshold is used to guess safe casting.
 
-An all-NaN group normally delegates the complete operation before native
+For scatter, `aggregate_func=np.nanstd` or `aggregate_func=np.nanvar`
+uses two passes with the original positions of missing samples. With
+ordinary warning handling, Astropy processes all-NaN bins in order to
+preserve warning locations, NaN values and exceptions. Entirely missing
+series and custom warning handlers use the original loop. Empty intervals
+keep Astropy's mask or Quantity fill. See the [Kepler-69 comparison](benchmarks/development321/README.md#kepler-69)
+and [numerical limits](benchmarks/development321/PROOF.md).
+
+For mean and median an all-NaN group normally delegates the complete operation before native
 floating-point arithmetic. The exact leading warning-ignore rule in the
 official Kepler recipe permits a median path that executes the first all-NaN
 group through the original helper, retaining its registry transition, and

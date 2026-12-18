@@ -10,7 +10,7 @@ a `with` block. Unsupported inputs go to the installed Astropy.
 
 Compare [individual methods](#astropy-vs-rastropy), [bootstrap resampling](#how-fast-is-bootstrap-resampling), [file-based jobs](#how-much-faster-is-the-whole-job) or [ten astronomy projects](#how-fast-are-the-ten-projects).
 
-**Explore all 32 comparisons** by opening [`docs/compare.html`](docs/compare.html)
+**Explore all 42 comparisons** by opening [`docs/compare.html`](docs/compare.html)
 in a browser from a local checkout. Select **Show time saved** to switch
 from speedup to the percentage of runtime saved. Open any row for the
 Python calls, timing interval or study details. The charts work offline.
@@ -29,6 +29,10 @@ times the same call inside the scope. Shorter is faster.
 Compare bars within a row. A dot marks a bar shorter than two pixels.
 The last two rows use the same 1,048,576 simulated timestamps.
 Shuffling them makes Rastropy fall back to Astropy.
+
+For [light curves with missing visits](#how-fast-is-a-variability-search),
+the grouped calculation reached 168.73× on 15.9 million ZTF visits.
+The full file job reached 16.89×.
 
 For the TESS header, `WCS(header)` took **8.286 ms with Astropy**
 and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
@@ -158,6 +162,33 @@ celestial image headers, use `--scope wcs-headers`. The
 [TESS footprint example](examples/tess_footprints.py) writes sky
 corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
 describes supported TAN, TAN-SIP and SIN images.
+
+## How fast is a variability search?
+
+The [ZTF DR24 benchmark](docs/benchmarks/development321/README.md)
+measures how much each source varies in brightness. It marks rejected
+visits with NaNs and uses the original Astropy table API.
+
+```python
+import numpy as np
+import rastropy
+
+# grouped is an astropy.table.Table already grouped by object ID.
+original = grouped.groups.aggregate(np.nanstd)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanstd)
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development321/ztf-scatter-mobile.svg">
+  <img src="docs/benchmarks/development321/ztf-scatter.svg" alt="Grouped standard deviation with missing ZTF visits. For 5,138 sources 90.44×, for 28,089 sources 140.83×, for 195,600 sources 168.73×.">
+</picture>
+
+On 195,600 sources this call took **18.60 s with Astropy and 0.11 s
+with Rastropy**. Including Parquet input, filtering, grouping, selection
+and ECSV output, the same job took **26.83 s and 1.59 s**.
+See [complete job times](docs/benchmarks/development321/README.md#parquet-to-ecsv)
+and [six-hour Kepler bins](docs/benchmarks/development321/README.md#kepler-69).
 
 ## Try a catalog calculation
 
