@@ -1,0 +1,34 @@
+name: Compare unmodified HI4PI outputs across hosts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hi4pi-reference.yml']
+permissions:
+  contents: read
+jobs:
+  stock:
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [0, 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Reconstruct the local FITS file from another stock run
+        run: |
+          py=docs/benchmarks/development264/radio/.venv/bin/python
+          uv sync --locked --project docs/benchmarks/development264/radio --python 3.12.16
+          export PYTHONHASHSEED=0 TZ=UTC MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1
+          export PYTHONPATH="$PWD"
+          curl --proto '=https' --retry 3 --max-time 300 -fsSL \
+            https://raw.githubusercontent.com/astropy/astropy-data/b0396162e2c42ac7c28d52665080925b9e1228e5/tutorials/FITS-cubes/reduced_TAN_C14.fits \
+            -o "$RUNNER_TEMP/hi4pi.fits"
+          cpu=$("$py" -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" "$py" -Bs docs/benchmarks/development315/reference.py "$RUNNER_TEMP/hi4pi.fits" compare | tee "$RUNNER_TEMP/out.json"
+          sha256sum "$RUNNER_TEMP/out.json"
