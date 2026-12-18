@@ -68,7 +68,10 @@ def _prepare(data, bootnum, samples, bootfunc):
         if data.dtype.kind == "f":
             if data.itemsize != 8:
                 return None
-        elif name == "sum" or data.itemsize > 4:
+        # A sum of at most 65536 such integers has magnitude below 2**48.
+        # Every intermediate is exact in both float64 and the widened
+        # integer accumulator. This includes default NumPy integer arrays.
+        elif data.itemsize > 4 and (int(data.min()) < -(2**31) or int(data.max()) >= 2**32):
             return None
     elif width * bootnum > 2**26:
         return None

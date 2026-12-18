@@ -111,12 +111,30 @@ def test_reversed_and_readonly_dtype_policy(dtype, func):
     if x.dtype.kind in "iu":
         x[::7] = np.iinfo(dtype).max
     x.flags.writeable = False
-    ok = (
-        dtype.endswith("f8")
-        or func is None
-        or (x.dtype.kind in "iu" and x.itemsize <= 4 and func is not np.sum)
-    )
+    ok = dtype.endswith("f8") or func is None or (x.dtype.kind in "iu" and x.itemsize <= 4)
     compare(x, samples=51, func=func, eligible=ok)
+
+
+@pytest.mark.parametrize("func", FUNCTIONS[1:])
+@pytest.mark.parametrize(
+    "dtype,limit,accepted",
+    [
+        ("i8", -(2**31) - 1, False),
+        (">i8", -(2**31), True),
+        ("i8", 2**32 - 1, True),
+        ("u8", 2**32 - 1, True),
+        (">u8", 2**32, False),
+    ],
+)
+def test_integral_exactness_limit(dtype, limit, accepted, func):
+    data = np.arange(17).astype(dtype)
+    data[::2] = limit
+    compare(data, 32, 65536, func, eligible=accepted)
+
+
+def test_documented_integer_mean_and_random_state():
+    data = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 0])
+    compare(data, 10000, func=np.mean)
 
 
 @pytest.mark.parametrize("func", FUNCTIONS)
@@ -236,3 +254,16 @@ def test_private_binding_rejects_invalid_indices_and_shapes():
     for indices, width in (([-1], 1), ([3], 1), ([], 3), ([0, 2, 1], 2), ([0], 0)):
         with pytest.raises(ValueError):
             _native.bootstrap_rows(np.arange(3.0), np.array(indices, dtype="i8"), width, "median")
+
+
+@pytest.mark.skipif(not READY, reason="pinned upstream tests")
+def test_installed_astropy_bootstrap_examples():
+    from astropy.stats.tests import test_funcs
+
+    with rt.capture_dispatch() as calls, rt.accelerate_bootstrap():
+        test_funcs.test_bootstrap()
+        test_funcs.test_bootstrap_multiple_outputs()
+    assert calls == {
+        (OP, "rust", "mean"): 1,
+        (OP, "astropy", "reference bootstrap"): 4,
+    }
