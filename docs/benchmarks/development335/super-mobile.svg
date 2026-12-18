@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="515" viewBox="0 0 360 515" font-family="Arial, sans-serif" role="img">
+<title>SDSS · 528,915 rows · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">SDSS · 528,915 rows</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">table.loc_indices[names]</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">105,783 names</text>
+<text x="13" y="86" class="sub" font-size="14" font-weight="normal" text-anchor="start">Rust searches the index for all names.</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">33.16×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">97.0% saved</text>
+<text x="13" y="110" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="98" width="148.000" height="13" class="stock"/>
+<text x="347" y="110" class="" font-size="14" font-weight="normal" text-anchor="end">2.833 s</text>
+<text x="13" y="135" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="123" width="4.932" height="13" class="scoped"/>
+<text x="347" y="135" class="" font-size="14" font-weight="normal" text-anchor="end">0.094 s</text>
+</g>
+<g transform="translate(0 199)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">Select matching rows</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">528,915 rows</text>
+<text x="13" y="86" class="sub" font-size="14" font-weight="normal" text-anchor="start">Astropy gathers the rows and their index.</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">4.33×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">76.9% saved</text>
+<text x="13" y="110" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="98" width="148.000" height="13" class="stock"/>
+<text x="347" y="110" class="" font-size="14" font-weight="normal" text-anchor="end">3.599 s</text>
+<text x="13" y="135" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="123" width="35.105" height="13" class="scoped"/>
+<text x="347" y="135" class="" font-size="14" font-weight="normal" text-anchor="end">0.854 s</text>
+</g>
+<g transform="translate(0 353)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">FITS to FITS</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Five bands per quasar</text>
+<text x="13" y="86" class="sub" font-size="14" font-weight="normal" text-anchor="start">Also read FITS, build the index and write FITS.</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.73×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">73.2% saved</text>
+<text x="13" y="110" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="98" width="148.000" height="13" class="stock"/>
+<text x="347" y="110" class="" font-size="14" font-weight="normal" text-anchor="end">3.759 s</text>
+<text x="13" y="135" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="123" width="40.170" height="13" class="scoped"/>
+<text x="347" y="135" class="" font-size="14" font-weight="normal" text-anchor="end">1.020 s</text>
+</g>
+</svg>

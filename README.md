@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 108 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 117 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -37,7 +37,7 @@ Expand a result for code, timings and a link to the study.
 2,088 events from a time series with a prepared index.
 [Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/table/index.py#L1155-L1207)
 searches for each time in a Python loop. [Rastropy](src/rastropy/table/_time_lookup.py)
-passes the times to [one Rust call](rust/src/index_lookup.rs#L220).
+passes the times to [one Rust call](rust/src/index_lookup.rs#L312).
 Astropy still builds the result.
 
 ```python
@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -96,7 +96,8 @@ block. The links explain which inputs can use Rust.
 |---|---|---|
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
-| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L220) |
+| `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development335/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L203) |
+| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L312) |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L75) |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
@@ -200,6 +201,38 @@ celestial image headers, use `--scope wcs-headers`. The
 [TESS footprint example](examples/tess_footprints.py) writes sky
 corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
 describes supported TAN, TAN-SIP and SIN images.
+
+## How fast is lookup by catalog name?
+
+On 105,783 SDSS quasars, finding row numbers ran **97.10×** as fast.
+Selecting the matching rows ran **17.23×** as fast. Reading the file,
+building the index, selecting rows and writing FITS gave **14.51×**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development335/large-mobile.svg">
+  <img src="docs/benchmarks/development335/large.svg" alt="SDSS DR7, one measurement per quasar. Lookup by name 97.10×, selection including lookup 17.23×, complete FITS job 14.51×.">
+</picture>
+
+Each row includes the work above it. Astropy searches for one name at
+a time. [Rust](rust/src/index_lookup.rs#L203) searches for the whole list
+in one call. Astropy still builds the index and gathers the rows.
+
+```python
+import rastropy
+
+table.add_index("name")
+original = table.loc_indices[names]           # Astropy     2.703 s
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]    # Rastropy   27.682 ms
+```
+
+The same names can return five bands each. Gathering 528,915 rows then
+took **76.3%** of the accelerated job, and the full speedup fell to
+**3.73×**. These are medians of 48 paired rounds across four hosts.
+
+[Compare three sizes](docs/benchmarks/development335/README.md) ·
+[Run the example](docs/table.md#batch-lookup-by-catalog-name) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development335/compare.html)
 
 ## How fast is Table construction from rows?
 

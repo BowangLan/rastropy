@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[SDSS name lookup](benchmarks/development335/README.md) and [table construction](benchmarks/development334/README.md),
 [SDSS bootstrap estimates](benchmarks/development319/README.md),
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
 [ZTF brightness ranges](benchmarks/development329/README.md),
@@ -174,6 +175,16 @@ The local run shares one Python process and uses your system's thread
 settings. Small inputs can spend more time entering a scope than they
 save. The [published measurements](#in-memory-operations) use larger
 samples and separate timing protocols.
+
+## Looking up targets by name
+
+In the **Catalogs** tab, search for `table.loc_indices` to see the
+call on a prepared name index. The [three-size comparison](benchmarks/development335/README.md)
+adds gathering the rows, then reading FITS, building the index and
+writing the selected catalog. The [report](benchmarks/development335/REPORT.md)
+gives elapsed and CPU times, stock repeat checks and the share of
+each file job spent gathering rows. The [example](table.md#batch-lookup-by-catalog-name)
+runs with ordinary Astropy imports.
 
 ## Constructing catalogs from records
 

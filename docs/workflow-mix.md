@@ -26,6 +26,15 @@ The [public research notes](workflow-notes/README.md) include the source studies
 the [project outcomes](workflow-notes/project-results.json) and details on which
 checks can be run from a clean clone.
 
+## Looking up targets by name
+
+The [Astropy table guide](https://docs.astropy.org/en/latest/table/indexing.html)
+describes indexed requests for lists of names and the row positions
+returned by `loc_indices`. The [SDSS name study](benchmarks/development335/README.md)
+uses that interface on the [DR7 quasar catalog](https://classic.sdss.org/dr7/products/value_added/qsocat_dr7.php).
+It measures how returning five bands per name changes the cost of
+selection. The recipe is a constructed example and adds no project votes.
+
 ## Rebuilding catalog tables
 
 The [public call survey](benchmarks/development229/SURVEY.md) counted 89

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · calls and complete jobs</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --old:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --new:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--ink);max-width:810px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,8px);border:1px solid var(--rule);color:inherit;background:transparent;padding:7px 2px}
+button[aria-pressed=true]{font-weight:650;background:var(--wash);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--new))}
+header{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+strong{font-size:23px;letter-spacing:-.6px;white-space:nowrap}
+b{font-size:15px}small{display:block;font-size:12px;color:var(--quiet)}
+.row{display:grid;grid-template-columns:74px minmax(42px,1fr) 105px;align-items:center;gap:9px;height:30px}
+.track{height:12px;background:var(--wash);border-radius:3px;overflow:hidden}
+i{height:12px;display:block;min-width:2px;border-radius:3px;background:currentColor}
+.row span:last-child{text-align:right;font-weight:550}
+.old{color:var(--old)}.new{color:var(--new)}
+article>small{margin-top:6px}
+article+article{margin-top:12px;border-top:1px solid var(--rule)}
+pre{margin:14px 0 6px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));padding:12px;font:12px/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0}
+@media(max-width:530px){
+ nav{grid-template-columns:1fr 1fr} b{font-size:14px}strong{font-size:20px}
+ .row{grid-template-columns:62px minmax(40px,1fr) 93px;font-size:13px;gap:6px}
+}
+</style></head><body>
+<main>
+<nav aria-label="Choose an astronomy dataset"></nav>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre><p></p>
+<small>Shorter is faster. Each pair has its own scale. Medians and 95% intervals come from 48 paired rounds, one CPU per host. All four hosts contribute equally.</small>
+</section>
+</main>
+<script>
+const inputs=[{"name": "10,000 rows", "rows": [{"stock": 255.9579615, "scoped": 1.798904, "ratio": 136.8491476721084, "low": 135.274743396952, "high": 137.59923624343585, "stable": true, "repeat_interval": [0.9930542549055101, 1.0031714150963396], "repeat": 280.819764, "control": 0.9984033668997132, "note": "", "verdict": "Faster", "operation": "positions", "label": "Find positions", "call": "table.loc_indices[names]", "work": "Look up every name in the index.", "scope": "accelerate_index_lookup", "input": "SDSS · 10,000 quasar names"}, {"stock": 266.8974725, "scoped": 12.421426, "ratio": 22.00140077869692, "low": 21.371036062245285, "high": 22.18565907909688, "stable": true, "repeat_interval": [0.9933264062040346, 1.0028552566972548], "repeat": 292.0683165, "control": 0.9984664197621183, "note": "", "verdict": "Faster", "operation": "selection", "label": "Select rows", "call": null, "work": "Look up names and gather all matching rows.", "scope": "accelerate_index_lookup", "input": "SDSS · Lookup plus 10,000 rows"}, {"stock": 276.903432, "scoped": 22.333064, "ratio": 12.426866298605592, "low": 12.394879079355563, "high": 12.482584703286319, "stable": true, "repeat_interval": [0.9934507937945111, 1.0018438117808912], "repeat": 303.532201, "control": 0.9978809277150684, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read FITS, index names, select rows and write FITS.", "scope": "accelerate_index_lookup", "input": "SDSS · Read, index, select, write"}], "code": "original = table.loc_indices[names]\nwith rastropy.accelerate_index_lookup():\n    accelerated = table.loc_indices[names]", "note": "Each quasar contributes one band. Rust finds the matches in one call. Astropy gathers the rows and writes the file. Each time includes earlier steps."}, {"name": "105,783 rows", "rows": [{"stock": 2703.0432555, "scoped": 27.6821875, "ratio": 97.0966270060608, "low": 96.69103711813482, "high": 97.88643204807012, "stable": true, "repeat_interval": [0.9956763071442807, 1.0042991264320584], "repeat": 2707.933527, "control": 0.9989369974669686, "note": "", "verdict": "Faster", "operation": "positions", "label": "Find positions", "call": "table.loc_indices[names]", "work": "Look up every name in the index.", "scope": "accelerate_index_lookup", "input": "SDSS · 105,783 quasar names"}, {"stock": 2861.5252885, "scoped": 171.2101255, "ratio": 17.23149369181788, "low": 17.069738848631076, "high": 17.384985517924914, "stable": true, "repeat_interval": [0.9939093975166859, 1.0045016090226528], "repeat": 2848.823788, "control": 0.9977689115870815, "note": "", "verdict": "Faster", "operation": "selection", "label": "Select rows", "call": null, "work": "Look up names and gather all matching rows.", "scope": "accelerate_index_lookup", "input": "SDSS · Lookup plus 105,783 rows"}, {"stock": 2895.005017, "scoped": 202.283517, "ratio": 14.507667879586274, "low": 14.373730712293995, "high": 14.695817607655576, "stable": true, "repeat_interval": [0.9941139892138812, 1.004567623248481], "repeat": 2881.8018355, "control": 0.9978255583898432, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read FITS, index names, select rows and write FITS.", "scope": "accelerate_index_lookup", "input": "SDSS · Read, index, select, write"}], "code": "original = table.loc_indices[names]\nwith rastropy.accelerate_index_lookup():\n    accelerated = table.loc_indices[names]", "note": "Each quasar contributes one band. Rust finds the matches in one call. Astropy gathers the rows and writes the file. Each time includes earlier steps."}, {"name": "528,915 rows", "rows": [{"stock": 2832.63504, "scoped": 94.3929585, "ratio": 33.16261492011947, "low": 32.92058469737427, "high": 33.54837761658134, "stable": true, "repeat_interval": [0.9953101484424759, 1.0026389878074857], "repeat": 2838.1593, "control": 0.9986247947232347, "note": "", "verdict": "Faster", "operation": "positions", "label": "Find positions", "call": "table.loc_indices[names]", "work": "Look up every name in the index.", "scope": "accelerate_index_lookup", "input": "SDSS · 105,783 quasar names"}, {"stock": 3598.794973, "scoped": 853.6144725, "ratio": 4.33311465209843, "low": 4.301206116235591, "high": 4.373152965384865, "stable": true, "repeat_interval": [0.9955282774822357, 1.001130547276396], "repeat": 3611.6968735, "control": 0.9980220269153355, "note": "", "verdict": "Faster", "operation": "selection", "label": "Select rows", "call": null, "work": "Look up names and gather all matching rows.", "scope": "accelerate_index_lookup", "input": "SDSS · Lookup plus 528,915 rows"}, {"stock": 3759.278693, "scoped": 1020.3426865, "ratio": 3.7349501747878593, "low": 3.716317894487754, "high": 3.79699515089255, "stable": true, "repeat_interval": [0.9951924752059272, 1.0011345139937255], "repeat": 3776.311754, "control": 0.9976012908117193, "note": "", "verdict": "Faster", "operation": "fits job", "label": "FITS to FITS", "call": null, "work": "Read FITS, index names, select rows and write FITS.", "scope": "accelerate_index_lookup", "input": "SDSS · Read, index, select, write"}], "code": "original = table.loc_indices[names]\nwith rastropy.accelerate_index_lookup():\n    accelerated = table.loc_indices[names]", "note": "Each quasar contributes five bands. Rust finds the matches in one call. Astropy gathers the rows and writes the file. Each time includes earlier steps."}];
+const nav=document.querySelector("nav"), charts=document.querySelector("#charts");
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function pick(d){
+ for(const button of nav.children)button.setAttribute("aria-pressed",String(button.textContent===d.name));
+ charts.replaceChildren();
+ for(const row of d.rows){
+  const item=make(charts,"article"), header=make(item,"header"), left=make(header,"div");
+  make(left,"b",row.label);
+  make(left,"small",row.input);
+  make(header,"strong",row.stable?row.ratio.toFixed(2)+"×":"—");
+  const max=Math.max(row.stock,row.scoped);
+  for(const [idx,ms] of [row.stock,row.scoped].entries()){
+   const bar=make(item,"div",null,"row "+(idx?"new":"old"));
+   make(bar,"span",idx?"Rastropy":"Astropy");
+   make(make(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   make(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  if(!row.stable){
+   make(item,"small","Speedup withheld because the Astropy repeat was noisy.");
+  }else{
+   const saved=100*(1-1/row.ratio);
+   const delta=row.note==="No clear gain" || (row.low<=1 && row.high>=1) ? "No clear change" :
+    Math.abs(saved).toFixed(1)+(saved<0?"% more time":"% less time");
+   make(item,"small",delta+" · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+  }
+ }
+ document.querySelector("pre").textContent=d.code;
+ document.querySelector("p").textContent=d.note;
+}
+for(const d of inputs)make(nav,"button",d.name).onclick=()=>pick(d);
+pick(inputs[0]);
+</script></body></html>

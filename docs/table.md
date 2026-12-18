@@ -97,7 +97,7 @@ uv run --locked python -m rastropy --scope index-lookup --audit examples/catalog
 ```
 
 See the [input rules, proof and limitations](benchmarks/development335/PROOF.md)
-and the [SDSS protocol](benchmarks/development335/METHOD.md).
+and the [SDSS performance charts](benchmarks/development335/README.md).
 
 ## Batch lookup by observation ID
 

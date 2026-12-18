@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 
 from docs.benchmarks.development334 import confirmation as catalogs
+from docs.benchmarks.development335 import report as names
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -254,6 +255,20 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    visits = names.load()
+    for size, n in names.SIZES.items():
+        for m in names.rows(visits, size):
+            left, right = m["repeat_interval"]
+            extra = (
+                f"<p>{m['work']} Only the search uses Rust. Each later time includes "
+                "the preceding step. Each target returns "
+                f"{'five bands' if size == 'super' else 'one band'}. "
+                f"Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
+            )
+            label = m["call"] or (
+                "Gather by name" if m["operation"] == "selection" else "FITS by name"
+            )
+            yield item(label, f"SDSS DR7 · {n:,} rows", m, extra, 335, method=bool(m["call"]))
     jobs = catalogs.load()
     for size, n in catalogs.SIZES.items():
         for m in catalogs.rows(jobs, size):
@@ -263,6 +278,35 @@ def catalog_rows():
                 f"Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
             )
             yield item(m["label"], f"SDSS DR7 · {n:,} rows", m, extra, 334, method=bool(m["call"]))
+
+
+def name_compare():
+    jobs = names.load()
+    groups = []
+    for size, n in names.SIZES.items():
+        count = jobs[0][size]["info"]["requests"]
+        bands = "five bands" if size == "super" else "one band"
+        captions = (
+            f"{count:,} quasar names",
+            f"Lookup plus {n:,} rows",
+            "Read, index, select, write",
+        )
+        rows = [
+            dict(m, input=f"SDSS · {caption}")
+            for m, caption in zip(names.rows(jobs, size), captions, strict=True)
+        ]
+        groups.append(
+            dict(
+                name=f"{n:,} rows",
+                rows=rows,
+                code=example("table.loc_indices[names]", {}, "accelerate_index_lookup()"),
+                note=f"Each quasar contributes {bands}. Rust finds the matches in one call. "
+                "Astropy gathers the rows and writes the file. Each time includes earlier steps.",
+            )
+        )
+    return comparison_page(groups, "All four hosts contribute equally.").replace(
+        "paired runs on one CPU", "48 paired rounds, one CPU per host"
+    )
 
 
 def catalog_compare():
@@ -515,8 +559,8 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "Each FITS export includes the Row constructor. Tuple and dictionary clocks "
-            "start with prepared records. All five bands give 528,915 rows for 105,783 quasars.",
+            "The first nine rows compare lookup by quasar name. The remaining rows compare "
+            "table construction. Five bands give 528,915 measurements of 105,783 quasars.",
             catalog_rows(),
         ),
         panel(
@@ -573,6 +617,7 @@ def main():
         (OUTPUT.parent / "benchmarks/development329/compare.html", range_compare()),
         (solar.HERE / "compare.html", solar_compare()),
         (catalogs.HERE / "compare.html", catalog_compare()),
+        (names.HERE / "compare.html", name_compare()),
     ):
         if check:
             if path.read_bytes() != data.encode():

@@ -39,15 +39,15 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 108
-    assert page.count('<strong data-saved="') == 108 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 117
+    assert page.count('<strong data-saved="') == 117 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 10
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
         ("files", 4),
         ("projects", 10),
-        ("catalogs", 12),
+        ("catalogs", 21),
         ("bootstrap", 12),
         ("scatter", 19),
         ("positions", 7),
@@ -59,7 +59,8 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 71
+    assert len(examples) == 74
+    assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
     assert sum("accelerate_gammapy_fits(joint=True)" in call for call in examples) == 1
     assert page.count(f"{REPORTS}/development333/REPORT.md") == 1
@@ -79,7 +80,8 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 108
+    assert len(reports) == 117
+    assert reports.count(f"{REPORTS}/development335/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development334/RESULTS.md") == 12
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
@@ -570,24 +572,34 @@ def test_joint_fit_chart_separates_nested_clocks_from_scaled_scans():
                     assert f"{r['stock'][0]:.2f}×" in labels
 
 
-def test_sdss_tables_show_all_clocks_and_preserve_host_pairing():
-    from docs.benchmarks.development334 import confirmation as study
-    from scripts.compare_benchmarks import catalog_compare
+@pytest.mark.parametrize("task", ["construction", "lookup"])
+def test_sdss_tables_show_all_clocks_and_preserve_host_pairing(task):
+    from docs.benchmarks.development334 import confirmation
+    from docs.benchmarks.development335 import report
+    from scripts.compare_benchmarks import catalog_compare, name_compare
 
-    page = catalog_compare()
+    if task == "construction":
+        study, tasks = confirmation, confirmation.report.TASKS
+        seed, page, scope = 334202612, catalog_compare(), "accelerate_table_rows()"
+    else:
+        study, tasks = report, report.TASKS
+        seed, page, scope = 335202612, name_compare(), "accelerate_index_lookup()"
     assert page == (study.HERE / "compare.html").read_text()
     assert "<script src=" not in page and "<link " not in page
     groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
     assert len(groups) == 3
     jobs = study.load()
-    rng = np.random.default_rng(334202612)
+    rng = np.random.default_rng(seed)
     picked = rng.integers(12, size=(10000, 4, 12))
     for (size, n), group in zip(study.SIZES.items(), groups, strict=True):
         assert group["name"] == f"{n:,} rows"
-        assert "accelerate_table_rows()" in group["code"]
+        assert scope in group["code"]
         labels = []
-        for row, key in zip(group["rows"], study.report.TASKS, strict=True):
+        for row, key in zip(group["rows"], tasks, strict=True):
             assert row["operation"] == key
+            if task == "lookup":
+                assert "table.loc_indices[names]" in group["code"]
+                assert group["code"].count("table.loc_indices[names]") == 2
             values = []
             for job in jobs:
                 arm_times = []
@@ -643,3 +655,45 @@ def test_sdss_confirmation_rejects_changed_evidence(damage):
         d["rounds"].pop()
     with pytest.raises(ValueError):
         study.validate(0, data, {s: study.report.read(s) for s in study.SIZES})
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "name_order",
+        "positions",
+        "clock",
+        "scoped",
+        "routes",
+        "size",
+        "sources",
+        "round",
+        "order",
+    ],
+)
+def test_catalog_lookup_rejects_invalid_measurements(damage):
+    from docs.benchmarks.development335 import report
+
+    data = json.loads((report.HERE / "host0.json").read_bytes())
+    tier = data["tiers"]["super"]
+    row = tier["rounds"][3][0]
+    if damage == "name_order":
+        row["observed"]["output"][3] = "0" * 64
+    elif damage == "positions":
+        row["observed"]["positions"] = "0" * 64
+    elif damage == "clock":
+        row["ns"]["selection"][1] = row["ns"]["positions"][1] - 1
+    elif damage == "scoped":
+        row["ns"]["selection"][0] = row["ns"]["fits job"][0]
+    elif damage == "routes":
+        tier["rounds"][0][-1]["routes"].clear()
+    elif damage == "size":
+        tier["info"]["requests"] *= 5
+    elif damage == "sources":
+        tier["info"]["sources"]["rust/src/index_lookup.rs"] = "1" * 64
+    elif damage == "round":
+        tier["rounds"].pop()
+    elif damage == "order":
+        tier["rounds"][2].reverse()
+    with pytest.raises(ValueError):
+        report.validate(0, data)

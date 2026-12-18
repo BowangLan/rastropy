@@ -126,6 +126,20 @@ jobs:
           uv run --locked --no-sync python -B "$study/charts.py" --check
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/upstream.py" "$(mktemp -d)" | sed -n '/^{$/,$p' | cmp - "$study/upstream.json"
+      - name: Check SDSS catalog lookup, timing charts and FITS output
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development335
+          export PYTHONPATH="$PWD"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/catalog_names.py
+          uv run --locked --no-sync python -B "$study/report.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          out=$(mktemp -d)
+          uv run --locked --no-sync python -B examples/catalog_names.py "$out/stock.fits"
+          uv run --locked --no-sync python -B -m rastropy --scope index-lookup --audit examples/catalog_names.py "$out/scoped.fits" 2> "$out/calls"
+          cmp "$out/stock.fits" "$out/scoped.fits"
+          grep -Fq '"backend": "rust", "reason": "ascii", "calls": 1}' "$out/calls"
       - name: Verify SDSS row construction, FITS file observations and paired clocks
         if: matrix.python == '3.12'
         run: |

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338" font-family="Arial, sans-serif" role="img">
+<title>SDSS · 10,000 rows · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">SDSS · 10,000 rows</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">table.loc_indices[names]</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">10,000 names</text>
+<text x="324" y="24" class="sub" font-size="15" font-weight="normal" text-anchor="start">Rust searches the index for all names.</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">136.85×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">99.3% saved</text>
+<text x="324" y="49" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="37" width="220.000" height="13" class="stock"/>
+<text x="763" y="49" class="" font-size="17" font-weight="normal" text-anchor="end">255.958 ms</text>
+<text x="324" y="74" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="62" width="1.546" height="13" class="scoped"/>
+<circle cx="417.546" cy="68.5" r="3.5" class="scoped"/>
+<text x="763" y="74" class="" font-size="17" font-weight="normal" text-anchor="end">1.799 ms</text>
+</g>
+<g transform="translate(0 140)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">Select matching rows</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">10,000 rows</text>
+<text x="324" y="24" class="sub" font-size="15" font-weight="normal" text-anchor="start">Astropy gathers the rows and their index.</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">22.00×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">95.5% saved</text>
+<text x="324" y="49" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="37" width="220.000" height="13" class="stock"/>
+<text x="763" y="49" class="" font-size="17" font-weight="normal" text-anchor="end">266.897 ms</text>
+<text x="324" y="74" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="62" width="10.239" height="13" class="scoped"/>
+<text x="763" y="74" class="" font-size="17" font-weight="normal" text-anchor="end">12.421 ms</text>
+</g>
+<g transform="translate(0 235)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">FITS to FITS</text>
+<text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">accelerate_index_lookup()</text>
+<text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">One band per quasar</text>
+<text x="324" y="24" class="sub" font-size="15" font-weight="normal" text-anchor="start">Also read FITS, build the index and write FITS.</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">12.43×</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">92.0% saved</text>
+<text x="324" y="49" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="37" width="220.000" height="13" class="stock"/>
+<text x="763" y="49" class="" font-size="17" font-weight="normal" text-anchor="end">276.903 ms</text>
+<text x="324" y="74" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="62" width="17.744" height="13" class="scoped"/>
+<text x="763" y="74" class="" font-size="17" font-weight="normal" text-anchor="end">22.333 ms</text>
+</g>
+</svg>

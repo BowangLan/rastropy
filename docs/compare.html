@@ -545,9 +545,186 @@ with rastropy.accelerate_gammapy_covariance(shared_model=True), rastropy.acceler
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals. One of ten selected projects cleared 100×. Usage frequencies are unknown.</footer>
 </div>
 <div id="catalogs">
-<p class="hint">Each FITS export includes the Row constructor. Tuple and dictionary clocks start with prepared records. All five bands give 528,915 rows for 105,783 quasars.</p>
+<p class="hint">The first nine rows compare lookup by quasar name. The remaining rows compare table construction. Five bands give 528,915 measurements of 105,783 quasars.</p>
 <div class="cols"><span>SDSS DR7 tables</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.70281%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>255.958 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.799 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.3%">136.85×</strong><small><span data-saved="99.3% to 99.3%">135.27–137.60×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.993, 1.003].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 136.849× · 95% interval [135.275, 137.599] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.65401%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>266.897 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.421 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.5%">22.00×</strong><small><span data-saved="95.3% to 95.5%">21.37–22.19×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up names and gather all matching rows. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.993, 1.003].</p>
+<small>Paired speedup 22.001× · 95% interval [21.371, 22.186] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 10,000 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.06529%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>276.903 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>22.333 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.0%">12.43×</strong><small><span data-saved="91.9% to 92.0%">12.39–12.48×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, index names, select rows and write FITS. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.993, 1.002].</p>
+<small>Paired speedup 12.427× · 95% interval [12.395, 12.483] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.02411%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,703.043 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>27.682 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.0%">97.10×</strong><small><span data-saved="99.0% to 99.0%">96.69–97.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.996, 1.004].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 97.097× · 95% interval [96.691, 97.886] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.98318%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,861.525 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>171.210 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.2%">17.23×</strong><small><span data-saved="94.1% to 94.2%">17.07–17.38×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up names and gather all matching rows. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.994, 1.005].</p>
+<small>Paired speedup 17.231× · 95% interval [17.070, 17.385] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 105,783 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:6.98733%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,895.005 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>202.284 ms</span>
+</span>
+<span class="gain"><strong data-saved="93.1%">14.51×</strong><small><span data-saved="93.0% to 93.2%">14.37–14.70×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, index names, select rows and write FITS. Only the search uses Rust. Each later time includes the preceding step. Each target returns one band. Stock repeat interval [0.994, 1.005].</p>
+<small>Paired speedup 14.508× · 95% interval [14.374, 14.696] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>table.loc_indices[names]</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.33234%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,832.635 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>94.393 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.0%">33.16×</strong><small><span data-saved="97.0% to 97.0%">32.92–33.55×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up every name in the index. Only the search uses Rust. Each later time includes the preceding step. Each target returns five bands. Stock repeat interval [0.995, 1.003].</p><pre><code>original = table.loc_indices[names]
+with rastropy.accelerate_index_lookup():
+    accelerated = table.loc_indices[names]</code></pre>
+<small>Paired speedup 33.163× · 95% interval [32.921, 33.548] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gather by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:23.71945%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,598.795 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>853.614 ms</span>
+</span>
+<span class="gain"><strong data-saved="76.9%">4.33×</strong><small><span data-saved="76.8% to 77.1%">4.30–4.37×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Look up names and gather all matching rows. Only the search uses Rust. Each later time includes the preceding step. Each target returns five bands. Stock repeat interval [0.996, 1.001].</p>
+<small>Paired speedup 4.333× · 95% interval [4.301, 4.373] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS by name</b><small class="scope">accelerate_index_lookup()</small><small>SDSS DR7 · 528,915 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:27.14198%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,759.279 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,020.343 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.2%">3.73×</strong><small><span data-saved="73.1% to 73.7%">3.72–3.80×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, index names, select rows and write FITS. Only the search uses Rust. Each later time includes the preceding step. Each target returns five bands. Stock repeat interval [0.995, 1.001].</p>
+<small>Paired speedup 3.735× · 95% interval [3.716, 3.797] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development335/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
 <details>
 <summary>
 <span class="label"><b>Astropy rows</b><small class="scope">accelerate_table_rows()</small><small>SDSS DR7 · 10,000 rows</small></span>
