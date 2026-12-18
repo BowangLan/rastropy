@@ -79,7 +79,7 @@ local import does not bypass the replacement.
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |
 | `rows.write(path)` | [`accelerate_fits_tables()`](benchmarks/development346/README.md) | Pack scalar numeric and byte string fields into binary FITS records |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](benchmarks/development345/README.md) | Search for catalog names in a batch |
-| `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development336/README.md) | Convert a position list once and update the copied index |
+| `table[positions]` | [`accelerate_indexed_slicing()`](benchmarks/development347/README.md) | Collect packed rows, separate the fields and update the copied index |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](benchmarks/development303/README.md) | Find exact times in an existing index |
 | `Time(dates, format="mjd", scale="utc").to_value("jd", subfmt="bytes")` | [`accelerate_time_scales()`](time-scales.md#julian-dates-in-text-columns) | Parse and format decimal dates |
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
@@ -181,6 +181,19 @@ The local run shares one Python process and uses your system's thread
 settings. Small inputs can spend more time entering a scope than they
 save. The [published measurements](#in-memory-operations) use larger
 samples and separate timing protocols.
+
+## Selecting rows in packed FITS tables
+
+Search the dashboard for `packed rows` to see the
+[SDSS row selection charts](benchmarks/development347/README.md).
+For each catalog size, the first comparison starts with known row
+numbers. The second starts with quasar names and an existing index.
+The third starts with a FITS file and ends with a new file. Each
+includes the previous work. Choose **Columns** in the interactive
+chart to isolate the speedup from copying whole records in Rust.
+The [report](benchmarks/development347/REPORT.md) shows both baselines,
+the repeat controls and the per-host results. See
+[when packed rows qualify](table.md#selecting-packed-rows).
 
 ## Looking up targets by name
 

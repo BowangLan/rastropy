@@ -915,3 +915,30 @@ def test_record_gather_fits_storage(tmp_path, layout):
         return _full_state(t), _full_state(out), dest.read_bytes()
 
     assert select(False) == select(True)
+
+
+@NATIVE
+def test_packed_odd_scalar_types_and_repeated_positions():
+    dtype = [
+        ("flag", "?"),
+        ("i", ">i2"),
+        ("u", "u8"),
+        ("flux", ">f2"),
+        ("z", ">c16"),
+        ("tag", "U7"),
+        ("bytes", "S23"),
+    ]
+    raw = np.empty(4097, dtype=dtype)
+    rng = np.random.default_rng(437)
+    raw.view("u1")[:] = np.frombuffer(rng.bytes(raw.nbytes), dtype="u1")
+    raw["tag"] = "α⭐"
+    table = Table(raw, copy=False)
+    req = rng.integers(0, len(raw), size=9001, dtype=np.intp)
+    req.flags.writeable = False
+    expected = table[req]
+    with capture_dispatch() as calls, accelerate_indexed_slicing():
+        result = table[req]
+    assert calls[_RECORDS] == 1
+    assert _full_state(result) == _full_state(expected)
+    for name in table.colnames:
+        assert result[name].tobytes() == expected[name].tobytes()

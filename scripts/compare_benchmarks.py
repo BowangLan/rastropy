@@ -15,6 +15,7 @@ from docs.benchmarks.development343 import analysis as iteration
 from docs.benchmarks.development344 import analysis as maps
 from docs.benchmarks.development345 import report as dense
 from docs.benchmarks.development346 import charts as writer
+from docs.benchmarks.development347 import report as packed
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -219,6 +220,8 @@ def item(name, detail, m, extra, study, *, method=False):
         scope = f'<small class="scope">{escape(context)}</small>'
         if second_scope := m.get("second_scope"):
             scope += f'<small class="scope">{escape(second_scope)}()</small>'
+        if third_scope := m.get("third_scope"):
+            scope += f'<small class="scope">{escape(third_scope)}()</small>'
         unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
         first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
@@ -270,6 +273,31 @@ def astropy_rows(method):
 
 
 def catalog_rows():
+    jobs = packed.load()
+    for size, n in packed.SIZES.items():
+        for m in packed.rows(jobs, size, tasks=("gather", "selection", "fits job")):
+            key = m["operation"]
+            single = key == "gather"
+            label = "table[positions]" if single else m["label"]
+            if single:
+                m["scope"] = "accelerate_indexed_slicing"
+            else:
+                m["scope"] = "accelerate_index_lookup"
+                m["second_scope"] = "accelerate_indexed_slicing"
+            if key == "fits job":
+                m["third_scope"] = "accelerate_fits_tables"
+            work = {
+                "gather": "Collect rows from a list and update the copied index.",
+                "selection": "Look up names, collect rows and update the copied index.",
+                "fits job": "Read FITS, build the index, select by name and write FITS.",
+            }[key]
+            extra = (
+                f"<p>{work} Rust copies whole records and separates the fields. "
+                f"With column-by-column gathering (records=False) this took "
+                f"{m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{m['control'][1]:.3f}, {m['control'][2]:.3f}].</p>"
+            )
+            yield item(label, f"SDSS DR7 · packed rows · {n:,} rows", m, extra, 347, method=single)
     latest = dense.load()
     for size, n in dense.SIZES.items():
         for m in dense.rows(latest, size):
@@ -299,6 +327,7 @@ def catalog_rows():
         for m in gathers.rows(gathered, size)[1:]:
             single = m["operation"] == "gather"
             m["scope"] = "accelerate_indexed_slicing"
+            m["arguments"] = "records=False"
             label = "table[positions]" if single else m["label"]
             notes = {
                 "gather": "Gather the rows and copy their index from a list of positions.",
@@ -858,7 +887,7 @@ def render():
         panel(
             "catalogs",
             "SDSS DR7 tables",
-            "The first nine show dense name lookup, selection and the full FITS job. "
+            "The first nine show packed rows, selection and the full FITS job. "
             "Earlier studies isolate gathering and search. The last twelve show table creation.",
             catalog_rows(),
         ),

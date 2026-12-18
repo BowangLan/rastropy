@@ -128,6 +128,26 @@ uv run --locked python -m rastropy --scope index-lookup --scope indexed-slicing 
 See the [lookup contract](benchmarks/development345/PROOF.md)
 and the [SDSS selection charts](benchmarks/development345/README.md).
 
+### Selecting packed rows
+
+The same slicing scope can collect rows from a packed table in Rust.
+A typical example is a FITS binary table where every field still uses
+the same record array. Rust reads whole records and separates them into
+independent columns. Astropy sets up the returned Table and its index.
+Look for `table.gather.records` in the [dispatch audit](../README.md).
+
+This route needs an ordinary unmasked Astropy Table with 2–256 unitless
+scalar columns, plain metadata and no multi-column index. The scope accepts
+an eligible list as above or a contiguous native NumPy intp vector.
+It requires at least 4,096 positions, at most 4 million, records up to
+4,096 bytes and output fields totaling at most 512 MiB. Layouts with
+padding, missing fields or detached columns use column slicing.
+Use `accelerate_indexed_slicing(records=False)` to keep list conversion
+and index acceleration while collecting columns through Astropy.
+
+[Supported domain and proof limits](benchmarks/development347/PROOF.md) ·
+[SDSS benchmarks](benchmarks/development347/README.md)
+
 ## Batch lookup by observation ID
 
 Build the index once and request many IDs together. The same code works
