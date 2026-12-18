@@ -25,7 +25,7 @@ fn axis(p: f64, n: usize) -> (usize, usize, f64, f64) {
     (i, j, a, 1.0 - a)
 }
 
-fn sample(
+fn sample<const INTERLEAVED: bool>(
     shape: [usize; 2],
     coords: &[f64],
     linear: bool,
@@ -33,9 +33,15 @@ fn sample(
     at: impl Fn(usize) -> f64,
 ) -> Vec<f64> {
     let [h, w] = shape;
-    let (ys, xs) = coords.split_at(coords.len() / 2);
-    let mut dst = Vec::with_capacity(ys.len());
-    for (&y, &x) in ys.iter().zip(xs) {
+    let n = coords.len() / 2;
+    let mut dst = Vec::with_capacity(n);
+    for k in 0..n {
+        // Reproject stacks y then x. The retained Astropy mapping stores xy pairs.
+        let (y, x) = if INTERLEAVED {
+            (coords[2 * k + 1], coords[2 * k])
+        } else {
+            (coords[k], coords[n + k])
+        };
         let (Some(y), Some(x)) = (clip(y, h), clip(x, w)) else {
             dst.push(f64::NAN);
             continue;
@@ -62,7 +68,7 @@ fn sample(
     dst
 }
 
-fn compute<const SIZE: usize>(
+fn compute<const SIZE: usize, const INTERLEAVED: bool>(
     image: &[u8],
     shape: [usize; 2],
     coords: &[f64],
@@ -94,7 +100,13 @@ fn compute<const SIZE: usize>(
         bytes.copy_from_slice(&image[i * SIZE..(i + 1) * SIZE]);
         read(bytes)
     };
-    Some(sample(shape, coords, linear, swapped && SIZE == 4, at))
+    Some(sample::<INTERLEAVED>(
+        shape,
+        coords,
+        linear,
+        swapped && SIZE == 4,
+        at,
+    ))
 }
 
 #[pyfunction]
@@ -106,32 +118,49 @@ pub(crate) fn reproject_sample<'py>(
     swapped: bool,
     linear: bool,
 ) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
-    let h = image.shape()[0];
-    let size = if single { 4 } else { 8 };
-    let w = image.shape()[1] / size;
-    let n = coords.shape()[1];
-    if !crate::short_stack_mad::short_stack_fp_supported()
-        || !image.is_c_contiguous()
-        || !coords.is_c_contiguous()
+    if !coords.is_c_contiguous()
         || coords.data().align_offset(8) != 0
-        || image.shape()[1] % size != 0
-        || !(2..=LIMIT).contains(&h)
-        || !(2..=LIMIT / h).contains(&w)
         || coords.shape()[0] != 2
-        || !(1..=LIMIT).contains(&n)
+        || !(1..=LIMIT).contains(&coords.shape()[1])
     {
         return Ok(None);
     }
-    let raw = image.try_readonly()?;
     let plane = coords.try_readonly()?;
-    let data = raw.as_slice()?;
     let xy = plane.as_slice()?;
     // Avoid changing warning behavior on invalid coordinate comparisons.
     if xy.iter().any(|x| !x.is_finite()) {
         return Ok(None);
     }
+    render::<false>(py, image, xy, single, swapped, linear)
+}
+
+// Both callers guarantee complete pairs of finite coordinates. Cache insertion
+// checks every mapping before it is copied into Rust-owned immutable storage.
+pub(crate) fn render<'py, const INTERLEAVED: bool>(
+    py: Python<'py>,
+    image: &Bound<'py, PyArray2<u8>>,
+    xy: &[f64],
+    single: bool,
+    swapped: bool,
+    linear: bool,
+) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
+    let h = image.shape()[0];
+    let size = if single { 4 } else { 8 };
+    let w = image.shape()[1] / size;
+    if !crate::short_stack_mad::short_stack_fp_supported()
+        || !image.is_c_contiguous()
+        || image.shape()[1] % size != 0
+        || !(2..=LIMIT).contains(&h)
+        || !(2..=LIMIT / h).contains(&w)
+        || !(2..=2 * LIMIT).contains(&xy.len())
+        || xy.len() % 2 != 0
+    {
+        return Ok(None);
+    }
+    let raw = image.try_readonly()?;
+    let data = raw.as_slice()?;
     let result = if single {
-        compute(data, [h, w], xy, linear, swapped, |b| {
+        compute::<4, INTERLEAVED>(data, [h, w], xy, linear, swapped, |b| {
             if swapped {
                 f32::from_be_bytes(b) as f64
             } else {
@@ -139,7 +168,7 @@ pub(crate) fn reproject_sample<'py>(
             }
         })
     } else {
-        compute(data, [h, w], xy, linear, swapped, |b| {
+        compute::<8, INTERLEAVED>(data, [h, w], xy, linear, swapped, |b| {
             if swapped {
                 f64::from_be_bytes(b)
             } else {
@@ -173,13 +202,13 @@ mod tests {
     fn reflection_and_zero_weights() {
         let a = [f64::NAN, 2.0, 3.0, 4.0];
         let x = [1.0, 1.0];
-        assert!(sample([2, 2], &x, true, false, |i| a[i])[0].is_nan());
-        assert_eq!(sample([2, 2], &x, false, false, |i| a[i])[0], 4.0);
+        assert!(sample::<false>([2, 2], &x, true, false, |i| a[i])[0].is_nan());
+        assert_eq!(sample::<false>([2, 2], &x, false, false, |i| a[i])[0], 4.0);
     }
 
     #[test]
     fn nearest_starts_at_positive_zero() {
-        let value = sample([2, 2], &[0.0, 0.0], false, false, |_| -0.0);
+        let value = sample::<false>([2, 2], &[0.0, 0.0], false, false, |_| -0.0);
         assert_eq!(value[0].to_bits(), 0);
     }
 
@@ -187,9 +216,9 @@ mod tests {
     fn rounded_intermediate() {
         let a = [1.0, 2.0, 3.0, 4.0];
         let x = [0.5, 0.125 + 2.0_f64.powi(-29)];
-        assert_eq!(sample([2, 2], &x, true, true, |i| a[i])[0], 2.125);
+        assert_eq!(sample::<false>([2, 2], &x, true, true, |i| a[i])[0], 2.125);
         assert_eq!(
-            sample([2, 2], &x, true, false, |i| a[i])[0],
+            sample::<false>([2, 2], &x, true, false, |i| a[i])[0],
             2.125 + 2.0_f64.powi(-29)
         );
     }

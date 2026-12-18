@@ -92,6 +92,8 @@ def native_cases():
     ephemerides = _native.EphemerisCache()
     precession = _native.Pnm06aCache()
     grids = _native.WcsGridCache(65536, 4)
+    grid_y, grid_x = np.indices((8, 8), dtype=np.float64)
+    assert grids.store_columns(b"regular", grid_x.ravel(), grid_y.ravel(), np.ones((64, 2)))
     precession_state = _native._pnm_capture_state()
     jd1, jd2 = np.full(256, 2461383.0), np.zeros(256)
     pv = np.zeros(256 * 48, dtype=np.uint8)
@@ -398,6 +400,10 @@ def native_cases():
         (precession.probe, [jd1, jd2]),
         (grids.lookup, [b"model", False, np.ones((64, 2))]),
         (grids.lookup_columns, [b"pair", np.ones(64), np.ones(64)]),
+        (
+            grids.sample_grid,
+            [b"regular", (8, 8), np.ones((4, 4), dtype="f8").view("u1"), (False, False, True)],
+        ),
         (grids.store_columns, [b"pair", np.ones(64), np.ones(64), np.ones((64, 2))]),
         (grids.store, [b"model", False, np.ones((64, 2)), np.ones((64, 2))]),
         (precession.store, [jd1, jd2, np.zeros(256 * 72, dtype=np.uint8)]),

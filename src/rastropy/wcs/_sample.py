@@ -6,12 +6,14 @@ from types import FunctionType
 import numpy as np
 import scipy
 from reproject import _array_utils as arrays
+from reproject.interpolation import _core as core
+from reproject.interpolation import _high_level as high
 from scipy import ndimage
 from scipy.ndimage import _interpolation
 
 from .. import _native
 from .._table_scope import _canonical
-from ._mapping import _DEFAULT_ERR, _source
+from ._mapping import _DEFAULT_ERR, _model_key, _ordinary, _ready, _source
 
 _KERNEL = getattr(_native, "reproject_sample", None)
 _CVAL = np.nan
@@ -41,6 +43,19 @@ _FUNCTIONS = tuple(
 _F64 = np.dtype("f8")
 _IMAGES = tuple(map(np.dtype, ("f4", ">f4", "f8", ">f8")))
 _KEYS = {"output", "mode", "cval", "order", "max_chunk_size"}
+_FULL_KEYS = {
+    "shape_out",
+    "array_out",
+    "return_footprint",
+    "output_footprint",
+    "order",
+    "roundtrip_coords",
+}
+_FULL = core._reproject_full
+_VALIDATE = core._validate_wcs
+_GRID = getattr(_native.WcsGridCache, "sample_grid", None)
+_REGULAR = tuple((k, getattr(np, k)) for k in ("meshgrid", "arange", "array", "empty", "isnan"))
+_GRID_CODES = tuple((f, f.__code__) for f in (_FULL, _VALIDATE) if type(f) is FunctionType)
 
 
 def _unchanged():
@@ -80,6 +95,94 @@ def admit(core):
     except (OSError, AttributeError, RuntimeError):
         return None
     return _TARGET
+
+
+def grid_admitted():
+    if (
+        _GRID is None
+        or high._reproject_full is not _FULL
+        or not _source(high, "5b191df147fc4c4741d60abd9a84b5fab53a508788432516c4b799a4eacf6107")
+    ):
+        return False
+    try:
+        sources = {}
+        for fn in (_FULL, _VALIDATE):
+            _canonical(fn, sources)
+            if fn.__globals__ is not vars(core):
+                return False
+    except (OSError, AttributeError, RuntimeError):
+        return False
+    return True
+
+
+def repeat(scope, checked, args, kw):
+    """Sample a previous full output grid using this call's detector pixels."""
+    if (
+        len(args) != 3
+        or any(type(k) is not str for k in kw)
+        or kw.keys() != _FULL_KEYS
+        or kw["roundtrip_coords"] is not True
+        or type(kw["return_footprint"]) is not bool
+        or kw["output_footprint"] is not None
+        or type(kw["order"]) is not int
+        or kw["order"] not in (0, 1)
+        or core._reproject_full is not _FULL
+        or core._validate_wcs is not _VALIDATE
+        or core.np is not np
+        or np.nan is not _CVAL
+        or any(f.__code__ is not code for f, code in _GRID_CODES)
+        or any(getattr(np, k, None) is not v for k, v in _REGULAR)
+        or getattr(_native.WcsGridCache, "sample_grid", None) is not _GRID
+        or not _unchanged()
+        or not scope._grid.ready()
+    ):
+        return None
+    image, detector, sky = args
+    shape, out = kw["shape_out"], kw["array_out"]
+    if (
+        type(shape) is not tuple
+        or len(shape) != 2
+        or any(type(s) not in (int, np.int64) or not 2 <= s <= 2**24 for s in shape)
+        or type(image) is not np.ndarray
+        or image.ndim != 2
+        or image.dtype not in _IMAGES
+        or image.dtype.metadata is not None
+        or min(image.shape) < 2
+        or image.size > 2**24
+        or not image.flags.c_contiguous
+        or not image.flags.aligned
+        or type(out) is not np.ndarray
+        or out.shape != shape
+        or out.dtype is not _F64
+        or not out.flags.writeable
+        or not out.flags.c_contiguous
+        or not out.flags.aligned
+        or not 8192 <= out.size <= 2**24
+        or image.size > 16 * out.size
+        or np.may_share_memory(image, out)
+        or not _ordinary(detector, None)
+        or not _ordinary(sky, None)
+    ):
+        return None
+    _VALIDATE(detector, sky, image.shape, shape)
+    key = _model_key(sky, detector, 1, out.size, True)
+    if key is None:
+        return None
+    values = scope._cache.sample_grid(
+        key,
+        out.shape,
+        image.view("u1"),
+        (image.itemsize == 4, not image.dtype.isnative, kw["order"] == 1),
+    )
+    if values is None:
+        return None
+    # Replay the ordinary mapping hit's lazy initialization before any output write.
+    if not _ready(detector) or not _ready(sky):
+        checked(sky, detector, np.array([0.0, 1.0]), np.zeros(2))
+    out.ravel()[:] = values
+    if kw["return_footprint"]:
+        return out, (~np.isnan(out)).astype(float)
+    return out
 
 
 def apply(args, kwargs):

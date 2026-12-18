@@ -941,3 +941,207 @@ def test_parallel_roundtrip_with_cache(four_cpus, frame):
         assert s.parallel == s.projected == s.hits == s.stores == 1
     assert s.restored and s.retained_bytes == 0
     assert helpers.pixel_to_pixel_with_roundtrip is original
+
+
+def _reprojection_state(result):
+    return [
+        (type(a), a.shape, a.dtype.str, a.strides, a.flags.num, a.base is None, a.tobytes())
+        for a in (result if isinstance(result, tuple) else (result,))
+    ]
+
+
+@pytest.mark.parametrize("frame", ["ICRS", "FK5"])
+@pytest.mark.parametrize("dtype", ["f4", ">f4", "f8", ">f8"])
+@pytest.mark.parametrize("order", [0, 1])
+@pytest.mark.parametrize("shape", [(64, 128), (263, 251)])
+def test_fused_repeat_matches_fresh_and_mutated_detectors(frame, dtype, order, shape):
+    rp = pytest.importorskip("reproject")
+    from reproject.interpolation import _high_level as high
+
+    original = high._reproject_full
+    raw = np.random.default_rng(311).normal(size=(199, 170)).astype(dtype)
+    raw[31:34, 80] = np.nan
+    raw[9, 9] = -0.0
+
+    def models():
+        return wcs("SIN", frame, 0.0009), wcs("TAN", frame)
+
+    def call(image, mode, footprint):
+        detector, sky = models()
+        initial = image.tobytes()
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            data = rp.reproject_interp(
+                (image, detector), sky, shape_out=shape, order=mode, return_footprint=footprint
+            )
+        assert image.tobytes() == initial
+        return data, (
+            _reprojection_state(data),
+            state(detector),
+            state(sky),
+            [(w.category, str(w.message)) for w in seen],
+        )
+
+    changed = raw.copy()
+    changed[19:79, 20:80] = 11.0
+    expected = [
+        call(raw, 1 - order, True)[1],
+        call(changed, order, True)[1],
+        call(raw, order, False)[1],
+    ]
+    image = raw.copy()
+    with r.accelerate_pixel_mappings(reproject=True, max_bytes=8 << 20) as ctx:
+        assert high._reproject_full is not original
+        a, one = call(image, 1 - order, True)
+        assert one == expected[0]
+        for plane in a:
+            plane.fill(94.0)
+        image[:] = changed
+        b, two = call(image, order, True)
+        assert two == expected[1]
+        assert not np.shares_memory(b[0], b[1])
+        for plane in b:
+            plane.fill(-80.0)
+        raw.flags.writeable = False
+        assert call(raw, order, False)[1] == expected[2]
+        assert (ctx.stores, ctx.hits, ctx.sampled, ctx.grid_samples) == (1, 2, 3, 2)
+    assert ctx.restored and high._reproject_full is original and ctx.retained_bytes == 0
+
+
+@pytest.mark.parametrize(
+    "problem", ["one_bit", "negative_zero", "shape", "origin", "unchecked", "evicted"]
+)
+def test_similar_pixel_list_is_not_a_grid_hit(problem):
+    rp = pytest.importorskip("reproject")
+    from reproject import _wcs_utils as helpers
+
+    a, b = wcs(), wcs("SIN")
+    image = np.random.default_rng(311).normal(size=(128, 128))
+    shape = (72, 128)
+    y, x = (v.ravel().copy() for v in np.indices(shape, dtype=float))
+    forward = {}
+    if problem == "one_bit":
+        x.view("u8")[-11] ^= 1
+    elif problem == "negative_zero":
+        y[15] = -0.0
+    elif problem == "shape":
+        shape = (128, 72)
+    elif problem == "origin":
+        y += 1
+    elif problem == "unchecked":
+        forward["roundtrip_coords"] = False
+
+    def call():
+        return _reprojection_state(rp.reproject_interp((image, b), a, shape_out=shape, **forward))
+
+    expected = call()
+    with r.accelerate_pixel_mappings(reproject=True, max_bytes=2**22, max_entries=1) as ctx:
+        helpers.pixel_to_pixel_with_roundtrip(a, b, x, y)
+        if problem == "evicted":
+            helpers.pixel_to_pixel_with_roundtrip(a, b, x + 1, y)
+        assert call() == expected
+        assert ctx.hits == ctx.grid_samples == 0
+        assert call() == expected and ctx.hits == 1
+        assert ctx.grid_samples == int(problem != "unchecked")
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "infinity",
+        "nan",
+        "transposed",
+        "workspace",
+        "order",
+        "readonly",
+        "mutation",
+        "alias",
+        "mask",
+        "patched",
+        "thread",
+        "disabled",
+        "numpy",
+    ],
+)
+def test_sampling_fallback_and_buffer_state(case, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import nullcontext
+
+    rp = pytest.importorskip("reproject")
+    from reproject.interpolation import _core, _high_level
+
+    original = _high_level._reproject_full
+
+    def trip(enabled):
+        sky, detector = wcs(), wcs("SIN")
+        image = np.random.default_rng(77).normal(size=(112, 128))
+        shape = image.shape
+        dest = np.full(shape, -1.0)
+        coverage = np.zeros(shape)
+        kw = dict(shape_out=shape, order=1)
+
+        def op():
+            return rp.reproject_interp((image, detector), sky, **kw)
+
+        with (
+            r.accelerate_pixel_mappings(reproject=True, max_bytes=2**22)
+            if enabled
+            else nullcontext()
+        ) as scope:
+            op()
+            if case == "infinity":
+                image[10, 10] = np.inf
+            if case == "nan":
+                image[1, 1], image[0, 1] = np.nan, -np.nan
+            if case == "transposed":
+                image = image.T
+            if case == "workspace":
+                kw["output_footprint"] = coverage
+            if case == "order":
+                kw["order"] = 3
+            if case == "readonly":
+                dest.flags.writeable = False
+                kw["output_array"] = dest
+            if case == "mutation":
+                detector.wcs.crpix[0] += 1.75
+            if case == "alias":
+                kw["output_array"] = image
+            if case == "mask":
+                kw["output_array"] = np.ma.array(dest)
+            with warnings.catch_warnings(record=True) as seen, monkeypatch.context() as mp:
+                warnings.simplefilter("always")
+                if case == "patched":
+                    old = _core._validate_wcs
+                    mp.setattr(_core, "_validate_wcs", lambda *a: old(*a))
+                try:
+                    if case == "thread":
+                        with ThreadPoolExecutor(1) as pool:
+                            result = pool.submit(op).result()
+                    elif case == "disabled":
+                        with r.use_backend("astropy"):
+                            result = op()
+                    elif case == "numpy":
+                        with np.errstate(invalid="raise"):
+                            result = op()
+                    else:
+                        result = op()
+                except Exception as exc:
+                    outcome = type(exc), str(exc)
+                else:
+                    outcome = (
+                        _reprojection_state(result),
+                        result[0] is image,
+                        result[1] is coverage,
+                    )
+                if enabled:
+                    assert scope.grid_samples == 0
+        assert _high_level._reproject_full is original
+        return (
+            outcome,
+            [(v.category, str(v.message)) for v in seen],
+            image.tobytes(),
+            dest.tobytes(),
+            coverage.tobytes(),
+        )
+
+    assert trip(False) == trip(True)

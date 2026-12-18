@@ -222,11 +222,14 @@ def _ordinary(w, local):
 
 
 def _key(a, b, x, y, checked, *, local=None):
+    if not _plane(x) or not _plane(y) or x.shape != y.shape:
+        return None
+    return _model_key(a, b, x.ndim, x.shape[0], checked, local=local)
+
+
+def _model_key(a, b, ndim, length, checked, *, local=None):
     if (
-        not _plane(x)
-        or not _plane(y)
-        or x.shape != y.shape
-        or not _bindings_ok()
+        not _bindings_ok()
         or not _ordinary(a, local)
         or not _ordinary(b, local)
         or a.wcs.radesys != b.wcs.radesys
@@ -241,8 +244,8 @@ def _key(a, b, x, y, checked, *, local=None):
     if second is None or not _frame(a) or not _frame(b):
         return None
     return (
-        bytes([checked, x.ndim])
-        + x.shape[0].to_bytes(4, "little")
+        bytes([checked, ndim])
+        + length.to_bytes(4, "little")
         + len(first).to_bytes(4, "little")
         + first
         + second
@@ -295,8 +298,10 @@ class MappingScope:
             raise TypeError("interpolate must be a bool")
         self._interpolate = project and reproject and interpolate
         self.sampled = self.sample_fallbacks = 0
+        self.grid_samples = 0
         if type(max_bytes) is not int or not 0 <= max_bytes <= 2**30:
             raise ValueError("max_bytes must be an integer from 0 through 2**30")
+        self._can_reuse = max_bytes != 0
         if type(max_entries) is not int or not 1 <= max_entries <= 256:
             raise ValueError("max_entries must be an integer from 1 through 256")
         if workers is not None and (type(workers) is not int or not 1 <= workers <= 8):
@@ -430,9 +435,19 @@ class MappingScope:
             original = _sample.admit(core)
             if original is not None:
                 slots.append((core, "map_coordinates", self._sampler(original, _sample), original))
+                if self._can_reuse and _sample.grid_admitted():
+                    full = core._reproject_full
+                    slots.append(
+                        (
+                            _sample.high,
+                            "_reproject_full",
+                            self._sampler(full, _sample, checked),
+                            full,
+                        )
+                    )
         return slots
 
-    def _sampler(self, original, sampler):
+    def _sampler(self, original, sampler, checked=None):
         @wraps(original)
         def sample(*args, **kwargs):
             if (
@@ -441,18 +456,31 @@ class MappingScope:
                 or self._busy
                 or threading.current_thread() is not threading.main_thread()
                 or not acceleration_enabled()
+                or (checked is not None and not self.stores)
             ):
                 return original(*args, **kwargs)
             self._busy = True
             try:
                 if all(vars(m).get(k) is f for m, k, f, _ in self._slots):
-                    result = sampler.apply(args, kwargs)
+                    if checked is None:
+                        result = sampler.apply(args, kwargs)
+                    else:
+                        result = sampler.repeat(self, checked, args, kwargs)
                     if result is not None:
+                        if checked is not None:
+                            self.hits += 1
+                            self.grid_samples += 1
+                            record_dispatch(
+                                "reproject.pixel_to_pixel_with_roundtrip",
+                                "rust",
+                                "repeated mapping",
+                            )
                         self.sampled += 1
                         kind = "bilinear" if kwargs["order"] else "nearest"
                         record_dispatch("reproject.map_coordinates", "rust", kind)
                         return result
-                self.sample_fallbacks += 1
+                if checked is None:
+                    self.sample_fallbacks += 1
             finally:
                 self._busy = False
             return original(*args, **kwargs)

@@ -1,5 +1,7 @@
 //! Scope-local reuse of exact WCSLIB results. Keys and values own all bytes.
-use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
+use numpy::{
+    PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use std::collections::VecDeque;
@@ -8,6 +10,7 @@ use std::mem::size_of;
 struct Entry {
     model: Box<[u8]>,
     columns: bool,
+    grid: Option<[usize; 2]>,
     offset: bool,
     input: Box<[f64]>,
     output: Box<[f64]>,
@@ -45,6 +48,26 @@ fn same(a: &[f64], b: &[f64]) -> bool {
             .zip(b)
             .fold(0u64, |diff, (x, y)| diff | (x.to_bits() ^ y.to_bits()))
             == 0
+}
+
+// Recognize exactly the zero-based, C-flattened meshgrid in Reproject.
+// A cache entry can originate with an arbitrary user-supplied pixel list.
+// Never infer a grid from shape, endpoints, or a sample of its contents.
+fn regular_grid(x: &[f64], y: &[f64]) -> Option<[usize; 2]> {
+    if x.len() != y.len() || x.first()?.to_bits() != 0 || y[0].to_bits() != 0 {
+        return None;
+    }
+    let width = y.iter().position(|v| v.to_bits() != 0)?;
+    if width < 2 || x.len() % width != 0 {
+        return None;
+    }
+    let mut diff = 0;
+    for (j, (xs, ys)) in x.chunks_exact(width).zip(y.chunks_exact(width)).enumerate() {
+        for (i, (&u, &v)) in xs.iter().zip(ys).enumerate() {
+            diff |= (u.to_bits() ^ (i as f64).to_bits()) | (v.to_bits() ^ (j as f64).to_bits());
+        }
+    }
+    (diff == 0).then_some([x.len() / width, width])
 }
 
 fn reusable(v: &[f64], offset: bool) -> bool {
@@ -125,6 +148,7 @@ impl WcsGridCache {
         self.entries.push_front(Entry {
             model: key.into(),
             columns: false,
+            grid: None,
             offset,
             input: input.into(),
             output: output.into(),
@@ -161,6 +185,7 @@ impl WcsGridCache {
         self.entries.push_front(Entry {
             model: key.into(),
             columns: true,
+            grid: regular_grid(x, y),
             offset: false,
             input: [x, y].concat().into_boxed_slice(),
             output: output.into(),
@@ -247,6 +272,31 @@ impl WcsGridCache {
         Ok(self.insert_columns(key, column(&x)?, column(&y)?, matrix(&result)?))
     }
 
+    /// Use the saved coordinates in place. No detector image or result is retained.
+    fn sample_grid<'py>(
+        &mut self,
+        py: Python<'py>,
+        key: &[u8],
+        shape: [usize; 2],
+        image: &Bound<'py, PyArray2<u8>>,
+        options: [bool; 3],
+    ) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
+        let Some(pos) = self
+            .entries
+            .iter()
+            .position(|e| e.grid == Some(shape) && e.model.as_ref() == key)
+        else {
+            return Ok(None);
+        };
+        let [single, swapped, linear] = options;
+        let xy = &self.entries[pos].output;
+        let result = crate::wcs_sample::render::<true>(py, image, xy, single, swapped, linear)?;
+        if result.is_some() {
+            self.promote(pos);
+        }
+        Ok(result)
+    }
+
     fn stats(&self) -> (usize, usize, usize) {
         (self.entries.len(), self.used, self.evicted)
     }
@@ -260,6 +310,24 @@ impl WcsGridCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_exact_row_major_grids_are_reusable() {
+        for (rows, cols) in [(2, 2), (3, 7), (67, 83)] {
+            let mut x: Vec<_> = (0..rows * cols).map(|i| (i % cols) as f64).collect();
+            let mut y: Vec<_> = (0..rows * cols).map(|i| (i / cols) as f64).collect();
+            assert_eq!(regular_grid(&x, &y), Some([rows, cols]));
+            assert_eq!(regular_grid(&y, &x), None);
+            for i in 0..x.len() {
+                x[i] = f64::from_bits(x[i].to_bits() ^ 1);
+                assert_eq!(regular_grid(&x, &y), None);
+                x[i] = (i % cols) as f64;
+                y[i] = -y[i];
+                assert_eq!(regular_grid(&x, &y), None);
+                y[i] = -y[i];
+            }
+        }
+    }
 
     #[test]
     fn coordinate_columns_are_exact_owned_and_distinct_from_matrix_calls() {
