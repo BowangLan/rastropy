@@ -1,0 +1,46 @@
+name: Solar fits with shared input allocations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/continuum-shared.yml']
+permissions:
+  contents: read
+jobs:
+  solar:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [medium, large, super]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Time paired spectral fits on one logical CPU
+        run: |
+          study=docs/benchmarks/development316
+          sed 's|"$study/run.py"|"$study/shared.py"|' "$study/measure.sh" > "$RUNNER_TEMP/launch.sh"
+          grep -F '"$study/shared.py"' "$RUNNER_TEMP/launch.sh"
+          bash "$RUNNER_TEMP/launch.sh" "${{ matrix.tier }}" "$RUNNER_TEMP/continuum"
+      - name: Record SHA-256 and compressed measurement bytes
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/continuum/measurements.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("SHARED_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("SHARED_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuum-shared-${{ matrix.tier }}
+          path: ${{ runner.temp }}/continuum/measurements.json
