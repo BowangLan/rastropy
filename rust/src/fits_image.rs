@@ -197,7 +197,7 @@ pub fn fits_image_sum(
 // The returned tag is present only when standard keyword normalization is
 // identity and Astropy's record-valued-keyword predicate must fail. All
 // ambiguous cards retain the original parser.
-fn standard(image: &str) -> Option<&str> {
+pub(super) fn standard(image: &str) -> Option<&str> {
     let raw = &image[..8];
     let name = raw.trim_end_matches(' ');
     if matches!(name, "" | "COMMENT" | "HISTORY" | "END" | "CONTINUE") {

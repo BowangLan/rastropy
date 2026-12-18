@@ -35,6 +35,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_ecsv",
     "accelerate_fits",
     "accelerate_fits_bits",
+    "accelerate_fits_cards",
     "accelerate_fits_columns",
     "accelerate_fits_text",
     "accelerate_flat_models",
@@ -274,6 +275,13 @@ def accelerate_fits():
     with existing Astropy HDU classes, functions and CCDData readers.
     """
     from ._fits_image import scope
+
+    return scope()
+
+
+def accelerate_fits_cards():
+    """Accelerate scalar Card indexing and unpacking in Astropy FITS tables."""
+    from ._fits_fields import scope
 
     return scope()
 
