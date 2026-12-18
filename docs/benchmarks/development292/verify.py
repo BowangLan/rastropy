@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from run import HERE, ORDERS, ROLES, ROOT, sha, sources
+from run import HERE, ORDERS, ROLES, sha, sources
 
 FIRST_REVISION = "58446a60206f8f04ab58ac4532242442a4af3288"
 FIRST_RUN = "49919372032"
@@ -14,6 +14,8 @@ FIRST_TRIALS = "49921572873"
 REVISION = "faf0fbbb1fb3a4ceb55d6fd20f3c041a046992d9"
 RUN = "49923570284"
 TRIALS = "49923569988"
+# Observer at FIRST_REVISION and REVISION, before the test cleanup changed.
+OBSERVER = "97f217526565deb0de72d7a279bfe60ba70d5bff6050e9345eda60146d5f086e"
 FITS = [86.11856659141594, 8.19809348750123]
 OP = "gammapy.ParameterSensitivityEstimator.ts_asimov"
 CALLS = {OP + "|rust|normalization": 4518, OP + "|gammapy|reference": 82}
@@ -135,7 +137,7 @@ def validate(doc, slot):
 def check_trials(record, first, local=False):
     need(
         record["sources"] == release_sources(first)
-        and record["observer"] == sha(ROOT / "tests/test_gammapy_sensitivity.py")
+        and record["observer"] == OBSERVER
         and record["qualification"] == sha(HERE / "qualify.py"),
         "trial source",
     )

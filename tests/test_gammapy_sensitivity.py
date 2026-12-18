@@ -194,7 +194,7 @@ def test_unsupported_plans(reason):
     assert a._prepare(d, e.parameter) is None
 
 
-def test_scope_preserves_errors_and_restores_bindings(monkeypatch):
+def test_scope_preserves_errors_and_restores_bindings():
     e, d = example()
     old = (a.Estimator.parameter_matching_significance, a.Selection.ts_asimov)
 
@@ -212,9 +212,16 @@ def test_scope_preserves_errors_and_restores_bindings(monkeypatch):
                 assert pool.submit(a._ACTIVE.get).result() is None
             raise RuntimeError("abort")
     assert old == (a.Estimator.parameter_matching_significance, a.Selection.ts_asimov)
-    with r.accelerate_gammapy_sensitivity():
-        monkeypatch.setattr(a.Selection, "ts_asimov", None)
-    assert a.Selection.ts_asimov is None
+    # Patching inside the scope would make pytest restore the temporary
+    # wrapper at teardown. Restore the pre-scope method after checking drift.
+    try:
+        with r.accelerate_gammapy_sensitivity():
+            a.Selection.ts_asimov = None
+        assert a.Selection.ts_asimov is None
+        assert a.Estimator.parameter_matching_significance is old[0]
+    finally:
+        a.Selection.ts_asimov = old[1]
+    assert a.Selection.ts_asimov is a._TS
 
 
 def test_modified_statistic_and_nonzero_null_are_delegated(monkeypatch):
