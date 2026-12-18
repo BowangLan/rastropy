@@ -1,4 +1,4 @@
-"""Normalization-only WStat trials in private, synchronous Gammapy solvers."""
+"""WStat trials in private, synchronous Gammapy solvers."""
 
 import hashlib
 import sys
@@ -59,18 +59,8 @@ def _profile():
         return False
 
 
-class _Trial:
-    """One response template for one dataset during a single fit method."""
-
-    def __init__(self, model, ev, columns, mask):
-        self.ev = ev
-        self.p = model.spectral_model.norm
-        self.template = ev._computation_cache
-        self.previous = ev._cached_parameter_values_previous
-        self.anchor = self.previous[0]
-        self.current = ev._cached_parameter_values
-        self.prediction = ev._compute_npred
-        self.private = False
+class _Statistic:
+    def __init__(self, columns, mask):
         self.columns = columns
         _, on, off, _ = columns
         self.on = np.where(on == 0, 0.0, -on)
@@ -82,6 +72,21 @@ class _Trial:
         prediction, first, source, background = result
         terms = first + self.on * np.log(source) + self.off * np.log(background)
         return prediction, np.sum((2.0 * terms + self.gof)[self.mask])
+
+
+class _Trial(_Statistic):
+    """One response template for one dataset during a single fit method."""
+
+    def __init__(self, model, ev, columns, mask):
+        self.ev = ev
+        self.p = model.spectral_model.norm
+        self.template = ev._computation_cache
+        self.previous = ev._cached_parameter_values_previous
+        self.anchor = self.previous[0]
+        self.current = ev._cached_parameter_values
+        self.prediction = ev._compute_npred
+        self.private = False
+        super().__init__(columns, mask)
 
     def run(self):
         ev = self.ev
@@ -252,7 +257,9 @@ def _admit(name, args, kwargs):
 
 
 @contextmanager
-def scope(*, flux_points=False):
+def scope(*, flux_points=False, joint=False):
+    if type(joint) is not bool:
+        raise TypeError("joint must be a bool")
     if type(flux_points) is not bool:
         raise TypeError("flux_points must be a bool")
     if (
@@ -314,6 +321,8 @@ def scope(*, flux_points=False):
         ):
             return _SUM.__func__(*args, **kwargs)
         d = args[1]
+        if joint and type(plans) is response.Observations:
+            return plans.total(d, _SUM.__func__)
         plan = plans[id(d)]
         if plan is not None:
             result = plan.run()
@@ -330,16 +339,29 @@ def scope(*, flux_points=False):
 
     wrappers = {k: protect(k, v) for k, v in _ORIGINAL.items()}
     originals = _ORIGINAL.copy()
-    if flux_points:
+    if flux_points or joint:
         from . import _gammapy_flux as flux
 
+        if joint:
+            from . import _gammapy_joint as response
         if flux.available():
+            allow_joint = joint and response.available()
 
             @wraps(_RUN)
             def run(*args, **kwargs):
                 if active() and _TRIALS.get() is None:
-                    with flux.trials(active, args, kwargs):
-                        return _RUN(*args, **kwargs)
+                    if allow_joint:
+                        plans = response.admit(args, kwargs)
+                        if plans is not None:
+                            token = _TRIALS.set(plans)
+                            try:
+                                return _RUN(*args, **kwargs)
+                            finally:
+                                plans.clear()
+                                _TRIALS.reset(token)
+                    if flux_points:
+                        with flux.trials(active, args, kwargs):
+                            return _RUN(*args, **kwargs)
                 return _RUN(*args, **kwargs)
 
             originals["run"] = _RUN

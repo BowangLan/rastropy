@@ -596,17 +596,19 @@ def accelerate_gammapy_covariance(*, shared_model=False):
     return scope(shared_model=shared_model)
 
 
-def accelerate_gammapy_fits(*, flux_points=False):
+def accelerate_gammapy_fits(*, flux_points=False, joint=False):
     """Accelerate WStat trials in synchronous Gammapy 2.2 spectrum fits.
 
     Use on the main thread with exclusive access to the fitted datasets
     and no callbacks. The response and ON/OFF maps must stay fixed.
     For a single fixed flux-point dataset use flux_points=True to reuse
     reference fluxes during Fit.run. Keep its data and reference model fixed.
+    With joint=True, Fit.run can integrate one spectrum for several ON/OFF
+    datasets on identical energy grids. Keep masks and exposures fixed.
     """
     from ._gammapy_fits import scope
 
-    return scope(flux_points=flux_points)
+    return scope(flux_points=flux_points, joint=joint)
 
 
 def accelerate_gammapy_sensitivity(*, batch=False):

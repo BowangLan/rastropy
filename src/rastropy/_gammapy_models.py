@@ -13,6 +13,7 @@ from gammapy.modeling.models import ScaleSpectralModel, SkyModel
 from gammapy.modeling.models.core import DatasetModels
 
 from . import _gammapy_covariance as blocks
+from . import _gammapy_fits as fits
 from . import _gammapy_sensitivity as sensitivity
 from ._config import record_dispatch
 
@@ -147,6 +148,12 @@ def scope(active):
             and vars(Parameters).get("from_stack") is _STACK
             and all(getattr(obj, name, None) is f for obj, name, f in _BINDINGS)
         ):
+            lookup = getattr(fits._TRIALS.get(), "lookup", None)
+            if lookup is not None:
+                result = lookup(ds)
+                if result is not None:
+                    record_dispatch(_OP, "rust", "joint spectrum")
+                    return result
             result = _lookup(ds)
             if result is not None:
                 record_dispatch(_OP, "rust", "shared variance")
