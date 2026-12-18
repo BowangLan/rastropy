@@ -53,6 +53,17 @@ jobs:
           uv run --locked --no-sync python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B -m scripts.position_charts --check
+      - name: Verify grouped extrema, survey clocks and brightness range charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development329
+          export PYTHONPATH="$PWD/src:$PWD"
+          uv run --locked --no-sync ruff check "$study"/*.py scripts/range_charts.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B -m scripts.range_charts --check
+          uv run --locked --no-sync python -B "$study/prove.py"
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/invariant.py"
       - name: Verify ZTF and Kepler scatter, archive observations and charts
         if: matrix.python == '3.12'
         run: |

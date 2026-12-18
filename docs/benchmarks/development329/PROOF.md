@@ -51,6 +51,17 @@ the original order preserve this argument. This proof covers the pure
 operation under these premises. It assumes the relevant NumPy subclass
 reduction implements the stated semantics.
 
+[The Z3 model](invariant.py) checks the singleton case and inductive
+step for minimum and maximum over both IEEE binary formats. For an
+arbitrary previously seen finite sample, the incumbent bounds that
+sample and agrees bit for bit on a tie. The solver proves both conditions
+still hold for that sample and for the new observation after any accepted
+step. It also checks the candidate is an input word and the distinct
+equal words are opposite zero signs. All ten queries had satisfiable
+premises and unsatisfiable negations. This is a proof about the model.
+The correspondence between the compiled fold and the model, the NaN
+classification and NumPy semantics remain separate obligations.
+
 ## What still needs observation
 
 The tests compare actual stock and scoped outputs, including bytes,
@@ -72,3 +83,18 @@ independently check all source IDs, extrema and ranges with a vectorized
 offset calculation. These are empirical checks. They do not prove
 all Python-level behavior, warning source locations, all combinations
 of metadata and dtypes, resource failures, every CPU, or other releases.
+
+
+## Checks on the measured implementation
+
+The release sweep passed 390,592 nonempty extrema at each precision.
+An independent check read the ZTF lists by Parquet row group and
+compared each width with NumPy reductions on rectangular arrays. See
+[the check](check_sources.py) and [its exact digests](audit.json).
+The scoped path reported a Rust call for both extrema at every size.
+
+Astropy's 52 original table grouping tests passed in both fresh
+interpreters, with identical ordered setup, call and teardown outcomes.
+Those small fixtures exercised fallback in the scope. The 196 grouped
+scatter and extrema tests include explicit Rust dispatch assertions.
+The latter also passed after rebuilding from a public checkout.

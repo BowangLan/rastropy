@@ -23,12 +23,16 @@ Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
 [SDSS bootstrap estimates](benchmarks/development319/README.md),
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
+[ZTF brightness ranges](benchmarks/development329/README.md),
 [CCD arithmetic](benchmarks/development328/README.md),
 [cosmic-ray cleaning](benchmarks/development326/README.md) and
 [ZTF positions and SDSS quasar names](benchmarks/development324/README.md). Search all tabs
 by name, even inside collapsed examples. For example,
 `TESS WCS` finds both the header constructor and the file job. Press
-Escape in the search box to return to the previous tab. Expand a row with
+Escape in the search box to return to the previous tab. Search for
+`ZTF range` to compare both callbacks and the file job across three sizes.
+The [brightness range chart](benchmarks/development329/compare.html)
+also works as a standalone HTML download. Expand a row with
 Enter or Space to see the matching code or measurement details.
 The page is self-contained. The report links go to GitHub.
 Run `uv run --locked python -m scripts.compare_benchmarks` to regenerate
@@ -62,6 +66,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
+| `grouped.groups.aggregate(np.nanmin)` or `np.nanmax` | [`accelerate_tables(aggregate=True)`](benchmarks/development329/README.md) | Select the brightest or faintest magnitude per source, skipping rejected visits |
 | `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development328/README.md) | Compute pixels and propagate independent standard deviations |
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |

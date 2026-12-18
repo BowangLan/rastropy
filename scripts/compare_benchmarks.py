@@ -20,6 +20,8 @@ from scripts.ccd_charts import OPERATIONS, arithmetic_rows
 from scripts.ccd_charts import rows as ccd_measurements
 from scripts.position_charts import CALL, STAGES, sdss_row
 from scripts.position_charts import rows as position_measurements
+from scripts.range_charts import CALLS as RANGE_CALLS
+from scripts.range_charts import rows as range_rows
 from scripts.scatter_charts import rows as scatter_measurements
 from scripts.workflow_charts import elapsed, projects
 
@@ -80,6 +82,7 @@ def quick_compare():
     """Show paired clocks for a method and a related job on separate scales."""
     groups = []
     for program, case, key, m, full in surveys():
+        full["label"] = "File to file · " + full["label"]
         groups.append(
             dict(
                 name=program,
@@ -88,8 +91,43 @@ def quick_compare():
                 rows=[m, full],
             )
         )
+    return comparison_page(groups, "The two tasks were timed separately.")
+
+
+def comparison_page(groups, footnote):
     payload = json.dumps(groups, ensure_ascii=False, allow_nan=False).replace("<", r"\u003c")
-    return TEMPLATE.with_name("quick_compare.html").read_text().replace("RECORDS", payload)
+    template = TEMPLATE.with_name("quick_compare.html").read_text()
+    return template.replace("FOOTNOTE", escape(footnote)).replace("RECORDS", payload)
+
+
+def range_compare():
+    groups = []
+    tasks = {
+        "minimum": "Brightest visit · np.nanmin",
+        "maximum": "Faintest visit · np.nanmax",
+        "total": "Parquet to ECSV",
+    }
+    for size in zip(*(range_rows(task) for task in tasks), strict=True):
+        sources, visits, _ = size[0]
+        rows = []
+        for label, (n, count, m) in zip(tasks.values(), size, strict=True):
+            if (n, count) != (sources, visits):
+                raise ValueError("Inconsistent ZTF sizes")
+            rows.append(dict(label=label, input=f"ZTF DR24 · {sources}", **m))
+        groups.append(
+            dict(
+                name=visits,
+                rows=rows,
+                code=(
+                    "with rastropy.accelerate_tables(aggregate=True):\n"
+                    "    bright = grouped.groups.aggregate(np.nanmin)\n"
+                    "    faint = grouped.groups.aggregate(np.nanmax)"
+                ),
+                note="Astropy uses the same two calls without the scope. The full job also reads, "
+                "filters and groups the visits and writes sources spanning at least 0.5 mag.",
+            )
+        )
+    return comparison_page(groups, "Both calls are included in the file job.")
 
 
 def item(name, detail, m, extra, study, *, method=False):
@@ -202,6 +240,28 @@ def scatter_rows():
                 )
             control = "Original / repeat {:.3f}× [{:.3f}, {:.3f}].".format(*m["control"])
             yield item(name, detail, m, f"<p>{note} {control}</p>", 321, method=section != "total")
+
+    for task in (*RANGE_CALLS, "total"):
+        for sources, visits, m in range_rows(task):
+            name = "ZTF range · " + RANGE_CALLS.get(task, "Parquet to ECSV")
+            if task == "total":
+                note = (
+                    "Read and filter visits, group, measure both extrema with np.nanmin and "
+                    "np.nanmax and write sources with a range of at least 0.5 mag to ECSV."
+                )
+            else:
+                end = "brightest" if task == "minimum" else "faintest"
+                note = f"Find the {end} visit per source on a grouped table. Skip missing values."
+            lo, hi = m["repeat_interval"]
+            control = f"Astropy / repeat {m['control']:.3f}× [{lo:.3f}, {hi:.3f}]."
+            yield item(
+                name,
+                f"{sources} · {visits}",
+                m,
+                f"<p>{note} {control}</p>",
+                329,
+                method=task != "total",
+            )
 
 
 def position_rows():
@@ -340,7 +400,7 @@ def render():
         panel(
             "scatter",
             "Light curves",
-            "Compare the ZTF reduction with the file job, then Kepler binning on two hosts.",
+            "Compare ZTF scatter, Kepler binning and ZTF brightness ranges. File jobs include I/O.",
             scatter_rows(),
         ),
         panel(
@@ -375,6 +435,7 @@ def main():
     for path, data in (
         (OUTPUT, render()),
         (OUTPUT.with_name("quick-compare.html"), quick_compare()),
+        (OUTPUT.parent / "benchmarks/development329/compare.html", range_compare()),
     ):
         if check:
             if path.read_bytes() != data.encode():

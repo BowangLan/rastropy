@@ -39,8 +39,8 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 72
-    assert page.count('<strong data-saved="') == 72 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 81
+    assert page.count('<strong data-saved="') == 81 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 8
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
@@ -48,7 +48,7 @@ def test_portable_comparisons():
         ("files", 4),
         ("projects", 10),
         ("bootstrap", 12),
-        ("scatter", 10),
+        ("scatter", 19),
         ("positions", 7),
         ("arithmetic", 13),
         ("ccd", 10),
@@ -57,11 +57,13 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 43
+    assert len(examples) == 49
     assert sum("ccdproc.cosmicray_lacosmic(" in call for call in examples) == 6
     assert sum("fused_lacosmic=True" in call for call in examples) == 3
     assert sum("accelerate_angle_parsing()" in call for call in examples) == 3
-    assert sum("accelerate_tables(aggregate=True)" in call for call in examples) == 3
+    assert sum("accelerate_tables(aggregate=True)" in call for call in examples) == 9
+    for name in ("nanmin", "nanmax"):
+        assert sum(f"groups.aggregate(np.{name})" in call for call in examples) == 3
     assert sum("aggregate_downsample(" in call for call in examples) == 4
     assert sum("stats.bootstrap(" in call for call in examples) == 9
     for example in examples:
@@ -71,9 +73,10 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 72
+    assert len(reports) == 81
     assert page.count("The previous Rastropy build took") == 6
     assert page.count("73,277 at |b| ≥ 45°") == 1
+    assert reports.count(f"{REPORTS}/development329/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development324/REPORT.md") == 7
     assert reports.count(f"{REPORTS}/development325/REPORT.md") == 6
     assert reports.count(f"{REPORTS}/development328/REPORT.md") == 14
@@ -310,3 +313,47 @@ def test_survey_axis_uses_paired_ratios(mobile):
     pairs[0][-1]["ratio"] = 1001
     with pytest.raises(ValueError, match="axis"):
         overview(pairs, mobile)
+
+
+def test_ztf_range_separates_clocks_and_withholds_noisy_comparisons(monkeypatch):
+    from scripts import range_charts
+
+    raw = range_charts.read("medium")
+    monkeypatch.setattr(range_charts, "read", lambda _: raw)
+    samples = raw["records"][1:]
+    for row in samples:
+        for role, ns in [("stock", 800), ("current", 100), ("control", 800)]:
+            row["arms"][role]["ns"]["maximum"][0] = ns
+        row["arms"]["control"]["ns"]["minimum"][0] = 10
+    minimum = range_charts.measurement("medium", "minimum")
+    maximum = range_charts.measurement("medium", "maximum")
+    assert minimum["ratio"] is None and minimum["note"] == "Noisy repeat"
+    assert maximum["ratio"] == maximum["low"] == maximum["high"] == 8
+    assert maximum["call"] == "grouped.groups.aggregate(np.nanmax)"
+    samples[-1]["arms"]["stock"]["ns"]["total"][0] = 0
+    with pytest.raises(ValueError, match="Invalid timing"):
+        range_charts.measurement("medium", "total")
+    raw["records"].pop()
+    with pytest.raises(ValueError, match="Incomplete"):
+        range_charts.measurement("medium", "minimum")
+
+
+def test_range_panel_pairs_tasks_for_the_same_sources():
+    from scripts.compare_benchmarks import range_compare
+
+    page = range_compare()
+    assert page == (OUTPUT.parent / "benchmarks/development329/compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    groups = json.loads(page.split("const inputs=", 1)[1].split(";\n", 1)[0])
+    assert [g["name"] for g in groups] == [
+        "331,689 visits",
+        "2,014,776 visits",
+        "15,944,659 visits",
+    ]
+    for group in groups:
+        compile(group["code"], "<ZTF>", "exec")
+        lo, hi, total = group["rows"]
+        assert lo["input"] == hi["input"] == total["input"]
+        assert lo["call"] in group["code"] and hi["call"] in group["code"]
+        assert all(total[k] > lo[k] + hi[k] for k in ("stock", "scoped"))
+        assert all(row["stable"] == (row["ratio"] is not None) for row in group["rows"])

@@ -793,7 +793,7 @@ with rastropy.accelerate_bootstrap():
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="scatter">
-<p class="hint">Compare the ZTF reduction with the file job, then Kepler binning on two hosts.</p>
+<p class="hint">Compare ZTF scatter, Kepler binning and ZTF brightness ranges. File jobs include I/O.</p>
 <div class="cols"><span>Light curves</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
 <details>
@@ -998,6 +998,189 @@ with rastropy.accelerate_downsampling():
     accelerated = aggregate_downsample(series, time_bin_size=6*u.hour, aggregate_func=np.nanstd)</code></pre>
 <small>Speedup withheld because the two original runs disagreed ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development321/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmin</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.73862%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>176.662 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.071 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.3%">57.53×</strong><small><span data-saved="98.2% to 98.3%">56.30–58.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the brightest visit per source on a grouped table. Skip missing values. Astropy / repeat 1.002× [0.988, 1.015].</p><pre><code>original = grouped.groups.aggregate(np.nanmin)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmin)</code></pre>
+<small>Paired speedup 57.530× · 95% interval [56.295, 58.284] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmin</b><small class="scope">accelerate_tables(aggregate=True)</small><small>28,089 sources · 2,014,776 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.49879%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>791.384 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>11.861 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.5%">66.22×</strong><small><span data-saved="98.5% to 98.5%">65.56–67.33×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the brightest visit per source on a grouped table. Skip missing values. Astropy / repeat 0.997× [0.979, 1.008].</p><pre><code>original = grouped.groups.aggregate(np.nanmin)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmin)</code></pre>
+<small>Paired speedup 66.225× · 95% interval [65.563, 67.330] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmin</b><small class="scope">accelerate_tables(aggregate=True)</small><small>195,600 sources · 15,944,659 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.13142%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,894.578 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>66.693 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">87.35×</strong><small><span data-saved="98.8% to 98.9%">84.42–89.38×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the brightest visit per source on a grouped table. Skip missing values. Astropy / repeat 1.001× [0.999, 1.021].</p><pre><code>original = grouped.groups.aggregate(np.nanmin)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmin)</code></pre>
+<small>Paired speedup 87.350× · 95% interval [84.425, 89.379] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmax</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.37121%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>174.701 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.396 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.6%">72.84×</strong><small><span data-saved="98.6% to 98.6%">71.98–73.79×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the faintest visit per source on a grouped table. Skip missing values. Astropy / repeat 0.996× [0.986, 1.002].</p><pre><code>original = grouped.groups.aggregate(np.nanmax)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmax)</code></pre>
+<small>Paired speedup 72.839× · 95% interval [71.982, 73.787] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmax</b><small class="scope">accelerate_tables(aggregate=True)</small><small>28,089 sources · 2,014,776 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.14192%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>793.778 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.064 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">87.95×</strong><small><span data-saved="98.8% to 98.9%">85.04–89.82×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the faintest visit per source on a grouped table. Skip missing values. Astropy / repeat 1.002× [0.987, 1.008].</p><pre><code>original = grouped.groups.aggregate(np.nanmax)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmax)</code></pre>
+<small>Paired speedup 87.948× · 95% interval [85.041, 89.817] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · np.nanmax</b><small class="scope">accelerate_tables(aggregate=True)</small><small>195,600 sources · 15,944,659 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.14192%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,910.309 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>67.491 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.9%">87.43×</strong><small><span data-saved="98.8% to 98.9%">83.64–88.70×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Find the faintest visit per source on a grouped table. Skip missing values. Astropy / repeat 1.000× [0.963, 1.021].</p><pre><code>original = grouped.groups.aggregate(np.nanmax)
+with rastropy.accelerate_tables(aggregate=True):
+    accelerated = grouped.groups.aggregate(np.nanmax)</code></pre>
+<small>Paired speedup 87.433× · 95% interval [83.635, 88.700] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>5,138 sources · 331,689 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:49.60147%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>711.411 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>352.870 ms</span>
+</span>
+<span class="gain"><strong data-saved="50.4%">2.02×</strong><small><span data-saved="49.9% to 50.7%">2.00–2.03×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter visits, group, measure both extrema with np.nanmin and np.nanmax and write sources with a range of at least 0.5 mag to ECSV. Astropy / repeat 0.997× [0.992, 1.009].</p>
+<small>Paired speedup 2.015× · 95% interval [1.997, 2.027] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>28,089 sources · 2,014,776 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:16.33273%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,484.720 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>405.823 ms</span>
+</span>
+<span class="gain"><strong data-saved="83.8%">6.16×</strong><small><span data-saved="83.4% to 84.2%">6.02–6.32×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter visits, group, measure both extrema with np.nanmin and np.nanmax and write sources with a range of at least 0.5 mag to ECSV. Astropy / repeat 0.997× [0.980, 1.008].</p>
+<small>Paired speedup 6.164× · 95% interval [6.024, 6.323] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZTF range · Parquet to ECSV</b><small class="scope">accelerate_tables(aggregate=True)</small><small>195,600 sources · 15,944,659 visits</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.72899%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>19.182 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.483 s</span>
+</span>
+<span class="gain"><strong data-saved="92.2%">12.84×</strong><small><span data-saved="92.1% to 92.6%">12.61–13.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter visits, group, measure both extrema with np.nanmin and np.nanmax and write sources with a range of at least 0.5 mag to ECSV. Astropy / repeat 1.004× [0.990, 1.011].</p>
+<small>Paired speedup 12.840× · 95% interval [12.613, 13.464] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development329/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>

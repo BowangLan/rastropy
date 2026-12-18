@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · calls and complete jobs</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#18263a,#edf3fc));
+ --quiet:var(--muted-foreground,light-dark(#50657e,#acbcd1));
+ --rule:var(--border,light-dark(#d2dce8,#37485e));
+ --old:var(--chart-2,light-dark(#3c608e,#adcdff));
+ --new:var(--chart-1,light-dark(#ae244c,#ff8da9));
+ --wash:var(--secondary,light-dark(#eff3f8,#263448));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--ink);max-width:810px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,8px);border:1px solid var(--rule);color:inherit;background:transparent;padding:7px 2px}
+button[aria-pressed=true]{font-weight:650;background:var(--wash);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--new))}
+header{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+strong{font-size:23px;letter-spacing:-.6px;white-space:nowrap}
+b{font-size:15px}small{display:block;font-size:12px;color:var(--quiet)}
+.row{display:grid;grid-template-columns:74px minmax(42px,1fr) 105px;align-items:center;gap:9px;height:30px}
+.track{height:12px;background:var(--wash);border-radius:3px;overflow:hidden}
+i{height:12px;display:block;min-width:2px;border-radius:3px;background:currentColor}
+.row span:last-child{text-align:right;font-weight:550}
+.old{color:var(--old)}.new{color:var(--new)}
+article>small{margin-top:6px}
+article+article{margin-top:12px;border-top:1px solid var(--rule)}
+pre{margin:14px 0 6px;border-radius:var(--radius,8px);background:var(--code-background,var(--wash));padding:12px;font:12px/1.6 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+p{font-size:13px;margin:6px 0}
+@media(max-width:530px){
+ nav{grid-template-columns:1fr 1fr} b{font-size:14px}strong{font-size:20px}
+ .row{grid-template-columns:62px minmax(40px,1fr) 93px;font-size:13px;gap:6px}
+}
+</style></head><body>
+<main>
+<nav aria-label="Choose an astronomy dataset"></nav>
+<section aria-live="polite">
+<div id="charts"></div>
+<pre></pre><p></p>
+<small>Shorter is faster. Each pair has its own scale. Medians and 95% intervals come from paired runs on one CPU. Both calls are included in the file job.</small>
+</section>
+</main>
+<script>
+const inputs=[{"name": "331,689 visits", "rows": [{"label": "Brightest visit · np.nanmin", "input": "ZTF DR24 · 5,138 sources", "stock": 176.6620565, "scoped": 3.0714815, "ratio": 57.53035829383157, "low": 56.295461655496176, "high": 58.28373484543436, "stable": true, "repeat_interval": [0.9877845002935524, 1.0149358172109615], "repeat": 175.0310985, "control": 1.0020886688121395, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmin)", "sources": 5138, "visits": 331689}, {"label": "Faintest visit · np.nanmax", "input": "ZTF DR24 · 5,138 sources", "stock": 174.700973, "scoped": 2.3955105, "ratio": 72.83940560034814, "low": 71.98219515549935, "high": 73.7871112853305, "stable": true, "repeat_interval": [0.9859902835139693, 1.0022713530748235], "repeat": 175.561172, "control": 0.9962660547500868, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmax)", "sources": 5138, "visits": 331689}, {"label": "Parquet to ECSV", "input": "ZTF DR24 · 5,138 sources", "stock": 711.410939, "scoped": 352.8702875, "ratio": 2.015074751634617, "low": 1.9969445040124048, "high": 2.0269145442790153, "stable": true, "repeat_interval": [0.9917596275171829, 1.0086170217012178], "repeat": 712.015629, "control": 0.996997504373756, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "sources": 5138, "visits": 331689}], "code": "with rastropy.accelerate_tables(aggregate=True):\n    bright = grouped.groups.aggregate(np.nanmin)\n    faint = grouped.groups.aggregate(np.nanmax)", "note": "Astropy uses the same two calls without the scope. The full job also reads, filters and groups the visits and writes sources spanning at least 0.5 mag."}, {"name": "2,014,776 visits", "rows": [{"label": "Brightest visit · np.nanmin", "input": "ZTF DR24 · 28,089 sources", "stock": 791.3840475, "scoped": 11.861219, "ratio": 66.22478970140854, "low": 65.56315112517018, "high": 67.33032775023253, "stable": true, "repeat_interval": [0.9786407554763699, 1.0075233552798606], "repeat": 796.78289, "control": 0.9974360232033519, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmin)", "sources": 28089, "visits": 2014776}, {"label": "Faintest visit · np.nanmax", "input": "ZTF DR24 · 28,089 sources", "stock": 793.7783345, "scoped": 9.0643345, "ratio": 87.94845050717282, "low": 85.04122181185583, "high": 89.81726538704831, "stable": true, "repeat_interval": [0.9873780323906665, 1.0084728717397438], "repeat": 793.2087295, "control": 1.0022138554067535, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmax)", "sources": 28089, "visits": 2014776}, {"label": "Parquet to ECSV", "input": "ZTF DR24 · 28,089 sources", "stock": 2484.720376, "scoped": 405.8226335, "ratio": 6.163554790971897, "low": 6.024010148623849, "high": 6.322561464468486, "stable": true, "repeat_interval": [0.9796211280258378, 1.007837118364318], "repeat": 2499.8070635, "control": 0.9965452046962129, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "sources": 28089, "visits": 2014776}], "code": "with rastropy.accelerate_tables(aggregate=True):\n    bright = grouped.groups.aggregate(np.nanmin)\n    faint = grouped.groups.aggregate(np.nanmax)", "note": "Astropy uses the same two calls without the scope. The full job also reads, filters and groups the visits and writes sources spanning at least 0.5 mag."}, {"name": "15,944,659 visits", "rows": [{"label": "Brightest visit · np.nanmin", "input": "ZTF DR24 · 195,600 sources", "stock": 5894.578403, "scoped": 66.6927305, "ratio": 87.35031408917132, "low": 84.42455389302661, "high": 89.3789014883296, "stable": true, "repeat_interval": [0.9992272639868858, 1.0210443887925091], "repeat": 5835.786411, "control": 1.0011312488476896, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmin)", "sources": 195600, "visits": 15944659}, {"label": "Faintest visit · np.nanmax", "input": "ZTF DR24 · 195,600 sources", "stock": 5910.3090315, "scoped": 67.4910285, "ratio": 87.43347784840986, "low": 83.6352507676773, "high": 88.69976143928096, "stable": true, "repeat_interval": [0.9627840366182225, 1.0214541438906424], "repeat": 5854.277458, "control": 1.000067366169909, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "call": "grouped.groups.aggregate(np.nanmax)", "sources": 195600, "visits": 15944659}, {"label": "Parquet to ECSV", "input": "ZTF DR24 · 195,600 sources", "stock": 19182.2817035, "scoped": 1482.5970675, "ratio": 12.839849742265983, "low": 12.612903296280919, "high": 13.463620462173914, "stable": true, "repeat_interval": [0.9898312769157072, 1.0111931493504103], "repeat": 19255.9049015, "control": 1.0035073467071551, "scope": "accelerate_tables", "arguments": "aggregate=True", "scope_label": "accelerate_tables(aggregate=True)", "sources": 195600, "visits": 15944659}], "code": "with rastropy.accelerate_tables(aggregate=True):\n    bright = grouped.groups.aggregate(np.nanmin)\n    faint = grouped.groups.aggregate(np.nanmax)", "note": "Astropy uses the same two calls without the scope. The full job also reads, filters and groups the visits and writes sources spanning at least 0.5 mag."}];
+const nav=document.querySelector("nav"), charts=document.querySelector("#charts");
+function make(parent,tag,text,cls){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function pick(d){
+ for(const button of nav.children)button.setAttribute("aria-pressed",String(button.textContent===d.name));
+ charts.replaceChildren();
+ for(const row of d.rows){
+  const item=make(charts,"article"), header=make(item,"header"), left=make(header,"div");
+  make(left,"b",row.label);
+  make(left,"small",row.input);
+  make(header,"strong",row.stable?row.ratio.toFixed(2)+"×":"—");
+  const max=Math.max(row.stock,row.scoped);
+  for(const [idx,ms] of [row.stock,row.scoped].entries()){
+   const bar=make(item,"div",null,"row "+(idx?"new":"old"));
+   make(bar,"span",idx?"Rastropy":"Astropy");
+   make(make(bar,"div",null,"track"),"i").style.width=100*ms/max+"%";
+   make(bar,"span",max>=1000?(ms/1000).toFixed(4)+" s":ms.toFixed(3)+" ms");
+  }
+  if(!row.stable){
+   make(item,"small","Speedup withheld because the Astropy repeat was noisy.");
+  }else make(item,"small",(100*(1-1/row.ratio)).toFixed(1)+"% less time · speedup interval "+row.low.toFixed(2)+"–"+row.high.toFixed(2)+"×");
+ }
+ document.querySelector("pre").textContent=d.code;
+ document.querySelector("p").textContent=d.note;
+}
+for(const d of inputs)make(nav,"button",d.name).onclick=()=>pick(d);
+pick(inputs[0]);
+</script></body></html>

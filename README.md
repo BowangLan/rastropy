@@ -27,7 +27,7 @@ inputs. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 72 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 81 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -312,6 +312,23 @@ with Rastropy**. Including Parquet input, filtering, grouping, selection
 and ECSV output, the same job took **26.83 s and 1.59 s**.
 See [complete job times](docs/benchmarks/development321/README.md#parquet-to-ecsv)
 and [six-hour Kepler bins](docs/benchmarks/development321/README.md#kepler-69).
+
+### How fast is a peak-to-peak brightness measurement?
+
+On the same survey region, use `grouped.groups.aggregate(np.nanmin)`
+for the brightest magnitude and `np.nanmax` for the faintest. The file
+job includes both calls. It reads the visits, groups them by source and
+writes the 121,390 sources whose magnitudes span at least 0.5 mag.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development329/range-super-mobile.svg">
+  <img src="docs/benchmarks/development329/range-super.svg" alt="Astropy and Rastropy for 15,944,659 ZTF visits. groups.aggregate(np.nanmin) 87.35×, groups.aggregate(np.nanmax) 87.43×, Parquet to ECSV 12.84×.">
+</picture>
+
+Across 15,944,659 visits, the complete job took **19.18 s with Astropy**
+and **1.48 s with Rastropy**. The paired speedup was **12.84×**.
+[Compare three input sizes](docs/benchmarks/development329/README.md)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development329/compare.html).
 
 ## Try a catalog calculation
 

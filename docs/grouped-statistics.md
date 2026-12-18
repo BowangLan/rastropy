@@ -34,7 +34,8 @@ with rastropy.accelerate_tables(aggregate=True):
     span = faint["mag"] - bright["mag"]
 ```
 
-Smaller magnitudes are brighter. The two extrema retain the original
+Smaller magnitudes are brighter. See the [paired ZTF timing charts](benchmarks/development329/README.md).
+The two extrema retain the original
 precision and column metadata. Add `columns=True` to use the same
 callbacks directly on `grouped["mag"].groups`. For example, if any
 source has only missing visits, Astropy processes the entire magnitude

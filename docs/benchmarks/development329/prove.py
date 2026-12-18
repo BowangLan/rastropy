@@ -27,7 +27,7 @@ def check(dtype, reducer):
                 assert result.dtype == ref.dtype and result.shape == ref.shape
                 assert result.tobytes() == ref.tobytes()
                 checked += len(x)
-    for bound in ([1e-30, 1e30] if dtype is np.float32 else [1e-100, 1e100]):
+    for bound in [1e-30, 1e30] if dtype is np.float32 else [1e-100, 1e100]:
         for op in ("nanmin", "nanmax"):
             x = np.array([bound, -bound, np.nan], dtype=dtype)
             starts = np.array([0], dtype=np.intp)
