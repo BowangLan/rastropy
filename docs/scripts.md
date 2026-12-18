@@ -214,6 +214,23 @@ normalization trials. A call with no supported trial can run entirely in
 Gammapy. The [input contract](benchmarks/development292/PROOF.md) gives
 the limits, including the single-model and cache assumptions.
 
+### Updating blocks of fit parameters
+
+For fits that frequently read or replace part of a covariance matrix,
+add the [covariance scope](benchmarks/development314/README.md).
+Use a fixed Gammapy 2.2 environment without Ray. Leave the import
+system, working directory and installed packages unchanged while
+the scope is open.
+
+```sh
+uv run python -m rastropy --scope gammapy-sensitivity --scope gammapy-covariance --audit spectral_analysis.py
+```
+
+The covariance scope also works on its own. The parameter group
+must use the original Parameter objects. A changed block can clear
+correlations with parameters outside the group. See the
+[update rules and fallback behavior](benchmarks/development314/PROOF.md).
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

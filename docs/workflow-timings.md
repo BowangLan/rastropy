@@ -5,8 +5,9 @@
 [Rebuild these comparisons](../scripts/workflow_charts.py)
 
 Each link opens the corresponding timing report. Both columns use the
-same downstream package and inputs within a row. Astropy is the
-unmodified stack. Rastropy enables selected optimizations in that stack.
+same downstream package and inputs within a row. Stock runs the
+original packages, including Astropy. Rastropy enables selected Rust
+optimizations in Astropy or the downstream package.
 Compare within rows because the machines, versions and timing boundaries
 vary. The ten projects have equal weight. No survey establishes their
 frequency among astronomers.
@@ -19,11 +20,11 @@ lensing run and excludes timing for individual steps.
 
 ## Project workflows
 
-| Project | Task | Rounds | Astropy | Rastropy | Speedup | Stock / repeat |
+| Project | Task | Rounds | Stock | Rastropy | Speedup | Stock / repeat |
 |---|---|---:|---:|---:|---:|---:|
 | [lenstronomy](benchmarks/development298/REPORT.md) | Three-lens cosmology | 10 | 182.19 s | 1.75 s | 104.280× [103.104, 105.081] | 1.000× [0.989, 1.003] |
 | [ccdproc](benchmarks/development313/REPORT.md) | Detector calibration | 32 | 90.26 ms | 24.36 ms | 3.707× [3.684, 3.716] | 1.002× [1.001, 1.005] |
-| [Gammapy](benchmarks/development292/REPORT.md) | Crab gamma-ray spectrum | 6 | 129.63 s | 51.51 s | 2.499× [2.423, 2.522] | 1.004× [0.994, 1.014] |
+| [Gammapy](benchmarks/development314/REPORT.md) | Crab gamma-ray spectrum | 8 | 108.46 s | 33.80 s | 3.210× [3.200, 3.265] | 1.003× [0.993, 1.016] |
 | [reproject](benchmarks/development311/REPORT.md) | Eight-tile M17 mosaic | 8 | 10.43 s | 5.55 s | 1.876× [1.870, 1.894] | 1.000× [0.996, 1.008] |
 | [Lightkurve](benchmarks/development299/REPORT.md) | Kepler-69 transit search | 8 | 34.09 s | 19.01 s | 1.801× [1.779, 1.807] | 1.001× [0.994, 1.005] |
 | [SunPy](benchmarks/development310/REPORT.md) | Solar image reprojection | 8 | 6.25 s | 4.25 s | 1.475× [1.463, 1.486] | 1.000× [0.991, 1.010] |
@@ -32,7 +33,7 @@ lensing run and excludes timing for individual steps.
 
 ## Adapted or partial runs
 
-| Project | Task | Rounds | Astropy | Rastropy | Speedup | Stock / repeat |
+| Project | Task | Rounds | Stock | Rastropy | Speedup | Stock / repeat |
 |---|---|---:|---:|---:|---:|---:|
 | [Astroplan](benchmarks/development282/REPORT.md) | Corrected schedule | 8 | 10.45 s | 5.33 s | 1.963× [1.933, 1.973] | 0.980× [0.954, 1.009] |
 | [spectral-cube](benchmarks/development300/REPORT.md) | H I maps only | 8 | 311.96 ms | 317.63 ms | 0.984× [0.978, 0.994] | 0.998× [0.997, 1.002] |

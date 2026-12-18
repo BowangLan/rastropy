@@ -18,7 +18,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Three-lens cosmology</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">104.28×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">182.19 s</text>
 <rect x="86" y="70" width="1.518" height="11" rx="1" class="scoped"/>
 <circle cx="87.518" cy="75.5" r="3" class="scoped"/>
@@ -31,7 +31,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Detector calibration</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">3.71×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">90.26 ms</text>
 <rect x="86" y="70" width="42.642" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -41,13 +41,13 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>
 <text x="13" y="21" font-size="16" font-weight="700" class="" text-anchor="start">Gammapy</text>
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Crab gamma-ray spectrum</text>
-<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">2.50×</text>
+<text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">3.21×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
-<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">129.63 s</text>
-<rect x="86" y="70" width="62.783" height="11" rx="1" class="scoped"/>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
+<text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">108.46 s</text>
+<rect x="86" y="70" width="49.237" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
-<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">51.51 s</text>
+<text x="347" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="end">33.80 s</text>
 </g>
 <g transform="translate(0,316)">
 <line x1="13" x2="347" y1="0" y2="0" class="rule"/>
@@ -55,7 +55,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Eight-tile M17 mosaic</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.88×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">10.43 s</text>
 <rect x="86" y="70" width="84.117" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -67,7 +67,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Kepler-69 transit search</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.80×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">34.09 s</text>
 <rect x="86" y="70" width="88.105" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -79,7 +79,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Solar image reprojection</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.47×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">6.25 s</text>
 <rect x="86" y="70" width="107.522" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -92,7 +92,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="347" y="22" font-size="19" font-weight="700" class="sub" text-anchor="end">1.19×</text>
 <text x="347" y="40" font-size="13" font-weight="400" class="sub" text-anchor="end">Inconclusive</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">338.54 ms</text>
 <rect x="86" y="70" width="132.514" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -104,7 +104,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Aperture photometry</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.13×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">470.28 ms</text>
 <rect x="86" y="70" width="140.289" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -119,7 +119,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="40" font-size="14" font-weight="400" class="sub" text-anchor="start">Corrected schedule</text>
 <text x="347" y="22" font-size="19" font-weight="700" class="" text-anchor="end">1.96×</text>
 <rect x="86" y="50" width="158.000" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">10.45 s</text>
 <rect x="86" y="70" width="80.597" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>
@@ -132,7 +132,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="347" y="22" font-size="19" font-weight="700" class="sub" text-anchor="end">0.98×</text>
 <text x="347" y="40" font-size="13" font-weight="400" class="sub" text-anchor="end">No gain</text>
 <rect x="86" y="50" width="155.178" height="11" rx="1" class="stock"/>
-<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Astropy</text>
+<text x="13" y="61" font-size="14" font-weight="400" class="stock" text-anchor="start">Stock</text>
 <text x="347" y="61" font-size="14" font-weight="400" class="stock" text-anchor="end">311.96 ms</text>
 <rect x="86" y="70" width="158.000" height="11" rx="1" class="scoped"/>
 <text x="13" y="81" font-size="14" font-weight="400" class="scoped" text-anchor="start">Rastropy</text>

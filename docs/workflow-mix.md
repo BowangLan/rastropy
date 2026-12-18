@@ -110,7 +110,16 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [sensitivity replay](benchmarks/development292/README.md) follows
+The [covariance replay](benchmarks/development314/README.md) is the
+current Gammapy measurement in the [ten project comparison](workflow-timings.md).
+All 107 statements ran with stock packages, a second stock process,
+sensitivity acceleration alone and both optimizations. Eight paired
+jobs measured 3.210× over stock (95% interval 3.200–3.265×)
+and 1.293× over sensitivity alone. Observations matched within each
+job. The tutorial uses one- and five-parameter matrices. The additional
+constructed matrices up to 1,000 parameters carry no weight.
+
+The earlier [sensitivity replay](benchmarks/development292/README.md) follows
 the original Gammapy H.E.S.S. tutorial on four observations. The full
 analysis measured 2.499× over stock with an explicit downstream scope.
 Its public stock measurements produced two different sets of energy

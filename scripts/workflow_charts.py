@@ -14,7 +14,7 @@ DOCS = ROOT / "docs"
 PROJECTS = [
     ("lenstronomy", "Three-lens cosmology", 298, "notebook", 10),
     ("ccdproc", "Detector calibration", 313, "guide", 32),
-    ("Gammapy", "Crab gamma-ray spectrum", 292, "slot", 6),
+    ("Gammapy", "Crab gamma-ray spectrum", 314, "slot", 8),
     ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 299, "kepler", 8),
     ("SunPy", "Solar image reprojection", 310, "measurements", 8),
@@ -33,7 +33,7 @@ def clocks(study, case, n):
     def load(stem):
         return json.loads((folder / (stem + ".json")).read_bytes())
 
-    if study == 292:
+    if study == 314:
         # Each slot ran on its own host. Include scope entry and exit.
         for i in range(n):
             timed = {v["role"]: v for v in load(f"slot{i}")["results"] if v["phase"] == "timed"}
@@ -178,7 +178,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         text(margin, y + 27, title, 16 if mobile else 18, bold=True)
         if not mobile:
             text(434, y + 27, "Elapsed time", 16, "sub", right=True)
-            text(580, y + 27, "Astropy", 17, "stock", True, True)
+            text(580, y + 27, "Stock", 17, "stock", True, True)
             text(722, y + 27, "Rastropy", 17, "scoped", True, True)
         text(end, y + 27, "Speedup", 15 if mobile else 17, "sub", True, True)
         y += header
@@ -202,7 +202,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             if note:
                 text(end, 40 if mobile else 46, note, 13 if mobile else 15, "sub", right=True)
             longest = max(r["stock"], r["scoped"])
-            for i, (arm, label) in enumerate([("stock", "Astropy"), ("scoped", "Rastropy")]):
+            for i, (arm, label) in enumerate([("stock", "Stock"), ("scoped", "Rastropy")]):
                 x = 86 if mobile else 244
                 top = 50 + 20 * i if mobile else 15 + 17 * i
                 length = (158 if mobile else 190) * r[arm] / longest
@@ -238,8 +238,9 @@ def table(rows):
 [Rebuild these comparisons](../scripts/workflow_charts.py)
 
 Each link opens the corresponding timing report. Both columns use the
-same downstream package and inputs within a row. Astropy is the
-unmodified stack. Rastropy enables selected optimizations in that stack.
+same downstream package and inputs within a row. Stock runs the
+original packages, including Astropy. Rastropy enables selected Rust
+optimizations in Astropy or the downstream package.
 Compare within rows because the machines, versions and timing boundaries
 vary. The ten projects have equal weight. No survey establishes their
 frequency among astronomers.
@@ -256,7 +257,7 @@ lensing run and excludes timing for individual steps."""
         lines.extend(
             [
                 "",
-                "| Project | Task | Rounds | Astropy | Rastropy | Speedup | Stock / repeat |",
+                "| Project | Task | Rounds | Stock | Rastropy | Speedup | Stock / repeat |",
                 "|---|---|---:|---:|---:|---:|---:|",
             ]
         )

@@ -32,6 +32,10 @@ def links(tracked):
     paths = [
         DOCS / "workflow-timings.md",
         *(
+            BENCH / "development314" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "SCALING.md", "HOSTED.md")
+        ),
+        *(
             BENCH / "development313" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -300,6 +304,7 @@ def reports(tracked):
     project = next(p for p in projects if p["project"] == "Gammapy")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_crab(tracked, edition["crab_sensitivity"], project, selected)
+    check_crab_covariance(tracked, edition["crab_covariance"], project)
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -829,6 +834,43 @@ def check_crab(tracked, edition, project, selected):
         ratios.append(elapsed["stock"] / elapsed["current"])
     check(median(ratios) == replay["median_paired_ratio"], "Crab ratio")
     check(median(ratios) < 100 and project["qualified_100x_vote"] is False, "Crab vote")
+
+
+def check_crab_covariance(tracked, edition, project):
+    from statistics import median
+
+    folder = BENCH / "development314"
+    manifest = folder / "digests.json"
+    replay = project["covariance_replay"]
+    check(ROOT / edition["path"] == manifest and manifest in tracked, "covariance source")
+    check(sha(manifest) == edition["sha256"], "covariance archive")
+    check(edition["path"] == replay["measurements"], "covariance results")
+    pins = load(manifest)
+    for name, digest in pins.items():
+        path = folder / name
+        check(path in tracked and sha(path) == digest, "covariance records")
+    clocks = []
+    for i in range(8):
+        record = load(folder / f"slot{i}.json")
+        check(record["info"]["revision"] == replay["timed_commit"], "covariance revision")
+        rows = record["results"]
+        check(
+            len(rows) == 8 and all(r["observed"] == rows[0]["observed"] for r in rows),
+            "Crab observations",
+        )
+        clocks.append(
+            {r["role"]: sum(t[0] for t in r["times"]) for r in rows if r["phase"] == "timed"}
+        )
+    check(len(clocks) == replay["rounds"], "Crab rounds")
+    for name, seconds in replay["median_seconds"].items():
+        check(median(r[name] for r in clocks) / 1e9 == seconds, "Crab elapsed time")
+    for a, b, key in (
+        ("stock", "current", "stock"),
+        ("previous", "current", "extra"),
+        ("stock", "control", "control"),
+    ):
+        check(median(r[a] / r[b] for r in clocks) == replay[key][0], "Crab ratio")
+    check(replay["stock"][1] < 100 and not project["qualified_100x_vote"], "Crab vote")
 
 
 def check_m17(tracked, edition, project, selected):
