@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="464" viewBox="0 0 360 464" font-family="Arial, sans-serif" role="img">
+<title>Read, write and verify · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Read, write and verify</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">1 frame</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">8,586,240 pixels · Palomar</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.23×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">18.7% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">104.133 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="119.386" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">84.001 ms</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="120.136" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">84.528 ms</text>
+</g>
+<g transform="translate(0 182)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">6 frames</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">51,517,440 pixels · Palomar</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.38×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">27.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">478.346 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="106.543" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">344.355 ms</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="107.589" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">347.734 ms</text>
+</g>
+<g transform="translate(0 319)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">14 frames</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">120,207,360 pixels · Palomar</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.37×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">27.2% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">1.040 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="81" width="107.278" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">0.754 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="107.630" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.756 s</text>
+</g>
+</svg>

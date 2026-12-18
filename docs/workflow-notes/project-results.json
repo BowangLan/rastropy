@@ -1203,8 +1203,8 @@
       "population_weight": null,
       "scientific_execution": "All 17 original cells ran offline in 36 processes using a saved query and 17 Kepler products.",
       "parity": "Selected outputs, scientific state, warnings and nine inline plots matched. Full state remains unproved.",
-      "native_dispatch": "Both 10,000-period likelihood searches used Rust in each accelerated replay. The new validation visit also recorded 108 native unit parses and 153 accelerated suggestions. Both scopes restored their Astropy bindings.",
-      "end_to_end_speed": "The grid replay measured 1.756×. The unit parsing replay measured 1.801× (1.779–1.807) over stock across eight paired rounds. The stock control was 1.001× (0.994–1.005). The notebook remains below 100×.",
+      "native_dispatch": "Both transit searches used Rust. The FITS audit also recorded 1,715 native card decodes and 8,103 cached Python reads. Both scope configurations restored their bindings.",
+      "end_to_end_speed": "The latest 17-cell notebook replay measured 1.646× (1.629–1.656) over stock across eight paired rounds. The stock repeat measured 0.999× (0.994–1.001). The added FITS scopes gave 1.010× over the previous scopes on this host, below the 5% threshold.",
       "qualified_100x_vote": false,
       "historical_replay": {
         "scientific_execution": "all 17 original cells completed offline with original Astropy and both corrected development and wheel candidates",
@@ -1316,6 +1316,39 @@
             "paired_ratio": 0.9987127704666197,
             "control_ratio": 0.9996420566561763,
             "decision": "Inconclusive"
+          }
+        }
+      },
+      "fits_replay": {
+        "measurements": "docs/benchmarks/development339/kepler.json",
+        "timed_commit": "a1902145f7c2a3d7d568150ae40b428b8ebf2be7",
+        "rounds": 8,
+        "median_process_s": {
+          "stock": 26.4413246005,
+          "control": 26.5040647245,
+          "previous": 16.3163218275,
+          "current": 16.081944089
+        },
+        "paired_ratio": 1.6464468012041475,
+        "incremental_ratio": 1.0101044938942931,
+        "control_ratio": 0.9987175760408792,
+        "validation_dispatch": {
+          "current": {
+            "fits.Card.__getitem__|python|cached fields": 8103,
+            "fits.Card.__getitem__|rust|scalar fields": 1715,
+            "fits.columns|python|numeric record": 17,
+            "fits.columns|rust|binary header": 34,
+            "fits.header|rust|card images": 68,
+            "units.parse|astropy|reference": 153,
+            "units.parse|rust|generic": 108,
+            "units.suggest|rust|character bound": 3,
+            "units.suggest|rust|same registry": 150
+          },
+          "previous": {
+            "units.parse|astropy|reference": 153,
+            "units.parse|rust|generic": 108,
+            "units.suggest|rust|character bound": 3,
+            "units.suggest|rust|same registry": 150
           }
         }
       }

@@ -26,7 +26,7 @@ lensing run and excludes timing for individual steps.
 | [ccdproc](benchmarks/development328/REPORT.md) | Detector calibration | 40 | 81.31 ms | 12.39 ms | 6.565× [6.513, 6.599] | 1.003× [1.003, 1.004] |
 | [Gammapy](benchmarks/development338/REPORT.md) | Crab gamma-ray spectrum | 8 | 103.00 s | 10.73 s | 9.471× [9.220, 9.810] | 0.986× [0.977, 1.001] |
 | [reproject](benchmarks/development311/REPORT.md) | Eight-tile M17 mosaic | 8 | 10.43 s | 5.55 s | 1.876× [1.870, 1.894] | 1.000× [0.996, 1.008] |
-| [Lightkurve](benchmarks/development299/REPORT.md) | Kepler-69 transit search | 8 | 34.09 s | 19.01 s | 1.801× [1.779, 1.807] | 1.001× [0.994, 1.005] |
+| [Lightkurve](benchmarks/development339/REPORT.md) | Kepler-69 transit search | 8 | 26.44 s | 16.08 s | 1.646× [1.629, 1.656] | 0.999× [0.994, 1.001] |
 | [SunPy](benchmarks/development330/REPORT.md) | Solar image reprojection | 8 | 8.28 s | 5.24 s | 1.583× [1.567, 1.600] | 1.013× [0.997, 1.026] |
 | [Specutils](benchmarks/development316/REPORT.md) | SDSS equivalent width | 32 | 163.49 ms | 140.98 ms | 1.162× [1.151, 1.171] | 1.020× [1.010, 1.028] |
 | [photutils](benchmarks/development296/REPORT.md) | Aperture photometry | 20 | 470.28 ms | 417.56 ms | 1.131× [1.122, 1.136] | 0.998× [0.993, 1.003] |

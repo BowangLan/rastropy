@@ -8,6 +8,7 @@ from pathlib import Path
 from docs.benchmarks.development334 import confirmation as catalogs
 from docs.benchmarks.development335 import report as names
 from docs.benchmarks.development336 import report as gathers
+from docs.benchmarks.development339 import analysis as fits
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -49,6 +50,11 @@ FILE_NOTES = {
     "survey": "Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.",
 }
 DETAILS = {
+    "Lightkurve": (
+        "The 17 cells include all nine plots. The FITS scopes add card indexing "
+        "and faster I/O to earlier unit and time series scopes. Together the FITS "
+        "changes gave 1.01× over those settings, below the 5% threshold."
+    ),
     "ccdproc": (
         "All 31 guide statements with accelerate_ccdproc() and "
         "accelerate_uncertainties(ccd_arithmetic=True). Rust handled 14 CCDData operations. "
@@ -381,6 +387,78 @@ def bootstrap_rows():
             yield item(label, m["detail"], m, extra, 319, method=case != "survey")
 
 
+def fits_rows():
+    """Compare the same operations as the standalone FITS figures."""
+    for key, rows in (fits.panels(False) | fits.panels(True)).items():
+        if key == "kepler":
+            continue  # The project panel already includes the entire notebook.
+        for i, row in enumerate(rows):
+            table = key == "tables"
+            isolated = table and i == 0
+            if table:
+                name = "tuple(card)" if isolated else "Table.read()"
+                detail = row["detail"] if isolated else row["name"] + " · " + row["detail"]
+                scope = "accelerate_fits_cards"
+                call = (
+                    "list(map(tuple, cards))"
+                    if isolated
+                    else "[Table.read(p, hdu=1) for p in paths]"
+                )
+                note = (
+                    "Unpack prepared, unparsed cards. Rust parses supported scalar fields. "
+                    "Python handles cached reads."
+                    if isolated
+                    else "Read every column, unit and mask from the original files."
+                )
+                note += (
+                    " Both Rastropy runs include FITS and unit parsing. Current adds card indexing."
+                )
+            else:
+                name = fits.EXPORT[key]
+                detail = row["name"] + " · " + row["detail"]
+                scope = "accelerate_fits_header_copies"
+                call = {
+                    "copy": "[ccd.header.copy() for ccd in frames]",
+                    "hdu": "[ccd.to_hdu() for ccd in frames]",
+                    "pipeline": "[roundtrip(path) for path in files]",
+                }[key]
+                note = {
+                    "copy": "Index the keywords in order with a fresh card for each occurrence.",
+                    "hdu": "Build the HDU list in memory. The science array remains shared.",
+                    "pipeline": "Read FITS, write to memory and check pixels and checksums. "
+                    "Both Rastropy runs include FITS I/O. Current adds header copies. "
+                    "Use roundtrip from benchmarks/lfc_fits.py.",
+                }[key]
+            ratio, low, high = row["stock"]
+            m = dict(
+                scope=scope,
+                stock=row["times"][0] * 1000,
+                scoped=row["times"][3] * 1000,
+                stable=row["stable"],
+                ratio=ratio if row["stable"] else None,
+                low=low,
+                high=high,
+                note={"Inconclusive": "No clear gain", "Slower": "Slower"}.get(row["decision"]),
+            )
+            previous = (
+                f"Prior settings took {1000 * row['times'][2]:,.3f} ms. "
+                if table or key == "pipeline"
+                else ""
+            )
+            _, left, right = row["control"]
+            extra = f"<p>{note} {previous}Stock repeat interval [{left:.3f}, {right:.3f}].</p>"
+            context = scope + "()"
+            if table:
+                context = (
+                    "accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy." + context
+                )
+            elif key == "pipeline":
+                context = "accelerate_fits(), rastropy." + context
+            code = example(name, {"call": call}, context)
+            extra += f"<pre><code>{escape(code)}</code></pre>"
+            yield item(name, detail, m, extra, 339 if table else 340)
+
+
 def project_rows():
     for m in projects():
         name = m["name"]
@@ -573,6 +651,13 @@ def render():
             "Astronomy project",
             "Original uses the unmodified packages. Rastropy can accelerate Astropy or its caller.",
             project_rows(),
+        ),
+        panel(
+            "fits",
+            "FITS metadata and I/O",
+            "Open a row for code or timing details. The scope shown is the added operation. "
+            "The red bar includes all active scopes.",
+            fits_rows(),
         ),
         panel(
             "catalogs",

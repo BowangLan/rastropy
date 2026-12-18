@@ -163,6 +163,26 @@ jobs:
           for kind in 'indexed rows' 'sequences' 'dictionaries'; do
             grep -Fq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": 1}" "$out/calls"
           done
+      - name: Verify FITS fields, header copies and paired observation charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development339
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          bash -n docs/benchmarks/development340/measure.sh
+          uv run --locked --no-sync ruff check "$study"/*.py docs/benchmarks/development340/run.py examples/fits_metadata.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" --check
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/sweep.py" | cmp - "$study/sweep.json"
+          out=$(mktemp -d)
+          uv run --locked --no-sync python -B examples/fits_metadata.py > "$out/stock"
+          uv run --locked --no-sync python -B -m rastropy --scope fits-cards --scope fits-header-copies --audit examples/fits_metadata.py > "$out/scoped" 2> "$out/audit"
+          cmp "$out/stock" "$out/scoped"
+          for kind in 'scalar fields' 'shallow cards'; do
+            grep -Eq "\"backend\": \"rust\", \"reason\": \"$kind\", \"calls\": [1-9]" "$out/audit"
+          done
       - name: Verify region copies, H.E.S.S. energy slices and sweep controls
         if: matrix.python == '3.12'
         run: |

@@ -188,3 +188,48 @@ def test_ccd_hdu_output_and_input_state():
     expected, _ = build(False)
     actual, hits = build(True)
     assert expected == actual and hits[ROUTE] == 2 * int(SUPPORTED)
+
+
+@pytest.mark.parametrize("size", [32, 33])
+def test_card_state_size_boundary(size):
+    h = header(8)
+    last = h.cards[-1]
+    for index in range(size - len(vars(last))):
+        setattr(last, f"extra{index}", {"index": index})
+    assert len(vars(last)) == size
+    original = state(h)
+    expected = inspect(h, h.copy())
+    with rt.capture_dispatch() as hits, rt.accelerate_fits_header_copies():
+        actual = h.copy()
+    assert inspect(h, actual) == expected
+    assert state(h) == original
+    assert hits[ROUTE] == int(SUPPORTED and size == 32)
+
+
+@pytest.mark.skipif(not SUPPORTED, reason="CPython 3.12 FITS header copy path")
+def test_maximum_header_size_preserves_duplicate_positions():
+    # Exercise the two sides of the allocation limit with a single shared
+    # source card. Inspect every output position and release each large copy
+    # before constructing the next one.
+    limit = 262_144
+    src = Card("VISIT", 42)
+    header = Header([src] * (limit + 1))
+    for n in (limit + 1, limit):
+        assert len(header) == n
+        for active in (False, True):
+            with (
+                rt.capture_dispatch() as calls,
+                rt.accelerate_fits_header_copies() if active else nullcontext(),
+            ):
+                output = header.copy()
+            assert calls[ROUTE] == int(active and n == limit)
+            assert output._keyword_indices == {"VISIT": list(range(n))}
+            assert len(output) == n
+            assert len({id(c) for c in output._cards}) == n
+            assert all(c is not src and vars(c) == vars(src) for c in output._cards)
+            output["VISIT", n - 1] = -1
+            assert src.value == output["VISIT", 0] == 42
+            assert output["VISIT", n - 1] == -1
+            del output
+        if n > limit:
+            del header[-1]

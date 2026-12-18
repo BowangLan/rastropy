@@ -112,6 +112,7 @@ a{color:var(--original)}
 <button aria-pressed="true" aria-controls="methods">Methods</button>
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
+<button aria-pressed="false" aria-controls="fits">FITS</button>
 <button aria-pressed="false" aria-controls="catalogs">Catalogs</button>
 <button aria-pressed="false" aria-controls="bootstrap">Bootstrap</button>
 <button aria-pressed="false" aria-controls="scatter">Light curves</button>
@@ -433,18 +434,18 @@ with rastropy.accelerate_gammapy_regions():
 <span class="label"><b>Lightkurve</b><small>Kepler-69 transit search</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:55.76271%"></span></span>
+<span class="line fast"><span style="width:60.82125%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>34.09 s</span>
-<span class="fast"><span class="sr">Rastropy </span>19.01 s</span>
+<span class="stock"><span class="sr">Original </span>26.44 s</span>
+<span class="fast"><span class="sr">Rastropy </span>16.08 s</span>
 </span>
-<span class="gain"><strong data-saved="44.5%">1.80×</strong><small><span data-saved="43.8% to 44.7%">1.78–1.81×</span></small></span>
+<span class="gain"><strong data-saved="39.3%">1.65×</strong><small><span data-saved="38.6% to 39.6%">1.63–1.66×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
-<section><p> 8 paired rounds. Original / repeat 1.001× [0.994, 1.005].</p>
-<small>Paired speedup 1.801× · 95% interval [1.779, 1.807] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development299/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<section><p>The 17 cells include all nine plots. The FITS scopes add card indexing and faster I/O to earlier unit and time series scopes. Together the FITS changes gave 1.01× over those settings, below the 5% threshold. 8 paired rounds. Original / repeat 0.999× [0.994, 1.001].</p>
+<small>Paired speedup 1.646× · 95% interval [1.629, 1.656] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -543,6 +544,306 @@ with rastropy.accelerate_gammapy_regions():
 </section>
 </details>
 <footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals. One of ten selected projects cleared 100×. Usage frequencies are unknown.</footer>
+</div>
+<div id="fits">
+<p class="hint">Open a row for code or timing details. The scope shown is the added operation. The red bar includes all active scopes.</p>
+<div class="cols"><span>FITS metadata and I/O</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>tuple(card)</b><small class="scope">accelerate_fits_cards()</small><small>4,527 cards · Kepler</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:52.33751%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>380.569 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>199.180 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Unpack prepared, unparsed cards. Rust parses supported scalar fields. Python handles cached reads. Both Rastropy runs include FITS and unit parsing. Current adds card indexing. Prior settings took 399.427 ms. Stock repeat interval [0.914, 1.078].</p><pre><code>original = list(map(tuple, cards))
+with rastropy.accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy.accelerate_fits_cards():
+    accelerated = list(map(tuple, cards))</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read()</b><small class="scope">accelerate_fits_cards()</small><small>Read 1 quarter · 1,639 rows · Kepler</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:79.91809%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>47.160 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>59.010 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read every column, unit and mask from the original files. Both Rastropy runs include FITS and unit parsing. Current adds card indexing. Prior settings took 57.421 ms. Stock repeat interval [0.811, 1.117].</p><pre><code>original = [Table.read(p, hdu=1) for p in paths]
+with rastropy.accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy.accelerate_fits_cards():
+    accelerated = [Table.read(p, hdu=1) for p in paths]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read()</b><small class="scope">accelerate_fits_cards()</small><small>Read 8 quarters · 31,446 rows · Kepler</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:69.48067%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>396.017 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>275.156 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read every column, unit and mask from the original files. Both Rastropy runs include FITS and unit parsing. Current adds card indexing. Prior settings took 286.122 ms. Stock repeat interval [0.863, 0.982].</p><pre><code>original = [Table.read(p, hdu=1) for p in paths]
+with rastropy.accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy.accelerate_fits_cards():
+    accelerated = [Table.read(p, hdu=1) for p in paths]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read()</b><small class="scope">accelerate_fits_cards()</small><small>Read 17 quarters · 69,302 rows · Kepler</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:60.62714%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>858.370 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>520.405 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read every column, unit and mask from the original files. Both Rastropy runs include FITS and unit parsing. Current adds card indexing. Prior settings took 582.140 ms. Stock repeat interval [0.906, 1.041].</p><pre><code>original = [Table.read(p, hdu=1) for p in paths]
+with rastropy.accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy.accelerate_fits_cards():
+    accelerated = [Table.read(p, hdu=1) for p in paths]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read()</b><small class="scope">accelerate_fits_cards()</small><small>Read SDSS DR12Q · 546,856 rows · quasars</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.01086%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>496.116 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>441.597 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read every column, unit and mask from the original files. Both Rastropy runs include FITS and unit parsing. Current adds card indexing. Prior settings took 610.187 ms. Stock repeat interval [0.813, 1.002].</p><pre><code>original = [Table.read(p, hdu=1) for p in paths]
+with rastropy.accelerate_unit_parsing(), rastropy.accelerate_fits(), rastropy.accelerate_fits_cards():
+    accelerated = [Table.read(p, hdu=1) for p in paths]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development339/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Header.copy()</b><small class="scope">accelerate_fits_header_copies()</small><small>1 frame · 8,586,240 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.68600%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.119 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.032 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Index the keywords in order with a fresh card for each occurrence. Stock repeat interval [1.049, 1.060].</p><pre><code>original = [ccd.header.copy() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.header.copy() for ccd in frames]</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Header.copy()</b><small class="scope">accelerate_fits_header_copies()</small><small>6 frames · 51,517,440 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.99848%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.424 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.114 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.0%">3.70×</strong><small><span data-saved="72.4% to 73.7%">3.62–3.80×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Index the keywords in order with a fresh card for each occurrence. Stock repeat interval [0.997, 1.049].</p><pre><code>original = [ccd.header.copy() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.header.copy() for ccd in frames]</code></pre>
+<small>Paired speedup 3.704× · 95% interval [3.623, 3.802] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Header.copy()</b><small class="scope">accelerate_fits_header_copies()</small><small>14 frames · 120,207,360 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:33.18855%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.983 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.326 ms</span>
+</span>
+<span class="gain"><strong data-saved="67.3%">3.05×</strong><small><span data-saved="66.4% to 67.6%">2.98–3.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Index the keywords in order with a fresh card for each occurrence. Stock repeat interval [0.976, 1.021].</p><pre><code>original = [ccd.header.copy() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.header.copy() for ccd in frames]</code></pre>
+<small>Paired speedup 3.055× · 95% interval [2.976, 3.089] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>CCDData.to_hdu()</b><small class="scope">accelerate_fits_header_copies()</small><small>1 frame · 8,586,240 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:83.32381%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.950 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.792 ms</span>
+</span>
+<span class="gain"><strong data-saved="16.8%">1.20×</strong><small><span data-saved="16.0% to 17.9%">1.19–1.22×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build the HDU list in memory. The science array remains shared. Stock repeat interval [1.005, 1.019].</p><pre><code>original = [ccd.to_hdu() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.to_hdu() for ccd in frames]</code></pre>
+<small>Paired speedup 1.202× · 95% interval [1.191, 1.219] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>CCDData.to_hdu()</b><small class="scope">accelerate_fits_header_copies()</small><small>6 frames · 51,517,440 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:80.76981%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.210 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.593 ms</span>
+</span>
+<span class="gain"><strong data-saved="19.1%">1.24×</strong><small><span data-saved="16.8% to 20.0%">1.20–1.25×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build the HDU list in memory. The science array remains shared. Stock repeat interval [1.007, 1.049].</p><pre><code>original = [ccd.to_hdu() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.to_hdu() for ccd in frames]</code></pre>
+<small>Paired speedup 1.236× · 95% interval [1.202, 1.250] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>CCDData.to_hdu()</b><small class="scope">accelerate_fits_header_copies()</small><small>14 frames · 120,207,360 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:84.18471%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.241 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>6.096 ms</span>
+</span>
+<span class="gain"><strong data-saved="16.8%">1.20×</strong><small><span data-saved="14.2% to 19.1%">1.17–1.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build the HDU list in memory. The science array remains shared. Stock repeat interval [0.983, 1.027].</p><pre><code>original = [ccd.to_hdu() for ccd in frames]
+with rastropy.accelerate_fits_header_copies():
+    accelerated = [ccd.to_hdu() for ccd in frames]</code></pre>
+<small>Paired speedup 1.202× · 95% interval [1.166, 1.235] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read, write and verify</b><small class="scope">accelerate_fits_header_copies()</small><small>1 frame · 8,586,240 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:81.17295%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>104.133 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>84.528 ms</span>
+</span>
+<span class="gain"><strong data-saved="18.7%">1.23×</strong><small><span data-saved="18.4% to 19.4%">1.23–1.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, write to memory and check pixels and checksums. Both Rastropy runs include FITS I/O. Current adds header copies. Use roundtrip from benchmarks/lfc_fits.py. Prior settings took 84.001 ms. Stock repeat interval [0.996, 1.005].</p><pre><code>original = [roundtrip(path) for path in files]
+with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
+    accelerated = [roundtrip(path) for path in files]</code></pre>
+<small>Paired speedup 1.231× · 95% interval [1.226, 1.240] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read, write and verify</b><small class="scope">accelerate_fits_header_copies()</small><small>6 frames · 51,517,440 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.69507%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>478.346 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>347.734 ms</span>
+</span>
+<span class="gain"><strong data-saved="27.4%">1.38×</strong><small><span data-saved="21.6% to 28.7%">1.28–1.40×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, write to memory and check pixels and checksums. Both Rastropy runs include FITS I/O. Current adds header copies. Use roundtrip from benchmarks/lfc_fits.py. Prior settings took 344.355 ms. Stock repeat interval [0.976, 1.019].</p><pre><code>original = [roundtrip(path) for path in files]
+with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
+    accelerated = [roundtrip(path) for path in files]</code></pre>
+<small>Paired speedup 1.378× · 95% interval [1.275, 1.402] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read, write and verify</b><small class="scope">accelerate_fits_header_copies()</small><small>14 frames · 120,207,360 pixels · Palomar</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.72281%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,039.610 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>756.034 ms</span>
+</span>
+<span class="gain"><strong data-saved="27.2%">1.37×</strong><small><span data-saved="26.3% to 27.9%">1.36–1.39×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, write to memory and check pixels and checksums. Both Rastropy runs include FITS I/O. Current adds header copies. Use roundtrip from benchmarks/lfc_fits.py. Prior settings took 753.565 ms. Stock repeat interval [0.985, 1.013].</p><pre><code>original = [roundtrip(path) for path in files]
+with rastropy.accelerate_fits(), rastropy.accelerate_fits_header_copies():
+    accelerated = [roundtrip(path) for path in files]</code></pre>
+<small>Paired speedup 1.373× · 95% interval [1.358, 1.386] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development340/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
 </div>
 <div id="catalogs">
 <p class="hint">The first nine rows include native row gathering. The next nine use only the name search. The final twelve compare table construction.</p>

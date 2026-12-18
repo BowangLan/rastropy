@@ -1,0 +1,30 @@
+{
+  "images": 20000,
+  "seed": 3392026,
+  "settings": {
+    "False": {
+      "digest": "5febe207af9ca7687f21f2cfdcda1c750c67caaec6134f4af599530171f71203",
+      "dispatch": {
+        "fits.Card.__getitem__|python|cached fields": 15757,
+        "fits.Card.__getitem__|rust|scalar fields": 13172
+      },
+      "outcomes": {
+        "IndexError": 4763,
+        "VerifyError": 6782,
+        "success": 28455
+      }
+    },
+    "True": {
+      "digest": "60e538346da09044720e2bd31f1b4afeab18b0611f0147060397cff94ccffad6",
+      "dispatch": {
+        "fits.Card.__getitem__|python|cached fields": 15757,
+        "fits.Card.__getitem__|rust|scalar fields": 13172
+      },
+      "outcomes": {
+        "IndexError": 4763,
+        "VerifyError": 6782,
+        "success": 28455
+      }
+    }
+  }
+}

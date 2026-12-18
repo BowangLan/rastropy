@@ -140,6 +140,12 @@ def links(tracked):
         BENCH / "development300/REPORT.md",
         BENCH / "development300/METHOD.md",
         DOCS / "unit-parsing.md",
+        *(
+            BENCH / f"development{n}" / p
+            for n in (339, 340)
+            for p in ("README.md", "REPORT.md", "METHOD.md")
+        ),
+        BENCH / "development339/PROOF.md",
         BENCH / "development299/README.md",
         BENCH / "development299/PROOF.md",
         BENCH / "development299/REPORT.md",
@@ -729,40 +735,58 @@ def check_kepler(tracked, edition, project, selected):
     ):
         ratio = median(g["stock"][clock] / g[arm][clock] for g in timed)
         check(ratio == grid[key], f"Kepler {key}")
-    units = project["unit_replay"]
-    path = BENCH / "development299/kepler.json"
-    check(path in tracked and ROOT / units["measurements"] == path, "Kepler unit archive")
-    check(sha(path) == edition["unit_sha256"], "Kepler unit digest")
-    data = load(path)
-    check(data["complete"] and data["task"] == "kepler", "Kepler unit study")
-    check(data["host"]["revision"] == units["timed_commit"], "Kepler unit revision")
-    check(data["native"]["current"] == data["native"]["previous"], "Kepler unit build")
-    groups = data["rounds"]
-    check([g["index"] for g in groups] == list(range(9)), "Kepler unit rounds")
-    check(units["rounds"] == len(groups) - 1, "Kepler unit validation round")
-    for i, group in enumerate(groups):
-        samples = group["samples"]
-        check(set(samples) == {"stock", "control", "previous", "current"}, "Kepler unit arms")
-        check(len({s["observation"] for s in samples.values()}) == 1, "Kepler unit state")
-        check(len(group["checks"]) == 4, "Kepler unit comparisons")
-        for item in group["checks"].values():
-            check(item["selected_observations_match"], "Kepler unit comparison")
-            check(item["inline_pngs_reference"] == 9 and not item["full_state_proven"], "scope")
-        check(group["unit_parsing"]["restored"], "Kepler unit scope")
-        counts = group["unit_parsing"]["counts"]
-        check(counts == (units["validation_dispatch"] if i == 0 else {}), "Kepler unit audit")
-    check(units["validation_dispatch"]["units.parse|rust|generic"] > 0, "Kepler parser")
-    timed = [g["samples"] for g in groups[1:]]
-    times = {k: median(g[k]["elapsed_ns"] for g in timed) / 1e9 for k in timed[0]}
-    check(times == units["median_process_s"], "Kepler unit clock")
-    for key, numerator, denominator in (
-        ("paired_ratio", "stock", "current"),
-        ("incremental_ratio", "previous", "current"),
-        ("control_ratio", "stock", "control"),
-    ):
-        ratio = median(g[numerator]["elapsed_ns"] / g[denominator]["elapsed_ns"] for g in timed)
-        check(ratio == units[key], f"Kepler unit {key}")
-    check(units["paired_ratio"] < 100 and not project["qualified_100x_vote"], "Kepler vote")
+    for name, study in (("unit", 299), ("fits", 339)):
+        record = project[f"{name}_replay"]
+        path = BENCH / f"development{study}/kepler.json"
+        check(path in tracked and ROOT / record["measurements"] == path, "Kepler archive")
+        check(sha(path) == edition[f"{name}_sha256"], "Kepler digest")
+        data = load(path)
+        check(data["complete"] and data["task"] == "kepler", "Kepler study")
+        check(data["host"]["revision"] == record["timed_commit"], "Kepler revision")
+        check(data["native"]["current"] == data["native"]["previous"], "Kepler build")
+        groups = data["rounds"]
+        check([g["index"] for g in groups] == list(range(9)), "Kepler rounds")
+        check(record["rounds"] == len(groups) - 1, "Kepler validation round")
+        expected = record["validation_dispatch"]
+        reference = groups[0]["samples"]["stock"]["observation"]
+        for i, group in enumerate(groups):
+            samples = group["samples"]
+            check(set(samples) == {"stock", "control", "previous", "current"}, "Kepler arms")
+            check(all(s["observation"] == reference for s in samples.values()), "Kepler state")
+            check(len(group["checks"]) == 4, "Kepler comparisons")
+            for item in group["checks"].values():
+                check(item["selected_observations_match"], "Kepler comparison")
+                check(item["inline_pngs_reference"] == 9 and not item["full_state_proven"], "scope")
+            if name == "unit":
+                audit = group["unit_parsing"]
+                check(
+                    audit["restored"] and audit["counts"] == (expected if i == 0 else {}),
+                    "Kepler unit audit",
+                )
+            else:
+                check(set(expected) == {"current", "previous"}, "FITS audits")
+                for arm, calls in expected.items():
+                    audit = group["dispatch"][arm]
+                    check(
+                        audit["restored"] and audit["counts"] == (calls if i == 0 else {}),
+                        "Kepler FITS audit",
+                    )
+        active = expected if name == "unit" else expected["current"]
+        check(active["units.parse|rust|generic"] > 0, "Kepler parser")
+        if name == "fits":
+            card = "fits.Card.__getitem__|rust|scalar fields"
+            check(active[card] > 0 and card not in expected["previous"], "Kepler card decoding")
+        timed = [g["samples"] for g in groups[1:]]
+        times = {k: median(g[k]["elapsed_ns"] for g in timed) / 1e9 for k in timed[0]}
+        check(times == record["median_process_s"], "Kepler process clock")
+        for key, numerator, denominator in (
+            ("paired_ratio", "stock", "current"),
+            ("incremental_ratio", "previous", "current"),
+            ("control_ratio", "stock", "control"),
+        ):
+            ratio = median(g[numerator]["elapsed_ns"] / g[denominator]["elapsed_ns"] for g in timed)
+            check(ratio == record[key], f"Kepler {name} {key}")
+        check(record["paired_ratio"] < 100 and not project["qualified_100x_vote"], "Kepler vote")
 
 
 def check_overlays(tracked, hashes, project):

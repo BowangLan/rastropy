@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITS metadata · Astropy and Rastropy</title>
+<style>
+:root{color-scheme:light dark;--soft:var(--muted-foreground,light-dark(#526278,#a9b7c9));--rule:var(--border,light-dark(#d3dbe6,#3c495e));--stock:var(--chart-2,light-dark(#3f6195,#9fc5ff));--grid:var(--chart-1,light-dark(#bc2450,#ff8fae))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#1b2b45,#edf3fb));font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:0}
+header,.heading,.legend,nav{display:flex;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between;gap:8px}
+nav{gap:4px}nav[hidden]{display:none}header+nav{margin-top:10px}nav small{margin-right:4px}
+button{font:inherit;font-size:12px;padding:5px 8px;border-radius:var(--radius,8px);border:1px solid transparent;color:var(--soft);background:transparent;cursor:pointer}
+button[aria-pressed="true"]{font-weight:600;color:inherit;border-color:var(--rule);background:var(--secondary,light-dark(#edf2f9,#23334a))}
+header b{font-size:16px}
+.legend{gap:18px;font-size:12px;font-weight:600;margin:12px 0}
+.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:currentColor;content:""}
+.stock{color:var(--stock)}.grid{color:var(--grid)}
+article{border-top:1px solid var(--rule);padding:12px 0}
+.heading{margin:0 0 6px;flex-wrap:nowrap}
+.heading b{font-size:14px;font-weight:600}
+.heading div:last-child{text-align:right}
+.saving{font-size:12px;color:var(--soft)}strong{font-size:20px;letter-spacing:-.35px}
+small,footer{color:var(--soft);font-size:12px}
+small{display:block}
+.bar{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;line-height:19px;font-size:13px;font-weight:600;text-align:right}
+.track{height:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--rule) 41%,transparent)}
+.fill{display:block;height:10px;background:currentColor;min-width:2px;border-radius:2px}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{cursor:pointer;font-weight:600;font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font:12px/1.55 var(--font-mono,monospace);margin:7px 0 0}
+details small{margin:5px 0}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:540px){.saving{display:block}.heading{gap:10px}.legend{gap:8px 12px}.heading b{font-size:13px}.heading div:last-child{min-width:88px}strong{font-size:16px}.heading small{font-size:11px}}
+</style><body><main>
+<header><b>FITS metadata</b>
+<nav aria-label="Workload"><button aria-pressed="false">Tables</button><button aria-pressed="true">Kepler</button><button aria-pressed="false">Copy</button><button aria-pressed="false">CCD export</button><button aria-pressed="false">Round trip</button></nav></header>
+<nav aria-label="Comparison baseline"><small>Compare with</small><button aria-pressed="true">Astropy</button><button aria-pressed="false">Prior scopes</button></nav>
+<div class="legend" aria-label="Elapsed time by implementation"><span class="stock" id="original"></span><span class="grid" id="second">Rastropy</span></div>
+<details>
+<summary>Compare Python calls</summary><small></small>
+<pre class="stock"></pre><pre class="grid"></pre>
+</details>
+<section aria-live="polite"></section>
+<footer></footer>
+</main>
+<script id="measurements" type="application/json">
+{
+  "tables": [
+    {
+      "name": "Unpack FITS cards",
+      "detail": "4,527 cards \u00b7 Kepler",
+      "cpu": [
+        0.3804716245,
+        0.397448114,
+        0.3880170825,
+        0.199009193
+      ],
+      "rss": [
+        194.3359375,
+        194.2265625,
+        197.06640625,
+        197.546875
+      ],
+      "times": [
+        0.3805690235,
+        0.397540143,
+        0.3994266365,
+        0.199180345
+      ],
+      "control": [
+        0.9809014164806885,
+        0.9137357312313991,
+        1.0775787770155218
+      ],
+      "stable": false,
+      "stock": [
+        1.9071348258218483,
+        1.7293363632963157,
+        2.2425445185660973
+      ],
+      "extra": [
+        2.032502809285835,
+        1.7648789277712535,
+        2.310112135674157
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    },
+    {
+      "name": "Read 1 quarter",
+      "detail": "1,639 rows \u00b7 Kepler",
+      "cpu": [
+        0.0471728995,
+        0.048125896,
+        0.057433894,
+        0.058230387
+      ],
+      "rss": [
+        194.3359375,
+        194.2265625,
+        197.06640625,
+        197.546875
+      ],
+      "times": [
+        0.0471598605,
+        0.048109435,
+        0.0574207245,
+        0.059010245
+      ],
+      "control": [
+        1.0219347996254,
+        0.8108269538602132,
+        1.1170106207253687
+      ],
+      "stable": false,
+      "stock": [
+        0.7975286192636774,
+        0.7773872929728504,
+        0.8773841472681218
+      ],
+      "extra": [
+        0.9496139951161058,
+        0.8751480747749066,
+        1.0173639504058374
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    },
+    {
+      "name": "Read 8 quarters",
+      "detail": "31,446 rows \u00b7 Kepler",
+      "cpu": [
+        0.394930114,
+        0.422145627,
+        0.285447163,
+        0.2749457835
+      ],
+      "rss": [
+        194.3359375,
+        194.2265625,
+        197.06640625,
+        197.546875
+      ],
+      "times": [
+        0.3960173325,
+        0.422238451,
+        0.2861216865,
+        0.2751555145
+      ],
+      "control": [
+        0.9278079220599154,
+        0.863390661847131,
+        0.9822478159900991
+      ],
+      "stable": false,
+      "stock": [
+        1.487353552007129,
+        1.3383478334680519,
+        1.6494779139156337
+      ],
+      "extra": [
+        1.1478724223001948,
+        0.9662417109048758,
+        1.294421609732674
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    },
+    {
+      "name": "Read 17 quarters",
+      "detail": "69,302 rows \u00b7 Kepler",
+      "cpu": [
+        0.857769417,
+        0.897020509,
+        0.5794868235,
+        0.5200208485
+      ],
+      "rss": [
+        194.3359375,
+        194.2265625,
+        197.06640625,
+        197.546875
+      ],
+      "times": [
+        0.8583697535,
+        0.8978967575,
+        0.582140263,
+        0.5204050725
+      ],
+      "control": [
+        0.9529669091841637,
+        0.9057596389997046,
+        1.0410636600891756
+      ],
+      "stable": false,
+      "stock": [
+        1.6659497960141878,
+        1.4494242186254183,
+        1.791115337251575
+      ],
+      "extra": [
+        1.1106641934592014,
+        1.0546394816870592,
+        1.3267917262738027
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    },
+    {
+      "name": "Read SDSS DR12Q",
+      "detail": "546,856 rows \u00b7 quasars",
+      "cpu": [
+        0.4960770095,
+        0.5287250045,
+        0.6065646575,
+        0.435354449
+      ],
+      "rss": [
+        194.3359375,
+        194.2265625,
+        197.06640625,
+        197.546875
+      ],
+      "times": [
+        0.4961157785,
+        0.528884828,
+        0.6101872855,
+        0.441596929
+      ],
+      "control": [
+        0.9516290360391542,
+        0.8125453289854713,
+        1.0021664266587078
+      ],
+      "stable": false,
+      "stock": [
+        1.103410331466943,
+        0.9570853471798433,
+        1.2858409012792043
+      ],
+      "extra": [
+        1.3081274711413873,
+        0.9672126432574265,
+        1.5394502942332922
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    }
+  ],
+  "kepler": [
+    {
+      "name": "Full notebook",
+      "detail": "17 cells \u00b7 9 plots",
+      "cpu": [],
+      "rss": [],
+      "times": [
+        26.4413246005,
+        26.5040647245,
+        16.3163218275,
+        16.081944089
+      ],
+      "control": [
+        0.9987175760408792,
+        0.9939274292356004,
+        1.0012675310359531
+      ],
+      "stable": true,
+      "stock": [
+        1.6464468012041475,
+        1.6294935192961115,
+        1.656146522936503
+      ],
+      "extra": [
+        1.0101044938942931,
+        1.0067869583446118,
+        1.0183705662435631
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Load light curves",
+      "detail": "Cell 8 \u00b7 17 files",
+      "cpu": [],
+      "rss": [],
+      "times": [
+        1.089589708,
+        1.094694399,
+        0.9644464335,
+        0.9520791235
+      ],
+      "control": [
+        1.0000665958432586,
+        0.9870371035084644,
+        1.0017613334245534
+      ],
+      "stable": true,
+      "stock": [
+        1.1625317724702176,
+        1.1385302718806358,
+        1.167522205882326
+      ],
+      "extra": [
+        1.0203360395689396,
+        1.0051940361363312,
+        1.026377995245294
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Transit searches",
+      "detail": "Cells 15 and 32",
+      "cpu": [],
+      "rss": [],
+      "times": [
+        13.162376055,
+        13.172797172,
+        2.978485307,
+        2.940163099
+      ],
+      "control": [
+        0.9981124066445495,
+        0.9962797364050752,
+        1.005647227649667
+      ],
+      "stable": true,
+      "stock": [
+        4.493600044067595,
+        4.4686665837747395,
+        4.509623401139874
+      ],
+      "extra": [
+        1.0124666209781872,
+        1.0004217874232368,
+        1.0213235823809341
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    }
+  ],
+  "copy": [
+    {
+      "name": "1 frame",
+      "detail": "8,586,240 pixels \u00b7 Palomar",
+      "cpu": [
+        0.00011926469010416667,
+        0.0001133183515625,
+        0.00011404144791666668,
+        3.181833333333333e-05
+      ],
+      "rss": [
+        190.28125,
+        190.34765625,
+        176.19140625,
+        176.31640625
+      ],
+      "times": [
+        0.00011924013541666665,
+        0.00011329653385416665,
+        0.00011416949479166666,
+        3.1820427083333336e-05
+      ],
+      "control": [
+        1.0541570837411887,
+        1.0485412961581608,
+        1.0599475235693245
+      ],
+      "stable": false,
+      "stock": [
+        3.760124507230443,
+        3.725076745645196,
+        3.7733990599529528
+      ],
+      "extra": [
+        3.596139590016729,
+        3.5360312368750226,
+        3.635319887218792
+      ],
+      "decision": "Unstable",
+      "incremental": "Unstable"
+    },
+    {
+      "name": "6 frames",
+      "detail": "51,517,440 pixels \u00b7 Palomar",
+      "cpu": [
+        0.0004234375,
+        0.000415369359375,
+        0.000421618375,
+        0.000114524203125
+      ],
+      "rss": [
+        436.08203125,
+        436.0625,
+        422.0625,
+        422.1875
+      ],
+      "times": [
+        0.000423616796875,
+        0.000415183875,
+        0.0004214298125,
+        0.00011437009375
+      ],
+      "control": [
+        1.012687966040826,
+        0.996600256064845,
+        1.049309850188156
+      ],
+      "stable": true,
+      "stock": [
+        3.70353140671355,
+        3.6234127303229697,
+        3.80238301028755
+      ],
+      "extra": [
+        3.6682664760327555,
+        3.6415852830114903,
+        3.744000849170521
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "14 frames",
+      "detail": "120,207,360 pixels \u00b7 Palomar",
+      "cpu": [
+        0.0009838270384615385,
+        0.0009809492692307692,
+        0.0009905524230769231,
+        0.0003267113846153846
+      ],
+      "rss": [
+        830.16015625,
+        830.0234375,
+        815.99609375,
+        816.23046875
+      ],
+      "times": [
+        0.0009833242307692308,
+        0.000980538923076923,
+        0.0009900992307692307,
+        0.0003263510384615385
+      ],
+      "control": [
+        1.0043391868784486,
+        0.975607545482305,
+        1.0209391996682862
+      ],
+      "stable": true,
+      "stock": [
+        3.0549984137025157,
+        2.9761195285268416,
+        3.0890140316081354
+      ],
+      "extra": [
+        3.0583427800158205,
+        3.0078650746953803,
+        3.1112473665037745
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "hdu": [
+    {
+      "name": "1 frame",
+      "detail": "8,586,240 pixels \u00b7 Palomar",
+      "cpu": [
+        0.00095051725,
+        0.00093814125,
+        0.000947184375,
+        0.000792066875
+      ],
+      "rss": [
+        190.28125,
+        190.34765625,
+        176.19140625,
+        176.31640625
+      ],
+      "times": [
+        0.0009503303333333333,
+        0.0009379077916666667,
+        0.0009470447916666667,
+        0.0007918514166666668
+      ],
+      "control": [
+        1.010336372951044,
+        1.0052455782749026,
+        1.0187861862833874
+      ],
+      "stable": true,
+      "stock": [
+        1.2019875500381065,
+        1.1906847812319539,
+        1.2187283698692457
+      ],
+      "extra": [
+        1.1932521032800136,
+        1.1859001777318185,
+        1.2028135890111122
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "6 frames",
+      "detail": "51,517,440 pixels \u00b7 Palomar",
+      "cpu": [
+        0.003211353625,
+        0.00312460425,
+        0.003247562625,
+        0.0025943685
+      ],
+      "rss": [
+        436.08203125,
+        436.0625,
+        422.0625,
+        422.1875
+      ],
+      "times": [
+        0.003209824125,
+        0.003122990875,
+        0.003246234125,
+        0.002592568875
+      ],
+      "control": [
+        1.0212578496520015,
+        1.0066054992307314,
+        1.0492284855091432
+      ],
+      "stable": true,
+      "stock": [
+        1.235523571668515,
+        1.2024278324268014,
+        1.2503625896330934
+      ],
+      "extra": [
+        1.2627720817926915,
+        1.2362338998536193,
+        1.2750984680456732
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "14 frames",
+      "detail": "120,207,360 pixels \u00b7 Palomar",
+      "cpu": [
+        0.007245389,
+        0.0073314025,
+        0.0073253085,
+        0.0061017735
+      ],
+      "rss": [
+        830.16015625,
+        830.0234375,
+        815.99609375,
+        816.23046875
+      ],
+      "times": [
+        0.00724106,
+        0.007325392,
+        0.00732017,
+        0.0060958655
+      ],
+      "control": [
+        1.0012074113153415,
+        0.9833127528349621,
+        1.0272168300124838
+      ],
+      "stable": true,
+      "stock": [
+        1.20154673947285,
+        1.1656791489655722,
+        1.2354448571792136
+      ],
+      "extra": [
+        1.1959578977494552,
+        1.1860060769386125,
+        1.2121473000818916
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "pipeline": [
+    {
+      "name": "1 frame",
+      "detail": "8,586,240 pixels \u00b7 Palomar",
+      "cpu": [
+        0.10413102,
+        0.1043165735,
+        0.083999106,
+        0.0845336945
+      ],
+      "rss": [
+        190.28125,
+        190.34765625,
+        176.19140625,
+        176.31640625
+      ],
+      "times": [
+        0.104133496,
+        0.104330601,
+        0.084000516,
+        0.0845282255
+      ],
+      "control": [
+        0.9997862473773865,
+        0.9957449389762107,
+        1.0049059713847464
+      ],
+      "stable": true,
+      "stock": [
+        1.2305148737103537,
+        1.2259481662477225,
+        1.2402784858446285
+      ],
+      "extra": [
+        0.9937419140944421,
+        0.9887892667337574,
+        0.9976598299405515
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "6 frames",
+      "detail": "51,517,440 pixels \u00b7 Palomar",
+      "cpu": [
+        0.4783148155,
+        0.481136625,
+        0.344317351,
+        0.3477070945
+      ],
+      "rss": [
+        436.08203125,
+        436.0625,
+        422.0625,
+        422.1875
+      ],
+      "times": [
+        0.4783457945,
+        0.4817206835,
+        0.3443551655,
+        0.347733805
+      ],
+      "control": [
+        1.0038933260942815,
+        0.9760419471603972,
+        1.019445788679172
+      ],
+      "stable": true,
+      "stock": [
+        1.3775521997031595,
+        1.2751999743053224,
+        1.4022750455419961
+      ],
+      "extra": [
+        0.9960953408790507,
+        0.9298500581845643,
+        1.0190030384877766
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "14 frames",
+      "detail": "120,207,360 pixels \u00b7 Palomar",
+      "cpu": [
+        1.039394972,
+        1.043707859,
+        0.752918447,
+        0.7560054555
+      ],
+      "rss": [
+        830.16015625,
+        830.0234375,
+        815.99609375,
+        816.23046875
+      ],
+      "times": [
+        1.039610463,
+        1.043855671,
+        0.75356486,
+        0.7560339075
+      ],
+      "control": [
+        0.9960215402863066,
+        0.9850736167466169,
+        1.012738423432768
+      ],
+      "stable": true,
+      "stock": [
+        1.3727627406994762,
+        1.3577563016557987,
+        1.3864234769516404
+      ],
+      "extra": [
+        1.0004090532792573,
+        0.9730534144987141,
+        1.0174954235366824
+      ],
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    }
+  ]
+}
+</script>
+<script>
+const vals = JSON.parse(document.querySelector("#measurements").textContent);
+const notes = [
+  "Table.read uses FITS and unit parsing in both Rastropy runs. Only the new run accelerates card indexing. The first row times tuple(card) alone. 16 paired rounds.",
+  "Lightkurve uses the same 17 Kepler-69 light curves in each run. Prior scopes cover units and time series. Rastropy adds FITS and card indexing. Only the entire notebook counts toward project coverage. 8 paired rounds.",
+  "Header.copy duplicates the cards in memory. Pixel counts identify the source exposures. No pixels are copied. 12 paired rounds per size.",
+  "CCDData.to_hdu builds an HDU list in memory. Only Header.copy is accelerated. 12 paired rounds per size.",
+  "Read Palomar FITS files, write to memory and verify checksums and pixels on readback. Prior scopes already accelerate FITS I/O. Rastropy adds header copies. 12 paired rounds per size."
+];
+const examples = [
+  ["Read a list of files with astropy.table.Table. For the first row, replace the expression with list(map(tuple, cards)).",
+    "[Table.read(p, hdu=1) for p in paths]", ["unit_parsing", "fits"], ["fits_cards"]],
+  ["Example from cell 8 with a local Lightkurve search result. The example isolates the two new scopes. All earlier notebook scopes are outside this excerpt.",
+    "search_result.download_all()", [], ["fits", "fits_cards"]],
+  ["Copy the headers of previously loaded CCDData objects.", "[c.header.copy() for c in frames]", [], ["fits_header_copies"]],
+  ["Convert the same CCDData objects to HDU lists.", "[c.to_hdu() for c in frames]", [], ["fits_header_copies"]],
+  ["The benchmark uses the roundtrip helper in benchmarks/lfc_fits.py. It reads, writes and verifies the FITS data.",
+    "[roundtrip(path) for path in files]", ["fits"], ["fits_header_copies"]]
+];
+function snippet(name, call, scopes) {
+  if (!scopes.length) return name + " = " + call;
+  const opts = scopes.map(s => "    rt.accelerate_" + s + "(),").join("\n");
+  return "with (\n" + opts + "\n):\n    " + name + " = " + call;
+}
+const views = document.querySelectorAll("nav");
+let panel = 1, usePrior = false;
+function display(t, seconds) {
+  return seconds ? t.toFixed(3) + " s" : (t * 1000).toFixed(3) + " ms";
+}
+function show() {
+  const which = Object.keys(vals)[panel];
+  const legend = "Rastropy · " + ["Units + FITS + cards", "Time series + units + FITS", "Header.copy", "Header.copy", "FITS + Header.copy"][panel];
+  document.querySelector("#second").textContent = legend;
+  views[1].hidden = panel === 2 || panel === 3;
+  const prior = !views[1].hidden && usePrior;
+  document.querySelector("footer").textContent = notes[panel] +
+    " Shorter bars are faster within each row. Ratios show paired medians and 95% intervals. " +
+    (vals[which].some(v => !v.stable) ? "The two Astropy runs varied too much to report a ratio on rows marked noisy." : "");
+  views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === (j ? Number(prior) : panel)));
+  }));
+  const baseline = prior ? "Prior scopes" : "Astropy";
+  document.querySelector("#original").textContent = baseline;
+  const [hint, call, existing, added] = examples[panel];
+  document.querySelector("details small").textContent = hint + " Import rastropy as rt.";
+  document.querySelector("pre.stock").textContent = snippet(prior ? "previous" : "original", call, prior ? existing : []);
+  document.querySelector("pre.grid").textContent = snippet("accelerated", call, [...existing, ...added]);
+  const section = document.querySelector("section");
+  section.replaceChildren();
+  vals[which].forEach(v => {
+    const orig = v.times[prior ? 2 : 0];
+    const now = v.times.at(-1);
+    const [gain, lo, hi] = v[prior ? "extra" : "stock"];
+    const verdict = prior ? v.incremental : v.decision;
+    const summary = v.stable ? gain.toFixed(2) + "×" : "Noisy repeat";
+    const detail = v.stable ? lo.toFixed(2) + "–" + hi.toFixed(2) + "×" : "No speed claim";
+    const saved = verdict === "Faster" ? Math.round(100 * (1 - 1/gain)) + "% less time" :
+       (verdict === "Inconclusive" ? "No clear gain" : verdict === "Slower" ? "Slower" : "");
+    const row = document.createElement("article");
+    row.innerHTML = `<div class="heading">
+      <div><b>${v.name}</b><small>${v.detail}</small></div>
+      <div><strong>${summary}</strong> <span class="saving">${saved}</span>
+      <small>${detail}</small></div>
+    </div>`;
+    const seconds = Math.max(orig, now) >= 1;
+    [orig, now].forEach((val, j) => {
+      const bar = document.createElement("div");
+      bar.className = "bar " + (j ? "grid" : "stock");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", (j ? legend : baseline) +
+          ", " + display(val, seconds));
+      const width = 100 * val / Math.max(orig, now);
+      bar.innerHTML = `<div class="track"><span class="fill" style="width:${width}%"></span>
+        </div><span>${display(val, seconds)}</span>`;
+      row.append(bar);
+    });
+    section.append(row);
+  });
+}
+views.forEach((nav, j) => nav.querySelectorAll("button").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    if (j) usePrior = Boolean(i);
+    else panel = i;
+    show();
+  });
+}));
+show();
+</script></body></html>

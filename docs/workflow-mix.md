@@ -102,6 +102,14 @@ ten-project denominator and votes unchanged.
 
 ## Changes in brightness
 
+The [latest FITS replay](benchmarks/development339/README.md) runs all 17
+Lightkurve cells. Its paired median is 1.646× over stock. Adding both
+FITS scopes gave 1.010× against the previous scopes on the same host.
+This falls below the prespecified 5% threshold. All 36 processes agreed
+on the selected outputs including nine plots. The earlier study ran on
+a different host, so changes between published ratios do not measure
+the incremental effect.
+
 In the [unit parsing replay](benchmarks/development299/README.md), all 17
 cells of the original Lightkurve notebook ran in 19.009 seconds at the
 median, against 34.088 seconds for stock. The median paired speedup

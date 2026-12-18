@@ -39,14 +39,15 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 126
-    assert page.count('<strong data-saved="') == 126 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 10
+    assert page.count("<details>") == 140
+    assert page.count('<strong data-saved="') == 140 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 11
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 6),
         ("files", 4),
         ("projects", 10),
+        ("fits", 14),
         ("catalogs", 30),
         ("bootstrap", 12),
         ("scatter", 19),
@@ -59,7 +60,7 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 77
+    assert len(examples) == 91
     assert sum("table[positions]" in call for call in examples) == 3
     assert sum("table.loc_indices[names]" in call for call in examples) == 3
     assert sum("accelerate_table_rows()" in call for call in examples) == 9
@@ -81,7 +82,11 @@ def test_portable_comparisons():
         assert scope.startswith("with rastropy.")
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
-    assert len(reports) == 126
+    assert sum("accelerate_fits_cards()" in call for call in examples) == 5
+    assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
+    assert len(reports) == 140
+    assert reports.count(f"{REPORTS}/development339/REPORT.md") == 6
+    assert reports.count(f"{REPORTS}/development340/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development336/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development335/REPORT.md") == 9
     assert reports.count(f"{REPORTS}/development334/RESULTS.md") == 12
@@ -913,3 +918,71 @@ def test_energy_slice_charts_compare_matched_hosts_and_sweep_sizes():
             assert labels.count("Noisy repeat") == sum(not r["stable"] for r in group)
             for r in group:
                 assert (f"{r['stock'][0]:.2f}×" in labels) == r["stable"]
+
+
+def test_fits_charts_use_the_same_paired_clocks_as_the_archives():
+    cards = OUTPUT.parent / "benchmarks/development339"
+    ccd = cards.with_name("development340")
+    page = (cards / "compare.html").read_text()
+    assert "<script src=" not in page and "<link " not in page
+    block = page.split('<script id="measurements" type="application/json">')[1]
+    groups = json.loads(block.split("</script>")[0])
+    assert list(groups) == ["tables", "kepler", "copy", "hdu", "pipeline"]
+    arms = ["stock", "control", "previous", "current"]
+
+    def rounds(folder, name, n):
+        data = json.loads((folder / (name + ".json")).read_bytes())
+        assert len(data["rounds"]) == n + 1
+        return data["rounds"][1:]
+
+    def paired(name):
+        if name == "tables":
+            data = rounds(cards, name, 16)
+            for key in ("metadata", "quarter", "eight", "seventeen", "sdss"):
+                yield [[g["samples"][a]["rows"][key]["wall"] for a in arms] for g in data]
+        elif name == "kepler":
+            data = rounds(cards, name, 8)
+            for key in ("elapsed_ns", "cell-08", "search_cell_ns"):
+                yield [
+                    [
+                        (row["cell_wall_ns"] if key == "cell-08" else row)[key]
+                        for row in (g["samples"][arm] for arm in arms)
+                    ]
+                    for g in data
+                ]
+        else:
+            for tier in ("medium", "large", "super"):
+                values = []
+                for group in rounds(ccd, tier, 12):
+                    tasks = {v["arm"]: v["tasks"][name] for v in group}
+                    values.append([tasks[a]["wall"] / tasks[a]["count"] for a in arms])
+                yield values
+
+    for name, rows in groups.items():
+        folder = cards if name in ("tables", "kepler") else ccd
+        seed = 2782026 if folder == cards else 3402026
+        for row, clocks in zip(rows, paired(name), strict=True):
+            values = np.array(clocks)
+            n = len(values)
+            choices = np.random.default_rng(seed).integers(n, size=(10000, n))
+            np.testing.assert_allclose(row["times"], np.median(values, axis=0) / 1e9, rtol=1e-14)
+            for label, a, b in (("stock", 0, 3), ("extra", 2, 3), ("control", 0, 1)):
+                ratios = values[:, a] / values[:, b]
+                bounds = np.quantile(np.median(ratios[choices], axis=1), [0.025, 0.975])
+                np.testing.assert_allclose(row[label], [np.median(ratios), *bounds], rtol=1e-14)
+            assert row["stable"] == (0.95 <= row["control"][1] <= row["control"][2] <= 1.05)
+            for verdict, key in (("decision", "stock"), ("incremental", "extra")):
+                mid, lo, hi = row[key]
+                expected = "Inconclusive"
+                if mid > 1.05 and lo > 1:
+                    expected = "Faster"
+                elif mid < 0.95 and hi < 1:
+                    expected = "Slower"
+                assert row[verdict] == (expected if row["stable"] else "Unstable")
+        for variant in ("", "-mobile"):
+            svg = ElementTree.parse(folder / (name + variant + ".svg"))
+            labels = [n.text for n in svg.iter("{http://www.w3.org/2000/svg}text")]
+            assert labels.count("Noisy repeat") == sum(not r["stable"] for r in rows)
+            assert [v for v in labels if v.endswith("×")] == [
+                f"{r['stock'][0]:.2f}×" for r in rows if r["stable"]
+            ]

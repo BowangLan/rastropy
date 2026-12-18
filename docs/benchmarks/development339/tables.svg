@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="568" viewBox="0 0 900 568" font-family="Arial, sans-serif" role="img">
+<title>Kepler and SDSS · FITS · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">Kepler and SDSS · FITS</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Unpack FITS cards</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">4,527 cards · Kepler</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="209.613" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">380.569 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="220.000" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">399.427 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="109.706" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">199.180 ms</text>
+</g>
+<g transform="translate(0 148)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Read 1 quarter</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">1,639 rows · Kepler</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="175.820" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">47.160 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="214.074" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">57.421 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="220.000" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">59.010 ms</text>
+</g>
+<g transform="translate(0 251)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Read 8 quarters</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">31,446 rows · Kepler</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">396.017 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="158.950" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">286.122 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="152.857" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">275.156 ms</text>
+</g>
+<g transform="translate(0 354)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Read 17 quarters</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">69,302 rows · Kepler</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">858.370 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="149.202" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">582.140 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="133.380" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">520.405 ms</text>
+</g>
+<g transform="translate(0 457)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">Read SDSS DR12Q</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">546,856 rows · quasars</text>
+<text x="878" y="45" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="77" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="178.872" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">496.116 ms</text>
+<text x="324" y="57" class="previous" font-size="17" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="416" y="45" width="220.000" height="13" class="previous"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">610.187 ms</text>
+<text x="324" y="82" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="70" width="159.216" height="13" class="scoped"/>
+<text x="763" y="82" class="" font-size="17" font-weight="normal" text-anchor="end">441.597 ms</text>
+</g>
+</svg>

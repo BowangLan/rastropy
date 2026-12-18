@@ -313,6 +313,25 @@ after accounting for setup and file parsing. The
 [parity checks](benchmarks/development295/PROOF.md) cover all three
 likelihood inputs, the posterior and CPU-dependent rounding.
 
+## FITS fields and header copies
+
+[Interactive comparison](benchmarks/development339/compare.html) ·
+[Run the example](scripts.md#fits-cards-and-header-copies) ·
+[Parity and proof limits](benchmarks/development339/PROOF.md)
+
+| Original Astropy operation | Rastropy scope | Measured work |
+| --- | --- | --- |
+| `tuple(card)` | `accelerate_fits_cards()` | [4,527 Kepler cards](benchmarks/development339/README.md) |
+| `Table.read(path, hdu=1)` | Add the card scope to `accelerate_fits()` and `accelerate_unit_parsing()` | [Kepler files and SDSS DR12Q](benchmarks/development339/REPORT.md) |
+| `header.copy()` | `accelerate_fits_header_copies()` | [One, six and fourteen headers](benchmarks/development340/README.md) |
+| `ccd.to_hdu()` | `accelerate_fits_header_copies()` | [Prepare Palomar images in memory](benchmarks/development340/REPORT.md) |
+| Read, write and verify checksums | Add the copy scope to `accelerate_fits()` | [Up to 120,207,360 pixels](benchmarks/development340/README.md#read-write-to-memory-and-verify) |
+
+The [full transit notebook](benchmarks/development339/README.md#lightkurve-transit-search)
+measures process launch through exit. Only that time contributes to the
+Lightkurve project result. File reads, nested cells and individual calls
+are supporting measurements.
+
 ## FITS tables on Kepler and H.E.S.S.
 
 The [numeric column study](benchmarks/development294/README.md) compares

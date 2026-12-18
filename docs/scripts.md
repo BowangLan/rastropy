@@ -112,6 +112,25 @@ Use the Python API for other options or to limit acceleration to part
 of a script. Earlier imports, original bindings and nested scopes matter.
 For instance, avoid selecting a scope already entered by the script.
 
+## FITS cards and header copies
+
+This [small script](../examples/fits_metadata.py) needs no data downloads.
+It unpacks the values, edits one duplicate keyword on a copy and checks
+that the original stays unchanged. It uses only Astropy imports.
+
+```sh
+uv run --locked python examples/fits_metadata.py
+uv run --locked python -m rastropy --scope fits-cards --scope fits-header-copies --audit examples/fits_metadata.py
+```
+
+Both runs print the same fields and finish with `Original 15 Edited 42`.
+On the supported build the audit on stderr distinguishes Rust scalar
+parsing, subsequent Python reads of cached fields and Rust header copies.
+Use `--scope fits` separately for image and table I/O. See the
+[card and table timings](benchmarks/development339/README.md),
+[CCD export timings](benchmarks/development340/README.md) and
+[version and input limits](benchmarks/development339/PROOF.md).
+
 ## Try the same file with and without the launcher
 
 From a checkout, download the [SDSS DR20 spectrum](https://dr20.sdss.org/sas/dr20/spectro/sdss/redux/26/spectra/1323/spec-1323-52797-0012.fits)

@@ -26,7 +26,7 @@ why the input matters. For shuffled timestamps, Rastropy delegates
 sorting to Astropy and the speedup disappears.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 126 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 140 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for code, timings and a link to the study.
@@ -53,7 +53,7 @@ files, builds the series, selects events and writes ECSV. It ran
 **19.73× as fast**. [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
-Jump to [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
+Jump to [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
 
 For [light curves with missing visits](#how-fast-is-a-variability-search),
 the grouped calculation reached 168.73× on 15.9 million ZTF visits.
@@ -139,6 +139,37 @@ Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 
+### How much faster is FITS metadata handling?
+
+**Copying 14 Palomar headers took 0.983 ms with Astropy and 0.326 ms
+with Rastropy.** The improvement shrinks when Astropy also builds the
+HDU lists. The final row reads the files, writes to memory and verifies
+checksums and all 120,207,360 pixels.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development339/overview-mobile.svg">
+  <img src="docs/benchmarks/development339/overview.svg" alt="FITS methods with Astropy and Rastropy. Card unpacking noisy repeat, Table reading noisy repeat, Header copying 3.05×, CCD export 1.20×, Verified round trip 1.37×.">
+</picture>
+
+```python
+import rastropy
+
+original = header.copy()
+with rastropy.accelerate_fits_header_copies():
+    accelerated = header.copy()
+```
+
+For `tuple(card)` and `Table.read()`, Rastropy adds `accelerate_fits_cards()`
+to the FITS and unit parsing scopes. For `Header.copy()` and
+`CCDData.to_hdu()`, only header copying changes. The last row also
+uses `accelerate_fits()`, which accounts for the measured file-level gain.
+“Noisy repeat” means the two stock Astropy runs varied too much to
+report a speedup. Both Kepler table measurements above had this issue.
+
+[Compare Kepler and SDSS](docs/benchmarks/development339/README.md) ·
+[Compare three CCD sizes](docs/benchmarks/development340/README.md) ·
+[Download the interactive FITS charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development339/compare.html)
+
 ### How fast are the ten projects?
 
 The three-lens notebook took **182.19 s with Astropy and 1.75 s with
@@ -147,7 +178,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.47×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 9.47×, reproject 1.88×, Lightkurve 1.65×, SunPy 1.58×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
