@@ -138,7 +138,8 @@ def _prepare(image, kernel, key, args, kwargs):
     result = _ORIGINAL(*args, **{**kwargs, "fftn": forward})
     if count != 3 or weights.shape != shape or spectrum.shape != shape:
         return result, None
-    return result, (key, region, spectrum, weights, missing, weights < _MIN)
+    empty = weights < _MIN
+    return result, (key, region, spectrum, weights, missing, empty if empty.any() else None)
 
 
 def _apply(record, image, mask, crop, preserve):
@@ -161,7 +162,8 @@ def _apply(record, image, mask, crop, preserve):
     product *= 1
     with np.errstate(divide="ignore", invalid="ignore"):
         out = _IFFT(product) / weights
-    out[empty] = 0.0
+    if empty is not None:
+        out[empty] = 0.0
     if preserve:
         out[region][np.frombuffer(missing, dtype=bool).reshape(image.shape)] = np.nan
     return out[region].real if crop else out.real
@@ -190,6 +192,7 @@ def scope():
             _ACTIVE.get() is owner
             and acceleration_enabled()
             and threading.current_thread() is threading.main_thread()
+            and _native.short_stack_fp_supported()
             and len(args) <= 15
             and np.geterr() == _ERRORS
             and np.geterrcall() is None
@@ -217,6 +220,8 @@ def scope():
     finally:
         record = None
         _ACTIVE.reset(token)
+        # A copied Context may still hold the token from inside the scope.
+        owner = object()
         for module in (public, deep):
             if module.convolve_fft is convolve_fft:
                 module.convolve_fft = _ORIGINAL

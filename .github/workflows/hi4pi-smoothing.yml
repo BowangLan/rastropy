@@ -1,4 +1,4 @@
-name: Spatial FFT smoothing on HI4PI channel maps
+name: HI4PI spatial smoothing with the all-finite scan
 on:
   workflow_dispatch:
   push:

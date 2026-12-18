@@ -4,7 +4,7 @@ import importlib
 import inspect
 import warnings
 from concurrent.futures import ThreadPoolExecutor
-from contextvars import Context
+from contextvars import Context, copy_context
 
 import numpy as np
 import pytest
@@ -175,6 +175,7 @@ def test_bindings_and_retained_callback():
             assert inspect.signature(fn) == inspect.signature(STOCK)
             assert convolution.convolve_fft is deep.convolve_fft is fn
             assert original.convolve_fft is STOCK
+            copied = copy_context()
             check(fn, a, k)
             with rt.reuse_fft_kernels() as inner:
                 check(inner, a, k)
@@ -190,6 +191,42 @@ def test_bindings_and_retained_callback():
         check(fn, a, k)
         assert not calls
 
+    def retained():
+        with rt.capture_dispatch() as counts:
+            check(fn, a, k)
+            check(fn, a, k)
+            assert not counts
+
+    copied.run(retained)
+
+
+def test_fp_changes_and_late_invalid_values(monkeypatch):
+    a = np.linspace(-1, 1, 64).reshape(8, 8)
+    k = np.ones((3, 3))
+    with rt.capture_dispatch() as calls, rt.reuse_fft_kernels() as fn:
+        check(fn, a, k)
+        with monkeypatch.context() as m:
+            m.setattr(_native, "short_stack_fp_supported", lambda: False)
+            check(fn, a, k)
+            check(fn, a, k.copy() * 2)
+        check(fn, a, k)
+        assert calls[PREP] == calls[RUST] == ACTIVE
+        a[-1, -1] = 2.0**128
+        check(fn, a, k)
+        assert calls[RUST] == ACTIVE
+
+
+@pytest.mark.parametrize("dtype,raw", [(">f4", 0x7F800001), ("<f8", 0x7FF0000000000001)])
+def test_signaling_nan_is_delegated(dtype, raw):
+    a = np.ones((7, 4), dtype=dtype)
+    k = np.ones((2, 3))
+    with rt.capture_dispatch() as calls, rt.reuse_fft_kernels() as fn:
+        a[-1, -1] = np.nan
+        check(fn, a, k)
+        a.view(dtype.replace("f", "u"))[-1, -1] = raw
+        check(fn, a, k)
+        assert not calls[RUST]
+
 
 def test_invalid_buffer_dimensions():
     a = np.arange(12.0, dtype=">f8").reshape(3, 4)
@@ -202,3 +239,25 @@ def test_invalid_buffer_dimensions():
     assert _native.fft_plane(raw[:, :12].copy(), (3, 4), (5, 6), True, bytes(12)) is None
     with pytest.raises(TypeError):
         _native.fft_plane(a, (3, 4), (5, 6), True, bytes(12))
+
+
+@pytest.mark.parametrize("dtype", ["<f4", ">f4", "<f8", ">f8"])
+@pytest.mark.parametrize("shape", [(1, 1), (17, 1), (1, 20), (14, 17), (65, 72), (150, 150)])
+def test_clear_plane_scan_checks_every_lane(dtype, shape):
+    data = bytearray(1 + int(np.prod(shape)) * np.dtype(dtype).itemsize)
+    a = np.ndarray(shape, dtype=dtype, buffer=data, offset=1)
+    rng = np.random.default_rng(97)
+    k = rng.random((4, 7))
+    with rt.capture_dispatch() as calls, rt.reuse_fft_kernels() as fn:
+        check(fn, a, k)
+        for i in (0, a.size // 2, a.size - 1):
+            a[:] = rng.normal(size=shape)
+            a.flat[i] = -0.0
+            check(fn, a, k)
+            a.flat[i] = np.finfo(dtype).smallest_subnormal
+            check(fn, a, k, crop=False)
+        a.flat[-1] = np.inf
+        check(fn, a, k)
+        check(fn, a, k, preserve_nan=True)
+        assert calls[RUST] == 7 * ACTIVE
+        assert calls[PREP] == 2 * ACTIVE

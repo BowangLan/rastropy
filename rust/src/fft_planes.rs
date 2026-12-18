@@ -49,14 +49,71 @@ fn pack<const SINGLE: bool, const BIG: bool>(
     let [h, w] = shape;
     let [rows, cols] = padded;
     let offset = (rows / 2 - h / 2) * cols + cols / 2 - w / 2;
-    for (i, src) in raw.chunks_exact(if SINGLE { 4 } else { 8 }).enumerate() {
-        let (value, invalid) = sample::<SINGLE, BIG>(src)?;
-        let bad = invalid || mask.is_some_and(|m| m[i] != 0);
-        if missing[i] != u8::from(bad) {
-            return None;
+    // The ordered integer scans are independent of conversion and can be
+    // vectorized. Reject the entire plane before converting a signaling NaN.
+    if mask.is_none() && missing.iter().fold(0, |bits, x| bits | x) == 0 {
+        if SINGLE {
+            let word = |src: &[u8]| {
+                let bytes = src.try_into().unwrap();
+                if BIG {
+                    u32::from_be_bytes(bytes)
+                } else {
+                    u32::from_le_bytes(bytes)
+                }
+            };
+            if raw
+                .chunks_exact(4)
+                .map(|src| word(src) & 0x7fff_ffff)
+                .max()?
+                >= 0x7f80_0000
+            {
+                return None;
+            }
+            for (r, line) in raw.chunks_exact(w * 4).enumerate() {
+                let start = offset + r * cols;
+                for (x, to) in line.chunks_exact(4).zip(&mut dst[start..start + w]) {
+                    to.re = f32::from_bits(word(x)) as f64;
+                }
+            }
+        } else {
+            let word = |src: &[u8]| {
+                let bytes = src.try_into().unwrap();
+                if BIG {
+                    u64::from_be_bytes(bytes)
+                } else {
+                    u64::from_le_bytes(bytes)
+                }
+            };
+            if raw
+                .chunks_exact(8)
+                .map(|src| word(src) & 0x7fff_ffff_ffff_ffff)
+                .max()?
+                >= (1023_u64 + 128) << 52
+            {
+                return None;
+            }
+            for (r, line) in raw.chunks_exact(w * 8).enumerate() {
+                let start = offset + r * cols;
+                for (x, to) in line.chunks_exact(8).zip(&mut dst[start..start + w]) {
+                    to.re = f64::from_bits(word(x));
+                }
+            }
         }
-        if !bad {
-            dst[offset + i / w * cols + i % w].re = value;
+        return Some(());
+    }
+    let item = if SINGLE { 4 } else { 8 };
+    for (r, row) in raw.chunks_exact(w * item).enumerate() {
+        let start = offset + r * cols;
+        for (c, src) in row.chunks_exact(item).enumerate() {
+            let (value, invalid) = sample::<SINGLE, BIG>(src)?;
+            let i = r * w + c;
+            let bad = invalid || mask.is_some_and(|m| m[i] != 0);
+            if missing[i] != u8::from(bad) {
+                return None;
+            }
+            if !bad {
+                dst[start + c].re = value;
+            }
         }
     }
     Some(())
@@ -129,6 +186,23 @@ mod tests {
         assert!(sample::<true, false>(&0x7f80_0001u32.to_le_bytes()).is_none());
         assert!(sample::<false, true>(&0xfff0_0000_0000_0001u64.to_be_bytes()).is_none());
         assert!(sample::<false, false>(&f64::MAX.to_le_bytes()).is_none());
+    }
+
+    #[test]
+    fn all_clear_keeps_negative_zero_and_checks_last_element() {
+        let mut out = [Complex64::default(); 12];
+        for (values, ok) in [
+            ([-0_f32, 1.5, -2.0, 3.0], true),
+            ([-0_f32, 1.5, -2.0, f32::NAN], false),
+        ] {
+            let raw: Vec<_> = values.into_iter().flat_map(f32::to_le_bytes).collect();
+            assert_eq!(
+                pack::<true, false>(&raw, None, &[0; 4], [2, 2], [3, 4], &mut out).is_some(),
+                ok
+            );
+        }
+        assert_eq!(out[1].re.to_bits(), (-0_f64).to_bits());
+        assert_eq!(out[6].re, 3.);
     }
 
     #[test]

@@ -1,0 +1,17 @@
+{
+  "astropy": "7.2.4",
+  "counts": {
+    "passed": 731
+  },
+  "dispatch": {
+    "convolution.convolve_fft|astropy|prepare": 37,
+    "convolution.convolve_fft|rust|reused spectrum and weights": 1
+  },
+  "files": {
+    "test_convolve_fft.py": "0fcfc700faf2063285e0dec1f8895ff003cfa342d8f50a84b9e0b34ab0db6ae7",
+    "test_convolve_kernels.py": "a47b38589fdc8fcb6d1105615a755283d0b332c60526f61b538bfec1c8ac94f0",
+    "test_convolve_nddata.py": "ab063765f755b9858e04ea554a5aa508497c37d5b33287318d1ca7943e0afb90"
+  },
+  "outcomes": "b0ce44ba47845beae623238e0cfc4e267a59a19e00cf1e5e1a55c7f2d24daf0d",
+  "phases": 2193
+}

@@ -1,0 +1,10 @@
+{
+  "backing": "0a1d3108527d56ca3bd8df88718150df8a9e9249c8239e92a09e2c26946c30a7",
+  "output": "e4139b34d9c5d684ecb272e83113f107a2021d2bb756b29419f65ab77f8d5aff",
+  "planes": 381,
+  "routes": {
+    "convolution.convolve_fft|astropy|prepare": 1,
+    "convolution.convolve_fft|rust|reused spectrum and weights": 380
+  },
+  "source": "010d3ef026fa9c363f1b7c5cb4fe13b91587128f40066af57eac2ec6fbf946a7"
+}
