@@ -1,0 +1,39 @@
+{
+  "random_calls": 256,
+  "digest": "5fb14609c583b94afcefc8364f0fd7982ade0ff70f6b843a8af2681c68a5b9a1",
+  "limits": {
+    "16777215": {
+      "native": true,
+      "profile": [
+        "a284c93af0e1fc38859273e060470c63afe01a5a66a762181c35356c3976145f"
+      ],
+      "derivatives": [
+        "8b35b8999679f4e63ebc29fea058a62c45be78ef73c7a836a93e3534b5faa782",
+        "accea060b367516ca09cbf280360158e3e96155b744202dcd87822b0c54f69ba",
+        "1ce41cd00147ea7a3e90c53d76b7344704f7d737c6986b29646d1f36b1973c02"
+      ]
+    },
+    "16777216": {
+      "native": true,
+      "profile": [
+        "5d0f47091bea9ddb4e381578c42009e6432d2bee3ece94192290e829a0043809"
+      ],
+      "derivatives": [
+        "f40b87a0172334b20af351ede6d3750a8173399fa96d4b9e4c7bd453bb2aa0d5",
+        "58af5cdb294b7eaf2cc32b6762bf7a582b14e90880aca1225ad7466b53819354",
+        "c48f2897494994cb4ecb93b227fd9ead2ec3db0d5e07aedf4071c1f62651a6ab"
+      ]
+    },
+    "16777217": {
+      "native": false,
+      "profile": [
+        "d8acd75e6e6e7b79b3949d48343417011dacc4d355e31e0aafc91859ab36fd4e"
+      ],
+      "derivatives": [
+        "8e6faa79cad2c7f136f3bd034c7bc5d62410072c8946348d7b5938aa3d179bf7",
+        "db852b2f6a8dbf7016893df4885c21773b8542327599e236ba65ee63cd8965f6",
+        "af50931ee6c2024d649ab3cc6b5e10cfc0c559e404fb8e4d2ef2b2ae98300090"
+      ]
+    }
+  }
+}

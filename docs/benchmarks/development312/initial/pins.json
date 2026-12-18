@@ -1,0 +1,32 @@
+{
+  "records": {
+    "large.json": "002f34e432371bff305cc88fb4e5f0af2b2b582232f8fcfb2a646cce62f170d5",
+    "medium.json": "50cfb47a2a5bdf62d14baabd691bde4c4d67cbfdebe5be225b2fc322c6ed0c55",
+    "super.json": "459b691d4a6306a3a401dd12e90fb621f33c7d2f652c77bf9f9646c2e9e2a961"
+  },
+  "revision": "f224e23168f182c4a72ea8a1e2b8f8c526bb058c",
+  "run": 50203358860,
+  "sources": {
+    ".github/workflows/solar-lines.yml": "6c57497798d7dcff2549f31975852c76cfc9e1d7e90b2dbf281bce6ad0689685",
+    "Cargo.lock": "1df1d4841d08b6b1cf1c9649018edfa1ea2d09d5fb9a265e1f9be3b8f3fac8fd",
+    "Cargo.toml": "07e3aabaadc915eff4b611ca79eb19bee29d62f5f50c16eb7ed5586ccfd408ed",
+    "benchmarks/spectroscopy.py": "1bdc44188395e0ef26a36f2956f466f17d42dc4821307b5572dd971cc275bf23",
+    "build.rs": "17e07c705fdeb7be39be5fb3a61e6a11f8be1a7da9e7ce55ff5f2fb4f200d634",
+    "docs/benchmarks/development275/schedule.py": "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6",
+    "docs/benchmarks/development312/METHOD.md": "52551c5d85038cd967d3a0e4d1dfe5afa9853d0c94c00fed2e891584d1d0b664",
+    "docs/benchmarks/development312/measure.sh": "e03fe4490c0534dc386de815d39224b6949b96d5295b483129f394e91c493f2e",
+    "docs/benchmarks/development312/run.py": "29f5a72881c7c16c83df3ced54f6158bc50c8f404c089c12bbb041b5e9bf6109",
+    "docs/benchmarks/development312/work.py": "4b5b72e53f1869e54d039d7ced78c2918269c39dde6405be1803d2fed599ef25",
+    "docs/benchmarks/development312/worker.py": "247a5626bbe1f81047b75f1451da990c1a3258aa0062b9bdf18a0ee550f4dc11",
+    "pyproject.toml": "aaa563100c71fbdd4815332f1c9bab6280f3fc1a9b2da3f36b464a1a7bcf9c49",
+    "rust/src/gaussian_line.rs": "6f38596450fd5cb79cd4f472c3b958122e898bf9c85fa58cff06666fe93bb8c9",
+    "rust/src/lib.rs": "e43f016ea7ca7a23142081e30c3195078a59c97b3811ee60b23644eacf5be699",
+    "rust/src/short_stack_mad.rs": "91baf9f6228efa26288c2eaf8d94fe8992baeb1637da45688376aec0dc18b326",
+    "src/rastropy/__init__.py": "38d45d457899c5a7c09d914fae312c8a038eb6604c6badda66f22a341298b93c",
+    "src/rastropy/_config.py": "f7b62f8aee4e53ce9d64e57b3dcf35917fe5dacf12aea0113b99a24786045fb8",
+    "src/rastropy/_gaussian.py": "a70a698228f1bdd14d2f8342155ae3dd6199bda8f4b5c0a6e9dbb295b9d35724",
+    "src/rastropy/_gaussian_line.py": "4927f5d943f2c087c4f85fc4c8a89d057a3106d85bef05f2498e1c714f0382d6",
+    "src/rastropy/_table_scope.py": "45b8c83a70f786bd97ab87ec1f6d2f17985087a6c5ee414fcd65d29bae7ea121",
+    "uv.lock": "4ef98f803432fc0ed5138de03b8fc8b64c1e06106cdd07b96b848079f3c903a8"
+  }
+}

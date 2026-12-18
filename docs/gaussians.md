@@ -1,4 +1,50 @@
-# Gaussian images
+# Gaussian spectral lines and images
+
+## Spectral lines
+
+Use `rastropy.accelerate_gaussians()` around an Astropy `Gaussian1D`
+call or a fit that uses the model's analytic derivatives. For an existing
+script use `uv run python -m rastropy --scope gaussians --audit lines.py`.
+The same model can be constructed before entering the scope.
+
+```python
+import numpy as np
+from astropy.modeling import fitting, models
+import rastropy
+
+x = np.linspace(-12, 12, 8192)
+flux = models.Gaussian1D(0.83, 0.2, 0.7)(x)
+initial = models.Gaussian1D(0.8, 0, 1)
+fitter = fitting.TRFLSQFitter()
+with rastropy.accelerate_gaussians() as scope:
+    fitted = fitter(initial, x, flux)
+    residual = flux - fitted(x)
+print(fitted.parameters, scope.lines, scope.derivatives, scope.restored)
+```
+
+`lines` and `derivatives` count successful native calls to `evaluate`
+and `fit_deriv`. The existing image counters in `snapshot()` are unchanged.
+`fallbacks` includes both line and image calls. An ordinary model call
+or fitter looks up these static methods during the scope. A previously
+saved reference to a static method continues to call the original.
+
+Use Astropy 7.2.4 and NumPy 2.4.6 or 2.5.5 on Linux x86-64 with ordinary
+rounding and error settings. At the static method boundary supply a
+one-dimensional, aligned, C-contiguous native float64 array or NumPy
+memory map with 4,096 to 16,777,216 samples. Supply four positional
+arguments and no keywords. Coordinates, amplitudes and centers must
+be finite with magnitude at most 10¹². Width must be in [10⁻⁹, 10⁹].
+Supported parameters include Python floats and integers, NumPy float64
+scalars and one-element float64 vectors. Integer widths stop at 100,000.
+The model's own argument handling still runs before this check.
+
+For narrow lines Rust can skip the exponential on distant tails that
+round to zero. The [observed spectra](benchmarks/development312/README.md)
+show how this compares with the cost of fitting all windows, including
+cases that did not converge. See [the numerical assumptions and tests](benchmarks/development312/PROOF.md)
+before enabling the scope for a new dataset.
+
+## Gaussian images
 
 Use this optional scope when rendering a catalog of many small, overlapping
 Gaussian sources or evaluating one model on a dense grid. The catalog path

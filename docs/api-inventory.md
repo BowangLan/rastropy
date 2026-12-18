@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 43 G rows, 42 P rows and 18 R rows in this deliberately selected list.
+There are 43 G rows, 43 P rows and 17 R rows in this deliberately selected list.
+The [solar line study](benchmarks/development312/README.md) moves row 87
+to partial. The model and solver remain Astropy objects.
 The [offset study](benchmarks/development307/README.md) moves row 22
 from reference to guarded native after Astropy has initialized the frame.
 The `Time.jd` property counts as partial because the standard float result
@@ -356,7 +358,7 @@ The three partial rows for polynomial fitting share one Jacobian kernel.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 87 | `modeling.models.Gaussian1D` | R | Reference model construction/evaluation; benchmark complete spectral fits before considering a kernel. |
+| 87 | `modeling.models.Gaussian1D` | P | [Scoped line evaluation and analytic derivatives](gaussians.md#spectral-lines) for contiguous binary64 coordinates. Astropy handles model construction, units, constraints and fitting. |
 | 88 | `modeling.models.Gaussian2D` | P | [Guarded evaluation](gaussians.md) on dense grids, with construction and fitting still performed by Astropy. |
 | 89 | `modeling.models.Polynomial1D` | P | Original model with a [scoped Jacobian](polynomial-fits.md) in supported nonlinear fits. Direct evaluation stays in Astropy. |
 | 90 | `modeling.fitting.LevMarLSQFitter` | P | Guarded polynomial Jacobian. Astropy retains the optimizer, diagnostics and constraint handling. |

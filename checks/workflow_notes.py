@@ -31,6 +31,10 @@ def links(tracked):
     n = 0
     paths = [
         *(
+            BENCH / "development312" / p
+            for p in ("README.md", "REPORT.md", "initial/REPORT.md", "PROOF.md", "METHOD.md")
+        ),
+        *(
             BENCH / "development311" / p
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
@@ -1499,6 +1503,25 @@ def replay_observations(tracked):
     return len(files)
 
 
+def check_inventory():
+    """Keep the fixed API selection and README counts separate from project votes."""
+    data = (DOCS / "api-inventory.md").read_text()
+    rows = re.findall(r"^\| (\d+) \| [^|]+ \| ([GPR]) \|", data, re.MULTILINE)
+    check(sorted(int(i) for i, _ in rows) == list(range(1, 104)), "API inventory ids")
+    direct, partial, reference = (sum(route == tag for _, route in rows) for tag in "GPR")
+    check(
+        f"{direct} G rows, {partial} P rows and {reference} R rows" in data,
+        "API inventory counts",
+    )
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    check(
+        f"Of the {len(rows)} entries in the [API inventory](docs/api-inventory.md), "
+        f"{direct} have a guarded native path, {partial} can use native work for part "
+        f"of the operation, and {reference} delegate entirely to Astropy." in readme,
+        "README inventory counts",
+    )
+
+
 def main():
     # Only the index can tell an ignored local artifact from a published one.
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
@@ -1506,6 +1529,7 @@ def main():
     tracked.update(
         parent for path in tuple(tracked) for parent in path.parents if parent.is_relative_to(ROOT)
     )
+    check_inventory()
     n = links(tracked)
     count, votes = reports(tracked)
     workers = replay_observations(tracked)

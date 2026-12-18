@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="287" viewBox="0 0 900 287" font-family="Arial, sans-serif" role="img">
+<title>Solar line fits · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">Solar line fits</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">4 windows</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">32,768 samples</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.12×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">35.171 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="195.737" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">31.292 ms</text>
+</g>
+<g transform="translate(0 123)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">32 windows</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">262,144 samples</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.09×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">242.672 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="201.463" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">222.225 ms</text>
+</g>
+<g transform="translate(0 201)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">495 windows</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">4,057,462 samples</text>
+<text x="878" y="45" class="" font-size="23" font-weight="bold" text-anchor="end">1.07×</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">4.489 s</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="205.970" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">4.203 s</text>
+</g>
+</svg>

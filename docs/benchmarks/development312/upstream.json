@@ -1,0 +1,29 @@
+{
+  "counters": {
+    "derivatives": 164,
+    "fallbacks": 12219,
+    "grids": 403,
+    "lines": 192,
+    "restored": true
+  },
+  "counts": {
+    "failed": 0,
+    "passed": 258,
+    "skipped": 3
+  },
+  "files": {
+    "astropy/modeling/tests/test_fitters.py": "686f00ad884370c3e475f7149135a7db439b61a48f47a4026102d7f5ee40cfbf",
+    "astropy/modeling/tests/test_functional_models.py": "db7cec999f3bb5de760ffa6074c9a3aef78ceccfad28792c75eb97dacbc3cf67",
+    "specutils/tests/test_continuum.py": "589943937e8bbe5aa5f5dab86c9f1ff343df555001ee305c90451b5c8f03f031",
+    "specutils/tests/test_fitting.py": "ed56a2f11f196d0f9f404e9bd7d1bb98cfefb9254af9a49a7364e02d0d0aefce"
+  },
+  "notices": 0,
+  "outcomes": "788e33339264cb2b200f85c1ab1378f9c4c25ac6c5c2dc660fa1f5f9cdf579ad",
+  "versions": {
+    "astropy": "7.2.4",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "specutils": "2.5.0"
+  },
+  "warnings": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}

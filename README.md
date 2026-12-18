@@ -212,8 +212,8 @@ includes the input and output files.
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
 Of the 103 entries in the [API inventory](docs/api-inventory.md), 43 have
-a guarded native path, 42 can use native work for part of the operation,
-and 18 delegate entirely to Astropy. These counts describe available paths.
+a guarded native path, 43 can use native work for part of the operation,
+and 17 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
@@ -401,7 +401,21 @@ background matching and three plot formats. The mapping cache peaked at
 First calls can be slower. Check the [timings and memory](docs/benchmarks/development285/GUARD.md)
 before enabling either scope.
 
-For spectra, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
+For spectral lines, [`rastropy.accelerate_gaussians()`](docs/gaussians.md#spectral-lines)
+accelerates `Gaussian1D` profiles and their analytic derivatives.
+The first three rows below evaluate a prepared model over 4,057,462
+wavenumbers from the IAG solar atlas. The last row includes selecting
+features, fitting 495 windows and calculating residuals. Both versions
+reported the same two fits that reached the iteration limit.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development312/profiles-mobile.svg">
+  <img src="docs/benchmarks/development312/profiles.svg" alt="Solar spectrum compared with Astropy. A narrow line ran 18.23× as fast, three derivatives 11.20×, a broad line 1.21× and the complete survey 1.07×.">
+</picture>
+
+The [line-fitting study](docs/benchmarks/development312/README.md)
+shows all three sample sizes, including a broad-profile slowdown in
+the first build. For continuum fits, [`rastropy.accelerate_polynomial_fits()`](docs/polynomial-fits.md)
 constructs polynomial derivatives during Astropy least-squares fits.
 The [Specutils guide](docs/benchmarks/development268/README.md) took
 339 ms with stock Astropy and 284 ms with the scope, including both

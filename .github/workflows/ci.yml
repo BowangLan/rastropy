@@ -42,6 +42,33 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+      - name: Verify solar line fits, native boundaries and paired charts
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development312
+          export PYTHONPATH="$PWD/src:$PWD"
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/analysis.py" --initial | cmp - "$study/initial/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/qualify.py" --large
+      - name: Compare the installed Astropy and Specutils fitting tests
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development312
+          consumer=docs/benchmarks/development268/consumer
+          export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 MPLBACKEND=Agg
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          uv sync --locked --project "$consumer" --python "$PWD/.venv/bin/python"
+          out=$(mktemp -d)
+          for arm in stock current
+          do
+            uv run --locked --no-sync --project "$consumer" --with pytest==9.2.0 python -B "$study/upstream.py" "$arm" "$out"
+          done
       - name: Full parity and native qualification
         if: matrix.python == '3.12'
         run: uv run --no-sync python -m pytest tests -q --tb=short

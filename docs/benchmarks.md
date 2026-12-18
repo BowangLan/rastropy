@@ -39,6 +39,7 @@ local import does not bypass the replacement.
 | `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](statistics.md#delete-one-jackknife) | Compute delete-one means in linear space |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](benchmarks/development303/ORDER.md) | Check chronological order to avoid sorting |
 | `positions + observer` or `positions - observer` | [`accelerate_geometry()`](solar-geometry.md) | Convert the right operand to the left unit per axis and write the Cartesian components |
+| `Gaussian1D(...)(x)` and `model.fit_deriv(x, *params)` | [`accelerate_gaussians()`](gaussians.md#spectral-lines) | Evaluate a line and its analytic derivatives on a spectrum |
 
 ### In-memory operations
 
@@ -281,6 +282,16 @@ accounts for the first pass through the empty cache. The
 [interactive chart](benchmarks/development269/results.html) include
 independent Astropy controls, coadd times and process peak memory.
 See the [WCS contract](wcs-reuse.md) for key identity and fallback rules.
+
+## Spectral line fitting
+
+The [solar line study](benchmarks/development312/README.md) compares
+the cost of a prepared Gaussian profile, its three derivatives and a full
+survey of 4 to 495 fits. The [protocol](benchmarks/development312/METHOD.md)
+uses 32,768 to 4,057,462 observed wavenumbers. Both the
+[initial](benchmarks/development312/initial/REPORT.md) and
+[revised](benchmarks/development312/REPORT.md) runs include a broad profile
+to measure performance when the entire input contributes.
 
 ## Continuum fitting and equivalent width
 
