@@ -622,6 +622,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
+        "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "region_copy",  # Python graph and a tuple of types. No array buffer access.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
@@ -711,6 +712,16 @@ def test_region_copy_declines_array_roots_and_children(strided):
     with pytest.raises(TypeError):
         _native.region_copy([], array)
     np.testing.assert_array_equal(array, values[::2] if strided else values)
+
+
+@pytest.mark.parametrize("position", [0, 1])
+def test_fits_header_copy_rejects_array_arguments(position):
+    from astropy.io.fits import Card
+
+    args = [[Card("X", 1)] * 8, Card]
+    args[position] = np.arange(10)[::2]
+    with pytest.raises(TypeError):
+        _native.fits_header_copy(*args)
 
 
 @pytest.mark.parametrize("position", range(5))

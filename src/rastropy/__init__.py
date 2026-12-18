@@ -37,6 +37,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_bits",
     "accelerate_fits_cards",
     "accelerate_fits_columns",
+    "accelerate_fits_header_copies",
     "accelerate_fits_text",
     "accelerate_flat_models",
     "accelerate_frame_copies",
@@ -299,6 +300,13 @@ def accelerate_fits_bits():
     Include field access, edits and any flush or close in the same scope.
     """
     from ._fits_bits import scope
+
+    return scope()
+
+
+def accelerate_fits_header_copies():
+    """Batch shallow copies of ordinary FITS cards and rebuild their keyword indices."""
+    from ._fits_header_copy import scope
 
     return scope()
 

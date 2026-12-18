@@ -49,6 +49,7 @@ mod exposure;
 mod fits_bits;
 mod fits_columns;
 mod fits_fields;
+mod fits_header_copy;
 mod fits_image;
 mod fits_text;
 mod fixed_width;
@@ -753,6 +754,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_fields::fits_card_fields, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        fits_header_copy::fits_header_copy,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(wcs_header::wcs_header, module)?)?;
     module.add_function(wrap_pyfunction!(fits_columns::fits_column_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_image_sum, module)?)?;
