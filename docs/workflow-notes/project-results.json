@@ -403,6 +403,45 @@
           }
         ],
         "observations": 62
+      },
+      "ccd_tiles": {
+        "measurements": "docs/benchmarks/development328/guide.json",
+        "timed_commit": "bbb68f654aeaf6adb17270e3940bd7dec00834d2",
+        "rounds": 40,
+        "median_seconds": {
+          "stock": 0.08130664516666666,
+          "control": 0.08104432166666665,
+          "previous": 0.013613343,
+          "current": 0.012388334333333334,
+          "baseline": 0.013106551166666668
+        },
+        "ratios": [
+          {
+            "ratio": 6.564819242858342,
+            "low": 6.512902131802893,
+            "high": 6.598746663269825,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.1020297424306627,
+            "low": 1.0946836277611955,
+            "high": 1.1054465330687395,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.057739703722989,
+            "low": 1.0507719320021969,
+            "high": 1.0614508813801227,
+            "decision": "Faster"
+          },
+          {
+            "ratio": 1.0033581234627773,
+            "low": 1.002785755068255,
+            "high": 1.0041144126706025,
+            "decision": "Stable"
+          }
+        ],
+        "observations": 62
       }
     },
     {

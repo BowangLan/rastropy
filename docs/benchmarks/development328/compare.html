@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDData and the CCDProc guide</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --text:var(--foreground,light-dark(#142537,#ecf1fb));
+ --faint:var(--muted-foreground,light-dark(#50647a,#adbed0));
+ --rule:var(--border,light-dark(#d6dee7,#394959));
+ --tint:var(--secondary,light-dark(#ebf1fa,#242f3e));
+ --old:var(--chart-2,light-dark(#476890,#a6c7ef));
+ --new:var(--chart-1,light-dark(#b2204a,#fd90ac));
+ --prior:var(--chart-4,light-dark(#8052ae,#d39fed));
+ --mid:var(--chart-3,light-dark(#097565,#55d4b9));
+}
+*{box-sizing:border-box}
+body,main{margin:0 auto;color:var(--text);font:14px/1.45 var(--font-sans,system-ui,sans-serif);
+ font-variant-numeric:tabular-nums;max-width:820px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+label{display:flex;gap:8px;align-items:center;margin-top:10px}
+select{min-width:0;flex:1;font:inherit;padding:6px;border:1px solid var(--rule);
+border-radius:var(--radius,7px);background:var(--tint);color:var(--text)}
+header>div:first-child{min-width:0;overflow-wrap:anywhere}
+header>div:last-child{flex:none}
+#notes{margin-top:7px;color:var(--faint);font-size:12px}
+button{cursor:pointer;padding:7px 2px;font:inherit;font-size:13px;color:inherit;
+ border:1px solid var(--rule);border-radius:var(--radius,7px);background:transparent}
+button[aria-pressed="true"]{font-weight:650;background:var(--tint);border-color:var(--old)}
+button:focus-visible{outline:2px solid var(--ring,var(--mid));outline-offset:1px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+b{font-size:16px} strong{font-size:26px;letter-spacing:-.7px;white-space:nowrap}
+small{display:block;font-size:12px;color:var(--faint)}
+.row{display:grid;grid-template-columns:154px minmax(40px,1fr) 99px;
+ align-items:center;gap:10px;height:39px;border-top:1px solid var(--rule)}
+.row span:last-child{text-align:right;font-weight:550}
+.bar{height:12px;background:var(--tint);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:12px;min-width:2px;border-radius:3px}
+#compare{font-size:13px;line-height:1.45;padding:12px 0 6px;border-top:1px solid var(--rule)}
+#ci{line-height:1.5}
+@media(max-width:500px){
+ nav{grid-template-columns:1fr 1fr} .row{font-size:13px;height:45px;
+ grid-template-columns:122px minmax(35px,1fr) 80px;gap:6px}
+ b{font-size:14px}strong{font-size:22px}header{margin:12px 0}
+}
+</style></head><body><main>
+<nav aria-label="Choose a workload">
+<button data-key="medium" aria-pressed="false">512 × 544</button>
+<button data-key="large" aria-pressed="false">1,536 × 1,568</button>
+<button data-key="super" aria-pressed="true">Full frame</button>
+<button data-key="guide" aria-pressed="false">Reduction guide</button>
+</nav>
+<label>Operation
+<select id="choice">
+<option value="calibrate">Sky subtraction and gain</option>
+<option value="multiply">Gain correction</option>
+<option value="subtract">Background subtraction</option>
+<option value="copy">Image copy</option>
+</select>
+</label>
+<section aria-live="polite">
+<header><div><b id="task"></b><small id="context"></small></div>
+<div style="text-align:right"><strong id="gain"></strong><small>vs. stock</small></div></header>
+<div id="plotted"></div><div id="compare"></div><small id="ci"></small>
+<div id="notes"></div></section></main>
+<script>
+const data = {"guide.reduction": {"case": "reduction", "pairs": [{"decision": "Faster", "high": 6.598746663269825, "low": 6.512902131802893, "ratio": 6.564819242858342}, {"decision": "Faster", "high": 1.1054465330687395, "low": 1.0946836277611955, "ratio": 1.1020297424306627}, {"decision": "Faster", "high": 1.0614508813801227, "low": 1.0507719320021969, "ratio": 1.057739703722989}, {"decision": "Stable", "high": 1.0041144126706025, "low": 1.002785755068255, "ratio": 1.0033581234627773}], "rounds": 40, "seconds": {"baseline": 0.013106551166666668, "control": 0.08104432166666665, "current": 0.012388334333333334, "previous": 0.013613343, "stock": 0.08130664516666666}, "stable": true, "tier": "guide", "title": "31 statements"}, "large.calibrate": {"case": "calibrate", "pairs": [{"decision": "Faster", "high": 1.987923550100092, "low": 1.95313142825, "ratio": 1.9662592029668127}, {"decision": "Faster", "high": 1.5571573677097472, "low": 1.5401635544574557, "ratio": 1.5503770190346757}, {"decision": "Faster", "high": 1.6906008207832695, "low": 1.6679233690687654, "ratio": 1.6764923561294989}, {"decision": "Stable", "high": 1.0279113226478676, "low": 1.0095378663461667, "ratio": 1.0157428880581905}], "rounds": 20, "seconds": {"baseline": 0.016053738166666665, "control": 0.018595994833333337, "current": 0.009587102, "previous": 0.014820389333333335, "stock": 0.018928110833333334}, "stable": true, "tier": "large", "title": "1,536 \u00d7 1,568"}, "large.copy": {"case": "copy", "pairs": [{"decision": "Faster", "high": 1.4278686782131533, "low": 1.411142770575196, "ratio": 1.4205507973074072}, {"decision": "Faster", "high": 1.65398119130823, "low": 1.624845156267461, "ratio": 1.646028746509355}, {"decision": "Regression", "high": 0.8591543209668713, "low": 0.8501152108752268, "ratio": 0.8528212621763291}, {"decision": "Unstable", "high": 0.8948244379631074, "low": 0.8847436519294016, "ratio": 0.8897767604906294}], "rounds": 20, "seconds": {"baseline": 0.0027331933333333332, "control": 0.005105968333333333, "current": 0.003195727666666667, "previous": 0.0052513735, "stock": 0.004533656833333334}, "stable": false, "tier": "large", "title": "1,536 \u00d7 1,568"}, "large.multiply": {"case": "multiply", "pairs": [{"decision": "Faster", "high": 2.646368483077568, "low": 2.593841561750861, "ratio": 2.6238543100814242}, {"decision": "Faster", "high": 2.045907189344798, "low": 2.0139391242059563, "ratio": 2.020671081836064}, {"decision": "Faster", "high": 1.6603144440087767, "low": 1.6490231888737195, "ratio": 1.6542035740462673}, {"decision": "Stable", "high": 1.0098785804787864, "low": 1.0009909878137995, "ratio": 1.0070054016063474}], "rounds": 20, "seconds": {"baseline": 0.0072206535, "control": 0.011412960333333335, "current": 0.004375337666666666, "previous": 0.008848451333333332, "stock": 0.0115005625}, "stable": true, "tier": "large", "title": "1,536 \u00d7 1,568"}, "large.subtract": {"case": "subtract", "pairs": [{"decision": "Faster", "high": 1.9726722102567842, "low": 1.9427939521254358, "ratio": 1.9605893939445396}, {"decision": "Faster", "high": 1.246943596453606, "low": 1.2380569141161315, "ratio": 1.2410368269105718}, {"decision": "Faster", "high": 1.89113470651855, "low": 1.862955235591964, "ratio": 1.882443130771899}, {"decision": "Stable", "high": 1.0161190478286755, "low": 1.0010943817592621, "ratio": 1.008938180588502}], "rounds": 20, "seconds": {"baseline": 0.008088531333333334, "control": 0.008386679333333334, "current": 0.004321425, "previous": 0.005367934333333334, "stock": 0.008458496666666667}, "stable": true, "tier": "large", "title": "1,536 \u00d7 1,568"}, "medium.calibrate": {"case": "calibrate", "pairs": [{"decision": "Faster", "high": 1.8999270839328508, "low": 1.810420948688206, "ratio": 1.8361179928540392}, {"decision": "Faster", "high": 1.9249195317783883, "low": 1.8478677675702568, "ratio": 1.9071037365440562}, {"decision": "Faster", "high": 2.1737004542596, "low": 2.105620359888646, "ratio": 2.1447236589059173}, {"decision": "Stable", "high": 1.0192633628327243, "low": 0.9837909724832657, "ratio": 0.9937965903371946}], "rounds": 20, "seconds": {"baseline": 0.0027068819, "control": 0.0023647203, "current": 0.0012552373, "previous": 0.0024343333, "stock": 0.002349894}, "stable": true, "tier": "medium", "title": "512 \u00d7 544"}, "medium.copy": {"case": "copy", "pairs": [{"decision": "Regression", "high": 0.9898483210068119, "low": 0.8810653137530031, "ratio": 0.9186454778546317}, {"decision": "Faster", "high": 1.157630448465321, "low": 1.1041183039492584, "ratio": 1.1290935248329084}, {"decision": "Faster", "high": 1.2572183961820875, "low": 1.2038799751325153, "ratio": 1.2337362809144787}, {"decision": "Unstable", "high": 1.0224068579934555, "low": 0.921160580253042, "ratio": 0.9780969923317626}], "rounds": 20, "seconds": {"baseline": 0.0008232965, "control": 0.0006579784, "current": 0.0006766888999999999, "previous": 0.0007611181999999999, "stock": 0.0006286265}, "stable": false, "tier": "medium", "title": "512 \u00d7 544"}, "medium.multiply": {"case": "multiply", "pairs": [{"decision": "Faster", "high": 1.877994681258075, "low": 1.7937749227840707, "ratio": 1.8438868265564805}, {"decision": "Faster", "high": 1.9141802746948575, "low": 1.8377816008003403, "ratio": 1.864920433681835}, {"decision": "Faster", "high": 1.7866837701616898, "low": 1.7065254439453126, "ratio": 1.7604364340504708}, {"decision": "Unstable", "high": 1.1155198678554403, "low": 1.0298015462856531, "ratio": 1.063817840055933}], "rounds": 20, "seconds": {"baseline": 0.0017505077, "control": 0.0017223392, "current": 0.0009916857, "previous": 0.001866103, "stock": 0.0018239336}, "stable": false, "tier": "medium", "title": "512 \u00d7 544"}, "medium.subtract": {"case": "subtract", "pairs": [{"decision": "Faster", "high": 1.3800788470916512, "low": 1.2765580977621287, "ratio": 1.3288172235861273}, {"decision": "Faster", "high": 1.3922504069536719, "low": 1.3348257836631068, "ratio": 1.3667877093478167}, {"decision": "Faster", "high": 2.131720101639445, "low": 2.02259694433847, "ratio": 2.083421455330808}, {"decision": "Stable", "high": 1.0072769957539283, "low": 0.967468282912459, "ratio": 0.9929515658413253}], "rounds": 20, "seconds": {"baseline": 0.001657004, "control": 0.0010871302000000002, "current": 0.000799156, "previous": 0.0010951693, "stock": 0.00106645}, "stable": true, "tier": "medium", "title": "512 \u00d7 544"}, "super.calibrate": {"case": "calibrate", "pairs": [{"decision": "Faster", "high": 2.5046326195549447, "low": 2.4099554531797667, "ratio": 2.468266806938939}, {"decision": "Faster", "high": 1.7314136802796107, "low": 1.631612057169544, "ratio": 1.7166025503374218}, {"decision": "Faster", "high": 1.8867716867098292, "low": 1.7974381550897536, "ratio": 1.843650647421776}, {"decision": "Stable", "high": 1.0179406600820402, "low": 0.9885037887426285, "ratio": 1.0053138994147528}], "rounds": 10, "seconds": {"baseline": 0.0558205095, "control": 0.07432519, "current": 0.0299180695, "previous": 0.0513071085, "stock": 0.074327434}, "stable": true, "tier": "super", "title": "4,128 \u00d7 2,080"}, "super.copy": {"case": "copy", "pairs": [{"decision": "Faster", "high": 1.5172162761429107, "low": 1.4766299742469142, "ratio": 1.500897715072824}, {"decision": "Faster", "high": 1.530040853846088, "low": 1.489632392565488, "ratio": 1.5081424465941935}, {"decision": "Inconclusive", "high": 1.025447685816987, "low": 0.9927974794281285, "ratio": 1.0001790700795166}, {"decision": "Stable", "high": 1.0036218959843652, "low": 0.9881731818863881, "ratio": 1.0003051413950546}], "rounds": 10, "seconds": {"baseline": 0.012611504, "control": 0.0188401565, "current": 0.0125428905, "previous": 0.0189235575, "stock": 0.0188210835}, "stable": true, "tier": "super", "title": "4,128 \u00d7 2,080"}, "super.multiply": {"case": "multiply", "pairs": [{"decision": "Faster", "high": 2.7991078671134972, "low": 2.6925528032175885, "ratio": 2.7533720077384576}, {"decision": "Faster", "high": 2.082093444141787, "low": 1.960763497998527, "ratio": 2.009386749782889}, {"decision": "Faster", "high": 1.6728757401426184, "low": 1.6281677124342182, "ratio": 1.6574828682962477}, {"decision": "Stable", "high": 1.0183715179579729, "low": 0.9885463288704258, "ratio": 1.007971348698252}], "rounds": 10, "seconds": {"baseline": 0.0256438465, "control": 0.042536751, "current": 0.0154614465, "previous": 0.031477424, "stock": 0.0425861375}, "stable": true, "tier": "super", "title": "4,128 \u00d7 2,080"}, "super.subtract": {"case": "subtract", "pairs": [{"decision": "Faster", "high": 1.9583793631609046, "low": 1.89961243518467, "ratio": 1.931444355457149}, {"decision": "Faster", "high": 1.2655798519533152, "low": 1.2210048277662697, "ratio": 1.258224139982798}, {"decision": "Faster", "high": 2.04006195443781, "low": 1.9044619389512232, "ratio": 1.9534332580611171}, {"decision": "Stable", "high": 1.006071199422404, "low": 0.9708024968679838, "ratio": 0.9835097287832754}], "rounds": 10, "seconds": {"baseline": 0.0303682305, "control": 0.0301603565, "current": 0.0153778805, "previous": 0.019173654, "stock": 0.029773765}, "stable": true, "tier": "super", "title": "4,128 \u00d7 2,080"}};
+const el = id => document.getElementById(id);
+const calls={calibrate:"ccd.subtract(sky).multiply(gain)",multiply:"ccd.multiply(gain)",subtract:"ccd.subtract(sky)",copy:"ccd.copy()"};
+let tier="super";
+function show(key){
+ tier=key;
+ const guide=key==="guide";
+ const choice=el("choice");
+ choice.parentElement.hidden=guide;
+ choice.parentElement.style.display=guide?"none":"flex";
+ const op=guide?"reduction":choice.value;
+ const d=data[key+"."+op];
+ for(const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.dataset.key===key));
+ el("task").textContent=guide?"CCDProc reduction guide":calls[op].replace(".multiply", "\u200b.multiply");
+ el("context").textContent=d.title+" · "+d.rounds+" paired rounds on one CPU";
+ const [ratio,errors,prior]=d.pairs;
+ el("gain").textContent=d.stable?ratio.ratio.toFixed(2)+"×":"—";
+ const max=Math.max(...["stock","previous","baseline","current"].map(k=>d.seconds[k]));
+ const time=s=>(s*1000).toFixed(3)+" ms";
+ const items=[["stock",guide?"Stock CCDProc":"Stock Astropy","old"],["previous","Errors only","mid"],["baseline","Prior CCD mode","prior"],["current","New CCD mode","new"]];
+ el("plotted").innerHTML=items.map(([k,label,color])=>`<div class="row"><span>${label}</span>
+  <span class="bar" aria-hidden="true"><i style="background:var(--${color});width:${100*d.seconds[k]/max}%"></i></span>
+  <span>${time(d.seconds[k])}</span></div>`).join("");
+ const interval=p=>p.low.toFixed(2)+"–"+p.high.toFixed(2)+"×";
+ const diff=p=>{
+    const pct=100*(1-1/p.ratio);
+    return Math.abs(pct).toFixed(1)+"% "+(pct>=0?"less":"more")+" time";
+ };
+ el("compare").textContent=!d.stable?"The two stock runs disagreed. Speedups are withheld.":
+    "New CCD mode took "+diff(ratio)+" than stock and "+diff(prior)+" than prior CCD mode.";
+ el("ci").textContent="Median time per call including scope costs. Shorter is faster."+(d.stable?
+   " Paired 95% speedup intervals vs. stock "+interval(ratio)+", prior CCD mode "+interval(prior)+" and errors only "+interval(errors)+".":"");
+ el("notes").textContent="Errors only uses accelerate_uncertainties(). Both CCD modes also set ccd_arithmetic=True."+
+   (guide?" All three use the default CCDProc filters.":" Images start in memory. Each size runs on a separate host.");
+}
+el("choice").onchange=()=>show(tier);
+for(const b of document.querySelectorAll("button")) b.onclick=()=>show(b.dataset.key);
+show("super");
+</script></body></html>

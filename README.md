@@ -75,7 +75,7 @@ block. The links explain which inputs can use Rust.
 
 | Original call | Rastropy scope | Work done in Rust |
 |---|---|---|
-| `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development327/README.md) | Multiply both pixels and their independent errors |
+| `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | Prepare the image header |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | Look up times in a prebuilt index |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | Convert decimal MJD text to JD text |
@@ -116,7 +116,7 @@ to clear 100×. The partial H I tutorial improved by 7%.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 7.34×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 7.26×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -204,10 +204,10 @@ See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs
 
 ## How fast is CCD arithmetic?
 
-On an 8.59-million-pixel Palomar exposure, `ccd.multiply(gain)` took
-**45.65 ms with Astropy and 30.43 ms with Rastropy**. Background
-subtraction on its own was slower with CCD mode. Here is the two-step
-calibration on three sizes of the same exposure.
+Subtracting a background and applying gain to **8.59 million Palomar
+pixels** took **74.33 ms with Astropy and 29.92 ms with Rastropy**.
+The same call took 55.82 ms with the prior CCD mode on this host.
+The new Rust loop checks and computes up to 384 pixels at a time.
 
 ```python
 import rastropy
@@ -220,21 +220,26 @@ with rastropy.accelerate_uncertainties(ccd_arithmetic=True):
     accelerated = ccd.subtract(sky).multiply(gain)
 ```
 
-**Errors** accelerates independent standard deviations. **CCD mode** also
-computes pixels in Rust. Speedup compares CCD mode with stock Astropy.
-All three start with images in memory. Scope setup and teardown are timed.
+**Errors** accelerates the standard deviations. **Prior** and **Current**
+also compute pixels in Rust with `ccd_arithmetic=True`. Speedup compares
+Current with Astropy. Each clock includes scope setup and teardown on
+images already in memory.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development327/calibrate-mobile.svg">
-  <img src="docs/benchmarks/development327/calibrate.svg" alt="Background subtraction followed by gain correction with accelerate_uncertainties. CCD mode relative to Astropy was slower on the medium frame at 0.82×, then faster on large and full frames at 1.16× and 1.20×. Errors alone was fastest on both larger frames.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development328/calibrate-mobile.svg">
+  <img src="docs/benchmarks/development328/calibrate.svg" alt="Sky subtraction and gain correction with accelerate_uncertainties. Current CCD mode ran 1.84×, 1.97× and 2.47× as fast as Astropy on the medium, large and full frames.">
 </picture>
 
-For these two calls, use stock Astropy on the small crop and Errors
-on the larger frames. Across the [31-statement CCDProc guide](docs/benchmarks/development327/README.md),
-CCD mode reduced the time from 13.01 to 12.29 ms with the default
-cosmic-ray filters enabled. Stock packages took 90.14 ms.
-[Compare each operation](docs/benchmarks/development327/README.md#individual-operations)
-or [check the supported inputs](docs/benchmarks/development327/PROOF.md).
+[Compare the four operations](docs/benchmarks/development328/README.md#individual-operations)
+or download the [interactive timings](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development328/compare.html).
+Stock repeat timings were unstable for three isolated operations, so
+those charts omit the ratios.
+
+The full [31-statement guide](docs/benchmarks/development328/REPORT.md)
+took 81.31 ms with stock packages, 13.11 ms with prior CCD mode and
+12.39 ms with current CCD mode. Both Rastropy runs use the default
+cosmic-ray filters.
+[Supported inputs and parity limits](docs/benchmarks/development328/PROOF.md)
 
 ## How fast is cosmic-ray removal?
 
@@ -263,7 +268,7 @@ enlarged images. Peak memory fell from 691.5 to 377.5 MiB on the full
 frame. On the small guide image, **the default was faster**. The 31
 statements took 18.41 ms with the default and 19.23 ms with fusion on
 that host. The [ten-project chart](#how-fast-are-the-ten-projects)
-uses the [default detector with CCD arithmetic](docs/benchmarks/development327/README.md).
+uses the [default detector with CCD arithmetic](docs/benchmarks/development328/README.md).
 See the [three-way comparison](docs/benchmarks/development326/README.md)
 and [supported detector settings](docs/ccdproc-spatial.md#tiled-detector).
 
@@ -715,8 +720,8 @@ On large images with recurring detector levels the same scope can use
 It selects an original pixel whenever a bin represents multiple values.
 Use [`rastropy.accelerate_uncertainties()`](docs/ccdproc-spatial.md#propagating-independent-errors)
 for independent standard deviations in Astropy CCDData and NDDataRef
-arithmetic. The [32-round guide replay](docs/benchmarks/development327/README.md)
-ran 7.34× as fast as stock with both scopes and `ccd_arithmetic=True`. Opening both for just
+arithmetic. The [40-round guide replay](docs/benchmarks/development328/README.md)
+ran 6.56× as fast as stock with both scopes and `ccd_arithmetic=True`. Opening both for just
 one noise estimate slowed the medium Palomar case. See the
 [paired timings](docs/benchmarks/development306/REPORT.md).
 

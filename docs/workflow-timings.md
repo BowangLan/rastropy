@@ -23,7 +23,7 @@ lensing run and excludes timing for individual steps.
 | Project | Task | Rounds | Stock | Rastropy | Speedup | Stock / repeat |
 |---|---|---:|---:|---:|---:|---:|
 | [lenstronomy](benchmarks/development298/REPORT.md) | Three-lens cosmology | 10 | 182.19 s | 1.75 s | 104.280× [103.104, 105.081] | 1.000× [0.989, 1.003] |
-| [ccdproc](benchmarks/development327/REPORT.md) | Detector calibration | 32 | 90.14 ms | 12.29 ms | 7.339× [7.324, 7.346] | 1.001× [1.001, 1.001] |
+| [ccdproc](benchmarks/development328/REPORT.md) | Detector calibration | 40 | 81.31 ms | 12.39 ms | 6.565× [6.513, 6.599] | 1.003× [1.003, 1.004] |
 | [Gammapy](benchmarks/development322/REPORT.md) | Crab gamma-ray spectrum | 8 | 98.96 s | 13.62 s | 7.257× [7.125, 7.482] | 0.997× [0.989, 1.011] |
 | [reproject](benchmarks/development311/REPORT.md) | Eight-tile M17 mosaic | 8 | 10.43 s | 5.55 s | 1.876× [1.870, 1.894] | 1.000× [0.996, 1.008] |
 | [Lightkurve](benchmarks/development299/REPORT.md) | Kepler-69 transit search | 8 | 34.09 s | 19.01 s | 1.801× [1.779, 1.807] | 1.001× [0.994, 1.005] |

@@ -76,7 +76,8 @@ def test_portable_comparisons():
     assert page.count("73,277 at |b| ≥ 45°") == 1
     assert reports.count(f"{REPORTS}/development324/REPORT.md") == 7
     assert reports.count(f"{REPORTS}/development325/REPORT.md") == 6
-    assert reports.count(f"{REPORTS}/development327/REPORT.md") == 14
+    assert reports.count(f"{REPORTS}/development328/REPORT.md") == 14
+    assert page.count("Prior CCD mode took") == 14
     assert sum("ccd_arithmetic=True" in call for call in examples) == 12
     assert reports.count(f"{REPORTS}/development326/REPORT.md") == 4
     for url in reports:
@@ -254,3 +255,39 @@ def test_archive_rejects_wrong_dispatch_output_or_state(field, value):
     target["current"][field] = value
     with pytest.raises(ValueError):
         verify_method(trace, [sample], "observed", calls)
+
+
+@pytest.mark.parametrize("case", ["reduction", "multiply", "subtract", "copy", "calibrate"])
+def test_ccd_arithmetic_compares_the_same_call_across_revisions(case):
+    from scripts.ccd_charts import TILED, measure
+
+    tier = "guide" if case == "reduction" else "super"
+    doc = json.loads((TILED / f"{tier}.json").read_bytes())
+
+    def row():
+        return measure(doc, case, arithmetic=True, tiled=True)
+
+    result = row()
+    assert result["rounds"] == (40 if tier == "guide" else 10)
+    assert result["arguments"] == "ccd_arithmetic=True"
+    assert result["baseline"] > 0 and result["previous"] > 0
+    for trial in doc["samples"]:
+        for arm, value in dict(
+            stock=600, control=600, previous=300, baseline=150, current=100
+        ).items():
+            for sample in trial["arms"][arm][case]:
+                sample["wall"] = value
+    result = row()
+    assert result["ratio"] == 6 and result["change"] == (1.5, 1.5, 1.5)
+    for trial in doc["samples"]:
+        for sample in trial["arms"]["control"][case]:
+            sample["wall"] = 300
+    bad = row()
+    assert not bad["stable"] and bad["ratio"] is None and "change" not in bad
+    batch = doc["samples"][0]["arms"]["baseline"][case]
+    batch[-1]["route"] = None
+    with pytest.raises(ValueError, match="dispatch"):
+        row()
+    batch.pop()
+    with pytest.raises(ValueError, match="batch"):
+        row()

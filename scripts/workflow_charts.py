@@ -13,7 +13,7 @@ DOCS = ROOT / "docs"
 # One entry per project, including the two limited replays. The ledger fixes the denominator.
 PROJECTS = [
     ("lenstronomy", "Three-lens cosmology", 298, "notebook", 10),
-    ("ccdproc", "Detector calibration", 327, "guide", 32),
+    ("ccdproc", "Detector calibration", 328, "guide", 40),
     ("Gammapy", "Crab gamma-ray spectrum", 322, "slot", 8),
     ("reproject", "Eight-tile M17 mosaic", 311, "super", 8),
     ("Lightkurve", "Kepler-69 transit search", 299, "kepler", 8),
@@ -24,7 +24,7 @@ PROJECTS = [
     ("spectral-cube", "H I maps only", 318, "tutorial", 16),
 ]
 LIMITED = {"Astroplan", "spectral-cube"}
-SEED_STUDY = {298: 297, 299: 278, 313: 284, 325: 284, 327: 284, 320: 317, 322: 317}
+SEED_STUDY = {298: 297, 299: 278, 313: 284, 325: 284, 327: 284, 328: 284, 320: 317, 322: 317}
 
 
 def clocks(study, case, n):
@@ -50,7 +50,7 @@ def clocks(study, case, n):
         for row in data["rounds"][1:]:
             yield [row["samples"][k]["guide"]["wall"] for k in ("stock", "current", "control")]
         return
-    if study in (313, 325, 327):
+    if study in (313, 325, 327, 328):
         guide = data["guide"] if study == 313 else data
         for row in guide["samples"]:
             yield [

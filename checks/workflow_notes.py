@@ -33,7 +33,7 @@ def links(tracked):
         DOCS / "workflow-timings.md",
         *(
             BENCH / study / p
-            for study in ("development325", "development326", "development327")
+            for study in ("development325", "development326", "development327", "development328")
             for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md")
         ),
         *(
@@ -340,7 +340,8 @@ def reports(tracked):
     check_ccd_uncertainties(tracked, edition["ccd_missing_errors"], ccd, missing=True)
     check_ccd_uncertainties(tracked, edition["ccd_lacosmic"], ccd, lacosmic=True)
     check_ccd_uncertainties(tracked, edition["ccd_tiled"], ccd, tiled=True)
-    check_ccd_uncertainties(tracked, edition["ccd_arithmetic"], ccd, arithmetic=True)
+    check_ccd_uncertainties(tracked, edition["ccd_arithmetic"], ccd, arithmetic=327)
+    check_ccd_uncertainties(tracked, edition["ccd_tiles"], ccd, arithmetic=328)
     spec = next(p for p in projects if p["project"] == "Specutils")
     selected = next(p for p in original["projects"] if p["id"] == spec["id"])
     check_specutils(tracked, edition["specutils"], spec, selected)
@@ -1389,7 +1390,7 @@ def check_ccd_uncertainties(
     missing=False,
     lacosmic=False,
     tiled=False,
-    arithmetic=False,
+    arithmetic=None,
 ):
     from statistics import mean, median
 
@@ -1405,7 +1406,10 @@ def check_ccd_uncertainties(
     if tiled:
         study, key = "development326", "tiled_detector"
     if arithmetic:
-        study, key = "development327", "ccd_arithmetic"
+        study, key = (
+            f"development{arithmetic}",
+            {327: "ccd_arithmetic", 328: "ccd_tiles"}[arithmetic],
+        )
     path = BENCH / study / "guide.json"
     check(path in tracked and ROOT / edition["path"] == path, "CCD follow-up")
     check(sha(path) == edition["sha256"], "CCD follow-up digest")
@@ -1415,12 +1419,18 @@ def check_ccd_uncertainties(
     check(result["timed_commit"] == data["host"]["revision"], "CCD build")
     check(data["processes"]["stock"]["input"] == ccd["controlled_replay"]["code_sha256"], "code")
     check(len(data["gate"]["reduction"]["arrays"]) == result["observations"] == 62, "outputs")
-    check(len(data["samples"]) == result["rounds"] == 32, "paired rounds")
+    check(
+        len(data["samples"]) == result["rounds"] == (40 if arithmetic == 328 else 32),
+        "paired rounds",
+    )
     times = {}
-    for arm in ("stock", "control", "previous", "current"):
+    arms = ["stock", "control", "previous", "current"]
+    if arithmetic == 328:
+        arms.append("baseline")
+    for arm in arms:
         batches = [r["arms"][arm]["reduction"] for r in data["samples"]]
         check(all(len(batch) == 3 for batch in batches), "guide batch")
-        if arm == "current":
+        if arm in ("current", "baseline"):
             expected = [1, 5, 3]
             if palette or noise:
                 expected = dict(medians=1, errors=[5, 3], palette=0, resolved=0)
@@ -1438,6 +1448,8 @@ def check_ccd_uncertainties(
         times[arm] = [mean(v["wall"] for v in batch) for batch in batches]
         check(median(times[arm]) / 1e9 == result["median_seconds"][arm], "guide median")
     pairs = (("stock", "current"), ("previous", "current"), ("stock", "control"))
+    if arithmetic == 328:
+        pairs = (*pairs[:2], ("baseline", "current"), pairs[-1])
     for (a, b), ratio in zip(pairs, result["ratios"], strict=True):
         point = median(x / y for x, y in zip(times[a], times[b], strict=True))
         check(ratio["low"] <= point == ratio["ratio"] <= ratio["high"], "paired guide ratio")

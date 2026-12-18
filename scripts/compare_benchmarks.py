@@ -45,7 +45,7 @@ DETAILS = {
     "ccdproc": (
         "All 31 guide statements with accelerate_ccdproc() and "
         "accelerate_uncertainties(ccd_arithmetic=True). Rust handled 14 CCDData operations. "
-        "With the arithmetic option off the same build took 13.01 ms."
+        "With the option off it took 13.61 ms. Prior CCD mode took 13.11 ms."
     ),
     "Gammapy": (
         "Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. "
@@ -250,15 +250,19 @@ def detector_arithmetic():
         "multiply": "Multiply a CCDData exposure by a gain of 1.1 electrons per ADU.",
         "subtract": "Subtract the fixed background estimated from the column medians.",
         "copy": "Copy the pixels and standard deviations. This path uses Python and NumPy.",
-        "reduction": "All 31 statements. Both scoped runs also use accelerate_ccdproc().",
+        "reduction": "All 31 statements. All scoped runs also use accelerate_ccdproc().",
     }
     for case in OPERATIONS:
         for label, detail, m in arithmetic_rows(case):
             info = (
                 f"<p>{notes[case]} With the option off, the same Rastropy build took "
-                f"{m['previous']:,.3f} ms. Includes scope costs. {m['rounds']} paired rounds.</p>"
+                f"{m['previous']:,.3f} ms. Prior CCD mode took {m['baseline']:,.3f} ms. "
+                f"Includes scope costs. {m['rounds']} paired rounds."
             )
-            yield item(label, detail, m, info, 327, method=case != "reduction")
+            if m["stable"]:
+                ratio, low, high = m["change"]
+                info += f" Prior / current CCD mode {ratio:.3f}× [{low:.3f}, {high:.3f}]."
+            yield item(label, detail, m, info + "</p>", 328, method=case != "reduction")
 
 
 def ccd_rows():

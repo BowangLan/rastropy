@@ -18,7 +18,7 @@ Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
 [SDSS bootstrap estimates](benchmarks/development319/README.md),
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
-[CCD arithmetic](benchmarks/development327/README.md),
+[CCD arithmetic](benchmarks/development328/README.md),
 [cosmic-ray cleaning](benchmarks/development326/README.md) and
 [ZTF positions and SDSS quasar names](benchmarks/development324/README.md). Search all tabs
 by name, even inside collapsed examples. For example,
@@ -57,7 +57,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
-| `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development327/README.md) | Compute pixels and propagate independent standard deviations |
+| `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development328/README.md) | Compute pixels and propagate independent standard deviations |
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |

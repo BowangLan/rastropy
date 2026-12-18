@@ -337,12 +337,20 @@ The [fresh-tree follow-up](benchmarks/development308/README.md) reuses
 the same sources, data cuts and one-way selection. It separately checks
 cached and uncached matching and has the same zero additional weight.
 
+The [tiled CCDData replay](benchmarks/development328/REPORT.md)
+runs all 31 statements on an Intel Xeon host. It measured 6.565×
+(6.513–6.599) versus stock, 1.102× (1.095–1.105) versus errors alone,
+and 1.058× (1.051–1.061) versus the prior CCD mode on the same CPU.
+The project chart uses these 40 paired rounds. Its stock and accelerated
+times differ from the earlier AMD host. Only the within-host comparison
+measures the effect of this revision. CCDProc still has one vote.
+
 The [CCDData arithmetic replay](benchmarks/development327/REPORT.md)
 times all 31 statements with the default cosmic-ray filters and
 `accelerate_uncertainties(ccd_arithmetic=True)`. The guide ran 7.339×
 as fast as stock (7.324–7.346) and 1.059× as fast as the same build
 with that option off (1.057–1.061). All 62 observations matched. This
-replaces the earlier CCDProc measurement and keeps one vote below 100×.
+was the earlier AMD measurement.
 
 The [tiled detector replay](benchmarks/development326/REPORT.md)
 adds an optional detector to the same 31 statements. It ran 5.574×

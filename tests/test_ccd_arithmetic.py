@@ -286,3 +286,44 @@ def test_source_cache_checks_bytes_after_same_size_edit(tmp_path, monkeypatch):
     assert implementation._compatible()
     path.unlink()
     assert not implementation._compatible()
+
+
+@pytest.mark.parametrize(
+    "size", [256, 383, 384, 385, 767, 768, 769, 1537, 4097, 17 * 384 + 1, 12288, 49153]
+)
+def test_random_binary64_across_tiles(size):
+    """Exercise both signs and every admitted exponent, including the sparse error case."""
+    rng = np.random.default_rng(3282026 + size)
+
+    def plane(zeros, missing=False):
+        words = rng.integers(0, 2**64, (1, size), dtype=np.uint64)
+        words &= np.uint64(0x800FFFFFFFFFFFFF)
+        words |= rng.integers(923, 1123, words.shape, dtype=np.uint64) << 52
+        a = words.view(np.float64)
+        if zeros:
+            a.flat[::43] = -0.0
+            a.flat[::89] = 0.0
+        if missing:
+            a.flat[::97] = np.nan
+        return a
+
+    def make(err, zeros):
+        data = plane(zeros)
+        return CCDData(
+            data,
+            unit=u.adu,
+            mask=rng.random(data.shape) < 0.1,
+            uncertainty=StdDevUncertainty(plane(True, True)) if err else None,
+        )
+
+    cases = []
+    for op in OPS:
+        for errors in range(4):
+            for _ in range(3):
+                x = make(errors & 1, True)
+                y = make(errors & 2, op != "divide")
+                cases.append((op, x, y, state(getattr(x, op)(y))))
+    with r.accelerate_uncertainties(ccd_arithmetic=True) as scope:
+        for op, x, y, ref in cases:
+            assert state(getattr(x, op)(y)) == ref
+    assert scope.arithmetic == len(cases) == 48

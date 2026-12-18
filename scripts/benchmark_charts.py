@@ -154,6 +154,7 @@ def chart(
     scoped_label="Rastropy",
     show_saved=False,
     previous_label=None,
+    baseline_label=None,
 ):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     methods = all("scope" in row for _, _, row in rows)
@@ -162,6 +163,9 @@ def chart(
     arms = [("stock", stock_label), ("scoped", scoped_label)]
     if previous_label:
         arms.insert(1, ("previous", previous_label))
+        step += 25
+    if baseline_label:
+        arms.insert(-1, ("baseline", baseline_label))
         step += 25
     height = 53 + step * len(rows)
     edge = width - margin
@@ -186,6 +190,12 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         svg.append(
             "<style>.previous{fill:#08756b}"
             "@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>"
+        )
+
+    if baseline_label:
+        svg.append(
+            "<style>.baseline{fill:#78559d}"
+            "@media(prefers-color-scheme:dark){.baseline{fill:#c5a9ed}}</style>"
         )
 
     def label(x, y, text, size, style="", bold=False, end=False):

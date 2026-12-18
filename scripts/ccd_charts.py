@@ -1,4 +1,4 @@
-"""Regenerate the cosmic-ray comparisons from the saved paired wall clocks."""
+"""Regenerate the CCD arithmetic and cosmic-ray comparisons from the saved paired wall clocks."""
 
 import argparse
 import json
@@ -12,6 +12,8 @@ from scripts.benchmark_charts import ROOT, STUDIES, chart, summarize
 HERE = STUDIES / "development325"
 FUSED = STUDIES / "development326"
 ARITHMETIC = STUDIES / "development327"
+TILED = STUDIES / "development328"
+TILED_ROUNDS = dict(guide=40, medium=20, large=20, super=10)
 OPERATIONS = {
     "calibrate": ("Subtract and apply gain", "ccd.subtract(sky).multiply(gain)"),
     "multiply": ("ccd.multiply(gain)", "ccd.multiply(gain)"),
@@ -26,14 +28,14 @@ CALL = "ccdproc.cosmicray_lacosmic(ccd, sigclip=5, gain=1.1, readnoise=5.0)"
 SCOPE = "accelerate_ccdproc"
 
 
-def measure(doc, case, *, fused=False, arithmetic=False):
+def measure(doc, case, *, fused=False, arithmetic=False, tiled=False):
     tier = doc["tier"]
     rounds = doc["samples"]
     n = 3 if case == "reduction" else 1
     if case == "filter7" or (arithmetic and tier != "guide"):
         n = {"medium": 5, "large": 3, "super": 1}[tier]
     count = 17 if case == "clean" else 1
-    if len(rounds) != ROUNDS[tier]:
+    if len(rounds) != (TILED_ROUNDS if tiled else ROUNDS)[tier]:
         raise ValueError("Incomplete detector run")
 
     def times(arm):
@@ -53,6 +55,7 @@ def measure(doc, case, *, fused=False, arithmetic=False):
                 token = {
                     "previous": [0, 0, 0, propagated, 0],
                     "current": [ops, propagated, copies, 0, 0],
+                    "baseline": [ops, propagated, copies, 0, 0],
                 }.get(arm)
             if len(group) != n or any(x["route"] != token or x["wall"] <= 0 for x in group):
                 raise ValueError("Changed detector dispatch or batch")
@@ -76,20 +79,27 @@ def measure(doc, case, *, fused=False, arithmetic=False):
             scope_label="ccd_arithmetic=True",
             call=OPERATIONS[case][1],
         )
+    if tiled:
+        baseline = times("baseline")
+        m["baseline"] = float(np.median(baseline)) / 1e6
+        if m["stable"]:
+            change = summarize(baseline, current, baseline, SEED)
+            m["change"] = (change["ratio"], change["low"], change["high"])
     if not m["stable"]:
         m.update(note="Noisy repeat", ratio=None)
     return m
 
 
-def arithmetic_rows(case):
+def arithmetic_rows(case, *, tiled=True):
+    folder = TILED if tiled else ARITHMETIC
     for tier, shape in ({"guide": "31 statements"} if case == "reduction" else SIZES).items():
-        doc = json.loads((ARITHMETIC / f"{tier}.json").read_bytes())
+        doc = json.loads((folder / f"{tier}.json").read_bytes())
         if doc["tier"] != tier:
             raise ValueError("Wrong arithmetic input")
         yield (
             OPERATIONS[case][0],
             shape if tier == "guide" else f"Palomar · {shape}",
-            measure(doc, case, arithmetic=True),
+            measure(doc, case, arithmetic=True, tiled=tiled),
         )
 
 
@@ -117,29 +127,28 @@ def rows(case):
         yield label, f"Palomar · {shape}", measure(doc, case)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    check = parser.parse_args().check
+def arithmetic_figures(check, *, tiled):
+    study = TILED if tiled else ARITHMETIC
     for case in OPERATIONS:
         if case == "reduction":
             continue
-        points = list(arithmetic_rows(case))
+        points = list(arithmetic_rows(case, tiled=tiled))
         for mobile in (False, True):
-            path = ARITHMETIC / (case + ("-mobile" if mobile else "") + ".svg")
+            path = study / (case + ("-mobile" if mobile else "") + ".svg")
             content = chart(
                 "CCDData · sky and gain" if case == "calibrate" else "CCDData · " + case,
                 points,
                 mobile,
                 previous_label="Errors",
-                scoped_label="CCD mode",
+                scoped_label="Current" if tiled else "CCD mode",
+                baseline_label="Prior" if tiled else None,
             ).encode()
             if not check:
                 path.write_bytes(content)
             elif path.read_bytes() != content:
                 raise SystemExit(f"Refresh {path.name}")
         if check:
-            for folder in [ROOT, ARITHMETIC] if case == "calibrate" else [ARITHMETIC]:
+            for folder in [ROOT, study] if tiled and case == "calibrate" else [study]:
                 page = (folder / "README.md").read_text()
                 alt = re.search(rf'src="[^"]*{case}\.svg" alt="([^"]+)"', page)
                 ratios = [f"{m['ratio']:.2f}×" for _, _, m in points if m["stable"]]
@@ -149,6 +158,14 @@ def main():
                     or f"{case}-mobile.svg" not in page
                 ):
                     raise SystemExit(f"Check {case} chart description in {folder}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    check = parser.parse_args().check
+    arithmetic_figures(check, tiled=False)
+    arithmetic_figures(check, tiled=True)
     for case, name, title in (
         ("fused", "detector", "Tiled cosmic-ray detection"),
         ("clean", "palomar", "Cosmic-ray cleaning"),

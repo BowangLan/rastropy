@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="602" viewBox="0 0 360 602" font-family="Arial, sans-serif" role="img">
+<title>CCDData · copy · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<style>.baseline{fill:#78559d}@media(prefers-color-scheme:dark){.baseline{fill:#c5a9ed}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">CCDData · copy</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.copy()</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 512 × 544</text>
+<text x="347" y="26" class="sub" font-size="18" font-weight="bold" text-anchor="end">—</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="113.005" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">0.629 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="136.823" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">0.761 ms</text>
+<text x="13" y="139" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="127" width="148.000" height="13" class="baseline"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">0.823 ms</text>
+<text x="13" y="164" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Current</text>
+<rect x="86" y="152" width="121.645" height="13" class="scoped"/>
+<text x="347" y="164" class="" font-size="14" font-weight="normal" text-anchor="end">0.677 ms</text>
+</g>
+<g transform="translate(0 228)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.copy()</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 1,536 × 1,568</text>
+<text x="347" y="26" class="sub" font-size="18" font-weight="bold" text-anchor="end">—</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="127.773" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">4.534 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="148.000" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">5.251 ms</text>
+<text x="13" y="139" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="127" width="77.030" height="13" class="baseline"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">2.733 ms</text>
+<text x="13" y="164" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Current</text>
+<rect x="86" y="152" width="90.066" height="13" class="scoped"/>
+<text x="347" y="164" class="" font-size="14" font-weight="normal" text-anchor="end">3.196 ms</text>
+</g>
+<g transform="translate(0 411)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="23" class="" font-size="15" font-weight="bold" text-anchor="start">ccd.copy()</text>
+<text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">ccd_arithmetic=True</text>
+<text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">Palomar · 4,128 × 2,080</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.50×</text>
+<text x="13" y="89" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="77" width="147.199" height="13" class="stock"/>
+<text x="347" y="89" class="" font-size="14" font-weight="normal" text-anchor="end">18.821 ms</text>
+<text x="13" y="114" class="previous" font-size="14" font-weight="normal" text-anchor="start">Errors</text>
+<rect x="86" y="102" width="148.000" height="13" class="previous"/>
+<text x="347" y="114" class="" font-size="14" font-weight="normal" text-anchor="end">18.924 ms</text>
+<text x="13" y="139" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Prior</text>
+<rect x="86" y="127" width="98.634" height="13" class="baseline"/>
+<text x="347" y="139" class="" font-size="14" font-weight="normal" text-anchor="end">12.612 ms</text>
+<text x="13" y="164" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Current</text>
+<rect x="86" y="152" width="98.097" height="13" class="scoped"/>
+<text x="347" y="164" class="" font-size="14" font-weight="normal" text-anchor="end">12.543 ms</text>
+</g>
+</svg>

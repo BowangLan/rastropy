@@ -177,8 +177,8 @@ default CCDData arithmetic on plain float64 images. Inspect
 with errors and `run.copies` for Python/NumPy copies. The original
 `accepted` and `declined` counters cover standalone propagation only.
 
-The [three-way comparison](benchmarks/development327/README.md) shows
-where the option helps and where it costs time. The [contract](benchmarks/development327/PROOF.md)
+The [four-way comparison](benchmarks/development328/README.md) shows
+where the option helps and where it costs time. The [contract](benchmarks/development328/PROOF.md)
 describes the supported inputs, reference behavior and unresolved gaps.
 
 ## Apply the scope to existing code
