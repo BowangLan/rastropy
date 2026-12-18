@@ -144,7 +144,9 @@ def summarize(stock, scoped, repeat, seed):
     )
 
 
-def chart(title, rows, mobile, *, seconds_at_ms=10000, stock_label="Astropy"):
+def chart(
+    title, rows, mobile, *, seconds_at_ms=10000, stock_label="Astropy", scoped_label="Rastropy"
+):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     methods = all("scope" in row for _, _, row in rows)
     if methods:
@@ -210,7 +212,7 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
                 end=True,
             )
         longest = max(m["stock"], m["scoped"])
-        for j, (key, backend) in enumerate([("stock", stock_label), ("scoped", "Rastropy")]):
+        for j, (key, backend) in enumerate([("stock", stock_label), ("scoped", scoped_label)]):
             y = (56 if mobile else 20) + j * 25
             if methods:
                 y += 21 if mobile else 8

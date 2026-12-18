@@ -1208,8 +1208,8 @@
       "population_weight": null,
       "scientific_execution": "All 107 statements with four H.E.S.S. observations, both flux estimates and 19 checkpoints. Eight four-configuration jobs with warmups.",
       "parity": "All 64 processes matched their own host's stock observations, including recorded state, aliases, warnings, plots and normalized files. Stock fits differ across CPUs. Full-state equivalence remains open.",
-      "native_dispatch": "The three scopes handled 21,940 to 22,636 WStat evaluations in Rust per timed tutorial. The reference handled 928 to 936 within those fits. Sensitivity and covariance dispatch matched between accelerated configurations.",
-      "end_to_end_speed": "Three scopes measured 5.201× over stock and 1.619× over two scopes with a stable stock control. The earlier covariance and sensitivity studies measured 3.210× and 2.499×. Below 100×.",
+      "native_dispatch": "The grid handled 4,121 evaluations per timed tutorial. Single-trial Rust handled 400 or 406 more. Gammapy handled 82. The WStat and model routes agreed with the prior scopes on each host.",
+      "end_to_end_speed": "Across eight hosts the sensitivity grid configuration measured 7.257× over stock and 1.147× over the previous scopes with a stable stock repeat. The lower bound for the full tutorial was 7.125×.",
       "qualified_100x_vote": false,
       "sensitivity_replay": {
         "path": "docs/benchmarks/development292/README.md",
@@ -1410,6 +1410,87 @@
           1.005875295953777
         ],
         "stable": true,
+        "decision": "Faster",
+        "incremental": "Faster"
+      },
+      "grid_replay": {
+        "measurements": "docs/benchmarks/development322/digests.json",
+        "timed_commit": "26d45d7a84b0172829e0c8efca9e2f5037f728aa",
+        "run": "50249241503",
+        "rounds": 8,
+        "full_state_proven": false,
+        "native": [
+          22636,
+          21940,
+          21940,
+          21940,
+          21940,
+          21940,
+          21940,
+          22636
+        ],
+        "reference": [
+          928,
+          936,
+          936,
+          936,
+          936,
+          936,
+          936,
+          928
+        ],
+        "shared": [
+          15129,
+          15072,
+          15072,
+          15072,
+          15072,
+          15072,
+          15072,
+          15129
+        ],
+        "delegated": [
+          7144,
+          6685,
+          6685,
+          6685,
+          6685,
+          6685,
+          6685,
+          7144
+        ],
+        "grid": [
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121,
+          4121
+        ],
+        "median_seconds": {
+          "stock": 98.957629911,
+          "control": 99.354757197,
+          "previous": 15.694169746,
+          "current": 13.618141457
+        },
+        "control": [
+          0.997379652299323,
+          0.9887196983115074,
+          1.0109006008871615
+        ],
+        "stable": true,
+        "stock": [
+          7.256901964048328,
+          7.124574226396085,
+          7.481851309243885
+        ],
+        "extra": [
+          1.1467113012920087,
+          1.1363020169642388,
+          1.1664344084757838
+        ],
         "decision": "Faster",
         "incremental": "Faster"
       }

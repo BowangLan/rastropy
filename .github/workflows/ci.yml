@@ -86,6 +86,17 @@ jobs:
           uv run --locked --no-sync python -B "$study/charts.py" --check
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/upstream.py" "$(mktemp -d)" | sed -n '/^{$/,$p' | cmp - "$study/upstream.json"
+      - name: Recheck H.E.S.S. grid timings, state audit and CPU comparisons
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development322
+          export PYTHONPATH="$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/gammapy_sensitivity.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
       - name: Verify shared model reads and the H.E.S.S. joint scans
         if: matrix.python == '3.12'
         run: |
@@ -425,6 +436,10 @@ jobs:
           "$python_fit" -B docs/benchmarks/development320/verify.py --direct
           "$python_fit" -B "$fit/qualify.py" | cmp - "$fit/numeric.json"
           out=$(mktemp -d)
+          "$python_fit" -B examples/gammapy_sensitivity.py > "$out/original"
+          "$python_fit" -B -m rastropy --scope gammapy-sensitivity-grid --audit examples/gammapy_sensitivity.py > "$out/grid" 2> "$out/dispatch"
+          cmp "$out/original" "$out/grid"
+          grep -q '"backend": "rust", "reason": "grid", "calls": ' "$out/dispatch"
           "$python_fit" -B examples/gammapy_profile.py > "$out/stock"
           "$python_fit" -B -m rastropy --scope gammapy-fits --audit examples/gammapy_profile.py > "$out/scoped" 2> "$out/routes"
           cmp "$out/stock" "$out/scoped"

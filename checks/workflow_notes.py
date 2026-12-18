@@ -32,6 +32,10 @@ def links(tracked):
     paths = [
         DOCS / "workflow-timings.md",
         *(
+            BENCH / "development322" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "SCALING.md")
+        ),
+        *(
             BENCH / "development321" / p
             for p in (
                 "README.md",
@@ -350,6 +354,7 @@ def reports(tracked):
     check_crab_replay(tracked, edition["crab_covariance"], project, 314, "covariance_replay")
     check_crab_replay(tracked, edition["crab_fits"], project, 317, "fit_replay")
     check_crab_replay(tracked, edition["crab_shared"], project, 320, "shared_model_replay")
+    check_crab_replay(tracked, edition["crab_grid"], project, 322, "grid_replay")
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -928,12 +933,17 @@ def check_crab_replay(tracked, edition, project, study, key):
         check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
         check(record["info"]["job"] == replay["run"], "Crab job")
         rows = record["results"]
-        if study in (317, 320):
+        if study in (317, 320, 322):
             current = next(r for r in rows if r["phase"] == "timed" and r["role"] == "current")
             prefix = "gammapy.WStatFitStatistic.stat_sum_dataset|"
             for label, suffix in (("native", "rust|profile"), ("reference", "gammapy|reference")):
                 check(current["calls"][prefix + suffix] == replay[label][i] > 0, "WStat route")
-            if study == 320:
+            if study == 322:
+                route = "gammapy.ParameterSensitivityEstimator.ts_asimov|rust|grid"
+                calls = current["calls"][route]
+                check(calls == replay["grid"][i] > 3000, "sensitivity grid")
+                check(len(current["searches"]) == 41, "sensitivity search count")
+            if study in (320, 322):
                 prefix = "gammapy.Datasets.models|"
                 for label, suffix in (
                     ("shared", "rust|shared variance"),

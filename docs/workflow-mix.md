@@ -110,9 +110,15 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [shared model replay](benchmarks/development320/README.md) supplies the
-Gammapy measurement in the [ten project comparison](workflow-timings.md).
-On the same four H.E.S.S. observations the complete analysis ran
+The [batched sensitivity replay](benchmarks/development322/README.md)
+supplies the Gammapy measurement in the [ten-project comparison](workflow-timings.md).
+The original 107 statements ran 7.257× as fast as stock (95% interval
+7.125–7.482×) and 1.147× as fast as the previous configuration in
+the same eight jobs. The 41 nested sensitivity searches reached 50.286×.
+These searches and the synthetic grids have no separate votes.
+
+The [shared model replay](benchmarks/development320/README.md) used
+the same four H.E.S.S. observations. Its complete analysis ran
 6.191× as fast as stock (95% interval 6.156–6.265×) and 1.186× as fast
 as the prior three scopes. All eight jobs matched their local stock
 observations. Only the complete tutorial counts toward the goal.

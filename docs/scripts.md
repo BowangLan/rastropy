@@ -276,6 +276,43 @@ audit output. The getter can replace the child covariance arrays and
 update the normalization error. See [supported inputs and state checks](benchmarks/development320/PROOF.md)
 before enabling the option.
 
+### Batching sensitivity trials
+
+For a fixed ON/OFF response, use the original Gammapy estimator and
+opt into a grid within a single search. In Python this is
+`with rastropy.accelerate_gammapy_sensitivity(batch=True):`.
+The corresponding CLI scope includes the single-trial fallback.
+
+Compare the [five-sigma example](../examples/gammapy_sensitivity.py)
+with and without the scope using the [locked consumer](benchmarks/development292/consumer/pyproject.toml).
+From the repository root, with a release extension in `src/rastropy`, run
+
+```sh
+consumer=docs/benchmarks/development292/consumer
+export PYTHONPATH="$PWD/src:$PWD"
+uv run --locked --project "$consumer" python examples/gammapy_sensitivity.py
+uv run --locked --project "$consumer" python -m rastropy \
+  --scope gammapy-sensitivity-grid --audit examples/gammapy_sensitivity.py
+```
+
+The output gives the fitted normalization. The second command adds a
+dispatch report on standard error. Look for reason `grid` on the
+`gammapy.ParameterSensitivityEstimator.ts_asimov` operation.
+Counts include repeated calls at the solver's bracket endpoints.
+
+With the [tutorial and H.E.S.S. files](benchmarks/development322/METHOD.md)
+available, the full configuration is
+
+```sh
+uv run python -m rastropy --scope gammapy-sensitivity-grid \
+  --scope gammapy-shared-model --scope gammapy-fits --audit spectral_analysis.py
+```
+
+Use the main thread, unmodified dependencies and exclusive access to
+the model and observations throughout the search. Read the
+[input and state requirements](benchmarks/development322/PROOF.md)
+before enabling this experimental option.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

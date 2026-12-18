@@ -284,14 +284,19 @@ and [example](../examples/radio_overlay.py).
 
 ## H.E.S.S. Crab spectral analysis
 
-The [Crab charts](benchmarks/development320/README.md) compare all 107
-statements on four observations. The complete tutorial took 108.66 s
-with Gammapy 2.2 and 17.58 s with Rastropy. Separate charts show
-`Datasets.models` and `Fit.stat_profile` on tiled spectra through
-1,048,576 bins. See the [shared model option](scripts.md#sharing-a-spectral-model)
-and the [earlier fit study](benchmarks/development317/README.md).
-Try the [offline example](scripts.md#scanning-a-spectral-normalization)
-and inspect the [trial checks](benchmarks/development317/PROOF.md).
+The [Crab charts](benchmarks/development322/README.md) compare all 107
+statements, both flux estimates and the 41 searches they contain.
+The complete tutorial took 98.96 s with Gammapy 2.2 and 13.62 s with
+Rastropy on four observations. Try the [five-sigma example](scripts.md#batching-sensitivity-trials)
+and check the [trial assumptions](benchmarks/development322/PROOF.md).
+The [synthetic scans](benchmarks/development322/SCALING.md) cover
+up to 104,857,600 combinations of energy bins and normalizations.
+
+See the earlier [model lookup and fit charts](benchmarks/development320/README.md),
+[shared model option](scripts.md#sharing-a-spectral-model) and
+[WStat study](benchmarks/development317/README.md). The
+[offline profile example](scripts.md#scanning-a-spectral-normalization)
+scans one synthetic spectrum.
 
 The [first Gammapy study](benchmarks/development292/README.md) follows the original
 four-observation tutorial through the joint and stacked fits, file round

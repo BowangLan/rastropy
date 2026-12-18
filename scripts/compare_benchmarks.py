@@ -37,7 +37,10 @@ FILE_NOTES = {
     "survey": "Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.",
 }
 DETAILS = {
-    "Gammapy": "The scopes speed up sensitivity, covariance, shared model reads and WStat.",
+    "Gammapy": (
+        "Batching 41 sensitivity searches gave a further 1.15× across all 107 statements. "
+        "The complete setup includes shared model covariance and WStat fitting."
+    ),
     "Astroplan": "This schedule needed a correction before it could run.",
     "spectral-cube": "This run stops at the H I velocity plot.",
 }
