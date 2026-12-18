@@ -1,0 +1,176 @@
+{
+  "calls": {
+    "gammapy.WStatFitStatistic.stat_sum_dataset|gammapy|reference": 60,
+    "gammapy.WStatFitStatistic.stat_sum_dataset|rust|profile": 270
+  },
+  "counts": {
+    "passed": 114,
+    "skipped": 41
+  },
+  "digest": "7d8a41ff7993b1d8ea1b59c9ae8f47ab2a53ce0ac982c66495330797205b3899",
+  "files": {
+    "test_fit.py": "5ae0666fe6318c64da7122b3400e4165cee76ec17a0abf3b4cba32e2388357b7",
+    "test_fit_statistics.py": "266d109e499e4b7d5652d63a875dd1c8f74ef7e598576820953a865ac3b060d4",
+    "test_iminuit.py": "446144191cf72d8f112a92e2bd1d3ef5a2f4e2106bfa5e4e45172ccdbd2ac78c",
+    "test_parameter_estimator.py": "aa8e52c78843bfe8c9906ba827435c20f7e6c13b9ca7530078481a572b2ee654",
+    "test_scipy.py": "be5faf759a2a863ce7ff2e9b415b56273d51e6b48df3215b5ff5d39b6a5a0a8a",
+    "test_sed.py": "0a61f9e4263b1839f90aa23ce44897162bde5705660afbbb224a83cee7fefe04",
+    "test_spectrum.py": "3530b2ef6bbe0ca21455b13d98bec577e905ae24d12e640bf01ba6c99b226a40"
+  },
+  "warnings": [
+    [
+      "test_scipy.py::test_scipy_basic[BFGS]",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "Method BFGS cannot handle bounds."
+    ],
+    [
+      "test_spectrum.py::test_peek",
+      "runtest",
+      "builtins",
+      "UserWarning",
+      "No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument."
+    ],
+    [
+      "test_sed.py::test_run_pwl",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_pwl",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_pwl",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_pwl",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_no_edip",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_no_likelihood_contribution",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_no_likelihood_contribution",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_mask_shape",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_mask_shape",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_pwl_parameter_range",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_pwl_parameter_range",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_run_pwl_parameter_range",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "divide by zero encountered in divide"
+    ],
+    [
+      "test_sed.py::test_run_pwl_parameter_range",
+      "runtest",
+      "builtins",
+      "RuntimeWarning",
+      "invalid value encountered in multiply"
+    ],
+    [
+      "test_sed.py::test_flux_points_parallel_multiprocessing",
+      "runtest",
+      "builtins",
+      "DeprecationWarning",
+      "This process (pid=<pid>) is multi-threaded, use of fork() may lead to deadlocks in the child."
+    ],
+    [
+      "test_sed.py::test_flux_points_parallel_multiprocessing",
+      "runtest",
+      "builtins",
+      "DeprecationWarning",
+      "This process (pid=<pid>) is multi-threaded, use of fork() may lead to deadlocks in the child."
+    ]
+  ]
+}

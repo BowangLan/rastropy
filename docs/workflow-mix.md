@@ -110,9 +110,16 @@ plots. This check contributes evidence on parity only.
 
 ## Gamma-ray spectra
 
-The [covariance replay](benchmarks/development314/README.md) is the
-current Gammapy measurement in the [ten project comparison](workflow-timings.md).
-All 107 statements ran with stock packages, a second stock process,
+The [WStat fit replay](benchmarks/development317/README.md) supplies the
+Gammapy measurement in the [ten project comparison](workflow-timings.md).
+Eight jobs ran the complete tutorial with the original packages twice,
+the sensitivity and covariance scopes together, and all three scopes.
+The speedup was 5.201× over stock (95% interval 5.101–5.294×) and
+1.619× over the two scopes. Selected observations matched on each host.
+The separate scans up to 1,048,576 bins carry no weight.
+
+In the [previous covariance replay](benchmarks/development314/README.md),
+all 107 statements ran with stock packages, a second stock process,
 sensitivity acceleration alone and both optimizations. Eight paired
 jobs measured 3.210× over stock (95% interval 3.200–3.265×)
 and 1.293× over sensitivity alone. Observations matched within each

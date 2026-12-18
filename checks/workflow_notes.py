@@ -32,6 +32,10 @@ def links(tracked):
     paths = [
         DOCS / "workflow-timings.md",
         *(
+            BENCH / "development317" / p
+            for p in ("README.md", "REPORT.md", "PROOF.md", "METHOD.md", "SCALING.md")
+        ),
+        *(
             BENCH / "development316" / p
             for p in (
                 "README.md",
@@ -319,7 +323,8 @@ def reports(tracked):
     project = next(p for p in projects if p["project"] == "Gammapy")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_crab(tracked, edition["crab_sensitivity"], project, selected)
-    check_crab_covariance(tracked, edition["crab_covariance"], project)
+    check_crab_replay(tracked, edition["crab_covariance"], project, 314, "covariance_replay")
+    check_crab_replay(tracked, edition["crab_fits"], project, 317, "fit_replay")
     project = next(p for p in projects if p["id"] == "astroplan-apo-scheduling")
     selected = next(p for p in original["projects"] if p["id"] == project["id"])
     check_astroplan(tracked, edition["astroplan"], project, selected)
@@ -851,24 +856,30 @@ def check_crab(tracked, edition, project, selected):
     check(median(ratios) < 100 and project["qualified_100x_vote"] is False, "Crab vote")
 
 
-def check_crab_covariance(tracked, edition, project):
+def check_crab_replay(tracked, edition, project, study, key):
     from statistics import median
 
-    folder = BENCH / "development314"
+    folder = BENCH / f"development{study}"
     manifest = folder / "digests.json"
-    replay = project["covariance_replay"]
-    check(ROOT / edition["path"] == manifest and manifest in tracked, "covariance source")
-    check(sha(manifest) == edition["sha256"], "covariance archive")
-    check(edition["path"] == replay["measurements"], "covariance results")
+    replay = project[key]
+    check(ROOT / edition["path"] == manifest and manifest in tracked, "Crab source")
+    check(sha(manifest) == edition["sha256"], "Crab archive")
+    check(edition["path"] == replay["measurements"], "Crab results")
     pins = load(manifest)
     for name, digest in pins.items():
         path = folder / name
-        check(path in tracked and sha(path) == digest, "covariance records")
+        check(path in tracked and sha(path) == digest, "Crab records")
     clocks = []
     for i in range(8):
         record = load(folder / f"slot{i}.json")
-        check(record["info"]["revision"] == replay["timed_commit"], "covariance revision")
+        check(record["info"]["revision"] == replay["timed_commit"], "Crab revision")
+        check(record["info"]["job"] == replay["run"], "Crab job")
         rows = record["results"]
+        if study == 317:
+            current = next(r for r in rows if r["phase"] == "timed" and r["role"] == "current")
+            prefix = "gammapy.WStatFitStatistic.stat_sum_dataset|"
+            for label, suffix in (("native", "rust|profile"), ("reference", "gammapy|reference")):
+                check(current["calls"][prefix + suffix] == replay[label][i] > 0, "WStat route")
         check(
             len(rows) == 8 and all(r["observed"] == rows[0]["observed"] for r in rows),
             "Crab observations",

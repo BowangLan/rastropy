@@ -231,6 +231,32 @@ must use the original Parameter objects. A changed block can clear
 correlations with parameters outside the group. See the
 [update rules and fallback behavior](benchmarks/development314/PROOF.md).
 
+### Scanning a spectral normalization
+
+The [offline example](../examples/gammapy_profile.py) uses the original
+Gammapy `Fit.stat_profile` call. With the
+[Gammapy 2.2 environment](benchmarks/development317/PROOF.md#recheck)
+and the release extension in `src/rastropy`, compare all 12 values.
+
+```sh
+consumer=docs/benchmarks/development292/consumer
+export PYTHONPATH="$PWD/src:$PWD"
+out=$(mktemp -d)
+"$consumer/.venv/bin/python" examples/gammapy_profile.py > "$out/stock"
+"$consumer/.venv/bin/python" -m rastropy --scope gammapy-fits --audit \
+  examples/gammapy_profile.py > "$out/scoped"
+cmp "$out/stock" "$out/scoped"
+```
+
+For this spectrum expect one reference evaluation and 11 Rust calls.
+The first evaluation checks the cached response against Gammapy.
+Use the scope on the main thread with fixed counts, masks and response,
+exclusive access to the datasets and no callbacks. See the
+[assumptions and fallback rules](benchmarks/development317/PROOF.md).
+To run the [Crab analysis](benchmarks/development317/METHOD.md) with
+all three optimizations, add `--scope gammapy-fits` to the covariance
+command above, before the script name.
+
 ## Two distances from a lens posterior
 
 The [lens example](../examples/lens_posterior.py) reads all 67,570

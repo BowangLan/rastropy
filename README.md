@@ -98,7 +98,7 @@ to clear 100×. Most gains were smaller. The H I maps took slightly longer.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Stock Astropy versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 3.21×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. The last two runs used a correction or only part of the tutorial.">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 3.71×, Gammapy 5.20×, reproject 1.88×, Lightkurve 1.80×, SunPy 1.47×, Specutils 1.16×, photutils 1.13×, Astroplan 1.96×, spectral-cube 0.98×. The last two runs used a correction or only part of the tutorial.">
 </picture>
 
 The top bar shows the program using unmodified Astropy and the original
@@ -368,16 +368,25 @@ a Gammapy Crab analysis. Generated names, timestamps and related
 checksums differed. See the [copy contract](docs/metadata-copies.md)
 for the assumptions and the limits of the solver and graph tests.
 
-For Gammapy 2.2, the [H.E.S.S. Crab tutorial](docs/benchmarks/development314/README.md)
-ran **3.21×** as fast as stock across eight paired jobs. The
-[optional scopes](docs/scripts.md#updating-blocks-of-fit-parameters)
-speed up source normalization trials and reads and writes of covariance
-blocks. Adding covariance to sensitivity alone gave another **1.29×**
-in the same jobs. The covariance scope requires an installation without
-Ray. Recorded outputs matched stock within each job. Stock fit results
-varied across hosts. In a [separate scaling test](docs/benchmarks/development314/REPORT.md#repeated-covariance-blocks),
-NumPy with precomputed indices beat the public Rastropy operation for
-the three larger matrices.
+### Where did Gammapy save time?
+
+The [H.E.S.S. Crab tutorial](docs/benchmarks/development317/README.md)
+took **108.40 s with stock Gammapy and 20.77 s with Rastropy**.
+Most of the savings came from estimating the flux in two sets of
+energy bins. The first row includes both rows below it.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development317/tutorial-mobile.svg">
+  <img src="docs/benchmarks/development317/tutorial.svg" alt="Stock Gammapy versus three Rastropy scopes. Full tutorial 5.20×, both flux estimates 7.50× and remaining time 1.13×.">
+</picture>
+
+This compares complete Gammapy 2.2 runs on four real observations.
+The [fit scope](docs/scripts.md#scanning-a-spectral-normalization)
+added **1.62×** over the [sensitivity and covariance scopes](docs/benchmarks/development314/README.md)
+in the same eight jobs. See [how `Fit.stat_profile` scales](docs/benchmarks/development317/README.md#how-does-a-12-value-scan-scale)
+and [which inputs use Rust](docs/benchmarks/development317/PROOF.md).
+
+### Catalogs, exposure windows and transit predictions
 
 On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
 the same PyArrow loader and Astropy calls took 159.21 seconds with stock

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="501" viewBox="0 0 360 501" font-family="Arial, sans-serif" role="img">
+<title>Gammapy · 12 trial values · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Gammapy · 12 trial values</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">6 bins</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Observed spectrum</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.49×</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">10.169 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="59.684" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">4.101 ms</text>
+</g>
+<g transform="translate(0 157)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">8,192 bins</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Tiled spectrum</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.31×</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">15.394 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="64.289" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">6.687 ms</text>
+</g>
+<g transform="translate(0 269)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">131,072 bins</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Tiled spectrum</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">2.60×</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">136.584 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="54.334" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">50.143 ms</text>
+</g>
+<g transform="translate(0 381)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">1,048,576 bins</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">Tiled spectrum</text>
+<text x="347" y="26" class="sub" font-size="18" font-weight="bold" text-anchor="end">—</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">Unstable</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Gammapy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">920.161 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="64.242" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">399.409 ms</text>
+</g>
+</svg>
