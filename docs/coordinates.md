@@ -5,6 +5,8 @@ For existing Astropy and SunPy programs, the optional
 and angle wrapping. Its [parity record](benchmarks/development229/PROOF.md)
 covers array bytes, mutations, warning order and scoped method restoration.
 
+For observatories and orbit tracks use [Earth-fixed positions](#earth-fixed-positions).
+
 The coordinate namespace shares Astropy objects and provides a local
 `SkyCoord`, the spherical pair functions and the [radius searches](sky-search.md).
 The canonical `rastropy.coordinates.sky_coordinate` module exposes the
@@ -280,3 +282,39 @@ Custom subclasses retain reference restrictions. Astropy's reverse-direction
 strict class checks are not monkeypatched. Tests cover public assignment,
 existing caches, representation-view changes followed by cache clearing, and
 subsequent transformations.
+
+## Earth-fixed positions
+
+For an observatory, pass longitude, **geodetic** latitude and height above
+the reference ellipsoid. Positive longitude points east. The result is an
+ordinary Astropy `EarthLocation`. Its Cartesian coordinates rotate with
+the Earth. They are different from inertial positions such as ICRS.
+
+```python
+import astropy.units as u
+from astropy.coordinates import EarthLocation
+import rastropy
+
+# All arguments here are plain numbers in degrees and metres.
+position = (-155.47, 19.82, 4139.0)
+original = EarthLocation.from_geodetic(*position)
+with rastropy.accelerate_geodetic():
+    fast = EarthLocation.from_geodetic(*position)
+assert original.value.tobytes() == fast.value.tobytes()
+print(fast.x.to(u.km), fast.y.to(u.km), fast.z.to(u.km))
+```
+
+Use the same call for a whole track by passing three one-dimensional
+float64 arrays. A scalar or a singleton can broadcast against the others.
+Degree and radian quantities are accepted for the angles. A height in
+kilometres preserves kilometres in the result. The default model is
+normally WGS84. GRS80 and WGS72 are also supported.
+
+The scope intercepts lookup on the shared class. Call the method
+**inside** the block. A bound method saved earlier still runs Astropy.
+The native path is enabled on the [qualified runtime and
+inputs](benchmarks/development363/PROOF.md) only. Astropy handles
+strings, named sites, units outside the supported set and invalid latitude.
+A site registry can still use the accelerated conversions while it loads.
+For a complete example, [run either script with and without the
+scope](scripts.md#observatory-and-spacecraft-positions).

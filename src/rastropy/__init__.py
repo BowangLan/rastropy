@@ -19,6 +19,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_absorption_distance",
     "accelerate_angle_lists",
     "accelerate_angle_parsing",
+    "accelerate_geodetic",
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
     "accelerate_blocks",
@@ -266,6 +267,18 @@ def accelerate_angle_lists():
     SkyCoord and QTable. Other inputs retain the Astropy constructors.
     """
     from .coordinates._angle_lists import scope
+
+    return scope()
+
+
+def accelerate_geodetic():
+    """Convert observatory coordinates and tracks with EarthLocation.from_geodetic.
+
+    Look up the classmethod inside this scope. Numeric degrees, degree or
+    radian quantities and heights in m or km can run in Rust. Astropy
+    handles other inputs and provides the public EarthLocation class.
+    """
+    from .coordinates._geodetic import scope
 
     return scope()
 

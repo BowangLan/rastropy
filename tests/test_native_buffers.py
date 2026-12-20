@@ -140,6 +140,10 @@ def native_cases():
             [np.arange(256, dtype=np.intp), np.arange(255, -1, -1, dtype=np.intp)],
         ),
         (
+            _native.geodetic_xyz,
+            [np.array([-35.0, 90.0]), np.array([55.0, 0.0]), np.array([123.0, 2.0]), 0, 0],
+        ),
+        (
             _native.skycoord_decimal_degrees,
             [np.full(256, "359.0 -0.25", dtype="U16").view(np.uint32).reshape(256, 16)],
         ),
@@ -526,6 +530,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 continue
             if function in (
                 _native.reproject_sample,
+                _native.geodetic_xyz,
                 _native.separable_median,
                 _native.lacosmic,
                 _native.cube_moment,

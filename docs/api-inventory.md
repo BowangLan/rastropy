@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 46 G rows, 47 P rows and 10 R rows in this deliberately selected list.
+There are 47 G rows, 47 P rows and 9 R rows in this deliberately selected list.
+[`EarthLocation.from_geodetic`](coordinates.md#earth-fixed-positions) in row 20
+can use Rust for numeric positions on three ellipsoids in an explicit scope.
 [`hstack`](benchmarks/development362/PROOF.md) moves row 47 to guarded
 native. It combines plain columns of matching length in input order.
 `QTable` in row 44 now counts as partial. Both [plain numeric rows](table.md#constructing-tables-from-rows)
@@ -149,7 +151,7 @@ writes the canonical Astropy tag and restores a reference object.
 | 17 | `SkyCoord.match_to_catalog_sky` | G | [Fresh direction matches](sky-search.md#first-match-on-large-catalogs) can use a temporary Rust index. SciPy resolves close ties. [Repeated queries](sky-search.md#repeated-matches) can skip catalog conversion. |
 | 18 | `coordinates.search_around_sky` | G | [Sparse angular search](sky-search.md) on same-frame ICRS and Galactic catalogs with scalar or per-source radii. Also supports physical-distance searches. |
 | 19 | `coordinates.concatenate` | G | [Homogeneous ICRS and Galactic directions](coordinate-batches.md). The original helper retains warning and representation behavior. |
-| 20 | `EarthLocation.from_geodetic` | R | Reference geodesy; no native implementation or dedicated benchmark. |
+| 20 | `EarthLocation.from_geodetic` | G | [Geographic positions to Cartesian coordinates](benchmarks/development363/PROOF.md) in WGS84, WGS72 and GRS80 for scalars and 1D tracks. |
 | 21 | `SkyCoord.apply_space_motion` | R | Reference motion/time behavior; native rotations explicitly exclude motion data. |
 | 22 | `SkyCoord.spherical_offsets_to` | G | [Fixed or paired offsets](coordinates.md#angular-offsets) in warmed ICRS or Galactic frames, up to 2²⁶ directions. |
 

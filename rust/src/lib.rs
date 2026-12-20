@@ -66,6 +66,7 @@ mod gammapy_covariance;
 mod gap_mask;
 mod gaussian;
 mod gaussian_line;
+mod geodetic;
 mod geometry;
 mod grouped;
 mod grouped_clip;
@@ -704,6 +705,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(bls::bls_likelihood, module)?)?;
     module.add_function(wrap_pyfunction!(stack::stack_bytes, module)?)?;
     module.add_function(wrap_pyfunction!(stack::stack_array, module)?)?;
+    module.add_function(wrap_pyfunction!(geodetic::geodetic_xyz, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_names, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_fields, module)?)?;
     module.add_function(wrap_pyfunction!(lomb_scargle::lomb_grid, module)?)?;

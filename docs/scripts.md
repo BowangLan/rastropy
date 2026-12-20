@@ -262,6 +262,35 @@ cmp "$out/stock-scales.ecsv" "$out/scoped-scales.ecsv"
 The [property guide](cosmology.md#lazy-hubble-quantities) describes
 the first-access checks and per-model cache.
 
+## Observatory and spacecraft positions
+
+The [observatory example](../examples/observatory_sites.py) uses Astropy's
+`SiteRegistry.from_json` to construct an independent location for each
+site. The [Fermi example](../examples/fermi_earth.py) reads the geographic
+columns of a Fermi LAT spacecraft table and writes a new FITS table.
+Here are commands to run both examples with and without the
+[`geodetic` scope](coordinates.md#earth-fixed-positions).
+
+```sh
+out=$(mktemp -d)
+sites=https://raw.githubusercontent.com/astropy/astropy-data/268364ef8954367a4d3defadd6bf5fc8b1445542/coordinates/sites.json
+ft2=https://heasarc.gsfc.nasa.gov/FTP/fermi/data/lat/weekly/spacecraft/lat_spacecraft_weekly_w510_p310_v001.fits
+curl -fsSL --retry 3 "$sites" -o "$out/sites.json"
+curl -fsSL --retry 3 "$ft2" -o "$out/w510.fits"
+uv run --locked python examples/observatory_sites.py "$out/sites.json" "$out/stock.ecsv"
+uv run --locked python -m rastropy --scope geodetic --audit examples/observatory_sites.py "$out/sites.json" "$out/fast.ecsv"
+cmp "$out/stock.ecsv" "$out/fast.ecsv"
+uv run --locked python examples/fermi_earth.py "$out/w510.fits" -o "$out/stock.fits"
+uv run --locked python -m rastropy --scope geodetic --audit examples/fermi_earth.py "$out/w510.fits" -o "$out/fast.fits"
+cmp "$out/stock.fits" "$out/fast.fits"
+```
+
+A fresh launch can include an extra conversion for the built-in Greenwich
+site during import. The example exports 113 registry records. The LAT
+example treats longitude and latitude as geodetic degrees and altitude
+as WGS84 height in metres at the start of each interval. Its output is
+Earth-fixed. The inertial `SC_POSITION` column uses a different frame.
+
 ## Collecting ZTF coordinates
 
 For two lists of numbers, use `--scope angle-lists`. The

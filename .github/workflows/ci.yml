@@ -275,6 +275,25 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Check EarthLocation with Astropy and Astroplan
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development363
+          export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          uv run --locked --no-sync ruff check "$study"/*.py examples/fermi_earth.py examples/observatory_sites.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/differential.py"
+          out=$(mktemp -d)
+          export ASTROPY_SITES="$out/sites.json"
+          curl -fsSL --proto '=https' --max-time 90 --retry 3 https://raw.githubusercontent.com/astropy/astropy-data/268364ef8954367a4d3defadd6bf5fc8b1445542/coordinates/sites.json -o "$ASTROPY_SITES"
+          for suite in astropy astroplan; do
+            deps=()
+            if [[ $suite == astroplan ]]; then deps=(--with astroplan==0.10.1); fi
+            for arm in stock scope; do
+              uv run --locked --no-sync "${deps[@]}" python -B "$study/upstream.py" "$suite" "$arm" "$out/$suite-$arm.json"
+            done
+            cmp "$out/$suite-stock.json" "$out/$suite-scope.json"
+          done
       - name: Check horizontal stacking against Astropy and Photutils
         if: matrix.python == '3.12'
         run: |
