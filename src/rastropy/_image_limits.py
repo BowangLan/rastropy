@@ -1,4 +1,4 @@
-"""Accelerate exact, unsampled Astropy display percentiles on image arrays."""
+"""Accelerate Astropy display percentiles and ZScale sampling on image arrays."""
 
 import hashlib
 import threading
@@ -12,7 +12,7 @@ import astropy
 import numpy as np
 from astropy.visualization import interval
 
-from . import _native
+from . import _native, _zscale
 from ._config import acceleration_enabled, record_dispatch
 
 _BASE = interval.BaseInterval
@@ -130,7 +130,8 @@ def scope():
     token = _ACTIVE.set(owner)
     try:
         _OWNER.get_limits = get_limits
-        yield
+        with _zscale.scope(_ACTIVE, owner, _PROCESS):
+            yield
     finally:
         _ACTIVE.reset(token)
         if vars(_OWNER).get("get_limits") is get_limits:

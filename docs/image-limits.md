@@ -2,12 +2,11 @@
 
 Use `rastropy.accelerate_image_limits()` with
 [Astropy visualization intervals](https://docs.astropy.org/en/stable/visualization/normalization.html).
-It accelerates `PercentileInterval.get_limits` and
-`AsymmetricPercentileInterval.get_limits`. Astropy's `SimpleNorm`,
+It accelerates `ZScaleInterval.get_limits`, `PercentileInterval.get_limits`
+and `AsymmetricPercentileInterval.get_limits`. Astropy's `SimpleNorm`,
 `simple_norm`, and `fits2bitmap` also use those methods when given
 percentile cuts. The normalization object, stretches and Matplotlib
-integration stay with Astropy. Min/max and ZScale intervals keep their
-own algorithms.
+integration stay with Astropy. Min/max intervals use the reference.
 
 ```python
 from astropy.io import fits
@@ -28,6 +27,39 @@ For an existing file use `python -m rastropy --scope image-limits
 references continue to call their original functions. The scope is
 synchronous and opt-in. A call to `use_backend("astropy")` or setting
 `RASTROPY_DISABLE_ACCELERATION=1` disables native dispatch.
+
+## ZScale display limits
+
+```python
+from astropy.visualization import ZScaleInterval
+import rastropy as rt
+
+z = ZScaleInterval(contrast=0.25)
+stock = z.get_limits(data)
+with rt.capture_dispatch() as calls, rt.accelerate_image_limits():
+    fast = z.get_limits(data)
+print(stock, fast, calls)
+```
+
+Astropy filters the full image, copies valid pixels and by default selects
+up to 1,000 of them for a fit. [Rust](../rust/src/zscale.rs) goes straight
+to those positions on unmasked integer images. With a mask or floating
+pixels, Rust counts valid pixels in blocks to find the same positions in
+the filtered sequence. Astropy still sorts, fits the slope, rejects outliers
+and returns the two limits. Each call reads the current image.
+
+Use C-contiguous arrays with 65,536 to 1,073,741,824 pixels. Eligible
+formats are 8, 16, 32 and 64-bit integers of either sign and 32 and 64-bit
+floats in either byte order. NumPy and Astropy masked arrays can carry a
+matching contiguous boolean mask. A sample count of 1 through 65,536
+is eligible. Smaller images, quantities, transposed views, custom subclasses
+and unsupported settings go through Astropy. See the [precise conditions,
+arguments and open parity questions](benchmarks/development375/PROOF.md).
+
+For a [contact sheet](scripts.md#zscale-contact-sheets), choose a shared
+range to compare detector counts across related exposures. Separate
+ranges bring out detail in each frame and change the meaning of the same
+gray level between frames.
 
 ## Apply the stretch and palette
 
@@ -62,6 +94,10 @@ These previews use a different stretch range for each exposure. Their
 brightness levels are unsuitable for comparing source fluxes.
 
 ## What runs in Rust
+
+The following limits apply to `PercentileInterval` and
+`AsymmetricPercentileInterval`. See [ZScale](#zscale-display-limits)
+for its separate input rules.
 
 The qualified profile is Linux x86-64 with Astropy 7.2.4 and NumPy
 2.4.6 or 2.5.5. Use contiguous ordinary ndarrays of 65,536 through

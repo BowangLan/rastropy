@@ -127,6 +127,7 @@ mod wcs_overlay;
 mod wcs_roundtrip;
 mod wcs_sample;
 mod wstat;
+mod zscale;
 
 use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
 use pyo3::exceptions::PyValueError;
@@ -862,6 +863,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;
     module.add_function(wrap_pyfunction!(image_limits::image_limit_ranks, module)?)?;
+    module.add_function(wrap_pyfunction!(zscale::zscale_sample, module)?)?;
     module.add_function(wrap_pyfunction!(display::display_normalize, module)?)?;
     module.add_function(wrap_pyfunction!(display::display_colors, module)?)?;
     module.add_function(wrap_pyfunction!(plot::count_inside_box, module)?)?;

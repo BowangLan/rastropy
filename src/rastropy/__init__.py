@@ -869,7 +869,7 @@ def accelerate_image_rendering(*, fused=False):
 
 
 def accelerate_image_limits():
-    """Compute exact display percentiles for Astropy visualization intervals."""
+    """Accelerate exact percentiles and select ZScale samples for Astropy's fit."""
     from ._image_limits import scope
 
     return scope()

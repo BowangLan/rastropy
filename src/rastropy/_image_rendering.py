@@ -41,12 +41,14 @@ _METHODS = (
     (colors.Normalize.process_value, colors, "Normalize.process_value"),
     (_LINEAR.__call__, stretch, "LinearStretch.__call__"),
     (_SQRT.__call__, stretch, "SqrtStretch.__call__"),
-    (_NORM._set_limits, mpl_normalize, "ImageNormalize._set_limits"),
-    (_CMAP._get_rgba_and_mask, colors, "Colormap._get_rgba_and_mask"),
+    (getattr(_NORM, "_set_limits", None), mpl_normalize, "ImageNormalize._set_limits"),
+    (getattr(_CMAP, "_get_rgba_and_mask", None), colors, "Colormap._get_rgba_and_mask"),
 )
 _CODES = tuple(getattr(f, "__code__", None) for f, _, _ in _METHODS)
 _BINDINGS = tuple(
-    (owner, k, getattr(owner, k))
+    # Older Matplotlib versions have no _ensure_inited. They must reach
+    # the version check below without installing either replacement.
+    (owner, k, getattr(owner, k, None))
     for owner, keys in (
         (colors.Normalize, ("__call__", "process_value", "clip", "vmin", "vmax")),
         (_LINEAR, ("__call__",)),
@@ -70,6 +72,7 @@ def _supported():
         or matplotlib.__version__ != "3.11.2"
         or _SCALE is None
         or _PAINT is None
+        or any(value is None for _, _, value in _BINDINGS)
         or any(
             type(f) is not FunctionType or f.__qualname__ != name or f.__globals__ is not vars(mod)
             for f, mod, name in _METHODS

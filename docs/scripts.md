@@ -85,6 +85,30 @@ It writes a new file and prints the limits for each input.
 uv run --with matplotlib --with pillow python -m rastropy --scope fits --scope image-limits --audit examples/ccd_previews.py sheet.png science1.fits science2.fits
 ```
 
+## ZScale contact sheets
+
+Build the release extension with uv and pass an output path followed by
+matching primary images. [This script](../examples/zscale_sheet.py)
+preserves file order, fits one shared interval on the full cube, then
+samples every eighth pixel in each direction to make a grayscale PNG.
+
+```bash
+uv run --locked --no-sync --with pillow==13.0.0 python examples/zscale_sheet.py \
+    original.png bias1.fits bias2.fits
+uv run --locked --no-sync --with pillow==13.0.0 python -m rastropy \
+    --scope image-limits --scope fits --audit examples/zscale_sheet.py \
+    accelerated.png bias1.fits bias2.fits
+cmp original.png accelerated.png
+```
+
+Pass `--per-frame` to fit each exposure separately, `--ext 1` to read
+the first extension, or `--contrast 0.4` to adjust the fit. The printed
+limits refer to every pixel before thumbnail sampling. Use a new output
+path for each run. The [display scope](image-limits.md#zscale-display-limits)
+can run on its own if your data are already in memory.
+
+## Other script examples
+
 For [Kepler-69 change points](benchmarks/development294/README.md),
 the script reads chronological FITS quarters and writes an ECSV file
 of block boundaries. Supply a fresh output filename.

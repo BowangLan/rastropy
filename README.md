@@ -91,6 +91,7 @@ block. The links explain which inputs can use Rust.
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
 | `fits.open(path)` | [`accelerate_fits_open()`](docs/fits-images.md#opening-an-image-once) | [Read image dimensions and offsets](rust/src/fits_getheader/info.rs) for [Astropy’s lazy HDUs](src/rastropy/_fits_open.py). Astropy owns the file and pixels. [Compare both calls](#should-i-open-the-file-once) |
+| `ZScaleInterval().get_limits(image)` | [`accelerate_image_limits()`](docs/image-limits.md#zscale-display-limits) | [Select valid pixels](rust/src/zscale.rs) for [Astropy’s contrast fit](src/rastropy/_zscale.py). [Try a contact sheet](docs/scripts.md#zscale-contact-sheets) |
 | `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py). [Compare both](#how-fast-is-reading-fits-images) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
@@ -2353,8 +2354,9 @@ including photometry and four file renders. The additional percentile
 scope had no conclusive effect on that small image.
 
 For detector images, use [`--scope image-limits`](docs/image-limits.md)
-with Astropy's `PercentileInterval`, `AsymmetricPercentileInterval` or
-`simple_norm`. The [CCD preview example](examples/ccd_previews.py)
+with Astropy's `ZScaleInterval`, `PercentileInterval`,
+`AsymmetricPercentileInterval` or `simple_norm`.
+The [CCD preview example](examples/ccd_previews.py)
 computes the cuts on every pixel before generating thumbnails.
 On [24 Palomar exposures](docs/benchmarks/development296/HOSTED.md),
 the FITS and display scopes reduced median contact sheet time from

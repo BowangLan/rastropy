@@ -1,0 +1,14 @@
+{
+  "forms": {
+    "ZScaleInterval()": 16,
+    "ZScaleInterval(contrast=0.1)": 1,
+    "ZScaleInterval(contrast=0.2)": 1,
+    "ZScaleInterval(contrast=0.4)": 1
+  },
+  "notebooks": 16,
+  "repositories": {
+    "spacetelescope/hst_notebooks": 15,
+    "spacetelescope/mast_notebooks": 1
+  },
+  "sites": 19
+}
