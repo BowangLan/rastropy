@@ -1090,9 +1090,10 @@ jobs:
         if: matrix.python == '3.12'
         run: |
           uv run --locked --no-sync python -m checks.workflow_notes
-          tools=(uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 python)
-          "${tools[@]}" -m pytest -q --tb=short checks/public_api/test_survey.py
-          "${tools[@]}" -m checks.public_api
+          uv run --locked --no-sync python -m docs.benchmarks.development368.report --check
+          tools=(uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 --with 'dask[array]==2026.11.0' python)
+          "${tools[@]}" -m pytest -q --tb=short checks/public_api/test_survey.py checks/public_api/test_notebooks.py
+          "${tools[@]}" -m checks.public_api --tutorials
       - name: Check Photutils Gaussian rendering
         if: matrix.python == '3.12'
         run: uv run --locked --no-sync --with photutils==3.1.1 --with matplotlib==3.11.2 python -m pytest -q --tb=short tests/test_photutils_models.py tests/test_gaussian_benchmarks.py

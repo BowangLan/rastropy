@@ -74,20 +74,29 @@ def main():
         raise RuntimeError("Run with Python assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="Write checked dispatch observations as JSON")
+    parser.add_argument(
+        "--tutorials", action="store_true", help="Include the seven notebook collections"
+    )
     args = parser.parse_args()
     os.environ.setdefault("MPLBACKEND", "Agg")
     from astropy.utils import iers
 
     survey = coverage()
+    names = [row["target"] for row in ranking()]
+    suites = list(SUITES)
+    if args.tutorials:
+        from docs.benchmarks.development368.survey import new_names
+
+        names.extend(new_names())
+        suites.append(HERE / "test_tutorial_calls.py")
     results = Outcomes()
     with iers.conf.set_temp("auto_download", False):
         status = pytest.main(
-            ["-q", "--tb=short", "-p", "no:cacheprovider", *map(str, SUITES)],
+            ["-q", "--tb=short", "-p", "no:cacheprovider", *map(str, suites)],
             plugins=[results],
         )
     if status:
         return status
-    names = [row["target"] for row in ranking()]
     observations = results.observations(names)
     direct = sum(any(call[1] == "rust" for call in row["auto"]) for row in observations.values())
     if args.report:

@@ -355,6 +355,12 @@ a guarded native path, 49 can use native work for part of the operation,
 and 7 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 
+[Which methods appear in real code?](docs/benchmarks/development368/README.md)
+We counted calls in 313 public notebooks and ten libraries. The
+[compatibility suite](checks/public_api/README.md#including-public-notebooks)
+compares 290 distinct names in automatic and forced-reference modes.
+The timings above use explicit acceleration scopes.
+
 ## Benchmark gallery
 
 Expand a topic for the code, input sizes and comparisons. The

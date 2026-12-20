@@ -1,0 +1,1536 @@
+{
+  "astropy.config.get_cache_dir": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.config.get_config_dir": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.constants.Constant": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.constants.c.to": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.constants.si.c.to_value": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Box1DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.CustomKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Gaussian1DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Gaussian2DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Ring2DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Tophat2DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.Trapezoid1DKernel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.convolve": {
+    "auto": [
+      [
+        "convolve",
+        "astropy",
+        "unsupported domain or reference backend",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "convolve",
+        "astropy",
+        "unsupported domain or reference backend",
+        2
+      ]
+    ]
+  },
+  "astropy.convolution.convolve_fft": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.convolution.discretize_model": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.AltAz": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Angle": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Attribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.BarycentricTrueEcliptic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.CartesianRepresentation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.ConvertError": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.CoordinateAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Distance": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.EarthLocation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.EarthLocation.from_geodetic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.EarthLocation.of_address": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.EarthLocation.of_site": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.EarthLocationAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.FK5": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.GCRS": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Galactic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Galactocentric": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.GeocentricMeanEcliptic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.GeocentricTrueEcliptic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.HCRS": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.HeliocentricMeanEcliptic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.ICRS": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.ITRS": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Latitude": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.Longitude": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.QuantityAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.RepresentationMapping": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.SkyCoord": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.SkyCoord.from_name": {
+    "auto": [
+      [
+        "coordinates.SkyCoord.transform_to",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "coordinates.SkyCoord.transform_to",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ]
+  },
+  "astropy.coordinates.SkyCoord.from_pixel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.SkyOffsetFrame": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.SpectralCoord": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.SphericalRepresentation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.StokesCoord": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.StokesSymbol": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.TimeAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.angular_separation": {
+    "auto": [
+      [
+        "coordinates.angular_separation",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "coordinates.angular_separation",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ]
+  },
+  "astropy.coordinates.attributes.Attribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.attributes.QuantityAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.baseframe.RepresentationMapping": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.baseframe.frame_transform_graph._add_merged_transform": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.baseframe.frame_transform_graph.transform": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.builtin_frames.intermediate_rotation_transforms.gcrs_precession_mat": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.builtin_frames.make_transform_graph_docs": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.builtin_frames.utils.get_jd12": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.custom_stokes_symbol_mapping": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.erfa_astrom.ErfaAstromInterpolator": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.erfa_astrom.erfa_astrom.set": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.frame_transform_graph._add_merged_transform": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.frame_transform_graph.lookup_name": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.frame_transform_graph.remove_transform": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.frame_transform_graph.transform": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.get_body": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.get_body_barycentric": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.get_body_barycentric_posvel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.get_sun": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.matrix_utilities.matrix_transpose": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.matrix_utilities.rotation_matrix": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.position_angle": {
+    "auto": [
+      [
+        "coordinates.position_angle",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "coordinates.position_angle",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ]
+  },
+  "astropy.coordinates.representation.CartesianDifferential": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.representation.CartesianRepresentation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.representation.SphericalRepresentation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.coordinates.representation.UnitSphericalRepresentation": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.cosmology.FlatLambdaCDM": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.cosmology.LambdaCDM": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.cosmology.Planck13.angular_diameter_distance": {
+    "auto": [
+      [
+        "cosmology.FlatLambdaCDM.comoving_distance",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "cosmology.FlatLambdaCDM.comoving_distance",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ]
+  },
+  "astropy.cosmology.default_cosmology.get": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.cosmology.z_at_value": {
+    "auto": [
+      [
+        "cosmology.z_at_value",
+        "astropy",
+        "outside batched Brent domain",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "cosmology.z_at_value",
+        "astropy",
+        "outside batched Brent domain",
+        2
+      ]
+    ]
+  },
+  "astropy.io.ascii.convert_numpy": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.ascii.read": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.BinTableHDU": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.BinTableHDU.from_columns": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.Card": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.Card._ascii_text_re.match": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.ColDefs": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.Column": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.FITS_rec.from_columns": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.HDUList": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.Header": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.Header.fromtextfile": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.ImageHDU": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.PrimaryHDU": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.card.Undefined": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.column._ColumnFormat": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.connect.is_fits": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.getdata": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.getheader": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.getval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.hdu.HDUList": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.hdu.hdulist.fitsopen": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.header.Header": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.info": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.open": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.setval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.util._get_array_mmap": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.util.fileobj_closed": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.util.isfile": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.fits.writeto": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.misc.yaml.AstropyDumper.add_multi_representer": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.misc.yaml.AstropyLoader.add_constructor": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.UnifiedReadWriteMethod": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry._readers.items": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.delay_doc_updates": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.identify_format": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.read": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.register_identifier": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.register_reader": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.register_writer": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.registry.write": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.io.votable.table.parse_single_table": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.log.debug": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.log.info": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.log.log": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.log.warning": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.Parameter": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.fitting.LevMarLSQFitter": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.fitting.LinearLSQFitter": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.fitting.SimplexLSQFitter": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.fitting.TRFLSQFitter": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.fitting.parallel_fit_dask": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.functional_models.Voigt1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.AffineTransformation2D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.BlackBody": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Chebyshev1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Const1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Const2D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Gaussian1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Gaussian1D.evaluate": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Gaussian2D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Identity": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Legendre1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Linear1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Lorentz1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Mapping": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Moffat1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Pix2Sky_TAN": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Polynomial1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Polynomial1D.horner": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.RotateNative2Celestial": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.models.Shift": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.polynomial.Chebyshev1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.polynomial.Polynomial1D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.modeling.utils.ellipse_extent": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.CCDData": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.CCDData.read": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.Cutout2D": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.InverseVariance": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.NDData": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.NDDataArray": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.StdDevUncertainty": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.UnknownUncertainty": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.VarianceUncertainty": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.bitmask.bitfield_to_boolean_mask": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.block_reduce": {
+    "auto": [
+      [
+        "nddata.block_reduce",
+        "rust",
+        "sum",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "nddata.block_reduce",
+        "astropy",
+        "reference reduction",
+        2
+      ]
+    ]
+  },
+  "astropy.nddata.block_replicate": {
+    "auto": [
+      [
+        "nddata.block_replicate",
+        "rust",
+        "copy",
+        1
+      ],
+      [
+        "nddata.block_replicate",
+        "rust",
+        "flux",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "nddata.block_replicate",
+        "astropy",
+        "reference replication",
+        2
+      ]
+    ]
+  },
+  "astropy.nddata.extract_array": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.nduncertainty.InverseVariance": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.nduncertainty.StdDevUncertainty": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.nduncertainty.VarianceUncertainty": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.overlap_slices": {
+    "auto": [
+      [
+        "nddata.overlap_slices",
+        "rust",
+        "intervals",
+        1
+      ]
+    ],
+    "astropy": []
+  },
+  "astropy.nddata.reshape_as_blocks": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.nddata.utils.overlap_slices": {
+    "auto": [
+      [
+        "nddata.overlap_slices",
+        "rust",
+        "intervals",
+        1
+      ]
+    ],
+    "astropy": []
+  },
+  "astropy.stats.SigmaClip": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.stats.biweight_location": {
+    "auto": [
+      [
+        "stats.biweight_location",
+        "astropy",
+        "unsupported domain or numeric guard",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.biweight_location",
+        "astropy",
+        "unsupported domain or numeric guard",
+        2
+      ]
+    ]
+  },
+  "astropy.stats.biweight_scale": {
+    "auto": [
+      [
+        "stats.biweight_scale",
+        "astropy",
+        "unsupported domain or numeric guard",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.biweight_scale",
+        "astropy",
+        "unsupported domain or numeric guard",
+        2
+      ]
+    ]
+  },
+  "astropy.stats.calculate_bin_edges": {
+    "auto": [
+      [
+        "stats.calculate_bin_edges",
+        "astropy",
+        "reference rule/input/callback",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.calculate_bin_edges",
+        "astropy",
+        "reference rule/input/callback",
+        2
+      ]
+    ]
+  },
+  "astropy.stats.funcs.median_absolute_deviation": {
+    "auto": [
+      [
+        "stats.median_absolute_deviation",
+        "astropy",
+        "unsupported domain or disabled",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.median_absolute_deviation",
+        "astropy",
+        "unsupported domain or disabled",
+        2
+      ]
+    ]
+  },
+  "astropy.stats.mad_std": {
+    "auto": [
+      [
+        "stats.mad_std",
+        "astropy",
+        "unsupported domain or disabled",
+        3
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.mad_std",
+        "astropy",
+        "unsupported domain or disabled",
+        3
+      ]
+    ]
+  },
+  "astropy.stats.median_absolute_deviation": {
+    "auto": [
+      [
+        "stats.median_absolute_deviation",
+        "astropy",
+        "unsupported domain or disabled",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.median_absolute_deviation",
+        "astropy",
+        "unsupported domain or disabled",
+        2
+      ]
+    ]
+  },
+  "astropy.stats.poisson_conf_interval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.stats.sigma_clip": {
+    "auto": [
+      [
+        "stats.sigma_clip",
+        "astropy",
+        "unsupported domain or threshold guard",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.sigma_clip",
+        "astropy",
+        "unsupported domain or threshold guard",
+        1
+      ]
+    ]
+  },
+  "astropy.stats.sigma_clipped_stats": {
+    "auto": [
+      [
+        "stats.sigma_clipped_stats",
+        "astropy",
+        "unsupported domain or threshold guard",
+        1
+      ],
+      [
+        "stats.sigma_clipped_stats",
+        "rust",
+        "",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "stats.sigma_clipped_stats",
+        "astropy",
+        "unsupported domain or threshold guard",
+        2
+      ]
+    ]
+  },
+  "astropy.table.Column": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.MaskedColumn": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.QTable": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.QTable._repr_html_": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.QTable.read": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.Table": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.Table.from_pandas": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.Table.read": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.TableAttribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.table.hstack": {
+    "auto": [
+      [
+        "table.hstack",
+        "rust",
+        "equal rows",
+        1
+      ]
+    ],
+    "astropy": []
+  },
+  "astropy.table.join": {
+    "auto": [
+      [
+        "table.join",
+        "astropy",
+        "unsupported table/key/options or small workload",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "table.join",
+        "astropy",
+        "unsupported table/key/options or small workload",
+        2
+      ]
+    ]
+  },
+  "astropy.table.unique": {
+    "auto": [
+      [
+        "table.unique",
+        "astropy",
+        "unsupported table/key/options or small workload",
+        1
+      ],
+      [
+        "table.unique",
+        "rust",
+        "",
+        3
+      ]
+    ],
+    "astropy": [
+      [
+        "table.unique",
+        "astropy",
+        "unsupported table/key/options or small workload",
+        4
+      ]
+    ]
+  },
+  "astropy.table.vstack": {
+    "auto": [
+      [
+        "table.vstack",
+        "astropy",
+        "delegated",
+        1
+      ]
+    ],
+    "astropy": []
+  },
+  "astropy.time.Time": {
+    "auto": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        2
+      ]
+    ],
+    "astropy": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        2
+      ]
+    ]
+  },
+  "astropy.time.Time.now": {
+    "auto": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        1
+      ]
+    ]
+  },
+  "astropy.time.Time.strptime": {
+    "auto": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "time.format",
+        "astropy",
+        "outside native string domain",
+        1
+      ]
+    ]
+  },
+  "astropy.time.TimeDelta": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.timeseries.BoxLeastSquares": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.timeseries.LombScargle": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.timeseries.TimeSeries": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.timeseries.aggregate_downsample": {
+    "auto": [
+      [
+        "timeseries.aggregate_downsample",
+        "astropy",
+        "original time/bin/output operations with guarded gap/index/reduction helpers",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "timeseries.aggregate_downsample",
+        "astropy",
+        "reference entry",
+        1
+      ]
+    ]
+  },
+  "astropy.timeseries.periodograms.lombscargle.implementations.main._is_regular": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.uncertainty.normal": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.CompositeUnit": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.Jy.to": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.Quantity": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.Quantity.__new__": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.Unit": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.UnitConversionError": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.UnitsError": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.add_enabled_units": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.allclose": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.arcsec.to": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.arcsec.to_string": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.arcsecond.to": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.beam_angular_area": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.brightness_temperature": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.def_unit": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.deg.to": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.deg.to_string": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.dimensionless_angles": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.dimensionless_unscaled.is_equivalent": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.doppler_optical": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.doppler_redshift": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.doppler_relativistic": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.equivalencies.spectral": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.equivalencies.spectral_density": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.quantity_input": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.s.to_string": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.set_enabled_aliases": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.set_enabled_equivalencies": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.spectral": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.units.spectral_density": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.data.download_file": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.data.get_pkg_data_filename": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.data.get_pkg_data_path": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.decorators.deprecated": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.decorators.deprecated_attribute": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.decorators.deprecated_renamed_argument": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.deprecated": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.deprecated_renamed_argument": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.iers.IERS_Auto": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.iers.IERS_Auto.open": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.introspection.minversion": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.masked.Masked": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.metadata.MetaData": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.utils.minversion": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.AsinhStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.AsymmetricPercentileInterval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.HistEqStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.ImageNormalize": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.LinearStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.LogStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.ManualInterval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.MinMaxInterval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.PercentileInterval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.PowerStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.SqrtStretch": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.ZScaleInterval": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.hist": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.make_lupton_rgb": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.mpl_normalize.ImageNormalize": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.quantity_support": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.simple_norm": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.time_support": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.wcsaxes.Quadrangle": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.wcsaxes.WCSAxes": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.visualization.wcsaxes.wcsapi.wcsapi_to_celestial_frame": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.WCS": {
+    "auto": [
+      [
+        "wcs.WCS.all_pix2world",
+        "astropy",
+        "outside fast domain",
+        1
+      ],
+      [
+        "wcs.init",
+        "rust",
+        "image",
+        1
+      ]
+    ],
+    "astropy": [
+      [
+        "wcs.WCS.all_pix2world",
+        "astropy",
+        "outside fast domain",
+        1
+      ]
+    ]
+  },
+  "astropy.wcs.utils.FRAME_WCS_MAPPINGS.append": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.WCS_FRAME_MAPPINGS.append": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.celestial_frame_to_wcs": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.obsgeo_to_frame": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.pixel_to_pixel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.pixel_to_skycoord": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.proj_plane_pixel_area": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.proj_plane_pixel_scales": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.skycoord_to_pixel": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.utils.wcs_to_celestial_frame": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.wcsapi.SlicedLowLevelWCS": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.wcsapi.fitswcs.custom_ctype_to_ucd_mapping": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.wcsapi.high_level_objects_to_values": {
+    "auto": [],
+    "astropy": []
+  },
+  "astropy.wcs.wcsapi.high_level_wcs_wrapper.HighLevelWCSWrapper": {
+    "auto": [],
+    "astropy": []
+  }
+}

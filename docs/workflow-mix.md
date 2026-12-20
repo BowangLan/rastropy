@@ -3,6 +3,13 @@
 See the [ten project timings](workflow-timings.md) for the selected runs,
 their confidence intervals and links to the measurements.
 
+The [notebook survey](benchmarks/development368/README.md) complements
+the [ten library releases](benchmarks/development229/SURVEY.md) with
+313 public notebooks. FITS and table reads occur frequently in the
+tutorials. Unit constructors appear across many package releases.
+The samples overlap in authorship and code. Each informs which calls
+to benchmark, without adding votes to the ten-project results.
+
 The [SDSS sky maps](benchmarks/development357/README.md) use a method
 observed at [29 sites in six packages](benchmarks/development229/SURVEY.md).
 The example is a new application of that method on public data. It adds

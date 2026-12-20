@@ -70,3 +70,23 @@ mean site coverage in the omitted project. The ten packages are not
 weighted by runtime or population. Neither value estimates end-to-end
 speedups. See the [survey](../../docs/benchmarks/development229/SURVEY.md)
 for source versions and the limits of static analysis.
+
+## Including public notebooks
+
+The [tutorial survey](../../docs/benchmarks/development368/README.md) contributes
+30 additional call spellings. Use the same project installation as above with
+Dask added temporarily to test the parallel fitter. The tests use in-memory
+data, local files, synchronous Dask and a simulated address lookup.
+
+```bash
+tools=(uv run --locked --no-sync --with numpy==2.5.5 --with pandas==3.1.2 --with matplotlib==3.10.9 --with 'dask[array]==2026.11.0' python)
+"${tools[@]}" -m pytest -q checks/public_api/test_survey.py checks/public_api/test_notebooks.py
+"${tools[@]}" -m checks.public_api --tutorials --report combined.json
+```
+
+This covers the union of the 260 package names and 99 notebook names.
+The runner requires one passing automatic and one passing forced-reference
+comparison per name, for 580 in total. Each spelling shared by both samples
+is checked once in each mode. The original 260-name command is unchanged.
+The recorded [combined dispatches](../../docs/benchmarks/development368/dispatch.json)
+identify the paths exercised by these particular example inputs.

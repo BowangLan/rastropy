@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 785" width="360" height="785" role="img" aria-labelledby="title desc">
+<title id="title">Direct calls in public astronomy source code</title>
+<desc id="desc">Share with at least one direct call in each sample. Longer bars mean more sources. fits.open in 106 of 313 notebooks and 7 of 10 libraries. Table.read in 62 of 313 notebooks and 4 of 10 libraries. fits.getdata in 53 of 313 notebooks and 3 of 10 libraries. Table in 45 of 313 notebooks and 7 of 10 libraries. fits.getheader in 42 of 313 notebooks and 3 of 10 libraries. SkyCoord in 36 of 313 notebooks and 5 of 10 libraries. fits.getval in 35 of 313 notebooks and 0 of 10 libraries. WCS in 29 of 313 notebooks and 8 of 10 libraries. fits.info in 25 of 313 notebooks and 0 of 10 libraries. u.Quantity in 6 of 313 notebooks and 8 of 10 libraries. u.Unit in 1 of 313 notebooks and 7 of 10 libraries.</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#172b45;font-variant-numeric:tabular-nums}.dim{fill:#526680}.book{fill:#156b69}.lib{fill:#80499f}.track{fill:#e7edf4}</style>
+<rect width="100%" height="100%" rx="12" fill="#f9fbfe"/>
+<text x="14" y="28" class="" text-anchor="start" font-weight="720" font-size="17">Where do these calls appear?</text>
+<text x="14" y="48" class="dim" text-anchor="start" font-weight="450" font-size="12">Share of sources containing each call</text>
+<text x="14" y="70" class="book" text-anchor="start" font-weight="700" font-size="12">Notebooks</text>
+<text x="169" y="70" class="dim" text-anchor="end" font-weight="550" font-size="12">of 313</text>
+<text x="193" y="70" class="lib" text-anchor="start" font-weight="700" font-size="12">Libraries</text>
+<text x="346" y="70" class="dim" text-anchor="end" font-weight="550" font-size="12">of 10</text>
+<g data-name="fits.open">
+<path d="M14 81H346" stroke="#dce4ef"/>
+<text x="14" y="101" class="" text-anchor="start" font-weight="620" font-size="14">fits.open</text>
+<rect class="track" x="14" y="114" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="114" width="38.268" height="10" rx="2"/>
+<text x="169" y="124" class="book" text-anchor="end" font-weight="650" font-size="13">106</text>
+<rect class="track" x="193" y="114" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="114" width="73.500" height="10" rx="2"/>
+<text x="346" y="124" class="lib" text-anchor="end" font-weight="650" font-size="13">7</text>
+</g>
+<g data-name="Table.read">
+<path d="M14 142H346" stroke="#dce4ef"/>
+<text x="14" y="162" class="" text-anchor="start" font-weight="620" font-size="14">Table.read</text>
+<rect class="track" x="14" y="175" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="175" width="22.383" height="10" rx="2"/>
+<text x="169" y="185" class="book" text-anchor="end" font-weight="650" font-size="13">62</text>
+<rect class="track" x="193" y="175" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="175" width="42.000" height="10" rx="2"/>
+<text x="346" y="185" class="lib" text-anchor="end" font-weight="650" font-size="13">4</text>
+</g>
+<g data-name="fits.getdata">
+<path d="M14 203H346" stroke="#dce4ef"/>
+<text x="14" y="223" class="" text-anchor="start" font-weight="620" font-size="14">fits.getdata</text>
+<rect class="track" x="14" y="236" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="236" width="19.134" height="10" rx="2"/>
+<text x="169" y="246" class="book" text-anchor="end" font-weight="650" font-size="13">53</text>
+<rect class="track" x="193" y="236" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="236" width="31.500" height="10" rx="2"/>
+<text x="346" y="246" class="lib" text-anchor="end" font-weight="650" font-size="13">3</text>
+</g>
+<g data-name="Table">
+<path d="M14 264H346" stroke="#dce4ef"/>
+<text x="14" y="284" class="" text-anchor="start" font-weight="620" font-size="14">Table</text>
+<rect class="track" x="14" y="297" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="297" width="16.246" height="10" rx="2"/>
+<text x="169" y="307" class="book" text-anchor="end" font-weight="650" font-size="13">45</text>
+<rect class="track" x="193" y="297" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="297" width="73.500" height="10" rx="2"/>
+<text x="346" y="307" class="lib" text-anchor="end" font-weight="650" font-size="13">7</text>
+</g>
+<g data-name="fits.getheader">
+<path d="M14 325H346" stroke="#dce4ef"/>
+<text x="14" y="345" class="" text-anchor="start" font-weight="620" font-size="14">fits.getheader</text>
+<rect class="track" x="14" y="358" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="358" width="15.163" height="10" rx="2"/>
+<text x="169" y="368" class="book" text-anchor="end" font-weight="650" font-size="13">42</text>
+<rect class="track" x="193" y="358" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="358" width="31.500" height="10" rx="2"/>
+<text x="346" y="368" class="lib" text-anchor="end" font-weight="650" font-size="13">3</text>
+</g>
+<g data-name="SkyCoord">
+<path d="M14 386H346" stroke="#dce4ef"/>
+<text x="14" y="406" class="" text-anchor="start" font-weight="620" font-size="14">SkyCoord</text>
+<rect class="track" x="14" y="419" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="419" width="12.997" height="10" rx="2"/>
+<text x="169" y="429" class="book" text-anchor="end" font-weight="650" font-size="13">36</text>
+<rect class="track" x="193" y="419" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="419" width="52.500" height="10" rx="2"/>
+<text x="346" y="429" class="lib" text-anchor="end" font-weight="650" font-size="13">5</text>
+</g>
+<g data-name="fits.getval">
+<path d="M14 447H346" stroke="#dce4ef"/>
+<text x="14" y="467" class="" text-anchor="start" font-weight="620" font-size="14">fits.getval</text>
+<rect class="track" x="14" y="480" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="480" width="12.636" height="10" rx="2"/>
+<text x="169" y="490" class="book" text-anchor="end" font-weight="650" font-size="13">35</text>
+<rect class="track" x="193" y="480" width="105.000" height="10" rx="2"/>
+<text x="346" y="490" class="lib" text-anchor="end" font-weight="650" font-size="13">0</text>
+</g>
+<g data-name="WCS">
+<path d="M14 508H346" stroke="#dce4ef"/>
+<text x="14" y="528" class="" text-anchor="start" font-weight="620" font-size="14">WCS</text>
+<rect class="track" x="14" y="541" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="541" width="10.470" height="10" rx="2"/>
+<text x="169" y="551" class="book" text-anchor="end" font-weight="650" font-size="13">29</text>
+<rect class="track" x="193" y="541" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="541" width="84.000" height="10" rx="2"/>
+<text x="346" y="551" class="lib" text-anchor="end" font-weight="650" font-size="13">8</text>
+</g>
+<g data-name="fits.info">
+<path d="M14 569H346" stroke="#dce4ef"/>
+<text x="14" y="589" class="" text-anchor="start" font-weight="620" font-size="14">fits.info</text>
+<rect class="track" x="14" y="602" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="602" width="9.026" height="10" rx="2"/>
+<text x="169" y="612" class="book" text-anchor="end" font-weight="650" font-size="13">25</text>
+<rect class="track" x="193" y="602" width="105.000" height="10" rx="2"/>
+<text x="346" y="612" class="lib" text-anchor="end" font-weight="650" font-size="13">0</text>
+</g>
+<g data-name="u.Quantity">
+<path d="M14 630H346" stroke="#dce4ef"/>
+<text x="14" y="650" class="" text-anchor="start" font-weight="620" font-size="14">u.Quantity</text>
+<rect class="track" x="14" y="663" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="663" width="2.166" height="10" rx="2"/>
+<text x="169" y="673" class="book" text-anchor="end" font-weight="650" font-size="13">6</text>
+<rect class="track" x="193" y="663" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="663" width="84.000" height="10" rx="2"/>
+<text x="346" y="673" class="lib" text-anchor="end" font-weight="650" font-size="13">8</text>
+</g>
+<g data-name="u.Unit">
+<path d="M14 691H346" stroke="#dce4ef"/>
+<text x="14" y="711" class="" text-anchor="start" font-weight="620" font-size="14">u.Unit</text>
+<rect class="track" x="14" y="724" width="113.000" height="10" rx="2"/>
+<rect class="book" x="14" y="724" width="0.361" height="10" rx="2"/>
+<text x="169" y="734" class="book" text-anchor="end" font-weight="650" font-size="13">1</text>
+<rect class="track" x="193" y="724" width="105.000" height="10" rx="2"/>
+<rect class="lib" x="193" y="724" width="73.500" height="10" rx="2"/>
+<text x="346" y="734" class="lib" text-anchor="end" font-weight="650" font-size="13">7</text>
+</g>
+<text x="14" y="772" class="dim" text-anchor="start" font-weight="500" font-size="11">One count per source per call  ·  No timing data</text>
+</svg>
