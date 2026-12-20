@@ -41,8 +41,9 @@ Route labels describe the current tree:
 There are 48 G rows, 48 P rows and 7 R rows in this deliberately selected list.
 [`fits.getheader`](fits-images.md#reading-editable-headers) in row 37
 can read local header spans directly in the new scope. The separate
-[`fits.getval` shortcut](fits-images.md#reading-one-keyword-from-each-exposure)
-is outside this fixed list.
+[`fits.getval`](fits-images.md#reading-one-keyword-from-each-exposure)
+and [`fits.info`](fits-images.md#printing-fits-summaries) shortcuts
+are outside this fixed list.
 [`LambdaCDM`](cosmology.md#curved-lambdacdm-distances) in row 86 can
 use three scoped Rust integrals. Astropy still constructs the model.
 [`SkyCoord.apply_space_motion`](coordinates.md#stellar-proper-motion) in row 21

@@ -3,6 +3,8 @@
 use crate::fits_image::{scan, Cards};
 use pyo3::prelude::*;
 
+pub mod info;
+
 const CARD: usize = 80;
 const BLOCK: usize = 2880;
 const LIMIT: usize = 16 * BLOCK;
@@ -19,6 +21,14 @@ struct Layout {
     kind: Kind,
     used: usize,
     payload: usize,
+}
+
+// A wrapping subtraction maps ASCII space through tilde onto 0..=94.
+// Reducing a fixed-size card avoids a branch for every single byte.
+fn printable(card: &[u8]) -> bool {
+    card.iter()
+        .fold(0u8, |bad, &b| bad | u8::from(b.wrapping_sub(b' ') > 94))
+        == 0
 }
 
 fn spaces(x: &[u8]) -> bool {
@@ -143,7 +153,10 @@ fn continued(card: &[u8]) -> Option<bool> {
     Some(s.last() == Some(&b'&'))
 }
 
-fn layout(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
+// Only info() can accept passive checksum cards, Kepler's undefined
+// metadata and the explicitly checked unsigned image convention. Callers
+// returning editable headers keep their original, narrower grammar.
+fn layout<const SUMMARY: bool>(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
     if data.len() < BLOCK {
         return None;
     }
@@ -153,7 +166,7 @@ fn layout(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
     let mut named = false;
     let mut versioned = false;
     for (i, row) in data.chunks_exact(CARD).take(LIMIT / CARD).enumerate() {
-        if !row.iter().all(|b| (32..=126).contains(b)) {
+        if !printable(row) {
             return None;
         }
         if i < first {
@@ -188,17 +201,18 @@ fn layout(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
                 continue;
             }
             b"EXTNAME " => {
-                if primary || named || continued(row)? {
+                if (primary && !SUMMARY) || named || continued(row)? {
                     return None;
                 }
                 named = true;
             }
             b"EXTVER  " => {
-                if primary || versioned || number(row, b"EXTVER  ")? == 0 {
+                if (primary && !SUMMARY) || versioned || number(row, b"EXTVER  ")? == 0 {
                     return None;
                 }
                 versioned = true;
             }
+            b"CHECKSUM" | b"BSCALE  " | b"BZERO   " if SUMMARY => {}
             b"SIMPLE  " | b"XTENSION" | b"BITPIX  " | b"EXTEND  " | b"PCOUNT  " | b"GCOUNT  "
             | b"BSCALE  " | b"BZERO   " | b"BLANK   " | b"TFIELDS " | b"THEAP   " | b"EXTLEVEL"
             | b"ZIMAGE  " | b"ZTABLE  " | b"ZCMPTYPE" | b"ZSIMPLE " | b"CHECKSUM" | b"DATASUM "
@@ -212,7 +226,7 @@ fn layout(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
             more = continued(row)?;
         } else {
             let value = row[10..].split(|&b| b == b'/').next()?;
-            if spaces(value)
+            if (!SUMMARY && spaces(value))
                 || !value.iter().all(|b| {
                     matches!(
                         b,
@@ -236,7 +250,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
     {
         return None;
     }
-    let first = layout(data, size, true)?;
+    let first = layout::<false>(data, size, true)?;
     if ext == 0 {
         return Some((first.kind, &data[..first.used]));
     }
@@ -244,7 +258,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
         return None;
     }
     let after = &data[first.used..];
-    let next = layout(after, size - first.used, false)?;
+    let next = layout::<false>(after, size - first.used, false)?;
     Some((next.kind, &after[..next.used]))
 }
 
@@ -306,6 +320,17 @@ mod tests {
             ],
             10,
         )
+    }
+
+    #[test]
+    fn printable_test_all_positions_and_byte_values() {
+        for position in 0..CARD {
+            let mut row = [b' '; CARD];
+            for value in u8::MIN..=u8::MAX {
+                row[position] = value;
+                assert_eq!(printable(&row), (32..=126).contains(&value));
+            }
+        }
     }
 
     #[test]

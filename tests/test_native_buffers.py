@@ -693,6 +693,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "fits_header_compact",  # Python cards, indices and owned positions. No array buffers.
         "PrimaryHeader",  # Only bytes and strings. See rejection checks below.
+        "fits_info_hdu",  # Immutable bytes, remaining length, primary flag.
         "fits_local_header",  # A bytes object and two scalar sizes.
         "region_copy",  # Python graph and a tuple of types. Only NumPy copies array data.
         "metadata_copy",  # Two dictionaries and the copy module.
@@ -723,6 +724,14 @@ def test_local_header_reader_rejects_arrays(position):
     args[position] = unaligned(np.arange(16, dtype=np.float64))
     with pytest.raises(TypeError):
         _native.fits_local_header(*args)
+
+
+@pytest.mark.parametrize("position", range(3))
+def test_hdu_summary_rejects_arrays(position):
+    args = [b" " * 2880, 2880, True]
+    args[position] = unaligned(np.arange(16, dtype=np.float64))
+    with pytest.raises(TypeError):
+        _native.fits_info_hdu(*args)
 
 
 @pytest.mark.parametrize(

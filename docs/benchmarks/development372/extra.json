@@ -1,0 +1,137 @@
+{
+  "kplr008692861-2009166043257_llc.fits": {
+    "group": "kepler",
+    "sha256": "0c52e3aafce172d2c99b0087cc96f4c0e908968e415ad94d1cbc2e3fdf21710e",
+    "size": 192960
+  },
+  "kplr008692861-2009259160929_llc.fits": {
+    "group": "kepler",
+    "sha256": "305e5eaaca935c39666435e9da271af166aa617f22c0e32e5773561a056cfa8d",
+    "size": 466560
+  },
+  "kplr008692861-2009350155506_llc.fits": {
+    "group": "kepler",
+    "sha256": "563b1a60ff2d2d5ed325c93af77b11954c8c483fa98ca3cda6a1852fe1f19189",
+    "size": 466560
+  },
+  "kplr008692861-2010078095331_llc.fits": {
+    "group": "kepler",
+    "sha256": "3f4c0cae0cd9e104389a1ff44ce7c4375864b9029f9969ff5095543e17c2a6b7",
+    "size": 469440
+  },
+  "kplr008692861-2010174085026_llc.fits": {
+    "group": "kepler",
+    "sha256": "32463d0fa33da7d2a41b02a5541a19b2943b68ea5ceb3a153860361ac40af07c",
+    "size": 492480
+  },
+  "kplr008692861-2010265121752_llc.fits": {
+    "group": "kepler",
+    "sha256": "8894f3d91c32e33fcdb0f023b64a7671b8fff5c023b2c21e05277cd8dfa8b9be",
+    "size": 469440
+  },
+  "kplr008692861-2010355172524_llc.fits": {
+    "group": "kepler",
+    "sha256": "e2508c18b15866cd81a9fcb986157ccd10abb8ece57cda802ba80320990dd67b",
+    "size": 466560
+  },
+  "kplr008692861-2011073133259_llc.fits": {
+    "group": "kepler",
+    "sha256": "2a91205f2f40e494da7fea65d7932e54735ac67bedc5584e87f8e9f685ad11c0",
+    "size": 357120
+  },
+  "kplr008692861-2011177032512_llc.fits": {
+    "group": "kepler",
+    "sha256": "e0b63002b079484001410752ab27b192f6e67e9690ac3b0679e584fa92538ce7",
+    "size": 506880
+  },
+  "kplr008692861-2011271113734_llc.fits": {
+    "group": "kepler",
+    "sha256": "26bc878a4c0378c43917f06396ca680d4935622f8a212b4ecccd10c20e6a34c7",
+    "size": 486720
+  },
+  "kplr008692861-2012004120508_llc.fits": {
+    "group": "kepler",
+    "sha256": "8317611d9c5ec218c6f46c99edf9bcdc2e7b209dbe2cbb76970a0def15d0c3c5",
+    "size": 506880
+  },
+  "kplr008692861-2012088054726_llc.fits": {
+    "group": "kepler",
+    "sha256": "c7a50f20bab2aa8f5f38021da253bb74dc7bd3410ee40ef95ffe0e3448a6beab",
+    "size": 434880
+  },
+  "kplr008692861-2012179063303_llc.fits": {
+    "group": "kepler",
+    "sha256": "71cc4b59b707bbb5e8d69584d6fb08819b5b6977da12f70a382302cded732b33",
+    "size": 472320
+  },
+  "kplr008692861-2012277125453_llc.fits": {
+    "group": "kepler",
+    "sha256": "75013895c6eaf676e842d91bbfc39ff5c089f0aaa91306cfeb4341b0c9405501",
+    "size": 506880
+  },
+  "kplr008692861-2013011073258_llc.fits": {
+    "group": "kepler",
+    "sha256": "593b12206494a8e7d427f9610a6623741ab24b8a1327b056024a87ab29d09119",
+    "size": 506880
+  },
+  "kplr008692861-2013098041711_llc.fits": {
+    "group": "kepler",
+    "sha256": "16d16d1c2c6bc7717d6c9d31997170e8a1ad25b3804e506b180fe18ad7f5f6a4",
+    "size": 449280
+  },
+  "kplr008692861-2013131215648_llc.fits": {
+    "group": "kepler",
+    "sha256": "72fe0b77e2f20e319a350f33b025ab799973386ee7fa533f7c1da4cac402ee36",
+    "size": 187200
+  },
+  "tess2018206192942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "85a90cdc7d2d64da662bc56ddc7de56ac968cc51c1513f9f4fc33618a28b761e",
+    "size": 35547840
+  },
+  "tess2018206195942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "452bdd5655751c761a0b8c89feed650123e1dad1289ec787aee022dadc7a4fe8",
+    "size": 35547840
+  },
+  "tess2018206202942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "8435b91c045218ab11db96b2b0860ce3e414b694c07ce5d52bf9dda08f371a07",
+    "size": 35547840
+  },
+  "tess2018206205942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "d0de5bdb927c6e2ea3f5145ca5b0bf6bd7530c5ba5f12680240644eea72860fd",
+    "size": 35547840
+  },
+  "tess2018206212942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "7bd11646a07ffb780b985d2ed4be080bb17e293b35db47493cde7883a814358a",
+    "size": 35547840
+  },
+  "tess2018206215942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "21012b771eca58b85f749e94a19c57e725cf65281189c321a1a21ac25910cc8d",
+    "size": 35547840
+  },
+  "tess2018206222942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "228c470acd673ddec01f9c32116d5eb337a31fdb89243b695b6df94c62b28ffb",
+    "size": 35547840
+  },
+  "tess2018206225942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "ce73a25cbc9224aa12e9ee654eac2bbaeb5ad16efc72aaf389ec506f36c04cb0",
+    "size": 35547840
+  },
+  "tess2018206232942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "54f36ab041e7132aad85410b982528c8d22f2c97954accd7a6f6f2ee8e013e33",
+    "size": 35547840
+  },
+  "tess2018206235942-s0001-4-3-0120-s_ffic.fits": {
+    "group": "tess",
+    "sha256": "b961ee76a3d8c7fa26bec7fc93e36f549726782b7e09b52184b12f88075b9740",
+    "size": 35547840
+  }
+}

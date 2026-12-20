@@ -3,7 +3,7 @@
 Use one context around a batch. Include opening, accessing data and
 closing the files, since HDUs may defer parsing and pixel conversion.
 The general `accelerate_fits()` scope keeps the reader classes and public
-entry points. The separate `getval` and `getheader` scopes below replace
+entry points. The separate `getval`, `getheader` and `info` scopes below replace
 module functions for the duration of the block. Importing Rastropy alone
 leaves the reader unchanged.
 
@@ -32,11 +32,47 @@ in ADU. Pass a new buffer or an explicit destination for each write.
 
 ## Supported builds for header and keyword reads
 
-The direct `fits.getval` and `fits.getheader` scopes use Astropy 7.2.4
+The direct `fits.getval`, `fits.getheader` and `fits.info` scopes use Astropy 7.2.4
 on little-endian Linux with standard CPython 3.11 and NumPy 2.4.6, or
 CPython 3.12 or 3.13 and NumPy 2.5.5. On other combinations they leave
 the functions untouched. The [three-version comparison](benchmarks/development371/README.md)
 describes the checks and exclusions. The published times use 3.12.
+
+## Printing FITS summaries
+
+To see which extensions a file contains, call [`fits.info`](https://docs.astropy.org/en/stable/io/fits/api/files.html#astropy.io.fits.info).
+Use `output=False` to get one list of tuples per file. Each row gives
+the index, name, version, HDU type, card count, dimensions, format and
+an extra field. Images keep their FITS axis order.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.info(path, output=False)
+with rt.accelerate_fits_info():
+    fits.info(path)                          # print the summary
+    fast = fits.info(path, output=False)      # inspect it in Python
+assert fast == original
+```
+
+Rust walks the padded HDUs and extracts these fields. Astropy's own
+`HDUList.info` assembles the tuples or formats and flushes the text.
+You can pass a text file opened for writing or an `io.StringIO` to
+`output=`. A write failure propagates without printing the report again.
+
+Use ordinary, stable local `.fits` paths with a primary HDU and up to
+127 further uncompressed images or binary tables. Headers can occupy
+up to 16 blocks of 2,880 bytes each. The scan can read ahead into a data
+block and skips large payloads without constructing arrays. It keeps no
+file cache. If a later HDU is unsupported, Astropy handles the entire
+call. Extra keywords such as `checksum=True`, compressed files and
+open input streams use Astropy as well.
+
+Use `fits.info` through the module in this scope. Previously imported
+aliases and calls on already open `HDUList` objects keep their original
+implementations. Try the [Hubble example](scripts.md#list-the-extensions-in-a-directory)
+and see the [tested domain and proof limits](benchmarks/development372/PROOF.md).
 
 ## Reading one keyword from each exposure
 

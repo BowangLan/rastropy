@@ -43,6 +43,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_close",
     "accelerate_fits_getheader",
     "accelerate_fits_getval",
+    "accelerate_fits_info",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
     "accelerate_fits_header_edits",
@@ -344,6 +345,17 @@ def accelerate_fits_getheader():
     files are reread on each call. Unsupported inputs use the original reader.
     """
     from ._fits_getheader import scope
+
+    return scope()
+
+
+def accelerate_fits_info():
+    """Summarize local image and binary table files through fits.info.
+
+    Rust reads the header fields needed for the summary. Astropy formats
+    and writes the results. Unsupported files use the original reader.
+    """
+    from ._fits_info import scope
 
     return scope()
 

@@ -789,6 +789,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;
     module.add_function(wrap_pyfunction!(fits_getheader::fits_local_header, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        fits_getheader::info::fits_info_hdu,
+        module
+    )?)?;
     module.add_class::<fits_getval::PrimaryHeader>()?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_pack::fits_pack, module)?)?;

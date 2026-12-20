@@ -169,6 +169,29 @@ The original Astropy calls stay in the script. See the [measurements](benchmarks
 for timings and the [domain](benchmarks/development357/PROOF.md) for what
 the edit scope can accelerate.
 
+## List the extensions in a directory
+
+The [file inventory](../examples/fits_file_inventory.py) prints a summary
+of every image and table. To try the same script with Astropy and Rastropy,
+download the 10 Hubble COS files (11.76 MB) and compare the reports. The
+script writes only to a new file when you pass `--output`.
+
+```bash
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+uv run --locked --no-sync python -m docs.benchmarks.development370.fetch_cos "$out"
+script=examples/fits_file_inventory.py
+uv run --locked --no-sync python "$script" "$out"/*.fits > "$out/original.txt"
+uv run --locked --no-sync python -m rastropy --scope fits-info --audit \
+  "$script" "$out"/*.fits --output "$out/summary.txt"
+cmp "$out/original.txt" "$out/summary.txt"
+head "$out/summary.txt"
+```
+
+On the [supported builds](fits-images.md#printing-fits-summaries) the
+audit on stderr reports 10 Rust calls covering 28 HDUs. To work with the
+rows in Python, use `fits.info(path, output=False)`.
+
 ## Read an exposure list from FITS headers
 
 The [example](../examples/fits_exposure_inventory.py) reads the two

@@ -275,6 +275,21 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Compare original and accelerated FITS summaries
+        run: |
+          study=docs/benchmarks/development372
+          export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          uv run --locked --no-sync ruff check "$study"/*.py examples/fits_file_inventory.py
+          if [[ "${{ matrix.python }}" == "3.12" ]]; then
+            uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          fi
+          uv run --locked --no-sync python -B "$study/screen.py"
+          uv run --locked --no-sync python -B "$study/installed.py"
+          out=$(mktemp -d)
+          for arm in stock scope; do
+            uv run --locked --no-sync python -B "$study/upstream.py" "$arm" "$out/$arm.json"
+          done
+          cmp "$out/stock.json" "$out/scope.json"
       - name: Compare FITS headers and keywords on the other supported Python versions
         if: matrix.python != '3.12'
         run: bash docs/benchmarks/development371/check.sh
