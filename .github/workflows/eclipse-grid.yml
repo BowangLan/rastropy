@@ -1,0 +1,46 @@
+name: Repeat full eclipse grids with independent Astropy and Rust controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/eclipse-grid.yml'
+      - 'docs/benchmarks/eclipse_grid/measure.sh'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [short, long, j1637]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare the seven result arrays, tied maxima and eclipse masks on every visit
+        run: bash docs/benchmarks/eclipse_grid/measure.sh "$RUNNER_TEMP/grid" "${{ matrix.sample }}"
+      - name: Record SHA-256 and compressed measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/grid/records" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for path in sorted(Path(sys.argv[1]).glob("*.json")):
+              label = "ECLIPSE_" + path.stem.upper()
+              data = path.read_bytes()
+              print(label + "_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print(label + "_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eclipse-grid-${{ matrix.sample }}-results
+          path: ${{ runner.temp }}/grid/records/

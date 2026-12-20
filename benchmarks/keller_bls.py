@@ -14,8 +14,6 @@ import astropy
 import numpy as np
 from astropy.timeseries import BoxLeastSquares
 
-import rastropy
-
 # P_min, P_max, duration ceiling, injected orbital period (days).
 BANDS = {"short": (0.004, 0.01, 0.003, 0.00617), "long": (0.01, 0.1, 0.008, 0.03457)}
 
@@ -60,6 +58,9 @@ def j1637_curve(path):
 
 
 def run(backend, band, baseline, seed, j1637=None):
+    if backend == "rust":
+        import rastropy
+
     if j1637:
         t, flux = j1637_curve(j1637)
         model = BoxLeastSquares(t, flux)
