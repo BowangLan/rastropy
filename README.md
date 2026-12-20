@@ -28,6 +28,22 @@ Both Kepler jobs read local files. Each pair uses one logical CPU.
 [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/science/compare.html)
 to sort by seconds saved and inspect every paired run.
 
+### Does a faster fit find the same flares?
+
+Searching 434,164 Kepler measurements of **GJ 1243** took
+**56.59 s with Astropy and 0.228 s with Rastropy** (247.29×).
+Both wrote the same 5,974 candidate intervals. The two detectors
+in the [flare study](docs/benchmarks/populations/README.md) illustrate
+why agreement with Astropy and recovery of known events are separate
+questions. A simple threshold recovered more catalog entries under
+a loose rule. Bayesian Blocks matched more under the stricter rule.
+
+The signal matters. With the same noise draws, speedups were **10.50×**
+for noise alone, **22.66×** for one excursion and **339.06×** for
+frequent changes. [Compare ten workloads](docs/benchmarks/populations/README.md)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
+to separate fitting time from reading, preparation and output.
+
 ### Can it recover a published eclipse?
 
 The **368.92×** result above used 512 periods from 1 to 40 days.

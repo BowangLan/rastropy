@@ -37,6 +37,14 @@ precision and transfer costs. There is no GPU comparison here.
 
 ## 2. Test variability detection across populations
 
+The [ten-workload comparison](benchmarks/populations/README.md)
+now covers a catalog of 6,107 flares, a lower-scatter star, an
+eclipsing binary, a galaxy, photon arrivals, infrared visits and
+controlled signals. Both solvers wrote identical outputs. Among the
+Gaussian simulations, work ranged from 1.06% to 100% of candidate
+intervals. Changing the detector altered the flare list. Changing
+the solver preserved it.
+
 [Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 partitions measurements or event times into intervals. The number of
 candidate boundaries that [Rust can rule out](benchmarks/development293/PROOF.md)

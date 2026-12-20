@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bayesian Blocks · Astropy vs. Rastropy</title>
+<style>
+:root{--paper:#f1f6fb;--panel:#fff;--ink:#102a43;--mute:#445f77;--stock:#315b96;--rust:#ac1846;--hit:#006c59;--soft:#e3f3ee;--line:#d7e2ed;--track:#e5edf5;--focus:#1456aa}
+@media(prefers-color-scheme:dark){:root{--paper:#101a29;--panel:#152538;--ink:#f3f8ff;--mute:#b5c9dd;--stock:#9dc6ff;--rust:#ff99b7;--hit:#7ce1c1;--soft:#163f3e;--line:#334e67;--track:#31475f;--focus:#97c2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:18px clamp(10px,3vw,30px)}
+header,.between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header{margin-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,4vw,30px);letter-spacing:-.7px;line-height:1.14;margin-bottom:7px}
+h2{font-size:18px;line-height:1.25}
+small,p,footer,details{font-size:13px;color:var(--mute)}
+label{font-weight:600;font-size:13px;color:var(--mute)}
+select,button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+select{padding:7px 9px;max-width:100%;min-width:0}
+button:hover,select:hover{border-color:var(--hit)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:14px 0}
+select{font-size:14px;display:block;margin-top:3px;width:100%}
+label{flex:1 0 95px}
+label:first-child{flex:1.3}
+.panel{background:var(--panel);border-radius:16px;border:1px solid var(--line);padding:18px}
+.tag{background:var(--soft);color:var(--hit);font-weight:650;border-radius:9px;font-size:13px;padding:5px 9px}
+.members{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-top:15px}
+.members>section{min-width:0}
+.members h2{margin:2px 0 9px;font-size:18px}
+.members p{margin-top:6px}
+.row{display:grid;align-items:center;grid-template-columns:minmax(222px,1fr) minmax(100px,1.1fr) minmax(96px,auto) minmax(95px,auto);width:100%;text-align:left;gap:15px;padding:9px;margin-top:3px;font-size:14px;border-color:transparent}
+button.row{border-top:1px solid var(--line)}
+button.row:hover{background:var(--paper)}
+button.row[aria-pressed=true]{border:1px solid var(--hit);background:var(--soft)}
+.head{color:var(--mute);font-size:12px;padding-top:0}
+.row small{display:block;font-size:12px}
+.num{display:grid;text-align:right;gap:1px;font-size:13px;font-weight:650}
+.metric{text-align:right;font-size:16px;font-weight:700}
+.metric small{font-weight:500}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bars>span{height:9px;background:var(--track)}
+.bars i{display:block;height:100%;background:currentColor}
+.tiny{position:relative}
+.tiny:after{content:"";position:absolute;right:-2.5px;top:50%;width:5px;height:5px;margin-top:-2.5px;background:currentColor;border-radius:50%}
+.stock{color:var(--stock)}.rust{color:var(--rust)}
+.explain{display:flex;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font-size:13px;gap:5px;margin-bottom:10px}
+#clockdata{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+#clockdata b{font-size:20px}
+#limits{color:var(--ink);font-size:14px}
+#rc{margin:8px 0 0}
+#rates{display:grid;gap:9px;margin-top:10px}
+.rate{display:grid;grid-template-columns:90px 1fr 62px;align-items:center;font-size:13px;gap:6px}
+.rate b{text-align:right}
+.rate .bars i,.rate .bars>span{height:10px}
+.compare{color:#82419f}
+#counts{margin:8px 0}
+a{color:var(--stock)}
+footer{margin:14px 0}
+@media(prefers-color-scheme:dark){.compare{color:#e3b1ff}}
+@media(max-width:750px){
+.panel{padding:12px}
+.members{grid-template-columns:1fr}
+.row{grid-template-columns:1fr 87px 79px;gap:2px 8px;font-size:13px;padding:8px}
+.name{grid-column:1/3;grid-row:1}.metric{grid-column:3;grid-row:1/3;font-size:14px}
+.num{font-size:12px}.head{display:none}
+}
+@media(max-width:438px){
+.row{grid-template-columns:1fr 83px 70px;gap:4px;padding:7px 3px}
+.row small{font-size:11px}.metric{font-size:13px}
+label:first-child{flex:1 0 100%}
+nav{gap:6px 9px}
+.tag{font-size:12px}
+.panel{padding:10px}
+.explain{font-size:12px}
+.bars{gap:8px}
+}
+</style></head>
+<body><main>
+<header><div><h1>Where does Bayesian Blocks help?</h1><p>One CPU per job · Astropy 7.2.4 and Rastropy 0.13.0</p></div>
+<span class="tag">All block boundaries match</span></header>
+<nav aria-label="Comparison options">
+<label>Inputs<select id="group"><option value="observed">Observations</option><option value="simulated">Simulations</option><option value="all">All workloads</option></select></label>
+<label>Measure<select id="clock"><option value="wall">Total time</option><option value="fit_wall">Fit only</option><option value="cpu">Total CPU</option><option value="fit_cpu">Fit CPU</option></select></label>
+<label>Order by<select id="sort"><option value="input">Input</option><option value="saved">Time saved</option><option value="speed">Speedup</option></select></label>
+</nav>
+<section class="panel">
+<div class="explain"><span><b class="stock">Astropy on top</b> · <b class="rust">Rastropy below</b></span><span>Each pair starts at zero. Shorter is faster.</span></div>
+<div class="row head"><span>Choose a workload</span><span>Time per job</span><span style="text-align:right">Median</span><span style="text-align:right">Speedup</span></div>
+<div id="list"></div>
+<p style="margin-top:10px" id="how"></p>
+</section>
+<div class="members">
+<section class="panel" aria-live="polite"><h2 id="title"></h2>
+<div id="clockdata"></div><p id="checks"></p><p id="memory"></p>
+<p id="limits"></p><p id="work"></p></section>
+<section class="panel">
+<h2>Which detections matched the catalog?</h2>
+<p>GJ 1243 · 6,107 cataloged events. Change the overlap rule to see which method matches more events.</p>
+<select id="rc" aria-label="Catalog comparison"></select>
+<div id="rates" aria-live="polite"></div><p id="counts"></p><p id="threshold"></p>
+</section></div>
+<footer>Elapsed and CPU times include the same computation for each pair. The threshold detector is a different analysis. Measurement intervals describe repeated runs on the same host.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/populations/METHOD.md">Methods</a> · <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/populations/REPORT.md">Timing tables and recovery counts</a></footer>
+<noscript>Enable JavaScript or open the tables above.</noscript>
+<script type="application/json" id="records">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {cases,metrics}=JSON.parse($("records").textContent);
+const keys=Object.keys(cases);
+const simulated=["noise","excursion","frequent"];
+const unit=x=>x>=1?x.toFixed(2)+" s":(1000*x).toFixed(x<.01?3:2)+" ms";
+const count=x=>x.toLocaleString("en-US");
+const interval=(r,d=2)=>r[1].toFixed(d)+"–"+r[2].toFixed(d);
+const bars=(x,k)=>'<span class="'+k+'"><i class="'+(x<.025?'tiny':'')+'" style="width:'+(x*100)+'%"></i></span>';
+let current="gj1243";
+function detail(){
+  const r=cases[current],s=r.clocks[$("clock").value];
+  const [saved]=s.saving;
+  $("title").textContent=r.label;
+  $("clockdata").innerHTML='<b>'+unit(Math.abs(saved))+(saved>=0?' saved':' extra')+'</b><p>'+r.rounds+' paired rounds</p>';
+  $("checks").textContent="95% ratio interval "+interval(s.ratio)+"×. "+(s.decision==="Withheld"?"Speedup withheld because a repeat check failed. ":"")+"Repeat ratios for Astropy "+interval(s.checks.stock,3)+", Rastropy "+interval(s.checks.rust,3)+".";
+  $("memory").textContent="Peak memory including validation. Astropy "+r.peak.stock.toFixed(1)+" MiB, Rastropy "+r.peak.rust.toFixed(1)+" MiB.";
+  $("limits").textContent=r.comment;
+  const w=r.work;
+  $("work").textContent=count(r.blocks)+" blocks. "+(w?"Reconstructed "+count(w.visited)+" of "+count(w.possible)+" possible scores ("+(100*w.share).toFixed(2)+"%).":"");
+}
+function draw(){
+  const mode=$("group").value,clock=$("clock").value,sort=$("sort").value;
+  const shown=keys.filter(k=>mode==="all"||simulated.includes(k)===(mode==="simulated"));
+  const stats=k=>cases[k].clocks[clock];
+  const metric=k=>stats(k).decision==="Withheld"?-Infinity:sort==="saved"?stats(k).saving[0]:stats(k).ratio[0];
+  if(sort!=="input")shown.sort((a,b)=>metric(b)-metric(a));
+  if(!shown.includes(current))current=shown[0];
+  $("list").innerHTML=shown.map(k=>{
+    const r=cases[k],s=stats(k),a=s.median.stock,b=s.median.rust,limit=Math.max(a,b);
+    const held=s.decision==="Withheld";
+    return '<button class="row" data-id="'+k+'" aria-pressed="'+(current===k)+'"><span class="name"><b>'+r.label+'</b><small>'+r.sub+'</small></span>'+
+       '<span class="bars" aria-hidden="true">'+bars(a/limit,"stock")+bars(b/limit,"rust")+'</span>'+
+       '<span class="num"><span class="stock">'+unit(a)+'</span><span class="rust">'+unit(b)+'</span></span>'+
+       '<span class="metric">'+(held?"—":s.ratio[0].toFixed(2)+"×")+'<small>'+(held?"Withheld":s.decision)+'</small></span></button>';
+  }).join("");
+  $("how").textContent=(clock.startsWith("fit")?"Timing covers the calls to the fitter.":"Total time includes preparation, fitting, detection where applicable and saving the results.")+" Dots mark short bars. A dash means the paired comparison failed a repeat check.";
+  detail();
+}
+$("list").addEventListener("click",ev=>{
+ const row=ev.target.closest("[data-id]");if(!row)return;
+ current=row.dataset.id;
+ for(const el of document.querySelectorAll("[data-id]"))el.setAttribute("aria-pressed",String(el===row));
+ detail();
+});
+for(const key of Object.keys(metrics))$("rc").add(new Option(key,key));
+function recover(){
+ const rows=metrics[$("rc").value];
+ $("rates").innerHTML=rows.map(([k,n],i)=>{
+   const cls=i?"compare":"rust";
+   return '<div class="rate '+cls+'"><span>'+(i?"Threshold":"Blocks")+'</span><span class="bars">'+bars(k/n,cls)+'</span><b>'+(100*k/n).toFixed(2)+'%</b></div>';
+ }).join("");
+ $("counts").textContent=rows.map(([k,n],i)=>(i?"Threshold ":"Blocks ")+count(k)+" of "+count(n)).join(" · ")+".";
+ const thr=cases.gj1243.threshold.wall;
+ $("threshold").textContent="Both solvers gave the same block detections. The simple threshold took "+unit(thr.seconds)+" and produced different intervals. Unmatched predictions may include real flares.";
+}
+for(const k of ["group","clock","sort"])$(k).addEventListener("change",draw);
+$("rc").addEventListener("change",recover);
+draw();recover();
+</script></main></body></html>

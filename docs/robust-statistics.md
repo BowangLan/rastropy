@@ -187,6 +187,10 @@ edges directly. Other accepted layouts use Astropy's input preparation
 before the Rust solver. The event fitness still requires at least 32
 distinct times. See [short series, tie behavior and validation](benchmarks/variability/PROOF.md).
 
+For observed light curves and controlled nulls, see the
+[population comparison](benchmarks/populations/README.md).
+It measures the fitting calls separately from input and output.
+
 The [argument and limits](benchmarks/development293/PROOF.md) explain
 when a candidate start can be discarded, how rounding is bounded and
 which aspects of equivalence remain conditional.
