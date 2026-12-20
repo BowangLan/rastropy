@@ -17,6 +17,7 @@ _CONTEXT = ContextVar("rastropy_bls", default=None)
 _ACTIVE = None
 _ORIGINAL = _impl.bls_impl
 _KERNEL = getattr(_native, "bls_likelihood", None)
+_CHUNK = 100_000  # Maximum number of periods in one Rust search.
 
 
 def _admitted(args):
@@ -38,9 +39,37 @@ def _admitted(args):
     return (
         32 <= len(t) <= 2_000_000
         and len(t) == len(y) == len(weights)
-        and 8 <= len(periods) <= 100_000
+        and 8 <= len(periods) <= np.iinfo(np.intc).max
         and 1 <= len(durations) <= 32
     )
+
+
+def _search(kernel, args, limit):
+    periods = args[3]
+    if len(periods) <= _CHUNK:
+        answer = kernel(*args, limit, True)
+        if answer is None:
+            return None
+        values, used = answer
+        return tuple(a.copy() for a in values), used
+
+    # Astropy's Cython implementation returns seven independent empty_like
+    # arrays. Fill them in place so only one native block is needed at a time.
+    # Snapshot shared inputs before the first GIL release.
+    t, y, weights, periods, durations = (a.copy() for a in args[:5])
+    result = tuple(np.empty_like(periods) for _ in range(7))
+    used = 0
+    for start in range(0, len(periods), _CHUNK):
+        block = slice(start, start + _CHUNK)
+        answer = kernel(t, y, weights, periods[block], durations, *args[5:], limit, True)
+        if answer is None:
+            return None  # Discard the partial result before calling Astropy.
+        values, workers = answer
+        used = max(used, workers)
+        for dest, source in zip(result, values, strict=True):
+            dest[block] = source
+        del answer, values, source
+    return result, used
 
 
 class _TransitSearch:
@@ -100,12 +129,9 @@ class _TransitSearch:
                 and methods.bls_impl is wrapper
                 and _admitted(args)
             ):
-                answer = kernel(*args, limit, True)
+                answer = _search(kernel, args, limit)
                 if answer is not None:
-                    values, used = answer
-                    # Original Cython uses empty_like. Return mutually independent
-                    # arrays with NumPy ownership, including the two equal scores.
-                    result = tuple(a.copy() for a in values)
+                    result, used = answer
                     self.accepted += 1
                     self.last_workers = used
                     reason = "fast likelihood grid" if args[6] else "fast snr grid"

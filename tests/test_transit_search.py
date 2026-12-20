@@ -244,3 +244,36 @@ def test_generated_search_fixture_and_cost_guard():
     assert not _estimate("transit_search", "medium")[1]
     assert _estimate("transit_search", "large")[1]
     assert _estimate("transit_search", "super")[1]
+
+
+@pytest.mark.parametrize("objective", ["likelihood", "snr"])
+def test_large_period_grid(objective):
+    obj = model(32, absolute=True)
+    # A duplicate winner at the boundary and a final single-period Rust call.
+    p = np.full(100_001, 1.0) * u.day
+    d = [0.125, 0.25] * u.day
+    reference = obj.power(p, d, objective=objective, oversample=1)
+    with r.accelerate_transit_search(workers=2) as scope, r.capture_dispatch() as calls:
+        candidate = obj.power(p, d, objective=objective, oversample=1)
+    compare(reference, candidate)
+    assert np.argmax(candidate.power) == 0
+    assert not np.shares_memory(candidate.power, candidate.log_likelihood)
+    assert (scope.accepted, scope.declined, scope.restored) == (1, 0, True)
+    assert scope.last_workers in (1, 2)
+    assert sum(calls.values()) == 1
+
+
+def test_late_block_decline_returns_whole_reference(monkeypatch):
+    from rastropy import _bls_scope
+
+    monkeypatch.setattr(_bls_scope, "_CHUNK", 8)
+    obj = model(64)
+    # Only the last period exceeds the one-million-bin native limit.
+    periods = np.r_[np.linspace(1, 2, 16), 12501.0]
+    durations = [0.125, 0.25]
+    reference = obj.power(periods, durations)
+    with r.accelerate_transit_search() as scope, r.capture_dispatch() as calls:
+        candidate = obj.power(periods, durations)
+    compare(reference, candidate)
+    assert (scope.accepted, scope.declined, scope.last_workers) == (0, 1, 0)
+    assert sum(calls.values()) == 1

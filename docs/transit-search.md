@@ -48,6 +48,22 @@ including the slow method and most public validation failures, leave
 these counters unchanged. `scope.restored` confirms normal restoration
 of the private binding.
 
+## Large period grids
+
+One call to `power` can search millions of trial periods. Rastropy takes
+a snapshot of the prepared inputs and processes consecutive blocks of at
+most 100,000 periods. The same durations, observations and weights apply
+to every block. Results go directly into seven independent NumPy arrays
+in the original order, including repeated periods and ties. The scope
+counts the whole call once. `last_workers` is the largest number of workers
+used in any block. If a block declines, Rastropy discards all partial
+output and passes the entire request to Astropy.
+
+Allow 56 bytes per trial for the seven float64 outputs alone, plus the
+input snapshot, Astropy arrays and native workspace. For 6,570,001 periods
+the outputs occupy about 351 MiB. See the [Keller eclipse search](benchmarks/keller-bls/README.md)
+for measured process memory, injection tests and a real ZTF binary.
+
 ## Numerical domain
 
 The native route targets Astropy 7.2.4 and NumPy 2.4.6 or 2.5.5. The checks apply to
@@ -57,7 +73,8 @@ the **prepared** arrays passed by Astropy after its public input handling.
   The 32 to 2,000,000 samples must have matching time, flux and weight lengths.
 - Relative times include zero and lie in [0, 10⁷]. Absolute centered flux is
   at most 10³⁰. Each inverse variance lies in [10⁻²⁰, 10³⁰].
-- The grid contains 8 to 100,000 periods and 1 to 32 durations. Durations
+- The grid contains at least 8 periods, up to the signed C `int` limit
+  of Astropy's binding, and 1 to 32 durations. Durations
   lie in [10⁻⁶, 10⁶] in the model's time unit. Oversampling ranges from 1 to
   64. Each period exceeds every duration and spans at most one million fine
   bins. All numerical inputs must be finite.
