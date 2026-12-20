@@ -7,6 +7,36 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 const MAX_ROWS: usize = 1 << 24;
+pub(crate) const SIMD_MIN: usize = 512;
+#[cfg(target_arch = "x86_64")]
+mod lanes;
+
+pub(crate) fn variance_lanes() -> usize {
+    #[cfg(target_arch = "x86_64")]
+    {
+        lanes::width()
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        1
+    }
+}
+
+fn variance_rows(input: &[f64], sums: &mut [f64]) {
+    #[cfg(target_arch = "x86_64")]
+    if input.len() >= SIMD_MIN && lanes::compute(input, sums) {
+        return;
+    }
+    let m = input.len() - 1;
+    let mut row = input[1..].to_vec();
+    let mut squares = Vec::with_capacity(m);
+    for (i, v) in sums.iter_mut().enumerate() {
+        *v = crate::variance(&row, *v / m as f64, 0, &mut squares, false);
+        if i < m {
+            row[i] = input[i];
+        }
+    }
+}
 
 // A reduction of m slots sees m+1 source values. Compute m trees, one
 // for each deletion before the last value. The extra final deletion is
@@ -112,15 +142,8 @@ pub(crate) fn jackknife_rows<'py>(
         }
         if variance {
             // Each mean changes the rounding of the differences. Keep
-            // NumPy's two passes and reuse only the storage for pass two.
-            let mut row = input[1..].to_vec();
-            let mut squares = Vec::with_capacity(m);
-            for (i, v) in output.iter_mut().enumerate() {
-                *v = crate::variance(&row, *v / m as f64, 0, &mut squares, false);
-                if i < m {
-                    row[i] = input[i];
-                }
-            }
+            // NumPy's two passes, including each row's reduction tree.
+            variance_rows(input, &mut output);
         }
     }
     Ok(Some(output.into_pyarray(py)))

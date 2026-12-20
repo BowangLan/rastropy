@@ -55,6 +55,12 @@ The [numerical contract](benchmarks/development309/PROOF.md) lists
 magnitude limits and other conditions. All six accelerated paths need
 linear space. Variance and standard deviation retain quadratic work.
 
+For at least 512 measurements, [Rust can compute four or eight variances
+at a time](benchmarks/development359/PROOF.md) on supported CPUs. Each
+omission keeps its own mean and the original order of additions.
+The [SDSS experiment](benchmarks/development359/METHOD.md) checks
+every variance against NumPy and the exported estimates against Astropy.
+
 **Check eligibility before processing large inputs.** Unsupported calls
 fall back to Astropy and may allocate an n by n − 1 float64 matrix.
 For example, 50,000 measurements would require about 18.6 GiB for the

@@ -237,3 +237,59 @@ def test_native_buffers():
     buf = np.ndarray(7, "f8", buffer=bytearray(57), offset=1)
     buf[:] = np.arange(7.0)
     assert observe(original(buf, np.mean)) == observe(jackknife_stats(buf, np.mean))
+
+
+@native
+@pytest.mark.parametrize("size", [511, *range(512, 521), 1023, 1024, 1025, 1031, 1032])
+def test_variance_at_packet_and_tree_boundaries(size):
+    rng = np.random.default_rng(size)
+    v = rng.normal(size=size)
+    if size % 5 == 0:
+        # Computing E[x**2] - E[x]**2 here would lose the whole signal.
+        v = 1e12 + v / 256
+    elif size % 5 == 1:
+        v *= 1e-161
+        v[::4] = -0.0
+    elif size % 5 == 2:
+        v[0::7], v[1::7] = 1e70, -1e70
+    elif size % 5 == 3:
+        v = np.full(size, -0.0)
+    before = observe(v)
+    rows = _native.jackknife_rows(v, False, True)
+    expected = np.array([np.var(np.delete(v, i)) for i in range(size)])
+    assert rows.tobytes() == expected.tobytes()
+    assert observe(v) == before
+    data = v if size % 5 != 4 else v.astype(">f4")[::-1]
+    data.flags.writeable = False
+    before = observe(data)
+    for statistic in (np.var, np.std):
+        stock_result = outcome(original, data, statistic)
+        with rt.capture_dispatch() as calls, rt.accelerate_jackknife():
+            actual = outcome(stock.jackknife_stats, data, statistic)
+        assert actual == stock_result
+        assert calls[(OP, "rust", statistic.__name__)] == 1
+        assert observe(data) == before
+
+
+@native
+def test_variance_bound_and_largest_accepted_input():
+    info = _native.build_info()
+    assert info["jackknife_variance_lanes"] in (1, 4, 8)
+    assert info["jackknife_variance_min_rows"] == 512
+    x = np.random.default_rng(65536).normal(size=65536)
+    before = observe(x)
+    rows = _native.jackknife_rows(x, False, True)
+    # The dense Astropy matrix would require almost 32 GiB. Use independent
+    # NumPy rows on both sides of the split and both ends of the array.
+    for i in (0, 1, 7, 8, 8191, 8192, 32759, 32760, 32767, 32768, 65528, 65534, 65535):
+        assert rows[i].tobytes() == np.var(np.delete(x, i)).tobytes()
+    assert observe(x) == before
+    with pytest.raises(ValueError, match="jackknife input"):
+        _native.jackknife_rows(np.empty(65537), False, True)
+    for invalid in [np.nextafter(1e70, np.inf), -np.inf, np.nan]:
+        y = x[:512].copy()
+        y[-1] = invalid
+        assert _native.jackknife_rows(y, False, True) is None
+        with rt.capture_dispatch() as calls:
+            assert outcome(stats.jackknife_stats, y, np.std) == outcome(original, y, np.std)
+        assert calls[(OP, "astropy", "reference statistic")] == 1

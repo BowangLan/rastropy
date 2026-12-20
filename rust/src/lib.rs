@@ -568,6 +568,8 @@ fn build_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     // Retain the legacy count for serial kernels. A build-level dictionary
     // cannot report the number of threads used by an individual call.
     info.set_item("kernel_threads", 1)?;
+    info.set_item("jackknife_variance_lanes", jackknife::variance_lanes())?;
+    info.set_item("jackknife_variance_min_rows", jackknife::SIMD_MIN)?;
     info.set_item("lens_ensemble_default_workers", 1)?;
     info.set_item("lens_ensemble_max_workers", lens_ensemble::MAX_WORKERS)?;
     info.set_item(
