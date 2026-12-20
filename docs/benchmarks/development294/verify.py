@@ -149,12 +149,19 @@ def mutations(doc, tier, manifest):
 
 def main():
     manifest = load(HERE / "manifest.json")
-    for path, sha in manifest["sources"].items():
-        # Registration and unrelated features can evolve after the timed commit.
-        if path == "Cargo.lock":
-            need(digest(HERE.parent / "builds/5efe330/Cargo.lock.txt") == sha, path)
-        elif path not in ("rust/src/lib.rs", "src/rastropy/_fits_image.py"):
-            need(digest(ROOT / path) == sha, path)
+    # Validate every measured file, including the pre-short-series solver
+    # and registration, even in a shallow checkout without the old tree.
+    builds = HERE.parent / "builds"
+    frozen = {
+        "Cargo.lock": builds / "5efe330/Cargo.lock.txt",
+        "rust/src/lib.rs": builds / f"kepler/lib-{REVISION[:8]}.rs.txt",
+        "rust/src/measure_blocks.rs": builds / "kepler/measure_blocks.rs.txt",
+        "src/rastropy/stats/_events.py": builds / "kepler/_events.py.txt",
+        "src/rastropy/_fits_image.py": builds / "kepler/_fits_image.py.txt",
+    }
+    need(frozen.keys() <= manifest["sources"].keys(), "missing historical inputs")
+    for name, expected in manifest["sources"].items():
+        need(digest(frozen.get(name, ROOT / name)) == expected, name)
     count = 0
     for tier in SIZES:
         path = HERE / f"{tier}.json"

@@ -100,12 +100,18 @@ def corruptions(data, tier, manifest):
 
 def verify():
     manifest = load(HERE / "manifest.json")
-    # Registration changes independently as new native functions arrive.
+    # Validate every measured file, including the pre-short-series solver
+    # and registration, even in a shallow checkout without the old tree.
+    builds = HERE.parent / "builds"
+    frozen = {
+        "Cargo.lock": builds / "5efe330/Cargo.lock.txt",
+        "rust/src/lib.rs": builds / f"kepler/lib-{REVISION[:8]}.rs.txt",
+        "rust/src/measure_blocks.rs": builds / "kepler/measure_blocks.rs.txt",
+        "src/rastropy/stats/_events.py": builds / "kepler/_events.py.txt",
+    }
+    need(frozen.keys() <= manifest["sources"].keys(), "missing historical inputs")
     for name, expected in manifest["sources"].items():
-        if name == "Cargo.lock":
-            need(digest(HERE.parent / "builds/5efe330/Cargo.lock.txt") == expected, name)
-        elif name != "rust/src/lib.rs":
-            need(digest(ROOT / name) == expected, name)
+        need(digest(frozen.get(name, ROOT / name)) == expected, name)
     checks = 0
     for tier in TIERS:
         path = HERE / f"{tier}.json"

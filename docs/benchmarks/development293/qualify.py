@@ -17,7 +17,9 @@ def check(n, stock):
     x[1::2] = 1
     model = PointMeasures(ncp_prior=PRIOR)
     if n > 2_000_000:
-        if _events._point_admit(model, t, x, None):
+        # The fit entry point enforces the size cap before any input scan.
+        # Stop at its decline, since a full Astropy fallback is quadratic.
+        if _events._point_fit(model, t, x, None) is not None:
             raise AssertionError("admission above cap")
         print(n, "rejected in preflight")
         return
@@ -27,7 +29,7 @@ def check(n, stock):
     if stock and model.fit(t, x).tobytes() != expected.tobytes():
         raise AssertionError("stock disagrees with analytic oracle")
     with rastropy.accelerate_bayesian_blocks(), rastropy.capture_dispatch() as calls:
-        if not _events._point_admit(model, t, x, None) or "fit" not in vars(PointMeasures):
+        if n > _events.MAX_EVENTS or "fit" not in vars(PointMeasures):
             raise RuntimeError("Need the locked native profile for this boundary exercise")
         edges = model.fit(t, x)
     if edges.dtype != t.dtype or edges.shape != (n,) or edges.tobytes() != expected.tobytes():
