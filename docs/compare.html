@@ -1582,6 +1582,56 @@ with rastropy.accelerate_fits_close():
 </details>
 <details>
 <summary>
+<span class="label"><b>fits.getval(path, &#x27;DETECTOR&#x27;)</b><small class="scope">accelerate_fits_getval()</small><small>JWST NIRSpec · 15 files · 15 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.54837%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.467 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.300 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">28.15×</strong><small><span data-saved="96.4% to 96.5%">28.05–28.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reread the primary header on every call. 48 rounds on the same ordered list of paths. Astropy reading each header once took 8.604 ms. Rastropy speedup against that version · 28.59×.</p><pre>import rastropy
+from astropy.io import fits
+
+# Alternative for unchanged files
+one_read = [fits.getheader(p, do_not_scale_image_data=True)[&quot;DETECTOR&quot;] for p in paths]</pre><pre><code>original = [fits.getval(p, &quot;DETECTOR&quot;) for p in paths]
+with rastropy.accelerate_fits_getval():
+    accelerated = [fits.getval(p, &quot;DETECTOR&quot;) for p in paths]</code></pre>
+<small>Paired speedup 28.150× · 95% interval [28.052, 28.277] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getval(path, &#x27;DETECTOR&#x27;)</b><small class="scope">accelerate_fits_getval(assume_immutable=True)</small><small>JWST NIRSpec · 15 files · 15 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.75375%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.467 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.318 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.2%">26.63×</strong><small><span data-saved="96.2% to 96.3%">26.60–26.69×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reuse headers only if paths, contents and permissions stay fixed. 48 rounds on the same ordered list of paths. Astropy reading each header once took 8.604 ms. Rastropy speedup against that version · 27.09×.</p><pre>import rastropy
+from astropy.io import fits
+
+# Alternative for unchanged files
+one_read = [fits.getheader(p, do_not_scale_image_data=True)[&quot;DETECTOR&quot;] for p in paths]</pre><pre><code>original = [fits.getval(p, &quot;DETECTOR&quot;) for p in paths]
+with rastropy.accelerate_fits_getval(assume_immutable=True):
+    accelerated = [fits.getval(p, &quot;DETECTOR&quot;) for p in paths]</code></pre>
+<small>Paired speedup 26.633× · 95% interval [26.597, 26.686] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -3283,6 +3333,110 @@ with rastropy.accelerate_fits_close():
     accelerated = keep(path)</code></pre>
 <small>Paired speedup 2.176× · 95% interval [2.149, 2.203] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development367/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>JWST · Select one setting</b><small class="scope">accelerate_fits_getval()</small><small>JWST NIRSpec · 15 files · 78 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.81591%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.482 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.808 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.2%">55.13×</strong><small><span data-saved="98.2% to 98.2%">54.88–55.22×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reread the primary header on every call. 48 rounds on the same ordered list of paths. Astropy reading each header once took 10.404 ms. Rastropy speedup against that version · 12.83×.</p><pre>import rastropy
+from astropy.io import fits
+from examples.jwst_exposure_groups import select
+
+# Alternative for unchanged files
+one_read = select(paths, read_once=True)</pre><pre><code>original = select(paths)
+with rastropy.accelerate_fits_getval():
+    accelerated = select(paths)</code></pre>
+<small>Paired speedup 55.129× · 95% interval [54.884, 55.219] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>JWST · Select one setting</b><small class="scope">accelerate_fits_getval(assume_immutable=True)</small><small>JWST NIRSpec · 15 files · 78 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.41298%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.482 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.629 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.6%">70.98×</strong><small><span data-saved="98.6% to 98.6%">70.37–71.55×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reuse headers only if paths, contents and permissions stay fixed. 48 rounds on the same ordered list of paths. Astropy reading each header once took 10.404 ms. Rastropy speedup against that version · 16.61×.</p><pre>import rastropy
+from astropy.io import fits
+from examples.jwst_exposure_groups import select
+
+# Alternative for unchanged files
+one_read = select(paths, read_once=True)</pre><pre><code>original = select(paths)
+with rastropy.accelerate_fits_getval(assume_immutable=True):
+    accelerated = select(paths)</code></pre>
+<small>Paired speedup 70.982× · 95% interval [70.367, 71.547] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>JWST · Group every exposure</b><small class="scope">accelerate_fits_getval()</small><small>JWST NIRSpec · 15 files · 1,305 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.71438%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>727.153 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.466 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.3%">58.34×</strong><small><span data-saved="98.3% to 98.3%">58.25–58.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reread the primary header on every call. 48 rounds on the same ordered list of paths. Astropy reading each header once took 14.734 ms. Rastropy speedup against that version · 1.18×.</p><pre>import rastropy
+from astropy.io import fits
+from examples.jwst_exposure_groups import groups
+
+# Alternative for unchanged files
+one_read = groups(paths, read_once=True)</pre><pre><code>original = groups(paths)
+with rastropy.accelerate_fits_getval():
+    accelerated = groups(paths)</code></pre>
+<small>Paired speedup 58.344× · 95% interval [58.248, 58.432] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>JWST · Group every exposure</b><small class="scope">accelerate_fits_getval(assume_immutable=True)</small><small>JWST NIRSpec · 15 files · 1,305 lookups</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.78023%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>727.153 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.673 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.2%">128.20×</strong><small><span data-saved="99.2% to 99.2%">128.05–128.50×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reuse headers only if paths, contents and permissions stay fixed. 48 rounds on the same ordered list of paths. Astropy reading each header once took 14.734 ms. Rastropy speedup against that version · 2.59×.</p><pre>import rastropy
+from astropy.io import fits
+from examples.jwst_exposure_groups import groups
+
+# Alternative for unchanged files
+one_read = groups(paths, read_once=True)</pre><pre><code>original = groups(paths)
+with rastropy.accelerate_fits_getval(assume_immutable=True):
+    accelerated = groups(paths)</code></pre>
+<small>Paired speedup 128.205× · 95% interval [128.047, 128.502] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

@@ -40,6 +40,7 @@ from docs.benchmarks.development364.analysis import for_chart as ft2_pair
 from docs.benchmarks.development365 import charts as motion_charts
 from docs.benchmarks.development366 import charts as cosmology_charts
 from docs.benchmarks.development367 import charts as record_charts
+from docs.benchmarks.development369 import analysis as keyword_stats
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -306,6 +307,54 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def keyword_rows(groups, method):
+    """Match repeated getval calls, also giving the one-header Astropy alternative."""
+    for task in ("detector",) if method else ("select", "groups"):
+        row = groups[task]
+        setup = "import rastropy\nfrom astropy.io import fits\n"
+        if method:
+            name = "fits.getval(path, 'DETECTOR')"
+            call = '[fits.getval(p, "DETECTOR") for p in paths]'
+            once = '[fits.getheader(p, do_not_scale_image_data=True)["DETECTOR"] for p in paths]'
+        else:
+            setup += f"from examples.jwst_exposure_groups import {task}\n"
+            name = f"JWST · {row['title']}"
+            call = f"{task}(paths)"
+            once = f"{task}(paths, read_once=True)"
+        for arm in ("current", "fixed"):
+            score = row["scores"]["stock-" + arm]
+            other = row["scores"]["once-" + arm]
+            mid, lo, hi = score["paired"]
+            fixed = arm == "fixed"
+            m = dict(
+                stock=row["times"]["stock"],
+                scoped=row["times"][arm],
+                stable=score["stable"],
+                ratio=mid if score["stable"] else None,
+                low=lo,
+                high=hi,
+                call=call,
+                scope="accelerate_fits_getval",
+                arguments="assume_immutable=True" if fixed else "",
+                unstable_reason="Speedup withheld because a repeat check failed",
+            )
+            details = f"JWST NIRSpec · 15 files · {row['count']:,} lookups"
+            policy = (
+                "Reuse headers only if paths, contents and permissions stay fixed."
+                if fixed
+                else "Reread the primary header on every call."
+            )
+            relative = f"{other['paired'][0]:.2f}×" if other["stable"] else "withheld"
+            extra = (
+                f"<p>{policy} {row['rounds']} rounds on the same ordered list of paths. "
+                f"Astropy reading each header once took {row['times']['once']:.3f} ms. "
+                f"Rastropy speedup against that version · {relative}.</p>"
+                f"<pre>{escape(setup)}\n# Alternative for unchanged files\n"
+                f"one_read = {escape(once)}</pre>"
+            )
+            yield item(name, details, m, extra, 369, method=True)
 
 
 def record_rows(groups, method):
@@ -1617,6 +1666,7 @@ def render():
     motion_groups = motion_charts.data()
     cosmology_groups = cosmology_charts.data()
     record_groups = record_charts.data()
+    keyword_groups = keyword_stats.data()
     panels = [
         panel(
             "methods",
@@ -1630,6 +1680,7 @@ def render():
                 *motion_rows(motion_groups, True),
                 *distance_rows(cosmology_groups, True),
                 *record_rows(record_groups, True),
+                *keyword_rows(keyword_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1652,6 +1703,7 @@ def render():
                 *motion_rows(motion_groups, False),
                 *distance_rows(cosmology_groups, False),
                 *record_rows(record_groups, False),
+                *keyword_rows(keyword_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

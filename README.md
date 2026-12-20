@@ -60,6 +60,10 @@ Astropy builds the HDU and writes the file in both runs.
 
 **How often is it 100× faster?** [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
+The [JWST example](#how-fast-is-reading-fits-keywords) shows why the
+baseline matters. Grouping exposures from a fixed archive ran **128.2×**
+as fast as repeated `fits.getval` calls and **2.59×** as fast as reading
+each Astropy header once.
 
 ### How fast is each Astropy call?
 
@@ -166,10 +170,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 397 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 403 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 297 examples,
+Expand a row for its timing interval and source report. In 303 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -369,7 +373,42 @@ Expand a topic for the code, input sizes and comparisons. The
 lists elapsed times and intervals for the overview charts.
 
 <details>
-<summary><strong>FITS input and output</strong> · reads, writes, metadata and Fermi event flags</summary>
+<summary><strong>FITS input and output</strong> · JWST keywords, catalog reads, writes and Fermi event flags</summary>
+
+### How fast is reading FITS keywords?
+
+For **15 JWST NIRSpec exposures**, the default Rust reader took
+**0.81 ms** to select three matching files. The same 78
+`fits.getval` calls in Astropy took **44.48 ms**. Both checked the
+files on every lookup. Keeping each Astropy header in memory took
+**10.40 ms**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development369/overview-mobile.svg">
+  <img src="docs/benchmarks/development369/overview.svg" alt="Three JWST tasks. Rastropy rereading headers ran 28.15×, 55.13× and 58.34× as fast as repeated Astropy getval calls. For all 15 groups, Astropy took 727.2 ms with getval or 14.73 ms with one read per header. Rastropy took 12.47 ms rereading or 5.67 ms with fixed files.">
+</picture>
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+# The same ordered paths to local rate files
+original = [fits.getval(p, "DETECTOR") for p in paths]
+with rt.accelerate_fits_getval():
+    fast = [fits.getval(p, "DETECTOR") for p in paths]
+assert fast == original
+```
+
+**Reread** checks the primary header bytes each time. **Fixed** uses
+`assume_immutable=True` to keep up to 64 validated headers. Use it only
+when paths, contents and read access stay unchanged. It helps most on
+the last task, which rescans all files for each exposure. Reading
+just one keyword per file was faster in the default mode.
+
+[Compare against one read per file](docs/benchmarks/development369/README.md#what-if-i-already-read-each-header-once) ·
+[Selection and grouping code](examples/jwst_exposure_groups.py) ·
+[Intervals and repeat checks](docs/benchmarks/development369/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development369/compare.html)
 
 ### How fast is importing every FITS column?
 

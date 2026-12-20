@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 397
-    assert page.count('<strong data-saved="') == 397 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 403
+    assert page.count('<strong data-saved="') == 403 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 104),
-        ("files", 54),
+        ("methods", 106),
+        ("files", 58),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,7 +67,13 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 297
+    assert len(examples) == 303
+    assert page.count(f"{REPORTS}/development369/REPORT.md") == 6
+    keywords = [unescape(e) for e in examples if "accelerate_fits_getval(" in e]
+    assert len(keywords) == 6
+    assert sum("assume_immutable=True" in e for e in keywords) == 3
+    for expr in ('fits.getval(p, "DETECTOR")', "select(paths)", "groups(paths)"):
+        assert sum(e.count(expr) == 2 for e in keywords) == 2
     assert page.count(f"{REPORTS}/development367/REPORT.md") == 16
     records = [unescape(e) for e in examples if "accelerate_table_records()" in e]
     assert len(records) == 8 and all("accelerate_fits_text()" in e for e in records)
@@ -213,7 +219,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 397
+    assert len(reports) == 403
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

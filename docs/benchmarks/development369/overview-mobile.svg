@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="654" viewBox="0 0 360 654" font-family="Arial, sans-serif" role="img">
+<title>JWST · 15 exposures · speed relative to Astropy getval</title>
+<desc>Elapsed time for a complete task. Shorter bars are faster. Compare within each task. Ratios are paired medians.</desc>
+<style>
+text{fill:#152d45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#4b6177}.rule{stroke:#d4deea}.track{fill:#e8edf4}
+.stock{fill:#3c5d8d}.once{fill:#076d65}.current{fill:#b21748}.fixed{fill:#69409e}
+@media(prefers-color-scheme:dark){
+text{fill:#edf5ff}.bg{fill:#161e2b}.sub{fill:#c3d2e2}.rule{stroke:#3c5169}.track{fill:#2b3d53}
+.stock{fill:#9dbef0}.once{fill:#79d7c5}.current{fill:#ff91ae}.fixed{fill:#d6afff}}
+</style>
+<rect class="bg" x="0" y="0" width="360" height="654" rx="12"/>
+<text x="10" y="27" font-size="17" class="" text-anchor="start" font-weight="700">JWST · 15 exposures</text>
+<text x="350" y="27" font-size="14" class="sub" text-anchor="end" font-weight="700">vs. getval</text>
+<text x="10" y="51" font-size="13" class="sub" text-anchor="start" font-weight="400">Median time per task · shorter is faster</text>
+<g id="detector">
+<path class="rule" d="M 10 66 H 350"/>
+<text x="10" y="91" font-size="15" class="" text-anchor="start" font-weight="700">Read the detector</text>
+<text x="350" y="91" font-size="13" class="sub" text-anchor="end" font-weight="400">15 lookups</text>
+<text x="10" y="125" font-size="12" class="stock" text-anchor="start" font-weight="700">Astropy · getval</text>
+<path class="track" d="M 130 114 h 81 v 12 h -81 Z"/>
+<rect class="stock" x="130" y="114" height="12" width="79.714793" rx="2"/>
+<text x="281" y="125" font-size="12" class="stock" text-anchor="end" font-weight="700">8.47 ms</text>
+<text x="350" y="125" font-size="12" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="10" y="154" font-size="12" class="once" text-anchor="start" font-weight="700">Astropy · read once</text>
+<path class="track" d="M 130 143 h 81 v 12 h -81 Z"/>
+<rect class="once" x="130" y="143" height="12" width="81.000000" rx="2"/>
+<text x="281" y="154" font-size="12" class="once" text-anchor="end" font-weight="700">8.60 ms</text>
+<text x="350" y="154" font-size="13" class="once" text-anchor="end" font-weight="700">0.98×</text>
+<text x="10" y="183" font-size="12" class="current" text-anchor="start" font-weight="700">Rastropy · reread</text>
+<path class="track" d="M 130 172 h 81 v 12 h -81 Z"/>
+<rect class="current" x="130" y="172" height="12" width="2.828573" rx="2"/>
+<circle class="current" cx="132.828573" cy="178" r="2.5"/>
+<text x="281" y="183" font-size="12" class="current" text-anchor="end" font-weight="700">0.30 ms</text>
+<text x="350" y="183" font-size="13" class="current" text-anchor="end" font-weight="700">28.15×</text>
+<text x="10" y="212" font-size="12" class="fixed" text-anchor="start" font-weight="700">Rastropy · fixed</text>
+<path class="track" d="M 130 201 h 81 v 12 h -81 Z"/>
+<rect class="fixed" x="130" y="201" height="12" width="2.992297" rx="2"/>
+<circle class="fixed" cx="132.992297" cy="207" r="2.5"/>
+<text x="281" y="212" font-size="12" class="fixed" text-anchor="end" font-weight="700">0.32 ms</text>
+<text x="350" y="212" font-size="13" class="fixed" text-anchor="end" font-weight="700">26.63×</text>
+</g>
+<g id="select">
+<path class="rule" d="M 10 241 H 350"/>
+<text x="10" y="266" font-size="15" class="" text-anchor="start" font-weight="700">Select one setting</text>
+<text x="350" y="266" font-size="13" class="sub" text-anchor="end" font-weight="400">78 lookups</text>
+<text x="10" y="300" font-size="12" class="stock" text-anchor="start" font-weight="700">Astropy · getval</text>
+<path class="track" d="M 130 289 h 81 v 12 h -81 Z"/>
+<rect class="stock" x="130" y="289" height="12" width="81.000000" rx="2"/>
+<text x="281" y="300" font-size="12" class="stock" text-anchor="end" font-weight="700">44.48 ms</text>
+<text x="350" y="300" font-size="12" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="10" y="329" font-size="12" class="once" text-anchor="start" font-weight="700">Astropy · read once</text>
+<path class="track" d="M 130 318 h 81 v 12 h -81 Z"/>
+<rect class="once" x="130" y="318" height="12" width="18.945900" rx="2"/>
+<text x="281" y="329" font-size="12" class="once" text-anchor="end" font-weight="700">10.40 ms</text>
+<text x="350" y="329" font-size="13" class="once" text-anchor="end" font-weight="700">4.29×</text>
+<text x="10" y="358" font-size="12" class="current" text-anchor="start" font-weight="700">Rastropy · reread</text>
+<path class="track" d="M 130 347 h 81 v 12 h -81 Z"/>
+<rect class="current" x="130" y="347" height="12" width="1.470889" rx="2"/>
+<circle class="current" cx="131.470889" cy="353" r="2.5"/>
+<text x="281" y="358" font-size="12" class="current" text-anchor="end" font-weight="700">0.81 ms</text>
+<text x="350" y="358" font-size="13" class="current" text-anchor="end" font-weight="700">55.13×</text>
+<text x="10" y="387" font-size="12" class="fixed" text-anchor="start" font-weight="700">Rastropy · fixed</text>
+<path class="track" d="M 130 376 h 81 v 12 h -81 Z"/>
+<rect class="fixed" x="130" y="376" height="12" width="1.144511" rx="2"/>
+<circle class="fixed" cx="131.144511" cy="382" r="2.5"/>
+<text x="281" y="387" font-size="12" class="fixed" text-anchor="end" font-weight="700">0.63 ms</text>
+<text x="350" y="387" font-size="13" class="fixed" text-anchor="end" font-weight="700">70.98×</text>
+</g>
+<g id="groups">
+<path class="rule" d="M 10 416 H 350"/>
+<text x="10" y="441" font-size="15" class="" text-anchor="start" font-weight="700">Group every exposure</text>
+<text x="350" y="441" font-size="13" class="sub" text-anchor="end" font-weight="400">1,305 lookups</text>
+<text x="10" y="475" font-size="12" class="stock" text-anchor="start" font-weight="700">Astropy · getval</text>
+<path class="track" d="M 130 464 h 81 v 12 h -81 Z"/>
+<rect class="stock" x="130" y="464" height="12" width="81.000000" rx="2"/>
+<text x="281" y="475" font-size="12" class="stock" text-anchor="end" font-weight="700">727.2 ms</text>
+<text x="350" y="475" font-size="12" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="10" y="504" font-size="12" class="once" text-anchor="start" font-weight="700">Astropy · read once</text>
+<path class="track" d="M 130 493 h 81 v 12 h -81 Z"/>
+<rect class="once" x="130" y="493" height="12" width="1.641279" rx="2"/>
+<circle class="once" cx="131.641279" cy="499" r="2.5"/>
+<text x="281" y="504" font-size="12" class="once" text-anchor="end" font-weight="700">14.73 ms</text>
+<text x="350" y="504" font-size="13" class="once" text-anchor="end" font-weight="700">49.40×</text>
+<text x="10" y="533" font-size="12" class="current" text-anchor="start" font-weight="700">Rastropy · reread</text>
+<path class="track" d="M 130 522 h 81 v 12 h -81 Z"/>
+<rect class="current" x="130" y="522" height="12" width="1.388648" rx="2"/>
+<circle class="current" cx="131.388648" cy="528" r="2.5"/>
+<text x="281" y="533" font-size="12" class="current" text-anchor="end" font-weight="700">12.47 ms</text>
+<text x="350" y="533" font-size="13" class="current" text-anchor="end" font-weight="700">58.34×</text>
+<text x="10" y="562" font-size="12" class="fixed" text-anchor="start" font-weight="700">Rastropy · fixed</text>
+<path class="track" d="M 130 551 h 81 v 12 h -81 Z"/>
+<rect class="fixed" x="130" y="551" height="12" width="0.631988" rx="2"/>
+<circle class="fixed" cx="130.631988" cy="557" r="2.5"/>
+<text x="281" y="562" font-size="12" class="fixed" text-anchor="end" font-weight="700">5.67 ms</text>
+<text x="350" y="562" font-size="13" class="fixed" text-anchor="end" font-weight="700">128.20×</text>
+</g>
+<path class="rule" d="M 10 591 H 350"/>
+<text x="10" y="614" font-size="12" class="sub" text-anchor="start" font-weight="400">Compare bars within one task. A dash means</text>
+<text x="10" y="632" font-size="12" class="sub" text-anchor="start" font-weight="400">noisy repeats. Fixed requires unchanged files.</text>
+</svg>

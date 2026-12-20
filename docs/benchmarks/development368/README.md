@@ -27,6 +27,7 @@ input, scope and amount of work. Select the row closest to your script.
 | When your notebook uses | Compare | What changes |
 |---|---|---|
 | `fits.open`, `fits.getdata` | [Palomar frames](../development251/REPORT.md) | Convert private integer buffers while Astropy manages files |
+| `fits.getval` | [JWST exposure selection](../development369/README.md) | Read ordinary primary keywords, with optional reuse for fixed files |
 | `Table.read` | [FITS table imports](../development349/README.md) | Check eligible fields for missing values |
 | `Table(fits.getdata(...))` | [SDSS table imports](../development367/README.md) | Copy fields and optionally decode strings |
 | `SkyCoord` | [Catalog coordinates](../../coordinates.md) | Parse or convert selected input forms |

@@ -16,6 +16,13 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [JWST fixed-slit example](benchmarks/development369/README.md) uses
+`fits.getval`, called directly in [35 notebooks](benchmarks/development368/REPORT.md).
+The [STScI tutorial](https://github.com/spacetelescope/jwst-pipeline-notebooks/blob/99971a993cd7a6585d616680f9602ef85c7fbaa7/notebooks/NIRSPEC/FSlit/JWPipeNB-NIRSpec-FS.ipynb)
+motivates the exposure selection. We measure the keyword reads and grouping
+loop with two Astropy baselines. The full reduction pipeline remains
+outside this study and the ten-project count.
+
 The [SDSS redshift comparison](benchmarks/development366/README.md)
 uses the same DR12 spectra twice, once with visual estimates and once
 with pipeline estimates. Both use the original Astropy LambdaCDM

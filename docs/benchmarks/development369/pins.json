@@ -1,0 +1,14 @@
+{
+  "job": 156163745210,
+  "records": {
+    "detector": "e6e66b313699dedf955b2cdb95ecafc15b38da03ed6c807fe20c9a42a856a881",
+    "groups": "960234af5feaa2a46bb3a15d7d5ca7e87e7d233cdaa271ce6a2d5f94d7599e6f",
+    "select": "3207e52e713a475dd30df7099900037d59f6965e6ecc518353651cd948a6fe48"
+  },
+  "revision": "3467566e4a5d29b35a6be057c0caac86cad40c67",
+  "run": 50609929971,
+  "wheel": {
+    "native": "f455c234828cb6b0a794de0e67c9cbfc7873b5f3b4a51aaad67472ed0af0bd53",
+    "wheel": "e8d220dff1894d27c98c008d9ee7af7d65fc1dfb60a90ed02b28abc8cd78efe6"
+  }
+}

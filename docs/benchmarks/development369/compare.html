@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWST exposure selection • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --current:var(--chart-5,light-dark(#b51c49,#ff93a9));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:8px 2px}
+article:first-child .summary{font-weight:570;color:var(--fg)}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{overflow-wrap:anywhere;font-size:15px;letter-spacing:-.15px}
+header,.tools,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 10px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--current));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--current);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:10px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.current{color:var(--current)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+#about{font-size:13px;color:var(--fg);margin:7px 0}
+header{align-items:end}
+nav{flex-wrap:wrap}
+.once{color:var(--chart-2,light-dark(#046d61,#6fdbca))}
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;top:50%;right:0;transform:translate(50%,-50%);content:"";border-radius:50%;background:currentColor;width:6px;height:6px}
+.switches{gap:9px 14px}
+article{padding:9px 0}
+.bar{grid-template-columns:100px minmax(0,1fr) 93px 82px}
+#choice{font-size:12px;color:var(--dim);margin:4px 0 9px}
+code{font:inherit;color:var(--current)}
+@media(max-width:705px){
+  header,nav{width:100%}
+  nav{justify-content:space-between}
+  button{padding:7px 6px;font-size:11.5px;flex:1}
+  .tools{font-size:11px}.switches{width:100%;justify-content:flex-start}
+  .bar{grid-template-columns:72px minmax(0,1fr) 77px 65px;font-size:12px;gap:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about,#choice{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+  .bar+.bar{margin-top:6px}
+  h2{font-size:14px}
+}
+@media(max-width:425px){
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  button{padding:6px 1px}
+  .switches{gap:4px 8px}
+  label{gap:3px}
+}
+@media(max-width:350px){
+  .bar{grid-template-columns:63px minmax(0,1fr) 66px 58px;font-size:11px;gap:4px}
+  button{font-size:11px}
+  strong{font-size:12px}
+}
+.fixed{color:var(--chart-4,light-dark(#70439b,#d9b2fa))}
+.bar{grid-template-columns:158px minmax(0,1fr) 82px 75px}
+.bar.repeat{color:var(--dim);font-weight:480}
+.fill.dot::after{height:5px;width:5px}
+p#choice{font-size:12px}
+@media(max-width:600px){
+  .bar{grid-template-columns:118px minmax(0,1fr) 69px 62px}
+  .bar>span:first-child{letter-spacing:-.35px}
+  .switches{justify-content:flex-start}
+}
+@media(max-width:380px){
+  .bar{grid-template-columns:107px minmax(0,1fr) 60px 54px;gap:4px;font-size:11px}
+  strong{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>JWST · NIRSPEC · 15 FILES</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose the Astropy baseline">
+<button data-key="stock" aria-pressed="true">Repeated getval</button>
+<button data-key="once" aria-pressed="false">One header per file</button>
+</nav>
+</header>
+<p id="about"></p>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="repeat">Show repeats</label>
+</div>
+</div>
+<p id="choice">Rastropy rereads the file for each lookup. Fixed reuses validated headers. Only use Fixed or read once if files stay unchanged throughout the task.</p>
+<section aria-live="polite" aria-label="Paired comparisons"></section>
+<noscript>Enable JavaScript to compare methods or read the report below.</noscript>
+<footer>Compare bar lengths within a task. Ratios are medians across 48 paired rounds on one CPU. A dash means at least one repeat was noisy. Times include opening files and entering and leaving each scope. Downloads and calibration are excluded.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/METHOD.md" target="_blank" rel="noopener">Method</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/examples/jwst_exposure_groups.py" target="_blank" rel="noopener">Example</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "detector": {
+    "title": "Read the detector",
+    "count": 15,
+    "rounds": 48,
+    "times": {
+      "stock": 8.46737725,
+      "stock2": 8.631882125,
+      "once": 8.6038930625,
+      "once2": 8.4850575,
+      "current": 0.3004535625,
+      "current2": 0.3041793125,
+      "fixed": 0.3178445,
+      "fixed2": 0.3157149375
+    },
+    "cpu": {
+      "stock": 8.468579,
+      "stock2": 8.633052875,
+      "once": 8.6051619375,
+      "once2": 8.4864039375,
+      "current": 0.301126625,
+      "current2": 0.3048888125,
+      "fixed": 0.31858975,
+      "fixed2": 0.3164111875
+    },
+    "rss": {
+      "stock": 65.6484375,
+      "stock2": 64.65625,
+      "once": 64.6875,
+      "once2": 64.65234375,
+      "current": 67.74609375,
+      "current2": 66.890625,
+      "fixed": 67.83984375,
+      "fixed2": 67.8671875
+    },
+    "checks": {
+      "stock": [
+        0.9801181187666985,
+        0.978136409124229,
+        0.9831359047717054
+      ],
+      "once": [
+        1.0142680135462339,
+        1.0132743582785468,
+        1.0154962581448457
+      ],
+      "current": [
+        0.987739973688781,
+        0.9803625633597345,
+        0.9941132831012363
+      ],
+      "fixed": [
+        1.006460457179831,
+        1.000897949761638,
+        1.0109190712559857
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          28.149506947048188,
+          28.05211815559815,
+          28.276716882308058
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-fixed": {
+        "paired": [
+          26.633381876196893,
+          26.597136029190924,
+          26.68607987188183
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-once": {
+        "paired": [
+          0.9837667084309165,
+          0.9826368974194891,
+          0.9853628568787398
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "once-current": {
+        "paired": [
+          28.5937240629464,
+          28.501592582578198,
+          28.742203567121052
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "once-fixed": {
+        "paired": [
+          27.092018524324423,
+          27.002145998858012,
+          27.170760780796112
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-fixed": {
+        "paired": [
+          0.942233085075024,
+          0.9381564176323371,
+          0.9464888011548852
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "select": {
+    "title": "Select one setting",
+    "count": 78,
+    "rounds": 48,
+    "times": {
+      "stock": 44.48240925,
+      "stock2": 43.937967,
+      "once": 10.4044355,
+      "once2": 10.345857,
+      "current": 0.80776175,
+      "current2": 0.809279,
+      "fixed": 0.628526,
+      "fixed2": 0.62690225
+    },
+    "cpu": {
+      "stock": 44.479797,
+      "stock2": 43.93959725,
+      "once": 10.4039435,
+      "once2": 10.3482995,
+      "current": 0.8096305,
+      "current2": 0.8105375,
+      "fixed": 0.6299805,
+      "fixed2": 0.628307
+    },
+    "rss": {
+      "stock": 64.61328125,
+      "stock2": 64.66796875,
+      "once": 65.58203125,
+      "once2": 65.59375,
+      "current": 67.86328125,
+      "current2": 67.859375,
+      "fixed": 67.81640625,
+      "fixed2": 66.8984375
+    },
+    "checks": {
+      "stock": [
+        1.0128115632396424,
+        1.0109122349707298,
+        1.0148151654691293
+      ],
+      "once": [
+        1.0053426162543648,
+        1.0017161960053662,
+        1.0107259393651506
+      ],
+      "current": [
+        0.9966603509993375,
+        0.9910666490077648,
+        1.0025587020889448
+      ],
+      "fixed": [
+        0.9984168296191038,
+        0.991056948130777,
+        1.0051889350414172
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          55.12948754690737,
+          54.884343408375265,
+          55.21930910103143
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-fixed": {
+        "paired": [
+          70.98240565686356,
+          70.36738605679876,
+          71.54716762372826
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-once": {
+        "paired": [
+          4.287994504196504,
+          4.260211578329156,
+          4.314039130454517
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "once-current": {
+        "paired": [
+          12.83140856644356,
+          12.785643676484593,
+          12.933689139302775
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "once-fixed": {
+        "paired": [
+          16.609417943107996,
+          16.45136654270202,
+          16.737144796241825
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-fixed": {
+        "paired": [
+          1.284973768597346,
+          1.2754682965018584,
+          1.2981240109816985
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "groups": {
+    "title": "Group every exposure",
+    "count": 1305,
+    "rounds": 48,
+    "times": {
+      "stock": 727.153081,
+      "stock2": 737.0513295,
+      "once": 14.734083,
+      "once2": 14.742963,
+      "current": 12.466165,
+      "current2": 12.4654165,
+      "fixed": 5.6734785,
+      "fixed2": 5.5470485
+    },
+    "cpu": {
+      "stock": 727.103063,
+      "stock2": 737.006,
+      "once": 14.735029,
+      "once2": 14.742779,
+      "current": 12.467789,
+      "current2": 12.4672625,
+      "fixed": 5.6755545,
+      "fixed2": 5.549052
+    },
+    "rss": {
+      "stock": 65.625,
+      "stock2": 65.44921875,
+      "once": 64.62109375,
+      "once2": 65.5390625,
+      "current": 67.83984375,
+      "current2": 67.828125,
+      "fixed": 66.90234375,
+      "fixed2": 67.8203125
+    },
+    "checks": {
+      "stock": [
+        0.9863100693113465,
+        0.9855728674061803,
+        0.9873610650450403
+      ],
+      "once": [
+        1.000453796862478,
+        0.9964492165963678,
+        1.0026940745227477
+      ],
+      "current": [
+        0.9983017704959258,
+        0.9968738522976339,
+        1.000715703927593
+      ],
+      "fixed": [
+        1.0227004100625774,
+        1.0184040567406023,
+        1.0258565352210183
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          58.343591182029314,
+          58.24779920592584,
+          58.431546552642985
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-fixed": {
+        "paired": [
+          128.20487620329482,
+          128.0465864810916,
+          128.50248768918655
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": true
+      },
+      "stock-once": {
+        "paired": [
+          49.40455312315373,
+          49.28245202307086,
+          49.59521770698687
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "once-current": {
+        "paired": [
+          1.1825890166968573,
+          1.1766746885346562,
+          1.185117029721602
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "once-fixed": {
+        "paired": [
+          2.5930809153307726,
+          2.580995741319389,
+          2.6035061492751628
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-fixed": {
+        "paired": [
+          2.199779413596117,
+          2.193916292710505,
+          2.204479335247758
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  }
+}
+</script>
+<script>
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button")
+let active="stock"
+const names={stock:"Astropy · getval",once:"Astropy · once",current:"Rastropy · reread",fixed:"Rastropy · fixed"}
+const hints={detector:"One DETECTOR per file",select:"Keep 3 G235M files",groups:"15 anchors · 5 settings"}
+const info={
+ detector:"Read each DETECTOR card once. Every exposure comes from NRS2.",
+ select:"For the fixed-slit files, match detector, filter, grating and slit. No imprint exposures were found.",
+ groups:"For each file, find its nod position and all matching files. This example scans the 15 paths again for each anchor."
+}
+function example(k){
+ const p="from astropy.io import fits\nimport rastropy as rt\n"
+ const header=k==="detector"?"" : "from examples.jwst_exposure_groups import "+k+"\n"
+ const call=k==="detector"?'[fits.getval(p, "DETECTOR") for p in paths]':k+"(paths)"
+ const once=k==="detector"?'[fits.getheader(p, do_not_scale_image_data=True)["DETECTOR"] for p in paths]':k+"(paths, read_once=True)"
+ return p+header+"\n# The same 15 paths in filename order\noriginal = "+call+
+  "\nread_once = "+once+
+  "\n\nwith rt.accelerate_fits_getval():\n    reread = "+call+
+  "\n\n# Only for unchanged files\nwith rt.accelerate_fits_getval(assume_immutable=True):\n    fixed = "+call+
+  "\n\nassert original == read_once == reread == fixed"
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(6)+", "+values[2].toFixed(6)+"]"
+}
+function display(ms){
+ if(ms>=1000)return (ms/1000).toFixed(3)+" s"
+ return ms.toFixed(ms<100?2:1)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ const main=$("section")
+ $("#about").textContent=active==="stock"?
+  "Compare with unmodified Astropy calling fits.getval for each keyword.":
+  "Compare with Astropy reading each header once and reusing it for every keyword."
+ const methods=active==="stock"?["stock","once","current","fixed"]:["once","current","fixed"]
+ const repeat=$("#repeat").checked
+ const choices=methods.flatMap(a=>repeat?[a,a+"2"]:[a])
+ main.replaceChildren()
+ for(const [key,m] of Object.entries(groups)){
+  const article=add(main,"article")
+  const h=add(article,"div","heading")
+  add(h,"h2","",m.title)
+  add(h,"span","detail",hints[key]+" · "+m.count.toLocaleString("en-US")+" lookups")
+  const max=Math.max(...choices.map(a=>m.times[a]))
+  for(const a of choices){
+    const check=a.endsWith("2")
+    const bar=add(article,"div","bar "+a+(check?" repeat":""))
+    add(bar,"span","",check?"Repeat":names[a])
+    if(check)bar.setAttribute("aria-label","Repeat of "+names[a.slice(0,-1)])
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const pct=100*m.times[a]/max
+    const fill=add(track,"div",pct<1?"fill dot":"fill")
+    fill.style.width=pct+"%"
+    add(bar,"span","",display(m.times[a]))
+    const s=m.scores[active+"-"+a]
+    const value=check?"Check":a===active?"Base":s.stable?label(s.paired[0]):"—"
+    const metric=add(bar,"strong",s&&s.stable?"":"muted",value)
+    if(s)metric.setAttribute("aria-label",s.stable?
+      ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+s.decision:"Noisy repeat")
+  }
+  const summary=[]
+  for(const a of ["current","fixed"]){
+    const s=m.scores[active+"-"+a]
+    const title=a==="current"?"Reread":"Fixed"
+    const delta=m.times[active]-m.times[a]
+    if(s.decision==="Faster"&&delta>0)summary.push(title+" saves "+display(delta)+".")
+    else if(s.decision==="Slower"&&delta<0)summary.push(title+" takes "+display(-delta)+" longer.")
+    else if(!s.stable)summary.push(title+" has a noisy comparison.")
+    else summary.push(title+" shows no clear change.")
+  }
+  add(article,"p","summary",summary.join(" "))
+  const details=add(article,"details")
+  add(details,"summary","","Compare the calls and 95% intervals")
+  add(details,"p","",info[key])
+  add(details,"pre","",example(key))
+  for(const a of methods){
+    add(details,"p","",names[a]+" / repeat "+interval(m.checks[a]))
+    if(a!==active){
+        const s=m.scores[active+"-"+a]
+        add(details,"p","",names[active]+" / "+names[a]+" "+(s.stable?interval(s.paired)+" · "+s.decision:"withheld"))
+    }
+  }
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

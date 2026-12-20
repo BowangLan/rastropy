@@ -58,6 +58,11 @@ For code you control, another option is one
 `fits.getheader(p, do_not_scale_image_data=True)` per file followed by
 several lookups on that header.
 
+[Compare both Astropy strategies with the two Rust modes](benchmarks/development369/README.md)
+on 15 public JWST exposures. With one detector lookup per file the
+default reader was faster than the fixed mode. With 1,305 lookups the
+fixed mode had the lowest elapsed time.
+
 The shortcut requires the qualified Linux CPython 3.12 stack, an ordinary
 local `.fits` file and a supported primary header of up to 16 FITS blocks.
 Named extensions, pixels in the primary HDU, long strings, wildcards,
