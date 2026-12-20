@@ -4,6 +4,12 @@
 [Synthetic signals](signals.py) · [Paired worker](worker.py) ·
 [Run matrix](../../../.github/workflows/eclipse-selection.yml)
 
+**Interrupted group.** The original native-only assertion failed on
+index 19, where Astropy leaves some fit values undefined. The
+[supplementary protocol](completion/README.md) keeps the original
+journal, counts the completed pairs and records delegated searches
+separately.
+
 The [protocol](https://github.com/BowangLan/rastropy/commit/1eea0445c73bc9642381bdbfc202cc1cc7ff5c54)
 fixes the sampling order, number of candidates, exclusions, controls,
 random seeds, injection strengths, period grids, cut decisions and the

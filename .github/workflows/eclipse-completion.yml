@@ -1,0 +1,58 @@
+name: Complete interrupted eclipse pairs and check delegated trials
+on:
+  workflow_dispatch:
+    inputs:
+      index:
+        description: 'Index of the candidate in the original frozen list'
+        type: string
+        required: true
+      start:
+        description: 'First unpaired scenario, zero based'
+        type: string
+        required: true
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/eclipse-completion.yml'
+      - 'docs/benchmarks/eclipse_selection/completion/measure.sh'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    env:
+      INDEX: ${{ inputs.index || '19' }}
+      START: ${{ inputs.start || '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --no-self-update
+      - run: echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
+      - name: Complete the original pairs and verify all defined fit values
+        run: bash docs/benchmarks/eclipse_selection/completion/measure.sh "$RUNNER_TEMP/survey" "$INDEX" "$START"
+      - name: Record SHA-256 and compressed measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/survey/records" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for path in sorted(Path(sys.argv[1]).glob("*.json")):
+              label = "RESUME_" + path.stem.upper()
+              data = path.read_bytes()
+              print(label + "_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print(label + "_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: eclipse-suffix-${{ env.INDEX }}-${{ env.START }}
+          path: ${{ runner.temp }}/survey/records/
