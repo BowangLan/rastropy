@@ -1,5 +1,8 @@
 # Can a CPU search recover a short-period ZTF eclipse?
 
+For repeated timings, use the [eight-round comparison](../eclipse_grid/README.md).
+The original exploratory runs below establish the grids and scoring rule.
+
 [Keller et al. (2022), §3.1 and Table 1](https://doi.org/10.1093/mnras/stab3293)
 describe a computational bottleneck in a search for eclipsing white dwarf
 binaries. Here we test one published binary and two injected signals at

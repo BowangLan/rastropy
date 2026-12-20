@@ -61,8 +61,9 @@ output and passes the entire request to Astropy.
 
 Allow 56 bytes per trial for the seven float64 outputs alone, plus the
 input snapshot, Astropy arrays and native workspace. For 6,570,001 periods
-the outputs occupy about 351 MiB. See the [Keller eclipse search](benchmarks/keller-bls/README.md)
-for measured process memory, injection tests and a real ZTF binary.
+the outputs occupy about 351 MiB. The [repeated eclipse searches](benchmarks/eclipse_grid/README.md)
+measure peak memory and time on two injections and a ZTF binary. The
+[first experiment](benchmarks/keller-bls/README.md) explains the input selection.
 
 ## Numerical domain
 

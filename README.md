@@ -51,13 +51,24 @@ The **368.92×** result above used 512 periods from 1 to 40 days.
 periods, from 0.004 to 0.1 days. Their search took about a week on 32
 cores after filtering to 16,916 sources.
 
-In a [separate test of 6,535,967 periods](docs/benchmarks/keller-bls/README.md)
-for **ZTF J1637+4917**, Astropy and Rastropy agreed on every result
-array and the winning mask. The first maximum was 1.22 frequency steps
-from the published period, outside the one-step recovery rule. A tied
-maximum was 0.22 steps away and selected the same 15 observations.
-Both synthetic injections passed. Single runs cannot establish a survey speedup or
-detection rate. See [research priorities](docs/research-priorities.md).
+Searching [6,535,967 periods](docs/benchmarks/eclipse_grid/README.md)
+for **ZTF J1637+4917** took **172.13 s with Astropy and 19.90 s
+with Rastropy** (8.66×). The full search saved 152 seconds per run
+on one CPU. Peak memory rose from 527 to 588 MiB.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_grid/elapsed-mobile.svg">
+  <img src="docs/benchmarks/eclipse_grid/elapsed.svg" alt="Full-grid Astropy vs. Rastropy search times. Observed ZTF J1637+4917 172.13 s to 19.90 s, 8.66×. Injected eclipses 7.33 s to 2.18 s, 3.37× and 216.96 s to 31.06 s, 7.02×.">
+</picture>
+
+The methods agreed on every fitted array and eclipse mask. **Both missed
+the published period under the one-step rule.** Their first maximum
+was 1.22 frequency steps away. A tied peak was 0.22 steps away and
+selected the same 15 observations. Both synthetic injections passed.
+[Download the interactive folds](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_grid/compare.html)
+to compare the two peaks. See the [original experiment](docs/benchmarks/keller-bls/README.md)
+and [research priorities](docs/research-priorities.md) for what this
+can tell us about a larger search.
 
 ### Try Bayesian Blocks
 

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Eclipse recovery · Astropy vs. Rastropy</title>
+<style>
+:root{--paper:#f1f6fb;--panel:#fff;--ink:#102a43;--mute:#445f77;--stock:#315b96;--rust:#ac1846;--hit:#006c59;--soft:#e3f3ee;--line:#d7e2ed;--track:#e5edf5;--focus:#1456aa}
+@media(prefers-color-scheme:dark){:root{--paper:#101a29;--panel:#152538;--ink:#f3f8ff;--mute:#b5c9dd;--stock:#9dc6ff;--rust:#ff99b7;--hit:#7ce1c1;--soft:#163f3e;--line:#334e67;--track:#31475f;--focus:#97c2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:18px clamp(10px,3vw,30px)}
+header,.between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header{margin-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,4vw,30px);letter-spacing:-.7px;line-height:1.14;margin-bottom:7px}
+h2{font-size:18px;line-height:1.25}
+small,p,footer,details{font-size:13px;color:var(--mute)}
+label{font-weight:600;font-size:13px;color:var(--mute)}
+select,button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+select{padding:7px 9px;max-width:100%;min-width:0}
+button:hover,select:hover{border-color:var(--hit)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:14px 0}
+select{font-size:14px;display:block;margin-top:3px;width:100%}
+label{flex:1 1 135px}
+label:first-child{flex:1.6 0 248px}
+.panel{background:var(--panel);border-radius:16px;border:1px solid var(--line);padding:18px}
+.tag{background:var(--soft);color:var(--hit);font-weight:650;border-radius:9px;font-size:13px;padding:5px 9px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin:14px 0}
+.grid section{min-width:0}
+h2{margin-bottom:5px}
+a,.stock{color:var(--stock)}
+.rust{color:var(--rust)}
+.green{color:var(--hit)}
+.bar{display:grid;align-items:center;gap:14px;grid-template-columns:78px 1fr 84px;font-size:15px;margin-top:10px}
+.bar b:last-child{text-align:right}
+.bar span{height:11px;background:var(--track);border-radius:2px}
+.bar i{display:block;background:currentColor;height:100%;border-radius:2px}
+#saving{font-size:20px;letter-spacing:-.4px}
+#verdict{font-size:17px;margin-bottom:5px}
+#verdict,#summary{color:var(--ink)}
+#limits,#stats,#summary{margin-top:10px}
+#summary{font-size:14px}
+svg{display:block;width:100%;height:206px;overflow:visible}
+svg text{fill:var(--mute);font-size:11px}
+svg .gridline{stroke:var(--line)}
+svg .region{fill:var(--soft)}
+svg .line{stroke:var(--stock);stroke-width:2;fill:none}
+svg .zero{stroke:var(--hit);stroke-dasharray:4 3}
+svg .point{fill:var(--stock)}
+svg .picked{fill:var(--rust)}
+svg .ring{fill:none;stroke:var(--rust);stroke-width:2}
+#choice{display:flex;gap:5px;flex-wrap:wrap}
+#choice[hidden]{display:none}
+button{font-size:13px;padding:6px 10px}
+button[aria-pressed=true]{background:var(--soft);color:var(--hit);border-color:var(--hit)}
+#choice button{flex:1;white-space:nowrap}
+#near,#window{margin-top:5px}
+strong{color:var(--ink)}
+footer{margin:13px 0}
+@media(max-width:750px){
+ .panel{padding:13px}
+ .grid{grid-template-columns:1fr}
+ nav{gap:7px}
+ nav label:first-child{flex:1 0 100%}
+ nav label{flex:1 0 122px}
+ h2{font-size:17px}
+ .bar{gap:8px;grid-template-columns:70px 1fr 73px;font-size:14px}
+ #saving{font-size:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Did both searches find the eclipse?</h1><p>Astropy 7.2.4 and Rastropy 0.13.0 · Box least squares · One logical CPU</p></div>
+<span class="tag">All 108 fits agree</span>
+</header>
+<nav aria-label="Search settings">
+<label>Light curve<select id="source">
+<option value="j1637">ZTF J1637+4917 · observed</option>
+<option value="short">Short period · injected</option>
+<option value="long">Long period · injected</option>
+</select></label>
+<label>Time<select id="clock"><option value="wall">Elapsed</option><option value="cpu">CPU</option></select></label>
+<label>Phase view<select id="zoom"><option value="full">Full orbit</option><option value="detail">Eclipse</option></select></label>
+</nav>
+<section class="panel" aria-label="Time comparison" aria-live="polite">
+<div class="between"><h2 id="saving"></h2><span class="tag" id="speed"></span></div>
+<p id="scale"></p>
+<div class="bar stock"><b>Astropy</b><span><i id="stock"></i></span><b id="stocktime"></b></div>
+<div class="bar rust"><b>Rastropy</b><span><i id="rust"></i></span><b id="rusttime"></b></div>
+<p id="limits"></p>
+</section>
+<div class="grid">
+<section class="panel">
+<h2>Which trial period wins?</h2>
+<p>Relative power vs. frequency offset in grid steps</p>
+<svg role="img" id="peak" aria-label="Power near the winning frequency"></svg>
+<div id="choice" role="group" aria-label="Compare tied maxima">
+<button type="button" id="first" aria-pressed="true">First peak</button>
+<button type="button" id="second" aria-pressed="false">Tied peak</button>
+</div>
+<p id="near"></p>
+</section>
+<section class="panel">
+<h2>What does the fold show?</h2>
+<p id="unit"></p>
+<svg role="img" id="orbit" aria-label="Light curve folded on selected trial period"></svg>
+<div class="between"><b id="inside" class="rust"></b><small id="shown"></small></div>
+<p id="window"></p>
+</section>
+</div>
+<section class="panel" aria-live="polite">
+<h2 id="verdict"></h2>
+<p id="reference"></p>
+<p id="summary"></p>
+</section>
+<footer>
+Eight scored rounds and one warm-up for each of four configurations. Bars show median times. Speed and savings use matched rounds with 95% bootstrap intervals. Each grid ran on a separate host. The clock includes search, selection and mask, excluding input preparation. The nearby trials were refit with Astropy outside the clock.
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/eclipse_grid">Records and method</a>
+</footer>
+</main>
+<script type="application/json" id="records">@RECORDS@</script>
+<script>
+"use strict";
+const $=key=>document.getElementById(key), cases=JSON.parse($("records").textContent);
+const fmt=n=>n.toLocaleString("en-US");
+const two=n=>n.toFixed(2);
+let selected=0;
+function chart(id,x0,x1,y0,y1,tx,ty,range,axis){
+  const svg=$(id), w=svg.clientWidth, left=42, right=w-21, top=19, bottom=155;
+  svg.setAttribute("viewBox",`0 0 ${w} 206`);
+  const x=v=>left+(right-left)*(v-x0)/(x1-x0), y=v=>top+(bottom-top)*(v-y1)/(y0-y1);
+  let out=`<rect class="region" x="${x(-range)}" y="${top}" width="${x(range)-x(-range)}" height="${bottom-top}"/>`;
+  for(const [v,label] of ty){
+    out+=`<line class="gridline" x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left-6}" y="${y(v)+4}" text-anchor="end">${label}</text>`;
+  }
+  for(const [v,label] of tx){
+    out+=`<text x="${x(v)}" y="174" text-anchor="middle">${label}</text>`;
+  }
+  out+=`<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${top}" y2="${bottom}"/><text x="${(left+right)/2}" y="198" text-anchor="middle">${axis}</text>`;
+  const dot=(i,j,r,cls,opacity=1)=>`<circle cx="${x(i)}" cy="${y(j)}" r="${r}" class="${cls}" opacity="${opacity}"/>`;
+  return {x,y,dot,finish:scene=>svg.innerHTML=out+scene};
+}
+function draw(){
+  const row=cases[$("source").value], p=row.peaks[selected], tied=row.peaks.length>1, {observed}=row;
+  const stats=row.clocks[$("clock").value], {median,ratio,saving}=stats;
+  const [n,m,w]=row.sizes, rss=row.clocks.peak;
+  $("scale").textContent=`${fmt(n)} observations · ${fmt(m)} trial periods · ${w} durations · Peak process memory ${rss.stock[1].toFixed(1)} → ${rss.rust[1].toFixed(1)} MiB`;
+  $("saving").textContent=`${two(saving[0])} s saved per search`;
+  $("speed").textContent=`${two(ratio[0])}× faster`;
+  $("limits").textContent=`95% intervals   ·   ${two(saving[1])}–${two(saving[2])} s saved   ·   ${two(ratio[1])}–${two(ratio[2])}× faster`;
+  for(const arm of ["stock","rust"]){
+    $(arm+"time").textContent=two(median[arm])+" s";
+    $(arm).style.width=median[arm]/Math.max(median.rust,median.stock)*100+"%";
+  }
+  const f=row.frequency, high=Math.max(...row.power), scores=row.power.map(v=>v/high);
+  const low=Math.floor(Math.min(...scores)*10)/10;
+  const a=chart("peak",f[0]-.4,f.at(-1)+.4,low,1.04,[-6,-3,0,3,6].filter(v=>v>=f[0]-.4&&v<=f.at(-1)+.4).map(v=>[v,v]),
+    [low,(1+low)/2,1].map(v=>[v,Math.round(100*v)+"%"]),1,"Frequency offset (steps)");
+  let shape=`<polyline class="line" points="${scores.map((v,i)=>[a.x(f[i]),a.y(v)].join(",")).join(" ")}"/>`;
+  scores.forEach((v,i)=>{shape+=a.dot(f[i],v,v===1?4.2:3,v===1?"picked":"point")});
+  a.finish(shape+a.dot(p.offset,1,7.5,"ring"));
+  $("choice").hidden=!tied;
+  $("first").setAttribute("aria-pressed",String(!selected));
+  $("second").setAttribute("aria-pressed",String(Boolean(selected)));
+  $("near").innerHTML=`Trial <strong>${fmt(p.index)}</strong> is <strong>${two(Math.abs(p.offset))} steps</strong> from the reference. The green band spans ±1 step.`;
+  $("unit").textContent=observed?"Aligned magnitude · brighter at the top":"Relative flux · brighter at the top";
+  const half=p.duration/p.period/2, detail=$("zoom").value==="detail", lim=detail?Math.min(.5,4*half):.5;
+  const tx=(detail?[-lim,0,lim]:[-.5,-.25,0,.25,.5]).map(v=>[v,v===0?"0":v.toFixed(detail?3:2)]);
+  const lo=observed?20.2:.54, hi=observed?19.15:1.06;
+  const ticks=observed?[19.2,19.5,19.8,20.1]:[.6,.7,.8,.9,1];
+  const b=chart("orbit",-lim,lim,lo,hi,tx,ticks.map(v=>[v,v.toFixed(1)]),half,"Orbital phase");
+  const inside=new Set(p.inside), points=["",""];
+  let count=0;
+  row.time.forEach((time,i)=>{
+    const u=(time-p.center)/p.period+.5, phase=u-Math.floor(u)-.5;
+    if(Math.abs(phase)>lim)return;
+    const hit=inside.has(i);
+    points[+hit]+=b.dot(phase,row.signal[i],hit?3.2:2,hit?"picked":"point",hit ? 0.92 : 0.51);
+    count++;
+  });
+  b.finish(points.join(""));
+  $("inside").textContent=`${inside.size} in the eclipse window`;
+  $("shown").textContent=`${count} of ${n} shown`;
+  $("window").innerHTML=`Folded at <strong>${p.period.toFixed(12)} d</strong>. The fitted window spans ${(p.duration*86400).toFixed(1)} seconds.`;
+  $("verdict").textContent=row.recovered?"The first maximum passes the one-step test.":"The first maximum misses the one-step test.";
+  $("reference").textContent=`${observed?"Published":"Injected"} period ${row.truth.toFixed(8)} d · First maximum ${row.peaks[0].period.toFixed(12)} d`;
+  $("summary").textContent=tied?
+    "Both methods choose the first of two equal maxima in increasing frequency. The second lies inside the tolerance. Both select exactly the same observations. Selecting a peak here changes the fold and leaves the original score intact.":
+    `Both methods select all ${inside.size} injected eclipse points and no others. This strong signal checks the recovery rule. It does not measure completeness for real binaries.`;
+}
+for(const id of ["source","clock","zoom"])$(id).onchange=()=>{if(id==="source")selected=0;draw()};
+$("first").onclick=()=>{selected=0;draw()};
+$("second").onclick=()=>{selected=1;draw()};
+window.addEventListener("resize",draw);
+draw();
+</script>
+</body></html>

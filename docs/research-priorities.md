@@ -19,17 +19,22 @@ all cuts would produce a useful sample.
 | Experiment | Periods per source | What it establishes |
 |---|---:|---|
 | [64 ZTF candidates](benchmarks/development355/METHOD.md) | 512 over 1–40 days | Repeatable time for this small grid on prepared data |
-| [Two injected eclipses](benchmarks/keller-bls/README.md) | 1,095,001 and 6,570,001 | Correct recovery of two strong signals on the short and long grids |
-| [ZTF J1637+4917](benchmarks/keller-bls/README.md#what-the-search-found) | 6,535,967 over 0.01–0.1 days | Same maximum, seven result arrays and eclipse mask in Astropy and Rastropy. First maximum outside the one-step tolerance |
+| [Two injected eclipses](benchmarks/eclipse_grid/REPORT.md) | 1,095,001 and 6,570,001 | Both strong signals recovered, 3.37× and 7.02× faster |
+| [ZTF J1637+4917](benchmarks/eclipse_grid/README.md) | 6,535,967 over 0.01–0.1 days | 172.13 s to 19.90 s on one CPU. Exact agreement with Astropy, first maximum outside the one-step tolerance |
 
 The two equal maxima for J1637 select the same 15 observations. The
 published period lies closer to the second one. Keep the first-maximum
 score as defined and report ties separately. This distinction matters
 when a search agrees perfectly with Astropy but misses an external label.
 
-To estimate affordable sample size, repeat the full grids on one CPU,
-record memory and competing load, and time input, screening and output
-separately. Extend recovery checks to a held-out sample with period,
+The [33-binary study](benchmarks/keller_sample/METHOD.md) tests both
+period bands and asks how many complete searches fit in a fixed CPU
+budget. Six binaries were missing from the original input catalog.
+Relaxing filters later in the pipeline would still have missed them.
+All 33 are known systems. Time input, screening and output separately
+before estimating survey cost.
+
+Extend recovery checks to a held-out sample with period,
 depth, duty cycle, observation count and noise varied independently.
 Keep null light curves and report aliases, ties, failed fits and
 rejected sources. A CPU/GPU comparison needs equivalent grids, a stated

@@ -8,7 +8,7 @@ frequency grids, and how much time and memory does a single source cost?
 
 The [exploratory searches](../keller-bls/README.md) provided the inputs
 and first recovery tests. This repeat uses the same spacing as equation 1
-and the two duration grids in [Keller et al. (2022), `3.1](https://arxiv.org/abs/2105.14028).
+and the two duration grids in [Keller et al. (2022), section 3.1](https://arxiv.org/abs/2105.14028).
 The implementation choices and source preparation are fixed in the
 [original driver](../../../benchmarks/keller_bls.py). No survey-wide
 filtering, full survey timing or GPU comparison is implied.
