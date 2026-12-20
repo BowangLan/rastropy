@@ -264,6 +264,25 @@ the first-access checks and per-model cache.
 
 ## Collecting ZTF coordinates
 
+For two lists of numbers, use `--scope angle-lists`. The
+[cone search](../examples/ztf_angle_lists.py) reads the first 16,384
+object positions and saves 12,799 within 2° of the example ICRS center.
+Set `ZTF_CATALOG` to the [verified DR24 partition](benchmarks/development361/METHOD.md).
+The example imports Astropy directly. Run these commands on CPython 3.12.
+
+```sh
+out=$(mktemp -d)
+uv run --locked --extra benchmark-data python examples/ztf_angle_lists.py "$ZTF_CATALOG" "$out/stock.fits"
+uv run --locked --extra benchmark-data python -m rastropy --scope angle-lists --audit examples/ztf_angle_lists.py "$ZTF_CATALOG" "$out/scoped.fits"
+uv run --locked --extra benchmark-data python examples/ztf_angle_lists.py "$ZTF_CATALOG" "$out/array.fits" --array
+cmp "$out/stock.fits" "$out/scoped.fits" && cmp "$out/stock.fits" "$out/array.fits"
+```
+
+The audit should show one numeric list for Longitude and one for Latitude.
+Add `--size large` or `--size super` to each call to use 131,072 or
+899,259 objects. When you control the input, the `--array` example
+keeps the columns together at the same float64 precision.
+
 Use `--scope quantities` to collect individual sky positions. With the
 [verified DR24 archive](benchmarks/development342/METHOD.md), run
 
