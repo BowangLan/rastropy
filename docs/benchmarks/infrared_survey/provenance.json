@@ -1,0 +1,442 @@
+{
+  "exposures": 317755,
+  "labels": "8e01a6d3a92093945010805ba566dd64996317d92e6f08a8c31a9ea00f613ab8",
+  "normalized_sha256": "00f131c98c30aff7ef3416da62c5553d6b903a2e41f76ba9410dacc5a9e91521",
+  "positions": 823,
+  "queries": [
+    {
+      "columns_sha256": "a53597ea683bb1494c1d867a9e4505bf4466aacf04c92bafbf3b0880380c5fd4",
+      "matched": 64,
+      "name": "all-00.tbl",
+      "positions": 64,
+      "rows": 2191
+    },
+    {
+      "columns_sha256": "e9309199eea0f7d83b170ee459f154da69bf0aadfe198f3101fb03863bb9c826",
+      "matched": 64,
+      "name": "neo-00.tbl",
+      "positions": 64,
+      "rows": 21640
+    },
+    {
+      "columns_sha256": "c35d0da4fd4e80d7c1d4ad3d5ac7422df67535dbb7c16edac1f4147ea8800d4a",
+      "matched": 64,
+      "name": "all-01.tbl",
+      "positions": 64,
+      "rows": 2535
+    },
+    {
+      "columns_sha256": "4ad1d51303b6c84dc92ab53bb9083e2f57a7d574b3f2ea4710a41c177e62f5a7",
+      "matched": 16,
+      "name": "neo-01-0.tbl",
+      "positions": 16,
+      "rows": 6434
+    },
+    {
+      "columns_sha256": "c9950b53e7d25416c427d73819ed5cc19f1c308b22bb32a79b73445005bec0ce",
+      "matched": 16,
+      "name": "neo-01-1.tbl",
+      "positions": 16,
+      "rows": 5604
+    },
+    {
+      "columns_sha256": "a42561fca7c1134f5d8078a085c3cf2add8c14b5f053e16e1ae57832957983f3",
+      "matched": 16,
+      "name": "neo-01-2.tbl",
+      "positions": 16,
+      "rows": 5267
+    },
+    {
+      "columns_sha256": "857f5efdde779a9c3912c218acf585d2d33b537e549a38e8d8b7fb3540157358",
+      "matched": 16,
+      "name": "neo-01-3.tbl",
+      "positions": 16,
+      "rows": 6346
+    },
+    {
+      "columns_sha256": "5d2b78231df324c2c834ab86491211a5f5e6c5a19c5f7a9f2fcb21872209dd4e",
+      "matched": 64,
+      "name": "all-02.tbl",
+      "positions": 64,
+      "rows": 2417
+    },
+    {
+      "columns_sha256": "2850e51beb312592c4386a2cff0bbdca2d5c6000de15d57e5163091632f9af98",
+      "matched": 16,
+      "name": "neo-02-0.tbl",
+      "positions": 16,
+      "rows": 5872
+    },
+    {
+      "columns_sha256": "a1e8f29e404b12114e1c1a0c76be5488c5177f0b0ee84bd8bdb7d49394c9ca25",
+      "matched": 16,
+      "name": "neo-02-1.tbl",
+      "positions": 16,
+      "rows": 5538
+    },
+    {
+      "columns_sha256": "5dcca34089783f670ebb67ed6d4deefaed1514d8141041d10cbe4f77aa3bea98",
+      "matched": 16,
+      "name": "neo-02-2.tbl",
+      "positions": 16,
+      "rows": 5756
+    },
+    {
+      "columns_sha256": "715f6ce14b71024f0aaab24cdb3ee589bb23fbbf77429384bd0d5148251969bd",
+      "matched": 16,
+      "name": "neo-02-3.tbl",
+      "positions": 16,
+      "rows": 4790
+    },
+    {
+      "columns_sha256": "292ab9daf9df7cc29c62ccd909b8ea34e5cc57cb3b5178da88cc94a7f36550f6",
+      "matched": 64,
+      "name": "all-03.tbl",
+      "positions": 64,
+      "rows": 2475
+    },
+    {
+      "columns_sha256": "58ec0cf511718ec7b111ef4568d90f21f8b73c185dde7e68b69eb0410a1b2362",
+      "matched": 16,
+      "name": "neo-03-0.tbl",
+      "positions": 16,
+      "rows": 6290
+    },
+    {
+      "columns_sha256": "673ec10af1fc70fccccc9e0531da8017567da3f1f0eae21bc7ccfbd7130f97c6",
+      "matched": 16,
+      "name": "neo-03-1.tbl",
+      "positions": 16,
+      "rows": 5177
+    },
+    {
+      "columns_sha256": "19c9464ba638c217085cc95e41eefd592e7e210382690910950b57028c1fdaab",
+      "matched": 16,
+      "name": "neo-03-2.tbl",
+      "positions": 16,
+      "rows": 4754
+    },
+    {
+      "columns_sha256": "5b020020ce71c91ee60e8f5fe2bc958e01f6468f2fdfc3169d13984f09395aba",
+      "matched": 16,
+      "name": "neo-03-3.tbl",
+      "positions": 16,
+      "rows": 5088
+    },
+    {
+      "columns_sha256": "fc3ec4bf75d26205c30082027e48c0afc534d3ca4b5f54800ad7d72ab012037e",
+      "matched": 64,
+      "name": "all-04.tbl",
+      "positions": 64,
+      "rows": 2767
+    },
+    {
+      "columns_sha256": "578b0cf1d1be3ab0f2b561c6cef152bf8d2f8d34c766e4e1153b09ba8b55a653",
+      "matched": 16,
+      "name": "neo-04-0.tbl",
+      "positions": 16,
+      "rows": 7094
+    },
+    {
+      "columns_sha256": "1aeb334e9df1046a748347e214d34ab5bbfde501d0c4189b0de0d914671776ca",
+      "matched": 16,
+      "name": "neo-04-1.tbl",
+      "positions": 16,
+      "rows": 5449
+    },
+    {
+      "columns_sha256": "44383b105d742a8feb872696df7aa8feacb7873a8bfc7f00c7408712eec9936a",
+      "matched": 16,
+      "name": "neo-04-2.tbl",
+      "positions": 16,
+      "rows": 5147
+    },
+    {
+      "columns_sha256": "1330181cabf3c0dbbbddfb20eb1b8d70061262cea5e53ed695af7ed0b5f0bb5d",
+      "matched": 16,
+      "name": "neo-04-3.tbl",
+      "positions": 16,
+      "rows": 6683
+    },
+    {
+      "columns_sha256": "8f725c171425d7fbbddcdb4bf007ca40f52fdc7d18db7f2d3c0a93c1f57e9fed",
+      "matched": 64,
+      "name": "all-05.tbl",
+      "positions": 64,
+      "rows": 2591
+    },
+    {
+      "columns_sha256": "60cf1ae97f9d6926ee66c87d49e10d7b46e9a98da10820ab5feedbe6ac8ced31",
+      "matched": 16,
+      "name": "neo-05-0.tbl",
+      "positions": 16,
+      "rows": 5347
+    },
+    {
+      "columns_sha256": "877d896762e693c1bfd870c21c3746c00b495b1b00f1019e4f45044199b90800",
+      "matched": 16,
+      "name": "neo-05-1.tbl",
+      "positions": 16,
+      "rows": 6326
+    },
+    {
+      "columns_sha256": "1b6f9820ee318f922700a0ec1a301df75a10054ec1e17622b10f93f4598cf678",
+      "matched": 16,
+      "name": "neo-05-2.tbl",
+      "positions": 16,
+      "rows": 5145
+    },
+    {
+      "columns_sha256": "8a2681f36731613bca85b7ebd7c9667c06b9944e3a71351256fb93b8dc02ddda",
+      "matched": 16,
+      "name": "neo-05-3.tbl",
+      "positions": 16,
+      "rows": 5467
+    },
+    {
+      "columns_sha256": "73c8a5ae6e3e7b551feb019374ff0aaa3872782719fbd4b5729b7839e02e343a",
+      "matched": 64,
+      "name": "all-06.tbl",
+      "positions": 64,
+      "rows": 2598
+    },
+    {
+      "columns_sha256": "2c1eed79a332b028ff1cd0d2c8ecdcbfbfe67da034e6b0dcfef13525a4ea2aa0",
+      "matched": 16,
+      "name": "neo-06-0.tbl",
+      "positions": 16,
+      "rows": 5682
+    },
+    {
+      "columns_sha256": "1c187709b3326f814caa5fcb2d8ee9401d40dbe5efbab17d37da637dbacb83a0",
+      "matched": 16,
+      "name": "neo-06-1.tbl",
+      "positions": 16,
+      "rows": 5629
+    },
+    {
+      "columns_sha256": "66366d4a2bf15af1b76151014e931c58e31367631a3ae3bda68b573a578c15be",
+      "matched": 16,
+      "name": "neo-06-2.tbl",
+      "positions": 16,
+      "rows": 6373
+    },
+    {
+      "columns_sha256": "66412bbd96a386be546157c8de9fe922883922c959189ed05318fbc4ba4b99a6",
+      "matched": 16,
+      "name": "neo-06-3.tbl",
+      "positions": 16,
+      "rows": 5039
+    },
+    {
+      "columns_sha256": "8c7b8ea013d38e32880a12563ed160b9fd2d7b240e26d75d3ab1432a6e182648",
+      "matched": 64,
+      "name": "all-07.tbl",
+      "positions": 64,
+      "rows": 2253
+    },
+    {
+      "columns_sha256": "c5c6876ea1fc0dd07389533e0039d542eb0f24d340ae573610ab369c24e941b0",
+      "matched": 16,
+      "name": "neo-07-0.tbl",
+      "positions": 16,
+      "rows": 4880
+    },
+    {
+      "columns_sha256": "9c9d809bf576fa625ae629a4b552640fa2f28f6b22246b02b810459853cb9a56",
+      "matched": 16,
+      "name": "neo-07-1.tbl",
+      "positions": 16,
+      "rows": 5400
+    },
+    {
+      "columns_sha256": "2db0a1d8f90145236f7169f3f5d560c92118db59880c7d41d02dba91da16e9c3",
+      "matched": 16,
+      "name": "neo-07-2.tbl",
+      "positions": 16,
+      "rows": 5079
+    },
+    {
+      "columns_sha256": "5ab61cbe9db742725516360f3a35d79fb00a315011590a0c11a568fccf985a5b",
+      "matched": 16,
+      "name": "neo-07-3.tbl",
+      "positions": 16,
+      "rows": 5610
+    },
+    {
+      "columns_sha256": "840764e364e3def87235c1caaa02c41cee6c115d4b46e7234d1a17f7fefc456d",
+      "matched": 64,
+      "name": "all-08.tbl",
+      "positions": 64,
+      "rows": 2404
+    },
+    {
+      "columns_sha256": "3337ac36f9be74d01668f7b94e1489d68a6e030022a0db6aec1bebc9c9884655",
+      "matched": 16,
+      "name": "neo-08-0.tbl",
+      "positions": 16,
+      "rows": 4460
+    },
+    {
+      "columns_sha256": "eec422b4864e4d7b5dfc2e61759b29139a8904b3cfac50e495211b67036a4a6c",
+      "matched": 16,
+      "name": "neo-08-1.tbl",
+      "positions": 16,
+      "rows": 5673
+    },
+    {
+      "columns_sha256": "936465bb9bf4f86a7e7e8b82c157954811d8d756adba8d3abbb6513f0ea3ba1a",
+      "matched": 16,
+      "name": "neo-08-2.tbl",
+      "positions": 16,
+      "rows": 4736
+    },
+    {
+      "columns_sha256": "b367893972c5af67aefbbeadc27293ec6c5b2066e43d942e611d75c5eb7e2efa",
+      "matched": 16,
+      "name": "neo-08-3.tbl",
+      "positions": 16,
+      "rows": 5081
+    },
+    {
+      "columns_sha256": "ca234837d5367057b211cd1929d7055c411292889ae3f83e210bd5ed4296bd3e",
+      "matched": 64,
+      "name": "all-09.tbl",
+      "positions": 64,
+      "rows": 2697
+    },
+    {
+      "columns_sha256": "895f6bf4a853eb27c29f117acdfba7f70d19ef2e49a7e32e92f700e796b7e005",
+      "matched": 16,
+      "name": "neo-09-0.tbl",
+      "positions": 16,
+      "rows": 5294
+    },
+    {
+      "columns_sha256": "47894b8c4681fc31a40d23f632524dfdebab3c8b2f33095dd6083954e683983c",
+      "matched": 16,
+      "name": "neo-09-1.tbl",
+      "positions": 16,
+      "rows": 6110
+    },
+    {
+      "columns_sha256": "671dc15e33364138f043aff39007c66ca237e6090971b6174c17c372f9c1ba81",
+      "matched": 16,
+      "name": "neo-09-2.tbl",
+      "positions": 16,
+      "rows": 4571
+    },
+    {
+      "columns_sha256": "8b7ec4bdd19f27987c6b077caec2f7f441fc9720da97e57da32cbe21b8fc3e27",
+      "matched": 16,
+      "name": "neo-09-3.tbl",
+      "positions": 16,
+      "rows": 5113
+    },
+    {
+      "columns_sha256": "006c02aefdcf54f9ed7904e64383d20addf42e67ff46d6e9a51cbc024c29e1b6",
+      "matched": 64,
+      "name": "all-10.tbl",
+      "positions": 64,
+      "rows": 2772
+    },
+    {
+      "columns_sha256": "533305047f6395c24d416b5c6de80ff592eb928c9fb97c982fd6da70cc748d6b",
+      "matched": 16,
+      "name": "neo-10-0.tbl",
+      "positions": 16,
+      "rows": 4864
+    },
+    {
+      "columns_sha256": "1a08a0383cc5b3193168709a070a21de9f23a7135d63c065c0fb5d83fc98df32",
+      "matched": 16,
+      "name": "neo-10-1.tbl",
+      "positions": 16,
+      "rows": 5954
+    },
+    {
+      "columns_sha256": "85194d4fa53b4efa9a84a2d6675f5cdaddc28e0e7cf77cbb9eb715ecbbb21790",
+      "matched": 16,
+      "name": "neo-10-2.tbl",
+      "positions": 16,
+      "rows": 6495
+    },
+    {
+      "columns_sha256": "016beff23e28d1ddb8b134cb90fce7533fdbdf7fb51293a0da2ad70a297678e5",
+      "matched": 16,
+      "name": "neo-10-3.tbl",
+      "positions": 16,
+      "rows": 4787
+    },
+    {
+      "columns_sha256": "1fbd3b9945ff5a1ce05d95fc06d81609bae96cc894e7b1370678ef7e66f3ea57",
+      "matched": 64,
+      "name": "all-11.tbl",
+      "positions": 64,
+      "rows": 2721
+    },
+    {
+      "columns_sha256": "f427c30a151c47cf67f26045977b283d9e4d9a742bd0619a4736f233ead2d5dd",
+      "matched": 16,
+      "name": "neo-11-0.tbl",
+      "positions": 16,
+      "rows": 4618
+    },
+    {
+      "columns_sha256": "6386055b543e8dbf6b81f1906e385706aa374ea1c98b1cb321308648c82a5ab9",
+      "matched": 16,
+      "name": "neo-11-1.tbl",
+      "positions": 16,
+      "rows": 5407
+    },
+    {
+      "columns_sha256": "64ba86fe66a89e468a785468a1026f88c42e5de6c05674dd7b6cbbe2f1655397",
+      "matched": 16,
+      "name": "neo-11-2.tbl",
+      "positions": 16,
+      "rows": 5770
+    },
+    {
+      "columns_sha256": "f7842ae92453d6bbd897431439f58e7a2ddc1c23a10e38ac37e51103c275312c",
+      "matched": 16,
+      "name": "neo-11-3.tbl",
+      "positions": 16,
+      "rows": 5244
+    },
+    {
+      "columns_sha256": "eb31a0cd8453250becff49b0a79ade1f1f0d8e3feb6fd73e83ed51fb7526a2eb",
+      "matched": 55,
+      "name": "all-12.tbl",
+      "positions": 55,
+      "rows": 2433
+    },
+    {
+      "columns_sha256": "998f17750088acd5cd9475bcf83aec18f9246209818f59b84fdd2a576a425305",
+      "matched": 16,
+      "name": "neo-12-0.tbl",
+      "positions": 16,
+      "rows": 5165
+    },
+    {
+      "columns_sha256": "bd0d9dca9d196e7a6f6d27d7911e3f923ecaa054fdf7b5a19fb966b564303e12",
+      "matched": 16,
+      "name": "neo-12-1.tbl",
+      "positions": 16,
+      "rows": 7206
+    },
+    {
+      "columns_sha256": "3108d5be725e70a80e44ff20a0afd4bf8bdad1108f730ac414962cdbc8f1a2ae",
+      "matched": 16,
+      "name": "neo-12-2.tbl",
+      "positions": 16,
+      "rows": 6899
+    },
+    {
+      "columns_sha256": "5be578548cb4248b1343bbce20ff77dd345463121c9a408912f40fccd9458659",
+      "matched": 7,
+      "name": "neo-12-3.tbl",
+      "positions": 7,
+      "rows": 2548
+    }
+  ]
+}
