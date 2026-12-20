@@ -793,6 +793,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         fits_getheader::info::fits_info_hdu,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(
+        fits_getheader::info::fits_image_hdu,
+        module
+    )?)?;
     module.add_class::<fits_getval::PrimaryHeader>()?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_pack::fits_pack, module)?)?;

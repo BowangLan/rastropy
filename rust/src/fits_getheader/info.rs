@@ -1,4 +1,4 @@
-//! Extract the subset of HDU state read by Astropy's default info().
+//! Inspect HDU state for summaries and unscaled image reads.
 use super::{layout, number, Kind, BLOCK, CARD, LIMIT};
 use pyo3::prelude::*;
 
@@ -43,6 +43,35 @@ fn column<'a>(key: &str, card: &'a [u8], formats: &mut [Option<&'a str>]) -> Opt
 /// Never retain a pointer into a mapping or read a data block via a calculated offset.
 #[pyfunction]
 pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Summary<'_>> {
+    Some(inspect::<false>(data, remaining, primary)?.summary)
+}
+
+struct Inspection<'a> {
+    summary: Summary<'a>,
+    header: usize,
+    unscaled: Option<i16>,
+}
+
+type ImageLocation = (usize, usize, Option<(i16, Vec<usize>)>);
+
+/// Return padded HDU and header lengths. Only unscaled, nonempty images
+/// have a dtype and NumPy shape. Other validated HDUs may be skipped.
+#[pyfunction]
+pub fn fits_image_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<ImageLocation> {
+    let info = inspect::<true>(data, remaining, primary)?;
+    let (span, _, _, _, _, mut dims, _) = info.summary;
+    let image = info.unscaled.map(|bitpix| {
+        dims.reverse();
+        (bitpix, dims)
+    });
+    Some((span, info.header, image))
+}
+
+fn inspect<const IMAGE_DATA: bool>(
+    data: &[u8],
+    remaining: usize,
+    primary: bool,
+) -> Option<Inspection<'_>> {
     if data.len() > remaining
         || data.len() > LIMIT
         || data.len() % BLOCK != 0
@@ -50,7 +79,7 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
     {
         return None;
     }
-    let hdu = layout::<true>(data, remaining, primary)?;
+    let hdu = layout::<true, IMAGE_DATA>(data, remaining, primary)?;
     let span = hdu.used.checked_add(hdu.payload)?;
     let header = &data[..hdu.used];
     let pixel = std::str::from_utf8(&header[CARD + 10..CARD + 30]).ok()?;
@@ -69,7 +98,10 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
     let mut scale = false;
     let mut offset = false;
     let mut checksum = false;
+    let mut datasum = false;
     let table = hdu.kind == Kind::Table;
+    let embedded = hdu.kind == Kind::Headerlet;
+    let mut uncompressed = false;
     let mut formats = if table {
         vec![None; number(row(7), b"TFIELDS ")?]
     } else {
@@ -79,6 +111,12 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
         let key: &[u8; 8] = card[..8].try_into().ok()?;
         match key {
             b"END     " => break,
+            b"COMPRESS" if embedded => {
+                if uncompressed || !super::fixed(card, b"COMPRESS=                    F") {
+                    return None;
+                }
+                uncompressed = true;
+            }
             b"CONTINUE" => continue,
             b"EXTNAME " => {
                 name = literal(card)?;
@@ -104,6 +142,17 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
                 }
                 scale = true;
             }
+            b"DATASUM " if IMAGE_DATA => {
+                let value = literal(card)?;
+                if datasum
+                    || value.len() > 10
+                    || !value.as_bytes().iter().all(u8::is_ascii_digit)
+                    || value.parse::<u32>().is_err()
+                {
+                    return None;
+                }
+                datasum = true;
+            }
             b"CHECKSUM" => {
                 // Default Astropy does not verify the data checksum. Only accept
                 // the canonical single string and leave explicit checks to it.
@@ -126,6 +175,26 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
     if scale != offset || (scale && (table || bitpix != 32 || rank == 0)) {
         return None;
     }
+    // The default reader visits all HDUs when the primary is empty.
+    // HST headerlets are opaque blocks here. They can never provide pixels.
+    if embedded {
+        if name != "HDRLET" || !uncompressed || dims[0] % BLOCK != 0 {
+            return None;
+        }
+        return Some(Inspection {
+            summary: (
+                span,
+                name,
+                version,
+                "NonstandardExtHDU",
+                count,
+                dims,
+                String::new(),
+            ),
+            header: hdu.used,
+            unscaled: None,
+        });
+    }
     let (class, format) = if table {
         let columns = formats.into_iter().collect::<Option<Vec<_>>>()?;
         dims = vec![dims[1], columns.len()];
@@ -145,7 +214,11 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
         };
         (class, dtype.to_owned())
     };
-    Some((span, name, version, class, count, dims, format))
+    Some(Inspection {
+        summary: (span, name, version, class, count, dims, format),
+        header: hdu.used,
+        unscaled: (!table && !scale && rank > 0).then_some(bitpix),
+    })
 }
 
 #[cfg(test)]
@@ -177,6 +250,135 @@ mod tests {
         "GCOUNT  =                    1",
         "TFIELDS =                    2",
     ];
+
+    #[test]
+    fn distinguish_empty_skippable_hdus_and_readable_images() {
+        assert_eq!(
+            fits_image_hdu(&header(&PRIMARY), BLOCK, true),
+            Some((BLOCK, BLOCK, None))
+        );
+        let mut cards = TABLE.to_vec();
+        cards.extend(["TFORM1  = 'D       '", "TFORM2  = 'J       '"]);
+        assert_eq!(
+            fits_image_hdu(&header(&cards), 3 * BLOCK, false),
+            Some((3 * BLOCK, BLOCK, None))
+        );
+        for bitpix in [8i16, 16, 32, 64, -32, -64] {
+            let bits = format!("BITPIX  = {bitpix:>20}");
+            let mut h = vec![
+                "XTENSION= 'IMAGE   '",
+                &bits,
+                "NAXIS   =                    3",
+                "NAXIS1  =                   72",
+                "NAXIS2  =                   40",
+                "NAXIS3  =                    2",
+                "PCOUNT  =                    0",
+                "GCOUNT  =                    1",
+            ];
+            let span = BLOCK * (1 + 2 * usize::from(bitpix.unsigned_abs()) / 8);
+            let image = header(&h);
+            assert_eq!(
+                fits_image_hdu(&image, span, false),
+                Some((span, BLOCK, Some((bitpix, vec![2, 40, 72]))))
+            );
+            assert!(fits_image_hdu(&image, span - 1, false).is_none());
+            assert!(fits_image_hdu(&image, span - BLOCK, false).is_none());
+            assert!(fits_image_hdu(&image, span, true).is_none());
+            if bitpix == 32 {
+                h.extend([
+                    "BSCALE  =                    1",
+                    "BZERO   =           2147483648",
+                ]);
+                assert_eq!(
+                    fits_image_hdu(&header(&h), span, false),
+                    Some((span, BLOCK, None))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn image_only_forms_do_not_expand_the_summary_or_editable_grammar() {
+        let sensor = [
+            "SIMPLE  =                    T",
+            "BITPIX  =                    8",
+            "NAXIS   =                    1",
+            "NAXIS1  =                    6",
+        ];
+        let raw = header(&sensor);
+        assert!(fits_image_hdu(&raw, 2 * BLOCK, true).is_some());
+        assert!(fits_image_hdu(&raw, 3 * BLOCK, true).is_none());
+        assert!(fits_info_hdu(&raw, 2 * BLOCK, true).is_none());
+        assert!(super::super::fits_local_header(&raw, 2 * BLOCK, 0).is_none());
+        for (line, accepted) in [
+            ("DATASUM = '4294967295'", true),
+            ("DATASUM = '1       '", true),
+            ("DATASUM = '4294967296'", false),
+            ("DATASUM = '123.123 '", false),
+            ("DATASUM =                    1", false),
+        ] {
+            let mut h = sensor.to_vec();
+            h.extend(["EXTEND  =                    T", line]);
+            let raw = header(&h);
+            assert_eq!(fits_image_hdu(&raw, 2 * BLOCK, true).is_some(), accepted);
+            assert!(fits_info_hdu(&raw, 2 * BLOCK, true).is_none());
+            h.push(line);
+            assert!(fits_image_hdu(&header(&h), 2 * BLOCK, true).is_none());
+        }
+        for (line, accepted) in [
+            ("DP1     = 'NAXES: 2' / dimension", true),
+            ("D2IM2   = 'AXIS.2: 1'", true),
+            ("DP2     = 'EXTVER: 2'", true),
+            ("DP1     = 'NAXES: 0'", false),
+            ("DP3     = 'NAXES: 2'", false),
+            ("D2IM1   = 'AXIS.2: 3'and more", false),
+            ("D2IM2   = 'AXIS.1: 4&'", false),
+        ] {
+            let raw = header(&[
+                "XTENSION= 'IMAGE   '",
+                "BITPIX  =                    8",
+                "NAXIS   =                    1",
+                "NAXIS1  =                    6",
+                "PCOUNT  =                    0",
+                "GCOUNT  =                    1",
+                line,
+            ]);
+            assert_eq!(fits_image_hdu(&raw, 2 * BLOCK, false).is_some(), accepted);
+            assert!(fits_info_hdu(&raw, 2 * BLOCK, false).is_none());
+        }
+    }
+
+    #[test]
+    fn opaque_headerlet_is_only_skippable() {
+        let mut h = [
+            "XTENSION= 'HDRLET  '",
+            "BITPIX  =                    8",
+            "NAXIS   =                    1",
+            "NAXIS1  =                 5760",
+            "PCOUNT  =                    0",
+            "GCOUNT  =                    1",
+            "COMPRESS=                    F",
+            "EXTNAME = 'HDRLET  '",
+        ];
+        let raw = header(&h);
+        assert_eq!(
+            fits_image_hdu(&raw, 3 * BLOCK, false),
+            Some((3 * BLOCK, BLOCK, None))
+        );
+        assert!(fits_info_hdu(&raw, 3 * BLOCK, false).is_none());
+        for (i, line) in [
+            (0, "XTENSION= 'OTHER   '"),
+            (1, "BITPIX  =                   16"),
+            (3, "NAXIS1  =                 5759"),
+            (6, "COMPRESS=                    T"),
+            (7, "EXTNAME = 'ANOTHER '"),
+        ] {
+            let old = h[i];
+            h[i] = line;
+            assert!(fits_image_hdu(&header(&h), 5 * BLOCK, false).is_none());
+            h[i] = old;
+        }
+    }
 
     #[test]
     fn bounds_and_logical_cards() {

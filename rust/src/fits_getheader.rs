@@ -14,6 +14,7 @@ enum Kind {
     Primary,
     Image,
     Table,
+    Headerlet,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -65,7 +66,7 @@ fn blocks(bytes: usize) -> Option<usize> {
     bytes.div_ceil(BLOCK).checked_mul(BLOCK)
 }
 
-fn shape(data: &[u8], primary: bool) -> Option<(Kind, usize, usize)> {
+fn shape<const IMAGE_DATA: bool>(data: &[u8], primary: bool) -> Option<(Kind, usize, usize, bool)> {
     let row = |n: usize| &data[n * CARD..(n + 1) * CARD];
     let kind = if primary {
         if !fixed(row(0), b"SIMPLE  =                    T") {
@@ -76,6 +77,8 @@ fn shape(data: &[u8], primary: bool) -> Option<(Kind, usize, usize)> {
         Kind::Table
     } else if fixed(row(0), b"XTENSION= 'IMAGE   '") {
         Kind::Image
+    } else if IMAGE_DATA && fixed(row(0), b"XTENSION= 'HDRLET  '") {
+        Kind::Headerlet
     } else {
         return None;
     };
@@ -91,7 +94,10 @@ fn shape(data: &[u8], primary: bool) -> Option<(Kind, usize, usize)> {
         _ => return None,
     };
     let axes = number(row(2), b"NAXIS   ")?;
-    if axes > 4 || (kind == Kind::Table && (width != 1 || axes != 2)) {
+    if axes > 4
+        || (kind == Kind::Table && (width != 1 || axes != 2))
+        || (kind == Kind::Headerlet && (width != 1 || axes != 1))
+    {
         return None;
     }
     let mut length = if axes == 0 { 0 } else { width };
@@ -105,11 +111,17 @@ fn shape(data: &[u8], primary: bool) -> Option<(Kind, usize, usize)> {
         length = length.checked_mul(n)?;
     }
     let mut at = 3 + axes;
+    let mut single = false;
     if primary {
-        if !fixed(row(at), b"EXTEND  =                    T") {
+        if fixed(row(at), b"EXTEND  =                    T") {
+            at += 1;
+        } else if IMAGE_DATA && axes > 0 && &row(at)[..8] != b"EXTEND  " {
+            // Only admit the missing keyword when this HDU fills the file.
+            // Astropy would otherwise insert EXTEND into the returned header.
+            single = true;
+        } else {
             return None;
         }
-        at += 1;
     } else {
         if number(row(at), b"PCOUNT  ")? != 0 || number(row(at + 1), b"GCOUNT  ")? != 1 {
             return None;
@@ -123,7 +135,7 @@ fn shape(data: &[u8], primary: bool) -> Option<(Kind, usize, usize)> {
             at += 1;
         }
     }
-    Some((kind, at, blocks(length)?))
+    Some((kind, at, blocks(length)?, single))
 }
 
 fn plain_name(raw: &[u8]) -> bool {
@@ -153,14 +165,36 @@ fn continued(card: &[u8]) -> Option<bool> {
     Some(s.last() == Some(&b'&'))
 }
 
-// Only info() can accept passive checksum cards, Kepler's undefined
-// metadata and the explicitly checked unsigned image convention. Callers
-// returning editable headers keep their original, narrower grammar.
-fn layout<const SUMMARY: bool>(data: &[u8], size: usize, primary: bool) -> Option<Layout> {
+// Hubble science arrays have record-valued distortion lookup fields.
+// These exact one-digit metadata records cannot change image storage.
+// Card construction still delegates their keyword parsing to Astropy.
+fn distortion(row: &[u8]) -> bool {
+    let Some(field) = row[8..].strip_prefix(b"= '") else {
+        return false;
+    };
+    let Some(end) = field.iter().position(|&b| b == b'\'') else {
+        return false;
+    };
+    let Some((&digit, name)) = field[..end].split_last() else {
+        return false;
+    };
+    (b'1'..=b'9').contains(&digit)
+        && matches!(name, b"EXTVER: " | b"NAXES: " | b"AXIS.1: " | b"AXIS.2: ")
+        && tail(&field[end + 1..])
+}
+
+// The summary and image paths can skip passive checksums, undefined
+// fields and known unsigned flags. The editable reader keeps its own
+// narrower syntax. Extra image options never expand the info() domain.
+fn layout<const SUMMARY: bool, const IMAGE_DATA: bool>(
+    data: &[u8],
+    size: usize,
+    primary: bool,
+) -> Option<Layout> {
     if data.len() < BLOCK {
         return None;
     }
-    let (kind, first, payload) = shape(data, primary)?;
+    let (kind, first, payload, single) = shape::<IMAGE_DATA>(data, primary)?;
     let mut more = false;
     let mut groups = false;
     let mut named = false;
@@ -183,7 +217,9 @@ fn layout<const SUMMARY: bool>(data: &[u8], size: usize, primary: bool) -> Optio
         match name {
             b"END     " => {
                 let used = blocks((i + 1) * CARD)?;
-                if !spaces(data.get(i * CARD + 8..used)?) || used.checked_add(payload)? > size {
+                let span = used.checked_add(payload)?;
+                if !spaces(data.get(i * CARD + 8..used)?) || span > size || (single && span != size)
+                {
                     return None;
                 }
                 return Some(Layout {
@@ -212,6 +248,12 @@ fn layout<const SUMMARY: bool>(data: &[u8], size: usize, primary: bool) -> Optio
                 }
                 versioned = true;
             }
+            b"DP1     " | b"DP2     " | b"D2IM1   " | b"D2IM2   "
+                if IMAGE_DATA && kind == Kind::Image && distortion(row) =>
+            {
+                continue
+            }
+            b"DATASUM " if IMAGE_DATA => {}
             b"CHECKSUM" | b"BSCALE  " | b"BZERO   " if SUMMARY => {}
             b"SIMPLE  " | b"XTENSION" | b"BITPIX  " | b"EXTEND  " | b"PCOUNT  " | b"GCOUNT  "
             | b"BSCALE  " | b"BZERO   " | b"BLANK   " | b"TFIELDS " | b"THEAP   " | b"EXTLEVEL"
@@ -250,7 +292,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
     {
         return None;
     }
-    let first = layout::<false>(data, size, true)?;
+    let first = layout::<false, false>(data, size, true)?;
     if ext == 0 {
         return Some((first.kind, &data[..first.used]));
     }
@@ -258,7 +300,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
         return None;
     }
     let after = &data[first.used..];
-    let next = layout::<false>(after, size - first.used, false)?;
+    let next = layout::<false, false>(after, size - first.used, false)?;
     Some((next.kind, &after[..next.used]))
 }
 
@@ -269,6 +311,7 @@ pub fn fits_local_header(data: &[u8], size: usize, ext: usize) -> Option<(u8, Ca
         Kind::Primary => 0,
         Kind::Image => 1,
         Kind::Table => 2,
+        Kind::Headerlet => return None,
     };
     Some((tag, scan(span)?))
 }

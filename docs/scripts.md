@@ -169,6 +169,41 @@ The original Astropy calls stay in the script. See the [measurements](benchmarks
 for timings and the [domain](benchmarks/development357/PROOF.md) for what
 the edit scope can accelerate.
 
+## Read a local FITS image
+
+Use the [image script](../examples/fits_image_reads.py) on the Horsehead
+Nebula from the [Astropy FITS tutorial](https://learn.astropy.org/tutorials/FITS-images.html).
+This downloads one small file into a temporary directory. The audit goes
+to standard error so the two output files can be compared directly.
+
+```bash
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+uv run --locked --no-sync python -m docs.benchmarks.development373.inputs "$out" --group horse
+script=examples/fits_image_reads.py
+uv run --locked --no-sync python "$script" shapes "$out/HorseHead.fits" > "$out/stock"
+uv run --locked --no-sync python -m rastropy --scope fits-getdata --audit \
+  "$script" shapes "$out/HorseHead.fits" > "$out/current"
+cmp "$out/stock" "$out/current"
+cat "$out/current"
+```
+
+Both lines end in `(893, 891) >i2`. On a [supported build](fits-images.md#reading-image-arrays)
+the audit should show one Rust image lookup. Reading a shape can leave
+almost all pixels untouched. To also read pixels and write a FITS cube,
+use the ten TESS frames (about 355 MB) with the same script.
+
+```bash
+uv run --locked --no-sync python -m docs.benchmarks.development373.inputs "$out/tess" --group tess
+uv run --locked --no-sync python "$script" crop "$out"/tess/*.fits --output "$out/stock.fits"
+uv run --locked --no-sync python -m rastropy --scope fits-getdata --audit \
+  "$script" crop "$out"/tess/*.fits --output "$out/current.fits"
+cmp "$out/stock.fits" "$out/current.fits"
+```
+
+Each output is a new 10 × 64 × 64 array in detector coordinates.
+This example does no sky alignment, photometry or calibration.
+
 ## List the extensions in a directory
 
 The [file inventory](../examples/fits_file_inventory.py) prints a summary

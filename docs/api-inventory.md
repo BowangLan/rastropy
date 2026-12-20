@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 48 G rows, 48 P rows and 7 R rows in this deliberately selected list.
+There are 49 G rows, 47 P rows and 7 R rows in this deliberately selected list.
+[`fits.getdata`](fits-images.md#reading-image-arrays) in row 36 can locate
+unscaled images in Rust and use Astropy for the array read.
 [`fits.getheader`](fits-images.md#reading-editable-headers) in row 37
 can read local header spans directly in the new scope. The separate
 [`fits.getval`](fits-images.md#reading-one-keyword-from-each-exposure)
@@ -259,7 +261,7 @@ population-coverage claim.
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
 | 35 | `io.fits.open` | P | [Scoped header parsing and checksums](fits-images.md). Astropy opens and manages the file. |
-| 36 | `io.fits.getdata` | P | [Pseudo-integer images](fits-images.md#private-fits-reads) can reuse private read buffers. Astropy manages the file and handles memmap failures. |
+| 36 | `io.fits.getdata` | G | [Local unscaled images](benchmarks/development373/PROOF.md) use Rust for HDU selection and Astropy for mapping or copying the array. A separate scope can reuse private buffers for [pseudo-integer images](fits-images.md#private-fits-reads). |
 | 37 | `io.fits.getheader` | G | [Local primary and first-extension headers](benchmarks/development370/PROOF.md). Rust checks the span and scans the cards. Astropy owns the editable Header, lazy values and other layouts. |
 | 38 | `io.fits.writeto` | P | [Unsigned storage and checksums](fits-images.md) within Astropy serialization. |
 | 39 | `io.fits.PrimaryHDU` | P | [Copy and strip a template header](benchmarks/development357/PROOF.md). Astropy owns HDU construction, verification and file output. |

@@ -90,6 +90,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
+| `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
@@ -357,8 +358,8 @@ usage frequencies are unknown. The 100× goal for 90% of workflows remains unpro
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 48 have
-a guarded native path, 48 can use native work for part of the operation,
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 49 have
+a guarded native path, 47 can use native work for part of the operation,
 and 7 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 

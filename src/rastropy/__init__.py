@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_bits",
     "accelerate_fits_cards",
     "accelerate_fits_close",
+    "accelerate_fits_getdata",
     "accelerate_fits_getheader",
     "accelerate_fits_getval",
     "accelerate_fits_info",
@@ -334,6 +335,17 @@ def accelerate_fits():
 def accelerate_fits_cards():
     """Accelerate scalar Card indexing and unpacking in Astropy FITS tables."""
     from ._fits_fields import scope
+
+    return scope()
+
+
+def accelerate_fits_getdata():
+    """Read unscaled image arrays with fits.getdata on ordinary local paths.
+
+    Rust locates the image. Astropy still maps or reads the pixels.
+    Unsupported calls and files use the original convenience function.
+    """
+    from ._fits_getdata import scope
 
     return scope()
 

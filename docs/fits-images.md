@@ -3,7 +3,7 @@
 Use one context around a batch. Include opening, accessing data and
 closing the files, since HDUs may defer parsing and pixel conversion.
 The general `accelerate_fits()` scope keeps the reader classes and public
-entry points. The separate `getval`, `getheader` and `info` scopes below replace
+entry points. The separate `getdata`, `getval`, `getheader` and `info` scopes below replace
 module functions for the duration of the block. Importing Rastropy alone
 leaves the reader unchanged.
 
@@ -32,11 +32,52 @@ in ADU. Pass a new buffer or an explicit destination for each write.
 
 ## Supported builds for header and keyword reads
 
-The direct `fits.getval`, `fits.getheader` and `fits.info` scopes use Astropy 7.2.4
+The direct `fits.getdata`, `fits.getval`, `fits.getheader` and `fits.info` scopes
+use Astropy 7.2.4
 on little-endian Linux with standard CPython 3.11 and NumPy 2.4.6, or
 CPython 3.12 or 3.13 and NumPy 2.5.5. On other combinations they leave
 the functions untouched. The [three-version comparison](benchmarks/development371/README.md)
 describes the checks and exclusions. The published times use 3.12.
+
+## Reading image arrays
+
+If the science data are in the first extension, pass `ext=1` in **both**
+versions of the script. With the default extension and an empty primary
+HDU, Astropy checks the whole HDU list before trying the first extension.
+The accelerated call preserves this behavior, including any warnings that
+require falling back to Astropy. On a primary image, leave out `ext` or
+use `ext=0`.
+
+```python
+from astropy.io import fits
+import numpy as np
+import rastropy as rt
+
+original, h1 = fits.getdata(path, ext=1, header=True)
+with rt.accelerate_fits_getdata():
+    fast, h2 = fits.getdata(path, ext=1, header=True)
+
+# The arrays remain usable after leaving the scope.
+np.testing.assert_array_equal(original, fast, strict=True)
+assert h1.tostring() == h2.tostring()
+```
+
+Rust checks the header blocks, determines the offset and reverses the FITS
+axes into NumPy order. The same Astropy reader makes the array in both
+cases. With default memory mapping, the operating system can defer reading
+most pixels until use. Setting `memmap=False` reads the entire plane into a
+private buffer. Requesting `header=True` also returns a fresh Astropy
+`Header`. Every call checks the file again.
+
+Use `fits.getdata` through the module. An earlier `from astropy.io.fits
+import getdata` keeps its original binding. The shortcut handles ordinary
+local uncompressed `.fits` files with one to four unscaled image axes,
+optionally selected by a nonnegative integer HDU number. Tables as targets,
+named extensions, compressed or scaled images and explicit checksum
+verification stay with Astropy. For unsigned CCD frames stored with
+`BZERO`, see the separate [private image buffer path](#private-fits-reads).
+See [exact limits and checks](benchmarks/development373/PROOF.md) and
+[try the same script both ways](scripts.md#read-a-local-fits-image).
 
 ## Printing FITS summaries
 

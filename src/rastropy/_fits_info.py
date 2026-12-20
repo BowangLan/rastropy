@@ -94,14 +94,14 @@ class _Rows(list):
     __slots__ = ("_file",)
 
 
-def _scan(source, size):
-    rows = _Rows()
-    rows._file = source
+def _walk(source, size, reader):
+    """Yield validated HDUs in order. A caller needing the whole file checks EOF."""
+    index = 0
     offset = 0
     carry = b""
     while offset < size:
-        if len(rows) >= _LIMIT:
-            return None
+        if index >= _LIMIT:
+            return
         remaining = size - offset
         limit = min(remaining, headers.common._LIMIT)
         if carry:
@@ -111,24 +111,35 @@ def _scan(source, size):
         else:
             if offset:
                 source.seek(offset)
-            n = min(limit, headers.common._PREFIX) if rows else limit
+            n = min(limit, headers.common._PREFIX) if index else limit
             data = source.read(n)
             if len(data) != n:
-                return None
-        plan = _READER(data, remaining, not rows)
+                return
+        plan = reader(data, remaining, index == 0)
         if plan is None and len(data) < limit:
             data += source.read(limit - len(data))
             if len(data) != limit:
-                return None
-            plan = _READER(data, remaining, not rows)
+                return
+            plan = reader(data, remaining, index == 0)
         if plan is None:
-            return None
+            return
+        yield index, offset, data, plan
+        span = plan[0]
+        carry = data[span:]
+        offset += span
+        index += 1
+
+
+def _scan(source, size):
+    rows = _Rows()
+    rows._file = source
+    end = 0
+    for _, offset, _, plan in _walk(source, size, _READER):
         span, name, ver, kind, count, dims, fmt = plan
         shape = f"{dims[0]}R x {dims[1]}C" if kind == "BinTableHDU" else tuple(dims)
         rows.append(_Row((name, ver, kind, count, shape, fmt, "")))
-        carry = data[span:]
-        offset += span
-    return rows
+        end = offset + span
+    return rows if end == size else None
 
 
 def _try_local(filename, output):
