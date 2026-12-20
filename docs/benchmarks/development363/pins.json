@@ -1,0 +1,44 @@
+{
+  "revision": "a69727dbeeb95436771500c192fa2603c3c15976",
+  "run": 50587196402,
+  "job": {
+    "sites": 156092969833,
+    "standard": 156092969652,
+    "medium": 156096099761,
+    "large": 156096099633,
+    "super": 156092969913
+  },
+  "download_failures": {
+    "medium": 156092969941,
+    "large": 156092969891
+  },
+  "records": {
+    "sites": "e8eb66d527b4b01a83d5f596f5f03947491b2f3d60ba03937fc4de5e9f878d21",
+    "standard": "494061a66f7570084d5883f5840ad8cd73bee6c05d1883f62661788b60aaf70c",
+    "medium": "e98bd70bd0259d12e467fd172e0d4281a0fdbc641b7f38dcdba9c98a5f291de0",
+    "large": "ec01d3189075760c2523686f767c4a3ef2da82d62ca6029e380126ff86211b2f",
+    "super": "314c5717a19cfa36eb98459186303f8a1715e8dd53ed44543b7e7ff8142c4b41"
+  },
+  "wheels": {
+    "sites": {
+      "native": "e337b818691515e4ea49294fd19e5e128891abc5310d5c043b9b8cb14614e0d7",
+      "wheel": "09d71fb188a43a9f05dca00aa598b41083cb6d52dbd853f00feef9a83e0fe342"
+    },
+    "standard": {
+      "native": "e337b818691515e4ea49294fd19e5e128891abc5310d5c043b9b8cb14614e0d7",
+      "wheel": "09d71fb188a43a9f05dca00aa598b41083cb6d52dbd853f00feef9a83e0fe342"
+    },
+    "medium": {
+      "native": "e337b818691515e4ea49294fd19e5e128891abc5310d5c043b9b8cb14614e0d7",
+      "wheel": "09d71fb188a43a9f05dca00aa598b41083cb6d52dbd853f00feef9a83e0fe342"
+    },
+    "large": {
+      "native": "e337b818691515e4ea49294fd19e5e128891abc5310d5c043b9b8cb14614e0d7",
+      "wheel": "09d71fb188a43a9f05dca00aa598b41083cb6d52dbd853f00feef9a83e0fe342"
+    },
+    "super": {
+      "native": "e337b818691515e4ea49294fd19e5e128891abc5310d5c043b9b8cb14614e0d7",
+      "wheel": "09d71fb188a43a9f05dca00aa598b41083cb6d52dbd853f00feef9a83e0fe342"
+    }
+  }
+}

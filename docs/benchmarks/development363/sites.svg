@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="365" viewBox="0 0 900 365" font-family="Arial, sans-serif" role="img">
+<title>113 observatories · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">113 observatories</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">113 scalar calls</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Prepared coordinates</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">7.81×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">87.2% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">17.737 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="28.139" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">2.269 ms</text>
+</g>
+<g transform="translate(0 123)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">SiteRegistry.from_json</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Build the registry</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">3.83×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">73.9% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">20.814 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="57.333" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">5.424 ms</text>
+</g>
+<g transform="translate(0 201)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">JSON → ECSV</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Export all named sites</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">2.50×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">60.0% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">25.907 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="87.992" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">10.362 ms</text>
+</g>
+<g transform="translate(0 279)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">One vector call</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">Positions only</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">7.69×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">87.0% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">177.55 µs</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="28.686" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">23.15 µs</text>
+</g>
+</svg>

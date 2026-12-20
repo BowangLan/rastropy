@@ -161,10 +161,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 320 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 332 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 220 examples,
+Expand a row for its timing interval and source report. In 232 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -696,7 +696,7 @@ NumPy gathers each column. Astropy builds the table. You can also use
 </details>
 
 <details>
-<summary><strong>Coordinates and units</strong> · SkyCoord from lists or text, QTable and units</summary>
+<summary><strong>Coordinates and units</strong> · SkyCoord, EarthLocation, QTable and units</summary>
 
 ## How fast is SkyCoord with two Python lists?
 
@@ -729,6 +729,48 @@ Astropy took **130 ms** for the entire search using NumPy arrays.
 [Compare all three sizes](docs/benchmarks/development361/README.md) ·
 [Check input limits](docs/coordinate-batches.md#lists-of-numbers-or-angles) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development361/compare.html)
+
+## How much faster are Earth-fixed positions?
+
+`EarthLocation.from_geodetic` converts longitude, latitude and height
+to Cartesian coordinates. For **113 observatories**, Rastropy cut
+the time for individual conversions from **17.74 ms to 2.27 ms**.
+Reading the registry, assigning site names and writing ECSV took
+**25.91 ms with Astropy and 10.36 ms with Rastropy**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development363/overview-mobile.svg">
+  <img src="docs/benchmarks/development363/overview.svg" alt="Astropy versus Rastropy. For 113 sites, individual conversions ran 7.81× as fast and JSON to ECSV ran 2.50× as fast. For 4,076,144 Fermi positions, one conversion ran 1.90× as fast and FITS to FITS ran 1.06× as fast.">
+</picture>
+
+For **4,076,144 Fermi LAT positions** the method took 154 ms with
+Astropy and 81 ms with Rastropy. The full FITS job took 1.429 s and
+1.348 s respectively. Reading and writing account for most of the time.
+All output files matched byte for byte.
+
+```python
+from astropy.coordinates import EarthLocation
+import rastropy as rt
+
+# Longitude and latitude in degrees, height in metres.
+point = (-155.47, 19.82, 4139.0)
+original = EarthLocation.from_geodetic(*point)
+with rt.accelerate_geodetic():
+    fast = EarthLocation.from_geodetic(*point)
+assert original.value.tobytes() == fast.value.tobytes()
+```
+
+**If you only need positions**, try passing arrays first. For the
+same 113 sites, one vector call in original Astropy took 178 µs,
+versus 17.74 ms for 113 scalar calls. That **99.92×** gain comes
+from batching. Rust brought the same vector call down to **23 µs**
+(7.69×). A vector alone leaves out registry names and aliases.
+
+[Compare five inputs](docs/benchmarks/development363/README.md) ·
+[Original and accelerated scripts](docs/scripts.md#observatory-and-spacecraft-positions) ·
+[Parity and limitations](docs/benchmarks/development363/PROOF.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development363/compare.html)
+
 
 ## How fast is collecting positions with units?
 

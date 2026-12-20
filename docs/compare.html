@@ -411,6 +411,153 @@ with rastropy.accelerate_hstack():
 </details>
 <details>
 <summary>
+<span class="label"><b>SiteRegistry.from_json</b><small class="scope">accelerate_geodetic()</small><small>Observatories · 113 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.06061%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.814 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.424 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.9%">3.83×</strong><small><span data-saved="73.7% to 74.1%">3.81–3.86×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Build the registry with 407 names and 324 keys. 48 paired rounds. Astropy repeat interval [0.997, 1.005].</p><p>from astropy.coordinates.sites import SiteRegistry</p><pre><code>original = SiteRegistry.from_json(records)
+with rastropy.accelerate_geodetic():
+    accelerated = SiteRegistry.from_json(records)</code></pre>
+<small>Paired speedup 3.834× · 95% interval [3.807, 3.857] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>Observatories · 113 scalar calls</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:12.79068%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>17.737 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.269 ms</span>
+</span>
+<span class="gain"><strong data-saved="87.2%">7.81×</strong><small><span data-saved="87.1% to 87.3%">7.76–7.85×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert all 113 points individually using prepared quantities. 48 paired rounds. Astropy repeat interval [0.998, 1.009].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = [EarthLocation.from_geodetic(*p) for p in points]
+with rastropy.accelerate_geodetic():
+    accelerated = [EarthLocation.from_geodetic(*p) for p in points]</code></pre>
+<small>Paired speedup 7.805× · 95% interval [7.762, 7.854] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>Observatories · One vector call</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:13.03889%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>177.55 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>23.15 µs</span>
+</span>
+<span class="gain"><strong data-saved="87.0%">7.69×</strong><small><span data-saved="86.8% to 87.1%">7.60–7.73×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert 113 positions in a single call with three prepared quantities. 48 paired rounds. Astropy repeat interval [0.988, 1.003].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = EarthLocation.from_geodetic(lon, lat, height)
+with rastropy.accelerate_geodetic():
+    accelerated = EarthLocation.from_geodetic(lon, lat, height)</code></pre>
+<small>Paired speedup 7.685× · 95% interval [7.596, 7.731] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>LAT week 510 · 17,061 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:56.86959%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>847.80 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>482.14 µs</span>
+</span>
+<span class="gain"><strong data-saved="43.1%">1.76×</strong><small><span data-saved="42.3% to 44.6%">1.73–1.80×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert the entire track to Earth-fixed x, y and z in metres. 48 paired rounds. Astropy repeat interval [0.988, 1.016].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)
+with rastropy.accelerate_geodetic():
+    accelerated = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)</code></pre>
+<small>Paired speedup 1.756× · 95% interval [1.734, 1.804] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>LAT week 500 · 509,780 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:52.96140%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>33.202 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>17.584 ms</span>
+</span>
+<span class="gain"><strong data-saved="46.9%">1.88×</strong><small><span data-saved="46.7% to 47.2%">1.87–1.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert the entire track to Earth-fixed x, y and z in metres. 36 paired rounds. Astropy repeat interval [1.019, 1.027].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)
+with rastropy.accelerate_geodetic():
+    accelerated = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)</code></pre>
+<small>Paired speedup 1.884× · 95% interval [1.875, 1.892] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>LAT weeks 500–503 · 2,042,312 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:53.02934%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>97.700 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>51.810 ms</span>
+</span>
+<span class="gain"><strong data-saved="47.0%">1.89×</strong><small><span data-saved="46.7% to 47.4%">1.87–1.90×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert the entire track to Earth-fixed x, y and z in metres. 24 paired rounds. Astropy repeat interval [0.999, 1.009].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)
+with rastropy.accelerate_geodetic():
+    accelerated = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)</code></pre>
+<small>Paired speedup 1.888× · 95% interval [1.875, 1.900] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>EarthLocation.from_geodetic</b><small class="scope">accelerate_geodetic()</small><small>LAT weeks 500–507 · 4,076,144 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:52.61071%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>153.775 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>80.902 ms</span>
+</span>
+<span class="gain"><strong data-saved="47.4%">1.90×</strong><small><span data-saved="47.2% to 47.6%">1.89–1.91×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert the entire track to Earth-fixed x, y and z in metres. 24 paired rounds. Astropy repeat interval [0.999, 1.004].</p><p>from astropy.coordinates import EarthLocation</p><pre><code>original = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)
+with rastropy.accelerate_geodetic():
+    accelerated = EarthLocation.from_geodetic(lon, lat, height, ellipsoid=&quot;WGS84&quot;)</code></pre>
+<small>Paired speedup 1.900× · 95% interval [1.895, 1.908] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -1476,6 +1623,111 @@ with rastropy.accelerate_hstack():
     accelerated = catalog(photo_path, redshift_path, next(outputs), project=True)</code></pre>
 <small>Paired speedup 1.218× · 95% interval [1.204, 1.235] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>JSON → ECSV</b><small class="scope">accelerate_geodetic()</small><small>Observatories · 113 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:39.99619%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>25.907 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.362 ms</span>
+</span>
+<span class="gain"><strong data-saved="60.0%">2.50×</strong><small><span data-saved="59.6% to 60.2%">2.48–2.51×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the JSON registry and write ECSV with site names. 48 paired rounds. Astropy repeat interval [0.996, 1.005].</p><p>from examples.observatory_sites import positions</p><p>Use outputs = iter(["original.ecsv", "fast.ecsv"]) with new paths.</p><pre><code>original = positions(source, next(outputs))
+with rastropy.accelerate_geodetic():
+    accelerated = positions(source, next(outputs))</code></pre>
+<small>Paired speedup 2.497× · 95% interval [2.478, 2.511] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS → FITS</b><small class="scope">accelerate_geodetic()</small><small>LAT week 510 · 17,061 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:97.12826%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.283 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>9.987 ms</span>
+</span>
+<span class="gain"><strong data-saved="2.9%">1.03×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the spacecraft records, convert and write FITS. 48 paired rounds. Astropy repeat interval [0.991, 1.009].</p><p>from examples.fermi_earth import track</p><p>Use outputs = iter(["original.fits", "fast.fits"]) with new paths.</p><pre><code>original = track(paths, next(outputs))
+with rastropy.accelerate_geodetic():
+    accelerated = track(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.029× · 95% interval [1.026, 1.040] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS → FITS</b><small class="scope">accelerate_geodetic()</small><small>LAT week 500 · 509,780 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.64939%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>246.616 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>218.623 ms</span>
+</span>
+<span class="gain"><strong data-saved="11.3%">1.13×</strong><small><span data-saved="10.9% to 11.6%">1.12–1.13×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the spacecraft records, convert and write FITS. 36 paired rounds. Astropy repeat interval [0.989, 1.003].</p><p>from examples.fermi_earth import track</p><p>Use outputs = iter(["original.fits", "fast.fits"]) with new paths.</p><pre><code>original = track(paths, next(outputs))
+with rastropy.accelerate_geodetic():
+    accelerated = track(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.128× · 95% interval [1.123, 1.131] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS → FITS</b><small class="scope">accelerate_geodetic()</small><small>LAT weeks 500–503 · 2,042,312 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:94.83599%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>873.376 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>828.275 ms</span>
+</span>
+<span class="gain"><strong data-saved="4.8%">1.05×</strong><small><span data-saved="3.7% to 6.5%">1.04–1.07×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the spacecraft records, convert and write FITS. 24 paired rounds. Astropy repeat interval [0.991, 1.011].</p><p>from examples.fermi_earth import track</p><p>Use outputs = iter(["original.fits", "fast.fits"]) with new paths.</p><pre><code>original = track(paths, next(outputs))
+with rastropy.accelerate_geodetic():
+    accelerated = track(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.050× · 95% interval [1.038, 1.069] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS → FITS</b><small class="scope">accelerate_geodetic()</small><small>LAT weeks 500–507 · 4,076,144 positions</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:94.29276%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,429.095 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,347.533 ms</span>
+</span>
+<span class="gain"><strong data-saved="5.6%">1.06×</strong><small><span data-saved="4.4% to 6.3%">1.05–1.07×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the spacecraft records, convert and write FITS. 24 paired rounds. Astropy repeat interval [0.996, 1.008].</p><p>from examples.fermi_earth import track</p><p>Use outputs = iter(["original.fits", "fast.fits"]) with new paths.</p><pre><code>original = track(paths, next(outputs))
+with rastropy.accelerate_geodetic():
+    accelerated = track(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.059× · 95% interval [1.046, 1.067] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

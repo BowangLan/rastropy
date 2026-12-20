@@ -33,6 +33,8 @@ from docs.benchmarks.development361 import charts as angle_charts
 from docs.benchmarks.development361.analysis import for_chart as angle_pair
 from docs.benchmarks.development362 import charts as stack_charts
 from docs.benchmarks.development362.analysis import for_chart as stack_pair
+from docs.benchmarks.development363 import charts as earth_charts
+from docs.benchmarks.development363.analysis import for_chart as earth_pair
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -297,6 +299,34 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def earth_rows(groups, method):
+    for tier, group in groups.items():
+        for clock, row in group.items():
+            if (clock == "job") == method:
+                continue
+            m = earth_pair(row)
+            m.update(call=row["call"], scope="accelerate_geodetic", microseconds=True)
+            _, low, high = row["control"]
+            name = row["name"]
+            detail = f"{row['sample']} · {row['detail']}"
+            if clock in ("call", "vector"):
+                name = "EarthLocation.from_geodetic"
+                if tier == "sites":
+                    detail = f"Observatories · {row['name']}"
+            extra = (
+                f"<p>{row['info']} {row['rounds']} paired rounds. "
+                f"Astropy repeat interval [{low:.3f}, {high:.3f}].</p>"
+                f"<p>{row['imports']}</p>"
+            )
+            if clock == "job":
+                ext = "ecsv" if tier == "sites" else "fits"
+                m["call"] = row["call"].replace("destination", "next(outputs)")
+                extra += (
+                    f'<p>Use outputs = iter(["original.{ext}", "fast.{ext}"]) with new paths.</p>'
+                )
+            yield item(name, detail, m, extra, 363, method=True)
 
 
 def stack_rows(groups, method):
@@ -1350,6 +1380,7 @@ def render():
     pixel_groups = pixel_charts.data()
     angle_groups = angle_charts.data()
     stack_groups = stack_charts.data()
+    earth_groups = earth_charts.data()
     panels = [
         panel(
             "methods",
@@ -1358,6 +1389,7 @@ def render():
             [
                 *astropy_rows(True),
                 *stack_rows(stack_groups, True),
+                *earth_rows(earth_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1375,6 +1407,7 @@ def render():
             [
                 *astropy_rows(False),
                 *stack_rows(stack_groups, False),
+                *earth_rows(earth_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

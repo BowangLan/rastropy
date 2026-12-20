@@ -36,28 +36,22 @@ def test_quick_comparisons():
 
 
 def test_readme_inventory_matches_the_classification_of_each_entry():
-    home = (OUTPUT.parent.parent / "README.md").read_text()
-    inventory = (OUTPUT.parent / "api-inventory.md").read_text()
-    entries = re.findall(r"^\| (\d+) \| [^|]+ \| ([GPR]) \|", inventory, flags=re.M)
-    assert sorted(int(i) for i, _ in entries) == list(range(1, len(entries) + 1))
-    counts = Counter(kind for _, kind in entries)
-    assert f"Of the {len(entries)} entries in the [API inventory]" in home
-    assert f"{counts['G']} have\na guarded native path, {counts['P']} can use native work" in home
-    assert f"and {counts['R']} delegate entirely to Astropy" in home
-    assert f"{counts['G']} G rows, {counts['P']} P rows and {counts['R']} R rows" in inventory
+    from checks.workflow_notes import check_inventory
+
+    check_inventory()
 
 
 def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 320
-    assert page.count('<strong data-saved="') == 320 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 332
+    assert page.count('<strong data-saved="') == 332 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 53),
-        ("files", 28),
+        ("methods", 60),
+        ("files", 33),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -73,7 +67,14 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 220
+    assert len(examples) == 232
+    assert page.count(f"{REPORTS}/development363/REPORT.md") == 12
+    positions = [unescape(e) for e in examples if "accelerate_geodetic()" in e]
+    assert len(positions) == 12
+    assert sum(e.count("EarthLocation.from_geodetic(") == 2 for e in positions) == 6
+    assert sum(e.count("SiteRegistry.from_json(records)") == 2 for e in positions) == 1
+    assert sum(e.count("track(paths, next(outputs))") == 2 for e in positions) == 4
+    assert sum(e.count("positions(source, next(outputs))") == 2 for e in positions) == 1
     assert page.count(f"{REPORTS}/development362/REPORT.md") == 12
     stacked = [unescape(e) for e in examples if "accelerate_hstack()" in e]
     assert len(stacked) == 12
@@ -171,7 +172,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 320
+    assert len(reports) == 332
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

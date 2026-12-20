@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth-fixed positions · Astropy vs. Rastropy</title>
+<style>
+:root{color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#152637,#edf4fa));
+  --muted:var(--muted-foreground,light-dark(#506178,#becadb));
+  --stock:light-dark(#3f6294,#a1c5f9);--current:light-dark(#b91c46,#ff88a4);
+  --project:light-dark(#007267,#7edccd);--line:light-dark(#d7dfeb,#425166);
+  --surface:light-dark(#edf2f8,#233145);--active:light-dark(#dbe6f5,#33465d);
+  --track:light-dark(#e7edf6,#2a394d)
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--fg);font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:880px;padding:14px 16px}
+header,nav,.toolbar,.row-title,.toggles,.summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:680;letter-spacing:-.55px}
+h2{font-size:16px;font-weight:640;letter-spacing:-.18px}
+header span{display:block;letter-spacing:.08em;font-size:10px;font-weight:700;color:var(--muted)}
+nav{padding:3px;gap:1px;background:var(--surface);border-radius:8px}
+button{background:none;border:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 11px;border-radius:6px;font-weight:600}
+button:hover{color:var(--fg)}
+button[aria-pressed=true]{background:var(--active);color:var(--fg)}
+#about{font-size:13px;margin:9px 0;color:var(--muted)}
+.toolbar{font-size:12px;color:var(--muted);padding:0 0 9px}
+.toggles{gap:6px 12px}label{display:flex;align-items:center;gap:4px;font-weight:560;color:var(--fg)}
+input{margin:0;accent-color:var(--project)}
+button,input,label,summary{cursor:pointer}
+#hint{color:var(--project);font-size:12px;padding:0 0 8px}
+article,footer{border-top:1px solid var(--line);padding:10px 0}
+.row-title{margin-bottom:5px;align-items:baseline;gap:4px 12px}
+h2 small{margin-left:7px;font-weight:470;letter-spacing:0}
+.summary{justify-content:flex-end;gap:6px}
+strong{letter-spacing:-.4px;font-weight:680;font-size:19px;line-height:1}
+small,footer,summary,details p{font-size:12px;color:var(--muted)}
+.stock{color:var(--stock)}.current{color:var(--current)}.project{color:var(--project)}.repeat{color:var(--muted)}
+.bar{margin-top:3px;display:grid;align-items:center;gap:10px;grid-template-columns:100px minmax(0,1fr) 102px;font-size:13px;font-weight:590;white-space:nowrap}
+.bar span:last-child{text-align:right}
+.track{height:11px;background:var(--track);border-radius:3px}
+.fill{position:relative;height:100%;border-radius:3px;background:currentColor}
+.mark:after{content:"";position:absolute;right:-3px;top:2px;width:7px;height:7px;background:currentColor;border-radius:50%}
+details{margin-top:6px}summary{width:fit-content;font-weight:560;overflow-wrap:anywhere}
+details p{margin:6px 0}
+pre{font:12px/1.5 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);padding:9px 12px;border-radius:7px;margin:6px 0}
+a{color:var(--stock)}
+@media(max-width:695px){
+  main{padding:10px}header div,nav{width:100%}nav button{flex:1;padding:5px 2px;font-size:12px;white-space:nowrap}
+  h1{font-size:17px}h2{font-size:14px}h2 small,.summary small{display:block;margin:0}
+  strong{font-size:17px}.row-title{align-items:flex-start;flex-wrap:nowrap}
+  .summary{display:block;text-align:right}
+  small{font-size:11px}
+  .bar{grid-template-columns:80px minmax(0,1fr) 81px;font-size:12px;gap:6px}
+  .toolbar{font-size:11px}#about{font-size:12px}.toggles{width:100%;justify-content:flex-start}
+}
+[hidden]{display:none!important}
+@media(max-width:360px){nav button{font-size:11px}}
+nav{gap:3px}nav button{padding:6px 9px}
+header span{margin-bottom:2px}
+#hint{font-size:13px;max-width:70ch}
+.bar span:first-child{overflow:visible}
+.row-title h2{overflow-wrap:anywhere;min-width:0}
+.bar+.bar{margin-top:5px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--project);outline-offset:2px}
+@media(max-width:695px){nav button{padding:7px 3px}.summary{min-width:89px}}
+@media(max-width:395px){h1{font-size:16px}h2{font-size:13px}nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>ASTROPY VS. RASTROPY</span><h1>EarthLocation.from_geodetic</h1></div>
+<nav aria-label="Choose a comparison">
+<button data-key="overview" aria-pressed="true">Overview</button>
+<button data-key="sites" aria-pressed="false">Sites</button>
+<button data-key="track" aria-pressed="false">Fermi LAT</button>
+<button data-key="batch" aria-pressed="false">Batching</button>
+</nav></header>
+<p id="about"></p>
+<div class="toolbar">
+<span>Median time · shorter is faster</span>
+<div class="toggles">
+<label id="toggle-job" hidden><input type="checkbox" id="job">Full FITS job</label>
+<label><input type="checkbox" id="repeat">Show Astropy repeat</label>
+</div></div>
+<p id="hint" hidden>Both bars use original Astropy. Batching computes the same positions without building the site registry or retaining its names and aliases.</p>
+<section aria-label="Timing comparisons" aria-live="polite"></section>
+<footer>
+One logical CPU with warm files. Compare bars within a row. Speedups are medians of paired ratios.
+“Unclear” means the measured change missed the predeclared threshold. A noisy repeat withholds the speedup.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development363/REPORT.md" target="_blank" rel="noopener">Measurements</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/scripts.md#observatory-and-spacecraft-positions" target="_blank" rel="noopener">Run the scripts</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "sites": {
+    "job": {
+      "times": {
+        "stock": 25.9069165,
+        "repeat": 25.8717705,
+        "current": 10.361779
+      },
+      "cpu": {
+        "stock": 25.9106475,
+        "repeat": 25.8755975,
+        "current": 10.366332
+      },
+      "cpu_ratio": [
+        2.496839944493159,
+        2.4773472491930004,
+        2.509354300454747
+      ],
+      "paired": [
+        2.497302871404362,
+        2.4779712726418395,
+        2.510551238805696
+      ],
+      "control": [
+        1.0016095025557927,
+        0.9960265051801187,
+        1.0050710050237466
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "sites",
+      "clock": "job",
+      "name": "JSON → ECSV",
+      "sample": "Observatories",
+      "detail": "113 positions",
+      "call": "positions(source, destination)",
+      "info": "Read the JSON registry and write ECSV with site names.",
+      "imports": "from examples.observatory_sites import positions",
+      "rounds": 48,
+      "batch": null
+    },
+    "registry": {
+      "times": {
+        "stock": 20.8144915,
+        "repeat": 20.7553475,
+        "current": 5.4243835
+      },
+      "cpu": {
+        "stock": 20.8162665,
+        "repeat": 20.759591,
+        "current": 5.4285435
+      },
+      "cpu_ratio": [
+        3.831496244382623,
+        3.8030946190508175,
+        3.853088655567235
+      ],
+      "paired": [
+        3.8337466896648578,
+        3.8065819065154765,
+        3.857470982196882
+      ],
+      "control": [
+        1.0013796543207234,
+        0.9971107492682088,
+        1.004971512921828
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "sites",
+      "clock": "registry",
+      "name": "SiteRegistry.from_json",
+      "sample": "Observatories",
+      "detail": "113 positions",
+      "call": "SiteRegistry.from_json(records)",
+      "info": "Build the registry with 407 names and 324 keys.",
+      "imports": "from astropy.coordinates.sites import SiteRegistry",
+      "rounds": 48,
+      "batch": null
+    },
+    "call": {
+      "times": {
+        "stock": 17.7367765,
+        "repeat": 17.7089185,
+        "current": 2.2686535
+      },
+      "cpu": {
+        "stock": 17.732892,
+        "repeat": 17.701298,
+        "current": 2.2706485
+      },
+      "cpu_ratio": [
+        7.792569498185264,
+        7.754086105676871,
+        7.849418949642303
+      ],
+      "paired": [
+        7.805184643850786,
+        7.761842129058068,
+        7.854487980886874
+      ],
+      "control": [
+        1.0019265404186701,
+        0.9977891808861392,
+        1.0090569256844384
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "sites",
+      "clock": "call",
+      "name": "113 scalar calls",
+      "sample": "Observatories",
+      "detail": "113 positions",
+      "call": "[EarthLocation.from_geodetic(*p) for p in points]",
+      "info": "Convert all 113 points individually using prepared quantities.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 48,
+      "batch": null
+    },
+    "vector": {
+      "times": {
+        "stock": 0.17755,
+        "repeat": 0.178243,
+        "current": 0.02315054838709677
+      },
+      "cpu": {
+        "stock": 0.17769027419354835,
+        "repeat": 0.1783851612903226,
+        "current": 0.023179725806451612
+      },
+      "cpu_ratio": [
+        7.679716492934405,
+        7.591067670990534,
+        7.724089054878178
+      ],
+      "paired": [
+        7.685077859295172,
+        7.595871589915116,
+        7.73080813005865
+      ],
+      "control": [
+        0.9985384798391136,
+        0.9883447436587848,
+        1.0033213135293593
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "sites",
+      "clock": "vector",
+      "name": "One vector call",
+      "sample": "Observatories",
+      "detail": "113 positions",
+      "call": "EarthLocation.from_geodetic(lon, lat, height)",
+      "info": "Convert 113 positions in a single call with three prepared quantities.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 48,
+      "batch": {
+        "paired": [
+          99.92104700799194,
+          99.4006513879303,
+          100.22450838044006
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    }
+  },
+  "standard": {
+    "job": {
+      "times": {
+        "stock": 10.282768,
+        "repeat": 10.3033455,
+        "current": 9.987474
+      },
+      "cpu": {
+        "stock": 10.286811,
+        "repeat": 10.3071965,
+        "current": 9.9916425
+      },
+      "cpu_ratio": [
+        1.029690498855191,
+        1.025821738443923,
+        1.039915665663337
+      ],
+      "paired": [
+        1.0294354828869974,
+        1.0257098213939777,
+        1.0398510589879846
+      ],
+      "control": [
+        0.9988811046099657,
+        0.991228707851463,
+        1.0086341307609377
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "task": "standard",
+      "clock": "job",
+      "name": "FITS → FITS",
+      "sample": "LAT week 510",
+      "detail": "17,061 positions",
+      "call": "track(paths, destination)",
+      "info": "Read the spacecraft records, convert and write FITS.",
+      "imports": "from examples.fermi_earth import track",
+      "rounds": 48,
+      "batch": null
+    },
+    "call": {
+      "times": {
+        "stock": 0.847802,
+        "repeat": 0.850461,
+        "current": 0.4821415
+      },
+      "cpu": {
+        "stock": 0.851759,
+        "repeat": 0.8541875,
+        "current": 0.4852735
+      },
+      "cpu_ratio": [
+        1.752162393013688,
+        1.7282555332400138,
+        1.8007729083995738
+      ],
+      "paired": [
+        1.7562662826880273,
+        1.73389597989847,
+        1.8039718396900029
+      ],
+      "control": [
+        0.9962601147137184,
+        0.9880301459512072,
+        1.015639021858925
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "standard",
+      "clock": "call",
+      "name": "from_geodetic",
+      "sample": "LAT week 510",
+      "detail": "17,061 positions",
+      "call": "EarthLocation.from_geodetic(lon, lat, height, ellipsoid=\"WGS84\")",
+      "info": "Convert the entire track to Earth-fixed x, y and z in metres.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 48,
+      "batch": null
+    }
+  },
+  "medium": {
+    "job": {
+      "times": {
+        "stock": 246.6158455,
+        "repeat": 247.1503725,
+        "current": 218.6234445
+      },
+      "cpu": {
+        "stock": 246.58915,
+        "repeat": 247.126948,
+        "current": 218.6041785
+      },
+      "cpu_ratio": [
+        1.1279838823378392,
+        1.1226192936214825,
+        1.1318468341153696
+      ],
+      "paired": [
+        1.1279059789760377,
+        1.1225691902194426,
+        1.1314440754787953
+      ],
+      "control": [
+        0.9982923023731991,
+        0.9890354168877155,
+        1.003320417357696
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "medium",
+      "clock": "job",
+      "name": "FITS → FITS",
+      "sample": "LAT week 500",
+      "detail": "509,780 positions",
+      "call": "track(paths, destination)",
+      "info": "Read the spacecraft records, convert and write FITS.",
+      "imports": "from examples.fermi_earth import track",
+      "rounds": 36,
+      "batch": null
+    },
+    "call": {
+      "times": {
+        "stock": 33.20166,
+        "repeat": 32.4729635,
+        "current": 17.584064
+      },
+      "cpu": {
+        "stock": 33.2072905,
+        "repeat": 32.4713575,
+        "current": 17.5749215
+      },
+      "cpu_ratio": [
+        1.8856581701944664,
+        1.8773644896302268,
+        1.8934497021507
+      ],
+      "paired": [
+        1.8839600264395524,
+        1.874918052420697,
+        1.8923084157446821
+      ],
+      "control": [
+        1.0230241191139884,
+        1.018732925423437,
+        1.0273948215945972
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "medium",
+      "clock": "call",
+      "name": "from_geodetic",
+      "sample": "LAT week 500",
+      "detail": "509,780 positions",
+      "call": "EarthLocation.from_geodetic(lon, lat, height, ellipsoid=\"WGS84\")",
+      "info": "Convert the entire track to Earth-fixed x, y and z in metres.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 36,
+      "batch": null
+    }
+  },
+  "large": {
+    "job": {
+      "times": {
+        "stock": 873.376477,
+        "repeat": 876.2667155,
+        "current": 828.2752205
+      },
+      "cpu": {
+        "stock": 873.342939,
+        "repeat": 876.2594615,
+        "current": 827.533664
+      },
+      "cpu_ratio": [
+        1.0507337208104937,
+        1.0382693934689755,
+        1.0689888228442854
+      ],
+      "paired": [
+        1.0503737071867731,
+        1.0382500280850402,
+        1.0690180917067584
+      ],
+      "control": [
+        0.997832902880689,
+        0.9912591613249628,
+        1.0113071705379328
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "large",
+      "clock": "job",
+      "name": "FITS → FITS",
+      "sample": "LAT weeks 500–503",
+      "detail": "2,042,312 positions",
+      "call": "track(paths, destination)",
+      "info": "Read the spacecraft records, convert and write FITS.",
+      "imports": "from examples.fermi_earth import track",
+      "rounds": 24,
+      "batch": null
+    },
+    "call": {
+      "times": {
+        "stock": 97.7001605,
+        "repeat": 97.454989,
+        "current": 51.8097495
+      },
+      "cpu": {
+        "stock": 97.6969945,
+        "repeat": 97.4514965,
+        "current": 51.8182165
+      },
+      "cpu_ratio": [
+        1.8881284710656876,
+        1.874906110268053,
+        1.9001752236878588
+      ],
+      "paired": [
+        1.8881117734313755,
+        1.8749268393851575,
+        1.900299040177868
+      ],
+      "control": [
+        1.0037870177418426,
+        0.9990593393700994,
+        1.0088414828641656
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "large",
+      "clock": "call",
+      "name": "from_geodetic",
+      "sample": "LAT weeks 500–503",
+      "detail": "2,042,312 positions",
+      "call": "EarthLocation.from_geodetic(lon, lat, height, ellipsoid=\"WGS84\")",
+      "info": "Convert the entire track to Earth-fixed x, y and z in metres.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 24,
+      "batch": null
+    }
+  },
+  "super": {
+    "job": {
+      "times": {
+        "stock": 1429.095134,
+        "repeat": 1420.399451,
+        "current": 1347.5331935
+      },
+      "cpu": {
+        "stock": 1428.9549425,
+        "repeat": 1420.2601415,
+        "current": 1347.048829
+      },
+      "cpu_ratio": [
+        1.0590765234440216,
+        1.0479295141798504,
+        1.0678945672290416
+      ],
+      "paired": [
+        1.0589911864522712,
+        1.0463835804212034,
+        1.0672304527815437
+      ],
+      "control": [
+        1.0041427449112041,
+        0.9963444991463023,
+        1.0083762788007005
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "clock": "job",
+      "name": "FITS → FITS",
+      "sample": "LAT weeks 500–507",
+      "detail": "4,076,144 positions",
+      "call": "track(paths, destination)",
+      "info": "Read the spacecraft records, convert and write FITS.",
+      "imports": "from examples.fermi_earth import track",
+      "rounds": 24,
+      "batch": null
+    },
+    "call": {
+      "times": {
+        "stock": 153.774988,
+        "repeat": 153.527203,
+        "current": 80.9021175
+      },
+      "cpu": {
+        "stock": 153.773511,
+        "repeat": 153.514136,
+        "current": 80.9074665
+      },
+      "cpu_ratio": [
+        1.8995343173614252,
+        1.8947258236612852,
+        1.907596046977762
+      ],
+      "paired": [
+        1.8996966983646644,
+        1.894768796933287,
+        1.9076458214838077
+      ],
+      "control": [
+        1.0025187950977201,
+        0.99921763398113,
+        1.004241511372183
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "clock": "call",
+      "name": "from_geodetic",
+      "sample": "LAT weeks 500–507",
+      "detail": "4,076,144 positions",
+      "call": "EarthLocation.from_geodetic(lon, lat, height, ellipsoid=\"WGS84\")",
+      "info": "Convert the entire track to Earth-fixed x, y and z in metres.",
+      "imports": "from astropy.coordinates import EarthLocation",
+      "rounds": 24,
+      "batch": null
+    }
+  }
+}
+</script>
+<script>
+const one = key => document.querySelector(key)
+const groups = JSON.parse(one("#timings").textContent)
+const buttons = Array.from(document.querySelectorAll("button"))
+const time = (n,max) => max>=1000 ? (n/1000).toFixed(3)+" s" :
+  max<1 ? (n*1000).toFixed(2)+" µs" : n.toFixed(3)+" ms"
+const bounds = ([_,lo,hi]) => lo.toFixed(3)+"–"+hi.toFixed(3)+"×"
+let active = "overview"
+
+function code(row,batch) {
+  const sites = row.task==="sites"
+  const prefix = row.imports+"\n"
+  if(batch) return prefix+"\n# Use the same input coordinates for each method.\n"+
+    "separate = "+groups.sites.call.call+"\ntogether = "+groups.sites.vector.call
+  const ext = sites ? "ecsv" : "fits"
+  const call = id => row.call.replace("destination",'"'+id+'.'+ext+'"')
+  return `import rastropy\n${prefix}\n# Original Astropy\noriginal = ${call("original")}\n\n# Rastropy, same call and inputs\nwith rastropy.accelerate_geodetic():\n    fast = ${call("fast")}`
+}
+
+function rows() {
+  const s = groups.sites
+  const large = groups.super
+  if (active==="overview") return [s.call, s.job, large.call, large.job]
+  if (active==="sites") return [s.call, s.registry, s.job, s.vector]
+  if (active==="batch") return [s.vector]
+  const key = one("#job").checked ? "job" : "call"
+  return ["standard","medium","large","super"].map(id=>groups[id][key])
+}
+
+function display(){
+  const output = one("section")
+  const batch = active==="batch"
+  const job = one("#job").checked
+  one(".toggles").hidden = batch
+  one("#hint").hidden = !batch
+  one("#toggle-job").hidden = active!=="track"
+  one("#about").textContent = {
+    overview:"113 observatories and eight weeks of Fermi spacecraft data. Compare the conversion with the complete file job.",
+    sites:"All 113 sites. Astropy still assigns names and aliases. The last row shows a single call for the positions alone.",
+    track:job?"Read every interval, convert the coordinates and write a new FITS file.":"Convert a whole spacecraft track in one call. Turn on the full FITS job to include reading and writing.",
+    batch:"How much does it help to pass 113 observatory positions to Astropy in a single call?"
+  }[active]
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.key===active)))
+  output.replaceChildren()
+  for(const row of rows()){
+    const score = batch ? row.batch : row
+    const kind = batch ? "project" : "current"
+    const labels = batch ? {stock:"113 calls",project:"One call"} :
+      {stock:"Astropy",current:"Rastropy",repeat:"Repeat"}
+    const times = batch ? {stock:groups.sites.call.times.stock, project:row.times.stock} : row.times
+    const arms = ["stock",kind]
+    if(!batch && one("#repeat").checked) arms.push("repeat")
+    const longest = Math.max(...arms.map(k=>times[k]))
+    const article = document.createElement("article")
+    const tag = score.stable ? score.paired[0].toFixed(2)+"×" : "Withheld"
+    const saving = score.decision==="Faster" ? (100*(1-1/score.paired[0])).toFixed(1)+"% less time" :
+      {Slower:"Slower",Unstable:"Noisy repeat",Inconclusive:"Unclear"}[score.decision]
+    const label = batch ? "Astropy alone" : active==="track" ? row.detail : row.name
+    const note = active==="track" ? row.sample :
+      active==="overview" && row.task==="sites" ? "113 observatories" :
+      active==="sites" && row.clock==="registry" ? "407 names" : row.detail
+    article.innerHTML=`<div class="row-title"><h2>${label}<small>${note}</small></h2><div class="summary"><strong class="${kind}">${tag}</strong><small>${saving}</small></div></div>`
+    for (const k of arms) {
+      const bar = document.createElement("div")
+      bar.className = "bar "+k
+      const stamp = time(times[k],longest)
+      const pct = 100*times[k]/longest
+      bar.setAttribute("aria-label",labels[k]+" "+stamp)
+      bar.innerHTML=`<span>${labels[k]}</span><div class="track"><div class="fill${pct<2?" mark":""}" style="width:${pct}%"></div></div><span>${stamp}</span>`
+      article.append(bar)
+    }
+    const details = document.createElement("details")
+    const interval = score.stable ? "95% speedup interval "+bounds(score.paired) :
+      "Speedup withheld because the two Astropy processes disagreed"
+    const control = batch ? "Repeat intervals for the individual and vector calls "+bounds(groups.sites.call.control)+" and "+bounds(row.control) : "Astropy repeat interval "+bounds(row.control)
+    const about = batch ? "Both measurements start with prepared quantities." : row.info
+    details.innerHTML = `<summary>Code and measurements · ${row.rounds} rounds</summary><p>${about} ${interval}. ${control}.</p>`
+    const pre = document.createElement("pre")
+    pre.textContent = code(row,batch)
+    details.append(pre)
+    article.append(details)
+    output.append(article)
+  }
+}
+buttons.forEach(b=>b.addEventListener("click",()=>{active=b.dataset.key;display()}))
+for(const id of ["#job","#repeat"]) one(id).addEventListener("change",display)
+display()
+</script>
+</body>
+</html>

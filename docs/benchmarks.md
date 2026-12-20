@@ -72,6 +72,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
+| `EarthLocation.from_geodetic(lon, lat, height)` | [`accelerate_geodetic()`](benchmarks/development363/README.md) | Convert east longitude, geodetic latitude and height to Earth-fixed Cartesian coordinates |
 | `hstack(tables, join_type="exact")` | [`accelerate_hstack()`](benchmarks/development362/README.md) | Resolve shared column names and copy fields from row-matched tables |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](benchmarks/development361/README.md) | Collect two Python lists of decimal coordinates for Astropy |
 | `grouped.groups.aggregate(np.nanmin)` or `np.nanmax` | [`accelerate_tables(aggregate=True)`](benchmarks/development329/README.md) | Select the brightest or faintest magnitude per source, skipping rejected visits |
