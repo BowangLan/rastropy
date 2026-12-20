@@ -2,8 +2,10 @@
 
 Use one context around a batch. Include opening, accessing data and
 closing the files, since HDUs may defer parsing and pixel conversion.
-Public functions and classes keep their original identities. This feature
-requires Astropy. Importing Rastropy alone leaves the reader unchanged.
+The general `accelerate_fits()` scope keeps the reader classes and public
+entry points. The separate `getval` and `getheader` scopes below replace
+module functions for the duration of the block. Importing Rastropy alone
+leaves the reader unchanged.
 
 ```python
 from io import BytesIO
@@ -103,6 +105,11 @@ at most 16 blocks. Named or later extensions, checksums, scaled storage,
 compressed files, unusual layouts and user-provided streams use Astropy.
 A separately imported alias keeps its binding. The scope also applies
 to calls that go through `astropy.io.fits.convenience.getheader`.
+
+[Compare `getheader`, `fits.open` and the two Rust paths](benchmarks/development370/README.md)
+or [reproduce the Hubble exposure list](scripts.md#read-an-exposure-list-from-fits-headers).
+Use this scope separately from `accelerate_fits()`, which changes the
+card parser and therefore disables the direct reader.
 
 See the [Hubble and catalog examples](../examples/fits_exposure_inventory.py)
 and [assumptions, tests and proof limits](benchmarks/development370/PROOF.md).

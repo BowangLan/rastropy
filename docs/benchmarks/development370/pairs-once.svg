@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="732" viewBox="0 0 900 732" font-family="Arial, sans-serif" role="img">
+<title>Header pairs · speed relative to Astropy fits.open</title>
+<desc>Elapsed time for a complete task. Shorter bars are faster. Compare within each task. Ratios are paired medians.</desc>
+<style>
+text{fill:#152d45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#4b6177}.rule{stroke:#d4deea}.track{fill:#e8edf4}
+.stock{fill:#3c5d8d}.once{fill:#076d65}.current{fill:#b21748}.prior{fill:#69409e}
+@media(prefers-color-scheme:dark){
+text{fill:#edf5ff}.bg{fill:#161e2b}.sub{fill:#c3d2e2}.rule{stroke:#3c5169}.track{fill:#2b3d53}
+.stock{fill:#9dbef0}.once{fill:#79d7c5}.current{fill:#ff91ae}.prior{fill:#d6afff}}
+</style>
+<rect class="bg" x="0" y="0" width="900" height="732" rx="12"/>
+<text x="22" y="27" font-size="22" class="" text-anchor="start" font-weight="700">Header pairs</text>
+<text x="878" y="27" font-size="18" class="sub" text-anchor="end" font-weight="700">vs. fits.open</text>
+<text x="22" y="51" font-size="16" class="sub" text-anchor="start" font-weight="400">Median time per task · shorter is faster · Astropy 7.2.4 and Rastropy 0.13.0 · 48 paired rounds</text>
+<g id="jwst">
+<path class="rule" d="M 22 73 H 878"/>
+<text x="22" y="98" font-size="19" class="" text-anchor="start" font-weight="700">JWST · NIRSpec exposures</text>
+<text x="878" y="98" font-size="16" class="sub" text-anchor="end" font-weight="400">30 headers</text>
+<text x="22" y="135" font-size="16" class="once" text-anchor="start" font-weight="700">Astropy · open</text>
+<path class="track" d="M 216 124 h 399 v 12 h -399 Z"/>
+<rect class="once" x="216" y="124" height="12" width="349.660772" rx="2"/>
+<text x="727" y="135" font-size="16" class="once" text-anchor="end" font-weight="700">20.04 ms</text>
+<text x="878" y="135" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="165" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · scan</text>
+<path class="track" d="M 216 154 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="154" height="12" width="399.000000" rx="2"/>
+<text x="727" y="165" font-size="16" class="prior" text-anchor="end" font-weight="700">22.86 ms</text>
+<text x="878" y="165" font-size="17" class="prior" text-anchor="end" font-weight="700">0.88×</text>
+<text x="22" y="195" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · direct</text>
+<path class="track" d="M 216 184 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="184" height="12" width="94.765592" rx="2"/>
+<text x="727" y="195" font-size="16" class="current" text-anchor="end" font-weight="700">5.430 ms</text>
+<text x="878" y="195" font-size="17" class="current" text-anchor="end" font-weight="700">3.70×</text>
+</g>
+<g id="hst">
+<path class="rule" d="M 22 225 H 878"/>
+<text x="22" y="250" font-size="19" class="" text-anchor="start" font-weight="700">Hubble · COS exposures</text>
+<text x="878" y="250" font-size="16" class="sub" text-anchor="end" font-weight="400">16 headers</text>
+<text x="22" y="287" font-size="16" class="once" text-anchor="start" font-weight="700">Astropy · open</text>
+<path class="track" d="M 216 276 h 399 v 12 h -399 Z"/>
+<rect class="once" x="216" y="276" height="12" width="368.491626" rx="2"/>
+<text x="727" y="287" font-size="16" class="once" text-anchor="end" font-weight="700">14.24 ms</text>
+<text x="878" y="287" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="317" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · scan</text>
+<path class="track" d="M 216 306 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="306" height="12" width="399.000000" rx="2"/>
+<text x="727" y="317" font-size="16" class="prior" text-anchor="end" font-weight="700">15.42 ms</text>
+<text x="878" y="317" font-size="17" class="prior" text-anchor="end" font-weight="700">0.92×</text>
+<text x="22" y="347" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · direct</text>
+<path class="track" d="M 216 336 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="336" height="12" width="125.453221" rx="2"/>
+<text x="727" y="347" font-size="16" class="current" text-anchor="end" font-weight="700">4.847 ms</text>
+<text x="878" y="347" font-size="17" class="current" text-anchor="end" font-weight="700">2.94×</text>
+</g>
+<g id="legacy">
+<path class="rule" d="M 22 377 H 878"/>
+<text x="22" y="402" font-size="19" class="" text-anchor="start" font-weight="700">Legacy Survey · DR9</text>
+<text x="878" y="402" font-size="16" class="sub" text-anchor="end" font-weight="400">4 headers</text>
+<text x="22" y="439" font-size="16" class="once" text-anchor="start" font-weight="700">Astropy · open</text>
+<path class="track" d="M 216 428 h 399 v 12 h -399 Z"/>
+<rect class="once" x="216" y="428" height="12" width="321.064530" rx="2"/>
+<text x="727" y="439" font-size="16" class="once" text-anchor="end" font-weight="700">2.532 ms</text>
+<text x="878" y="439" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="469" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · scan</text>
+<path class="track" d="M 216 458 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="458" height="12" width="399.000000" rx="2"/>
+<text x="727" y="469" font-size="16" class="prior" text-anchor="end" font-weight="700">3.146 ms</text>
+<text x="878" y="469" font-size="17" class="prior" text-anchor="end" font-weight="700">0.81×</text>
+<text x="22" y="499" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · direct</text>
+<path class="track" d="M 216 488 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="488" height="12" width="126.818488" rx="2"/>
+<text x="727" y="499" font-size="16" class="current" text-anchor="end" font-weight="700">1.000 ms</text>
+<text x="878" y="499" font-size="17" class="current" text-anchor="end" font-weight="700">2.54×</text>
+</g>
+<g id="sdss">
+<path class="rule" d="M 22 529 H 878"/>
+<text x="22" y="554" font-size="19" class="" text-anchor="start" font-weight="700">SDSS · DR16 quasars</text>
+<text x="878" y="554" font-size="16" class="sub" text-anchor="end" font-weight="400">4 headers</text>
+<text x="22" y="591" font-size="16" class="once" text-anchor="start" font-weight="700">Astropy · open</text>
+<path class="track" d="M 216 580 h 399 v 12 h -399 Z"/>
+<rect class="once" x="216" y="580" height="12" width="391.242717" rx="2"/>
+<text x="727" y="591" font-size="16" class="once" text-anchor="end" font-weight="700">2.716 ms</text>
+<text x="878" y="591" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="621" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · scan</text>
+<path class="track" d="M 216 610 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="610" height="12" width="399.000000" rx="2"/>
+<text x="727" y="621" font-size="16" class="prior" text-anchor="end" font-weight="700">2.770 ms</text>
+<text x="878" y="621" font-size="17" class="prior" text-anchor="end" font-weight="700">0.98×</text>
+<text x="22" y="651" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · direct</text>
+<path class="track" d="M 216 640 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="640" height="12" width="123.130788" rx="2"/>
+<text x="727" y="651" font-size="16" class="current" text-anchor="end" font-weight="700">0.855 ms</text>
+<text x="878" y="651" font-size="17" class="current" text-anchor="end" font-weight="700">3.18×</text>
+</g>
+<path class="rule" d="M 22 681 H 878"/>
+<text x="22" y="708" font-size="15" class="sub" text-anchor="start" font-weight="400">Compare within a task. A dash means noisy repeats. No image data are loaded.</text>
+</svg>

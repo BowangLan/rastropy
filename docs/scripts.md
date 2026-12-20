@@ -169,6 +169,38 @@ The original Astropy calls stay in the script. See the [measurements](benchmarks
 for timings and the [domain](benchmarks/development357/PROOF.md) for what
 the edit scope can accelerate.
 
+## Read an exposure list from FITS headers
+
+The [example](../examples/fits_exposure_inventory.py) reads the two
+association tables from the [Hubble COS tutorial](https://spacetelescope.github.io/hst_notebooks/notebooks/COS/AsnFile/AsnFile.html).
+For every member exposure it looks up the association ID, exposure
+time in seconds, central wavelength and FP position. From the repository
+root, use curl and the [small download helper](benchmarks/development370/fetch_cos.py)
+to get just the 10 public files for this example (11.76 MB). The helper
+checks file sizes and SHA-256 before reusing an existing download.
+
+```bash
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+uv run --locked --no-sync python -m docs.benchmarks.development370.fetch_cos "$out"
+script=examples/fits_exposure_inventory.py
+uv run --locked --no-sync python "$script" cos "$out"/*_asn.fits > "$out/original"
+uv run --locked --no-sync python -m rastropy --scope fits-getheader --audit \
+  "$script" cos "$out"/*_asn.fits > "$out/accelerated"
+uv run --locked --no-sync python "$script" cos "$out"/*_asn.fits --open-once > "$out/once"
+cmp "$out/original" "$out/accelerated"
+cmp "$out/original" "$out/once"
+cat "$out/accelerated"
+```
+
+All three print the same eight lines. The first line is
+`LDIF01010 LDIF01TYQ 0.0 1280 1`. On the qualified stack the audit
+reports 24 primary and 8 binary-table header reads in Rust. The two
+`Table.read` calls stay with Astropy. Use `--scope fits-getheader` for
+the direct reader alone. The separate `--scope fits` replaces an internal
+parser, which makes the direct path ineligible. [Compare these approaches](benchmarks/development370/README.md)
+or read the [input and version limits](fits-images.md#reading-editable-headers).
+
 ## FITS cards and header copies
 
 This [small script](../examples/fits_metadata.py) needs no data downloads.

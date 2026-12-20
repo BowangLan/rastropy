@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[Hubble, JWST and survey headers](benchmarks/development370/README.md),
 [JWST keyword reads](benchmarks/development369/README.md),
 [stacking Legacy Surveys DR9 catalogs](benchmarks/development362/README.md),
 [ZTF cone searches and scalar angles](benchmarks/development361/README.md),
@@ -73,6 +74,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
+| `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](fits-images.md#reading-editable-headers) | Check file layout and return the requested cards for a fresh editable header. [Two Astropy and two Rastropy approaches](benchmarks/development370/README.md) |
 | `fits.getval(path, key)` | [`accelerate_fits_getval()`](fits-images.md#reading-one-keyword-from-each-exposure) | Check bytes in a bounded primary header and return simple strings. [Repeated lookups and one read per file](benchmarks/development369/README.md) |
 | `Table(records)`, `QTable(records)` | [`accelerate_table_records()`](table.md#copying-columns-from-structured-arrays) | Read several fields from each block of rows and give each column independent storage. [Copying and text conversion](benchmarks/development367/README.md) |
 | `hdus.close()` | [`accelerate_fits_close()`](fits-columns.md#keeping-columns-after-a-fits-file-closes) | Copy fixed fields into independent arrays when the record is released. [Four SDSS catalogs](benchmarks/development367/retained.svg) |

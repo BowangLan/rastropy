@@ -41,6 +41,7 @@ from docs.benchmarks.development365 import charts as motion_charts
 from docs.benchmarks.development366 import charts as cosmology_charts
 from docs.benchmarks.development367 import charts as record_charts
 from docs.benchmarks.development369 import analysis as keyword_stats
+from docs.benchmarks.development370 import analysis as metadata_stats
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -307,6 +308,52 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def metadata_rows(groups, method):
+    """Keep getheader code the same and also show the one-open alternative."""
+    for task, row in groups.items():
+        if method != (row["unit"] == "headers"):
+            continue
+        fn = {"cos": "cos_inventory", "schema": "catalog_schemas"}.get(task, "header_pairs")
+        setup = f"import rastropy\nfrom examples.fits_exposure_inventory import {fn}"
+        if method:
+            name = "fits.getheader(path) and fits.getheader(path, ext=1)"
+            detail = f"{row['title']} · {row['count']} headers"
+            note = "Each call returns a primary and a first-extension header per file."
+        elif task == "cos":
+            name = "Hubble COS · List exposures"
+            detail = "2 associations · 8 exposures · 32 header reads"
+            note = "Use the paths of both association tables with their raw exposures alongside."
+        else:
+            name = "Catalogs · Read column names and formats"
+            detail = "Legacy Survey + SDSS · 4 files · 409 columns"
+            note = "Both Astropy approaches open each catalog only once."
+        score = row["scores"]["stock-current"]
+        other = row["scores"]["once-current"]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_getheader",
+            call=f"{fn}(paths)",
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        alternative = f"{other['paired'][0]:.2f}×" if other["stable"] else "withheld"
+        extra = (
+            f"<p>{note} Rust reads the requested header blocks and returns fresh Astropy "
+            f"headers. Astropy fits.open once per file took {times['once']:.3f} ms. "
+            f"Speedup against that version · {alternative}. "
+            f"Accelerating only the card scan took {times['prior']:.3f} ms.</p>"
+            f"<pre>{escape(setup)}\n# Alternative with fits.open\n"
+            f"one_open = {fn}(paths, open_once=True)</pre>"
+        )
+        yield item(name, detail, m, extra, 370, method=True)
 
 
 def keyword_rows(groups, method):
@@ -1667,6 +1714,7 @@ def render():
     cosmology_groups = cosmology_charts.data()
     record_groups = record_charts.data()
     keyword_groups = keyword_stats.data()
+    metadata_groups = metadata_stats.data()
     panels = [
         panel(
             "methods",
@@ -1681,6 +1729,7 @@ def render():
                 *distance_rows(cosmology_groups, True),
                 *record_rows(record_groups, True),
                 *keyword_rows(keyword_groups, True),
+                *metadata_rows(metadata_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1704,6 +1753,7 @@ def render():
                 *distance_rows(cosmology_groups, False),
                 *record_rows(record_groups, False),
                 *keyword_rows(keyword_groups, False),
+                *metadata_rows(metadata_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

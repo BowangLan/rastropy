@@ -1632,6 +1632,102 @@ with rastropy.accelerate_fits_getval(assume_immutable=True):
 </details>
 <details>
 <summary>
+<span class="label"><b>fits.getheader(path) and fits.getheader(path, ext=1)</b><small class="scope">accelerate_fits_getheader()</small><small>JWST · NIRSpec exposures · 30 headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.15368%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>31.656 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.430 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.9%">5.85×</strong><small><span data-saved="82.8% to 83.0%">5.82–5.88×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each call returns a primary and a first-extension header per file. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 20.036 ms. Speedup against that version · 3.70×. Accelerating only the card scan took 22.863 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import header_pairs
+# Alternative with fits.open
+one_open = header_pairs(paths, open_once=True)</pre><pre><code>original = header_pairs(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = header_pairs(paths)</code></pre>
+<small>Paired speedup 5.853× · 95% interval [5.815, 5.883] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getheader(path) and fits.getheader(path, ext=1)</b><small class="scope">accelerate_fits_getheader()</small><small>Hubble · COS exposures · 16 headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:23.14881%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.937 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.847 ms</span>
+</span>
+<span class="gain"><strong data-saved="77.0%">4.34×</strong><small><span data-saved="76.9% to 77.0%">4.32–4.35×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each call returns a primary and a first-extension header per file. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 14.236 ms. Speedup against that version · 2.94×. Accelerating only the card scan took 15.415 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import header_pairs
+# Alternative with fits.open
+one_open = header_pairs(paths, open_once=True)</pre><pre><code>original = header_pairs(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = header_pairs(paths)</code></pre>
+<small>Paired speedup 4.343× · 95% interval [4.320, 4.354] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getheader(path) and fits.getheader(path, ext=1)</b><small class="scope">accelerate_fits_getheader()</small><small>Legacy Survey · DR9 · 4 headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:27.69702%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.610 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.000 ms</span>
+</span>
+<span class="gain"><strong data-saved="72.3%">3.61×</strong><small><span data-saved="72.1% to 72.4%">3.59–3.62×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each call returns a primary and a first-extension header per file. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 2.532 ms. Speedup against that version · 2.54×. Accelerating only the card scan took 3.146 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import header_pairs
+# Alternative with fits.open
+one_open = header_pairs(paths, open_once=True)</pre><pre><code>original = header_pairs(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = header_pairs(paths)</code></pre>
+<small>Paired speedup 3.613× · 95% interval [3.590, 3.621] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getheader(path) and fits.getheader(path, ext=1)</b><small class="scope">accelerate_fits_getheader()</small><small>SDSS · DR16 quasars · 4 headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.30282%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.250 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.855 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.8%">3.82×</strong><small><span data-saved="73.6% to 73.9%">3.78–3.84×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each call returns a primary and a first-extension header per file. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 2.716 ms. Speedup against that version · 3.18×. Accelerating only the card scan took 2.770 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import header_pairs
+# Alternative with fits.open
+one_open = header_pairs(paths, open_once=True)</pre><pre><code>original = header_pairs(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = header_pairs(paths)</code></pre>
+<small>Paired speedup 3.816× · 95% interval [3.782, 3.838] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -3437,6 +3533,54 @@ with rastropy.accelerate_fits_getval(assume_immutable=True):
     accelerated = groups(paths)</code></pre>
 <small>Paired speedup 128.205× · 95% interval [128.047, 128.502] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development369/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Hubble COS · List exposures</b><small class="scope">accelerate_fits_getheader()</small><small>2 associations · 8 exposures · 32 header reads</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:38.94875%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>39.249 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>15.287 ms</span>
+</span>
+<span class="gain"><strong data-saved="61.2%">2.58×</strong><small><span data-saved="61.1% to 61.3%">2.57–2.58×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the paths of both association tables with their raw exposures alongside. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 22.336 ms. Speedup against that version · 1.46×. Accelerating only the card scan took 30.231 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import cos_inventory
+# Alternative with fits.open
+one_open = cos_inventory(paths, open_once=True)</pre><pre><code>original = cos_inventory(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = cos_inventory(paths)</code></pre>
+<small>Paired speedup 2.576× · 95% interval [2.569, 2.581] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Catalogs · Read column names and formats</b><small class="scope">accelerate_fits_getheader()</small><small>Legacy Survey + SDSS · 4 files · 409 columns</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.38636%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.391 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.417 ms</span>
+</span>
+<span class="gain"><strong data-saved="27.6%">1.38×</strong><small><span data-saved="27.3% to 27.8%">1.38–1.39×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both Astropy approaches open each catalog only once. Rust reads the requested header blocks and returns fresh Astropy headers. Astropy fits.open once per file took 14.470 ms. Speedup against that version · 1.39×. Accelerating only the card scan took 13.343 ms.</p><pre>import rastropy
+from examples.fits_exposure_inventory import catalog_schemas
+# Alternative with fits.open
+one_open = catalog_schemas(paths, open_once=True)</pre><pre><code>original = catalog_schemas(paths)
+with rastropy.accelerate_fits_getheader():
+    accelerated = catalog_schemas(paths)</code></pre>
+<small>Paired speedup 1.382× · 95% interval [1.376, 1.385] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

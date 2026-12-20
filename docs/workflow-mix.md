@@ -16,6 +16,13 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [Hubble COS example](benchmarks/development370/README.md) uses
+`fits.getheader`, which appears in [42 notebooks](benchmarks/development368/REPORT.md).
+It follows the [STScI association tutorial](https://spacetelescope.github.io/hst_notebooks/notebooks/COS/AsnFile/AsnFile.html)
+through reading exposure diagnostics. The study also times editable
+headers and catalog metadata on other files. It leaves the project
+denominator unchanged.
+
 The [JWST fixed-slit example](benchmarks/development369/README.md) uses
 `fits.getval`, called directly in [35 notebooks](benchmarks/development368/REPORT.md).
 The [STScI tutorial](https://github.com/spacetelescope/jwst-pipeline-notebooks/blob/99971a993cd7a6585d616680f9602ef85c7fbaa7/notebooks/NIRSPEC/FSlit/JWPipeNB-NIRSpec-FS.ipynb)

@@ -90,7 +90,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
-| `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check the file layout and scan the requested cards](rust/src/fits_getheader.rs) for a fresh, editable Header |
+| `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `EarthLocation.from_geodetic(lon, lat, h)` | [`accelerate_geodetic()`](docs/coordinates.md#earth-fixed-positions) | [Convert geographic coordinates and heights to Earth-fixed x, y, z](rust/src/geodetic.rs) |
@@ -171,10 +171,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 403 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 409 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 303 examples,
+Expand a row for its timing interval and source report. In 309 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -374,7 +374,7 @@ Expand a topic for the code, input sizes and comparisons. The
 lists elapsed times and intervals for the overview charts.
 
 <details>
-<summary><strong>FITS input and output</strong> · JWST keywords, catalog reads, writes and Fermi event flags</summary>
+<summary><strong>FITS input and output</strong> · Hubble headers, JWST keywords, catalog reads, writes and Fermi event flags</summary>
 
 ### How fast is reading FITS keywords?
 
@@ -410,6 +410,37 @@ just one keyword per file was faster in the default mode.
 [Selection and grouping code](examples/jwst_exposure_groups.py) ·
 [Intervals and repeat checks](docs/benchmarks/development369/REPORT.md) ·
 [Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development369/compare.html)
+
+### How fast is reading editable FITS headers?
+
+The [Hubble COS example](examples/fits_exposure_inventory.py) reads two
+association tables and four headers per exposure. Astropy took **39.25 ms**.
+Rastropy took **15.29 ms** with the same calls, a **2.58×** speedup.
+If you already open each file once, the gain was **1.46×**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development370/overview-mobile.svg">
+  <img src="docs/benchmarks/development370/overview.svg" alt="Hubble exposure list with Astropy getheader, one open per file, Rastropy card scan and Rastropy direct reads. 39.25, 22.34, 30.23 and 15.29 ms. Reading 409 catalog column definitions took 14.39, 14.47, 13.34 and 10.42 ms.">
+</picture>
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.getheader(path, ext=1)
+with rt.accelerate_fits_getheader():
+    fast = fits.getheader(path, ext=1)
+assert fast.tostring() == original.tostring()
+```
+
+**Scan** uses Rust for the cards inside Astropy’s file reader.
+**Direct** reads the requested header blocks in Rust and returns
+fresh Astropy headers. The timings cover metadata on local files.
+
+[Compare four sets of headers](docs/benchmarks/development370/README.md#how-much-time-goes-into-creating-the-headers) ·
+[Run the Hubble example](docs/scripts.md#read-an-exposure-list-from-fits-headers) ·
+[Intervals and repeat checks](docs/benchmarks/development370/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development370/compare.html)
 
 ### How fast is importing every FITS column?
 
