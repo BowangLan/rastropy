@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 402 814" role="img" aria-labelledby="title desc" font-family="Arial,Helvetica,sans-serif">
+<title id="title">How long does screening take?</title><desc id="desc">16,000 curves, Astropy 15.74 s, Rastropy 133.7 ms. 117.88×. 200,000 curves, Astropy 3 min 56 s, Rastropy 1.79 s. 132.03×. 2,000,000 curves, Astropy 17 min 56 s, Rastropy 10.04 s. 107.35×.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#122942}.sub{fill:#4a6179}.stock{fill:#285797}.rust{fill:#b11e4a}
+.line{stroke:#d4dfeb}.stem{stroke:#839caf;stroke-width:3}
+.track{fill:#dfe8ed}.hit{fill:#087664}.point{stroke:#f7f9fc;stroke-width:1.7}
+@media(prefers-color-scheme:dark){
+.bg{fill:#112135}.ink{fill:#f4f8fc}.sub{fill:#bacddd}.stock{fill:#88c9ff}.rust{fill:#ff92af}
+.line{stroke:#304558}.stem{stroke:#8197ad}.track{fill:#2a4058}.hit{fill:#55dbc0}
+.point{stroke:#112135}}
+</style><rect class="bg" width="402" height="814" rx="14"/>
+<text x="19" y="39" class="ink" font-size="23" font-weight="700" text-anchor="start">How long does screening take?</text>
+<text x="19" y="66" class="sub" font-size="15" font-weight="400" text-anchor="start">8–22 visits per simulated source · One CPU</text>
+<circle cx="26" cy="92" r="6" class="rust"/>
+<text x="40" y="98" class="rust" font-size="17" font-weight="700" text-anchor="start">Rastropy</text>
+<circle cx="171" cy="92" r="6" class="stock"/>
+<text x="185" y="98" class="stock" font-size="17" font-weight="700" text-anchor="start">Astropy</text>
+<text x="19" y="125" class="sub" font-size="15" font-weight="400" text-anchor="start">Each step takes 10× longer</text>
+<text x="40.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">0.1 s</text>
+<text x="104.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">1 s</text>
+<text x="168.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">10 s</text>
+<text x="232.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">100 s</text>
+<text x="296.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">1k s</text>
+<text x="360.0" y="156" class="sub" font-size="14" font-weight="400" text-anchor="middle">10k s</text>
+<text x="19" y="189" class="ink" font-size="17" font-weight="700" text-anchor="start">16,000 sources</text>
+<text x="383" y="189" class="rust" font-size="18" font-weight="700" text-anchor="end">117.88×</text>
+<path class="line" d="M40 243 L360 243"/>
+<path class="line" d="M40.0 236 L40.0 250"/>
+<path class="line" d="M104.0 236 L104.0 250"/>
+<path class="line" d="M168.0 236 L168.0 250"/>
+<path class="line" d="M232.0 236 L232.0 250"/>
+<path class="line" d="M296.0 236 L296.0 250"/>
+<path class="line" d="M360.0 236 L360.0 250"/>
+<path class="stem" d="M48.0778053170868 243 L180.60111691577407 243"/>
+<text x="67" y="228" class="rust" font-size="15" font-weight="700" text-anchor="middle">133.7 ms</text>
+<circle class="rust point" data-seconds="0.133725955" cx="48.0778053170868" cy="243" r="7"/>
+<text x="180.60111691577407" y="228" class="stock" font-size="15" font-weight="700" text-anchor="middle">15.74 s</text>
+<circle class="stock point" data-seconds="15.735931334" cx="180.60111691577407" cy="243" r="7"/>
+<text x="19" y="300" class="ink" font-size="17" font-weight="700" text-anchor="start">200,000 sources</text>
+<text x="383" y="300" class="rust" font-size="18" font-weight="700" text-anchor="end">132.03×</text>
+<path class="line" d="M40 354 L360 354"/>
+<path class="line" d="M40.0 347 L40.0 361"/>
+<path class="line" d="M104.0 347 L104.0 361"/>
+<path class="line" d="M168.0 347 L168.0 361"/>
+<path class="line" d="M232.0 347 L232.0 361"/>
+<path class="line" d="M296.0 347 L296.0 361"/>
+<path class="line" d="M360.0 347 L360.0 361"/>
+<path class="stem" d="M120.21224220702426 354 L255.8920896105103 354"/>
+<text x="120.21224220702426" y="339" class="rust" font-size="15" font-weight="700" text-anchor="middle">1.79 s</text>
+<circle class="rust point" data-seconds="1.791910377" cx="120.21224220702426" cy="354" r="7"/>
+<text x="255.8920896105103" y="339" class="stock" font-size="15" font-weight="700" text-anchor="middle">3 min 56 s</text>
+<circle class="stock point" data-seconds="236.21849607" cx="255.8920896105103" cy="354" r="7"/>
+<text x="19" y="411" class="ink" font-size="17" font-weight="700" text-anchor="start">2,000,000 sources</text>
+<text x="383" y="411" class="rust" font-size="18" font-weight="700" text-anchor="end">107.35×</text>
+<path class="line" d="M40 465 L360 465"/>
+<path class="line" d="M40.0 458 L40.0 472"/>
+<path class="line" d="M104.0 458 L104.0 472"/>
+<path class="line" d="M168.0 458 L168.0 472"/>
+<path class="line" d="M232.0 458 L232.0 472"/>
+<path class="line" d="M296.0 458 L296.0 472"/>
+<path class="line" d="M360.0 458 L360.0 472"/>
+<path class="stem" d="M168.10948775674342 465 L298.04309440451664 465"/>
+<text x="168.10948775674342" y="450" class="rust" font-size="15" font-weight="700" text-anchor="middle">10.04 s</text>
+<circle class="rust point" data-seconds="10.039469073" cx="168.10948775674342" cy="465" r="7"/>
+<text x="298.04309440451664" y="450" class="stock" font-size="15" font-weight="700" text-anchor="middle">17 min 56 s</text>
+<circle class="stock point" data-seconds="1076.275241836" cx="298.04309440451664" cy="465" r="7"/>
+<text x="19" y="509" class="sub" font-size="15" font-weight="400" text-anchor="start">Dots show total elapsed time. Speedups</text>
+<text x="19" y="529" class="sub" font-size="15" font-weight="400" text-anchor="start">use the median of paired rounds.</text>
+<path class="line" d="M19 551 L383 551"/>
+<text x="19" y="587" class="ink" font-size="22" font-weight="700" text-anchor="start">Both found the same signals</text>
+<text x="19" y="612" class="sub" font-size="15" font-weight="400" text-anchor="start">Recovery at 4× the median visit error</text>
+<text x="19" y="644" class="ink" font-size="16" font-weight="700" text-anchor="start">1-visit flash</text>
+<text x="383" y="644" class="hit" font-size="17" font-weight="700" text-anchor="end">41.2%</text>
+<rect class="track" x="19" y="653" width="364" height="9" rx="4"/>
+<rect class="hit" x="19" y="653" width="150.06628" height="9" rx="4"/>
+<text x="19" y="695" class="ink" font-size="16" font-weight="700" text-anchor="start">3-visit plateau</text>
+<text x="383" y="695" class="hit" font-size="17" font-weight="700" text-anchor="end">83.1%</text>
+<rect class="track" x="19" y="704" width="364" height="9" rx="4"/>
+<rect class="hit" x="19" y="704" width="302.46944" height="9" rx="4"/>
+<text x="19" y="746" class="ink" font-size="16" font-weight="700" text-anchor="start">2-visit dip</text>
+<text x="383" y="746" class="hit" font-size="17" font-weight="700" text-anchor="end">74.1%</text>
+<rect class="track" x="19" y="755" width="364" height="9" rx="4"/>
+<rect class="hit" x="19" y="755" width="269.57112" height="9" rx="4"/>
+<text x="19" y="797" class="sub" font-size="15" font-weight="400" text-anchor="start">100,000 injections of each type</text>
+</svg>

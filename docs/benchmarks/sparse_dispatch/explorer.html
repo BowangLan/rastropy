@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astropy vs. Rastropy · Millions of short light curves</title>
+<style>
+:root{color-scheme:light dark;--page:#edf3f8;--panel:#fff;--text:#122942;--muted:#495e76;--line:#d4e0eb;--track:#e4edf4;--blue:#285797;--rose:#b11e4a;--green:#087664;--purple:#755393;--tint:#e5f6f2}
+@media(prefers-color-scheme:dark){:root{--page:#091522;--panel:#112135;--text:#f4f8fc;--muted:#bacddd;--line:#324961;--track:#283d55;--blue:#88c9ff;--rose:#ff92af;--green:#55dbc0;--purple:#d7b6ff;--tint:#0c3837}}
+*{box-sizing:border-box}body{margin:0;padding:clamp(10px,2.6vw,30px);font:16px/1.42 system-ui,sans-serif;color:var(--text);background:var(--page);font-variant-numeric:tabular-nums}
+main{max-width:995px;margin:auto}h1,h2,p,dl,dd{margin:0}header{padding:5px 3px 16px}
+h1{font-size:clamp(26px,4vw,37px);line-height:1.15;letter-spacing:-.032em;margin:4px 0 8px}
+h2{font-size:21px;letter-spacing:-.025em;line-height:1.26}p,small,dt,summary{color:var(--muted)}
+p{font-size:15px}small{font-size:14px}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font-weight:800}
+section{background:var(--panel);border:1px solid var(--line);border-radius:17px;margin-bottom:14px;padding:clamp(14px,2.2vw,23px)}
+label{font-size:13px;color:var(--muted);font-weight:600;min-width:0;display:block}
+select{display:block;appearance:auto;min-width:0;width:100%;margin-top:4px;padding:8px 5px;border-radius:7px;background:var(--panel);color:var(--text);font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--line);min-height:40px}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+nav,.duo,.between,.times,.bar,.head,.twocol{display:grid;gap:12px;align-items:center}
+nav{grid-template-columns:1fr .9fr 1.5fr 1.1fr}.duo{grid-template-columns:1fr 1fr}.between{grid-template-columns:1fr auto}
+.head{grid-template-columns:1fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding:17px 0;margin-bottom:13px}
+.head strong{display:block;font-size:clamp(25px,3.5vw,33px);line-height:1.15;letter-spacing:-.03em;padding:3px 0}
+#ratio{color:var(--rose)}.head span{display:block;color:var(--muted);font-size:14px;font-weight:550}
+#summary{color:var(--text);font-weight:650;font-size:15px;margin-top:4px}.times{grid-template-columns:152px 1fr 125px 115px;font-size:16px;gap:9px}
+.times b:last-child,.times span:last-child,.times span:nth-child(3){text-align:right}
+.times b{color:var(--accent);font-weight:700}.times span{text-align:right}
+.stock{--accent:var(--blue)}.rust{--accent:var(--rose)}.earlier{--accent:var(--purple)}
+.track{height:15px;background:var(--track);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+#times{display:grid;gap:12px;margin:9px 0 12px}.label{color:var(--muted);font-size:13px}
+.label span:nth-child(1){text-align:left}.label span:nth-child(2){text-align:left}.why{font-size:14px;line-height:1.5}
+details{margin-top:11px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:14px;font-weight:650}details p{margin-top:8px;font-size:14px}
+.grid{overflow:auto;max-height:280px;margin-top:9px}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--page)}.twocol{grid-template-columns:1fr 240px;gap:18px}
+#signal{margin-top:6px}.bar{grid-template-columns:151px 1fr 76px 164px;font-size:15px;margin:10px 0;--accent:var(--green)}
+.bar b,.bar span:last-child{text-align:right}.bar b{color:var(--green)}
+#hits{margin:17px 0 14px}.quiet{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;background:var(--tint);padding:12px 16px;border-radius:9px;margin:10px 0}
+dd{font-weight:700;font-size:19px}dt{font-size:13px}footer{font-size:14px;color:var(--muted);padding:2px 4px 12px}
+@media(max-width:800px){nav{grid-template-columns:1fr 1fr}.times{grid-template-columns:142px 1fr 105px 92px;font-size:15px}.bar{grid-template-columns:138px 1fr 61px 143px;gap:7px}}
+@media(max-width:600px){.head,.twocol{grid-template-columns:1fr;gap:12px}.head{padding:13px 0}.head strong{font-size:26px}.head p{font-size:14px}
+.times{grid-template-columns:1fr auto;gap:5px;font-size:15px}.times .track{grid-column:1/-1;grid-row:2}
+.times span:last-child{grid-row:3;grid-column:1/-1;font-size:13px;color:var(--muted)}.times span:last-child:after{content:" per curve"}.label{display:none}.track{height:10px}
+.bar{grid-template-columns:1fr auto;gap:4px}.bar .track{grid-column:1/-1;grid-row:2}.bar span:last-child{grid-row:3;grid-column:1/-1;font-size:13px}.quiet{grid-template-columns:1fr;padding:10px 12px;gap:3px}
+.quiet div{display:flex;justify-content:space-between;gap:4px;align-items:center}dd{font-size:16px}.why{font-size:14px}}
+@media(max-width:460px){nav{gap:9px}nav label:nth-child(n+3){grid-column:1/-1}select{font-size:14px}.times b{font-size:14px}.times span{font-size:14px}}
+</style>
+<main>
+<header>
+<p class="kicker">Rastropy · Bayesian Blocks</p>
+<h1>Millions of short light curves</h1>
+<p>One galaxy supplied the visit times and errors. We simulated the brightness, then ran the same detector with three implementations on one CPU.</p>
+</header>
+<section>
+<nav aria-label="Benchmark controls">
+<label>Survey size<select id="scale"><option value="medium">16,000</option><option value="large">200,000</option><option value="super" selected>2,000,000</option></select></label>
+<label>Visits per source<select id="visits"><option value="all">All lengths</option><option>8</option><option>12</option><option>16</option><option>20</option><option>22</option></select></label>
+<label>Compare<select id="compare"><option value="current">Astropy / Rastropy</option><option value="change">Earlier / Rastropy</option><option value="original">Astropy / Earlier</option></select></label>
+<label>Clock<select id="clock"><option value="wall">Screening · wall</option><option value="cpu">Screening · CPU</option><option value="fit_wall">Fit only · wall</option><option value="fit_cpu">Fit only · CPU</option></select></label>
+</nav>
+<div class="head" aria-live="polite">
+<div><span id="pair"></span><strong id="ratio"></strong><p id="interval"></p></div>
+<div><span id="kind"></span><strong id="size"></strong><p id="summary"></p></div>
+</div>
+<div class="times label"><span>Implementation</span><span>Shorter is faster</span><span>Total</span><span>Per curve</span></div>
+<div id="times"></div>
+<p class="why" id="why"></p>
+<details id="method"><summary>Check the repeats and individual draws</summary>
+<p id="controls"></p>
+<p>Each ratio compares two times on the same data. The headline is the median of these ratios. Its 95% interval comes from 10,000 resamples of complete draws. Bars show totals on a linear scale. Their ratio can differ from the median.</p>
+<p>Two processes used each implementation. We withhold the factor if either 95% interval for time divided by its own repeat leaves 0.95–1.05. The primary comparison uses all two million sources and elapsed screening time. All other comparisons are exploratory.</p>
+<p id="host"></p>
+<div class="grid" tabindex="0" role="region" aria-label="Scroll through all draws in seconds"><table id="draws"><thead><tr><th>Draw</th><th>Astropy</th><th>Repeat</th><th>Earlier</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody></tbody></table></div>
+</details>
+</section>
+<section>
+<div class="twocol">
+<div><h2>Which signals did they find?</h2><p id="signal">Every method returned the same boundaries and detections.</p></div>
+<label>Amplitude<select id="amp"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>10</option></select></label>
+</div>
+<div id="hits" aria-live="polite"></div>
+<p class="why">Brightness changes are in multiples of the median visit error. A hit requires the right sign and a match over at least half the union of the injected and detected visits.</p>
+<dl class="quiet"><div><dt>Noise only</dt><dd id="quiet"></dd></div><div><dt>Multiple intervals</dt><dd id="split"></dd></div><div><dt>False alarms</dt><dd id="flag"></dd></div></dl>
+<p class="why" id="false"></p>
+</section>
+<footer>The three methods use the same prior and a known zero baseline. The two Rastropy versions share the same Rust solver. Only the Python checks that select it changed. These simulations cannot measure the discovery rate in a survey.</footer>
+</main>
+<script type="application/json" id="records">__ROWS__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("records").textContent)
+const $ = id => document.getElementById(id)
+const val = id => $(id).value
+const put = (id,text) => { $(id).textContent=text }
+const count = n => n.toLocaleString("en-US")
+const num = (n,k=2) => n.toLocaleString("en-US",{minimumFractionDigits:k,maximumFractionDigits:k})
+const seconds = s => s >= 60 ? Math.floor(Math.round(s)/60)+" min "+(Math.round(s)%60+"").padStart(2,"0")+" s" :
+  s >= 1 ? num(s)+" s" : num(s*1000,1)+" ms"
+const names={stock:"Astropy",earlier:"Earlier Rastropy",rust:"Rastropy"}
+const comp={current:["stock","rust"],original:["stock","earlier"],change:["earlier","rust"]}
+function recover(){
+ const d=data[val("scale")].groups[val("visits")].counts
+ const strength=["2","3","4","6","10"].indexOf(val("amp"))
+ const shape=["One bright visit","Three bright visits","Two faint visits"]
+ $("hits").innerHTML=shape.map((title,i)=>{
+   const j=5*i+strength+1, hit=d.hit[j], n=d.n[j], pct=100*hit/n
+   return `<div class="bar"><span>${title}</span><div class="track"><i style="width:${pct}%"></i></div><b>${num(pct,1)}%</b><span>${count(hit)} of ${count(n)}</span></div>`
+ }).join("")
+ put("quiet",count(d.n[0]))
+ put("split",count(d.split[0]))
+ put("flag",count(d.flag[0]))
+ put("false",`The detector flagged ${num(100*d.flag[0]/d.n[0],3)}% of noise-only curves. Dividing a curve into multiple intervals alone does not make it a detection. A fitted subinterval must also differ from zero by at least four formal errors.`)
+}
+function render(){
+ const doc=data[val("scale")], n=val("visits"), mode=val("compare"), clock=val("clock")
+ const r=doc.groups[n], p=r.pairs[mode][clock]
+ const [a,b]=comp[mode], [mid,lo,hi]=p.ratio
+ const muted=p.decision==="Withheld", fit=clock.startsWith("fit"), wall=clock.endsWith("wall")
+ const primary=n==="all"&&mode==="current"&&clock==="wall"&&val("scale")==="super"
+ put("pair",names[a]+" / "+names[b])
+ put("ratio",muted?"Withheld":num(mid)+"×")
+ put("interval",muted?"Repeat check failed":`95% interval ${num(lo)}–${num(hi)}× · ${p.decision.toLowerCase()}`)
+ put("kind",primary?"Primary comparison":"Exploratory comparison")
+ put("size",count(r.size)+" curves")
+ put("summary",`${count(r.draws)} paired draws · ${count(r.counts.edges)} boundaries`)
+ const view=mode==="change"?[a,b]:Object.keys(names)
+ const max=Math.max(...view.map(k=>r.seconds[k][clock]))
+ $("times").innerHTML=view.map(k=>{
+   const method=names[k]
+   const t=r.seconds[k][clock]
+   return `<div class="times ${k}"><b>${method}</b><div class="track"><i style="width:${100*t/max}%"></i></div><span>${seconds(t)}</span><span>${num(1e6*t/r.size,1)} µs</span></div>`
+ }).join("")
+ put("why",(wall?"Elapsed time":"Process CPU time")+(fit?" covers fitting only.":" includes fitting and detection.")+" All methods start with prepared arrays. Loading and simulation are excluded."+(mode==="change"?" The bars now compare the two Rastropy versions alone.":""))
+ const bounds=Object.entries(p.checks).map(([k,v])=>names[k]+" "+num(v[1],4)+"–"+num(v[2],4))
+ put("controls","95% repeat intervals for "+bounds.join(" and ")+".")
+ put("host",doc.host+". Times in seconds, in order of input draw. The table excludes the warm-up.")
+ const offset=doc.clocks.indexOf(clock)*doc.arms.length
+ $("draws").tBodies[0].innerHTML=r.samples.map((s,i)=>`<tr><th scope="row">${i+1}</th>${s.slice(offset,offset+doc.arms.length).map(t=>"<td>"+num(t/1e9,6)+"</td>").join("")}</tr>`).join("")
+ recover()
+}
+for(const el of document.querySelectorAll("select"))el.addEventListener("change",el.id==="amp"?recover:render)
+render()
+</script>
+</html>

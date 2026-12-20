@@ -191,8 +191,10 @@ edges directly. Other accepted layouts use Astropy's input preparation
 before the Rust solver. The event fitness still requires at least 32
 distinct times. See [short series, tie behavior and validation](benchmarks/variability/PROOF.md).
 
-The [two-million-curve simulation](benchmarks/variability/README.md)
-measures fitting, detection and false alarms with 8–22 visits. The
+The [two-million-curve comparison](benchmarks/sparse_dispatch/README.md)
+measures fitting, detection and false alarms with 8–22 visits. Earlier
+and current dispatchers use the same Rust binary. Both reproduce the
+[original simulation](benchmarks/variability/README.md). The
 [stellar comparison](benchmarks/populations/README.md) includes
 the cost of reading and preparing actual photometry and photon arrivals.
 

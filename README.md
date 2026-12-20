@@ -10,9 +10,21 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 ## Astropy vs. Rastropy
 
-Searching **33 known eclipsing binaries** took **239.9 CPU minutes
-with Astropy and 31.4 with Rastropy** (7.65× faster). We tried all
-428,950,215 periods at the spacing used by
+| Same work on one CPU | Astropy | Rastropy | Paired speedup |
+|---|---:|---:|---:|
+| [Search 33 ZTF binaries](docs/benchmarks/keller_sample/README.md) · CPU | 239.9 min | 31.4 min | **7.65×** |
+| [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35×** |
+| [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03×** |
+
+Each row compares the same data and settings. Speedups use paired
+measurements, so dividing the displayed times can give a different
+value. [One of ten project workflows](#how-fast-are-the-ten-projects)
+reached 100× end to end.
+
+### How many eclipsing binaries can you search in an hour?
+
+We searched **33 known systems** across 428,950,215 trial periods
+at the frequency spacing used by
 [Keller et al.](https://arxiv.org/abs/2105.14028). Both implementations
 returned the same periodograms, peaks and eclipse masks.
 
@@ -66,7 +78,7 @@ same observations. [Run the full example](examples/keller_population.py)
 or [see the code for 11 common calls](#common-astropy-calls).
 
 <details>
-<summary><strong>Other light curves</strong> · Kepler, short ZTF grids, two million simulations and a single eclipse</summary>
+<summary><strong>Other light curves</strong> · Kepler, short ZTF grids, simulations and a single eclipse</summary>
 
 ### How much faster are different searches?
 
@@ -106,25 +118,6 @@ frequent changes. The [new solver](#how-fast-is-bayesian-blocks)
 improves the first two cases. [Compare the original workloads](docs/benchmarks/populations/README.md)
 or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
 to separate fitting time from reading, preparation and output.
-
-### What about millions of short light curves?
-
-Fitting and screening **two million simulated sources** took **25 min
-23 s with Astropy and 18.67 s with Rastropy** (81.60×). Each had
-8–22 visits based on the cadence and uncertainties of one NEOWISE
-galaxy. Both methods returned the same 7,338,268 boundaries and
-flagged the same 1,537 of 500,000 quiet curves.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/variability/screening-mobile.svg">
-  <img src="docs/benchmarks/variability/screening.svg" alt="Screening two million simulated light curves took 1,522.64 s with Astropy and 18.67 s with Rastropy. At four times the median uncertainty, both recovered 41.2% of single-visit flashes, 83.1% of three-visit plateaus and 74.1% of two-visit dips.">
-</picture>
-
-At the same amplitude, three bright visits were easier to recover
-than one. The clocks cover fitting and detection on prepared data.
-[Read the survey simulation](docs/benchmarks/variability/README.md) or
-[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/variability/compare.html)
-to vary the number of visits and compare recovery with false alarms.
 
 ### Can it recover a published eclipse?
 
@@ -219,7 +212,27 @@ found the start exactly and placed the end eight observations late.
 
 [Compare the two Rust solvers and Astropy](docs/benchmarks/gaussian_pruning/README.md) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/gaussian_pruning/compare.html) ·
-[See results for millions of short curves](docs/benchmarks/variability/README.md)
+[See the original sparse simulation](docs/benchmarks/variability/README.md)
+
+### What about millions of short light curves?
+
+Screening **two million simulated sources** took **17 min 56 s with
+Astropy and 10.04 s with Rastropy** (107.35×). Both returned the
+same 7,338,268 boundaries and flagged the same 1,537 of 500,000
+noise-only sources. The times cover fitting and detection on
+prepared arrays. One NEOWISE galaxy supplied the cadence and errors.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/sparse_dispatch/screening-mobile.svg">
+  <img src="docs/benchmarks/sparse_dispatch/screening.svg" alt="Astropy vs. Rastropy, screening 16,000, 200,000 and 2,000,000 simulated light curves. Paired speedups of 117.88×, 132.03× and 107.35×. Both recovered 41.2% of flashes, 83.1% of plateaus and 74.1% of dips at four times the median visit error.">
+</picture>
+
+At eight visits per source the gain was **60.83×**. At 22 visits it
+was **141.41×**. With the same Rust solver, cheaper Python checks
+reduced the combined time from 15.51 s to 10.04 s.
+[Compare all three implementations](docs/benchmarks/sparse_dispatch/README.md)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/sparse_dispatch/compare.html)
+to change the number of visits, clock or signal strength.
 
 ## Install with uv
 

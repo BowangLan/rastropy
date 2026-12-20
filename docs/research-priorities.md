@@ -81,9 +81,11 @@ comes from equation 3 of the original paper.
 
 The [short-series implementation](benchmarks/variability/PROOF.md)
 accepts Gaussian measurements from two visits onward. Screening
-[two million simulated light curves](benchmarks/variability/README.md)
-took 1,522.64 s with Astropy and 18.67 s with Rastropy, with identical
-detections. Among 500,000 quiet curves, 34.55% split into several
+[two million simulated light curves](benchmarks/sparse_dispatch/README.md)
+took 1,076.28 s with Astropy and 10.04 s with Rastropy. The same
+Rust solver with the earlier Python checks took 15.51 s. All three
+returned the [original detections](benchmarks/variability/README.md).
+Among 500,000 quiet curves, 34.55% split into several
 blocks and 0.307% triggered a flag. A boundary alone gives weak evidence
 for an event. Test additional cadences, correlated errors and unknown
 baselines before applying these rates to a real survey.
