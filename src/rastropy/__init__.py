@@ -80,6 +80,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_time_scales",
     "accelerate_time_strings",
     "accelerate_transit_search",
+    "accelerate_wcs_axes",
     "accelerate_wcs_copies",
     "accelerate_wcs_headers",
     "accelerate_wcs_overlays",
@@ -569,6 +570,17 @@ def reuse_pixel_mappings(*, reproject=False, max_bytes=256 * 2**20, max_entries=
     from .wcs._mapping import MappingScope
 
     return MappingScope(reproject, max_bytes, max_entries)
+
+
+def accelerate_wcs_axes():
+    """Select celestial axes and measure projected pixel scales on ordinary WCS objects.
+
+    Access WCS.celestial or look up astropy.wcs.utils.proj_plane_pixel_scales
+    inside the block. WCSLIB still selects and normalizes the axes.
+    """
+    from .wcs._axes import scope
+
+    return scope()
 
 
 def accelerate_wcs_copies():

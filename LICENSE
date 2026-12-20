@@ -64,6 +64,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Astropy attribution
 -------------------
+Celestial axis selection and the incomplete-axis handling in
+src/rastropy/wcs/_axes.py and rust/src/wcs_axes.rs follow WCS.sub and
+WCS.pixel_scale_matrix in astropy/wcs/wcs.py from Astropy 7.2.4.
 The jackknife summary in src/rastropy/stats/jackknife.py follows
 astropy/stats/jackknife.py from Astropy 7.2.4.
 The catalogue preparation and result conventions in src/rastropy/coordinates/matching.py

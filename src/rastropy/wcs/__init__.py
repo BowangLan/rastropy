@@ -139,6 +139,13 @@ class WCS(_ReferenceWCS):
 
         return copy_wcs(self, memo, WCS)
 
+    @property
+    def celestial(self):
+        """A copy of the current WCS with only the celestial axes included."""
+        from ._axes import local_celestial
+
+        return local_celestial(self, WCS)
+
     def _tan_snapshot(self, coordinates, origin, inverse):
         if (
             not _enabled()

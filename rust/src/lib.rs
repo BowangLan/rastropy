@@ -112,6 +112,7 @@ mod unit_system;
 mod unit_text;
 mod vincenty;
 mod wcs;
+mod wcs_axes;
 mod wcs_cache;
 mod wcs_components;
 mod wcs_header;
@@ -786,6 +787,11 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         fits_header_copy::fits_header_compact,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(
+        wcs_axes::wcs_celestial_components,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(wcs_axes::wcs_pixel_scales, module)?)?;
     module.add_function(wrap_pyfunction!(wcs_header::wcs_header, module)?)?;
     module.add_function(wrap_pyfunction!(fits_columns::fits_column_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_image::fits_image_sum, module)?)?;

@@ -429,6 +429,7 @@ def native_cases():
             [x.astype(np.float32), np.array([0, 128, 256], dtype=np.intp), "median"],
         ),
         (_native.tan_transform, [np.ones((256, 2)), tan_state, 1, False]),
+        (_native.wcs_pixel_scales, [np.ones(3), np.eye(3)]),
         (_native.wcs_frame_rows, [np.ones((256, 2)), None]),
         (
             _native.display_normalize,
@@ -660,6 +661,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.
         "wcs_components_copy",  # Python cache tuple, memo and type controls only.
+        "wcs_celestial_components",  # WCS metadata and Wcsprm, no raw array access.
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "fits_header_compact",  # Python cards, indices and owned positions. No array buffers.

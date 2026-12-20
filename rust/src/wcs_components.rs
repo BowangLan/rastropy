@@ -17,6 +17,9 @@ struct Walk<'a, 'py> {
     meta: &'a Bound<'py, PyType>,
     new: &'a Obj<'py>,
     frame: Option<Obj<'py>>,
+    epoch_kind: Option<Obj<'py>>,
+    epoch: Option<Obj<'py>>,
+    frame_state: Option<(Obj<'py>, Obj<'py>)>,
 }
 
 fn among(x: &Obj<'_>, options: &Bound<'_, PyTuple>) -> bool {
@@ -39,6 +42,18 @@ impl<'py> Walk<'_, 'py> {
         if self.memo.contains(id)? {
             // In particular, respect caller substitutions for atomic objects.
             return Ok(None);
+        }
+        // One scalar FK5 equinox may be copied by Astropy. Reserve its
+        // exact memo and keep-alive positions, but postpone Time.copy
+        // until all later entries have passed. A second edge declines.
+        if self.epoch_kind.as_ref().is_some_and(|t| x.get_type().is(t)) {
+            if self.epoch.is_some() {
+                return Ok(None);
+            }
+            self.epoch = Some(x.clone());
+            self.added.set_item(id, x)?;
+            self.keep.append(x)?;
+            return Ok(Some(x.clone()));
         }
         if x.is_none()
             || x.is_exact_instance_of::<PyInt>()
@@ -154,9 +169,13 @@ impl<'py> Walk<'_, 'py> {
             let Some(cloned) = self.copy(&state)? else {
                 return Ok(None);
             };
-            out.getattr(pyo3::intern!(py, "__dict__"))?
+            let target = out.getattr(pyo3::intern!(py, "__dict__"))?;
+            target
                 .cast_exact::<PyDict>()?
                 .update(cloned.cast_exact::<PyDict>()?.as_mapping())?;
+            if self.epoch_kind.is_some() {
+                self.frame_state = Some((cloned, target));
+            }
             out
         };
         self.pending.pop();
@@ -177,7 +196,7 @@ pub fn wcs_components_copy<'py>(
         || !memo.is_exact_instance_of::<PyDict>()
         || memo.len() > 4096
         || memo.iter().any(|(k, _)| !k.is_exact_instance_of::<PyInt>())
-        || kinds.len() != 5
+        || !matches!(kinds.len(), 5 | 8)
     {
         return Ok(None);
     }
@@ -204,6 +223,13 @@ pub fn wcs_components_copy<'py>(
         meta: meta.cast_exact::<PyType>()?,
         new: &kinds.get_item(4)?,
         frame: None,
+        epoch_kind: if kinds.len() == 8 {
+            Some(kinds.get_item(6)?)
+        } else {
+            None
+        },
+        epoch: None,
+        frame_state: None,
     };
     let Some(result) = walk.copy(cache)? else {
         return Ok(None);
@@ -213,6 +239,35 @@ pub fn wcs_components_copy<'py>(
     };
     if walk.added.contains(keep.as_ptr() as usize)? {
         return Ok(None);
+    }
+    if kinds.len() == 8 {
+        let is_fk5 = frame.is(&kinds.get_item(5)?);
+        if is_fk5 != walk.epoch.is_some() {
+            return Ok(None);
+        }
+        if let Some(epoch) = walk.epoch {
+            let Some((state, target)) = walk.frame_state else {
+                return Ok(None);
+            };
+            // Only the direct _equinox attribute can own the deferred
+            // reference. The reconstructed object and copied state dict
+            // are distinct, as in CPython's _reconstruct.
+            let attr = pyo3::intern!(py, "_equinox");
+            if !state
+                .cast_exact::<PyDict>()?
+                .get_item(attr)?
+                .is_some_and(|v| v.is(&epoch))
+            {
+                return Ok(None);
+            }
+            let copied = kinds.get_item(7)?.call1((&epoch,))?;
+            if copied.is_none() {
+                return Ok(None);
+            }
+            state.set_item(attr, &copied)?;
+            target.set_item(attr, &copied)?;
+            walk.added.set_item(epoch.as_ptr() as usize, copied)?;
+        }
     }
     memo.update(walk.added.as_mapping())?;
     keep.call_method1(pyo3::intern!(py, "extend"), (walk.keep,))?;

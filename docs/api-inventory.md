@@ -38,7 +38,10 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 44 G rows, 45 P rows and 14 R rows in this deliberately selected list.
+There are 45 G rows, 46 P rows and 12 R rows in this deliberately selected list.
+[Celestial axes and projected pixel sizes](benchmarks/development360/PROOF.md)
+move row 56 to partial and row 57 to guarded native. The area utility
+and the unit-bearing method share this work and add no rows.
 The [SDSS map comparison](benchmarks/development357/README.md) moves row 39
 to partial. A supplied table header can use Rust to copy and strip cards.
 The [continuum study](benchmarks/development316/README.md) moves row 91
@@ -274,8 +277,8 @@ stay the same.
 | 53 | `WCS.all_world2pix` | G | Corresponding guarded inverse with stricter minimum-scale domain; SIP iteration and NoConvergence state remain reference. |
 | 54 | `WCS.pixel_to_world` | P | Inherited high-level object construction can consume a guarded native TAN value transform; reference coordinate classes preserved. |
 | 55 | `WCS.world_to_pixel` | P | Inherited coordinate handling can use the native inverse; high-level and cross-module checks apply. |
-| 56 | `WCS.celestial` | R | Reference sub-WCS selection; no dedicated axis/metadata corpus. |
-| 57 | `wcs.utils.proj_plane_pixel_scales` | R | Reference utility; no dedicated benchmark. |
+| 56 | `WCS.celestial` | P | [Rust metadata selection or frame copying](benchmarks/development360/PROOF.md) for ordinary WCS objects. WCSLIB selects the axes. |
+| 57 | `wcs.utils.proj_plane_pixel_scales` | G | [Projected column norms](benchmarks/development360/PROOF.md) for two to four axes with bounded float64 coefficients. WCSLIB still normalizes the matrix. |
 
 ## Statistics — 12 entries
 

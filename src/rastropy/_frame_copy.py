@@ -164,11 +164,10 @@ def _original_wcs_constructor(cls):
     return cls is LocalWCS and cls.__init__ is _header.local_init and _header._INIT is _WCS_INIT
 
 
-def copy_wcs(x, memo, cls, *, components=None):
-    """Skip only the temporary blank two-axis WCS which the reference discards."""
-    if (
+def _ordinary_wcs(x, cls):
+    """Conditions for omitting the temporary blank WCS in a deep copy."""
+    return not (
         type(x) is not cls
-        or type(memo) is not dict
         or not _enabled()
         or (WCS.__deepcopy__ is not _WCS_COPY and WCS.__deepcopy__ is not _HOOK)
         or cls.__new__ is not _WCS_NEW
@@ -193,7 +192,12 @@ def copy_wcs(x, memo, cls, *, components=None):
         or x.cpdis2 is not None
         or x.det2im1 is not None
         or x.det2im2 is not None
-    ):
+    )
+
+
+def copy_wcs(x, memo, cls, *, components=None):
+    """Skip only the temporary blank two-axis WCS which the reference discards."""
+    if type(memo) is not dict or not _ordinary_wcs(x, cls):
         return inherited_copy(x, memo)
     state = vars(x).copy()
     if (

@@ -10,6 +10,7 @@ from .._config import acceleration_enabled as _enabled
 from .._config import record_dispatch as _record
 from .._config import use_backend as _backend
 from . import WCS as _Local
+from ._axes import proj_plane_pixel_scales as proj_plane_pixel_scales
 
 __all__ = list(_reference.__all__)
 _original = _reference.pixel_to_pixel
