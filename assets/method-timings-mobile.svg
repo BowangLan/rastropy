@@ -65,15 +65,15 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="13" y="44" class="scoped" font-size="14" font-weight="normal" text-anchor="start">accelerate_jackknife()</text>
 <text x="13" y="65" class="sub" font-size="14" font-weight="normal" text-anchor="start">SDSS · 7,441 redshift residuals</text>
 <text x="13" y="86" class="sub" font-size="14" font-weight="normal" text-anchor="start">Rust computes the leave-one-out means</text>
-<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">519.20×</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">529.55×</text>
 <text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">99.8% saved</text>
 <text x="13" y="110" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="86" y="98" width="148.000" height="13" class="stock"/>
-<text x="347" y="110" class="" font-size="14" font-weight="normal" text-anchor="end">123.846 ms</text>
+<text x="347" y="110" class="" font-size="14" font-weight="normal" text-anchor="end">122.473 ms</text>
 <text x="13" y="135" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
-<rect x="86" y="123" width="0.284" height="13" class="scoped"/>
-<circle cx="86.284" cy="129.5" r="3.5" class="scoped"/>
-<text x="347" y="135" class="" font-size="14" font-weight="normal" text-anchor="end">0.238 ms</text>
+<rect x="86" y="123" width="0.279" height="13" class="scoped"/>
+<circle cx="86.279" cy="129.5" r="3.5" class="scoped"/>
+<text x="347" y="135" class="" font-size="14" font-weight="normal" text-anchor="end">0.231 ms</text>
 </g>
 <g transform="translate(0 661)">
 <path d="M13 0H347" class="rule"/>

@@ -128,7 +128,9 @@ def summarize(report):
     elif control[1] < 0.95 or control[2] > 1.05:
         verdict = "Speedup withheld · stock repeats varied"
     elif center > 1.05 and low > 1:
-        verdict = f"{center:.2f}× faster · {100 * (1 - 1 / center):.1f}% less time"
+        saved = 100 * (1 - 1 / center)
+        amount = ">99.9" if saved >= 99.95 else f"{saved:.1f}"
+        verdict = f"{center:.2f}× faster · {amount}% less time"
     elif center < 1 / 1.05 and high < 1:
         verdict = f"{100 * (1 / center - 1):.1f}% more time with Rastropy"
     else:

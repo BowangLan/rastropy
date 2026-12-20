@@ -60,13 +60,13 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <text x="22" y="27" class="" font-size="18" font-weight="bold" text-anchor="start">SDSS jackknife estimates</text>
 <text x="22" y="51" class="scoped" font-size="16" font-weight="normal" text-anchor="start">accelerate_jackknife()</text>
 <text x="22" y="74" class="sub" font-size="16" font-weight="normal" text-anchor="start">283,225 spectra → 199 bins</text>
-<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">42.75×</text>
-<text x="878" y="72" class="sub" font-size="15" font-weight="normal" text-anchor="end">97.7% saved</text>
+<text x="878" y="52" class="" font-size="23" font-weight="bold" text-anchor="end">58.55×</text>
+<text x="878" y="72" class="sub" font-size="15" font-weight="normal" text-anchor="end">98.3% saved</text>
 <text x="324" y="40" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
 <rect x="416" y="28" width="220.000" height="13" class="stock"/>
-<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">20.289 s</text>
+<text x="763" y="40" class="" font-size="17" font-weight="normal" text-anchor="end">17.967 s</text>
 <text x="324" y="65" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
-<rect x="416" y="53" width="5.148" height="13" class="scoped"/>
-<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">0.475 s</text>
+<rect x="416" y="53" width="3.763" height="13" class="scoped"/>
+<text x="763" y="65" class="" font-size="17" font-weight="normal" text-anchor="end">0.307 s</text>
 </g>
 </svg>

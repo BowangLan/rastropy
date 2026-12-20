@@ -225,20 +225,20 @@ with rastropy.accelerate_time_scales():
 <span class="label"><b>jackknife_stats(x, np.mean)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 7,441 redshift residuals</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:0.19192%"></span></span>
+<span class="line fast"><span style="width:0.18837%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>123.846 ms</span>
-<span class="fast"><span class="sr">Rastropy </span>0.238 ms</span>
+<span class="stock"><span class="sr">Original </span>122.473 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.231 ms</span>
 </span>
-<span class="gain"><strong data-saved="99.8%">519.20×</strong><small><span data-saved="99.8% to 99.8%">513.38–538.66×</span></small></span>
+<span class="gain"><strong data-saved="99.8%">529.55×</strong><small><span data-saved="99.8% to 99.8%">526.93–541.26×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Rust computes leave-one-out means without constructing each omitted sample.</p><pre><code>original = stats.jackknife_stats(x, np.mean)
 with rastropy.accelerate_jackknife():
     accelerated = stats.jackknife_stats(x, np.mean)</code></pre>
-<small>Paired speedup 519.199× · 95% interval [513.383, 538.657] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development309/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<small>Paired speedup 529.555× · 95% interval [526.930, 541.262] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -281,6 +281,174 @@ with rastropy.accelerate_time_order():
     accelerated = TimeSeries(time=t)</code></pre>
 <small>Paired speedup 0.999× · 95% interval [0.993, 1.003] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development303/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.mean)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 1,573 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.48278%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.734 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.052 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.5%">206.93×</strong><small><span data-saved="99.5% to 99.5%">205.91–209.03×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes leave-one-out means without constructing each omitted sample. The earlier Rust build took 0.051 ms. Stock repeat interval [1.000, 1.015]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.mean)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.mean)</code></pre>
+<small>Paired speedup 206.930× · 95% interval [205.905, 209.035] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.median)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 1,573 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.19388%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>26.344 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.051 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">517.00×</strong><small><span data-saved="99.8% to 99.8%">514.23–518.62×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust selects the central ranks once for all omissions. The earlier Rust build took 0.050 ms. Stock repeat interval [0.992, 1.002]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.median)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.median)</code></pre>
+<small>Paired speedup 517.003× · 95% interval [514.232, 518.618] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.std)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 1,573 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.51435%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>18.525 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.281 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.5%">66.17×</strong><small><span data-saved="98.5% to 98.5%">65.47–66.88×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes up to eight variances at once. NumPy takes square roots. The earlier Rust build took 0.607 ms. Stock repeat interval [0.983, 0.998]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.std)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.std)</code></pre>
+<small>Paired speedup 66.174× · 95% interval [65.469, 66.875] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.mean)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 3,067 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.22779%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>31.817 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.072 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">438.72×</strong><small><span data-saved="99.8% to 99.8%">435.44–442.50×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes leave-one-out means without constructing each omitted sample. The earlier Rust build took 0.072 ms. Stock repeat interval [0.987, 1.000]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.mean)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.mean)</code></pre>
+<small>Paired speedup 438.718× · 95% interval [435.441, 442.501] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.median)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 3,067 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.06243%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>125.744 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.079 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.9%">1604.87×</strong><small><span data-saved="99.9% to 99.9%">1595.46–1613.32×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust selects the central ranks once for all omissions. The earlier Rust build took 0.078 ms. Stock repeat interval [0.998, 1.008]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.median)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.median)</code></pre>
+<small>Paired speedup 1604.867× · 95% interval [1595.463, 1613.318] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.std)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 3,067 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.58338%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>49.696 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.787 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.4%">63.47×</strong><small><span data-saved="98.4% to 98.4%">62.35–64.27×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes up to eight variances at once. NumPy takes square roots. The earlier Rust build took 2.114 ms. Stock repeat interval [0.982, 1.013]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.std)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.std)</code></pre>
+<small>Paired speedup 63.475× · 95% interval [62.355, 64.273] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.median)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 7,441 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.03151%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>379.014 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.119 ms</span>
+</span>
+<span class="gain"><strong data-saved="&gt;99.9%">3172.07×</strong><small><span data-saved="&gt;99.9% to &gt;99.9%">3106.69–3183.75×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust selects the central ranks once for all omissions. The earlier Rust build took 0.123 ms. Stock repeat interval [1.002, 1.018]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.median)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.median)</code></pre>
+<small>Paired speedup 3172.066× · 95% interval [3106.687, 3183.751] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>stats.jackknife_stats(x, np.std)</b><small class="scope">accelerate_jackknife()</small><small>SDSS · 7,441 prepared residuals</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.81783%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>206.980 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.902 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.2%">26.38×</strong><small><span data-saved="96.2% to 96.2%">26.15–26.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust computes up to eight variances at once. NumPy takes square roots. The earlier Rust build took 17.766 ms. Stock repeat interval [1.001, 1.018]. Python was already running.</p><pre><code>original = stats.jackknife_stats(x, np.std)
+with rastropy.accelerate_jackknife():
+    accelerated = stats.jackknife_stats(x, np.std)</code></pre>
+<small>Paired speedup 26.375× · 95% interval [26.154, 26.462] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -666,18 +834,56 @@ with rastropy.accelerate_quantities():
 <span class="label"><b>SDSS jackknife estimates</b><small class="scope">accelerate_jackknife()</small><small>283,225 spectra → 199 bins</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
-<span class="line fast"><span style="width:2.33999%"></span></span>
+<span class="line fast"><span style="width:1.71028%"></span></span>
 </span>
 <span class="times">
-<span class="stock"><span class="sr">Original </span>20.289 s</span>
-<span class="fast"><span class="sr">Rastropy </span>0.475 s</span>
+<span class="stock"><span class="sr">Original </span>17.967 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.307 s</span>
 </span>
-<span class="gain"><strong data-saved="97.7%">42.75×</strong><small><span data-saved="97.6% to 97.7%">41.84–43.32×</span></small></span>
+<span class="gain"><strong data-saved="98.3%">58.55×</strong><small><span data-saved="98.3% to 98.3%">58.14–58.70×</span></small></span>
 <span class="expand" aria-hidden="true"></span>
 </summary>
 <section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.</p>
-<small>Paired speedup 42.747× · 95% interval [41.837, 43.321] ·
-<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development309/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+<small>Paired speedup 58.553× · 95% interval [58.140, 58.701] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS jackknife estimates</b><small class="scope">accelerate_jackknife()</small><small>7,441 spectra → 1 bin</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.91693%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>996.813 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>39.044 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.1%">25.50×</strong><small><span data-saved="96.0% to 96.1%">25.04–25.73×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV. The earlier Rust build took 50.719 ms. Stock repeat interval [1.003, 1.007]. Python was already running.</p>
+<small>Paired speedup 25.503× · 95% interval [25.041, 25.734] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS jackknife estimates</b><small class="scope">accelerate_jackknife()</small><small>55,027 spectra → 8 bins</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.96239%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6,764.822 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>65.104 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.0%">104.50×</strong><small><span data-saved="99.0% to 99.0%">103.06–104.72×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV. The earlier Rust build took 145.727 ms. Stock repeat interval [0.997, 1.002]. Python was already running.</p>
+<small>Paired speedup 104.499× · 95% interval [103.063, 104.719] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

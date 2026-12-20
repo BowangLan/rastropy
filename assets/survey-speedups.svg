@@ -79,12 +79,12 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
 <path d="M671 20v51" class="rule"/>
 <path d="M810 20v51" class="rule"/>
 <text x="315" y="36" class="call" font-size="16" font-weight="bold" text-anchor="start">Call</text>
-<rect x="393" y="29" width="377.43" height="4" class="call"/>
-<circle cx="770.43" cy="31" r="6" class="call"/>
-<text x="782" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">519.20×</text>
+<rect x="393" y="29" width="378.62" height="4" class="call"/>
+<circle cx="771.62" cy="31" r="6" class="call"/>
+<text x="784" y="36" class="call" font-size="18" font-weight="bold" text-anchor="start">529.55×</text>
 <text x="315" y="64" class="job" font-size="16" font-weight="bold" text-anchor="start">File job</text>
-<rect x="393" y="57" width="226.70" height="4" class="job"/>
-<rect x="614.70" y="54" width="10" height="10" class="job"/>
-<text x="632" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">42.75×</text>
+<rect x="393" y="57" width="245.69" height="4" class="job"/>
+<rect x="633.69" y="54" width="10" height="10" class="job"/>
+<text x="651" y="64" class="job" font-size="18" font-weight="bold" text-anchor="start">58.55×</text>
 </g>
 </svg>

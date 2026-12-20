@@ -39,13 +39,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 274
-    assert page.count('<strong data-saved="') == 274 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 284
+    assert page.count('<strong data-saved="') == 284 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 21),
-        ("files", 14),
+        ("methods", 29),
+        ("files", 16),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -61,7 +61,9 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 182
+    assert len(examples) == 190
+    assert page.count(f"{REPORTS}/development359/REPORT.md") == 12
+    assert sum("accelerate_jackknife()" in e for e in examples) == 9
     assert page.count(f"{REPORTS}/development355/REPORT.md") == 6
     assert sum("accelerate_transit_search(workers=1)" in e for e in examples) == 6
     assert sum(e.count("search(curves)") == 2 for e in examples) == 6
@@ -136,7 +138,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 274
+    assert len(reports) == 284
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

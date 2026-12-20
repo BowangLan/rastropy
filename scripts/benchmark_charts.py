@@ -18,7 +18,7 @@ METHODS = [
     ("WCS(header)", "TESS · TAN-SIP image header", 304, "tess"),
     ("series.loc[keys]", "Kepler · 2,088 indexed times", 303, "large"),
     ("Time(…).to_value(…)", "NANOGrav · 829,357 dates", 305, "full"),
-    ("jackknife_stats(x, np.mean)", "SDSS · 7,441 redshift residuals", 309, "mean"),
+    ("jackknife_stats(x, np.mean)", "SDSS · 7,441 redshift residuals", 359, "mean"),
     ("TimeSeries(time=t)", "1,048,576 ordered times", 303, "million"),
     ("TimeSeries(time=t)", "1,048,576 shuffled times", 303, "shuffled"),
 ]
@@ -31,7 +31,7 @@ METHOD_SCOPES = {
         "accelerate_time_scales",
         {"time.input|rust|mjd.text": 1, "time.output|rust|jd.text": 1},
     ),
-    (309, "mean"): ("accelerate_jackknife", {"stats.jackknife_stats|rust|mean": 1}),
+    (359, "mean"): ("accelerate_jackknife", {"stats.jackknife_stats|rust|mean": 1}),
     (303, "million"): ("accelerate_time_order", {"time.argsort|rust|already ordered": 3}),
     (303, "shuffled"): ("accelerate_time_order", {}),
 }
@@ -40,7 +40,7 @@ METHOD_WORK = {
     (304, "tess"): "Rust prepares FITS cards and SIP coefficients",
     (303, "large"): "Rust looks up all 2,088 times in one call",
     (305, "full"): "Rust parses MJD text and formats JD text",
-    (309, "mean"): "Rust computes the leave-one-out means",
+    (359, "mean"): "Rust computes the leave-one-out means",
     (303, "million"): "Rust checks order so Astropy can skip sorting",
     (303, "shuffled"): "Astropy sorts the shuffled times",
 }
@@ -48,7 +48,7 @@ FILE_SCOPES = {
     (304, "export"): METHOD_SCOPES[304, "tess"],
     (303, "export"): METHOD_SCOPES[303, "large"],
     (305, "file"): METHOD_SCOPES[305, "full"],
-    (309, "survey"): (
+    (359, "survey"): (
         "accelerate_jackknife",
         {f"stats.jackknife_stats|rust|{stat}": 199 for stat in ("mean", "median", "std")},
     ),
@@ -57,35 +57,35 @@ FILES = [
     ("TESS sky footprints", "10 FITS images → 80 sky corners", 304, "export"),
     ("Kepler event selection", "17 FITS files → 2,088 events", 303, "export"),
     ("NANOGrav timestamps", "829,357 dates · MJD → JD", 305, "file"),
-    ("SDSS jackknife estimates", "283,225 spectra → 199 bins", 309, "survey"),
+    ("SDSS jackknife estimates", "283,225 spectra → 199 bins", 359, "survey"),
 ]
 SDSS_FILES = [
-    ("7,441 spectra", "1 redshift bin", 309, "survey", "medium"),
-    ("55,027 spectra", "8 redshift bins", 309, "survey", "large"),
-    ("283,225 spectra", "199 redshift bins", 309, "survey", "super"),
+    ("7,441 spectra", "1 redshift bin", 359, "survey", "medium"),
+    ("55,027 spectra", "8 redshift bins", 359, "survey", "large"),
+    ("283,225 spectra", "199 redshift bins", 359, "survey", "super"),
 ]
 SDSS_STATS = [
-    ("Mean", "np.mean", 309, "mean", "super"),
-    ("Median", "np.median", 309, "median", "super"),
-    ("Standard deviation", "np.std", 309, "std", "super"),
+    ("Mean", "np.mean", 359, "mean", "super"),
+    ("Median", "np.median", 359, "median", "super"),
+    ("Standard deviation", "np.std", 359, "std", "super"),
 ]
 
 
 def measurements(study, case, tier="super", *, scopes=None):
     folder = STUDIES / f"development{study}"
-    if study == 309:
+    if study == 359:
         # This campaign kept the warm-up separately and batched each arm independently.
-        record = json.loads((folder / f"{tier}.json").read_bytes())[tier]
+        record = json.loads((folder / f"{tier}.json").read_bytes())
         warmup = {k: v[case] for k, v in record["warmup"].items()}
         observed = "output"
         samples = [{k: v[case] for k, v in row["arms"].items()} for row in record["samples"]]
-        if record["tier"] != tier or len(samples) != {"medium": 16, "large": 12, "super": 8}[tier]:
+        if record["tier"] != tier or len(samples) != 12:
             raise ValueError(f"Incomplete SDSS sample for {tier}")
 
         def elapsed(row):
             return row["wall"] / row["count"]
 
-        seed = 2842026  # development309/analysis.py
+        seed = 2842026  # development359/analysis.py
     else:
         record = json.loads((folder / f"{case}.json").read_bytes())
         rounds = record["rounds"]
@@ -110,6 +110,8 @@ def measurements(study, case, tier="super", *, scopes=None):
 
     stock, scoped, repeat = map(times, ("stock", "current", "control"))
     result = summarize(stock, scoped, repeat, seed)
+    if study == 359:
+        result["previous"] = median(times("prior")) / 1e6
     if not result["stable"]:
         raise ValueError(f"Unstable stock control for {study}/{case}")
     if scopes is not None:
@@ -251,7 +253,8 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
         if note is None:
             note = "No clear gain" if m["low"] <= 1 <= m["high"] else ""
         if show_saved and not note and m["ratio"] and m["ratio"] > 1:
-            note = f"{100 * (1 - 1 / m['ratio']):.1f}% saved"
+            saved = 100 * (1 - 1 / m["ratio"])
+            note = ">99.9% saved" if saved >= 99.95 else f"{saved:.1f}% saved"
         speed_y = 52 if methods else 45
         if show_saved and not methods and not previous_label:
             speed_y = 38  # Leave room for the saved time on two-bar rows.
@@ -458,7 +461,8 @@ def main():
                 rows,
                 mobile,
                 seconds_at_ms=0 if name == "sdss-files" else 10000,
-                show_saved=scopes is not None,
+                previous_label="Prior" if name.startswith("sdss-") else None,
+                show_saved=True,
             ).encode()
             if args.check:
                 if path.read_bytes() != content:

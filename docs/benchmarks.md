@@ -105,7 +105,7 @@ speedup and its 95% bootstrap interval.
 | [TESS · one TAN-SIP header](benchmarks/development304/REPORT.md#time-per-constructor) | 8.286 | 0.807 | 10.230× [10.064, 10.308] |
 | [Kepler · 2,088 event times](benchmarks/development303/REPORT.md#retrieval-and-export) | 2,615.776 | 10.636 | 245.964× [231.240, 273.547] |
 | [NANOGrav · 829,357 MJD byte strings to JD](benchmarks/development305/REPORT.md#direct-numpy-output) | 2,976.780 | 25.522 | 116.738× [115.242, 117.973] |
-| [SDSS · jackknife mean of 7,441 residuals](benchmarks/development309/REPORT.md#mean) | 123.846 | 0.238 | 519.199× [513.383, 538.657] |
+| [SDSS · jackknife mean of 7,441 residuals](benchmarks/development359/REPORT.md#mean) | 122.473 | 0.231 | 529.555× [526.930, 541.262] |
 | [TimeSeries · 1,048,576 ordered simulated times](benchmarks/development303/REPORT.md#time-per-constructor) | 126.797 | 23.312 | 5.449× [5.415, 5.462] |
 | [TimeSeries · the same times shuffled](benchmarks/development303/REPORT.md#time-per-constructor) | 183.858 | 184.066 | 0.999× [0.993, 1.003] |
 
@@ -119,7 +119,7 @@ timing difference is inconclusive.
 | [TESS · ten FITS images to 80 sky corners](benchmarks/development304/REPORT.md#time-per-complete-operation) | 164.655 | 60.184 | 2.733× [2.728, 2.749] |
 | [Kepler · 17 FITS files to event ECSV](benchmarks/development303/REPORT.md#retrieval-and-export) | 1,955.276 | 98.983 | 19.730× [19.212, 20.240] |
 | [NANOGrav · 829,357 dates in ASCII files](benchmarks/development305/REPORT.md#direct-numpy-output) | 3,663.042 | 66.551 | 55.002× [54.702, 55.401] |
-| [SDSS · 283,225 spectra in 199 bins](benchmarks/development309/REPORT.md#fits-through-ecsv) | 20,289.014 | 474.761 | 42.747× [41.837, 43.321] |
+| [SDSS · 283,225 spectra in 199 bins](benchmarks/development359/REPORT.md#fits-through-ecsv) | 17,967.158 | 307.289 | 58.553× [58.140, 58.701] |
 
 TESS reads the headers and skips the image pixels. Kepler includes
 building the series and event list. If the flags already identify the
@@ -127,8 +127,8 @@ rows, direct masking was faster still at 76 ms versus 99 ms with scoped
 lookup. SDSS reads the full 546,856-row catalog and estimates a mean,
 median and standard deviation in each retained bin before writing ECSV.
 
-These are warm runs on one logical CPU per benchmark. SDSS used eight
-paired rounds and the others used twelve. Ratios are computed within
+These are warm runs on one logical CPU per benchmark. All used twelve
+paired rounds. Ratios are computed within
 rounds before taking the median, so dividing the displayed times can
 give a slightly different answer. Studies used different runners and
 source revisions. Compare each row against its own baseline. The rows
@@ -275,7 +275,13 @@ FITS job ran 4.50× as fast as stock. See [input limits and an example](table.md
 
 ## Jackknife uncertainty estimates
 
-The [SDSS study](benchmarks/development309/README.md) compares a
+The [latest SDSS measurements](benchmarks/development359/README.md)
+compare the original method to both the previous single-row Rust code
+and the new parallel calculation. Both Rust versions compute variances
+in two passes. The [script study](benchmarks/development358/README.md)
+times the earlier build from Python launch to exit, including imports.
+
+The [original SDSS study](benchmarks/development309/README.md) compares a
 complete FITS-to-ECSV redshift analysis with independent estimates
 of a mean, median and standard deviation. It includes two stock
 processes and a streaming NumPy implementation. The [report](benchmarks/development309/REPORT.md)

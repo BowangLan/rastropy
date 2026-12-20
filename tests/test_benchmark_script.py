@@ -291,3 +291,11 @@ def test_script_or_input_changed(change_script, tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="changed during"):
         runner.main([*args, str(data)])
     assert not (tmp_path / "report").exists()
+
+
+def test_positive_duration_never_rounds_to_a_full_hundred_percent_saved():
+    record = sample(speed=10000)
+    assert reports.summarize(record)["verdict"].endswith(">99.9% less time")
+    for name, output in reports.files(record).items():
+        assert b"100.0% less time" not in output, name
+        assert b"99.9% less time" in output, name

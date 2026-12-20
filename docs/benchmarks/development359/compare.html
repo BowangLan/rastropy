@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDSS · Jackknife · Rastropy</title>
+<style>
+:root {color-scheme:light dark;--blue:var(--chart-2,light-dark(#365f98,#a4caff));--red:var(--chart-1,light-dark(#bd234c,#ff94b3));--teal:var(--chart-3,light-dark(#08756b,#78d3c6));--rule:var(--border,light-dark(#d3dbe6,#3e4d64));--sub:var(--muted-foreground,light-dark(#516179,#b5c5d7))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#172942,#eaf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:860px;padding:8px 12px;--base:var(--blue)}
+main.prior{--base:var(--teal)}
+nav,header,.key,.title{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,.title{justify-content:space-between}header b{font-size:16px}
+nav{gap:4px}nav[hidden]{display:none}
+button{font:inherit;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font-size:12px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{border-color:var(--rule);color:inherit;background:var(--secondary,light-dark(#ebf1fa,#26364e));font-weight:650}
+p{margin:8px 0;color:var(--sub);font-size:13px}
+.key{gap:6px 17px;font-size:12px;font-weight:650;margin:10px 0}
+.key span:before{display:inline-block;width:10px;height:10px;border-radius:2px;content:"";background:currentColor;margin-right:6px}
+.base{color:var(--base)}.now{color:var(--red)}
+small,footer{font-size:12px;color:var(--sub)}small{display:block}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.title{margin-bottom:6px;flex-wrap:nowrap}.title div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-0.4px}.save{font-size:12px;color:var(--sub)}
+.bar{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 96px;white-space:nowrap;text-align:right;line-height:20px;font-size:13px;font-weight:650}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 40%, transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor;min-width:1px}
+summary{cursor:pointer;font-size:13px;font-weight:650}
+pre{font:12px/1.45 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:10px;border-left:3px solid var(--rule)}
+details{margin:4px 0 10px}
+@media(max-width:550px){.title b{font-size:13px}.title div:last-child{min-width:104px}.save{display:block}strong{font-size:17px}small{font-size:11px}nav{gap:2px}button{padding:5px 6px}}
+</style>
+<body>
+<main>
+<header><b>SDSS · Jackknife</b>
+<nav aria-label="Redshift bins">
+<button data-key="medium" aria-pressed="true">1 bin</button><button data-key="large">8 bins</button><button data-key="super">199 bins</button>
+</nav></header>
+<p id="about"></p>
+<nav aria-label="Baseline"><small>Compare with</small><button>Astropy</button><button>Earlier Rust</button></nav>
+<div class="key"><span class="base"></span><span class="now">Rastropy</span></div>
+<section aria-live="polite"></section>
+<details><summary>What changes in my code?</summary><pre></pre><p id="scope"></p></details>
+<footer></footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "medium": [
+    {
+      "name": "Read FITS → write ECSV",
+      "detail": "7,441 spectra · 1 bin",
+      "times": {
+        "stock": 996.8133155,
+        "control": 991.83218,
+        "prior": 50.7186955,
+        "current": 39.044446
+      },
+      "stock": [
+        25.503498094407114,
+        25.041451021495472,
+        25.733984336994027
+      ],
+      "prior": [
+        1.2987668963987598,
+        1.2807379358394408,
+        1.3117876053425608
+      ],
+      "control": [
+        1.0043417180398484,
+        1.002936821311005,
+        1.0069654891309399
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Mean · np.mean",
+      "detail": "1,573 prepared residuals",
+      "times": {
+        "stock": 10.733825,
+        "control": 10.707751,
+        "prior": 0.0508456015625,
+        "current": 0.051820890625
+      },
+      "stock": [
+        206.93041843159858,
+        205.9054353761714,
+        209.0345069685885
+      ],
+      "prior": [
+        0.982943419459924,
+        0.9808208771284272,
+        0.9849779316785017
+      ],
+      "control": [
+        1.005594305859419,
+        0.9997194719388446,
+        1.014628431269797
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Median · np.median",
+      "detail": "1,573 prepared residuals",
+      "times": {
+        "stock": 26.3441495,
+        "control": 26.4177995,
+        "prior": 0.0498058828125,
+        "current": 0.051075546875
+      },
+      "stock": [
+        517.003432265411,
+        514.2316860289809,
+        518.6179167765672
+      ],
+      "prior": [
+        0.9762658541073541,
+        0.9739735105365905,
+        0.9885575996365737
+      ],
+      "control": [
+        0.999391509110001,
+        0.9920702724594053,
+        1.0019068991650095
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Standard deviation · np.std",
+      "detail": "1,573 prepared residuals",
+      "times": {
+        "stock": 18.5248,
+        "control": 18.6937825,
+        "prior": 0.606813625,
+        "current": 0.280530375
+      },
+      "stock": [
+        66.17366930712693,
+        65.46910857399095,
+        66.87525548783623
+      ],
+      "prior": [
+        2.1584534089162863,
+        2.1328696101745246,
+        2.179777411465194
+      ],
+      "control": [
+        0.9932904364625563,
+        0.982722095994357,
+        0.9982738770099897
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "large": [
+    {
+      "name": "Read FITS → write ECSV",
+      "detail": "55,027 spectra · 8 bins",
+      "times": {
+        "stock": 6764.821512,
+        "control": 6781.164766,
+        "prior": 145.726883,
+        "current": 65.103698
+      },
+      "stock": [
+        104.49945898998381,
+        103.06349865219538,
+        104.71912263718602
+      ],
+      "prior": [
+        2.241532672533067,
+        2.2161222996107997,
+        2.2553601808896824
+      ],
+      "control": [
+        0.9985215005927343,
+        0.9971285514468562,
+        1.0023617964453915
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Mean · np.mean",
+      "detail": "3,067 prepared residuals",
+      "times": {
+        "stock": 31.817195,
+        "control": 31.953849,
+        "prior": 0.072056015625,
+        "current": 0.07247615625
+      },
+      "stock": [
+        438.71823656576476,
+        435.44095803441235,
+        442.50078105071213
+      ],
+      "prior": [
+        0.9943903822505202,
+        0.9898668446456049,
+        1.0007009290255722
+      ],
+      "control": [
+        0.995565090363431,
+        0.9870421477321707,
+        1.0003425024516013
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Median · np.median",
+      "detail": "3,067 prepared residuals",
+      "times": {
+        "stock": 125.744101,
+        "control": 125.6802145,
+        "prior": 0.0782719375,
+        "current": 0.0785000703125
+      },
+      "stock": [
+        1604.8670531782009,
+        1595.4628275558305,
+        1613.3175985748462
+      ],
+      "prior": [
+        0.997051676462529,
+        0.9854023699135326,
+        1.00209837371896
+      ],
+      "control": [
+        1.000519164772383,
+        0.9975983504722922,
+        1.0078136770815878
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Standard deviation · np.std",
+      "detail": "3,067 prepared residuals",
+      "times": {
+        "stock": 49.696305,
+        "control": 49.9761325,
+        "prior": 2.1143285,
+        "current": 0.78688
+      },
+      "stock": [
+        63.47494183057137,
+        62.35466548956626,
+        64.27308036792331
+      ],
+      "prior": [
+        2.691830465884987,
+        2.669451602954651,
+        2.735496768136268
+      ],
+      "control": [
+        0.9995349790959158,
+        0.9816332791214063,
+        1.0134615692788642
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "super": [
+    {
+      "name": "Read FITS → write ECSV",
+      "detail": "283,225 spectra · 199 bins",
+      "times": {
+        "stock": 17967.157618,
+        "control": 18090.2083735,
+        "prior": 488.102093,
+        "current": 307.2888155
+      },
+      "stock": [
+        58.55272205432236,
+        58.140120784878434,
+        58.700962333109345
+      ],
+      "prior": [
+        1.5846521385082022,
+        1.5685516176951244,
+        1.5979934200324788
+      ],
+      "control": [
+        0.9956049872261779,
+        0.9904534432910417,
+        1.0026106799206642
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Mean · np.mean",
+      "detail": "7,441 prepared residuals",
+      "times": {
+        "stock": 122.4725765,
+        "control": 123.5755975,
+        "prior": 0.2327596328125,
+        "current": 0.230699796875
+      },
+      "stock": [
+        529.5546242577536,
+        526.9303567087462,
+        541.2622585983838
+      ],
+      "prior": [
+        1.008413950743116,
+        0.9976585861402092,
+        1.0189539206696199
+      ],
+      "control": [
+        1.0019522036982869,
+        0.9843463256623997,
+        1.0081230787935151
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Median · np.median",
+      "detail": "7,441 prepared residuals",
+      "times": {
+        "stock": 379.01397,
+        "control": 373.767895,
+        "prior": 0.12251278125,
+        "current": 0.1194220078125
+      },
+      "stock": [
+        3172.066217252813,
+        3106.687447649825,
+        3183.7513823099152
+      ],
+      "prior": [
+        1.013635052602222,
+        0.9945724526842411,
+        1.0475101090019128
+      ],
+      "control": [
+        1.0131356178666042,
+        1.0023556653490568,
+        1.0178477197885631
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Inconclusive"
+    },
+    {
+      "name": "Standard deviation · np.std",
+      "detail": "7,441 prepared residuals",
+      "times": {
+        "stock": 206.979768,
+        "control": 205.8705735,
+        "prior": 17.766357,
+        "current": 7.902142
+      },
+      "stock": [
+        26.375219324273175,
+        26.153649848761823,
+        26.46161952228607
+      ],
+      "prior": [
+        2.2524215650414483,
+        2.2366297394154873,
+        2.302491371900273
+      ],
+      "control": [
+        1.00874705003662,
+        1.0005436110033261,
+        1.0179310855617194
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ]
+}
+</script>
+<script>
+const records=JSON.parse(document.querySelector("#timings").textContent);
+const one=selector=>document.querySelector(selector);
+const [jobs,bases]=document.querySelectorAll("nav");
+let key="medium", prior=false;
+const fmt=x=>x>=1000?(x/1000).toFixed(3)+" s":x.toFixed(3)+" ms";
+function show(){
+  jobs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.key===key)));
+  bases.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed", String(i===Number(prior))));
+  one("main").classList.toggle("prior",prior);
+  const label=prior?"Earlier Rust":"Astropy";
+  one(".base").textContent=label;
+  one(".now").textContent="Rastropy";
+  one("#about").textContent="The file job includes three estimates per bin. The other rows time individual calls on a prepared sample. Each size used a separate host.";
+  const output=one("section");
+  output.replaceChildren();
+  records[key].forEach(v=>{
+    const [gain,lo,hi]=prior?v.prior:v.stock;
+    const status=prior?v.incremental:v.decision;
+    const speed=status==="Unstable"?"Withheld":gain.toFixed(2)+"×";
+    const interval=status==="Unstable"?"Noisy repeat":lo.toFixed(2)+"–"+hi.toFixed(2)+"×";
+    const saved=100*(1-1/gain);
+    const note=status==="Faster"?(saved>=99.95?"&gt;99.9":saved.toFixed(1))+"% less time":
+      status==="Inconclusive"?"No clear gain":status==="Slower"?"Slower":"";
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="title"><div><b>${v.name}</b><small>${v.detail}</small></div>
+    <div><strong>${speed}</strong> <span class="save">${note}</span><small>${interval}</small></div></div>`;
+    const times=[prior?v.times.prior:v.times.stock,v.times.current];
+    times.forEach((x,j)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(j?"now":"base");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(j?"Rastropy":label)+", "+fmt(x));
+      bar.innerHTML=`<div class="track"><div class="fill" style="width:${100*x/Math.max(...times)}%"></div></div><span>${fmt(x)}</span>`;
+      row.append(bar);
+    });
+    output.append(row);
+  });
+  const call="stats.jackknife_stats(offsets, np.std)";
+  const scope="with rt.accelerate_jackknife():\n    ";
+  one("pre").textContent="from astropy import stats\nimport numpy as np\nimport rastropy as rt\n\n# "+label+"\n"+
+      (prior?scope:"")+"original = "+call+"\n\n# Rastropy\n"+scope+"accelerated = "+call;
+  one("#scope").textContent=prior ?
+      "Use separate Python environments for the two builds. The earlier Rust kernel processed one deletion at a time. The new one computes up to eight variances together. Mean and median code is unchanged." :
+      "Astropy creates all delete-one samples. Rust uses linear space and processes several variances together. For means and medians change np.std to np.mean or np.median in both calls.";
+  one("footer").textContent="Shorter bars are faster. Compare within a row. Speedups use 12 paired rounds on one CPU with 95% bootstrap intervals. Every clock includes scope entry and exit when applicable. Python was already running.";
+}
+jobs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;show()}));
+bases.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{prior=i===1;show()}));
+show();
+</script></body></html>

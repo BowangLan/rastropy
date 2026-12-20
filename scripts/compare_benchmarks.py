@@ -26,6 +26,7 @@ from docs.benchmarks.development355 import analysis as transits
 from docs.benchmarks.development356 import method as mosaic_colors
 from docs.benchmarks.development357 import analysis as sdss_maps
 from docs.benchmarks.development358 import analysis as sdss_scripts
+from docs.benchmarks.development359 import analysis as jackknife
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -295,6 +296,35 @@ def astropy_rows(method):
         m = measurements(study, case, scopes=scopes)
         notes = METHOD_NOTES if method else FILE_NOTES
         yield item(name, detail, m, f"<p>{notes[case]}</p>", study, method=method)
+
+
+def jackknife_rows(method):
+    """The largest file job and its mean already appear in the survey overview."""
+    for size, (n, bins, prepared, _) in jackknife.SIZES.items():
+        cases = jackknife.results(jackknife.read(size))
+        for case, row in cases.items():
+            if (case == "survey") == method or (size == "super" and case in {"survey", "mean"}):
+                continue
+            m = jackknife.for_chart(row)
+            m["scope"] = "accelerate_jackknife"
+            if method:
+                name = f"stats.jackknife_stats(x, np.{case})"
+                detail = f"SDSS · {prepared:,} prepared residuals"
+                note = {
+                    "std": "Rust computes up to eight variances at once. NumPy takes square roots.",
+                    "median": "Rust selects the central ranks once for all omissions.",
+                    "mean": METHOD_NOTES["mean"],
+                }[case]
+            else:
+                name = "SDSS jackknife estimates"
+                detail = f"{n:,} spectra → {bins} " + ("bin" if bins == 1 else "bins")
+                note = FILE_NOTES["survey"]
+            _, lo, hi = row["control"]
+            extra = (
+                f"<p>{note} The earlier Rust build took {m['previous']:,.3f} ms. "
+                f"Stock repeat interval [{lo:.3f}, {hi:.3f}]. Python was already running.</p>"
+            )
+            yield item(name, detail, m, extra, 359, method=method)
 
 
 def script_rows():
@@ -1251,6 +1281,7 @@ def render():
             "Open a row to see the original call and all active Rastropy scopes.",
             [
                 *astropy_rows(True),
+                *jackknife_rows(True),
                 *wcs_rows(),
                 *map_rows(),
                 *minuit_rows(),
@@ -1264,6 +1295,7 @@ def render():
             "These jobs include local file input and output. Open a row for the measured steps.",
             [
                 *astropy_rows(False),
+                *jackknife_rows(False),
                 *script_rows(),
                 *iteration_rows("total"),
                 *quantity_rows("total"),

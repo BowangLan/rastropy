@@ -1,0 +1,41 @@
+{
+  "build": {
+    "crate_version": "0.13.0",
+    "debug_assertions": false,
+    "fast_math": false,
+    "jackknife_variance_lanes": 4,
+    "jackknife_variance_min_rows": 512,
+    "kernel_threads": 1,
+    "lens_ensemble_default_workers": 1,
+    "lens_ensemble_max_workers": 8,
+    "opt_level": "3",
+    "profile": "release",
+    "target": "x86_64-unknown-linux-gnu",
+    "threading": "serial kernels, with per-call parallelism for geometry, BLS and lens ensembles"
+  },
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "trials": {
+    "large": {
+      "binary": "9d14f8b76d1fae320ed53495d7dcae084f3d15375f4bd489a8384e4430d65b82",
+      "bins": 8,
+      "digest": "fc762fd87bfcd68475ba8637be76c40604a13ad8df1d8878f8e770df254ee58e",
+      "rows": 55027,
+      "squares": 379136000
+    },
+    "medium": {
+      "binary": "9d14f8b76d1fae320ed53495d7dcae084f3d15375f4bd489a8384e4430d65b82",
+      "bins": 1,
+      "digest": "2adb8b78e1450c2f7c601804e0c5372a76158fcc440c65a6808ca69d0e3304b9",
+      "rows": 7441,
+      "squares": 55361040
+    },
+    "super": {
+      "binary": "9d14f8b76d1fae320ed53495d7dcae084f3d15375f4bd489a8384e4430d65b82",
+      "bins": 199,
+      "digest": "7ddd41c2ed4ec024c84cdc9687a17098191a3fc82b5de7dc0bda4a0d07e94413",
+      "rows": 283225,
+      "squares": 973448962
+    }
+  }
+}
