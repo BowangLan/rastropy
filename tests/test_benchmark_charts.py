@@ -39,13 +39,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 284
-    assert page.count('<strong data-saved="') == 284 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 299
+    assert page.count('<strong data-saved="') == 299 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 29),
-        ("files", 16),
+        ("methods", 41),
+        ("files", 19),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -61,7 +61,14 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 190
+    assert len(examples) == 202
+    assert page.count(f"{REPORTS}/development360/REPORT.md") == 15
+    pixels = [e for e in examples if "accelerate_wcs_axes()" in e]
+    assert len(pixels) == 12
+    assert sum("utils.proj_plane_pixel_scales(w.celestial)" in e for e in pixels) == 2
+    assert sum("find_optimal_celestial_wcs(prepared)" in e for e in pixels) == 1
+    assert page.count("DR9 BASS · ") == 3
+    assert page.count("The earlier copy scope took ") == 12
     assert page.count(f"{REPORTS}/development359/REPORT.md") == 12
     assert sum("accelerate_jackknife()" in e for e in examples) == 9
     assert page.count(f"{REPORTS}/development355/REPORT.md") == 6
@@ -138,7 +145,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 284
+    assert len(reports) == 299
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

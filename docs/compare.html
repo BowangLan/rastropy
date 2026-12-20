@@ -453,6 +453,258 @@ with rastropy.accelerate_jackknife():
 </details>
 <details>
 <summary>
+<span class="label"><b>w.celestial</b><small class="scope">accelerate_wcs_axes()</small><small>HI4PI · 3 axes → 2 sky axes</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:46.35800%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>40.14 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>18.61 µs</span>
+</span>
+<span class="gain"><strong data-saved="53.7%">2.16×</strong><small><span data-saved="51.4% to 54.2%">2.06–2.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust restores axis names and sizes after WCSLIB selects the sky axes. The earlier copy scope took 32.06 µs. 24 paired batches. Stock repeat interval [0.983, 1.006].</p><pre><code>original = w.celestial
+with rastropy.accelerate_wcs_axes():
+    accelerated = w.celestial</code></pre>
+<small>Paired speedup 2.159× · 95% interval [2.059, 2.185] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_scales(w)</b><small class="scope">accelerate_wcs_axes()</small><small>HI4PI · All 3 axes</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:93.24989%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4.17 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>3.88 µs</span>
+</span>
+<span class="gain"><strong data-saved="6.5%">1.07×</strong><small><span data-saved="5.5% to 7.4%">1.06–1.08×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust takes column norms. WCSLIB supplies the normalized coefficients. The earlier copy scope took 4.16 µs. 24 paired batches. Stock repeat interval [1.008, 1.020].</p><pre><code>original = utils.proj_plane_pixel_scales(w)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_scales(w)</code></pre>
+<small>Paired speedup 1.070× · 95% interval [1.058, 1.079] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_area(w)</b><small class="scope">accelerate_wcs_axes()</small><small>HI4PI · Sky plane · deg²</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:48.01044%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>50.42 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>24.21 µs</span>
+</span>
+<span class="gain"><strong data-saved="52.0%">2.09×</strong><small><span data-saved="51.5% to 52.7%">2.06–2.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The sky selection can use Rust. NumPy still computes the determinant. The earlier copy scope took 39.53 µs. 24 paired batches. Stock repeat interval [0.971, 0.990].</p><pre><code>original = utils.proj_plane_pixel_area(w)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_area(w)</code></pre>
+<small>Paired speedup 2.085× · 95% interval [2.064, 2.114] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>w.proj_plane_pixel_scales()</b><small class="scope">accelerate_wcs_axes()</small><small>HI4PI · Degrees and velocity</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:97.34996%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>41.63 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>40.52 µs</span>
+</span>
+<span class="gain"><strong data-saved="2.3%">1.02×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Astropy attaches units to the values computed in Rust. The earlier copy scope took 42.27 µs. 24 paired batches. Stock repeat interval [0.993, 1.008].</p><pre><code>original = w.proj_plane_pixel_scales()
+with rastropy.accelerate_wcs_axes():
+    accelerated = w.proj_plane_pixel_scales()</code></pre>
+<small>Paired speedup 1.023× · 95% interval [1.019, 1.031] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_scales(w.celestial)</b><small class="scope">accelerate_wcs_axes()</small><small>HI4PI · Two lengths · degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:44.63538%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>49.31 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>22.01 µs</span>
+</span>
+<span class="gain"><strong data-saved="55.2%">2.23×</strong><small><span data-saved="53.8% to 55.9%">2.17–2.27×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The selection and the scale calculation can both use Rust. The earlier copy scope took 39.45 µs. 24 paired batches. Stock repeat interval [0.963, 0.989].</p><pre><code>original = utils.proj_plane_pixel_scales(w.celestial)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_scales(w.celestial)</code></pre>
+<small>Paired speedup 2.233× · 95% interval [2.167, 2.269] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>w.celestial</b><small class="scope">accelerate_wcs_axes()</small><small>Herschel · 2 axes → 2 sky axes</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:49.94847%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>34.21 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>17.08 µs</span>
+</span>
+<span class="gain"><strong data-saved="50.0%">2.00×</strong><small><span data-saved="49.5% to 50.3%">1.98–2.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust restores axis names and sizes after WCSLIB selects the sky axes. The earlier copy scope took 27.44 µs. 24 paired batches. Stock repeat interval [1.035, 1.047].</p><pre><code>original = w.celestial
+with rastropy.accelerate_wcs_axes():
+    accelerated = w.celestial</code></pre>
+<small>Paired speedup 1.999× · 95% interval [1.981, 2.012] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_scales(w)</b><small class="scope">accelerate_wcs_axes()</small><small>Herschel · Both sky axes</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:98.03412%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4.01 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>3.93 µs</span>
+</span>
+<span class="gain"><strong data-saved="1.6%">1.02×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust takes column norms. WCSLIB supplies the normalized coefficients. The earlier copy scope took 3.95 µs. 24 paired batches. Stock repeat interval [1.014, 1.023].</p><pre><code>original = utils.proj_plane_pixel_scales(w)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_scales(w)</code></pre>
+<small>Paired speedup 1.017× · 95% interval [1.010, 1.021] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_area(w)</b><small class="scope">accelerate_wcs_axes()</small><small>Herschel · Sky plane · deg²</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.26107%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.56 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>22.40 µs</span>
+</span>
+<span class="gain"><strong data-saved="49.6%">1.99×</strong><small><span data-saved="49.3% to 50.2%">1.97–2.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The sky selection can use Rust. NumPy still computes the determinant. The earlier copy scope took 35.43 µs. 24 paired batches. Stock repeat interval [1.026, 1.042].</p><pre><code>original = utils.proj_plane_pixel_area(w)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_area(w)</code></pre>
+<small>Paired speedup 1.986× · 95% interval [1.973, 2.006] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>w.proj_plane_pixel_scales()</b><small class="scope">accelerate_wcs_axes()</small><small>Herschel · Degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:95.33807%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>15.04 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>14.33 µs</span>
+</span>
+<span class="gain"><strong data-saved="4.3%">1.05×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Astropy attaches units to the values computed in Rust. The earlier copy scope took 14.62 µs. 24 paired batches. Stock repeat interval [1.006, 1.017].</p><pre><code>original = w.proj_plane_pixel_scales()
+with rastropy.accelerate_wcs_axes():
+    accelerated = w.proj_plane_pixel_scales()</code></pre>
+<small>Paired speedup 1.045× · 95% interval [1.039, 1.056] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>utils.proj_plane_pixel_scales(w.celestial)</b><small class="scope">accelerate_wcs_axes()</small><small>Herschel · Two lengths · degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:47.32140%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.20 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>20.92 µs</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The selection and the scale calculation can both use Rust. The earlier copy scope took 35.62 µs. 24 paired batches. Stock repeat interval [1.039, 1.054].</p><pre><code>original = utils.proj_plane_pixel_scales(w.celestial)
+with rastropy.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_scales(w.celestial)</code></pre>
+<small>Speedup withheld because the two original runs disagreed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>tiles[0].celestial</b><small class="scope">accelerate_wcs_axes()</small><small>2MASS M17 · One cached FK5 tile</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:69.77479%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>141.90 µs</span>
+<span class="fast"><span class="sr">Rastropy </span>99.01 µs</span>
+</span>
+<span class="gain"><strong data-saved="30.3%">1.43×</strong><small><span data-saved="29.7% to 30.6%">1.42–1.44×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The first tile already has an FK5 cache. Rust copies its supported components. The earlier copy scope took 142.78 µs. 24 paired batches. Stock repeat interval [0.958, 0.981].</p><pre><code>original = tiles[0].celestial
+with rastropy.accelerate_wcs_axes():
+    accelerated = tiles[0].celestial</code></pre>
+<small>Paired speedup 1.434× · 95% interval [1.423, 1.440] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>find_optimal_celestial_wcs(prepared)</b><small class="scope">accelerate_wcs_axes()</small><small>2MASS M17 · 8 tiles → 2,201 × 1,800 grid</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:99.24550%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.003 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.852 ms</span>
+</span>
+<span class="gain"><strong data-saved="0.8%">1.01×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Reproject plans the grid for eight tiles without resampling images. The earlier copy scope took 20.262 ms. 24 paired batches. Stock repeat interval [0.991, 1.001].</p><pre><code>original = find_optimal_celestial_wcs(prepared)
+with rastropy.accelerate_wcs_axes():
+    accelerated = find_optimal_celestial_wcs(prepared)</code></pre>
+<small>Paired speedup 1.008× · 95% interval [1.001, 1.010] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>WCS.deepcopy()</b><small class="scope">accelerate_wcs_copies()</small><small>256 copies · 4 projections</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -884,6 +1136,63 @@ with rastropy.accelerate_quantities():
 <section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV. The earlier Rust build took 145.727 ms. Stock repeat interval [0.997, 1.002]. Python was already running.</p>
 <small>Paired speedup 104.499× · 95% interval [103.063, 104.719] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read CCD records → projected sizes → FITS</b><small class="scope">accelerate_wcs_axes()</small><small>DR9 BASS · 1,024 records</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:95.41561%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>356.501 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>340.158 ms</span>
+</span>
+<span class="gain"><strong data-saved="5.0%">1.05×</strong><small><span data-saved="4.1% to 5.6%">1.04–1.06×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter 146,792 records, measure sizes and write FITS. Direct NumPy took 284.891 ms. It skips WCS construction and validation and requires a code change. 12 paired jobs. Stock repeat interval [0.995, 1.007].</p>
+<small>Paired speedup 1.052× · 95% interval [1.043, 1.060] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read CCD records → projected sizes → FITS</b><small class="scope">accelerate_wcs_axes()</small><small>DR9 BASS · 16,384 records</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:81.03515%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,420.823 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,961.718 ms</span>
+</span>
+<span class="gain"><strong data-saved="19.1%">1.24×</strong><small><span data-saved="18.7% to 19.3%">1.23–1.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter 146,792 records, measure sizes and write FITS. Direct NumPy took 319.245 ms. It skips WCS construction and validation and requires a code change. 12 paired jobs. Stock repeat interval [0.994, 1.000].</p>
+<small>Paired speedup 1.235× · 95% interval [1.230, 1.239] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Read CCD records → projected sizes → FITS</b><small class="scope">accelerate_wcs_axes()</small><small>DR9 BASS · 132,312 records</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:74.69827%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8,551.915 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>6,388.133 ms</span>
+</span>
+<span class="gain"><strong data-saved="25.3%">1.34×</strong><small><span data-saved="25.0% to 25.6%">1.33–1.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and filter 146,792 records, measure sizes and write FITS. Direct NumPy took 311.898 ms. It skips WCS construction and validation and requires a code change. 12 paired jobs. Stock repeat interval [0.979, 0.987].</p>
+<small>Paired speedup 1.340× · 95% interval [1.333, 1.345] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development360/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

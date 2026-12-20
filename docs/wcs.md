@@ -13,6 +13,20 @@ Exact WCS class identity and pickle bytes therefore differ. Importing this
 subclass leaves Astropy untouched. [Deep copying](frame-copies.md) has a
 separate optimization and an optional scope for original Astropy imports.
 
+## Sky axes and pixel sizes
+
+For an existing Astropy WCS, use `with rastropy.accelerate_wcs_axes():`
+around a loop that selects `w.celestial` or calls
+`astropy.wcs.utils.proj_plane_pixel_scales(w)`. WCSLIB still selects
+axes and supplies normalized coefficients. Rust handles eligible axis
+metadata, cache copies and small column norms. Pixel area still uses
+NumPy's determinant after selecting the sky projection.
+
+The [BASS example](scripts.md#measuring-projected-pixel-sizes) runs
+unchanged inside the CLI scope. The [charts](benchmarks/development360/README.md)
+separate metadata work from a complete FITS job. The [parity contract](benchmarks/development360/PROOF.md)
+documents which inputs take each path and what remains unproven.
+
 ## Reading image headers
 
 The local constructor prepares supported two-axis TAN, SIN and TAN-SIP

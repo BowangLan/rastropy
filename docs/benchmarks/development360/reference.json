@@ -1,0 +1,35 @@
+{
+  "sky": {
+    "gate": "aad0db594a7afd949c9efb67c8159f3f417ab4bd012cc5fe7df318485e9528ad"
+  },
+  "map": {
+    "gate": "5277b19f43eab5bfdcecb178b7dea42cb581c15bbd0f9bdfe6fae5b6137a016f"
+  },
+  "medium": {
+    "gate": "a4757e7f0496d9584082c716dc1193130d404b1c544443d00a5066217e3e889d",
+    "exposures": 257,
+    "max_relative": [
+      2.220446049250313e-16,
+      2.220446049250313e-16,
+      3.3306690738754696e-15
+    ]
+  },
+  "large": {
+    "gate": "2afbefe4e1f6a10689db170f3b336ae8c7cc73844afdb4130984405f4679d736",
+    "exposures": 4102,
+    "max_relative": [
+      2.220446049250313e-16,
+      2.220446049250313e-16,
+      3.6637359812630166e-15
+    ]
+  },
+  "super": {
+    "gate": "f747d0a5c964a472362cb72aa1f4a96b88ff842b1df22c342844fd57c0f48927",
+    "exposures": 33127,
+    "max_relative": [
+      2.220446049250313e-16,
+      2.220446049250313e-16,
+      3.774758283725532e-15
+    ]
+  }
+}

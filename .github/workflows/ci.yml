@@ -275,6 +275,18 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Verify sky axis selection, projected pixel sizes and BASS FITS measurements
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development360
+          export PYTHONPATH="$PWD/src:$PWD"
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync ruff check "$study"/*.py examples/legacy_pixel_scales.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
       - name: Recheck SIMD variance indexing, SDSS rows, both wheels and chart controls
         if: matrix.python == '3.12'
         run: |

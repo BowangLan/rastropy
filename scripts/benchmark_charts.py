@@ -167,6 +167,7 @@ def chart(
     show_saved=False,
     previous_label=None,
     baseline_label=None,
+    microseconds=False,
 ):
     width, step, margin = (360, 112, 13) if mobile else (900, 78, 22)
     methods = all("scope" in row for _, _, row in rows)
@@ -293,7 +294,10 @@ text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
             if 0 < bar < 2:
                 svg.append(f'<circle cx="{start + bar:.3f}" cy="{y + 6.5}" r="3.5" class="{key}"/>')
             # Use the same unit on both sides, including sub-millisecond calls.
-            time = f"{m[key] / 1000:.3f} s" if longest >= seconds_at_ms else f"{m[key]:,.3f} ms"
+            if microseconds and longest < 1:
+                time = f"{m[key] * 1000:.2f} µs"
+            else:
+                time = f"{m[key] / 1000:.3f} s" if longest >= seconds_at_ms else f"{m[key]:,.3f} ms"
             label(edge if mobile else 763, y + 12, time, 14 if mobile else 17, end=True)
         svg.append("</g>")
     return "\n".join([*svg, "</svg>", ""])

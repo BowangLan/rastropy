@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[sky projections and detector sizes](benchmarks/development360/README.md),
 [SDSS name lookup](benchmarks/development345/README.md) and [table construction](benchmarks/development334/README.md),
 [SDSS bootstrap estimates](benchmarks/development319/README.md),
 [ZTF and Kepler light curves](benchmarks/development321/README.md),
@@ -74,6 +75,7 @@ local import does not bypass the replacement.
 | `list(degrees)` | [`accelerate_quantities()`](benchmarks/development343/README.md) | Check the live unit and yield each position on demand |
 | `u.Quantity(points, unit=u.rad)` | [`accelerate_quantities()`](benchmarks/development342/README.md) | Check and gather individual measurements in order |
 | `WCS.deepcopy()` | [`accelerate_wcs_copies()`](benchmarks/development341/README.md) | Copy celestial coordinate metadata and preserve shared references |
+| `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](benchmarks/development360/README.md) | Restore sky-axis metadata or compute projected column lengths |
 | `WCS(header)` | [`accelerate_wcs_headers()`](benchmarks/development304/README.md) | Prepare FITS cards and SIP coefficients |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](benchmarks/development324/README.md) | Parse pairs of decimal coordinates from strings |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](benchmarks/development324/SDSS.md) | Parse compact J-prefixed quasar names |

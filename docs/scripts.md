@@ -277,6 +277,37 @@ The example prints the same three hashes for each route. Look for
 `collection options` in the audit. The [timing charts](benchmarks/development342/README.md)
 separate the constructor and complete catalog.
 
+## Measuring projected pixel sizes
+
+The [BASS example](../examples/legacy_pixel_scales.py) uses only NumPy
+and Astropy. It reads CCD records from the [DR9 Legacy Surveys](https://www.legacysurvey.org/dr9/files/#survey-ccds-camera-dr9-fits-gz),
+keeps records with no quality flags, builds two-axis TAN models and
+writes two scales in arcseconds and one area in square arcseconds per
+detector. These sizes describe the projection plane at the reference
+pixel. Use the image WCS for questions involving optical distortion.
+
+Run from the project root on Python 3.12. Both commands write new files.
+
+```sh
+file=survey-ccds-90prime-dr9.fits.gz
+curl -fsSL --retry 3 "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr9/$file" -o "$file"
+echo "70f7ed15b0356de3fac65d10bbeaab8b989baa89106c469ad70e2b32505f2cd1  $file" | sha256sum -c -
+uv run --locked python examples/legacy_pixel_scales.py "$file" original.fits --tier medium
+uv run --locked python -m rastropy --scope wcs-axes --audit \
+    examples/legacy_pixel_scales.py "$file" scoped.fits --tier medium
+cmp original.fits scoped.fits
+```
+
+Use `medium`, `large` or `super` for 1,024, 16,384 or 132,312 accepted
+records. Each eligible record gives one `column norms` event for scales
+and one `axis metadata` event inside the area calculation. The
+[timings](benchmarks/development360/README.md) omit audit logging.
+
+For an existing script, call `utils.proj_plane_pixel_scales(w)` through
+the `astropy.wcs.utils` module. A function imported by value before the
+block retains the old binding. For a cube, pass `w.celestial` to get
+only the two sky scales. See the [assumptions and fallback cases](benchmarks/development360/PROOF.md).
+
 ## Copying a sky projection
 
 Run the [standalone example](../examples/wcs_copies.py) on CPython 3.12

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky projections · Astropy vs. Rastropy</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --blue:var(--chart-2,light-dark(#395e93,#a4caff));
+  --red:var(--chart-1,light-dark(#bd2049,#ff89a7));
+  --green:var(--chart-3,light-dark(#066d63,#7bdbcb));
+  --rule:var(--border,light-dark(#d5deea,#3d4b60));
+  --muted:var(--muted-foreground,light-dark(#53647a,#becbda));
+  --panel:var(--secondary,light-dark(#edf2f9,#26344b));
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#162538,#ebf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:870px;padding:12px 16px}
+header,nav,.controls,.top{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:18px;letter-spacing:-.4px;margin:0}
+nav{gap:3px;justify-content:flex-start}
+button,label,summary{cursor:pointer}
+button{background:transparent;font:inherit;font-weight:550;font-size:13px;color:var(--muted);border:1px solid transparent;border-radius:var(--radius,7px);padding:6px 10px}
+button:hover,button[aria-pressed=true]{border-color:var(--rule)}
+button[aria-pressed=true]{background:var(--panel);color:inherit}
+p{margin:9px 0;color:var(--muted);font-size:13px}
+small,footer,.controls,details p{font-size:12px;color:var(--muted)}
+.controls{margin:6px 0;align-items:baseline}
+label{display:flex;align-items:center;gap:5px;font-weight:600;color:inherit}
+input{margin:0;accent-color:var(--red)}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.top{align-items:start;gap:7px;flex-wrap:nowrap;margin-bottom:4px}
+.top div:last-child{text-align:right;flex-shrink:0}
+h2{margin:0;font-size:15px;font-weight:650}
+strong{font-size:20px;letter-spacing:-.5px;line-height:1.1}
+small{display:block}
+.stock{color:var(--blue)}.current{color:var(--red)}.array,.copies{color:var(--green)}.control{color:var(--muted)}
+.bar{margin-top:2px;display:grid;align-items:center;gap:8px;grid-template-columns:94px minmax(0,1fr) 92px;font-size:13px;font-weight:600;white-space:nowrap}
+.bar span:last-child{text-align:right}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 45%,transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+pre{font:12px/1.5 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;padding:8px 12px;background:var(--panel);border-radius:6px}
+#other{color:var(--green)}
+@media(max-width:570px){
+  main{padding:10px}header,nav{width:100%}nav{justify-content:space-between}
+  h1{font-size:17px}button{padding:5px 6px;font-size:12px}
+  strong{font-size:18px}h2{font-size:14px}.bar{grid-template-columns:80px minmax(0,1fr) 79px;font-size:12px;gap:5px}
+  small{font-size:11px}.controls{align-items:center}
+}
+</style>
+<body>
+<main>
+<header><h1>Astropy vs. Rastropy</h1>
+<nav aria-label="Sky data">
+<button data-key="cube" aria-pressed="true">HI4PI</button>
+<button data-key="map" aria-pressed="false">Herschel</button>
+<button data-key="m17" aria-pressed="false">2MASS</button>
+<button data-key="bass" aria-pressed="false">BASS</button>
+</nav></header>
+<p id="about"></p>
+<div class="controls">
+<span>Median time · shorter is faster</span>
+<label><input type="checkbox" id="controls">Show repeat and alternative</label>
+</div>
+<p id="other" hidden></p>
+<section aria-live="polite" aria-label="Matched timings"></section>
+<footer>Compare bars within each row. The ratio is the median of paired Astropy time divided by Rastropy time.
+Open a row for code and the 95% bootstrap interval. A gain must exceed 5% with the interval above 1×.
+If two Astropy processes disagree beyond the 5% control band, the speedup is withheld.</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "cube": [
+    {
+      "case": "select",
+      "task": "sky",
+      "name": "w.celestial",
+      "detail": "3 axes → 2 sky axes",
+      "call": "w.celestial",
+      "info": "Rust restores axis names and sizes after WCSLIB selects the sky axes.",
+      "times": {
+        "stock": 0.0401393955078125,
+        "control": 0.039798884765625,
+        "copies": 0.032064595703125,
+        "current": 0.018607822265625
+      },
+      "stock": [
+        2.1591170055775812,
+        2.059147538247112,
+        2.18471936332418
+      ],
+      "alternative": [
+        1.256456073050126,
+        1.2158217019503446,
+        1.2707391263581567
+      ],
+      "control": [
+        0.9975864370274192,
+        0.9834010115172789,
+        1.0055694488978517
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "scales",
+      "task": "sky",
+      "name": "Pixel scales",
+      "detail": "All 3 axes",
+      "call": "utils.proj_plane_pixel_scales(w)",
+      "info": "Rust takes column norms. WCSLIB supplies the normalized coefficients.",
+      "times": {
+        "stock": 0.004165367736816406,
+        "control": 0.0041231151733398435,
+        "copies": 0.0041632425537109375,
+        "current": 0.0038842007446289063
+      },
+      "stock": [
+        1.0700657981934032,
+        1.057708647888889,
+        1.079487261001934
+      ],
+      "alternative": [
+        0.9960355123506195,
+        0.989547027609554,
+        1.0048227621396952
+      ],
+      "control": [
+        1.0159477429043549,
+        1.0080811357249122,
+        1.0200434443740514
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Inconclusive"
+    },
+    {
+      "case": "area",
+      "task": "sky",
+      "name": "Pixel area",
+      "detail": "Sky plane · deg²",
+      "call": "utils.proj_plane_pixel_area(w)",
+      "info": "The sky selection can use Rust. NumPy still computes the determinant.",
+      "times": {
+        "stock": 0.0504228037109375,
+        "control": 0.0515207568359375,
+        "copies": 0.0395309404296875,
+        "current": 0.0242082109375
+      },
+      "stock": [
+        2.0851670634705357,
+        2.063602331186821,
+        2.1138854542996457
+      ],
+      "alternative": [
+        1.2767363818138815,
+        1.2536812112382367,
+        1.295027459483164
+      ],
+      "control": [
+        0.9805161370920858,
+        0.9710473992809523,
+        0.9895519099638441
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "units",
+      "task": "sky",
+      "name": "Pixel scales with units",
+      "detail": "Degrees and velocity",
+      "call": "w.proj_plane_pixel_scales()",
+      "info": "Astropy attaches units to the values computed in Rust.",
+      "times": {
+        "stock": 0.0416277705078125,
+        "control": 0.041672439453125,
+        "copies": 0.042270486328125,
+        "current": 0.0405246171875
+      },
+      "stock": [
+        1.0234884101686772,
+        1.0194422720376253,
+        1.0308805171418578
+      ],
+      "alternative": [
+        0.9854065130189584,
+        0.982262558480114,
+        0.9908421973682248
+      ],
+      "control": [
+        0.9989461879739732,
+        0.9932480327366308,
+        1.0083055232702918
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "other_decision": "Inconclusive"
+    },
+    {
+      "case": "sky_scales",
+      "task": "sky",
+      "name": "Sky axes → pixel scales",
+      "detail": "Two lengths · degrees",
+      "call": "utils.proj_plane_pixel_scales(w.celestial)",
+      "info": "The selection and the scale calculation can both use Rust.",
+      "times": {
+        "stock": 0.0493120927734375,
+        "control": 0.0505616044921875,
+        "copies": 0.0394471708984375,
+        "current": 0.0220106396484375
+      },
+      "stock": [
+        2.2325417058138095,
+        2.166607826278894,
+        2.2690154974879477
+      ],
+      "alternative": [
+        1.243889111925336,
+        1.2192262580524684,
+        1.2565340011219945
+      ],
+      "control": [
+        0.9795690973339375,
+        0.9634914520326928,
+        0.9893374433495464
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    }
+  ],
+  "map": [
+    {
+      "case": "select",
+      "task": "map",
+      "name": "w.celestial",
+      "detail": "2 axes → 2 sky axes",
+      "call": "w.celestial",
+      "info": "Rust restores axis names and sizes after WCSLIB selects the sky axes.",
+      "times": {
+        "stock": 0.0342051865234375,
+        "control": 0.0327876328125,
+        "copies": 0.0274370078125,
+        "current": 0.01708496875
+      },
+      "stock": [
+        1.9990127145600662,
+        1.980620545708248,
+        2.011996957135838
+      ],
+      "alternative": [
+        1.2468794114057853,
+        1.2398810202054038,
+        1.2528031671462128
+      ],
+      "control": [
+        1.0405917361314323,
+        1.0349408261595907,
+        1.0474530635883381
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "scales",
+      "task": "map",
+      "name": "Pixel scales",
+      "detail": "Both sky axes",
+      "call": "utils.proj_plane_pixel_scales(w)",
+      "info": "Rust takes column norms. WCSLIB supplies the normalized coefficients.",
+      "times": {
+        "stock": 0.0040068365478515625,
+        "control": 0.0039321576538085936,
+        "copies": 0.003950499389648437,
+        "current": 0.003928066833496093
+      },
+      "stock": [
+        1.0167104562203884,
+        1.009514986451724,
+        1.021176900233638
+      ],
+      "alternative": [
+        1.0149078157907243,
+        1.0108470459677648,
+        1.0173771972792127
+      ],
+      "control": [
+        1.017722713739685,
+        1.0142600738003031,
+        1.0228969313806693
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "other_decision": "Inconclusive"
+    },
+    {
+      "case": "area",
+      "task": "map",
+      "name": "Pixel area",
+      "detail": "Sky plane · deg²",
+      "call": "utils.proj_plane_pixel_area(w)",
+      "info": "The sky selection can use Rust. NumPy still computes the determinant.",
+      "times": {
+        "stock": 0.044559255859375,
+        "control": 0.0430249033203125,
+        "copies": 0.03542651171875,
+        "current": 0.022395958984375
+      },
+      "stock": [
+        1.9855097616774149,
+        1.9732769371296592,
+        2.006441666336739
+      ],
+      "alternative": [
+        1.258949281268813,
+        1.2458039611307041,
+        1.2699640595889277
+      ],
+      "control": [
+        1.0342056017776318,
+        1.0262889609486894,
+        1.0420820741346464
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "units",
+      "task": "map",
+      "name": "Pixel scales with units",
+      "detail": "Degrees",
+      "call": "w.proj_plane_pixel_scales()",
+      "info": "Astropy attaches units to the values computed in Rust.",
+      "times": {
+        "stock": 0.015035212890625,
+        "control": 0.014823166015625,
+        "copies": 0.0146172568359375,
+        "current": 0.0143342822265625
+      },
+      "stock": [
+        1.0454471804062475,
+        1.0386865017474398,
+        1.0559347724222494
+      ],
+      "alternative": [
+        1.029369170812355,
+        1.021564026366732,
+        1.0382624473024173
+      ],
+      "control": [
+        1.0088869042166135,
+        1.0056793984135806,
+        1.01668026418779
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "other_decision": "Inconclusive"
+    },
+    {
+      "case": "sky_scales",
+      "task": "map",
+      "name": "Sky axes → pixel scales",
+      "detail": "Two lengths · degrees",
+      "call": "utils.proj_plane_pixel_scales(w.celestial)",
+      "info": "The selection and the scale calculation can both use Rust.",
+      "times": {
+        "stock": 0.0442001337890625,
+        "control": 0.0421106962890625,
+        "copies": 0.035624458984375,
+        "current": 0.0209161201171875
+      },
+      "stock": [
+        2.1165778910445354,
+        2.0942267637560184,
+        2.131061703095349
+      ],
+      "alternative": [
+        1.235451072351092,
+        1.2286313405000735,
+        1.2472466780181255
+      ],
+      "control": [
+        1.0473533555999308,
+        1.0394502122981901,
+        1.0541218774152323
+      ],
+      "stable": false,
+      "decision": "Unstable",
+      "other_decision": "Unstable"
+    }
+  ],
+  "m17": [
+    {
+      "case": "cached",
+      "task": "sky",
+      "name": "tile.celestial",
+      "detail": "One cached FK5 tile",
+      "call": "tiles[0].celestial",
+      "info": "The first tile already has an FK5 cache. Rust copies its supported components.",
+      "times": {
+        "stock": 0.14190487890625,
+        "control": 0.1466770546875,
+        "copies": 0.1427774609375,
+        "current": 0.099013833984375
+      },
+      "stock": [
+        1.4341806733452147,
+        1.422522197381563,
+        1.4404641784353727
+      ],
+      "alternative": [
+        0.9898990979771918,
+        0.9863315735215085,
+        0.9988769671417357
+      ],
+      "control": [
+        0.9652456625848128,
+        0.9579788504107826,
+        0.9807646173798986
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Inconclusive"
+    },
+    {
+      "case": "mosaic",
+      "task": "sky",
+      "name": "Plan the mosaic",
+      "detail": "8 tiles → 2,201 × 1,800 grid",
+      "call": "find_optimal_celestial_wcs(prepared)",
+      "info": "Reproject plans the grid for eight tiles without resampling images.",
+      "times": {
+        "stock": 20.003000625,
+        "control": 20.09519325,
+        "copies": 20.2622965,
+        "current": 19.85207725
+      },
+      "stock": [
+        1.0079909521958828,
+        1.0009575896905083,
+        1.0099012061038657
+      ],
+      "alternative": [
+        0.9856378595956248,
+        0.9795477393137787,
+        0.9888976525929138
+      ],
+      "control": [
+        0.9944532831273172,
+        0.9910887386930047,
+        1.0008257122206516
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "other_decision": "Inconclusive"
+    }
+  ],
+  "bass": [
+    {
+      "case": "catalog",
+      "task": "medium",
+      "name": "Medium · 1,024 records",
+      "detail": "1,024 records",
+      "call": "FITS → projected sizes → FITS",
+      "info": "Read and filter 146,792 records, measure sizes and write FITS.",
+      "times": {
+        "stock": 356.501041,
+        "control": 355.94144,
+        "array": 284.890831,
+        "current": 340.157626
+      },
+      "stock": [
+        1.0524188030211037,
+        1.0429742519976388,
+        1.0598251598642148
+      ],
+      "alternative": [
+        1.248786609995447,
+        1.2434139621324136,
+        1.254893446542311
+      ],
+      "control": [
+        1.0038483102469327,
+        0.9951028440304742,
+        1.006695903372107
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "catalog",
+      "task": "large",
+      "name": "Large · 16,384 records",
+      "detail": "16,384 records",
+      "call": "FITS → projected sizes → FITS",
+      "info": "Read and filter 146,792 records, measure sizes and write FITS.",
+      "times": {
+        "stock": 2420.8233345,
+        "control": 2428.032861,
+        "array": 319.2454265,
+        "current": 1961.7178255
+      },
+      "stock": [
+        1.2354021737873921,
+        1.2296052342833743,
+        1.2389144869019488
+      ],
+      "alternative": [
+        7.584386561763855,
+        7.562540097068776,
+        7.602444126556846
+      ],
+      "control": [
+        0.99678827280248,
+        0.9943143819677003,
+        1.0000450924089508
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    },
+    {
+      "case": "catalog",
+      "task": "super",
+      "name": "Super · 132,312 records",
+      "detail": "132,312 records",
+      "call": "FITS → projected sizes → FITS",
+      "info": "Read and filter 146,792 records, measure sizes and write FITS.",
+      "times": {
+        "stock": 8551.9150655,
+        "control": 8686.6416525,
+        "array": 311.8975345,
+        "current": 6388.132544
+      },
+      "stock": [
+        1.3395547719398968,
+        1.3329921263945703,
+        1.344759992085562
+      ],
+      "alternative": [
+        27.435248410525972,
+        27.084968184046197,
+        27.54117061048059
+      ],
+      "control": [
+        0.98378240826398,
+        0.9786899421531153,
+        0.9872468422378395
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster"
+    }
+  ]
+}
+</script>
+<script>
+const one = selector => document.querySelector(selector)
+const records = JSON.parse(one("#timings").textContent)
+const info = {
+  cube: "HI4PI · The radio cube has two sky axes and a velocity axis. These calls use its WCS, without reading pixel intensities.",
+  map: "Herschel · Projected pixel lengths and area at the reference point of a 2,407 × 2,141 image. Both axes are already on the sky.",
+  m17: "M17 · Copy one cached WCS or plan a grid for eight 2MASS tiles in Reproject. The grid is 2,201 × 1,800. No image pixels are resampled.",
+  bass: "Legacy Surveys DR9 · Read 146,792 CCD records, select a subset, measure two pixel scales and an area per detector and write FITS. Each size ran on its own host.",
+}
+const names = {stock:"Astropy", current:"Rastropy", control:"Repeat", array:"NumPy", copies:"Copy scope"}
+const buttons = document.querySelectorAll("button")
+let key = "cube"
+const fmt = (ms, longest) => longest < 1 ? (1000*ms).toFixed(2)+" µs" :
+  longest >= 1000 ? (ms/1000).toFixed(3)+" s" : ms.toFixed(3)+" ms"
+const bounds = triple => triple.slice(1).map(x=>x.toFixed(3)).join("–")+"×"
+const percent = gain => (100*(1-1/gain)).toFixed(1)+"% less time"
+function code(v) {
+  if(v.case==="catalog") return `# Astropy
+python examples/legacy_pixel_scales.py survey-ccds-90prime-dr9.fits.gz original.fits --tier ${v.task}
+# Rastropy
+python -m rastropy --scope wcs-axes examples/legacy_pixel_scales.py survey-ccds-90prime-dr9.fits.gz scoped.fits --tier ${v.task}`
+  const imports = v.case==="mosaic" ? "from reproject.mosaicking import find_optimal_celestial_wcs" : "from astropy.wcs import utils"
+  return `${imports}
+import rastropy as rt
+
+original = ${v.call}
+with rt.accelerate_wcs_axes():
+    accelerated = ${v.call}`
+}
+function display(){
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.key===key)))
+  const expanded = one("#controls").checked
+  const other = key==="bass"?"array":"copies"
+  one("#about").textContent = info[key]
+  one("#other").hidden = !expanded
+  one("#other").textContent = key==="bass"?
+    "Repeat runs stock Astropy again. NumPy changes the code and skips WCS construction for these normalized linear matrices. Its time is separate from the Rust speedup." :
+    "Repeat runs stock Astropy again. Copy scope uses the earlier accelerate_wcs_copies() on the same calls. The red bar uses only accelerate_wcs_axes()."
+  const output = one("section")
+  output.replaceChildren()
+  records[key].forEach(v=>{
+    const row = document.createElement("article")
+    const gain = v.stock[0]
+    const speed = v.stable ? gain.toFixed(2)+"×" : "Withheld"
+    const note = {Faster:percent(gain), Slower:"Slower", Unstable:"Noisy repeat", Inconclusive:"No clear gain"}[v.decision]
+    const sub = key==="bass" ? "FITS → sizes → FITS" : v.detail
+    row.innerHTML = `<div class="top"><div><h2>${v.name}</h2><small>${sub}</small></div><div><strong>${speed}</strong><small>${note}</small></div></div>`
+    const arms = expanded ? ["stock","current","control",other] : ["stock","current"]
+    const max = Math.max(...arms.map(k=>v.times[k]))
+    for(const k of arms){
+      const bar = document.createElement("div")
+      bar.className = "bar "+k
+      const stamp = fmt(v.times[k],max)
+      bar.setAttribute("aria-label",names[k]+" "+stamp)
+      bar.innerHTML = `<span>${names[k]}</span><div class="track"><div class="fill" style="width:${100*v.times[k]/max}%"></div></div><span>${stamp}</span>`
+      row.append(bar)
+    }
+    const details = document.createElement("details")
+    const label = key==="bass" ? "Run both commands" : v.call
+    const range = v.stable ? "95% interval "+bounds(v.stock) : "Speedup withheld"
+    const count = key==="bass" ? "12 paired jobs" : "24 paired batches"
+    details.innerHTML = `<summary>${label}</summary><p>${v.info} ${count}. ${range}. Astropy / repeat ${bounds(v.control)}.</p>`
+    const pre = document.createElement("pre")
+    pre.textContent = code(v)
+    details.append(pre)
+    row.append(details)
+    output.append(row)
+  })
+}
+buttons.forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;display()}))
+one("#controls").addEventListener("change",display)
+display()
+</script>
+</body></html>

@@ -27,6 +27,8 @@ from docs.benchmarks.development356 import method as mosaic_colors
 from docs.benchmarks.development357 import analysis as sdss_maps
 from docs.benchmarks.development358 import analysis as sdss_scripts
 from docs.benchmarks.development359 import analysis as jackknife
+from docs.benchmarks.development360 import charts as pixel_charts
+from docs.benchmarks.development360.analysis import for_chart as pixel_pair
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -246,8 +248,11 @@ def item(name, detail, m, extra, study, *, method=False):
         for key in ("third_scope", "fourth_scope"):
             if more := m.get(key):
                 scope += f'<small class="scope">{escape(more)}()</small>'
-        unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
-        first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
+        if m.get("microseconds") and max(a, b) < 1:
+            first, second = (f"{value * 1000:.2f} µs" for value in (a, b))
+        else:
+            unit, divisor = ("s", 1000) if max(a, b) >= 10000 else ("ms", 1)
+            first, second = (f"{value / divisor:,.3f} {unit}" for value in (a, b))
         if method:
             if second_scope:
                 context += f", rastropy.{second_scope}({arg})"
@@ -288,6 +293,30 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def pixel_rows(groups, method):
+    for key, rows in groups.items():
+        if (key == "bass") == method:
+            continue
+        for r in rows:
+            m = pixel_pair(r)
+            m.update(call=r["call"], scope="accelerate_wcs_axes", microseconds=True)
+            _, low, high = r["control"]
+            if method:
+                name = r["call"]
+                prior = r["times"]["copies"]
+                time = f"{1000 * prior:.2f} µs" if prior < 1 else f"{prior:.3f} ms"
+                alt = f"The earlier copy scope took {time}. 24 paired batches."
+            else:
+                name = "Read CCD records → projected sizes → FITS"
+                alt = (
+                    f"Direct NumPy took {r['times']['array']:.3f} ms. It skips WCS construction "
+                    "and validation and requires a code change. 12 paired jobs."
+                )
+            detail = f"{pixel_charts.SAMPLE[key]} · {r['detail']}"
+            extra = f"<p>{r['info']} {alt} Stock repeat interval [{low:.3f}, {high:.3f}].</p>"
+            yield item(name, detail, m, extra, 360, method=method)
 
 
 def astropy_rows(method):
@@ -1274,6 +1303,7 @@ def panel(key, heading, hint, rows):
 
 
 def render():
+    pixel_groups = pixel_charts.data()
     panels = [
         panel(
             "methods",
@@ -1282,6 +1312,7 @@ def render():
             [
                 *astropy_rows(True),
                 *jackknife_rows(True),
+                *pixel_rows(pixel_groups, True),
                 *wcs_rows(),
                 *map_rows(),
                 *minuit_rows(),
@@ -1296,6 +1327,7 @@ def render():
             [
                 *astropy_rows(False),
                 *jackknife_rows(False),
+                *pixel_rows(pixel_groups, False),
                 *script_rows(),
                 *iteration_rows("total"),
                 *quantity_rows("total"),

@@ -158,10 +158,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 284 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 299 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 190 examples,
+Expand a row for its timing interval and source report. In 202 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -780,6 +780,42 @@ See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs
 
 <details>
 <summary><strong>Sky projections</strong> · WCS headers, pixel sizes and coordinate copies</summary>
+
+### How fast are sky axes and projected pixel sizes?
+
+Extracting the sky axes of an HI4PI radio cube took **40.14 µs in
+Astropy** and **18.61 µs with Rastropy**. Adding a pixel scale
+calculation gave a combined speedup of **2.23×**. Planning a mosaic
+of eight 2MASS images showed no clear gain.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development360/overview-mobile.svg">
+  <img src="docs/benchmarks/development360/overview.svg" alt="Astropy vs Rastropy. HI4PI sky axes 2.16×, axes plus pixel scales 2.23×, Herschel pixel area 1.99×, 2MASS mosaic planning 1.01× with no clear gain, BASS FITS job 8.552 s vs 6.388 s or 1.34×.">
+</picture>
+
+```python
+from astropy.wcs import utils
+import rastropy as rt
+
+# w is the Astropy WCS of the cube.
+original = utils.proj_plane_pixel_scales(w.celestial)
+with rt.accelerate_wcs_axes():
+    accelerated = utils.proj_plane_pixel_scales(w.celestial)
+```
+
+**Astropy** uses temporary axis names to track the selection. **Rastropy**
+uses [Rust](rust/src/wcs_axes.rs) to restore the names and sizes and to
+compute the scale of each axis. WCSLIB still selects the axes. These
+calls use image headers and leave pixel intensities untouched.
+
+The **BASS** job includes FITS input, selection, 132,312 detector models
+and a byte-identical FITS export. If you only need sizes from normalized
+linear matrices, [a NumPy rewrite](docs/benchmarks/development360/README.md#when-can-i-skip-the-wcs-loop)
+was faster still at **312 ms**. It skips WCS construction and validation.
+
+[Run the FITS example](docs/scripts.md#measuring-projected-pixel-sizes) ·
+[All 15 timings](docs/benchmarks/development360/REPORT.md) ·
+[Interactive charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development360/compare.html)
 
 ### How fast is copying a sky projection?
 
