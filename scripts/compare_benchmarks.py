@@ -37,6 +37,7 @@ from docs.benchmarks.development363 import charts as earth_charts
 from docs.benchmarks.development363.analysis import for_chart as earth_pair
 from docs.benchmarks.development364 import charts as ft2_charts
 from docs.benchmarks.development364.analysis import for_chart as ft2_pair
+from docs.benchmarks.development365 import charts as motion_charts
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -301,6 +302,59 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def motion_rows(groups, method):
+    # One block for each prepared method example. The job processes the full file.
+    lk = "from lightkurve.interact import _correct_with_proper_motion as correct"
+    examples = {
+        "motion": (
+            "SkyCoord.apply_space_motion",
+            "next(frames).apply_space_motion(new_obstime=target)",
+            "Prepare two fresh frames to avoid a cached conversion. Astropy and ERFA still "
+            "handle time scales, warnings and propagation. Use degrees, mas/yr and TCB epochs.",
+            "from examples.gaia_motion import catalog\n"
+            "frames = iter([catalog(ra, dec, pmra, pmdec, start) for _ in range(2)])",
+        ),
+        "basis": (
+            "UnitSphericalRepresentation.represent_as",
+            "stars.data.represent_as(*pair)",
+            "Project positions and proper motions for ERFA. This inner step keeps the epoch.",
+            "from astropy.coordinates import SphericalRepresentation, SphericalDifferential\n"
+            "pair = (SphericalRepresentation, SphericalDifferential)",
+        ),
+        "helper": (
+            "Lightkurve · correct RA and Dec",
+            "correct(ra, dec, pmra, pmdec, start, target)",
+            "The Lightkurve 2.6.0 sky overlay helper creates SkyCoord, advances the positions "
+            "and returns angles with a correction flag. No distance is supplied.",
+            lk,
+        ),
+        "job": (
+            "Gaia · FITS → FITS",
+            "advance(path, next(outputs), correct=correct)",
+            "Read all blocks, apply Lightkurve 2.6.0’s correction, write source IDs and positions "
+            "in the original order. Use the prepared input and fresh output names.",
+            lk + "\nfrom examples.gaia_motion import advance\n"
+            'outputs = iter(["stock.fits", "fast.fits"])',
+        ),
+    }
+    for key in ("motion", "basis", "helper") if method else ("job",):
+        name, call, caption, setup = examples[key]
+        for group in groups.values():
+            row = group["clocks"][key]
+            m = motion_charts.for_chart(row)
+            m.update(scope="accelerate_space_motion", call=call)
+            blocks = group["blocks"]
+            count = f"{blocks} block" + ("s" if blocks > 1 else "")
+            detail = f"Gaia DR3 · {group['size']:,} stars · {count}"
+            _, lo, hi = row["control"]
+            extra = (
+                f"<p>{caption}</p><p>J2016 → J2025 TCB. Times cover {count}, "
+                f"up to 131,072 rows per block. {row['rounds']} paired rounds. "
+                f"Stock repeat interval [{lo:.3f}, {hi:.3f}].</p><pre>{escape(setup)}</pre>"
+            )
+            yield item(name, detail, m, extra, 365, method=True)
 
 
 def ft2_rows(groups, method):
@@ -1427,16 +1481,18 @@ def render():
     stack_groups = stack_charts.data()
     earth_groups = earth_charts.data()
     ft2_groups = ft2_charts.data()
+    motion_groups = motion_charts.data()
     panels = [
         panel(
             "methods",
-            "Astropy or Gammapy call",
+            "Original method or function",
             "Open a row to see the original call and all active Rastropy scopes.",
             [
                 *astropy_rows(True),
                 *stack_rows(stack_groups, True),
                 *earth_rows(earth_groups, True),
                 *ft2_rows(ft2_groups, True),
+                *motion_rows(motion_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1456,6 +1512,7 @@ def render():
                 *stack_rows(stack_groups, False),
                 *earth_rows(earth_groups, False),
                 *ft2_rows(ft2_groups, False),
+                *motion_rows(motion_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

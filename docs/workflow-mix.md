@@ -133,6 +133,12 @@ Only the full notebook counts. The five scatter cells, the search
 cells and the separate ZTF sky maps add no votes. This leaves one
 of ten selected projects above 100×.
 
+The [Gaia DR3 measurement](benchmarks/development365/README.md)
+calls Lightkurve's sky overlay correction on up to 6,306,468 stars.
+This separate use of the same package ran 1.116× as fast and the
+full FITS job ran 1.114× as fast. The Kepler-69 notebook still
+determines Lightkurve's single vote.
+
 The [earlier FITS replay](benchmarks/development339/README.md) runs all 17
 Lightkurve cells. Its paired median is 1.646× over stock. Adding both
 FITS scopes gave 1.010× against the previous scopes on the same host.

@@ -163,10 +163,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 340 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 356 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 240 examples,
+Expand a row for its timing interval and source report. In 256 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -801,6 +801,38 @@ with rt.accelerate_geodetic(), rt.accelerate_fits_close():
 [Compare each scope at four sizes](docs/benchmarks/development364/README.md) ·
 [When the copies run](docs/fits-columns.md#keeping-columns-after-a-fits-file-closes) ·
 [Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development364/compare.html)
+
+## How fast is moving Gaia positions to a new epoch?
+
+For **6,306,468 stars**, Astropy's `SkyCoord.apply_space_motion` took
+**6.00 s**, falling to **5.41 s** with Rastropy. Rust converts the
+positions and rates. Astropy still handles time scales, propagation
+through ERFA and the returned coordinates.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development365/overview-mobile.svg">
+  <img src="docs/benchmarks/development365/overview.svg" alt="Astropy vs. Rastropy for 6,306,468 Gaia DR3 stars. FITS to FITS 6.803 s vs 6.092 s, 1.11×. Lightkurve correction 6.568 s vs 5.868 s, 1.12×. apply_space_motion 6.000 s vs 5.409 s, 1.11×. represent_as 1.876 s vs 0.526 s, 3.57×.">
+</picture>
+
+The **3.57×** speedup applies to the inner conversion only. Reading a
+FITS catalog, applying Lightkurve's correction from J2016 to J2025 and
+saving the positions took **6.80 s vs 6.09 s**. Every output file matched
+byte for byte. These timings overlap.
+
+```python
+from astropy.time import Time
+import rastropy as rt
+
+# stars is an ICRS SkyCoord with proper motions and an observation epoch.
+target = Time(2025.0, format="jyear", scale="tcb")
+original = stars.apply_space_motion(new_obstime=target)
+with rt.accelerate_space_motion():
+    fast = stars.apply_space_motion(new_obstime=target)
+```
+
+[Compare four catalog sizes](docs/benchmarks/development365/README.md) ·
+[Inputs and warning behavior](docs/coordinates.md#stellar-proper-motion) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development365/compare.html)
 
 ## How fast is collecting positions with units?
 

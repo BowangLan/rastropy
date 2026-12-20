@@ -280,7 +280,12 @@ jobs:
         run: |
           study=docs/benchmarks/development365
           export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync ruff check "$study"/*.py examples/gaia_motion.py
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/screen.py"
           out=$(mktemp -d)

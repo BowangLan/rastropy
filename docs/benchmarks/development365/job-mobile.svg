@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="501" viewBox="0 0 360 501" font-family="Arial, sans-serif" role="img">
+<title>Gaia DR3 · FITS to FITS · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Gaia DR3 · FITS to FITS</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">16,384 stars</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">1 block</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.14×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">12.3% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">31.564 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="129.826" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">27.688 ms</text>
+</g>
+<g transform="translate(0 157)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">131,072 stars</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">1 block</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.13×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">11.9% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">159.710 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="130.564" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">140.895 ms</text>
+</g>
+<g transform="translate(0 269)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">613,898 stars</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">5 blocks</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.11×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">10.1% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">671.887 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="132.874" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">603.217 ms</text>
+</g>
+<g transform="translate(0 381)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">6,306,468 stars</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">49 blocks</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.11×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">10.2% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">6.803 s</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="132.537" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">6.092 s</text>
+</g>
+</svg>

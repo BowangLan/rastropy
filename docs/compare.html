@@ -155,7 +155,7 @@ a{color:var(--original)}
 </aside>
 <div id="methods">
 <p class="hint">Open a row to see the original call and all active Rastropy scopes.</p>
-<div class="cols"><span>Astropy or Gammapy call</span><span>Median elapsed time</span>
+<div class="cols"><span>Original method or function</span><span>Median elapsed time</span>
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
@@ -666,6 +666,266 @@ with rastropy.accelerate_fits_close():
     accelerated = next(opened).close()</code></pre>
 <small>Paired speedup 2.132× · 95% interval [2.119, 2.170] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development364/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord.apply_space_motion</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 16,384 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:85.77201%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>19.604 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.814 ms</span>
+</span>
+<span class="gain"><strong data-saved="13.8%">1.16×</strong><small><span data-saved="13.3% to 14.4%">1.15–1.17×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Prepare two fresh frames to avoid a cached conversion. Astropy and ERFA still handle time scales, warnings and propagation. Use degrees, mas/yr and TCB epochs.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 36 paired rounds. Stock repeat interval [0.999, 1.015].</p><pre>from examples.gaia_motion import catalog
+frames = iter([catalog(ra, dec, pmra, pmdec, start) for _ in range(2)])</pre><pre><code>original = next(frames).apply_space_motion(new_obstime=target)
+with rastropy.accelerate_space_motion():
+    accelerated = next(frames).apply_space_motion(new_obstime=target)</code></pre>
+<small>Paired speedup 1.160× · 95% interval [1.153, 1.168] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord.apply_space_motion</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 131,072 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.98848%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>122.801 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>110.507 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.8%">1.11×</strong><small><span data-saved="9.3% to 10.3%">1.10–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Prepare two fresh frames to avoid a cached conversion. Astropy and ERFA still handle time scales, warnings and propagation. Use degrees, mas/yr and TCB epochs.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 30 paired rounds. Stock repeat interval [0.994, 1.005].</p><pre>from examples.gaia_motion import catalog
+frames = iter([catalog(ra, dec, pmra, pmdec, start) for _ in range(2)])</pre><pre><code>original = next(frames).apply_space_motion(new_obstime=target)
+with rastropy.accelerate_space_motion():
+    accelerated = next(frames).apply_space_motion(new_obstime=target)</code></pre>
+<small>Paired speedup 1.109× · 95% interval [1.102, 1.115] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord.apply_space_motion</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 613,898 stars · 5 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.52696%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>577.974 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>523.222 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.5%">1.10×</strong><small><span data-saved="9.0% to 9.7%">1.10–1.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Prepare two fresh frames to avoid a cached conversion. Astropy and ERFA still handle time scales, warnings and propagation. Use degrees, mas/yr and TCB epochs.</p><p>J2016 → J2025 TCB. Times cover 5 blocks, up to 131,072 rows per block. 18 paired rounds. Stock repeat interval [0.989, 0.997].</p><pre>from examples.gaia_motion import catalog
+frames = iter([catalog(ra, dec, pmra, pmdec, start) for _ in range(2)])</pre><pre><code>original = next(frames).apply_space_motion(new_obstime=target)
+with rastropy.accelerate_space_motion():
+    accelerated = next(frames).apply_space_motion(new_obstime=target)</code></pre>
+<small>Paired speedup 1.105× · 95% interval [1.099, 1.107] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord.apply_space_motion</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 6,306,468 stars · 49 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:90.15483%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,999.810 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5,409.118 ms</span>
+</span>
+<span class="gain"><strong data-saved="9.7%">1.11×</strong><small><span data-saved="9.4% to 10.0%">1.10–1.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Prepare two fresh frames to avoid a cached conversion. Astropy and ERFA still handle time scales, warnings and propagation. Use degrees, mas/yr and TCB epochs.</p><p>J2016 → J2025 TCB. Times cover 49 blocks, up to 131,072 rows per block. 12 paired rounds. Stock repeat interval [0.997, 1.002].</p><pre>from examples.gaia_motion import catalog
+frames = iter([catalog(ra, dec, pmra, pmdec, start) for _ in range(2)])</pre><pre><code>original = next(frames).apply_space_motion(new_obstime=target)
+with rastropy.accelerate_space_motion():
+    accelerated = next(frames).apply_space_motion(new_obstime=target)</code></pre>
+<small>Paired speedup 1.108× · 95% interval [1.104, 1.111] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>UnitSphericalRepresentation.represent_as</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 16,384 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:24.84691%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6.524 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.621 ms</span>
+</span>
+<span class="gain"><strong data-saved="75.3%">4.04×</strong><small><span data-saved="75.1% to 75.4%">4.01–4.07×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Project positions and proper motions for ERFA. This inner step keeps the epoch.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 36 paired rounds. Stock repeat interval [0.998, 1.016].</p><pre>from astropy.coordinates import SphericalRepresentation, SphericalDifferential
+pair = (SphericalRepresentation, SphericalDifferential)</pre><pre><code>original = stars.data.represent_as(*pair)
+with rastropy.accelerate_space_motion():
+    accelerated = stars.data.represent_as(*pair)</code></pre>
+<small>Paired speedup 4.041× · 95% interval [4.013, 4.072] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>UnitSphericalRepresentation.represent_as</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 131,072 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:27.53802%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>38.019 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.470 ms</span>
+</span>
+<span class="gain"><strong data-saved="72.4%">3.62×</strong><small><span data-saved="72.2% to 72.6%">3.59–3.65×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Project positions and proper motions for ERFA. This inner step keeps the epoch.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 30 paired rounds. Stock repeat interval [0.987, 1.008].</p><pre>from astropy.coordinates import SphericalRepresentation, SphericalDifferential
+pair = (SphericalRepresentation, SphericalDifferential)</pre><pre><code>original = stars.data.represent_as(*pair)
+with rastropy.accelerate_space_motion():
+    accelerated = stars.data.represent_as(*pair)</code></pre>
+<small>Paired speedup 3.625× · 95% interval [3.593, 3.653] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>UnitSphericalRepresentation.represent_as</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 613,898 stars · 5 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:27.85606%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>180.377 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>50.246 ms</span>
+</span>
+<span class="gain"><strong data-saved="72.1%">3.59×</strong><small><span data-saved="71.9% to 72.4%">3.56–3.62×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Project positions and proper motions for ERFA. This inner step keeps the epoch.</p><p>J2016 → J2025 TCB. Times cover 5 blocks, up to 131,072 rows per block. 18 paired rounds. Stock repeat interval [0.987, 1.012].</p><pre>from astropy.coordinates import SphericalRepresentation, SphericalDifferential
+pair = (SphericalRepresentation, SphericalDifferential)</pre><pre><code>original = stars.data.represent_as(*pair)
+with rastropy.accelerate_space_motion():
+    accelerated = stars.data.represent_as(*pair)</code></pre>
+<small>Paired speedup 3.590× · 95% interval [3.562, 3.618] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>UnitSphericalRepresentation.represent_as</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 6,306,468 stars · 49 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:28.00639%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,876.479 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>525.534 ms</span>
+</span>
+<span class="gain"><strong data-saved="72.0%">3.57×</strong><small><span data-saved="71.7% to 72.3%">3.53–3.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Project positions and proper motions for ERFA. This inner step keeps the epoch.</p><p>J2016 → J2025 TCB. Times cover 49 blocks, up to 131,072 rows per block. 12 paired rounds. Stock repeat interval [0.991, 1.009].</p><pre>from astropy.coordinates import SphericalRepresentation, SphericalDifferential
+pair = (SphericalRepresentation, SphericalDifferential)</pre><pre><code>original = stars.data.represent_as(*pair)
+with rastropy.accelerate_space_motion():
+    accelerated = stars.data.represent_as(*pair)</code></pre>
+<small>Paired speedup 3.568× · 95% interval [3.535, 3.608] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Lightkurve · correct RA and Dec</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 16,384 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:83.88109%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.431 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>19.654 ms</span>
+</span>
+<span class="gain"><strong data-saved="16.3%">1.19×</strong><small><span data-saved="15.8% to 16.9%">1.19–1.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The Lightkurve 2.6.0 sky overlay helper creates SkyCoord, advances the positions and returns angles with a correction flag. No distance is supplied.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 36 paired rounds. Stock repeat interval [1.004, 1.011].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct</pre><pre><code>original = correct(ra, dec, pmra, pmdec, start, target)
+with rastropy.accelerate_space_motion():
+    accelerated = correct(ra, dec, pmra, pmdec, start, target)</code></pre>
+<small>Paired speedup 1.195× · 95% interval [1.187, 1.203] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Lightkurve · correct RA and Dec</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 131,072 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:87.31782%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>143.985 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>125.725 ms</span>
+</span>
+<span class="gain"><strong data-saved="12.8%">1.15×</strong><small><span data-saved="12.4% to 13.0%">1.14–1.15×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The Lightkurve 2.6.0 sky overlay helper creates SkyCoord, advances the positions and returns angles with a correction flag. No distance is supplied.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 30 paired rounds. Stock repeat interval [0.999, 1.010].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct</pre><pre><code>original = correct(ra, dec, pmra, pmdec, start, target)
+with rastropy.accelerate_space_motion():
+    accelerated = correct(ra, dec, pmra, pmdec, start, target)</code></pre>
+<small>Paired speedup 1.147× · 95% interval [1.142, 1.149] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Lightkurve · correct RA and Dec</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 613,898 stars · 5 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.85172%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>634.532 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>570.138 ms</span>
+</span>
+<span class="gain"><strong data-saved="10.0%">1.11×</strong><small><span data-saved="9.5% to 10.3%">1.11–1.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The Lightkurve 2.6.0 sky overlay helper creates SkyCoord, advances the positions and returns angles with a correction flag. No distance is supplied.</p><p>J2016 → J2025 TCB. Times cover 5 blocks, up to 131,072 rows per block. 18 paired rounds. Stock repeat interval [0.988, 1.001].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct</pre><pre><code>original = correct(ra, dec, pmra, pmdec, start, target)
+with rastropy.accelerate_space_motion():
+    accelerated = correct(ra, dec, pmra, pmdec, start, target)</code></pre>
+<small>Paired speedup 1.111× · 95% interval [1.105, 1.115] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Lightkurve · correct RA and Dec</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 6,306,468 stars · 49 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.34454%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6,568.049 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5,868.193 ms</span>
+</span>
+<span class="gain"><strong data-saved="10.4%">1.12×</strong><small><span data-saved="10.0% to 10.9%">1.11–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The Lightkurve 2.6.0 sky overlay helper creates SkyCoord, advances the positions and returns angles with a correction flag. No distance is supplied.</p><p>J2016 → J2025 TCB. Times cover 49 blocks, up to 131,072 rows per block. 12 paired rounds. Stock repeat interval [0.969, 0.977].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct</pre><pre><code>original = correct(ra, dec, pmra, pmdec, start, target)
+with rastropy.accelerate_space_motion():
+    accelerated = correct(ra, dec, pmra, pmdec, start, target)</code></pre>
+<small>Paired speedup 1.116× · 95% interval [1.111, 1.123] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -1928,6 +2188,98 @@ with rastropy.accelerate_geodetic(), rastropy.accelerate_fits_close():
     accelerated = track(paths, next(outputs))</code></pre>
 <small>Paired speedup 1.424× · 95% interval [1.416, 1.438] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development364/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gaia · FITS → FITS</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 16,384 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:87.71997%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>31.564 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>27.688 ms</span>
+</span>
+<span class="gain"><strong data-saved="12.3%">1.14×</strong><small><span data-saved="12.0% to 12.9%">1.14–1.15×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read all blocks, apply Lightkurve 2.6.0’s correction, write source IDs and positions in the original order. Use the prepared input and fresh output names.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 36 paired rounds. Stock repeat interval [1.004, 1.017].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct
+from examples.gaia_motion import advance
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])</pre><pre><code>original = advance(path, next(outputs), correct=correct)
+with rastropy.accelerate_space_motion():
+    accelerated = advance(path, next(outputs), correct=correct)</code></pre>
+<small>Paired speedup 1.140× · 95% interval [1.136, 1.148] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gaia · FITS → FITS</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 131,072 stars · 1 block</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.21916%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>159.710 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>140.895 ms</span>
+</span>
+<span class="gain"><strong data-saved="11.9%">1.13×</strong><small><span data-saved="11.6% to 12.2%">1.13–1.14×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read all blocks, apply Lightkurve 2.6.0’s correction, write source IDs and positions in the original order. Use the prepared input and fresh output names.</p><p>J2016 → J2025 TCB. Times cover 1 block, up to 131,072 rows per block. 30 paired rounds. Stock repeat interval [0.999, 1.011].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct
+from examples.gaia_motion import advance
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])</pre><pre><code>original = advance(path, next(outputs), correct=correct)
+with rastropy.accelerate_space_motion():
+    accelerated = advance(path, next(outputs), correct=correct)</code></pre>
+<small>Paired speedup 1.135× · 95% interval [1.132, 1.139] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gaia · FITS → FITS</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 613,898 stars · 5 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.77960%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>671.887 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>603.217 ms</span>
+</span>
+<span class="gain"><strong data-saved="10.1%">1.11×</strong><small><span data-saved="9.5% to 10.3%">1.11–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read all blocks, apply Lightkurve 2.6.0’s correction, write source IDs and positions in the original order. Use the prepared input and fresh output names.</p><p>J2016 → J2025 TCB. Times cover 5 blocks, up to 131,072 rows per block. 18 paired rounds. Stock repeat interval [0.988, 1.001].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct
+from examples.gaia_motion import advance
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])</pre><pre><code>original = advance(path, next(outputs), correct=correct)
+with rastropy.accelerate_space_motion():
+    accelerated = advance(path, next(outputs), correct=correct)</code></pre>
+<small>Paired speedup 1.112× · 95% interval [1.105, 1.115] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Gaia · FITS → FITS</b><small class="scope">accelerate_space_motion()</small><small>Gaia DR3 · 6,306,468 stars · 49 blocks</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:89.55230%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6,803.029 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>6,092.269 ms</span>
+</span>
+<span class="gain"><strong data-saved="10.2%">1.11×</strong><small><span data-saved="9.8% to 10.7%">1.11–1.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read all blocks, apply Lightkurve 2.6.0’s correction, write source IDs and positions in the original order. Use the prepared input and fresh output names.</p><p>J2016 → J2025 TCB. Times cover 49 blocks, up to 131,072 rows per block. 12 paired rounds. Stock repeat interval [0.969, 0.977].</p><pre>from lightkurve.interact import _correct_with_proper_motion as correct
+from examples.gaia_motion import advance
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])</pre><pre><code>original = advance(path, next(outputs), correct=correct)
+with rastropy.accelerate_space_motion():
+    accelerated = advance(path, next(outputs), correct=correct)</code></pre>
+<small>Paired speedup 1.114× · 95% interval [1.109, 1.120] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

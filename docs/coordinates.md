@@ -371,3 +371,7 @@ cover ordinary one-dimensional arrays of 1,024 to 16,777,216 directions,
 with proper motions in mas/yr for the rate conversion. The qualified
 build uses CPython 3.12 on Linux x86-64. Smaller arrays, full
 distance-bearing representations and other cases can stay in Astropy.
+
+[Compare Gaia DR3 calls and file times](benchmarks/development365/README.md)
+for 16,384 to 6,306,468 stars. The fastest conversion ran 4.04× as
+fast as Astropy. Full jobs ranged from 1.11× to 1.14×.

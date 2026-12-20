@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaia DR3 • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --current:var(--chart-5,light-dark(#b51c49,#ff93a9));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:8px 2px}
+article:first-child .summary{font-weight:570;color:var(--fg)}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{overflow-wrap:anywhere;font-size:15px;letter-spacing:-.15px}
+header,.tools,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 12px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--current));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--current);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:10px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.current{color:var(--current)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+@media(max-width:660px){
+  header,nav{width:100%}header div{flex:1 1 100%}nav button{flex:1;padding:6px 4px;white-space:nowrap}
+  h1{font-size:17px}h2{font-size:14px}.heading{display:block}.detail{display:block}
+  .tools{gap:5px;font-size:11px}.switches{width:100%;justify-content:flex-start;gap:14px}
+  .bar{grid-template-columns:75px minmax(0,1fr) 74px 60px;font-size:12px;gap:6px}
+  .bar+.bar{margin-top:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+}
+@media(max-width:345px){.bar{grid-template-columns:67px minmax(0,1fr) 68px 55px;font-size:11px;gap:4px}nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>GAIA DR3 · PROPER MOTION</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose how many Gaia stars to propagate">
+<button data-key="standard" aria-label="16,384 stars">16k</button>
+<button data-key="medium" aria-label="131,072 stars">131k</button>
+<button data-key="large" aria-label="613,898 stars">614k</button>
+<button data-key="super" aria-label="6,306,468 stars" aria-pressed="true">6.31M</button>
+</nav>
+</header>
+<p id="about"></p>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="repeat">Astropy repeat</label>
+</div>
+</div>
+<section aria-live="polite" aria-label="Timings"></section>
+<noscript>Enable JavaScript for the measured comparisons or open the timing report below.</noscript>
+<footer>
+Each pair has its own scale. The timings overlap. A dash marks a noisy Astropy repeat.
+FITS outputs matched byte for byte.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Timing report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/METHOD.md" target="_blank" rel="noopener">Method</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "standard": {
+    "size": 16384,
+    "blocks": 1,
+    "clocks": {
+      "job": {
+        "times": {
+          "stock": 31.563943,
+          "repeat": 31.142002,
+          "current": 27.687882
+        },
+        "cpu": {
+          "stock": 31.5677155,
+          "repeat": 31.1450915,
+          "current": 27.685044
+        },
+        "cpu_ratio": [
+          1.140660111600346,
+          1.1360485841372103,
+          1.1474954740146093
+        ],
+        "paired": [
+          1.1397374883944678,
+          1.136205648729404,
+          1.1475012694080498
+        ],
+        "control": [
+          1.0103726636794979,
+          1.0039835357130658,
+          1.0170470766500759
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 36
+      },
+      "helper": {
+        "times": {
+          "stock": 23.430746,
+          "repeat": 23.201241,
+          "current": 19.653965
+        },
+        "cpu": {
+          "stock": 23.43475,
+          "repeat": 23.204611,
+          "current": 19.645498
+        },
+        "cpu_ratio": [
+          1.1947911888076592,
+          1.18736729695872,
+          1.2032619424127733
+        ],
+        "paired": [
+          1.1948477046817385,
+          1.1873832909641435,
+          1.2031571209641967
+        ],
+        "control": [
+          1.007365423061729,
+          1.0042234075239997,
+          1.0112939433773631
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 36
+      },
+      "motion": {
+        "times": {
+          "stock": 19.6036985,
+          "repeat": 19.320869,
+          "current": 16.814486
+        },
+        "cpu": {
+          "stock": 19.607978,
+          "repeat": 19.324258,
+          "current": 16.818638
+        },
+        "cpu_ratio": [
+          1.1600988743865568,
+          1.1532927387043563,
+          1.1677747730009986
+        ],
+        "paired": [
+          1.159579104397553,
+          1.1533395622613707,
+          1.167789742149324
+        ],
+        "control": [
+          1.0057427812344648,
+          0.9994764123748995,
+          1.0154989482278907
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 36
+      },
+      "basis": {
+        "times": {
+          "stock": 6.52439,
+          "repeat": 6.469768,
+          "current": 1.6211095
+        },
+        "cpu": {
+          "stock": 6.528068,
+          "repeat": 6.473566,
+          "current": 1.624835
+        },
+        "cpu_ratio": [
+          4.034065748203547,
+          4.006598785216736,
+          4.064800663184987
+        ],
+        "paired": [
+          4.040766984027836,
+          4.012955630460417,
+          4.071561496356935
+        ],
+        "control": [
+          1.0086871501915915,
+          0.9983065389402987,
+          1.0158544164657588
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 36
+      }
+    }
+  },
+  "medium": {
+    "size": 131072,
+    "blocks": 1,
+    "clocks": {
+      "job": {
+        "times": {
+          "stock": 159.7098825,
+          "repeat": 158.7115655,
+          "current": 140.894719
+        },
+        "cpu": {
+          "stock": 159.467426,
+          "repeat": 158.684895,
+          "current": 140.895493
+        },
+        "cpu_ratio": [
+          1.1342978625871725,
+          1.1324201777089802,
+          1.1379635220478943
+        ],
+        "paired": [
+          1.1349343876057651,
+          1.1315948009392613,
+          1.139085784278676
+        ],
+        "control": [
+          1.0089584146220312,
+          0.9987585696521117,
+          1.0110546295656657
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 30
+      },
+      "helper": {
+        "times": {
+          "stock": 143.9851565,
+          "repeat": 143.2717915,
+          "current": 125.7246945
+        },
+        "cpu": {
+          "stock": 143.8411795,
+          "repeat": 143.260154,
+          "current": 125.7297625
+        },
+        "cpu_ratio": [
+          1.146459064867062,
+          1.1418673660187106,
+          1.148938955321336
+        ],
+        "paired": [
+          1.1465063561437456,
+          1.141911551444494,
+          1.1493960582884222
+        ],
+        "control": [
+          1.007283710090154,
+          0.9987711777089869,
+          1.0103661334188967
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 30
+      },
+      "motion": {
+        "times": {
+          "stock": 122.8009765,
+          "repeat": 122.7978575,
+          "current": 110.506728
+        },
+        "cpu": {
+          "stock": 122.7949355,
+          "repeat": 122.7990835,
+          "current": 110.511208
+        },
+        "cpu_ratio": [
+          1.1094099943775981,
+          1.1023427254198739,
+          1.1153144204498018
+        ],
+        "paired": [
+          1.1091896133641126,
+          1.102416204949174,
+          1.115338271038747
+        ],
+        "control": [
+          0.9997191784581576,
+          0.9941535768276385,
+          1.0047174542454664
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 30
+      },
+      "basis": {
+        "times": {
+          "stock": 38.0186495,
+          "repeat": 37.846323,
+          "current": 10.469582
+        },
+        "cpu": {
+          "stock": 37.8716305,
+          "repeat": 37.851107,
+          "current": 10.4731815
+        },
+        "cpu_ratio": [
+          3.623884070320049,
+          3.5922758950749563,
+          3.6519662965810684
+        ],
+        "paired": [
+          3.624789996251346,
+          3.593090733688171,
+          3.6529610676861655
+        ],
+        "control": [
+          0.9989259416421479,
+          0.9871385446317525,
+          1.0084629018983038
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 30
+      }
+    }
+  },
+  "large": {
+    "size": 613898,
+    "blocks": 5,
+    "clocks": {
+      "job": {
+        "times": {
+          "stock": 671.8868405,
+          "repeat": 674.799592,
+          "current": 603.21732
+        },
+        "cpu": {
+          "stock": 671.2469295,
+          "repeat": 674.7485995,
+          "current": 603.168486
+        },
+        "cpu_ratio": [
+          1.1122497781589293,
+          1.1054974389003105,
+          1.1156379066105826
+        ],
+        "paired": [
+          1.1122184936353838,
+          1.1054071929639184,
+          1.1153067480054282
+        ],
+        "control": [
+          0.9939564513463667,
+          0.9884229358950223,
+          1.0012718564227545
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 18
+      },
+      "helper": {
+        "times": {
+          "stock": 634.532294,
+          "repeat": 636.4797275,
+          "current": 570.138158
+        },
+        "cpu": {
+          "stock": 634.3817795,
+          "repeat": 636.4597155,
+          "current": 570.0325555
+        },
+        "cpu_ratio": [
+          1.1113810806933766,
+          1.105596899895644,
+          1.114608187652065
+        ],
+        "paired": [
+          1.111386601455461,
+          1.1054897483899313,
+          1.1146444657138885
+        ],
+        "control": [
+          0.9976209030836604,
+          0.987843886603221,
+          1.0005611757545736
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 18
+      },
+      "motion": {
+        "times": {
+          "stock": 577.974032,
+          "repeat": 582.5641845,
+          "current": 523.22234
+        },
+        "cpu": {
+          "stock": 577.9497185,
+          "repeat": 582.526795,
+          "current": 523.2274
+        },
+        "cpu_ratio": [
+          1.1045084557787475,
+          1.0997936836668445,
+          1.107134120808164
+        ],
+        "paired": [
+          1.1045256779380663,
+          1.0990116749139287,
+          1.1071446832606298
+        ],
+        "control": [
+          0.9930398175315475,
+          0.9887659421698873,
+          0.9967201234181597
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 18
+      },
+      "basis": {
+        "times": {
+          "stock": 180.3772015,
+          "repeat": 180.405923,
+          "current": 50.245981
+        },
+        "cpu": {
+          "stock": 180.2650995,
+          "repeat": 180.426121,
+          "current": 50.261967
+        },
+        "cpu_ratio": [
+          3.589689915674857,
+          3.5605144891008824,
+          3.6094273925543296
+        ],
+        "paired": [
+          3.590389683254328,
+          3.561742878586179,
+          3.6175965919845425
+        ],
+        "control": [
+          0.9953120176729362,
+          0.9870649433824952,
+          1.0122074286238105
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 18
+      }
+    }
+  },
+  "super": {
+    "size": 6306468,
+    "blocks": 49,
+    "clocks": {
+      "job": {
+        "times": {
+          "stock": 6803.0293505,
+          "repeat": 7009.962897,
+          "current": 6092.2694815
+        },
+        "cpu": {
+          "stock": 6801.8031985,
+          "repeat": 7004.892063,
+          "current": 6087.7742115
+        },
+        "cpu_ratio": [
+          1.1136394238758986,
+          1.1093848786217584,
+          1.1211790849925674
+        ],
+        "paired": [
+          1.1136143639045004,
+          1.108574324371455,
+          1.120017201357173
+        ],
+        "control": [
+          0.9701573551945624,
+          0.9687204666003854,
+          0.9770024477137248
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 12
+      },
+      "helper": {
+        "times": {
+          "stock": 6568.0488615,
+          "repeat": 6764.5312285,
+          "current": 5868.1929085
+        },
+        "cpu": {
+          "stock": 6567.789547,
+          "repeat": 6759.6863325,
+          "current": 5863.970636
+        },
+        "cpu_ratio": [
+          1.1157555431593666,
+          1.1124088313882665,
+          1.1238058212907314
+        ],
+        "paired": [
+          1.1156414432625137,
+          1.1112908189447384,
+          1.1225926052265938
+        ],
+        "control": [
+          0.9704596745431933,
+          0.9685741806648336,
+          0.97728957275073
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 12
+      },
+      "motion": {
+        "times": {
+          "stock": 5999.809529,
+          "repeat": 5994.644191,
+          "current": 5409.1182615
+        },
+        "cpu": {
+          "stock": 5998.5501235,
+          "repeat": 5992.820319,
+          "current": 5407.576093
+        },
+        "cpu_ratio": [
+          1.1080707796423523,
+          1.1041694843502299,
+          1.111141973244464
+        ],
+        "paired": [
+          1.1080059067416816,
+          1.1037862705416046,
+          1.1106316498267441
+        ],
+        "control": [
+          1.0010130760013745,
+          0.9972985201762643,
+          1.0021841976816703
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 12
+      },
+      "basis": {
+        "times": {
+          "stock": 1876.478766,
+          "repeat": 1882.394289,
+          "current": 525.533881
+        },
+        "cpu": {
+          "stock": 1874.103881,
+          "repeat": 1881.583673,
+          "current": 525.6935215
+        },
+        "cpu_ratio": [
+          3.5635739285286263,
+          3.5325502212633135,
+          3.604118255491345
+        ],
+        "paired": [
+          3.5681689484107357,
+          3.534695420539137,
+          3.6075805402445122
+        ],
+        "control": [
+          0.9997165227311247,
+          0.9913334217702812,
+          1.0089880816969088
+        ],
+        "stable": true,
+        "decision": "Faster",
+        "rounds": 12
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict"
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button")
+let active="super"
+const titles={job:"FITS → FITS",helper:"Lightkurve correction",motion:"SkyCoord.apply_space_motion()",basis:"stars.data.represent_as()"}
+const arms={stock:"Astropy",current:"Rastropy",repeat:"Repeat"}
+const hints={
+ job:"Read, correct and save all positions",
+ helper:"Inside the job · create SkyCoord and return RA and Dec",
+ motion:"Fresh frame · Astropy calls ERFA for the epoch change",
+ basis:"Rust computes positions and tangent rates"
+}
+const code={
+job:`from examples.gaia_motion import advance
+from lightkurve.interact import _correct_with_proper_motion as correct
+import rastropy as rt
+
+original = advance(path, "stock.fits", correct=correct)
+with rt.accelerate_space_motion():
+    fast = advance(path, "fast.fits", correct=correct)`,
+helper:`from lightkurve.interact import _correct_with_proper_motion as correct
+import rastropy as rt
+
+original = correct(ra, dec, pmra, pmdec, start, target)
+with rt.accelerate_space_motion():
+    fast = correct(ra, dec, pmra, pmdec, start, target)`,
+motion:`from examples.gaia_motion import catalog
+import rastropy as rt
+
+def fresh():
+    return catalog(ra, dec, pmra, pmdec, start)
+
+a, b = fresh(), fresh()
+original = a.apply_space_motion(new_obstime=target)
+with rt.accelerate_space_motion():
+    fast = b.apply_space_motion(new_obstime=target)`,
+basis:`from astropy.coordinates import SphericalRepresentation, SphericalDifferential
+import rastropy as rt
+
+pair = (SphericalRepresentation, SphericalDifferential)
+original = stars.data.represent_as(*pair)
+with rt.accelerate_space_motion():
+    fast = stars.data.represent_as(*pair)`
+}
+const captions={
+ job:"Use the prepared Gaia input and two new output paths. Both runs use Lightkurve 2.6.0. This time includes FITS reads and writes, the correction, and entering and leaving the scope.",
+ helper:"Lightkurve 2.6.0 suppresses the no-distance warning and returns both angles and a correction flag. Times sum calls over all blocks and are included in FITS → FITS.",
+ motion:"Use separate input frames to avoid reusing a cached conversion. The rate in RA already includes cos(dec). Astropy keeps time scales, warnings, frames and the ERFA propagation.",
+ basis:"UnitSphericalRepresentation.represent_as converts the positions and proper motions of a prepared frame. It measures the inner step alone. No epoch changes in this call."
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(3)+", "+values[2].toFixed(3)+"]"
+}
+function display(ms,max){
+ if(max>=1000)return (ms/1000).toFixed(3)+" s"
+ if(max<1)return (ms*1000).toFixed(1)+" µs"
+ return ms.toFixed(max>=100?1:2)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ const group=groups[active]
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ $("#about").textContent=group.size.toLocaleString("en-US")+" stars · J2016 to J2025 TCB · "+
+    group.blocks+" block"+(group.blocks===1?"":"s")+" · "+group.clocks.job.rounds+" paired rounds · 1 CPU"
+ const section=$("section")
+ section.replaceChildren()
+ for(const key of Object.keys(titles)){
+  const m=group.clocks[key]
+  const article=add(section,"article")
+  const heading=add(article,"div","heading")
+  add(heading,"h2","",titles[key])
+  add(heading,"span","detail",hints[key])
+  const choices=["stock",...($("#repeat").checked?["repeat"]:[]),"current"]
+  const max=Math.max(...choices.map(a=>m.times[a]))
+  for(const arm of choices){
+    const bar=add(article,"div","bar "+arm)
+    add(bar,"span","",arms[arm])
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const fill=add(track,"div","fill")
+    fill.style.width=100*m.times[arm]/max+"%"
+    add(bar,"span","",display(m.times[arm],max))
+    const isStock=arm!=="current"
+    const value=isStock?(arm==="stock"?"Base":"Check"):m.stable?label(m.paired[0]):"—"
+    const metric=add(bar,"strong",isStock||!m.stable?"muted":"",value)
+    if(!isStock)metric.setAttribute("aria-label",m.stable?
+      ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+m.decision:"Unstable baseline")
+  }
+  let status=""
+  if(!m.stable)status="The stock runs varied too much to report a speedup."
+  else if(m.decision==="Inconclusive")status="No clear gain over the original."
+  else if(m.decision==="Slower")status="The accelerated version took longer."
+  else if(key==="job"){
+    const diff=m.times.stock-m.times.current
+    const percent=(100*(1-1/m.paired[0])).toFixed(1)
+    status="The full job saves "+percent+"% of the original time."
+    if(diff>0)status+=" The median times differ by "+display(diff,diff)+"."
+  }
+  if(status)add(article,"p","summary",status)
+  const details=add(article,"details")
+  add(details,"summary","","Compare code and 95% intervals")
+  add(details,"p","",captions[key])
+  add(details,"pre","",code[key])
+  add(details,"p","","Astropy / repeat "+interval(m.control))
+  if(m.stable)add(details,"p","","Astropy / Rastropy "+interval(m.paired)+" · "+m.decision)
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>
