@@ -203,6 +203,9 @@ uv run --locked --no-sync python -m rastropy --scope fits-open --audit \
   "$script" flags "$out"/j*.fits
 ```
 
+[Compare the two call patterns](benchmarks/development374/README.md) on
+Hubble, JWST and TESS or [reproduce all timings](benchmarks/development374/METHOD.md#reproduce).
+
 ## Read a local FITS image
 
 Use the [image script](../examples/fits_image_reads.py) on the Horsehead

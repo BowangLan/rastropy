@@ -90,7 +90,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
-| `fits.open(path)` | [`accelerate_fits_open()`](docs/fits-images.md#opening-an-image-once) | [Read image dimensions and offsets](rust/src/fits_getheader/info.rs) for [Astropy’s lazy HDUs](src/rastropy/_fits_open.py). Astropy owns the file and pixels |
+| `fits.open(path)` | [`accelerate_fits_open()`](docs/fits-images.md#opening-an-image-once) | [Read image dimensions and offsets](rust/src/fits_getheader/info.rs) for [Astropy’s lazy HDUs](src/rastropy/_fits_open.py). Astropy owns the file and pixels. [Compare both calls](#should-i-open-the-file-once) |
 | `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py). [Compare both](#how-fast-is-reading-fits-images) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
@@ -174,10 +174,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 437 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 452 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 337 examples,
+Expand a row for its timing interval and source report. In 352 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -378,6 +378,53 @@ lists elapsed times and intervals for the overview charts.
 
 <details>
 <summary><strong>FITS input and output</strong> · TESS images, Hubble headers, JWST keywords, catalogs and Fermi event flags</summary>
+
+### Should I open the file once?
+
+For science and error images from **15 JWST exposures**, the answer
+depends on the reader. Astropy took **19.44 ms** opening each file once
+and **35.14 ms** making separate `fits.getdata` calls. With Rastropy the
+same two approaches took **8.37 ms** and **2.59 ms**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development374/overview-mobile.svg">
+  <img src="docs/benchmarks/development374/overview.svg" alt="Same-call speedups for 15 JWST files. With one, two and five planes per file, fits.open improved 2.18×, 2.33× and 2.19×. Separate fits.getdata calls improved 11.45×, 13.58× and 3.07×.">
+</picture>
+
+For **all five images per file**, open once. The accelerated `fits.open`
+took **16.17 ms**, compared with **38.80 ms** for accelerated `getdata`.
+The latter delegates the scaled quality image to Astropy. Memory mapping
+can defer reading the other pixels.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+
+def read_five(paths):
+    result = []
+    for path in paths:
+        with fits.open(path) as hdus:
+            result.extend(hdus[i].data for i in (1, 2, 3, 4, 5))
+    return result
+
+
+original = read_five(paths)
+with rt.accelerate_fits_open():
+    fast = read_five(paths)
+```
+
+[Rust](rust/src/fits_getheader/info.rs) reads the image dimensions and
+offsets. [Rastropy](src/rastropy/_fits_open.py) passes them to Astropy's
+own image constructors and can decode the header when requested. Astropy
+still controls file lifetime and pixel conversion. On five scaled M13
+frames the new scope fell back and took longer, **12.21 ms vs. 10.86 ms**.
+The general `accelerate_fits()` scope took **7.16 ms**.
+
+[Try both on Hubble data](docs/scripts.md#read-both-detectors-in-one-open-file) ·
+[Charts for 15 tasks](docs/benchmarks/development374/README.md) ·
+[All five methods and intervals](docs/benchmarks/development374/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development374/compare.html)
 
 ### How fast is reading FITS images?
 

@@ -1,0 +1,2930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FITS reads · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --fg:var(--foreground,light-dark(#192e46,#eef6ff));
+ --dim:var(--muted-foreground,light-dark(#485f78,#bccce0));
+ --rule:var(--border,light-dark(#cedbe9,#3b5067));
+ --track:var(--secondary,light-dark(#e9eff6,#26374c));
+ --base:var(--background,light-dark(#fff,#162333));
+ --original:var(--chart-1,light-dark(#385e93,#a0c6fa));
+ --current:var(--chart-5,light-dark(#b11a47,#ff98b1));
+ --prior:var(--chart-4,light-dark(#6b4199,#dab1ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.43 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:895px;margin:auto;padding:12px 10px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.45px}h2{font-size:15px;letter-spacing:-.15px}
+header,.row,.head,.tabs,.switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+header,.row,.head{justify-content:space-between}
+header{margin-bottom:10px;align-items:baseline}
+header span{color:var(--dim);font-size:12px;font-weight:600}
+.tabs{background:var(--track);border-radius:9px;gap:1px;padding:3px}
+button,label,input,summary{cursor:pointer}
+button{color:var(--dim);border:none;border-radius:6px;background:none;font:inherit;font-weight:560;font-size:12px;padding:6px 9px;min-height:30px}
+button[aria-pressed="true"]{color:var(--fg);background:var(--base);font-weight:700;box-shadow:0 1px 2px #172b441a}
+button:hover,summary:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--original);outline-offset:1px}
+.row+.row{margin-top:7px}
+#about,.summary,footer,.head span,details,.switch{font-size:12px;color:var(--dim)}
+#about{font-size:13px;color:var(--fg);margin:9px 0}
+.switch{gap:8px 16px}
+label{display:inline-flex;align-items:center;gap:6px}
+input{accent-color:var(--original);margin:0;width:15px;height:15px}
+article,footer{padding:11px 0;border-top:1px solid var(--rule)}
+.head{margin-bottom:8px;gap:1px 10px}
+.bar{display:grid;align-items:center;grid-template-columns:165px minmax(0,1fr) 85px 87px;gap:10px;font-size:13px;font-weight:635;white-space:nowrap}
+.bar+.bar{margin-top:4px}
+.bar.pair{margin-top:10px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-size:15px}
+strong.muted{font-size:12px;font-weight:510;color:var(--dim)}
+.track{height:12px;border-radius:3px;background:var(--track)}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;right:0;top:50%;transform:translate(50%,-50%);border-radius:50%;content:"";width:5px;height:5px;background:currentColor}
+.stock,.single,summary,a{color:var(--original)}
+.current,.direct{color:var(--current)}
+.prior{color:var(--prior)}
+.repeat{color:var(--dim);font-weight:500}
+.summary{margin-top:7px}
+details{margin-top:3px}
+summary{font-weight:590;width:fit-content}
+details p{margin-top:7px;overflow-wrap:anywhere}
+pre{background:var(--code-background,var(--track));color:var(--fg);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.43 var(--font-mono,monospace)}
+@media(max-width:680px){
+ main{padding:9px 7px}h1{font-size:18px}
+ header{gap:3px 8px}header span{font-size:11px}
+ .row{gap:5px}.tabs{width:100%}
+ button{padding:6px 2px;font-size:11.5px;flex:1 auto}
+ .bar{grid-template-columns:132px minmax(0,1fr) 73px 75px;gap:5px;font-size:12px}
+ .bar>span:first-child{letter-spacing:-.22px}
+ strong{font-size:13px}strong.muted{font-size:11px}
+ .track{height:10px}
+ h2{font-size:14px}.switch{gap:4px 12px;padding:3px}
+ #about,.summary,footer,.head span,details{font-size:11.5px}
+ .bar+.bar{margin-top:6px}.bar.pair{margin-top:9px}
+}
+@media(max-width:435px){
+ nav.tabs{display:grid;grid-template-columns:1fr 1fr}
+ .bar{grid-template-columns:125px minmax(0,1fr) 69px 71px;font-size:11.5px}
+}
+@media(max-width:355px){
+ button{font-size:10.8px}
+ .bar{grid-template-columns:117px minmax(0,1fr) 63px 64px;font-size:10.7px;gap:4px}
+ strong{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>Open once or read each image separately?</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span>
+</header>
+<div class="row">
+ <div class="tabs" role="group" aria-label="Image tasks">
+  <button data-section="tasks">JWST</button>
+  <button data-section="hubble">Hubble</button>
+  <button data-section="mission">Headers</button>
+  <button data-section="pixels">Pixel work</button>
+ </div>
+ <div class="switch">
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeat">Show repeats</label>
+ </div>
+</div>
+<div class="row">
+ <nav class="tabs" aria-label="What to compare">
+  <button data-key="api">Same Astropy call</button>
+  <button data-key="strategy">Open vs. getdata</button>
+  <button data-key="one">Three ways to open</button>
+  <button data-key="all">All vs. Astropy open</button>
+ </nav>
+</div>
+<p id="about" aria-live="polite"></p>
+<section aria-label="Elapsed times and speedups"></section>
+<footer>
+50 paired rounds per task on one CPU. Shorter bars are faster. Each task has its own scale.
+A dash means a repeat check failed. Mapping can defer reading pixels.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md">All intervals</a>
+· <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/METHOD.md">Method</a>
+</footer>
+<noscript>Open the interval report to compare all five methods without JavaScript.</noscript>
+</main>
+<script id="timings" type="application/json">
+{
+  "horse": {
+    "title": "Horsehead · primary image",
+    "calls": 1,
+    "action": "Map",
+    "indices": [
+      0
+    ],
+    "count": 1,
+    "unit": "file",
+    "rounds": 50,
+    "times": {
+      "stock": 0.8679773333333333,
+      "stock2": 0.8774168333333334,
+      "prior": 0.9716001666666667,
+      "prior2": 0.9726793333333332,
+      "current": 0.6755368333333333,
+      "current2": 0.683068,
+      "single": 0.8896638333333333,
+      "single2": 0.8905376666666668,
+      "direct": 0.23485516666666667,
+      "direct2": 0.2354363333333333
+    },
+    "cpu": {
+      "stock": 0.8695943333333334,
+      "stock2": 0.8791871666666666,
+      "prior": 0.9733193333333332,
+      "prior2": 0.974466,
+      "current": 0.6775491666666668,
+      "current2": 0.6847155,
+      "single": 0.8913263333333332,
+      "single2": 0.89226,
+      "direct": 0.236152,
+      "direct2": 0.236765
+    },
+    "rss": {
+      "stock": 63.078125,
+      "stock2": 63.03515625,
+      "prior": 90.03125,
+      "prior2": 90.2265625,
+      "current": 89.51953125,
+      "current2": 89.62109375,
+      "single": 62.15234375,
+      "single2": 62.13671875,
+      "direct": 90.05859375,
+      "direct2": 89.4375
+    },
+    "checks": {
+      "stock": [
+        0.9914130385098585,
+        0.9833003587190725,
+        0.9978703156673616
+      ],
+      "prior": [
+        1.0007293872454495,
+        0.9923527782417227,
+        1.0067925097657937
+      ],
+      "current": [
+        0.9938489102272542,
+        0.9863393447252917,
+        1.0014391261027966
+      ],
+      "single": [
+        0.999783926072134,
+        0.9931625141562854,
+        1.0073578592194834
+      ],
+      "direct": [
+        1.0011973920875197,
+        0.9842219421798377,
+        1.016135367083265
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.8949669201762567,
+          0.8879727687120994,
+          0.9012358650023792
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.2785558881053225,
+          1.2726334659140033,
+          1.2866648746743823
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9745442347067625,
+          0.9688587530198602,
+          0.9814007566835758
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          3.699010746164113,
+          3.6128489141141413,
+          3.750217293294325
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.4347434044321374,
+          1.4192152612998892,
+          1.4486535571605887
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          1.0959779801537723,
+          1.0858391564209822,
+          1.0999699496289588
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          4.16097856814806,
+          4.123246510868265,
+          4.190654088337288
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.7583452088002524,
+          0.7548059416797281,
+          0.7628737715880092
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          2.8921031327731446,
+          2.844833912713039,
+          2.932071420117343
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          3.7875250505547595,
+          3.738562019405277,
+          3.8340663276739253
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Horsehead · primary",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (0,))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (0,))\nwith rt.accelerate_fits():\n    general = planes(paths, (0,))\n\n# fits.getdata once per image\nseparate = planes(paths, (0,), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (0,), separate=True)",
+    "detail": "Select the primary Horsehead image by index 0. Mapping can defer pixel reads."
+  },
+  "hst_first": {
+    "title": "Hubble · first science image",
+    "calls": 2,
+    "action": "Map",
+    "indices": [
+      1
+    ],
+    "count": 2,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 2.698849,
+      "stock2": 2.71789425,
+      "prior": 2.516432,
+      "prior2": 2.50591125,
+      "current": 1.5723815,
+      "current2": 1.57950425,
+      "single": 2.6112375,
+      "single2": 2.6297785,
+      "direct": 0.441145,
+      "direct2": 0.4463055
+    },
+    "cpu": {
+      "stock": 2.70091175,
+      "stock2": 2.7198955,
+      "prior": 2.518788,
+      "prior2": 2.5074435,
+      "current": 1.5744275,
+      "current2": 1.5816955,
+      "single": 2.61352725,
+      "single2": 2.63199625,
+      "direct": 0.442943,
+      "direct2": 0.4490275
+    },
+    "rss": {
+      "stock": 89.1484375,
+      "stock2": 88.10546875,
+      "prior": 116.56640625,
+      "prior2": 116.53125,
+      "current": 115.7265625,
+      "current2": 116.5546875,
+      "single": 89.08203125,
+      "single2": 89.140625,
+      "direct": 115.9453125,
+      "direct2": 115.87109375
+    },
+    "checks": {
+      "stock": [
+        0.9951371031163878,
+        0.9926661930617826,
+        1.0008575942933127
+      ],
+      "prior": [
+        1.0028147623295476,
+        0.9982250102197961,
+        1.0093992012068016
+      ],
+      "current": [
+        0.9953158606254764,
+        0.9913830771335872,
+        0.9995118885487283
+      ],
+      "single": [
+        0.9894121927364233,
+        0.987102040986493,
+        0.9925861190532586
+      ],
+      "direct": [
+        0.9813424456918223,
+        0.9754398857517534,
+        1.0038116586709125
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.0728794240337856,
+          1.0695106547691806,
+          1.0790197432414712
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.7236448832781748,
+          1.7137429871842755,
+          1.7293558447460216
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          1.0349569074103813,
+          1.0305527182536023,
+          1.041657848296576
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          6.132872282978314,
+          6.106842001569313,
+          6.179628511402614
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.6053975111708931,
+          1.594749517057713,
+          1.6113713539385615
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.9655024750886372,
+          0.9588882500487729,
+          0.9682944555356943
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          5.712724771184828,
+          5.659524587328734,
+          5.744904397946844
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.6026903771188141,
+          0.5991625112544059,
+          0.6058743092631869
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          3.5629439149690416,
+          3.5303177758335207,
+          3.5882260746706063
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          5.936839705937755,
+          5.863140701825285,
+          5.989892329339882
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · first science image",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,))\nwith rt.accelerate_fits():\n    general = planes(paths, (1,))\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), separate=True)",
+    "detail": "Read the science plane in extension 1 of each Hubble ACS exposure. Mapping can defer pixel reads."
+  },
+  "chips": {
+    "title": "Hubble · both chips",
+    "calls": 2,
+    "action": "Map",
+    "indices": [
+      1,
+      4
+    ],
+    "count": 1,
+    "unit": "file",
+    "rounds": 50,
+    "times": {
+      "stock": 2.41504825,
+      "stock2": 2.417525,
+      "prior": 2.50104075,
+      "prior2": 2.46478525,
+      "current": 1.23117975,
+      "current2": 1.23279825,
+      "single": 3.63330725,
+      "single2": 3.6453895,
+      "direct": 0.50191325,
+      "direct2": 0.50671175
+    },
+    "cpu": {
+      "stock": 2.41731675,
+      "stock2": 2.4187865,
+      "prior": 2.503291,
+      "prior2": 2.46729125,
+      "current": 1.23343525,
+      "current2": 1.2352485,
+      "single": 3.635682,
+      "single2": 3.6476175,
+      "direct": 0.50364375,
+      "direct2": 0.50847225
+    },
+    "rss": {
+      "stock": 117.2421875,
+      "stock2": 117.109375,
+      "prior": 144.59765625,
+      "prior2": 143.86328125,
+      "current": 144.02734375,
+      "current2": 144.078125,
+      "single": 116.19921875,
+      "single2": 116.203125,
+      "direct": 144.0390625,
+      "direct2": 143.90234375
+    },
+    "checks": {
+      "stock": [
+        1.0010113400410312,
+        0.9964168828184676,
+        1.0039661333387657
+      ],
+      "prior": [
+        1.014432648164762,
+        1.0096950499627275,
+        1.019431148982034
+      ],
+      "current": [
+        0.9961318744713087,
+        0.9894265123861373,
+        1.0029578877286403
+      ],
+      "single": [
+        0.9947864869857598,
+        0.9911077617655287,
+        1.0009168356334393
+      ],
+      "direct": [
+        0.9853677588450138,
+        0.9790032052144265,
+        1.0006426582780032
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.9657458715248424,
+          0.9587072472629752,
+          0.9715218783108017
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.962369354044568,
+          1.9546017213910984,
+          1.975266089546845
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.665091433451001,
+          0.6608676579035203,
+          0.6683598697463687
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          4.810979152688012,
+          4.780884273900702,
+          4.857241546165188
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          2.0373626114098844,
+          2.021796225825979,
+          2.048035240757911
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.6886548831543258,
+          0.6852694450261955,
+          0.6913095731382605
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          4.997866342185013,
+          4.9558646196908,
+          5.060051058914368
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.33833323314839747,
+          0.33694992115025413,
+          0.3401352080362091
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          2.454147395514701,
+          2.43364979024117,
+          2.486039325536943
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          7.255355669985345,
+          7.2037198217079785,
+          7.317574189224356
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · both detectors",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1, 4))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1, 4))\nwith rt.accelerate_fits():\n    general = planes(paths, (1, 4))\n\n# fits.getdata once per image\nseparate = planes(paths, (1, 4), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1, 4), separate=True)",
+    "detail": "Take science extensions 1 and 4 from the same ACS/WFC file. Mapping can defer pixel reads."
+  },
+  "wfc": {
+    "title": "Hubble · six planes",
+    "calls": 6,
+    "action": "Map",
+    "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "count": 1,
+    "unit": "file",
+    "rounds": 50,
+    "times": {
+      "stock": 2.983176,
+      "stock2": 2.9624645,
+      "prior": 3.170519,
+      "prior2": 3.16104725,
+      "current": 1.40882775,
+      "current2": 1.41155275,
+      "single": 11.90356,
+      "single2": 11.89625375,
+      "direct": 1.035904,
+      "direct2": 1.05114675
+    },
+    "cpu": {
+      "stock": 2.9856,
+      "stock2": 2.9646565,
+      "prior": 3.17421975,
+      "prior2": 3.163433,
+      "current": 1.4110275,
+      "current2": 1.4138725,
+      "single": 11.906014,
+      "single2": 11.8985945,
+      "direct": 1.03778175,
+      "direct2": 1.0532935
+    },
+    "rss": {
+      "stock": 212.234375,
+      "stock2": 212.1484375,
+      "prior": 240.51953125,
+      "prior2": 240.515625,
+      "current": 239.83203125,
+      "current2": 239.234375,
+      "single": 213.36328125,
+      "single2": 213.26171875,
+      "direct": 240.01171875,
+      "direct2": 241.0078125
+    },
+    "checks": {
+      "stock": [
+        1.0039349716159882,
+        1.0006052873529754,
+        1.0085509022572152
+      ],
+      "prior": [
+        1.003470815448125,
+        0.9983031063139766,
+        1.007071090290038
+      ],
+      "current": [
+        0.9978423494874322,
+        0.9918093674967332,
+        1.0018172068998008
+      ],
+      "single": [
+        1.0008770878420605,
+        0.9978702308566457,
+        1.003844056332834
+      ],
+      "direct": [
+        0.9915560612782527,
+        0.9798965871996943,
+        0.9963288452683161
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.9398023526013171,
+          0.9372732336276622,
+          0.9446478395291544
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.1189364569173694,
+          2.110559167908888,
+          2.1243980002981764
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.25091443968254634,
+          0.24933067154621716,
+          0.25162192181705084
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          2.8797139087016412,
+          2.8652617749546963,
+          2.895487344552957
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          2.25069921404437,
+          2.242525880143252,
+          2.266426977567635
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.2662982663741061,
+          0.2649297560461085,
+          0.2679277896000406
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          3.0552988213278125,
+          3.040639256055239,
+          3.0762766256812535
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.11825449637159943,
+          0.11770413529246508,
+          0.1186299347385919
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          1.3612132895372113,
+          1.3519870375829177,
+          1.3743587277398532
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          11.508666171088741,
+          11.444500567580866,
+          11.542825826409315
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · both SCI, ERR, DQ sets",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1, 2, 3, 4, 5, 6))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1, 2, 3, 4, 5, 6))\nwith rt.accelerate_fits():\n    general = planes(paths, (1, 2, 3, 4, 5, 6))\n\n# fits.getdata once per image\nseparate = planes(paths, (1, 2, 3, 4, 5, 6), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1, 2, 3, 4, 5, 6), separate=True)",
+    "detail": "Read science, uncertainty and quality images from both Hubble detectors. Mapping can defer pixel reads."
+  },
+  "jwst_first": {
+    "title": "JWST · science",
+    "calls": 15,
+    "action": "Map",
+    "indices": [
+      1
+    ],
+    "count": 15,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 15.8538835,
+      "stock2": 16.1069705,
+      "prior": 12.6635075,
+      "prior2": 12.7041995,
+      "current": 7.256038,
+      "current2": 7.212156,
+      "single": 15.889356,
+      "single2": 15.8938215,
+      "direct": 1.384054,
+      "direct2": 1.3668905
+    },
+    "cpu": {
+      "stock": 15.8563935,
+      "stock2": 16.109221,
+      "prior": 12.6656755,
+      "prior2": 12.7067375,
+      "current": 7.2583245,
+      "current2": 7.2142965,
+      "single": 15.8918095,
+      "single2": 15.8962805,
+      "direct": 1.3857185,
+      "direct2": 1.3687385
+    },
+    "rss": {
+      "stock": 62.17578125,
+      "stock2": 62.9765625,
+      "prior": 89.55859375,
+      "prior2": 90.171875,
+      "current": 90.25,
+      "current2": 89.3984375,
+      "single": 63.1484375,
+      "single2": 62.9453125,
+      "direct": 89.44140625,
+      "direct2": 88.9765625
+    },
+    "checks": {
+      "stock": [
+        0.9837894071557174,
+        0.9812613498381856,
+        0.9876794690036915
+      ],
+      "prior": [
+        0.9966073565154404,
+        0.9936310803650277,
+        1.001932848645285
+      ],
+      "current": [
+        1.0042862161337465,
+        0.9993269199229622,
+        1.0089944686355266
+      ],
+      "single": [
+        1.0014219143991614,
+        0.9975476019769498,
+        1.004570048051853
+      ],
+      "direct": [
+        1.013671999005445,
+        0.9993564974678139,
+        1.0192505594546781
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2518940066748268,
+          1.2481438665590776,
+          1.2564708629098345
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.1847094932247675,
+          2.173904683764084,
+          2.1963642636729817
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9977132492987181,
+          0.9921958150566728,
+          1.002409772916875
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          11.480660386152541,
+          11.362151550451035,
+          11.542208455669437
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.7459289812537004,
+          1.7361826887391072,
+          1.753789987125249
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.7960957120633139,
+          0.7919992396785932,
+          0.7993046419392094
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          9.18688882072632,
+          9.112005163885259,
+          9.231144515299931
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.4583642170439694,
+          0.45533530994584526,
+          0.45972451610697856
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          5.260331156345901,
+          5.209885448296809,
+          5.325326677200411
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          11.451580483921987,
+          11.392660174759886,
+          11.638412391993835
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · science",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,))\nwith rt.accelerate_fits():\n    general = planes(paths, (1,))\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), separate=True)",
+    "detail": "Map the science plane in each of 15 JWST NIRSpec exposures. Mapping can defer pixel reads."
+  },
+  "jwst_pair": {
+    "title": "JWST · science and error",
+    "calls": 30,
+    "action": "Map",
+    "indices": [
+      1,
+      2
+    ],
+    "count": 15,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 19.436266,
+      "stock2": 19.3139055,
+      "prior": 16.8807895,
+      "prior2": 17.0588465,
+      "current": 8.374658,
+      "current2": 8.489017,
+      "single": 35.144437,
+      "single2": 34.6403425,
+      "direct": 2.5880005,
+      "direct2": 2.582764
+    },
+    "cpu": {
+      "stock": 19.4390535,
+      "stock2": 19.312392,
+      "prior": 16.880737,
+      "prior2": 17.0585555,
+      "current": 8.377041,
+      "current2": 8.4915005,
+      "single": 35.1448245,
+      "single2": 34.642844,
+      "direct": 2.5900865,
+      "direct2": 2.5846755
+    },
+    "rss": {
+      "stock": 68.8828125,
+      "stock2": 68.859375,
+      "prior": 95.39453125,
+      "prior2": 96.13671875,
+      "current": 95.921875,
+      "current2": 96.4453125,
+      "single": 68.953125,
+      "single2": 68.96875,
+      "direct": 96.8203125,
+      "direct2": 97.50390625
+    },
+    "checks": {
+      "stock": [
+        1.0071229235496824,
+        1.003921292092794,
+        1.0126940260676474
+      ],
+      "prior": [
+        0.99047814597425,
+        0.9857291794696466,
+        0.9931009594522698
+      ],
+      "current": [
+        0.9880820671307,
+        0.9805614709336785,
+        0.9947791444063044
+      ],
+      "single": [
+        1.0140379070082026,
+        1.0108884076686349,
+        1.0184465941490015
+      ],
+      "direct": [
+        1.0016773758760253,
+        0.9958997441748438,
+        1.0053850900492494
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1533623024867672,
+          1.1464224263597103,
+          1.1590781955417242
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.32633820593667,
+          2.3153691675349926,
+          2.3387421941429785
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.5538895675815868,
+          0.5511544355945002,
+          0.5555249111814018
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          7.511695347353175,
+          7.474587797684293,
+          7.542522559900329
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          2.0154185640111284,
+          2.0098417725720363,
+          2.0248032878788917
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.47948828426987344,
+          0.47861174072072277,
+          0.482255408616172
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          6.511413120287808,
+          6.494178027253637,
+          6.5440992003042044
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.23796803139415135,
+          0.2367575559311732,
+          0.2387271560420159
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          3.2398208815429697,
+          3.2259171626127783,
+          3.2555201861991936
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          13.583133691721141,
+          13.489364248123007,
+          13.657754391260843
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · science and error",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1, 2))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1, 2))\nwith rt.accelerate_fits():\n    general = planes(paths, (1, 2))\n\n# fits.getdata once per image\nseparate = planes(paths, (1, 2), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1, 2), separate=True)",
+    "detail": "Read the science and uncertainty images from the same 15 exposures. Mapping can defer pixel reads."
+  },
+  "jwst_five": {
+    "title": "JWST · all five planes",
+    "calls": 75,
+    "action": "Map and convert",
+    "indices": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "count": 15,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 35.26712,
+      "stock2": 35.38201,
+      "prior": 32.585541,
+      "prior2": 32.752425,
+      "current": 16.1690685,
+      "current2": 16.020876,
+      "single": 119.2311945,
+      "single2": 117.9793505,
+      "direct": 38.7957555,
+      "direct2": 38.986876
+    },
+    "cpu": {
+      "stock": 35.2671085,
+      "stock2": 35.3814245,
+      "prior": 32.587739,
+      "prior2": 32.755176,
+      "current": 16.1717185,
+      "current2": 16.0237025,
+      "single": 119.2099,
+      "single2": 117.9799635,
+      "direct": 38.798715,
+      "direct2": 38.989753
+    },
+    "rss": {
+      "stock": 100.04296875,
+      "stock2": 100.01953125,
+      "prior": 123.140625,
+      "prior2": 123.98046875,
+      "current": 123.91796875,
+      "current2": 123.94921875,
+      "single": 95.41015625,
+      "single2": 94.36328125,
+      "direct": 119.2890625,
+      "direct2": 119.26171875
+    },
+    "checks": {
+      "stock": [
+        0.9965020896009511,
+        0.9951665020878679,
+        0.9988897378456305
+      ],
+      "prior": [
+        0.9955296581635265,
+        0.991085930646702,
+        0.9992285085759631
+      ],
+      "current": [
+        1.0044263578776538,
+        1.0005047893808459,
+        1.0094907121284669
+      ],
+      "single": [
+        1.005480784657279,
+        1.0022867067711592,
+        1.00823072315757
+      ],
+      "direct": [
+        0.9938426917091259,
+        0.9908595911483056,
+        0.9965293404557954
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.0841019809941521,
+          1.0799765727937238,
+          1.0857023653811233
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.1872937318202545,
+          2.1757241574210173,
+          2.198165478424744
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.29608367725879736,
+          0.2954361518393715,
+          0.29772507233829953
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          0.9094805353042449,
+          0.9072014400674298,
+          0.9141604339992359
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          2.018029092090451,
+          2.0119945248455133,
+          2.033555011600046
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.274126006967109,
+          0.27284590761096894,
+          0.27529386266144074
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          0.841107861697303,
+          0.8379562621754334,
+          0.8441557983139816
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.13554492931862966,
+          0.13526208952600755,
+          0.13594501560513067
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          0.4157553663893555,
+          0.4141702382907213,
+          0.4189878851408144
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          3.0705606343168856,
+          3.0608625110707655,
+          3.0805949126078227
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · all five image planes",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1, 2, 3, 4, 5))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1, 2, 3, 4, 5))\nwith rt.accelerate_fits():\n    general = planes(paths, (1, 2, 3, 4, 5))\n\n# fits.getdata once per image\nseparate = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1, 2, 3, 4, 5), separate=True)",
+    "detail": "Read SCI, ERR, DQ and both variance images from the same 15 exposures. DQ needs an unsigned conversion. The direct getdata scope delegates that plane."
+  },
+  "jwst_headers": {
+    "title": "JWST · image and header",
+    "calls": 15,
+    "action": "Map",
+    "indices": [
+      1
+    ],
+    "count": 15,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 17.9213365,
+      "stock2": 18.213398,
+      "prior": 14.259714,
+      "prior2": 14.295656,
+      "current": 8.9861195,
+      "current2": 8.883499,
+      "single": 18.371902,
+      "single2": 18.074705,
+      "direct": 2.3242545,
+      "direct2": 2.323598
+    },
+    "cpu": {
+      "stock": 17.9237095,
+      "stock2": 18.2135015,
+      "prior": 14.262093,
+      "prior2": 14.298141,
+      "current": 8.9883545,
+      "current2": 8.88576,
+      "single": 18.374682,
+      "single2": 18.070217,
+      "direct": 2.326372,
+      "direct2": 2.3259205
+    },
+    "rss": {
+      "stock": 62.16015625,
+      "stock2": 63.0625,
+      "prior": 89.59765625,
+      "prior2": 90.01171875,
+      "current": 90.265625,
+      "current2": 89.40625,
+      "single": 63.06640625,
+      "single2": 62.1953125,
+      "direct": 89.4765625,
+      "direct2": 88.71875
+    },
+    "checks": {
+      "stock": [
+        0.9844183940606483,
+        0.9811346459723371,
+        0.9891102288855069
+      ],
+      "prior": [
+        0.9972458302629712,
+        0.9912997239317264,
+        1.004205020746512
+      ],
+      "current": [
+        1.0116381412104984,
+        1.0034904564261533,
+        1.0161905709462056
+      ],
+      "single": [
+        1.0188192944955645,
+        1.008747761151829,
+        1.0238006163584605
+      ],
+      "direct": [
+        1.0016168722857066,
+        0.9955000644508463,
+        1.0153872533120238
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.259369319481373,
+          1.2523590822226436,
+          1.2646602542337546
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.998406394982242,
+          1.988626655943636,
+          2.0037823241313837
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.977272562624361,
+          0.9741484459717569,
+          0.981169168429934
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          7.727869653368353,
+          7.643808909917277,
+          7.767290054982937
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.5883938090471448,
+          1.5786734755939402,
+          1.597102991329619
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.7762210580182483,
+          0.770952713630435,
+          0.7779826523435281
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          6.144494190360594,
+          6.095244607403423,
+          6.168147030344102
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.48848704257029996,
+          0.4870593251556093,
+          0.49114073250666
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          3.863373132022904,
+          3.8368511123787794,
+          3.8958362931388506
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          7.889584837299984,
+          7.8424682175304845,
+          7.998642806350148
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · image and header",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,), headers=True)\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,), headers=True)\nwith rt.accelerate_fits():\n    general = planes(paths, (1,), headers=True)\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), headers=True, separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), headers=True, separate=True)",
+    "detail": "Return the 15 science images with their editable extension headers. Mapping can defer pixel reads."
+  },
+  "tess_first": {
+    "title": "TESS · science",
+    "calls": 10,
+    "action": "Map",
+    "indices": [
+      1
+    ],
+    "count": 10,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 7.3517515,
+      "stock2": 7.2779185,
+      "prior": 8.076735,
+      "prior2": 7.981674,
+      "current": 3.487089,
+      "current2": 3.45418,
+      "single": 7.3300295,
+      "single2": 7.465778,
+      "direct": 0.976731,
+      "direct2": 0.9665405
+    },
+    "cpu": {
+      "stock": 7.3531785,
+      "stock2": 7.280167,
+      "prior": 8.0822075,
+      "prior2": 7.984424,
+      "current": 3.4890035,
+      "current2": 3.456539,
+      "single": 7.332411,
+      "single2": 7.468305,
+      "direct": 0.978503,
+      "direct2": 0.968674
+    },
+    "rss": {
+      "stock": 222.98046875,
+      "stock2": 222.01953125,
+      "prior": 250.30859375,
+      "prior2": 249.73828125,
+      "current": 250.5859375,
+      "current2": 249.95703125,
+      "single": 223.03515625,
+      "single2": 222.0390625,
+      "direct": 249.765625,
+      "direct2": 249.6484375
+    },
+    "checks": {
+      "stock": [
+        1.0094557427102542,
+        1.0066159127024978,
+        1.0128943257179053
+      ],
+      "prior": [
+        1.009788554204922,
+        1.0069761015176772,
+        1.0141135114759823
+      ],
+      "current": [
+        1.0027752515427117,
+        0.9972139075816309,
+        1.0093649051617495
+      ],
+      "single": [
+        0.9849644547644117,
+        0.9795212633676239,
+        0.9890032375361358
+      ],
+      "direct": [
+        1.0091479944639135,
+        0.9944029279292896,
+        1.027779754250695
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.9099316415688568,
+          0.904883839449363,
+          0.9162698846710305
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.112165754087871,
+          2.099588035883118,
+          2.1257231148992206
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          1.0044337232629337,
+          1.0007331460246691,
+          1.0079361136867955
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          7.5530539844833875,
+          7.469320044692558,
+          7.630580329830256
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          2.3163742208426212,
+          2.302125826589537,
+          2.339244322058859
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          1.0991539168689257,
+          1.0948324915747145,
+          1.1059840313190217
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          8.321426184596138,
+          8.214285568180657,
+          8.404498912574876
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.4733513747116789,
+          0.4707828773937565,
+          0.48021694863468095
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          3.561984895557624,
+          3.5295962359658875,
+          3.620287063380187
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          7.532096328085072,
+          7.442882670043597,
+          7.566629830810159
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · science",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,))\nwith rt.accelerate_fits():\n    general = planes(paths, (1,))\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), separate=True)",
+    "detail": "Map the science array in each of ten TESS full-frame exposures. Mapping can defer pixel reads."
+  },
+  "tess_headers": {
+    "title": "TESS · image and header",
+    "calls": 10,
+    "action": "Map",
+    "indices": [
+      1
+    ],
+    "count": 10,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 11.371906,
+      "stock2": 11.664878,
+      "prior": 10.120608,
+      "prior2": 10.077932,
+      "current": 5.787015,
+      "current2": 5.756679,
+      "single": 11.823321,
+      "single2": 11.81152,
+      "direct": 2.67126,
+      "direct2": 2.666419
+    },
+    "cpu": {
+      "stock": 11.374563,
+      "stock2": 11.6675165,
+      "prior": 10.1230305,
+      "prior2": 10.0807815,
+      "current": 5.789374,
+      "current2": 5.759018,
+      "single": 11.8263225,
+      "single2": 11.8096375,
+      "direct": 2.6735585,
+      "direct2": 2.668924
+    },
+    "rss": {
+      "stock": 223.0703125,
+      "stock2": 223.05859375,
+      "prior": 250.3203125,
+      "prior2": 249.734375,
+      "current": 249.9921875,
+      "current2": 249.734375,
+      "single": 222.9921875,
+      "single2": 221.96484375,
+      "direct": 249.69921875,
+      "direct2": 249.07421875
+    },
+    "checks": {
+      "stock": [
+        0.9729017845420153,
+        0.9700136258166538,
+        0.9760135514072967
+      ],
+      "prior": [
+        1.004586160738649,
+        0.9991116376061862,
+        1.0091611777713407
+      ],
+      "current": [
+        1.0068093383942514,
+        1.0047537864451799,
+        1.0111206780542692
+      ],
+      "single": [
+        1.0017208707575587,
+        0.997851740201824,
+        1.008664737243631
+      ],
+      "direct": [
+        0.9984831051009428,
+        0.9942614959719864,
+        1.006680453435489
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1274177384452355,
+          1.1224327353970478,
+          1.1303769375277601
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.9667965224628325,
+          1.9552386942697033,
+          1.976777142715605
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9596422664931673,
+          0.9571547963305793,
+          0.9632114037069153
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          4.260649610349628,
+          4.235979608595974,
+          4.275583148565455
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.747844188522775,
+          1.7391772893860515,
+          1.7567804366797712
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.8549966989388811,
+          0.8493347998939925,
+          0.8578750877804672
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          3.7858741779408485,
+          3.7651579839866263,
+          3.8063936639271287
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.48800628665827683,
+          0.48641947980365813,
+          0.48989855170918195
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          2.17134154687331,
+          2.1608086567870046,
+          2.1795516533042036
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          4.433622207547083,
+          4.414956742482987,
+          4.452312961220252
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · image and header",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,), headers=True)\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,), headers=True)\nwith rt.accelerate_fits():\n    general = planes(paths, (1,), headers=True)\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), headers=True, separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), headers=True, separate=True)",
+    "detail": "Return ten TESS arrays with their editable extension headers. Mapping can defer pixel reads."
+  },
+  "tess_copy": {
+    "title": "TESS · copy all pixels",
+    "calls": 10,
+    "action": "Copy",
+    "indices": [
+      1
+    ],
+    "count": 10,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 53.813736,
+      "stock2": 53.4273885,
+      "prior": 54.494077,
+      "prior2": 54.9962455,
+      "current": 49.5053405,
+      "current2": 49.606809,
+      "single": 53.9886295,
+      "single2": 53.5741135,
+      "direct": 46.248214,
+      "direct2": 46.7162675
+    },
+    "cpu": {
+      "stock": 53.8174795,
+      "stock2": 53.426741,
+      "prior": 54.498887,
+      "prior2": 54.9950225,
+      "current": 49.510313,
+      "current2": 49.60568,
+      "single": 53.992722,
+      "single2": 53.579146,
+      "direct": 46.2461145,
+      "direct2": 46.7109195
+    },
+    "rss": {
+      "stock": 221.2109375,
+      "stock2": 221.26171875,
+      "prior": 248.7421875,
+      "prior2": 249.6875,
+      "current": 249.171875,
+      "current2": 249.2578125,
+      "single": 221.30078125,
+      "single2": 222.171875,
+      "direct": 249.796875,
+      "direct2": 249.125
+    },
+    "checks": {
+      "stock": [
+        1.008707440877417,
+        1.0065405785741088,
+        1.01093103104153
+      ],
+      "prior": [
+        0.990192952371727,
+        0.9880059747463915,
+        0.993579680424369
+      ],
+      "current": [
+        0.9977657441543345,
+        0.9954280420150283,
+        1.0022128582319734
+      ],
+      "single": [
+        1.0085577783341064,
+        1.0065590466573646,
+        1.0108520294607564
+      ],
+      "direct": [
+        0.9894182251112795,
+        0.9866093280309651,
+        0.9912309421377828
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.9877772666602362,
+          0.9845654279148195,
+          0.9901442066642961
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.0871285280893614,
+          1.0836290658195273,
+          1.0896399644774457
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9978824879396094,
+          0.9948030242038226,
+          1.0007528607023846
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          1.1652614252919933,
+          1.1598964616212761,
+          1.1679078783365224
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.097796590455868,
+          1.0963400131958019,
+          1.1006536433607033
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          1.0087504896293344,
+          1.0070142652479843,
+          1.011499473453999
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          1.1781678282381087,
+          1.1749356213572597,
+          1.182601166357381
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.9186339087105364,
+          0.914625958215366,
+          0.9207489782104656
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          1.070749519850568,
+          1.0676796442953675,
+          1.0749047386971238
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          1.1659589146381002,
+          1.1631937758677169,
+          1.1720376640018
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · copy all pixels",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (1,), copy=True)\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (1,), copy=True)\nwith rt.accelerate_fits():\n    general = planes(paths, (1,), copy=True)\n\n# fits.getdata once per image\nseparate = planes(paths, (1,), copy=True, separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (1,), copy=True, separate=True)",
+    "detail": "Copy all 177.54 MB of science pixels into private arrays with memmap=False."
+  },
+  "flags": {
+    "title": "Hubble · count flags",
+    "calls": 2,
+    "action": "Count",
+    "indices": [
+      3
+    ],
+    "count": 2,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 9.4168195,
+      "stock2": 9.5604155,
+      "prior": 9.568276,
+      "prior2": 9.458099,
+      "current": 7.85245,
+      "current2": 7.852003,
+      "single": 9.607804,
+      "single2": 9.4859485,
+      "direct": 6.4381615,
+      "direct2": 6.3946635
+    },
+    "cpu": {
+      "stock": 9.41935,
+      "stock2": 9.562896,
+      "prior": 9.571003,
+      "prior2": 9.4614115,
+      "current": 7.854841,
+      "current2": 7.854309,
+      "single": 9.6088025,
+      "single2": 9.4883005,
+      "direct": 6.4407465,
+      "direct2": 6.3967595
+    },
+    "rss": {
+      "stock": 89.12109375,
+      "stock2": 89.046875,
+      "prior": 114.51171875,
+      "prior2": 114.34375,
+      "current": 114.5859375,
+      "current2": 114.5078125,
+      "single": 89.078125,
+      "single2": 89.0546875,
+      "direct": 113.9140625,
+      "direct2": 114.66015625
+    },
+    "checks": {
+      "stock": [
+        0.9863386638225405,
+        0.9781853936813556,
+        0.989669968071768
+      ],
+      "prior": [
+        1.0138082071675223,
+        1.0070604878889582,
+        1.0175414913465135
+      ],
+      "current": [
+        1.0035845262115048,
+        0.9992442068341479,
+        1.0087324920836873
+      ],
+      "single": [
+        1.0109140862284343,
+        1.0033397681745027,
+        1.0205698939985401
+      ],
+      "direct": [
+        1.0021977851661155,
+        0.9978794522384216,
+        1.011818765509987
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.98570611297474,
+          0.9757699683240638,
+          0.9943902984631261
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.1966235204424425,
+          1.190079223313879,
+          1.200925288938689
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.98024677224883,
+          0.9752433990042458,
+          0.9883397749934728
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          1.464084866245064,
+          1.4550619110737384,
+          1.4788531724972684
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.2101304964760276,
+          1.1966715237039538,
+          1.2186669366353224
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.9935716054323136,
+          0.9871062114089374,
+          1.0018709777749724
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          1.4821841053682618,
+          1.4758286887427867,
+          1.4910299964085856
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.8190910634272246,
+          0.8134102977977156,
+          0.8263735527993161
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          1.2265415192408922,
+          1.2202273529025258,
+          1.2362585232109282
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          1.495132383960461,
+          1.4895915644688653,
+          1.5069400216016293
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · count flags",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import flag_counts\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = flag_counts(paths)\nwith rt.accelerate_fits_open():\n    lazy = flag_counts(paths)\nwith rt.accelerate_fits():\n    general = flag_counts(paths)\n\n# fits.getdata once per image\nseparate = flag_counts(paths, separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = flag_counts(paths, separate=True)",
+    "detail": "Count pixels with bit 256 set in the two Hubble DQ images. Counts are 0 and 6,349."
+  },
+  "crop": {
+    "title": "TESS · write a cutout cube",
+    "calls": 10,
+    "action": "Cut out",
+    "indices": [
+      1
+    ],
+    "count": 10,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 8.716697,
+      "stock2": 8.74211,
+      "prior": 9.5956565,
+      "prior2": 9.382952,
+      "current": 4.995561,
+      "current2": 5.020937,
+      "single": 8.7292595,
+      "single2": 8.7410725,
+      "direct": 2.4852775,
+      "direct2": 2.460637
+    },
+    "cpu": {
+      "stock": 8.719026,
+      "stock2": 8.744618,
+      "prior": 9.5982245,
+      "prior2": 9.385555,
+      "current": 4.9981015,
+      "current2": 5.023186,
+      "single": 8.7289565,
+      "single2": 8.7435135,
+      "direct": 2.4874525,
+      "direct2": 2.462957
+    },
+    "rss": {
+      "stock": 62.11328125,
+      "stock2": 62.07421875,
+      "prior": 90.26171875,
+      "prior2": 90.21875,
+      "current": 88.859375,
+      "current2": 89.0,
+      "single": 62.140625,
+      "single2": 62.08984375,
+      "direct": 90.3671875,
+      "direct2": 89.49609375
+    },
+    "checks": {
+      "stock": [
+        0.996065726343926,
+        0.9902841265090834,
+        0.9994067430504553
+      ],
+      "prior": [
+        1.0227975600457073,
+        1.0162953914866908,
+        1.0279820865045182
+      ],
+      "current": [
+        0.995557512310391,
+        0.993651942925994,
+        0.9999254878600482
+      ],
+      "single": [
+        0.9992554894976827,
+        0.9932728631977124,
+        1.0019700539887297
+      ],
+      "direct": [
+        1.0059955974188894,
+        0.9989387353857241,
+        1.0160113941397502
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          0.9076868795369265,
+          0.9045258771153197,
+          0.9121891101945712
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.744933925287505,
+          1.7364812580101892,
+          1.7539566705898102
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9980242616675987,
+          0.9936241500112962,
+          1.003650737961708
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          3.5055899880958936,
+          3.490469741916918,
+          3.5257761592532706
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.9219224848333847,
+          1.9127279108382238,
+          1.9341502479518489
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          1.0958581971745285,
+          1.093588492814996,
+          1.1037001990142925
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          3.864904840575676,
+          3.8323173879932364,
+          3.8879177553328392
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          0.5734084309183121,
+          0.5686808049385399,
+          0.5760359826220628
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          2.00189054913187,
+          1.9919621768127391,
+          2.0233636697474293
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          3.5140129640871574,
+          3.4811076545102595,
+          3.5388959219751457
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · write a cutout cube",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import crop_cube\n\nfrom pathlib import Path\n# Use a new output directory.\nnames = ('original', 'lazy', 'general', 'separate', 'direct')\nfiles = [Path(name + '.fits') for name in names]\noutputs = iter(files)\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\ncrop_cube(paths, next(outputs))\nwith rt.accelerate_fits_open():\n    crop_cube(paths, next(outputs))\nwith rt.accelerate_fits():\n    crop_cube(paths, next(outputs))\n\n# fits.getdata once per image\ncrop_cube(paths, next(outputs), separate=True)\nwith rt.accelerate_fits_getdata():\n    crop_cube(paths, next(outputs), separate=True)\n\nassert len({f.read_bytes() for f in files}) == 1",
+    "detail": "Write a 167,040-byte FITS cube of ten 64 × 64 windows from the TESS frames."
+  },
+  "m13": {
+    "title": "M13 · convert five images",
+    "calls": 5,
+    "action": "Convert",
+    "indices": [
+      0
+    ],
+    "count": 5,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 10.8585805,
+      "stock2": 10.9981035,
+      "prior": 7.163684,
+      "prior2": 7.148009,
+      "current": 12.20589,
+      "current2": 12.185703,
+      "single": 10.9883665,
+      "single2": 10.9957825,
+      "direct": 11.780402,
+      "direct2": 11.76018
+    },
+    "cpu": {
+      "stock": 10.857338,
+      "stock2": 11.0009505,
+      "prior": 7.166179,
+      "prior2": 7.1478585,
+      "current": 12.208613,
+      "current2": 12.1882735,
+      "single": 10.9859955,
+      "single2": 10.9932265,
+      "direct": 11.7797765,
+      "direct2": 11.762788
+    },
+    "rss": {
+      "stock": 69.5703125,
+      "stock2": 69.578125,
+      "prior": 94.33203125,
+      "prior2": 94.1796875,
+      "current": 94.41796875,
+      "current2": 94.40234375,
+      "single": 69.4921875,
+      "single2": 69.59765625,
+      "direct": 95.09375,
+      "direct2": 94.36328125
+    },
+    "checks": {
+      "stock": [
+        0.9903224206678523,
+        0.9845992644339896,
+        0.9932983768611285
+      ],
+      "prior": [
+        1.002989620300434,
+        0.9965259470602303,
+        1.0094318056876046
+      ],
+      "current": [
+        1.0017906345966892,
+        0.9991716131585673,
+        1.005360650328899
+      ],
+      "single": [
+        0.9973603658780075,
+        0.9950120326778212,
+        1.0003397515098567
+      ],
+      "direct": [
+        1.0044019507940474,
+        0.9996777441983906,
+        1.0088255126504664
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.5167341469002737,
+          1.5071074351839924,
+          1.5265817679992963
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          0.8909930973905265,
+          0.8873712110486527,
+          0.893749230368043
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9914960375720254,
+          0.9878911413291667,
+          0.9962694274047287
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          0.9208889505024743,
+          0.9183174975484252,
+          0.9226144099503326
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          0.5861421663784212,
+          0.5819806348903439,
+          0.5887918335721142
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.6520815188572995,
+          0.6488375096445387,
+          0.6552457658710664
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          0.6056563936054467,
+          0.6032162474321484,
+          0.6095669093595211
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          1.114874672672504,
+          1.1107953874822132,
+          1.117697342753876
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          1.0324227827385544,
+          1.0297089380087154,
+          1.036613411942979
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          0.9285991720390809,
+          0.9257661069694275,
+          0.934270851699386
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "M13 · convert five images",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import planes\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\noriginal = planes(paths, (0,))\nwith rt.accelerate_fits_open():\n    lazy = planes(paths, (0,))\nwith rt.accelerate_fits():\n    general = planes(paths, (0,))\n\n# fits.getdata once per image\nseparate = planes(paths, (0,), separate=True)\nwith rt.accelerate_fits_getdata():\n    direct = planes(paths, (0,), separate=True)",
+    "detail": "Read and convert five M13 images to uint16 in memory. Both specialized scopes delegate. The general FITS scope converts in Rust."
+  },
+  "stack": {
+    "title": "M13 · add and write",
+    "calls": 5,
+    "action": "Add",
+    "indices": [
+      0
+    ],
+    "count": 5,
+    "unit": "files",
+    "rounds": 50,
+    "times": {
+      "stock": 26.249086,
+      "stock2": 26.411009,
+      "prior": 23.8429905,
+      "prior2": 22.6394455,
+      "current": 26.929535,
+      "current2": 28.1549225,
+      "single": 26.3783905,
+      "single2": 26.377947,
+      "direct": 26.47661,
+      "direct2": 27.606969
+    },
+    "cpu": {
+      "stock": 26.252323,
+      "stock2": 26.4149345,
+      "prior": 23.8429525,
+      "prior2": 22.643205,
+      "current": 26.933209,
+      "current2": 28.1576325,
+      "single": 26.380988,
+      "single2": 26.381699,
+      "direct": 26.4800775,
+      "direct2": 27.610469
+    },
+    "rss": {
+      "stock": 78.0234375,
+      "stock2": 78.015625,
+      "prior": 102.58984375,
+      "prior2": 102.7578125,
+      "current": 102.65234375,
+      "current2": 103.31640625,
+      "single": 78.8203125,
+      "single2": 77.9609375,
+      "direct": 102.51171875,
+      "direct2": 103.37890625
+    },
+    "checks": {
+      "stock": [
+        0.9954230416343463,
+        0.984541669392742,
+        1.0016338963338618
+      ],
+      "prior": [
+        1.054646940798813,
+        1.0492299891366734,
+        1.0569772433142741
+      ],
+      "current": [
+        0.9555387132755021,
+        0.9494858700070113,
+        0.9620037548023613
+      ],
+      "single": [
+        0.9981513728483532,
+        0.9921691972802081,
+        1.002561434591726
+      ],
+      "direct": [
+        0.9595692192089619,
+        0.9513465879327057,
+        0.9668120338843518
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1003913912772476,
+          1.0931237340633135,
+          1.1057272079589673
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          0.9739805095448979,
+          0.9659841847529889,
+          0.9830147436077828
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "stock-single": {
+        "paired": [
+          0.9972661982536577,
+          0.9893585434767658,
+          1.0029805043938302
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-direct": {
+        "paired": [
+          0.9907919132559269,
+          0.9843063493030838,
+          0.9990594961141331
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          0.8837313196873819,
+          0.8812272087588534,
+          0.8902143384880182
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "prior-single": {
+        "paired": [
+          0.9040354027999504,
+          0.8990132616075104,
+          0.9138851561296628
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "prior-direct": {
+        "paired": [
+          0.9012800212772635,
+          0.8923372359537626,
+          0.9080449384930652
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "current-single": {
+        "paired": [
+          1.0215321789959777,
+          1.018155621178959,
+          1.0288897957305703
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "current-direct": {
+        "paired": [
+          1.018526786756887,
+          1.0125906313385462,
+          1.0232656889274656
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "single-direct": {
+        "paired": [
+          0.9969939610547446,
+          0.9911176343665877,
+          1.0014035637756775
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "M13 · add and write",
+    "example": "import rastropy as rt\nfrom examples.fits_open_images import sum_frames\n\nfrom pathlib import Path\n# Use a new output directory.\nnames = ('original', 'lazy', 'general', 'separate', 'direct')\nfiles = [Path(name + '.fits') for name in names]\noutputs = iter(files)\n\n# Use one ordered list of local paths throughout.\n\n# fits.open once per file\nsum_frames(paths, next(outputs))\nwith rt.accelerate_fits_open():\n    sum_frames(paths, next(outputs))\nwith rt.accelerate_fits():\n    sum_frames(paths, next(outputs))\n\n# fits.getdata once per image\nsum_frames(paths, next(outputs), separate=True)\nwith rt.accelerate_fits_getdata():\n    sum_frames(paths, next(outputs), separate=True)\n\nassert len({f.read_bytes() for f in files}) == 1",
+    "detail": "Convert and sum five M13 frames in float64 and write an 11,586,240-byte FITS file. Both specialized scopes delegate. The general FITS scope converts in Rust."
+  }
+}
+</script>
+<script>
+const $=q=>document.querySelector(q)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button[data-key]")
+const tabs=document.querySelectorAll("button[data-section]")
+const views={
+ tasks:["jwst_first","jwst_pair","jwst_five"],
+ hubble:["horse","hst_first","chips","wfc"],
+ mission:["jwst_first","jwst_pair","jwst_five","jwst_headers","tess_first","tess_headers"],
+ pixels:["tess_copy","flags","crop","m13","stack"]
+}
+const comparisons={
+ api:[["stock","current"],["single","direct"]],
+ strategy:[["stock","single"],["current","direct"]],
+ one:[["stock","prior","current"]],
+ all:[["stock","current","prior","single","direct"]]
+}
+const names={
+ stock:"Astropy · open",current:"Rastropy · open",prior:"Rastropy · FITS",
+ single:"Astropy · getdata",direct:"Rastropy · getdata"
+}
+const notes={
+ api:"Compare each Rastropy time with the same Astropy call. Open once per file or call getdata once per image.",
+ strategy:"Compare getdata with opening once in each library. Below 1× favors opening once.",
+ one:"Each method opens the file once. FITS uses the general scope. Rastropy · open uses the lazy image scope.",
+ all:"All times are relative to one Astropy open per file. The last two methods call getdata for each image."
+}
+let active="api",section="tasks"
+function add(parent,tag,cls="",text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval([mid,lo,hi]){
+ return mid.toFixed(3)+"× ["+lo.toFixed(6)+", "+hi.toFixed(6)+"]"
+}
+function display(t){
+ return t>=1000?(t/1000).toFixed(3)+" s":t.toFixed(t<10?3:2)+" ms"
+}
+function label(r){
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const value=100*(1-1/r)
+ return (value<=-.05?"−":"")+Math.abs(value).toFixed(1)+"%"
+}
+function difference(m,base,method){
+ const s=m.scores[base+"-"+method]
+ let tag=names[method]
+ if(active==="api")tag=method==="current"?"Open":"Getdata"
+ if(active==="one")tag=method==="current"?"Lazy":"General"
+ const delta=m.times[base]-m.times[method]
+ if(!s.stable)return tag+" has a noisy comparison."
+ if(s.decision==="Faster"&&delta>0)return tag+" saves "+display(delta)+"."
+ if(s.decision==="Slower"&&delta<0)return tag+" takes "+display(-delta)+" longer."
+ return tag+" shows no clear change."
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.section===section))
+ const list=$("section")
+ list.replaceChildren()
+ const repeat=$("#repeat").checked, saved=$("#saved").checked
+ $("#about").textContent=notes[active]+(saved?" Negative savings mean more time.":"")
+ const rows=comparisons[active].flatMap((pair,index)=>pair.flatMap((arm,i)=>{
+   const item={arm,base:pair[0],start:index>0&&i===0}
+   return repeat?[item,{arm:arm+"2",check:true}]:[item]
+ }))
+ for(const key of views[section]){
+   const m=groups[key], article=add(list,"article"),head=add(article,"div","head")
+   add(head,"h2","",m.short)
+   add(head,"span","",m.count+" "+m.unit+" · "+m.calls+(m.calls===1?" plane":" planes"))
+   const max=Math.max(...rows.map(r=>m.times[r.arm]))
+   const summary=[], checks=[]
+   for(const {arm,base,check,start} of rows){
+     const ref=arm===base
+     const bar=add(article,"div","bar "+arm+(start?" pair":"")+(check?" repeat":""))
+     const text=check?"Repeat":names[arm]
+     add(bar,"span","",text)
+     if(check)bar.setAttribute("aria-label","Repeat of "+names[arm.slice(0,-1)])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*m.times[arm]/max
+     add(track,"div",width<1?"fill dot":"fill").style.width=width+"%"
+     add(bar,"span","",display(m.times[arm]))
+     const s=ref||check?null:m.scores[base+"-"+arm]
+     const value=check?"Check":ref?"Base":s.stable?label(s.paired[0]):"—"
+     const mark=add(bar,"strong",s&&s.stable?"":"muted",value)
+     if(check)continue
+     if(s){
+       mark.setAttribute("aria-label",s.stable?(saved?"Time saved ":"Speed ")+value+" vs. "+names[base]+" · "+s.decision:"Noisy repeat")
+       summary.push(difference(m,base,arm))
+       checks.push(names[base]+" / "+text+" · "+(s.stable?interval(s.paired)+" · "+s.decision:"withheld"))
+     }
+   }
+   if(["m13","stack"].includes(key))summary.push("Both specialized scopes fall back to Astropy.")
+   add(article,"p","summary",summary.join(" "))
+   const detail=add(article,"details")
+   add(detail,"summary","","Show the code and 95% intervals")
+   add(detail,"p","",m.detail)
+   add(detail,"pre","",m.example)
+   for(const line of checks)add(detail,"p","",line)
+   for(const {arm,check} of rows)if(!check)add(detail,"p","",names[arm]+" / repeat · "+interval(m.checks[arm]))
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const b of tabs)b.addEventListener("click",()=>{section=b.dataset.section;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

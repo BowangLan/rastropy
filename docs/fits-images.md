@@ -80,6 +80,13 @@ readers. Tables, compressed images and most scaled images take the
 original construction path. For a series of scaled unsigned 16-bit
 frames, try the general `accelerate_fits()` scope separately.
 
+On [15 JWST files](benchmarks/development374/README.md), the fastest
+approach for the science and error planes was one direct `fits.getdata`
+per plane, 2.59 ms in `accelerate_fits_getdata()`. When the task also
+needed the quality and two variance images, `accelerate_fits_open()`
+was fastest at 16.17 ms. The [five-method report](benchmarks/development374/REPORT.md)
+includes the time for the same calls in unmodified Astropy.
+
 [Try the Hubble example](scripts.md#read-both-detectors-in-one-open-file)
 or review the [checked limits and outstanding gaps](benchmarks/development374/PROOF.md).
 

@@ -45,6 +45,8 @@ from docs.benchmarks.development370 import analysis as metadata_stats
 from docs.benchmarks.development372 import analysis as summary_stats
 from docs.benchmarks.development373 import analysis as image_stats
 from docs.benchmarks.development373 import snippets as image_code
+from docs.benchmarks.development374 import analysis as open_stats
+from docs.benchmarks.development374 import snippets as open_code
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -311,6 +313,49 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def fits_open_rows(groups, method):
+    """Compare the same open-once application in and out of the lazy HDU scope."""
+    for task, row in groups.items():
+        if method == (task in ("flags", "crop", "stack")):
+            continue
+        detail = f"{row['title']} · {row['count']} {row['unit']}"
+        indices = ", ".join(map(str, row["indices"]))
+        action = {
+            "flags": "Count flags",
+            "crop": "Write a cutout cube",
+            "stack": "Sum and write",
+            "tess_copy": "Copy science pixels",
+        }.get(task, "Image and header" if task.endswith("_headers") else "Read images")
+        title = f"fits.open · {action} · HDU {indices}"
+        score = row["scores"]["stock-current"]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_open",
+            call=open_code.operation(task),
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        setup = f"import rastropy\n{open_code.imports(task)}"
+        note = open_code.description(task)
+        if task in open_code.EXPORTS:
+            setup += '\noutputs = iter(["original.fits", "accelerated.fits"])'
+            note += " Choose two new output paths."
+        extra = (
+            f"<p>{escape(note)} The example uses fits.open once per file. "
+            f"General FITS scope {times['prior']:.3f} ms. Separate Astropy getdata calls "
+            f"{times['single']:.3f} ms. Separate Rastropy getdata calls "
+            f"{times['direct']:.3f} ms.</p>"
+            f"<pre>{escape(setup)}</pre>"
+        )
+        yield item(title, detail, m, extra, 374, method=True)
 
 
 def fits_image_rows(groups, method):
@@ -1807,6 +1852,7 @@ def render():
     metadata_groups = metadata_stats.data()
     summary_groups = summary_stats.data()
     image_groups = image_stats.data()
+    open_groups = open_stats.data()
     panels = [
         panel(
             "methods",
@@ -1823,6 +1869,7 @@ def render():
                 *keyword_rows(keyword_groups, True),
                 *metadata_rows(metadata_groups, True),
                 *summary_rows(summary_groups, True),
+                *fits_open_rows(open_groups, True),
                 *fits_image_rows(image_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
@@ -1849,6 +1896,7 @@ def render():
                 *keyword_rows(keyword_groups, False),
                 *metadata_rows(metadata_groups, False),
                 *summary_rows(summary_groups, False),
+                *fits_open_rows(open_groups, False),
                 *fits_image_rows(image_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),

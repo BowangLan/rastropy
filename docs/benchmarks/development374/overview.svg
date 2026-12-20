@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="655" viewBox="0 0 900 655" font-family="Arial, sans-serif" role="img">
+<title>JWST · one, two or five planes · Speed vs. Astropy for the same call</title>
+<desc>Shorter bars indicate faster reads. Times are medians. Speedups are medians of paired ratios. Each task has its own linear scale.</desc>
+<style>
+text {fill:#142b45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#465c73}.rule{stroke:#d2deea}.track{fill:#e5ecf5}
+.stock,.single{fill:#385e93}.current,.direct{fill:#b11a47}.prior{fill:#6b4199}
+@media(prefers-color-scheme:dark){
+text{fill:#eef5ff}.bg{fill:#151f2d}.sub{fill:#becfe0}.rule{stroke:#394e65}.track{fill:#293b51}
+.stock,.single{fill:#a0c6fa}.current,.direct{fill:#ff98b1}.prior{fill:#dab1ff}}
+</style>
+<rect class="bg" width="900" height="655" rx="12"/>
+<text x="24" y="27" fill="currentColor" font-size="22" class="" text-anchor="start" font-weight="700">JWST · one, two or five planes</text>
+<text x="876" y="27" fill="currentColor" font-size="15" class="sub" text-anchor="end" font-weight="700">50 paired rounds</text>
+<text x="24" y="53" fill="currentColor" font-size="16" class="sub" text-anchor="start" font-weight="400">Speed vs. Astropy for the same call · shorter is faster · Astropy 7.2.4 and Rastropy 0.13.0</text>
+<text x="24" y="85" fill="currentColor" font-size="16" class="sub" text-anchor="start" font-weight="400">Call</text>
+<text x="152" y="85" fill="currentColor" font-size="16" class="sub" text-anchor="start" font-weight="400">Library</text>
+<text x="260" y="85" fill="currentColor" font-size="16" class="sub" text-anchor="start" font-weight="400">Elapsed</text>
+<text x="762" y="85" fill="currentColor" font-size="16" class="sub" text-anchor="end" font-weight="400">Median</text>
+<text x="828" y="85" fill="currentColor" font-size="16" class="sub" text-anchor="middle" font-weight="400">Speed</text>
+<g id="jwst_first">
+<path class="rule" d="M 24 95 H 876"/>
+<text x="24" y="118" fill="currentColor" font-size="19" class="" text-anchor="start" font-weight="700">JWST · science</text>
+<text x="876" y="118" fill="currentColor" font-size="16" class="sub" text-anchor="end" font-weight="400">15 files · 15 planes</text>
+<text x="24" y="154" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="152" y="144" fill="currentColor" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 134 H 650 v 11 H 260 Z"/>
+<rect class="stock" x="260" y="134" width="389.12934" height="11" rx="2"/>
+<text x="762" y="144" fill="currentColor" font-size="16" class="stock" text-anchor="end" font-weight="400">15.85 ms</text>
+<text x="152" y="166" fill="currentColor" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 156 H 650 v 11 H 260 Z"/>
+<rect class="current" x="260" y="156" width="178.09752" height="11" rx="2"/>
+<text x="762" y="166" fill="currentColor" font-size="16" class="current" text-anchor="end" font-weight="400">7.256 ms</text>
+<text x="828" y="155" fill="currentColor" font-size="19" class="current" text-anchor="middle" font-weight="700">2.18×</text>
+<text x="24" y="208" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="152" y="198" fill="currentColor" font-size="16" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 188 H 650 v 11 H 260 Z"/>
+<rect class="single" x="260" y="188" width="390.00000" height="11" rx="2"/>
+<text x="762" y="198" fill="currentColor" font-size="16" class="single" text-anchor="end" font-weight="400">15.89 ms</text>
+<text x="152" y="220" fill="currentColor" font-size="16" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 210 H 650 v 11 H 260 Z"/>
+<rect class="direct" x="260" y="210" width="33.97124" height="11" rx="2"/>
+<text x="762" y="220" fill="currentColor" font-size="16" class="direct" text-anchor="end" font-weight="400">1.384 ms</text>
+<text x="828" y="209" fill="currentColor" font-size="19" class="direct" text-anchor="middle" font-weight="700">11.45×</text>
+</g>
+<g id="jwst_pair">
+<path class="rule" d="M 24 266 H 876"/>
+<text x="24" y="289" fill="currentColor" font-size="19" class="" text-anchor="start" font-weight="700">JWST · science and error</text>
+<text x="876" y="289" fill="currentColor" font-size="16" class="sub" text-anchor="end" font-weight="400">15 files · 30 planes</text>
+<text x="24" y="325" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="152" y="315" fill="currentColor" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 305 H 650 v 11 H 260 Z"/>
+<rect class="stock" x="260" y="305" width="215.68545" height="11" rx="2"/>
+<text x="762" y="315" fill="currentColor" font-size="16" class="stock" text-anchor="end" font-weight="400">19.44 ms</text>
+<text x="152" y="337" fill="currentColor" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 327 H 650 v 11 H 260 Z"/>
+<rect class="current" x="260" y="327" width="92.93410" height="11" rx="2"/>
+<text x="762" y="337" fill="currentColor" font-size="16" class="current" text-anchor="end" font-weight="400">8.375 ms</text>
+<text x="828" y="326" fill="currentColor" font-size="19" class="current" text-anchor="middle" font-weight="700">2.33×</text>
+<text x="24" y="379" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="152" y="369" fill="currentColor" font-size="16" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 359 H 650 v 11 H 260 Z"/>
+<rect class="single" x="260" y="359" width="390.00000" height="11" rx="2"/>
+<text x="762" y="369" fill="currentColor" font-size="16" class="single" text-anchor="end" font-weight="400">35.14 ms</text>
+<text x="152" y="391" fill="currentColor" font-size="16" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 381 H 650 v 11 H 260 Z"/>
+<rect class="direct" x="260" y="381" width="28.71920" height="11" rx="2"/>
+<text x="762" y="391" fill="currentColor" font-size="16" class="direct" text-anchor="end" font-weight="400">2.588 ms</text>
+<text x="828" y="380" fill="currentColor" font-size="19" class="direct" text-anchor="middle" font-weight="700">13.58×</text>
+</g>
+<g id="jwst_five">
+<path class="rule" d="M 24 437 H 876"/>
+<text x="24" y="460" fill="currentColor" font-size="19" class="" text-anchor="start" font-weight="700">JWST · all five image planes</text>
+<text x="876" y="460" fill="currentColor" font-size="16" class="sub" text-anchor="end" font-weight="400">15 files · 75 planes</text>
+<text x="24" y="496" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="152" y="486" fill="currentColor" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 476 H 650 v 11 H 260 Z"/>
+<rect class="stock" x="260" y="476" width="115.35720" height="11" rx="2"/>
+<text x="762" y="486" fill="currentColor" font-size="16" class="stock" text-anchor="end" font-weight="400">35.27 ms</text>
+<text x="152" y="508" fill="currentColor" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 498 H 650 v 11 H 260 Z"/>
+<rect class="current" x="260" y="498" width="52.88831" height="11" rx="2"/>
+<text x="762" y="508" fill="currentColor" font-size="16" class="current" text-anchor="end" font-weight="400">16.17 ms</text>
+<text x="828" y="497" fill="currentColor" font-size="19" class="current" text-anchor="middle" font-weight="700">2.19×</text>
+<text x="24" y="550" fill="currentColor" font-size="16" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="152" y="540" fill="currentColor" font-size="16" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 260 530 H 650 v 11 H 260 Z"/>
+<rect class="single" x="260" y="530" width="390.00000" height="11" rx="2"/>
+<text x="762" y="540" fill="currentColor" font-size="16" class="single" text-anchor="end" font-weight="400">119.23 ms</text>
+<text x="152" y="562" fill="currentColor" font-size="16" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 260 552 H 650 v 11 H 260 Z"/>
+<rect class="direct" x="260" y="552" width="126.89921" height="11" rx="2"/>
+<text x="762" y="562" fill="currentColor" font-size="16" class="direct" text-anchor="end" font-weight="400">38.80 ms</text>
+<text x="828" y="551" fill="currentColor" font-size="19" class="direct" text-anchor="middle" font-weight="700">3.07×</text>
+</g>
+<path class="rule" d="M 24 608 H 876"/>
+<text x="24" y="633" fill="currentColor" font-size="15" class="sub" text-anchor="start" font-weight="400">Scale resets per task. A dash means a noisy repeat. Mapping can defer reading the pixels.</text>
+</svg>

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="740" viewBox="0 0 360 740" font-family="Arial, sans-serif" role="img">
+<title>Horsehead and Hubble · Speed vs. Astropy for the same call</title>
+<desc>Shorter bars indicate faster reads. Times are medians. Speedups are medians of paired ratios. Each task has its own linear scale.</desc>
+<style>
+text {fill:#142b45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#465c73}.rule{stroke:#d2deea}.track{fill:#e5ecf5}
+.stock,.single{fill:#385e93}.current,.direct{fill:#b11a47}.prior{fill:#6b4199}
+@media(prefers-color-scheme:dark){
+text{fill:#eef5ff}.bg{fill:#151f2d}.sub{fill:#becfe0}.rule{stroke:#394e65}.track{fill:#293b51}
+.stock,.single{fill:#a0c6fa}.current,.direct{fill:#ff98b1}.prior{fill:#dab1ff}}
+</style>
+<rect class="bg" width="360" height="740" rx="12"/>
+<text x="10" y="27" fill="currentColor" font-size="17" class="" text-anchor="start" font-weight="700">Horsehead and Hubble</text>
+<text x="10" y="48" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Speed vs. Astropy for the same call · shorter is faster</text>
+<text x="10" y="72" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Call</text>
+<text x="78" y="72" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Library</text>
+<text x="136" y="72" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Elapsed</text>
+<text x="292" y="72" fill="currentColor" font-size="12" class="sub" text-anchor="end" font-weight="400">Median</text>
+<text x="326" y="72" fill="currentColor" font-size="12" class="sub" text-anchor="middle" font-weight="400">Speed</text>
+<g id="horse">
+<path class="rule" d="M 10 82 H 350"/>
+<text x="10" y="105" fill="currentColor" font-size="14" class="" text-anchor="start" font-weight="700">Horsehead · primary</text>
+<text x="350" y="105" fill="currentColor" font-size="12" class="sub" text-anchor="end" font-weight="400">1 file</text>
+<text x="10" y="141" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="78" y="131" fill="currentColor" font-size="11" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 121 H 221 v 11 H 136 Z"/>
+<rect class="stock" x="136" y="121" width="82.92803" height="11" rx="2"/>
+<text x="292" y="131" fill="currentColor" font-size="12" class="stock" text-anchor="end" font-weight="400">0.868 ms</text>
+<text x="78" y="150" fill="currentColor" font-size="11" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 140 H 221 v 11 H 136 Z"/>
+<rect class="current" x="136" y="140" width="64.54194" height="11" rx="2"/>
+<text x="292" y="150" fill="currentColor" font-size="12" class="current" text-anchor="end" font-weight="400">0.676 ms</text>
+<text x="326" y="142" fill="currentColor" font-size="14" class="current" text-anchor="middle" font-weight="700">1.28×</text>
+<text x="10" y="188" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="78" y="178" fill="currentColor" font-size="11" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 168 H 221 v 11 H 136 Z"/>
+<rect class="single" x="136" y="168" width="85.00000" height="11" rx="2"/>
+<text x="292" y="178" fill="currentColor" font-size="12" class="single" text-anchor="end" font-weight="400">0.890 ms</text>
+<text x="78" y="197" fill="currentColor" font-size="11" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 187 H 221 v 11 H 136 Z"/>
+<rect class="direct" x="136" y="187" width="22.43846" height="11" rx="2"/>
+<text x="292" y="197" fill="currentColor" font-size="12" class="direct" text-anchor="end" font-weight="400">0.235 ms</text>
+<text x="326" y="189" fill="currentColor" font-size="14" class="direct" text-anchor="middle" font-weight="700">3.79×</text>
+</g>
+<g id="hst_first">
+<path class="rule" d="M 10 232 H 350"/>
+<text x="10" y="255" fill="currentColor" font-size="14" class="" text-anchor="start" font-weight="700">Hubble · first science image</text>
+<text x="350" y="255" fill="currentColor" font-size="12" class="sub" text-anchor="end" font-weight="400">2 files</text>
+<text x="10" y="291" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="78" y="281" fill="currentColor" font-size="11" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 271 H 221 v 11 H 136 Z"/>
+<rect class="stock" x="136" y="271" width="85.00000" height="11" rx="2"/>
+<text x="292" y="281" fill="currentColor" font-size="12" class="stock" text-anchor="end" font-weight="400">2.699 ms</text>
+<text x="78" y="300" fill="currentColor" font-size="11" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 290 H 221 v 11 H 136 Z"/>
+<rect class="current" x="136" y="290" width="49.52201" height="11" rx="2"/>
+<text x="292" y="300" fill="currentColor" font-size="12" class="current" text-anchor="end" font-weight="400">1.572 ms</text>
+<text x="326" y="292" fill="currentColor" font-size="14" class="current" text-anchor="middle" font-weight="700">1.72×</text>
+<text x="10" y="338" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="78" y="328" fill="currentColor" font-size="11" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 318 H 221 v 11 H 136 Z"/>
+<rect class="single" x="136" y="318" width="82.24068" height="11" rx="2"/>
+<text x="292" y="328" fill="currentColor" font-size="12" class="single" text-anchor="end" font-weight="400">2.611 ms</text>
+<text x="78" y="347" fill="currentColor" font-size="11" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 337 H 221 v 11 H 136 Z"/>
+<rect class="direct" x="136" y="337" width="13.89382" height="11" rx="2"/>
+<text x="292" y="347" fill="currentColor" font-size="12" class="direct" text-anchor="end" font-weight="400">0.441 ms</text>
+<text x="326" y="339" fill="currentColor" font-size="14" class="direct" text-anchor="middle" font-weight="700">5.94×</text>
+</g>
+<g id="chips">
+<path class="rule" d="M 10 382 H 350"/>
+<text x="10" y="405" fill="currentColor" font-size="14" class="" text-anchor="start" font-weight="700">Hubble · both detectors</text>
+<text x="350" y="405" fill="currentColor" font-size="12" class="sub" text-anchor="end" font-weight="400">1 file</text>
+<text x="10" y="441" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="78" y="431" fill="currentColor" font-size="11" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 421 H 221 v 11 H 136 Z"/>
+<rect class="stock" x="136" y="421" width="56.49924" height="11" rx="2"/>
+<text x="292" y="431" fill="currentColor" font-size="12" class="stock" text-anchor="end" font-weight="400">2.415 ms</text>
+<text x="78" y="450" fill="currentColor" font-size="11" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 440 H 221 v 11 H 136 Z"/>
+<rect class="current" x="136" y="440" width="28.80304" height="11" rx="2"/>
+<text x="292" y="450" fill="currentColor" font-size="12" class="current" text-anchor="end" font-weight="400">1.231 ms</text>
+<text x="326" y="442" fill="currentColor" font-size="14" class="current" text-anchor="middle" font-weight="700">1.96×</text>
+<text x="10" y="488" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="78" y="478" fill="currentColor" font-size="11" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 468 H 221 v 11 H 136 Z"/>
+<rect class="single" x="136" y="468" width="85.00000" height="11" rx="2"/>
+<text x="292" y="478" fill="currentColor" font-size="12" class="single" text-anchor="end" font-weight="400">3.633 ms</text>
+<text x="78" y="497" fill="currentColor" font-size="11" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 487 H 221 v 11 H 136 Z"/>
+<rect class="direct" x="136" y="487" width="11.74209" height="11" rx="2"/>
+<text x="292" y="497" fill="currentColor" font-size="12" class="direct" text-anchor="end" font-weight="400">0.502 ms</text>
+<text x="326" y="489" fill="currentColor" font-size="14" class="direct" text-anchor="middle" font-weight="700">7.26×</text>
+</g>
+<g id="wfc">
+<path class="rule" d="M 10 532 H 350"/>
+<text x="10" y="555" fill="currentColor" font-size="14" class="" text-anchor="start" font-weight="700">Hubble · both SCI, ERR, DQ sets</text>
+<text x="350" y="555" fill="currentColor" font-size="12" class="sub" text-anchor="end" font-weight="400">1 file</text>
+<text x="10" y="591" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.open</text>
+<text x="78" y="581" fill="currentColor" font-size="11" class="stock" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 571 H 221 v 11 H 136 Z"/>
+<rect class="stock" x="136" y="571" width="21.30203" height="11" rx="2"/>
+<text x="292" y="581" fill="currentColor" font-size="12" class="stock" text-anchor="end" font-weight="400">2.983 ms</text>
+<text x="78" y="600" fill="currentColor" font-size="11" class="current" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 590 H 221 v 11 H 136 Z"/>
+<rect class="current" x="136" y="590" width="10.06005" height="11" rx="2"/>
+<text x="292" y="600" fill="currentColor" font-size="12" class="current" text-anchor="end" font-weight="400">1.409 ms</text>
+<text x="326" y="592" fill="currentColor" font-size="14" class="current" text-anchor="middle" font-weight="700">2.12×</text>
+<text x="10" y="638" fill="currentColor" font-size="11" class="" text-anchor="start" font-weight="700">fits.getdata</text>
+<text x="78" y="628" fill="currentColor" font-size="11" class="single" text-anchor="start" font-weight="700">Astropy</text>
+<path class="track" d="M 136 618 H 221 v 11 H 136 Z"/>
+<rect class="single" x="136" y="618" width="85.00000" height="11" rx="2"/>
+<text x="292" y="628" fill="currentColor" font-size="12" class="single" text-anchor="end" font-weight="400">11.90 ms</text>
+<text x="78" y="647" fill="currentColor" font-size="11" class="direct" text-anchor="start" font-weight="700">Rastropy</text>
+<path class="track" d="M 136 637 H 221 v 11 H 136 Z"/>
+<rect class="direct" x="136" y="637" width="7.39710" height="11" rx="2"/>
+<text x="292" y="647" fill="currentColor" font-size="12" class="direct" text-anchor="end" font-weight="400">1.036 ms</text>
+<text x="326" y="639" fill="currentColor" font-size="14" class="direct" text-anchor="middle" font-weight="700">11.51×</text>
+</g>
+<path class="rule" d="M 10 682 H 350"/>
+<text x="10" y="702" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Scale resets per task. A dash means a noisy repeat.</text>
+<text x="10" y="720" fill="currentColor" font-size="12" class="sub" text-anchor="start" font-weight="400">Mapping can defer reading the pixels.</text>
+</svg>

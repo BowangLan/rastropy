@@ -1992,6 +1992,270 @@ with rastropy.accelerate_fits_info():
 </details>
 <details>
 <summary>
+<span class="label"><b>fits.open · Read images · HDU 0</b><small class="scope">accelerate_fits_open()</small><small>Horsehead · primary image · 1 file</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:77.82886%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.868 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.676 ms</span>
+</span>
+<span class="gain"><strong data-saved="21.8%">1.28×</strong><small><span data-saved="21.4% to 22.3%">1.27–1.29×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Select the primary Horsehead image by index 0. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 0.972 ms. Separate Astropy getdata calls 0.890 ms. Separate Rastropy getdata calls 0.235 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (0,))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (0,))</code></pre>
+<small>Paired speedup 1.279× · 95% interval [1.273, 1.287] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>Hubble · first science image · 2 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:58.26119%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.699 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.572 ms</span>
+</span>
+<span class="gain"><strong data-saved="42.0%">1.72×</strong><small><span data-saved="41.6% to 42.2%">1.71–1.73×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the science plane in extension 1 of each Hubble ACS exposure. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 2.516 ms. Separate Astropy getdata calls 2.611 ms. Separate Rastropy getdata calls 0.441 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,))</code></pre>
+<small>Paired speedup 1.724× · 95% interval [1.714, 1.729] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1, 4</b><small class="scope">accelerate_fits_open()</small><small>Hubble · both chips · 1 file</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.97951%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.415 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.231 ms</span>
+</span>
+<span class="gain"><strong data-saved="49.0%">1.96×</strong><small><span data-saved="48.8% to 49.4%">1.95–1.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Take science extensions 1 and 4 from the same ACS/WFC file. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 2.501 ms. Separate Astropy getdata calls 3.633 ms. Separate Rastropy getdata calls 0.502 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1, 4))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1, 4))</code></pre>
+<small>Paired speedup 1.962× · 95% interval [1.955, 1.975] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1, 2, 3, 4, 5, 6</b><small class="scope">accelerate_fits_open()</small><small>Hubble · six planes · 1 file</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:47.22577%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.983 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.409 ms</span>
+</span>
+<span class="gain"><strong data-saved="52.8%">2.12×</strong><small><span data-saved="52.6% to 52.9%">2.11–2.12×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read science, uncertainty and quality images from both Hubble detectors. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 3.171 ms. Separate Astropy getdata calls 11.904 ms. Separate Rastropy getdata calls 1.036 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1, 2, 3, 4, 5, 6))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1, 2, 3, 4, 5, 6))</code></pre>
+<small>Paired speedup 2.119× · 95% interval [2.111, 2.124] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>JWST · science · 15 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:45.76821%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>15.854 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.256 ms</span>
+</span>
+<span class="gain"><strong data-saved="54.2%">2.18×</strong><small><span data-saved="54.0% to 54.5%">2.17–2.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Map the science plane in each of 15 JWST NIRSpec exposures. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 12.664 ms. Separate Astropy getdata calls 15.889 ms. Separate Rastropy getdata calls 1.384 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,))</code></pre>
+<small>Paired speedup 2.185× · 95% interval [2.174, 2.196] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1, 2</b><small class="scope">accelerate_fits_open()</small><small>JWST · science and error · 15 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:43.08779%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>19.436 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.375 ms</span>
+</span>
+<span class="gain"><strong data-saved="57.0%">2.33×</strong><small><span data-saved="56.8% to 57.2%">2.32–2.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the science and uncertainty images from the same 15 exposures. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 16.881 ms. Separate Astropy getdata calls 35.144 ms. Separate Rastropy getdata calls 2.588 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1, 2))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1, 2))</code></pre>
+<small>Paired speedup 2.326× · 95% interval [2.315, 2.339] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1, 2, 3, 4, 5</b><small class="scope">accelerate_fits_open()</small><small>JWST · all five planes · 15 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:45.84743%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>35.267 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.169 ms</span>
+</span>
+<span class="gain"><strong data-saved="54.3%">2.19×</strong><small><span data-saved="54.0% to 54.5%">2.18–2.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read SCI, ERR, DQ and both variance images from the same 15 exposures. DQ needs an unsigned conversion. The direct getdata scope delegates that plane. The example uses fits.open once per file. General FITS scope 32.586 ms. Separate Astropy getdata calls 119.231 ms. Separate Rastropy getdata calls 38.796 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1, 2, 3, 4, 5))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1, 2, 3, 4, 5))</code></pre>
+<small>Paired speedup 2.187× · 95% interval [2.176, 2.198] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Image and header · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>JWST · image and header · 15 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.14202%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>17.921 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.986 ms</span>
+</span>
+<span class="gain"><strong data-saved="50.0%">2.00×</strong><small><span data-saved="49.7% to 50.1%">1.99–2.00×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Return the 15 science images with their editable extension headers. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 14.260 ms. Separate Astropy getdata calls 18.372 ms. Separate Rastropy getdata calls 2.324 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,), headers=True)
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,), headers=True)</code></pre>
+<small>Paired speedup 1.998× · 95% interval [1.989, 2.004] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>TESS · science · 10 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:47.43208%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.352 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.487 ms</span>
+</span>
+<span class="gain"><strong data-saved="52.7%">2.11×</strong><small><span data-saved="52.4% to 53.0%">2.10–2.13×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Map the science array in each of ten TESS full-frame exposures. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 8.077 ms. Separate Astropy getdata calls 7.330 ms. Separate Rastropy getdata calls 0.977 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,))</code></pre>
+<small>Paired speedup 2.112× · 95% interval [2.100, 2.126] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Image and header · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>TESS · image and header · 10 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.88870%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>11.372 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.787 ms</span>
+</span>
+<span class="gain"><strong data-saved="49.2%">1.97×</strong><small><span data-saved="48.9% to 49.4%">1.96–1.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Return ten TESS arrays with their editable extension headers. Mapping can defer pixel reads. The example uses fits.open once per file. General FITS scope 10.121 ms. Separate Astropy getdata calls 11.823 ms. Separate Rastropy getdata calls 2.671 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,), headers=True)
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,), headers=True)</code></pre>
+<small>Paired speedup 1.967× · 95% interval [1.955, 1.977] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Copy science pixels · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>TESS · copy all pixels · 10 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:91.99387%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>53.814 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>49.505 ms</span>
+</span>
+<span class="gain"><strong data-saved="8.0%">1.09×</strong><small><span data-saved="7.7% to 8.2%">1.08–1.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Copy all 177.54 MB of science pixels into private arrays with memmap=False. The example uses fits.open once per file. General FITS scope 54.494 ms. Separate Astropy getdata calls 53.989 ms. Separate Rastropy getdata calls 46.248 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1,), copy=True)
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (1,), copy=True)</code></pre>
+<small>Paired speedup 1.087× · 95% interval [1.084, 1.090] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Read images · HDU 0</b><small class="scope">accelerate_fits_open()</small><small>M13 · convert five images · 5 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:88.96181%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.859 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.206 ms</span>
+</span>
+<span class="gain"><strong data-saved="-12.2%">0.89×</strong><small><span data-saved="-12.7% to -11.9%">0.89–0.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read and convert five M13 images to uint16 in memory. Both specialized scopes delegate. The general FITS scope converts in Rust. The example uses fits.open once per file. General FITS scope 7.164 ms. Separate Astropy getdata calls 10.988 ms. Separate Rastropy getdata calls 11.780 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (0,))
+with rastropy.accelerate_fits_open():
+    accelerated = planes(paths, (0,))</code></pre>
+<small>Paired speedup 0.891× · 95% interval [0.887, 0.894] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>fits.getdata(path)</b><small class="scope">accelerate_fits_getdata()</small><small>Horsehead · primary image · 1 file</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -4131,6 +4395,74 @@ with rastropy.accelerate_fits_info():
     accelerated = save_report(paths, next(outputs))</code></pre>
 <small>Paired speedup 27.126× · 95% interval [26.893, 27.294] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Count flags · HDU 3</b><small class="scope">accelerate_fits_open()</small><small>Hubble · count flags · 2 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:83.38750%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>9.417 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.852 ms</span>
+</span>
+<span class="gain"><strong data-saved="16.4%">1.20×</strong><small><span data-saved="16.0% to 16.7%">1.19–1.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Count pixels with bit 256 set in the two Hubble DQ images. Counts are 0 and 6,349. The example uses fits.open once per file. General FITS scope 9.568 ms. Separate Astropy getdata calls 9.608 ms. Separate Rastropy getdata calls 6.438 ms.</p><pre>import rastropy
+from examples.fits_open_images import flag_counts</pre><pre><code>original = flag_counts(paths)
+with rastropy.accelerate_fits_open():
+    accelerated = flag_counts(paths)</code></pre>
+<small>Paired speedup 1.197× · 95% interval [1.190, 1.201] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Write a cutout cube · HDU 1</b><small class="scope">accelerate_fits_open()</small><small>TESS · write a cutout cube · 10 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:57.31025%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.717 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.996 ms</span>
+</span>
+<span class="gain"><strong data-saved="42.7%">1.74×</strong><small><span data-saved="42.4% to 43.0%">1.74–1.75×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Write a 167,040-byte FITS cube of ten 64 × 64 windows from the TESS frames. Choose two new output paths. The example uses fits.open once per file. General FITS scope 9.596 ms. Separate Astropy getdata calls 8.729 ms. Separate Rastropy getdata calls 2.485 ms.</p><pre>import rastropy
+from examples.fits_open_images import crop_cube
+outputs = iter([&quot;original.fits&quot;, &quot;accelerated.fits&quot;])</pre><pre><code>original = crop_cube(paths, next(outputs))
+with rastropy.accelerate_fits_open():
+    accelerated = crop_cube(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.745× · 95% interval [1.736, 1.754] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.open · Sum and write · HDU 0</b><small class="scope">accelerate_fits_open()</small><small>M13 · add and write · 5 files</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:97.47322%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>26.249 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>26.930 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Convert and sum five M13 frames in float64 and write an 11,586,240-byte FITS file. Both specialized scopes delegate. The general FITS scope converts in Rust. Choose two new output paths. The example uses fits.open once per file. General FITS scope 23.843 ms. Separate Astropy getdata calls 26.378 ms. Separate Rastropy getdata calls 26.477 ms.</p><pre>import rastropy
+from examples.fits_open_images import sum_frames
+outputs = iter([&quot;original.fits&quot;, &quot;accelerated.fits&quot;])</pre><pre><code>original = sum_frames(paths, next(outputs))
+with rastropy.accelerate_fits_open():
+    accelerated = sum_frames(paths, next(outputs))</code></pre>
+<small>Speedup withheld because a repeat check failed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

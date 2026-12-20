@@ -16,6 +16,13 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [FITS open comparison](benchmarks/development374/README.md) follows
+[386 direct calls in 106 notebooks](benchmarks/development374/forms.json).
+It measures reading one or several images per file using `fits.open` or
+separate `fits.getdata` calls. Using the same 33 files keeps the choice of
+access pattern separate from the effect of each Rust scope. The read-only
+tasks do not cover update or append workflows.
+
 The [FITS image comparison](benchmarks/development373/README.md)
 covers `fits.getdata`, used in [53 notebooks](benchmarks/development368/REPORT.md).
 It follows the image calls in the Learn Astropy and Hubble ACS examples
