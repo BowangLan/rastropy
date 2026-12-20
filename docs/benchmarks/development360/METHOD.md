@@ -112,3 +112,15 @@ and `survey-ccds-90prime-dr9.fits.gz` to avoid those downloads. Tile
 files always come from the pinned Git objects. Each worker verifies the
 [input hashes](study.py) before use. The [public job](../../../.github/workflows/wcs-pixels.yml)
 saves the records for replay.
+
+## Import compatibility repeat
+
+The [first measurement](https://github.com/BowangLan/rastropy/actions/runs/50570984228)
+used c81383b. It preceded a [fix to function identity outside a
+scope](https://github.com/BowangLan/rastropy/commit/f8fe056c47c6312bbac7cfb0481e4e3d161f681b).
+The environment checks now also verify identity before, during and
+after a block in a separate interpreter. All timed expressions keep
+using the original Astropy module in the original harness. Repeat all
+five tasks on the corrected version. Use that second campaign for all
+headlines regardless of its results. Preserve the first campaign in a
+separate comparison and check all scientific outputs between campaigns.

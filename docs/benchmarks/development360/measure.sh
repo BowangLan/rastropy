@@ -53,5 +53,23 @@ for f in _config _compat __init__ _frame_copy _wcs_components wcs/__init__ wcs/_
 done
 sha256sum "$out/wheels/"*.whl "$out/site/rastropy/"*.so
 cpu=$("$py" -c 'import os; print(min(os.sched_getaffinity(0)))')
+# Check the installed aliases in a separate process before starting any clocks.
+PYTHONPATH="$out/site" "$py" -Bs - <<'CHECK'
+from astropy.wcs import WCS, utils
+from rastropy.wcs import utils as local
+import rastropy as rt
+
+original = utils.proj_plane_pixel_scales
+assert local.proj_plane_pixel_scales is original
+w = WCS(naxis=2)
+w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+expected = original(w.celestial)
+with rt.accelerate_wcs_axes(), rt.capture_dispatch() as calls:
+    assert local.proj_plane_pixel_scales is utils.proj_plane_pixel_scales
+    assert original is not utils.proj_plane_pixel_scales
+    assert local.proj_plane_pixel_scales(w.celestial).tobytes() == expected.tobytes()
+assert sum(v for k, v in calls.items() if k[1] == "rust") == 2
+assert local.proj_plane_pixel_scales is utils.proj_plane_pixel_scales is original
+CHECK
 export PYTHONPATH="$root"
 exec taskset -c "$cpu" "$py" -Bs "$study/run.py" "$out" "$task"
