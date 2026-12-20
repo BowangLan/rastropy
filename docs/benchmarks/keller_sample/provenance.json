@@ -1,0 +1,233 @@
+{
+  "Gaia14aae": {
+    "clear": 904,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+242.89152+63.142130+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 3522,
+    "sha256": "01af3a92d8ab0d4c207d76d4ddc7e29aab9603b02afbce42ec1741d2916f7637",
+    "used": 909
+  },
+  "J0113+2257": {
+    "clear": 341,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+18.41288+22.960843+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1732,
+    "sha256": "2e2d3c681058f74f613a318a4e5cf6ef7c8ad285a827b6f83c06cfd39b00d02f",
+    "used": 342
+  },
+  "J0219+4623": {
+    "clear": 0,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+34.832417+46.395863+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1398,
+    "sha256": "48b1df42f11b2aab572da9584db2dd8fece8d7db6af74f145c4d8f58b7be412a",
+    "used": 259
+  },
+  "J0538+1953": {
+    "clear": 215,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+84.51134+19.884137+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 675,
+    "sha256": "d708ccae8f7fc823c068b4e218cafd2fa33f0519c53d387f00cf7fe6fd9a2d5b",
+    "used": 215
+  },
+  "J0609+3652": {
+    "clear": 356,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+92.309875+36.867474+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2573,
+    "sha256": "ed7ba9279b3ebcd7d30342836e1a3423ae4c7741ecc7ecdf32b36a4fe3167953",
+    "used": 356
+  },
+  "J0722-1839": {
+    "clear": 306,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+110.58950+-18.658474+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 694,
+    "sha256": "ae85abed494b0bbe2f5f819614d8c210e8824ee94fa105a3e3e240ec048cd50b",
+    "used": 306
+  },
+  "J0935+1619": {
+    "clear": 123,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+143.90610+16.330769+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1224,
+    "sha256": "2063e9710a99963715b44792b00720b3fd6a547f017dfc4e5220bd1657ea77f6",
+    "used": 123
+  },
+  "J1100+5210": {
+    "clear": 295,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+165.18808+52.17878+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1530,
+    "sha256": "d15c086dd0e3016ed365381f055d4867aafbf20da7f211e5e4e577d56abdf97a",
+    "used": 295
+  },
+  "J1356+5705": {
+    "clear": 1043,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+209.11125+57.095917+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 4714,
+    "sha256": "7b265f261688f1b260d109fe162e9b322e7ee38e94c8c99d5ec7f87ab287101d",
+    "used": 1049
+  },
+  "J1513+7037": {
+    "clear": 434,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+228.38737+70.62289+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2230,
+    "sha256": "495342595686242b9fae7d578fb098aedf5367b32e315f01de8b8fc279f37123",
+    "used": 434
+  },
+  "J1539+5027": {
+    "clear": 511,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+234.88397+50.460757+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1602,
+    "sha256": "ed9eb9ca66976b99b7d7e6dea4365bf3eb6f3955795693c529835006eb2307c5",
+    "used": 512
+  },
+  "J1637+4917": {
+    "clear": 897,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+249.43121+49.294556+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 4410,
+    "sha256": "3c5ffbec726ac0145bb040d5a6a8de394f231e0b4900113db68e5321e076bc4a",
+    "used": 897
+  },
+  "J1644+2434": {
+    "clear": 662,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+251.17163+24.5745+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 3069,
+    "sha256": "394543c5debea474fde50ab4112505fabc19229974612c9d07da89fe8c8b6b6b",
+    "used": 664
+  },
+  "J1724+6044": {
+    "clear": 868,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+261.00015+60.747723+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 3220,
+    "sha256": "98dc617ef563ec544852b65f750fef5ef78e00c8319cb7e9d56b2160ac9d04f8",
+    "used": 868
+  },
+  "J1747+5529": {
+    "clear": 1043,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+266.94693+55.488277+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2877,
+    "sha256": "ac4b978e79cf3b26f1749215da8fff0e3f2544814d116dfb7d4f6b616938a739",
+    "used": 1043
+  },
+  "J1749+0924": {
+    "clear": 292,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+267.48037+9.409030+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2051,
+    "sha256": "7669dc629c5defe875982f79042bbbf4bb0e313908470995d098c3a0cf5d604a",
+    "used": 292
+  },
+  "J1758+7642": {
+    "clear": 658,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+269.55353+76.704666+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2309,
+    "sha256": "69e83d5218eb6869eafbd2788fede8b1f505e267e39ca65f0bde1edba9eeb32d",
+    "used": 658
+  },
+  "J1844+4857": {
+    "clear": 1189,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+281.14328+48.96014+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2767,
+    "sha256": "29d47aca32c66823fd73ad5ecd21cc45a79b404cc68db37303737b73049eb776",
+    "used": 1189
+  },
+  "J1901+5309": {
+    "clear": 1673,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+285.35592+53.158151+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 4790,
+    "sha256": "636dea102ccec9f077ce6a5f48df87e315131e090eea8a72247c260cf26cb45a",
+    "used": 1674
+  },
+  "J1905+3134": {
+    "clear": 749,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+286.29723+31.575656+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2033,
+    "sha256": "5737104e59852df13405ad1286b810a4e7d7c2f97f7de1068d7b1125d05bb883",
+    "used": 749
+  },
+  "J1920+2722": {
+    "clear": 673,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+290.05887+27.371695+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1961,
+    "sha256": "14aef0ac18dbe2a878c35e6d6e20d69e38feb6f89ffa2fa26d548842f6b67baf",
+    "used": 673
+  },
+  "J1936+3710": {
+    "clear": 479,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+294.02032+37.171444+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1877,
+    "sha256": "4c313fb48fb9bb40169241464927250533df33604a2ad6bda510001d45ea40dc",
+    "used": 479
+  },
+  "J1946+3203": {
+    "clear": 653,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+296.51620+32.053628+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1939,
+    "sha256": "80030837c6b2058842d3deb5c49c151afd3e7ae9fbdf7d27d5977c7f4576068b",
+    "used": 653
+  },
+  "J2029+1534": {
+    "clear": 174,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+307.34292+15.575226+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1091,
+    "sha256": "5388f88cf0a120dd531fb53329a6fd2b0d5d1092bfdc183412fc57ce5023906c",
+    "used": 174
+  },
+  "J2036+5506": {
+    "clear": 505,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+309.00696+55.11353+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1770,
+    "sha256": "b8556bbd325db4e3af0829d41fa41fc8082d2163fec13ee0981ae1d69746875c",
+    "used": 505
+  },
+  "J2048+1930": {
+    "clear": 301,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+312.18622+19.505388+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1908,
+    "sha256": "59439122fa7991d50ec2240e3c32d0158555bde94bb90ae36e77ce7438594ffc",
+    "used": 301
+  },
+  "J2055+4651": {
+    "clear": 790,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+313.81657+46.851772+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2256,
+    "sha256": "a3fffcc051a788c8e273bdb0b15ab8e1108d08888513948fe23bba80ed04a38d",
+    "used": 790
+  },
+  "J2131+4654": {
+    "clear": 1042,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+322.92267+46.908333+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2785,
+    "sha256": "19fe8198a1d80e15046826419a3814dbc6ac32bb827c37315dd900ec5f6d77bc",
+    "used": 1042
+  },
+  "J2212+5347": {
+    "clear": 866,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+333.11234+53.797417+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1920,
+    "sha256": "d28582ce893170a4ec68e5f152ce3d79a09df9d71293f94b95056f0979df122d",
+    "used": 866
+  },
+  "J2219+5628": {
+    "clear": 802,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+334.80304+56.468166+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1765,
+    "sha256": "f9e257188e4f43d1b037e312cdf7c89af3c0378801c8ca64fe2f2682dfbf6a83",
+    "used": 802
+  },
+  "NZ_Boo": {
+    "clear": 559,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+225.67043+33.573176+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 2306,
+    "sha256": "9379e323639db0df028bddbc124a8d009baed4038645f60f339ca3010f4b5abf",
+    "used": 559
+  },
+  "OV_Boo": {
+    "clear": 730,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+226.84215+52.511234+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 3075,
+    "sha256": "955353d12aca58f9fa83252bff7f75863943718a5450d591221c99e73eecec22",
+    "used": 730
+  },
+  "WZ_Sge": {
+    "clear": 471,
+    "query": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+301.90242+17.703988+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768",
+    "returned": 1872,
+    "sha256": "d40fcceef3bd3221d62acafe4a093022d1b6b5f756f9cb5df1c3f8e08b2fca41",
+    "used": 471
+  }
+}
