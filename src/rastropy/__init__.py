@@ -32,6 +32,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_coordinate_formatting",
     "accelerate_coordinates",
     "accelerate_cosmology",
+    "accelerate_curved_distances",
     "accelerate_datetime",
     "accelerate_datetime64",
     "accelerate_downsampling",
@@ -858,6 +859,17 @@ def reuse_density_units():
     from ._density import DensityScope
 
     return DensityScope()
+
+
+def accelerate_curved_distances():
+    """Batch eligible LambdaCDM distance and time integrals for real redshift arrays.
+
+    Astropy handles analytic solutions and public units. Rust evaluates
+    only scalar quadrature loops on the qualified stack.
+    """
+    from ._curved_distances import scope
+
+    return scope()
 
 
 def accelerate_cosmology():

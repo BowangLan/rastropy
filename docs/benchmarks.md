@@ -74,6 +74,7 @@ local import does not bypass the replacement.
 |---|---|---|
 | `hdus.close()` | [`accelerate_fits_close()`](benchmarks/development364/README.md) | Copy fixed fields into independent arrays when the record is released |
 | `EarthLocation.from_geodetic(lon, lat, height)` | [`accelerate_geodetic()`](benchmarks/development363/README.md) | Convert east longitude, geodetic latitude and height to Earth-fixed Cartesian coordinates |
+| `m.lookback_time(z)`, `m.comoving_distance(z)`, `m.absorption_distance(z)` | [`accelerate_curved_distances()`](cosmology.md#curved-lambdacdm-distances) | Batch the scalar quadrature for the original LambdaCDM class. Reuse identical redshifts within one call. |
 | `stars.apply_space_motion(new_obstime=t)` | [`accelerate_space_motion()`](benchmarks/development365/README.md) | Project unit-spherical positions and proper motions. Astropy still propagates with ERFA. |
 | `hstack(tables, join_type="exact")` | [`accelerate_hstack()`](benchmarks/development362/README.md) | Resolve shared column names and copy fields from row-matched tables |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](benchmarks/development361/README.md) | Collect two Python lists of decimal coordinates for Astropy |

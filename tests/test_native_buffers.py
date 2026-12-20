@@ -172,6 +172,7 @@ def native_cases():
         (_native.sigma_clipped_stats, [x, 3.0, 3.0, 5, True, False, 0]),
         (_native.wcdm_integrals, [x, 0.3, -0.9, nodes, weights]),
         (_native.flat_distance_grid, [np.linspace(0, 1, 32), 0.3, 0.7, None]),
+        (_native.curved_integral_grid, [np.linspace(0, 1, 32), 0.3, 0.65, 0.05, 0.0, 1]),
         (_native.lensing_distance, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7]),
         (_native.lens_predictions, [np.linspace(0, 1, 32), np.arange(32.0), 0.3, 0.7, 0.1]),
         (

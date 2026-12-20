@@ -13,6 +13,7 @@ mod coordinates;
 mod cosmology;
 mod cosmology_realization;
 mod cube_moments;
+mod curved_distance;
 mod cutouts;
 mod default_mean;
 mod display;
@@ -836,6 +837,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(coordinates::rotate_spherical, module)?)?;
     module.add_function(wrap_pyfunction!(cosmology::flcdm_integrals, module)?)?;
     module.add_function(wrap_pyfunction!(flat_distance::flat_distance_grid, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        curved_distance::curved_integral_grid,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(flat_model::flat_model_terms, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::hubble_scales, module)?)?;
     module.add_function(wrap_pyfunction!(distance_scales::lensing_distance, module)?)?;

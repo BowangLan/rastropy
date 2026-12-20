@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 47 G rows, 48 P rows and 8 R rows in this deliberately selected list.
+There are 47 G rows, 49 P rows and 7 R rows in this deliberately selected list.
+[`LambdaCDM`](cosmology.md#curved-lambdacdm-distances) in row 86 can
+use three scoped Rust integrals. Astropy still constructs the model.
 [`SkyCoord.apply_space_motion`](coordinates.md#stellar-proper-motion) in row 21
 can use Rust for representation changes in an explicit scope. Its epoch
 propagation remains with Astropy and ERFA.
@@ -357,8 +359,10 @@ and has an explicit finite numerical/selected-state contract. It adds no
 prevalence, whole-project or speed qualification to these rows.
 [Development209 evidence](benchmarks/development209/REPORT.md) retains the
 working-tree checks, full-lifecycle benchmark matrices and rejected controls.
-All native integrals require at least 32 outputs and redshifts in `[0,4]`, with
-additional documented physical parameter bounds and warning-policy guards.
+The flat-model integrals above require at least 32 outputs and
+additional physical parameter and warning-policy guards. The
+[separate scope for the original LambdaCDM class](benchmarks/development366/PROOF.md)
+can handle redshift zero and values in [10⁻⁹, 6].
 
 | # | Entry point | Route | Native domain / evidence / remaining gap |
 | --- | --- | --- | --- |
@@ -367,13 +371,13 @@ additional documented physical parameter bounds and warning-policy guards.
 | 77 | `FlatLambdaCDM.lookback_time` | G | Same radiation-aware model box and redshift domain. |
 | 78 | `FlatLambdaCDM.age` | P | Exact physical tuples of eight bundled realizations only: one Astropy scalar age(0) anchor plus vector native lookback. General ages remain reference because separate adaptive integration can differ observably. |
 | 79 | `cosmology.Planck18` | P | Local accelerated realization object with copied reference parameters/metadata; exact identity differs. Deep realizations/default-cosmology lookup remain reference objects. |
-| 80 | `FLRW.luminosity_distance` | P | Inherited reference composition can consume local subclass native distance integrals; other classes remain reference. |
+| 80 | `FLRW.luminosity_distance` | P | Astropy uses the eligible line-of-sight integral from the subclass or original-class scope. |
 | 81 | `FLRW.angular_diameter_distance` | P | Same derived-distance qualification; scalar and unsupported domains delegate. |
 | 82 | `FLRW.comoving_volume` | P | Inherited geometry around native distance where eligible; cubic error amplification has its own tolerance. |
 | 83 | `FLRW.distmod` | P | Inherited units/logarithm around eligible native luminosity distance. |
 | 84 | `FLRW.differential_comoving_volume` | P | Inherited expansion/distance composition; not a new independent native kernel. |
 | 85 | `cosmology.z_at_value` | P | [Batched Brent](cosmology-brent.md) uses guarded Rust forward evaluations for eligible arrays. Scalar calls delegate. The [128-target check](benchmarks/development227/raw/inverse-contract.log) passed the numerical tolerance and showed nonzero differences. |
-| 86 | `cosmology.LambdaCDM` | R | Curved-model class and methods are reference implementations. |
+| 86 | `cosmology.LambdaCDM` | P | [Curved distances](cosmology.md#curved-lambdacdm-distances) can batch comoving, lookback and absorption integrals. Analytic and longer adaptive paths stay with Astropy. |
 
 ## Modeling — 6 entries
 

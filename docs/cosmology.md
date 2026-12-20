@@ -12,6 +12,61 @@ angular-diameter, volume and related calculations can use it as well. The consta
 radiation-aware Lambda-CDM class also accelerates lookback times and a precisely
 bounded subset of realization ages, as described below.
 
+## Curved LambdaCDM distances
+
+Use the original `astropy.cosmology.LambdaCDM` and put the same calls
+inside `accelerate_curved_distances()`. The example uses a non-flat
+model with a nonzero background temperature. Choose physical parameters
+for your own analysis.
+
+```python
+from astropy.cosmology import LambdaCDM
+import numpy as np
+import rastropy as rt
+
+model = LambdaCDM(H0=70.0, Om0=0.3, Ode0=0.65, Tcmb0=2.7255)
+z = np.linspace(0.0, 6.0, 4096)
+
+def measurements(model, z):
+    return model.lookback_time(z), model.comoving_distance(z), model.absorption_distance(z)
+
+original = measurements(model, z)
+with rt.capture_dispatch() as calls, rt.accelerate_curved_distances():
+    fast = measurements(model, z)
+for a, b in zip(original, fast, strict=True):
+    assert type(a) is type(b)
+    assert getattr(a, "unit", None) == getattr(b, "unit", None)
+    assert np.asarray(a).tobytes() == np.asarray(b).tobytes()
+print(calls)
+```
+
+| Method | What you get | How the scope helps |
+|---|---|---|
+| `lookback_time(z)` | Time from emission to today, in Gyr | Integrate the inverse expansion rate divided by 1 + z |
+| `comoving_distance(z)` | Line-of-sight distance in Mpc | Integrate the inverse expansion rate from zero |
+| `absorption_distance(z)` | Dimensionless absorption path | Integrate the inverse expansion rate times (1 + z)² |
+
+Astropy keeps analytic shortcuts, Hubble scales, units and dependent
+methods. A call such as `model.luminosity_distance(z)` can use the
+same line-of-sight step. Analytic zero-temperature solutions may never
+enter this code. A recorded hit refers to the integral that ran.
+
+Pass a contiguous one-dimensional float32 or float64 array, including
+FITS byte order, an ordinary unitless `Column` or a plain Quantity in
+`astropy.cosmology.units.redshift`. Keep 32 to 8,000,000 elements.
+Each value must be zero or in [10⁻⁹, 6]. The bounded calculation supports
+a subset of models with no massive neutrinos. One uncertain integration
+decision delegates the entire array. Repeated floating-point values can
+reuse a previous calculation in the same integral. No result is reused
+across calls. For example, an unfiltered negative survey sentinel will
+prevent acceleration. Apply quality cuts appropriate to the science.
+
+Run `python -m rastropy --scope curved-distances --audit script.py`
+to use this with an unchanged file. Use synchronous calls on the main
+thread. Class bindings are visible to other code until the scope exits.
+See the [model bounds, numerical assumptions and tests](benchmarks/development366/PROOF.md).
+Other builds and unsupported calls stay with Astropy.
+
 ## Constructing many flat models
 
 A posterior sample can contain thousands of different (H0, Ωm) pairs.
