@@ -34,11 +34,15 @@ Relaxing filters later in the pipeline would still have missed them.
 All 33 are known systems. Time input, screening and output separately
 before estimating survey cost.
 
-Extend recovery checks to a held-out sample with period,
-depth, duty cycle, observation count and noise varied independently.
-Keep null light curves and report aliases, ties, failed fits and
-rejected sources. A CPU/GPU comparison needs equivalent grids, a stated
-precision and transfer costs. There is no GPU comparison here.
+The [selection experiment](benchmarks/eclipse_selection/METHOD.md)
+draws 64 candidates from Gaia DR2 before any variability tests.
+It varies period, duration and depth on measured ZTF light curves,
+repeats one depth with a limiting-magnitude cutoff and
+keeps a shuffled control per object. A later observing window checks
+for a repeat at the original phase. The science question is how many
+additional injections are recoverable for the extra CPU time and how
+many candidates would need follow-up. A CPU/GPU comparison still needs
+equivalent grids, a stated precision and transfer costs.
 
 ## 2. Test variability detection across populations
 
