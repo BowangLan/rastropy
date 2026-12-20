@@ -1,0 +1,3911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsigned FITS · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --fg:var(--foreground,light-dark(#192e46,#eef6ff));
+ --dim:var(--muted-foreground,light-dark(#485f78,#bccce0));
+ --rule:var(--border,light-dark(#cedbe9,#3b5067));
+ --track:var(--secondary,light-dark(#e9eff6,#26374c));
+ --base:var(--background,light-dark(#fff,#162333));
+ --original:var(--chart-1,light-dark(#385e93,#a0c6fa));
+ --current:var(--chart-5,light-dark(#b11a47,#ff98b1));
+ --prior:var(--chart-4,light-dark(#6b4199,#dab1ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.43 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:895px;margin:auto;padding:12px 10px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.45px}h2{font-size:15px;letter-spacing:-.15px}
+header,.row,.head,.tabs,.switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+header,.row,.head{justify-content:space-between}
+header{margin-bottom:10px;align-items:baseline}
+header span{color:var(--dim);font-size:12px;font-weight:600}
+.tabs{background:var(--track);border-radius:9px;gap:1px;padding:3px}
+button,label,input,summary{cursor:pointer}
+button{color:var(--dim);border:none;border-radius:6px;background:none;font:inherit;font-weight:560;font-size:12px;padding:6px 9px;min-height:30px}
+button[aria-pressed="true"]{color:var(--fg);background:var(--base);font-weight:700;box-shadow:0 1px 2px #172b441a}
+button:hover,summary:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--original);outline-offset:1px}
+.row+.row{margin-top:7px}
+#about,.summary,footer,.head span,details,.switch{font-size:12px;color:var(--dim)}
+#about{font-size:13px;color:var(--fg);margin:9px 0}
+.switch{gap:8px 16px}
+label{display:inline-flex;align-items:center;gap:6px}
+input{accent-color:var(--original);margin:0;width:15px;height:15px}
+article,footer{padding:11px 0;border-top:1px solid var(--rule)}
+.head{margin-bottom:8px;gap:1px 10px}
+.bar{display:grid;align-items:center;grid-template-columns:165px minmax(0,1fr) 85px 87px;gap:10px;font-size:13px;font-weight:635;white-space:nowrap}
+.bar+.bar{margin-top:4px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-size:15px}
+strong.muted{font-size:12px;font-weight:510;color:var(--dim)}
+.track{height:12px;border-radius:3px;background:var(--track)}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;right:0;top:50%;transform:translate(50%,-50%);border-radius:50%;content:"";width:5px;height:5px;background:currentColor}
+.stock,summary,a{color:var(--original)}
+.current{color:var(--current)}
+.prior{color:var(--prior)}
+.plain{color:var(--chart-2,light-dark(#087569,#69d8c5))}
+.repeat{color:var(--dim);font-weight:500}
+.summary{margin-top:7px}
+details{margin-top:3px}
+summary{font-weight:590;width:fit-content}
+details p{margin-top:7px;overflow-wrap:anywhere}
+pre{background:var(--code-background,var(--track));color:var(--fg);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.43 var(--font-mono,monospace)}
+@media(max-width:680px){
+ main{padding:9px 7px}h1{font-size:18px}
+ header{gap:3px 8px}header span{font-size:11px}
+ .row{gap:5px}.tabs{width:100%}
+ button{padding:6px 2px;font-size:11.5px;flex:1 auto}
+ .bar{grid-template-columns:132px minmax(0,1fr) 73px 75px;gap:5px;font-size:12px}
+ .bar>span:first-child{letter-spacing:-.22px}
+ strong{font-size:13px}strong.muted{font-size:11px}
+ .track{height:10px}
+ h2{font-size:14px}.switch{gap:4px 12px;padding:3px}
+ #about,.summary,footer,.head span,details{font-size:11.5px}
+ .bar+.bar{margin-top:6px}
+}
+@media(max-width:435px){
+ nav.tabs{display:grid;grid-template-columns:1fr 1fr}
+ .bar{grid-template-columns:125px minmax(0,1fr) 69px 71px;font-size:11.5px}
+}
+@media(max-width:355px){
+ button{font-size:10.8px}
+ .bar{grid-template-columns:117px minmax(0,1fr) 63px 64px;font-size:10.7px;gap:4px}
+ strong{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>How fast is fits.getdata on unsigned images?</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span>
+</header>
+<div class="row">
+ <div class="tabs" role="group" aria-label="Image tasks">
+  <button data-section="overview">At a glance</button>
+  <button data-section="jwst">JWST</button>
+  <button data-section="m13">M13</button>
+  <button data-section="bias">Palomar</button>
+  <button data-section="night">24 frames</button>
+ </div>
+ <div class="switch">
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeat">Show repeats</label>
+  <label><input type="checkbox" id="second">Second machine</label>
+ </div>
+</div>
+<div class="row">
+ <nav class="tabs" aria-label="What to compare">
+  <button data-key="main">Astropy vs. Rastropy</button>
+  <button data-key="prior">General FITS vs. unsigned</button>
+  <button data-key="plain">Default vs. unsigned</button>
+  <button data-key="all">All four</button>
+ </nav>
+</div>
+<p id="about" aria-live="polite"></p>
+<section aria-label="Elapsed times and speedups"></section>
+<footer>
+48 paired rounds · one CPU · warm local files. Shorter bars are faster within each task.
+The multiplier is the median of paired ratios. A dash marks a failed repeat check.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md">Hosted intervals</a>
+· <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/SECOND.md">Second machine</a>
+· <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/METHOD.md">Method</a>
+</footer>
+<noscript>Open the interval report to compare all four methods without JavaScript.</noscript>
+</main>
+<script id="timings" type="application/json">
+{
+  "m13": {
+    "title": "M13 · read five images",
+    "calls": 5,
+    "action": "Read",
+    "pixels": 7238400,
+    "job": false,
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 7.584094,
+      "stock2": 7.56007075,
+      "prior": 6.62847175,
+      "prior2": 6.616146,
+      "plain": 8.14307525,
+      "plain2": 8.07546825,
+      "current": 4.714486,
+      "current2": 4.7479045
+    },
+    "cpu": {
+      "stock": 7.58744325,
+      "stock2": 7.56350775,
+      "prior": 6.63175625,
+      "prior2": 6.6191495,
+      "plain": 8.144287,
+      "plain2": 8.07914025,
+      "current": 4.717528,
+      "current2": 4.7509295
+    },
+    "rss": {
+      "stock": 70.61328125,
+      "stock2": 70.19140625,
+      "prior": 94.9609375,
+      "prior2": 94.97265625,
+      "plain": 95.37890625,
+      "plain2": 95.4453125,
+      "current": 95.26953125,
+      "current2": 95.08203125
+    },
+    "checks": {
+      "stock": [
+        1.0021673921539305,
+        0.9993513268033255,
+        1.0060652413313993
+      ],
+      "prior": [
+        1.0024600311407204,
+        1.000181718709043,
+        1.0068904454591387
+      ],
+      "plain": [
+        1.004725924498645,
+        1.0013236472601275,
+        1.0096940897718116
+      ],
+      "current": [
+        0.9943757685084162,
+        0.989210886659271,
+        0.9962107653183375
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1435859644612014,
+          1.139719882330407,
+          1.1477234920445
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9340317867283835,
+          0.9313277198544154,
+          0.9375464000723733
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.6062492522088019,
+          1.601646642104779,
+          1.6092250303086824
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.8173407569518578,
+          0.8143156143353246,
+          0.8200656608136232
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.4055621846114303,
+          1.4031542566193442,
+          1.411947029703335
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.7178309407629597,
+          1.7126080060201707,
+          1.7275606629749904
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Both methods return a writable array with its own pixels.",
+    "second": {
+      "times": {
+        "stock": 21.439976,
+        "stock2": 21.468609,
+        "prior": 18.68174975,
+        "prior2": 17.71535725,
+        "plain": 23.4090015,
+        "plain2": 23.12750775,
+        "current": 11.90106775,
+        "current2": 11.93511125
+      },
+      "checks": {
+        "stock": [
+          1.0021155571505687,
+          0.9714668607598388,
+          1.0416953872340642
+        ],
+        "prior": [
+          1.0594878040153213,
+          1.0095281397353015,
+          1.0745732409111675
+        ],
+        "plain": [
+          0.997154290781866,
+          0.976066465143669,
+          1.0418112062489038
+        ],
+        "current": [
+          0.9759792357176174,
+          0.9401398031909013,
+          1.015293984219174
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1534666796120754,
+            1.1171397558963632,
+            1.2064330747527374
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.917051249622482,
+            0.8956680701453363,
+            0.9532743272504619
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.798714520524735,
+            1.7461644595322543,
+            1.8375958893781401
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7919209982153819,
+            0.7753818216661215,
+            0.8226275747300237
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.5481896469119876,
+            1.4847795519906883,
+            1.6004416391284342
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.9561683011680193,
+            1.8802588490109295,
+            2.050016401851978
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "m13_copy": {
+    "title": "M13 · disable mapping",
+    "calls": 5,
+    "action": "Read",
+    "pixels": 7238400,
+    "job": false,
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 7.443036,
+      "stock2": 7.55353975,
+      "prior": 6.656043,
+      "prior2": 6.61614,
+      "plain": 8.0404265,
+      "plain2": 8.05907975,
+      "current": 4.76978425,
+      "current2": 4.79496225
+    },
+    "cpu": {
+      "stock": 7.44618825,
+      "stock2": 7.55130675,
+      "prior": 6.65899125,
+      "prior2": 6.61724425,
+      "plain": 8.03873475,
+      "plain2": 8.0625,
+      "current": 4.77255425,
+      "current2": 4.7979995
+    },
+    "rss": {
+      "stock": 70.25,
+      "stock2": 69.3046875,
+      "prior": 92.19140625,
+      "prior2": 92.03515625,
+      "plain": 95.05859375,
+      "plain2": 95.32421875,
+      "current": 92.28515625,
+      "current2": 92.24609375
+    },
+    "checks": {
+      "stock": [
+        0.9861971797240787,
+        0.9795570921748084,
+        0.9876412757035936
+      ],
+      "prior": [
+        1.0052840073799962,
+        0.9997777027900783,
+        1.008884160764691
+      ],
+      "plain": [
+        1.0001478907473378,
+        0.9948815862677718,
+        1.0022761565890606
+      ],
+      "current": [
+        0.996320317687288,
+        0.9916967147644778,
+        1.002051357953799
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1195050919607645,
+          1.114950642322064,
+          1.1274095390529701
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9254274900168495,
+          0.9216647221671647,
+          0.9285439505364895
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.5573850091789339,
+          1.5505041994236506,
+          1.5656406383447252
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.824391704950839,
+          0.8216167072109709,
+          0.8287232072284059
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.3902480715735572,
+          1.38428530850118,
+          1.3941216521963453
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.6834805144819747,
+          1.675731997259202,
+          1.6885341364268227
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer.",
+    "second": {
+      "times": {
+        "stock": 21.8446205,
+        "stock2": 21.31269275,
+        "prior": 18.05234225,
+        "prior2": 17.90585275,
+        "plain": 22.26505275,
+        "plain2": 22.2700465,
+        "current": 12.1898745,
+        "current2": 12.12974975
+      },
+      "checks": {
+        "stock": [
+          1.019031971697205,
+          0.9931319104671199,
+          1.0452621408931857
+        ],
+        "prior": [
+          1.0090755578398456,
+          0.9752443954488831,
+          1.048992979656478
+        ],
+        "plain": [
+          1.0008096923007879,
+          0.9795731163319307,
+          1.0306121354788778
+        ],
+        "current": [
+          0.9998280599171459,
+          0.9791047139390938,
+          1.0203136092175282
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.2088078422495827,
+            1.1633323130713091,
+            1.2381492837580352
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9765870210399707,
+            0.9596601290045019,
+            0.9957931281977294
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.7899297991074556,
+            1.7240294070791276,
+            1.843249492882997
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8038205904544855,
+            0.793655446182115,
+            0.8317092156634878
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.4910560085077884,
+            1.4243034133340888,
+            1.5414767025533656
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.8162807411945217,
+            1.783709653158982,
+            1.8683205417280953
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "m13_headers": {
+    "title": "M13 · include headers",
+    "calls": 5,
+    "action": "Read",
+    "pixels": 7238400,
+    "job": false,
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 7.6630245,
+      "stock2": 7.61657475,
+      "prior": 6.67666075,
+      "prior2": 6.701684,
+      "plain": 8.09245225,
+      "plain2": 8.112731,
+      "current": 4.92078125,
+      "current2": 4.920744
+    },
+    "cpu": {
+      "stock": 7.66814325,
+      "stock2": 7.620272,
+      "prior": 6.6805635,
+      "prior2": 6.70471225,
+      "plain": 8.09608275,
+      "plain2": 8.11395425,
+      "current": 4.9240825,
+      "current2": 4.9239425
+    },
+    "rss": {
+      "stock": 69.55859375,
+      "stock2": 70.53515625,
+      "prior": 94.48046875,
+      "prior2": 95.21484375,
+      "plain": 95.4296875,
+      "plain2": 95.44921875,
+      "current": 95.28125,
+      "current2": 95.33984375
+    },
+    "checks": {
+      "stock": [
+        1.0037746596176567,
+        1.0019687237323307,
+        1.0092650416151798
+      ],
+      "prior": [
+        0.9980250119563328,
+        0.9932000399221064,
+        1.0012648109057074
+      ],
+      "plain": [
+        0.9948793951865151,
+        0.990519164263547,
+        1.0004965238721268
+      ],
+      "current": [
+        0.9995386670819272,
+        0.9970736681708251,
+        1.0025096839511645
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1486166639525104,
+          1.1453498721474462,
+          1.1524352678552783
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9478672398908046,
+          0.9453769407195743,
+          0.9511729422289767
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.5613488122261425,
+          1.5551690481394043,
+          1.5649231049757062
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.8259589184632998,
+          0.8228875814571862,
+          0.83003709422732
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.3574894300729323,
+          1.3508277382664682,
+          1.359643904350006
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.6452371489955593,
+          1.6375178242731716,
+          1.6508388309044735
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, header=True) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, header=True) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, header=True) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, header=True) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Include an editable Header with the original cards.",
+    "second": {
+      "times": {
+        "stock": 21.7698025,
+        "stock2": 21.74514175,
+        "prior": 18.48224425,
+        "prior2": 18.04604025,
+        "plain": 23.21773675,
+        "plain2": 23.37777625,
+        "current": 12.993158,
+        "current2": 12.08331625
+      },
+      "checks": {
+        "stock": [
+          0.9965278764172265,
+          0.9703182569097599,
+          1.0237762055649822
+        ],
+        "prior": [
+          1.022145254398215,
+          0.9809322661825409,
+          1.0663508152996666
+        ],
+        "plain": [
+          1.009550060317265,
+          0.9724178929742112,
+          1.0441320135516674
+        ],
+        "current": [
+          1.0579314818443735,
+          1.0084857120480972,
+          1.118008520816142
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.184550917779964,
+            1.1603222528384967,
+            1.2149200220267442
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9299751411368933,
+            0.8888291713556711,
+            0.9635880595139548
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.6737467987048618,
+            1.6110882028658322,
+            1.7328590284963652
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7699776109068809,
+            0.7595553784801511,
+            0.8235550973730599
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.3856302455382767,
+            1.347114793743628,
+            1.4550076897885091
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.8234067057608967,
+            1.72626445256602,
+            1.8915179171106713
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "stack": {
+    "title": "M13 · sum and save",
+    "calls": 5,
+    "action": "Write sum",
+    "pixels": 7238400,
+    "job": true,
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 23.278706,
+      "stock2": 23.2317145,
+      "prior": 22.402314,
+      "prior2": 22.371117,
+      "plain": 25.1678905,
+      "plain2": 23.7012215,
+      "current": 20.4134035,
+      "current2": 19.110227
+    },
+    "cpu": {
+      "stock": 23.2825515,
+      "stock2": 23.235837,
+      "prior": 22.4064525,
+      "prior2": 22.375101,
+      "plain": 25.164872,
+      "plain2": 23.7054455,
+      "current": 20.417788,
+      "current2": 19.111759
+    },
+    "rss": {
+      "stock": 77.98046875,
+      "stock2": 78.5,
+      "prior": 103.27734375,
+      "prior2": 103.23046875,
+      "plain": 103.49609375,
+      "plain2": 102.9609375,
+      "current": 103.55859375,
+      "current2": 103.515625
+    },
+    "checks": {
+      "stock": [
+        1.0013702449069646,
+        0.9977191381326287,
+        1.0044706388138476
+      ],
+      "prior": [
+        1.0012898095074276,
+        0.9976752484859415,
+        1.0051218767443262
+      ],
+      "plain": [
+        1.0621270639160552,
+        1.058347197952079,
+        1.0652057377854007
+      ],
+      "current": [
+        1.0675347836327531,
+        1.0632994555342499,
+        1.0722517405890153
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.03687691179181,
+          1.0328912635948322,
+          1.0414965555091606
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9231576570192762,
+          0.9181346922298678,
+          0.9257802972357452
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.1364414934363953,
+          1.1317188888637861,
+          1.1410884620895503
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.890574206950872,
+          0.8869893961475388,
+          0.8929033835790396
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.097175391425485,
+          1.0935824364176552,
+          1.100843046500961
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.2317276903316956,
+          1.2263929031296907,
+          1.2352844693627572
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom examples.fits_image_reads import add_frames\noutputs = iter([\"original.fits\", \"accelerated.fits\"])\n\noriginal = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = add_frames(paths, next(outputs))",
+      "prior": "import rastropy\nfrom examples.fits_image_reads import add_frames\noutputs = iter([\"general.fits\", \"accelerated.fits\"])\n\nwith rastropy.accelerate_fits():\n    general = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = add_frames(paths, next(outputs))",
+      "plain": "import rastropy\nfrom examples.fits_image_reads import add_frames\noutputs = iter([\"default.fits\", \"accelerated.fits\"])\n\nwith rastropy.accelerate_fits_getdata():\n    default = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = add_frames(paths, next(outputs))",
+      "all": "import rastropy\nfrom examples.fits_image_reads import add_frames\noutputs = iter([\"original.fits\", \"general.fits\", \"default.fits\", \"accelerated.fits\"])\n\noriginal = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits():\n    general = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata():\n    default = add_frames(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = add_frames(paths, next(outputs))"
+    },
+    "detail": "Read five aligned M13 frames, sum in float64 and write a new FITS file.",
+    "second": {
+      "times": {
+        "stock": 95.0760185,
+        "stock2": 94.598656,
+        "prior": 89.678317,
+        "prior2": 85.958904,
+        "plain": 96.0484835,
+        "plain2": 101.4072255,
+        "current": 85.718891,
+        "current2": 80.540389
+      },
+      "checks": {
+        "stock": [
+          1.0301434373022862,
+          0.9395266209916457,
+          1.0818299002214449
+        ],
+        "prior": [
+          1.0075494373672484,
+          0.9288195342968909,
+          1.0443231049642976
+        ],
+        "plain": [
+          0.9848029470255318,
+          0.8985097010864118,
+          1.0571674112730727
+        ],
+        "current": [
+          1.0089511075766333,
+          0.9618210902069814,
+          1.0490977774709402
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.039956953307632,
+            1.021409816488259,
+            1.1379013466974761
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9694200330929761,
+            0.9184611707311066,
+            1.0308352517683521
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.1129549646835584,
+            1.078847278175027,
+            1.165245892897299
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.9275439124460605,
+            0.8789525714129853,
+            0.969006092550693
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0575939793784612,
+            1.0208410717922616,
+            1.1098857013440715
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.166652107640926,
+            1.0864325630289378,
+            1.224124267392351
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "jwst": {
+    "title": "JWST · read 15 DQ arrays",
+    "calls": 15,
+    "action": "Read",
+    "pixels": 1966080,
+    "job": false,
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 22.4786575,
+      "stock2": 22.400219,
+      "prior": 19.0561445,
+      "prior2": 19.032242,
+      "plain": 24.885674,
+      "plain2": 24.969068,
+      "current": 3.638838,
+      "current2": 3.6644065
+    },
+    "cpu": {
+      "stock": 22.481825,
+      "stock2": 22.401731,
+      "prior": 19.059592,
+      "prior2": 19.035096,
+      "plain": 24.8889665,
+      "plain2": 24.972856,
+      "current": 3.642676,
+      "current2": 3.6670725
+    },
+    "rss": {
+      "stock": 64.48046875,
+      "stock2": 65.15234375,
+      "prior": 90.8515625,
+      "prior2": 90.58203125,
+      "plain": 90.66015625,
+      "plain2": 90.84375,
+      "current": 90.953125,
+      "current2": 90.83203125
+    },
+    "checks": {
+      "stock": [
+        1.0031733040683317,
+        1.001094196180242,
+        1.006007297074135
+      ],
+      "prior": [
+        1.0011062846184486,
+        0.9970438058662208,
+        1.0050248639434862
+      ],
+      "plain": [
+        0.9973282106690391,
+        0.9939875869051626,
+        0.9996254200939413
+      ],
+      "current": [
+        0.9945413355342481,
+        0.9889377092300334,
+        1.0010597091131626
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1782309605697807,
+          1.176375688771572,
+          1.183233420643355
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9032311274858229,
+          0.9011625984473267,
+          0.9056164099547261
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          6.17428651623846,
+          6.1599078215114105,
+          6.199248911937486
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.765352281312069,
+          0.76171168155085,
+          0.7681332231216532
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          5.228720257810343,
+          5.21109810047826,
+          5.247674338664001
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          6.834329125603016,
+          6.8203268365940115,
+          6.857602245498733
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3) for p in paths]"
+    },
+    "detail": "Read each uint32 DQ extension. Both methods return a writable array with its own pixels.",
+    "second": {
+      "times": {
+        "stock": 82.2496195,
+        "stock2": 87.002336,
+        "prior": 72.900549,
+        "prior2": 72.958913,
+        "plain": 96.29707,
+        "plain2": 90.4597865,
+        "current": 11.7130585,
+        "current2": 12.058611
+      },
+      "checks": {
+        "stock": [
+          0.9558466141239126,
+          0.8725296683643365,
+          1.0364581861584614
+        ],
+        "prior": [
+          0.96489413212834,
+          0.8754187483069122,
+          1.0611670104436364
+        ],
+        "plain": [
+          1.0378172329228892,
+          0.908091734724784,
+          1.1425631712702347
+        ],
+        "current": [
+          1.0226021242585004,
+          0.8981242240035361,
+          1.1280547840111474
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.107843638203812,
+            1.0768910370160483,
+            1.1716918398990472
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.8565542330323468,
+            0.7622322578949785,
+            0.9285608667410388
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            6.600561968180408,
+            5.829743099942079,
+            7.430137747192055
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.785489583704188,
+            0.6825213899797624,
+            0.8725379696025874
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            6.13348208904748,
+            5.592323913323321,
+            6.6293757093241155
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            8.075749355076514,
+            7.299605503983572,
+            8.746903124875896
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "jwst_copy": {
+    "title": "JWST · disable mapping",
+    "calls": 15,
+    "action": "Read",
+    "pixels": 1966080,
+    "job": false,
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 22.103182,
+      "stock2": 22.272233,
+      "prior": 18.3055255,
+      "prior2": 18.409807,
+      "plain": 24.6281715,
+      "plain2": 24.385933,
+      "current": 3.516957,
+      "current2": 3.523712
+    },
+    "cpu": {
+      "stock": 22.1065665,
+      "stock2": 22.2757835,
+      "prior": 18.309241,
+      "prior2": 18.413746,
+      "plain": 24.631764,
+      "plain2": 24.3881065,
+      "current": 3.5205785,
+      "current2": 3.524434
+    },
+    "rss": {
+      "stock": 64.06640625,
+      "stock2": 64.17578125,
+      "prior": 90.63671875,
+      "prior2": 90.26953125,
+      "plain": 90.76171875,
+      "plain2": 90.79296875,
+      "current": 90.859375,
+      "current2": 90.8984375
+    },
+    "checks": {
+      "stock": [
+        0.9939150352912623,
+        0.9909152751796032,
+        0.9965265684107425
+      ],
+      "prior": [
+        0.994464320351218,
+        0.9920362097136326,
+        0.9981518730485888
+      ],
+      "plain": [
+        1.0093681631561109,
+        1.0065818144660992,
+        1.0114259843818336
+      ],
+      "current": [
+        0.9988453729732552,
+        0.9923610890813788,
+        1.004903343580305
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2055657766353054,
+          1.2016058258833575,
+          1.2086093933044886
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.8975541291905513,
+          0.8952328254136179,
+          0.8989920449363086
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          6.293446856525291,
+          6.261970176311016,
+          6.317631489437113
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7441408733200019,
+          0.7415840761654527,
+          0.7455951858956825
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          5.205157701039621,
+          5.175164632199957,
+          5.239742333247433
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          7.004238367158788,
+          6.973247060867216,
+          7.026983385845343
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, memmap=False) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, memmap=False) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, memmap=False) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, memmap=False) for p in paths]"
+    },
+    "detail": "Read each uint32 DQ extension. Disable mapping so the decoder can reuse a private read buffer.",
+    "second": {
+      "times": {
+        "stock": 79.245243,
+        "stock2": 78.2721185,
+        "prior": 65.5581375,
+        "prior2": 75.3627155,
+        "plain": 96.824253,
+        "plain2": 82.566987,
+        "current": 11.072472,
+        "current2": 10.345148
+      },
+      "checks": {
+        "stock": [
+          1.0273571521809757,
+          0.934516177195993,
+          1.123001837053936
+        ],
+        "prior": [
+          0.9498007709518038,
+          0.8415037409994823,
+          1.08048583653351
+        ],
+        "plain": [
+          1.178425614885043,
+          1.1232927727950055,
+          1.3095063970659855
+        ],
+        "current": [
+          1.0136435548339442,
+          0.8645591564708688,
+          1.1087017667999777
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1264732147846468,
+            1.058862164036916,
+            1.2755328213780504
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.8089156278627261,
+            0.7138498252405063,
+            0.8816658352955454
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            7.321885651035912,
+            6.290704042608159,
+            7.995712290476249
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6891902764695256,
+            0.6320657548924067,
+            0.7701330466887473
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            6.460676747200175,
+            5.917713719451901,
+            7.137273075193075
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            9.342409454118231,
+            8.45761984181825,
+            10.709351367275135
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "jwst_headers": {
+    "title": "JWST · include headers",
+    "calls": 15,
+    "action": "Read",
+    "pixels": 1966080,
+    "job": false,
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 23.0556,
+      "stock2": 23.0832555,
+      "prior": 19.511144,
+      "prior2": 19.3825025,
+      "plain": 25.580584,
+      "plain2": 25.5884215,
+      "current": 3.9977775,
+      "current2": 3.968794
+    },
+    "cpu": {
+      "stock": 23.0590335,
+      "stock2": 23.0865045,
+      "prior": 19.5146395,
+      "prior2": 19.3858475,
+      "plain": 25.5843315,
+      "plain2": 25.591011,
+      "current": 4.000769,
+      "current2": 3.9717755
+    },
+    "rss": {
+      "stock": 65.45703125,
+      "stock2": 65.41796875,
+      "prior": 90.1171875,
+      "prior2": 90.7890625,
+      "plain": 90.97265625,
+      "plain2": 90.77734375,
+      "current": 90.76953125,
+      "current2": 90.23828125
+    },
+    "checks": {
+      "stock": [
+        0.9989592701461858,
+        0.9957805918004626,
+        1.001739236738645
+      ],
+      "prior": [
+        1.007701378009049,
+        1.00476241084321,
+        1.0106203735146908
+      ],
+      "plain": [
+        0.9981786175504908,
+        0.9942219524438451,
+        1.0013008545527315
+      ],
+      "current": [
+        1.0058897552896076,
+        1.003018271892921,
+        1.0100155614657378
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1812771976132748,
+          1.1745070129134618,
+          1.1862572715994928
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9031322046370956,
+          0.9007930031147927,
+          0.9050804346773795
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          5.791487757959554,
+          5.750622378171921,
+          5.814638518218399
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.765716611754002,
+          0.7611758051866695,
+          0.7681514968634997
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          4.898672573889576,
+          4.869415105957579,
+          4.932430279914569
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          6.410640169086301,
+          6.389905097449854,
+          6.42876560473053
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, header=True) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, header=True) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, header=True) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, ext=3, header=True) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, ext=3, header=True) for p in paths]"
+    },
+    "detail": "Read each uint32 DQ extension. Include an editable Header with the original cards.",
+    "second": {
+      "times": {
+        "stock": 88.489713,
+        "stock2": 86.8036245,
+        "prior": 78.053715,
+        "prior2": 72.0637715,
+        "plain": 95.0438235,
+        "plain2": 95.9346655,
+        "current": 12.3049885,
+        "current2": 12.2834185
+      },
+      "checks": {
+        "stock": [
+          1.0650164579899881,
+          0.9685492961916837,
+          1.1515511144386257
+        ],
+        "prior": [
+          1.007106123277354,
+          0.8820396125000362,
+          1.1801011406560262
+        ],
+        "plain": [
+          0.9188372909692026,
+          0.8043730095392417,
+          1.1125375050812953
+        ],
+        "current": [
+          0.9851497925468198,
+          0.8565949086050946,
+          1.145831849888108
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.18956977366352,
+            1.0728338247412457,
+            1.3001047178629686
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9509294951908851,
+            0.8521254226332837,
+            0.9955363410213705
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            6.9954721120634495,
+            5.6334594714193695,
+            7.8055377453240204
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8117986760077698,
+            0.7531442579933494,
+            0.8541726248438999
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            6.043972865778411,
+            5.18635407026614,
+            6.646782580592751
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            7.705432712148658,
+            6.364369535805598,
+            8.499249207171523
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "flags": {
+    "title": "JWST · count bad pixels",
+    "calls": 15,
+    "action": "Count",
+    "pixels": 1966080,
+    "job": true,
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 23.113134,
+      "stock2": 23.1208215,
+      "prior": 19.6635865,
+      "prior2": 19.543832,
+      "plain": 25.5895385,
+      "plain2": 25.653128,
+      "current": 4.1650075,
+      "current2": 4.1841415
+    },
+    "cpu": {
+      "stock": 23.116109,
+      "stock2": 23.123675,
+      "prior": 19.6670065,
+      "prior2": 19.547528,
+      "plain": 25.5888385,
+      "plain2": 25.657375,
+      "current": 4.168053,
+      "current2": 4.187436
+    },
+    "rss": {
+      "stock": 65.40625,
+      "stock2": 64.11328125,
+      "prior": 90.64453125,
+      "prior2": 90.47265625,
+      "plain": 90.55859375,
+      "plain2": 90.6875,
+      "current": 90.8203125,
+      "current2": 91.01171875
+    },
+    "checks": {
+      "stock": [
+        0.9992431915145614,
+        0.9963019167921487,
+        1.0012514623759516
+      ],
+      "prior": [
+        1.0060050249105108,
+        1.0030602395517991,
+        1.010425745693986
+      ],
+      "plain": [
+        0.9974365995426409,
+        0.9959867209488773,
+        1.0001204997433988
+      ],
+      "current": [
+        0.993030884359551,
+        0.9884731818330855,
+        0.9970959571712361
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1712791597515655,
+          1.1689911232465982,
+          1.1748062028937678
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9028418391641351,
+          0.9010886192163363,
+          0.9043597849530189
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          5.543582845689182,
+          5.520540573293363,
+          5.567941576463958
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7685838554038154,
+          0.7666635926773044,
+          0.7708468517502551
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          4.715364039151365,
+          4.698391281684413,
+          4.7415781324362
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          6.150711331313395,
+          6.119184410366535,
+          6.178937278650083
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom examples.unsigned_fits import quality_counts\n\noriginal = quality_counts(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = quality_counts(paths)",
+      "prior": "import rastropy\nfrom examples.unsigned_fits import quality_counts\n\nwith rastropy.accelerate_fits():\n    general = quality_counts(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = quality_counts(paths)",
+      "plain": "import rastropy\nfrom examples.unsigned_fits import quality_counts\n\nwith rastropy.accelerate_fits_getdata():\n    default = quality_counts(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = quality_counts(paths)",
+      "all": "import rastropy\nfrom examples.unsigned_fits import quality_counts\n\noriginal = quality_counts(paths)\nwith rastropy.accelerate_fits():\n    general = quality_counts(paths)\nwith rastropy.accelerate_fits_getdata():\n    default = quality_counts(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = quality_counts(paths)"
+    },
+    "detail": "Count DO_NOT_USE pixels in each DQ plane, including flag combinations.",
+    "second": {
+      "times": {
+        "stock": 92.160256,
+        "stock2": 92.9176555,
+        "prior": 89.4449395,
+        "prior2": 86.453546,
+        "plain": 104.595442,
+        "plain2": 105.650855,
+        "current": 13.4944915,
+        "current2": 14.1143695
+      },
+      "checks": {
+        "stock": [
+          0.983256463832193,
+          0.8969302573510713,
+          1.111283377884718
+        ],
+        "prior": [
+          1.0569349401995995,
+          0.9414252735940616,
+          1.1609345652250735
+        ],
+        "plain": [
+          0.95682088970456,
+          0.8569891835210065,
+          1.0114389034451148
+        ],
+        "current": [
+          0.9530403599497226,
+          0.826829297447525,
+          1.1247075317271515
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            0.9908757536117083,
+            0.9406618519528328,
+            1.1455135884462533
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.8866551129969906,
+            0.8381488624438103,
+            0.9249651574161006
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            6.2885627938034085,
+            5.959062752687636,
+            7.182566345741923
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8825175297376819,
+            0.8060626908937878,
+            0.9390913587001215
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            6.1521945611695035,
+            5.7955694626187215,
+            6.72785232180766
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            7.805691438528708,
+            6.423838841739935,
+            8.311771223542705
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "jwst_five": {
+    "title": "JWST · read all five planes",
+    "calls": 75,
+    "action": "Five planes",
+    "pixels": 9830400,
+    "job": false,
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 98.653241,
+      "stock2": 97.794238,
+      "prior": 81.704745,
+      "prior2": 81.3417475,
+      "plain": 31.2964625,
+      "plain2": 31.378778,
+      "current": 8.808856,
+      "current2": 8.7881635
+    },
+    "cpu": {
+      "stock": 98.6559325,
+      "stock2": 97.79707,
+      "prior": 81.6973315,
+      "prior2": 81.336425,
+      "plain": 31.295506,
+      "plain2": 31.3753985,
+      "current": 8.812624,
+      "current2": 8.7918325
+    },
+    "rss": {
+      "stock": 93.9921875,
+      "stock2": 95.0703125,
+      "prior": 119.25,
+      "prior2": 118.71484375,
+      "plain": 119.33984375,
+      "plain2": 119.3203125,
+      "current": 119.4453125,
+      "current2": 119.2890625
+    },
+    "checks": {
+      "stock": [
+        1.0081995450359806,
+        1.004906956005126,
+        1.009352407548298
+      ],
+      "prior": [
+        1.0058160148783617,
+        1.0036736874352097,
+        1.009465016021632
+      ],
+      "plain": [
+        0.9949228785987645,
+        0.9933388088299435,
+        0.9998933909382426
+      ],
+      "current": [
+        1.003698900496953,
+        0.9988997191531439,
+        1.006515581229924
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2068827875273884,
+          1.2045161075564248,
+          1.2104492580473192
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          3.155287897592716,
+          3.143784221685705,
+          3.161779010904469
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          11.207619382095677,
+          11.172987843508514,
+          11.235351867514986
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          2.6139421057765424,
+          2.6039708319183035,
+          2.626138743349477
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          9.284871102961898,
+          9.26894111795708,
+          9.315066718784378
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          3.556200395870367,
+          3.541096614440531,
+          3.5633609576021734
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom examples.fits_open_images import planes\n\noriginal = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = planes(paths, (1, 2, 3, 4, 5), separate=True)",
+      "prior": "import rastropy\nfrom examples.fits_open_images import planes\n\nwith rastropy.accelerate_fits():\n    general = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = planes(paths, (1, 2, 3, 4, 5), separate=True)",
+      "plain": "import rastropy\nfrom examples.fits_open_images import planes\n\nwith rastropy.accelerate_fits_getdata():\n    default = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = planes(paths, (1, 2, 3, 4, 5), separate=True)",
+      "all": "import rastropy\nfrom examples.fits_open_images import planes\n\noriginal = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits():\n    general = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits_getdata():\n    default = planes(paths, (1, 2, 3, 4, 5), separate=True)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = planes(paths, (1, 2, 3, 4, 5), separate=True)"
+    },
+    "detail": "Read SCI, ERR, DQ and two variance planes per exposure. Four can stay mapped. Only DQ needs unsigned conversion.",
+    "second": {
+      "times": {
+        "stock": 419.14918,
+        "stock2": 422.1584605,
+        "prior": 383.619495,
+        "prior2": 366.37948,
+        "plain": 131.7022225,
+        "plain2": 128.5362745,
+        "current": 34.6909025,
+        "current2": 32.573504
+      },
+      "checks": {
+        "stock": [
+          0.9694369622559673,
+          0.8770212512908891,
+          1.0355751855695894
+        ],
+        "prior": [
+          1.0490290332072836,
+          0.9533006715045682,
+          1.2223587863223546
+        ],
+        "plain": [
+          1.0322530270618637,
+          0.9523036583988704,
+          1.1638804955633906
+        ],
+        "current": [
+          0.9866147328541359,
+          0.8787532939943576,
+          1.0770241048414635
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.0787054396964588,
+            1.0095351511344017,
+            1.1415046669905418
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            3.1394037660872876,
+            2.7429938223765413,
+            3.7423708422652977
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            11.735790541999226,
+            11.227470778745738,
+            12.773250414096449
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            3.043176994272627,
+            2.9165582283499054,
+            3.2332234806372755
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            11.494593995695784,
+            10.484100409681606,
+            11.925479094294682
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            3.6516881882660552,
+            3.3297749730070274,
+            4.067411705377388
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "vv124": {
+    "title": "Palomar · VV124",
+    "calls": 1,
+    "action": "Read",
+    "pixels": 8586240,
+    "job": false,
+    "count": 1,
+    "unit": "file",
+    "rounds": 48,
+    "times": {
+      "stock": 5.50811575,
+      "stock2": 5.7558405,
+      "prior": 4.30384025,
+      "prior2": 4.30858475,
+      "plain": 6.0303655,
+      "plain2": 6.03780675,
+      "current": 3.67489475,
+      "current2": 3.67473175
+    },
+    "cpu": {
+      "stock": 5.5130635,
+      "stock2": 5.7598885,
+      "prior": 4.3080885,
+      "prior2": 4.31206425,
+      "plain": 6.03484525,
+      "plain2": 6.042199,
+      "current": 3.67827125,
+      "current2": 3.67798575
+    },
+    "rss": {
+      "stock": 86.71484375,
+      "stock2": 86.33203125,
+      "prior": 110.59375,
+      "prior2": 110.56640625,
+      "plain": 111.4921875,
+      "plain2": 111.484375,
+      "current": 111.7421875,
+      "current2": 111.58984375
+    },
+    "checks": {
+      "stock": [
+        0.9585932606016121,
+        0.9501395264489753,
+        0.9618182498283351
+      ],
+      "prior": [
+        1.0003433719076829,
+        0.9971214001836288,
+        1.0016291111520434
+      ],
+      "plain": [
+        0.999246059605647,
+        0.9939732106413574,
+        1.0065169296408067
+      ],
+      "current": [
+        1.0005827553841558,
+        0.9988396248574616,
+        1.0026410533108323
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2800846172326326,
+          1.274319031469513,
+          1.2877640877924807
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9098934549779617,
+          0.9060046835527696,
+          0.918494929173962
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.501624677199091,
+          1.4960023632668178,
+          1.5104500605723867
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7138700929745814,
+          0.7097273170603002,
+          0.7193282689981632
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.1713795171066743,
+          1.1691297072380986,
+          1.177088876046755
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.63995572024107,
+          1.6341647403921642,
+          1.651868865838122
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Both methods return a writable array with its own pixels.",
+    "second": {
+      "times": {
+        "stock": 21.49764625,
+        "stock2": 21.99391925,
+        "prior": 16.9243875,
+        "prior2": 16.62071525,
+        "plain": 21.40903875,
+        "plain2": 21.793892,
+        "current": 14.5530365,
+        "current2": 14.0872575
+      },
+      "checks": {
+        "stock": [
+          0.9402970829067641,
+          0.8740039298283522,
+          1.0900770476091473
+        ],
+        "prior": [
+          1.0154182926309856,
+          0.9615984470227795,
+          1.1573647861876144
+        ],
+        "plain": [
+          0.9582493050631975,
+          0.8654920475376457,
+          1.0315517801820255
+        ],
+        "current": [
+          1.0065292631326053,
+          0.9730747104767563,
+          1.1008104470712428
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.2477656337354701,
+            1.1231905121699117,
+            1.386090452719772
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.995117762526347,
+            0.9132616810825502,
+            1.0713504647151297
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.4393079149425898,
+            1.3327600186378334,
+            1.5801716117099938
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8060326182655269,
+            0.7308604845200289,
+            0.8690796462265414
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.1701319108753565,
+            1.1232853123925675,
+            1.2299657828721704
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.4501207541727228,
+            1.3819188766917385,
+            1.5526290240514953
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "bias6": {
+    "title": "Palomar · read six biases",
+    "calls": 6,
+    "action": "Read",
+    "pixels": 51517440,
+    "job": false,
+    "count": 6,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 40.496408,
+      "stock2": 40.644326,
+      "prior": 32.02258,
+      "prior2": 32.106991,
+      "plain": 41.8435195,
+      "plain2": 41.914612,
+      "current": 28.8357295,
+      "current2": 28.1412955
+    },
+    "cpu": {
+      "stock": 40.501089,
+      "stock2": 40.648698,
+      "prior": 32.0192225,
+      "prior2": 32.1069195,
+      "plain": 41.837602,
+      "plain2": 41.917176,
+      "current": 28.8402715,
+      "current2": 28.146349
+    },
+    "rss": {
+      "stock": 167.66015625,
+      "stock2": 168.25390625,
+      "prior": 193.171875,
+      "prior2": 192.984375,
+      "plain": 193.33984375,
+      "plain2": 193.23046875,
+      "current": 193.61328125,
+      "current2": 192.8359375
+    },
+    "checks": {
+      "stock": [
+        0.9962748553037172,
+        0.9940985657657314,
+        0.9999102080314762
+      ],
+      "prior": [
+        0.9982656291115267,
+        0.996406364599261,
+        1.0001869383646231
+      ],
+      "plain": [
+        0.9960803063953696,
+        0.9943773909136066,
+        0.9983678877994916
+      ],
+      "current": [
+        1.0249475744581675,
+        1.021478259670241,
+        1.0279258786241665
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2639938247388471,
+          1.2620028985871898,
+          1.266956364102959
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.968623701451951,
+          0.9666907185277172,
+          0.9714237810130442
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.40437296763666,
+          1.401494561238827,
+          1.4086355789674345
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7663339080491277,
+          0.7637549467027073,
+          0.7680389277870019
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.1105799719813167,
+          1.1080651602635356,
+          1.1114876012333117
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.4500357007804223,
+          1.448188085690224,
+          1.4528120507583568
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Both methods return a writable array with its own pixels.",
+    "second": {
+      "times": {
+        "stock": 155.771312,
+        "stock2": 154.4565715,
+        "prior": 128.7067755,
+        "prior2": 125.5576585,
+        "plain": 160.2706915,
+        "plain2": 172.1709105,
+        "current": 107.645517,
+        "current2": 115.491265
+      },
+      "checks": {
+        "stock": [
+          0.9634850055149948,
+          0.8963555843248942,
+          1.053537697230563
+        ],
+        "prior": [
+          1.1037340561211622,
+          0.9332217582927702,
+          1.2438265523455199
+        ],
+        "plain": [
+          0.9980224232271855,
+          0.9339652710655107,
+          1.0379196043517371
+        ],
+        "current": [
+          0.9822791556043249,
+          0.9050705977526449,
+          1.035422669718193
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.112690516076438,
+            1.0325596161560862,
+            1.2836150430437518
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.936443688759724,
+            0.8703155665981295,
+            1.0308672746163112
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.4442839941988619,
+            1.3615930308612536,
+            1.5410796894966572
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8069049197819013,
+            0.7369089309921326,
+            0.9229948005706868
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.24120838674862,
+            1.1147015148672041,
+            1.3323647074408222
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.470270496240217,
+            1.3782401270580613,
+            1.5846900430376998
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "bias6_copy": {
+    "title": "Palomar · disable mapping",
+    "calls": 6,
+    "action": "Read",
+    "pixels": 51517440,
+    "job": false,
+    "count": 6,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 47.0762205,
+      "stock2": 47.275089,
+      "prior": 36.2239535,
+      "prior2": 36.287401,
+      "plain": 49.015336,
+      "plain2": 48.7679985,
+      "current": 33.3728745,
+      "current2": 33.333897
+    },
+    "cpu": {
+      "stock": 47.08078,
+      "stock2": 47.2674045,
+      "prior": 36.218936,
+      "prior2": 36.286046,
+      "plain": 49.0121985,
+      "plain2": 48.7659675,
+      "current": 33.3770775,
+      "current2": 33.338646
+    },
+    "rss": {
+      "stock": 167.80078125,
+      "stock2": 167.67578125,
+      "prior": 176.7265625,
+      "prior2": 175.83984375,
+      "plain": 193.44140625,
+      "plain2": 193.51171875,
+      "current": 176.78515625,
+      "current2": 176.859375
+    },
+    "checks": {
+      "stock": [
+        0.9964748978235418,
+        0.9946916916590043,
+        0.9992362849537051
+      ],
+      "prior": [
+        0.998601511874364,
+        0.9965238689627395,
+        1.000257691413407
+      ],
+      "plain": [
+        1.0044349936155994,
+        1.002701620518467,
+        1.0062618816450972
+      ],
+      "current": [
+        1.0003923394307956,
+        0.9953180823419032,
+        1.002848448726674
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.3005893528988182,
+          1.297467186012642,
+          1.3037075071038238
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9627403002771677,
+          0.9602543431272587,
+          0.9645299002953419
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.411718888658183,
+          1.4099009379783296,
+          1.4142569562195595
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7404007193491605,
+          0.7375421642584322,
+          0.7416326167717112
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.0855554348851109,
+          1.0837828302929207,
+          1.0887436812423552
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.4694793814440197,
+          1.4669105049969509,
+          1.4724467130297767
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer.",
+    "second": {
+      "times": {
+        "stock": 160.7513325,
+        "stock2": 157.790555,
+        "prior": 117.024795,
+        "prior2": 117.5745975,
+        "plain": 173.0660965,
+        "plain2": 161.069383,
+        "current": 107.535205,
+        "current2": 108.611617
+      },
+      "checks": {
+        "stock": [
+          0.9849357455080869,
+          0.9131504623230308,
+          1.0750658643621955
+        ],
+        "prior": [
+          0.990330764770626,
+          0.923068598326072,
+          1.0699336678227256
+        ],
+        "plain": [
+          1.0323920609759996,
+          0.9876622418917165,
+          1.1135400497565675
+        ],
+        "current": [
+          0.9746013870228372,
+          0.9326873496459169,
+          1.0430387365769944
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.3767349890026068,
+            1.249743829661714,
+            1.5120184797472196
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9600079705337534,
+            0.8945294975072425,
+            1.088600900196405
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.5241666003831682,
+            1.3686689717750369,
+            1.6842278784324212
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6844659935694494,
+            0.6261300358569455,
+            0.728060829410561
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.139876767792178,
+            1.0467403495027265,
+            1.2127840944172006
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.5854404899921821,
+            1.5028841319970436,
+            1.7204339152203578
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "mean6": {
+    "title": "Palomar · mean and save",
+    "calls": 6,
+    "action": "Write mean",
+    "pixels": 51517440,
+    "job": true,
+    "count": 6,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 87.3796635,
+      "stock2": 88.276808,
+      "prior": 78.638599,
+      "prior2": 78.32634,
+      "plain": 88.787687,
+      "plain2": 87.9765205,
+      "current": 74.468525,
+      "current2": 75.3143915
+    },
+    "cpu": {
+      "stock": 87.3812455,
+      "stock2": 88.275821,
+      "prior": 78.638315,
+      "prior2": 78.3144275,
+      "plain": 88.7737275,
+      "plain2": 87.980006,
+      "current": 74.469316,
+      "current2": 75.3127765
+    },
+    "rss": {
+      "stock": 167.71484375,
+      "stock2": 168.3828125,
+      "prior": 192.86328125,
+      "prior2": 192.90625,
+      "plain": 193.390625,
+      "plain2": 193.1796875,
+      "current": 193.34765625,
+      "current2": 192.75
+    },
+    "checks": {
+      "stock": [
+        0.9919143833136967,
+        0.9871161563394781,
+        0.9935344046676485
+      ],
+      "prior": [
+        1.0063508706365294,
+        1.0024306724939627,
+        1.007790349292035
+      ],
+      "plain": [
+        1.0080297887629373,
+        1.0054444722993385,
+        1.0103411425131632
+      ],
+      "current": [
+        0.9872611883619811,
+        0.98550662566843,
+        0.9907061598522565
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1113093496079731,
+          1.1063050380188586,
+          1.112876064633609
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9846290877164408,
+          0.9816728159435564,
+          0.9876035472096292
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.1742899492966168,
+          1.1705132387073656,
+          1.1766718056850352
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.8863089240944171,
+          0.8845627852756239,
+          0.8889651763223144
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.0575065014354008,
+          1.0558839231081159,
+          1.0591266284612253
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.1920499289582973,
+          1.1902664763554043,
+          1.1956825604202312
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom examples.unsigned_fits import mean_bias\noutputs = iter([\"original.fits\", \"accelerated.fits\"])\n\noriginal = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = mean_bias(paths, next(outputs))",
+      "prior": "import rastropy\nfrom examples.unsigned_fits import mean_bias\noutputs = iter([\"general.fits\", \"accelerated.fits\"])\n\nwith rastropy.accelerate_fits():\n    general = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = mean_bias(paths, next(outputs))",
+      "plain": "import rastropy\nfrom examples.unsigned_fits import mean_bias\noutputs = iter([\"default.fits\", \"accelerated.fits\"])\n\nwith rastropy.accelerate_fits_getdata():\n    default = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = mean_bias(paths, next(outputs))",
+      "all": "import rastropy\nfrom examples.unsigned_fits import mean_bias\noutputs = iter([\"original.fits\", \"general.fits\", \"default.fits\", \"accelerated.fits\"])\n\noriginal = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits():\n    general = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata():\n    default = mean_bias(paths, next(outputs))\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = mean_bias(paths, next(outputs))"
+    },
+    "detail": "Average six biases in float64 and save the result. No clipping or trimming.",
+    "second": {
+      "times": {
+        "stock": 480.826036,
+        "stock2": 496.817914,
+        "prior": 458.331277,
+        "prior2": 463.0379345,
+        "plain": 495.484988,
+        "plain2": 507.54382,
+        "current": 438.944217,
+        "current2": 442.436387
+      },
+      "checks": {
+        "stock": [
+          0.9755159161382103,
+          0.9107755765908617,
+          1.0538143181995703
+        ],
+        "prior": [
+          1.021447518496406,
+          0.9468732557008372,
+          1.0610892181896145
+        ],
+        "plain": [
+          0.9821467211862981,
+          0.9230427120284435,
+          1.0590561933194003
+        ],
+        "current": [
+          1.0060876158940322,
+          0.9320979832170385,
+          1.1112187248408414
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.0331159888673596,
+            0.9643060825432425,
+            1.1162449807496504
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9648358250796167,
+            0.9249058021049241,
+            1.0184987740041378
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.101843440732029,
+            0.9994468470367175,
+            1.1600309583200097
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.9414230597853885,
+            0.8865184251153564,
+            1.0113005344825328
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0284468643371272,
+            0.9610482499822285,
+            1.097096163467419
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.0948437398416004,
+            1.0289185177408844,
+            1.161290167512508
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "all24": {
+    "title": "Palomar · read 24 frames",
+    "calls": 24,
+    "action": "Read",
+    "pixels": 206069760,
+    "job": false,
+    "count": 24,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 161.7684005,
+      "stock2": 160.7001215,
+      "prior": 125.1542215,
+      "prior2": 125.254903,
+      "plain": 165.489833,
+      "plain2": 165.6022235,
+      "current": 113.075654,
+      "current2": 112.999669
+    },
+    "cpu": {
+      "stock": 161.7649485,
+      "stock2": 160.6773555,
+      "prior": 125.127674,
+      "prior2": 125.2547235,
+      "plain": 165.4358085,
+      "plain2": 165.5924885,
+      "current": 113.0650275,
+      "current2": 112.9954255
+    },
+    "rss": {
+      "stock": 462.63671875,
+      "stock2": 463.05078125,
+      "prior": 488.01171875,
+      "prior2": 487.84765625,
+      "plain": 488.06640625,
+      "plain2": 488.27734375,
+      "current": 488.203125,
+      "current2": 487.44921875
+    },
+    "checks": {
+      "stock": [
+        1.0054865539273663,
+        1.0030103395289225,
+        1.0094748566302905
+      ],
+      "prior": [
+        0.9996779151390531,
+        0.9979167664598639,
+        1.002092980168263
+      ],
+      "plain": [
+        1.0003094707329843,
+        0.9988603217416759,
+        1.002590157364524
+      ],
+      "current": [
+        1.0018478094770673,
+        1.0005500180166425,
+        1.0026898379820204
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.2909966825152797,
+          1.2868435229600323,
+          1.2942484519676132
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9768064435187833,
+          0.9743983526845981,
+          0.9795363398719786
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.4301436345020364,
+          1.4274441597636496,
+          1.433761342238772
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.756025236013567,
+          0.7549266006947409,
+          0.7577577173924993
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.1070314549734803,
+          1.104486682435731,
+          1.1096603784647459
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.4654508408556803,
+          1.4634294527964244,
+          1.4668073244927895
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Both methods return a writable array with its own pixels.",
+    "second": {
+      "times": {
+        "stock": 1448.5003685,
+        "stock2": 1351.069971,
+        "prior": 1237.190418,
+        "prior2": 1276.172171,
+        "plain": 1539.9974785,
+        "plain2": 1482.579165,
+        "current": 1246.7804515,
+        "current2": 1301.9820925
+      },
+      "checks": {
+        "stock": [
+          1.0572576262322282,
+          1.0011485001269314,
+          1.1067426304637182
+        ],
+        "prior": [
+          0.9396272534054463,
+          0.8009579158868628,
+          1.0153139564422746
+        ],
+        "plain": [
+          0.9826645850174616,
+          0.9476059590878624,
+          1.0956961109482803
+        ],
+        "current": [
+          1.0182888722534869,
+          0.9264148637469312,
+          1.144044075502074
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1449535056229825,
+            1.050722209198988,
+            1.2765864548202732
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.945965490436711,
+            0.8802006696370013,
+            1.0131168553800682
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.1015377312099357,
+            0.9751086317815363,
+            1.2723762812792379
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8078084852562486,
+            0.7537252561182841,
+            0.8991637986514538
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0391264414025583,
+            0.8984437684544897,
+            1.0797178334021071
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.2417795204272437,
+            1.1224494099908597,
+            1.3307917918711314
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "all24_copy": {
+    "title": "Palomar · 24 without mapping",
+    "calls": 24,
+    "action": "Read",
+    "pixels": 206069760,
+    "job": false,
+    "count": 24,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 192.9546865,
+      "stock2": 192.368079,
+      "prior": 147.637257,
+      "prior2": 148.3808345,
+      "plain": 195.9060045,
+      "plain2": 195.7807895,
+      "current": 135.502226,
+      "current2": 135.84088
+    },
+    "cpu": {
+      "stock": 192.8040095,
+      "stock2": 192.3574725,
+      "prior": 147.626835,
+      "prior2": 148.3678605,
+      "plain": 195.891727,
+      "plain2": 195.7701465,
+      "current": 135.5030045,
+      "current2": 135.838773
+    },
+    "rss": {
+      "stock": 463.453125,
+      "stock2": 463.37109375,
+      "prior": 471.2890625,
+      "prior2": 471.4140625,
+      "plain": 488.375,
+      "plain2": 488.03125,
+      "current": 471.53125,
+      "current2": 471.3671875
+    },
+    "checks": {
+      "stock": [
+        0.9999084053570082,
+        0.9971807738570727,
+        1.0057241389943594
+      ],
+      "prior": [
+        0.9977449567684563,
+        0.9924297263387059,
+        1.004169486770829
+      ],
+      "plain": [
+        0.9970108812940648,
+        0.9915884568819385,
+        1.0034507812296678
+      ],
+      "current": [
+        0.9959647153509393,
+        0.9945576284566098,
+        1.001383265324198
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.303884333357661,
+          1.296655445901945,
+          1.3083354351447385
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9867216345143852,
+          0.9824160076905257,
+          0.9888174934243796
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.423949436574517,
+          1.4164663607119208,
+          1.4317969420972563
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.7565321111479137,
+          0.7540356798121765,
+          0.7612924704610897
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.0923839283229642,
+          1.085458506231384,
+          1.0972531811989203
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.447269053777882,
+          1.439766079861844,
+          1.4521899611357645
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "prior": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "plain": "import rastropy\nfrom astropy.io import fits\n\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]",
+      "all": "import rastropy\nfrom astropy.io import fits\n\noriginal = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits():\n    general = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata():\n    default = [fits.getdata(p, memmap=False) for p in paths]\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = [fits.getdata(p, memmap=False) for p in paths]"
+    },
+    "detail": "Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer.",
+    "second": {
+      "times": {
+        "stock": 907.300426,
+        "stock2": 856.3285465,
+        "prior": 681.4064025,
+        "prior2": 715.973575,
+        "plain": 978.580494,
+        "plain2": 915.8554335,
+        "current": 629.838751,
+        "current2": 629.690563
+      },
+      "checks": {
+        "stock": [
+          1.0237213937418779,
+          0.9826409320716906,
+          1.0625334088356067
+        ],
+        "prior": [
+          0.9227384601181545,
+          0.8803174360242494,
+          1.0279459798350543
+        ],
+        "plain": [
+          1.0533802477619127,
+          0.9541220175772168,
+          1.1279084792697547
+        ],
+        "current": [
+          0.9926936299730924,
+          0.953981373848377,
+          1.058234677722926
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.2578234535043222,
+            1.2214028461843331,
+            1.481855500775668
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9247645323922855,
+            0.8828529484539951,
+            1.0410041155541057
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.3839523261077362,
+            1.314541766431669,
+            1.505927591158386
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7343043512146862,
+            0.6649560548919471,
+            0.8293395551029419
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0598002453036885,
+            1.0045793495935538,
+            1.1398818140556497
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.4980812978363676,
+            1.2071548754333647,
+            1.6182160527477085
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  },
+  "qc24": {
+    "title": "Palomar · inspect levels",
+    "calls": 24,
+    "action": "Inspect",
+    "pixels": 206069760,
+    "job": true,
+    "count": 24,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 212.1880505,
+      "stock2": 210.99293,
+      "prior": 180.860012,
+      "prior2": 181.1011845,
+      "plain": 217.285277,
+      "plain2": 217.200151,
+      "current": 168.664817,
+      "current2": 168.1186775
+    },
+    "cpu": {
+      "stock": 212.1646725,
+      "stock2": 210.975493,
+      "prior": 180.818777,
+      "prior2": 181.0970765,
+      "plain": 217.287295,
+      "plain2": 217.1827545,
+      "current": 168.6359385,
+      "current2": 168.0880455
+    },
+    "rss": {
+      "stock": 103.078125,
+      "stock2": 102.85546875,
+      "prior": 127.046875,
+      "prior2": 127.63671875,
+      "plain": 127.75,
+      "plain2": 127.9453125,
+      "current": 127.88671875,
+      "current2": 127.9375
+    },
+    "checks": {
+      "stock": [
+        1.0065981491361515,
+        0.9999941476134352,
+        1.009252349017471
+      ],
+      "prior": [
+        1.0041583212246703,
+        0.9990280318994493,
+        1.0093279456962165
+      ],
+      "plain": [
+        1.005827734545961,
+        0.9994554254937584,
+        1.0123162449316803
+      ],
+      "current": [
+        1.004627482149881,
+        1.000140065919533,
+        1.0092143641489575
+      ]
+    },
+    "scores": {
+      "stock-prior": {
+        "paired": [
+          1.1693876448380454,
+          1.164808078662943,
+          1.173253465101517
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-plain": {
+        "paired": [
+          0.9749527667302829,
+          0.9699323465382078,
+          0.9774087680543723
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.256791800093176,
+          1.2507674680219703,
+          1.264270848788648
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-plain": {
+        "paired": [
+          0.835488948586522,
+          0.8304393703925093,
+          0.8378622338183463
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.0768219962599692,
+          1.073911362367646,
+          1.080302109258163
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "plain-current": {
+        "paired": [
+          1.2903116999607334,
+          1.2849795846775875,
+          1.29855113634684
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "examples": {
+      "main": "import rastropy\nfrom examples.unsigned_fits import levels\n\noriginal = levels(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = levels(paths)",
+      "prior": "import rastropy\nfrom examples.unsigned_fits import levels\n\nwith rastropy.accelerate_fits():\n    general = levels(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = levels(paths)",
+      "plain": "import rastropy\nfrom examples.unsigned_fits import levels\n\nwith rastropy.accelerate_fits_getdata():\n    default = levels(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = levels(paths)",
+      "all": "import rastropy\nfrom examples.unsigned_fits import levels\n\noriginal = levels(paths)\nwith rastropy.accelerate_fits():\n    general = levels(paths)\nwith rastropy.accelerate_fits_getdata():\n    default = levels(paths)\nwith rastropy.accelerate_fits_getdata(unsigned=True):\n    accelerated = levels(paths)"
+    },
+    "detail": "Read one frame at a time and report its minimum, maximum and mean.",
+    "second": {
+      "times": {
+        "stock": 780.9645515,
+        "stock2": 762.4639605,
+        "prior": 669.177887,
+        "prior2": 667.41901,
+        "plain": 820.6372245,
+        "plain2": 812.822766,
+        "current": 638.933399,
+        "current2": 619.220558
+      },
+      "checks": {
+        "stock": [
+          1.0457584502692625,
+          1.0018856935361926,
+          1.0895473260266344
+        ],
+        "prior": [
+          0.9782513944515677,
+          0.9617058005059181,
+          1.0298052919361877
+        ],
+        "plain": [
+          1.0074005492440334,
+          0.9323849015695572,
+          1.0630734697768116
+        ],
+        "current": [
+          0.9996783256793775,
+          0.9376487346059885,
+          1.0526475202947434
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.246884448936611,
+            1.1410455669173372,
+            1.3135958055160881
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9774617873856113,
+            0.9255606111414371,
+            1.0312705750547866
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.2605800596745411,
+            1.217328808075785,
+            1.3823509605129172
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8331494701367698,
+            0.7477558775767105,
+            0.8700063617507201
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0796537985009946,
+            1.027689317474388,
+            1.171657256729224
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.3203244725403767,
+            1.223382692793738,
+            1.4273083792136498
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        }
+      }
+    }
+  }
+}
+</script>
+<script>
+const $=q=>document.querySelector(q)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button[data-key]")
+const tabs=document.querySelectorAll("button[data-section]")
+const views={
+ "overview": [
+  "jwst",
+  "stack",
+  "qc24"
+ ],
+ "jwst": [
+  "jwst",
+  "jwst_copy",
+  "jwst_headers",
+  "flags",
+  "jwst_five"
+ ],
+ "m13": [
+  "m13",
+  "m13_copy",
+  "m13_headers",
+  "stack"
+ ],
+ "bias": [
+  "vv124",
+  "bias6",
+  "bias6_copy",
+  "mean6"
+ ],
+ "night": [
+  "all24",
+  "all24_copy",
+  "qc24"
+ ]
+}
+const comparisons={
+ "main": [
+  "stock",
+  "current"
+ ],
+ "prior": [
+  "prior",
+  "current"
+ ],
+ "plain": [
+  "plain",
+  "current"
+ ],
+ "all": [
+  "stock",
+  "prior",
+  "plain",
+  "current"
+ ]
+}
+const names={
+ "stock": "Astropy",
+ "prior": "General FITS",
+ "plain": "Default getdata",
+ "current": "Rastropy · unsigned"
+}
+const notes={
+ main:"Same fits.getdata calls. Rastropy locates the images and decodes the unsigned pixels in Rust.",
+ prior:"General FITS keeps Astropy’s HDUs. The unsigned option locates the pixels directly. Both convert in Rust.",
+ plain:"The default Rastropy option sends scaled planes to Astropy. The unsigned option handles them directly.",
+ all:"Each ratio uses Astropy as the baseline. The other three bars show Rastropy options for the same job."
+}
+let active="main",section="overview"
+function add(parent,tag,cls="",text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval([mid,lo,hi]){
+ return mid.toFixed(3)+"× ["+lo.toFixed(6)+", "+hi.toFixed(6)+"]"
+}
+function display(t){
+ return t>=1000?(t/1000).toFixed(3)+" s":t.toFixed(t<10?3:2)+" ms"
+}
+function label(r){
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const value=100*(1-1/r)
+ return (value<=-.05?"−":"")+Math.abs(value).toFixed(1)+"%"
+}
+function difference(m,base,method){
+ const s=m.scores[base+"-"+method]
+ const tag=active==="main"?"Rastropy":names[method]
+ const delta=m.times[base]-m.times[method]
+ if(!s.stable)return tag+" has an unstable repeat."
+ if(s.decision==="Faster"&&delta>0)return tag+" saves "+display(delta)+"."
+ if(s.decision==="Slower"&&delta<0)return tag+" takes "+display(-delta)+" longer."
+ return tag+" shows no clear change."
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.section===section))
+ const list=$("section")
+ list.replaceChildren()
+ const repeat=$("#repeat").checked, saved=$("#saved").checked
+ const second=$("#second").checked
+ $("#about").textContent=(second?"Second machine · Shared CPU. Most repeat checks failed. ":"Hosted run · ")+notes[active]+(saved?" Savings use the paired speedup. Negative values mean more time.":"")
+ const pair=comparisons[active]
+ const rows=pair.flatMap(arm=>{
+   const item={arm,base:pair[0]}
+   return repeat?[item,{arm:arm+"2",check:true}]:[item]
+ })
+ for(const key of views[section]){
+   const m=second?{...groups[key],...groups[key].second}:groups[key]
+   const article=add(list,"article"),head=add(article,"div","head")
+   add(head,"h2","",m.title)
+   add(head,"span","",m.count+" "+m.unit+" · "+(m.pixels/1e6).toFixed(2)+" MP")
+   const max=Math.max(...rows.map(r=>m.times[r.arm]))
+   const summary=[], checks=[]
+   for(const {arm,base,check} of rows){
+     const ref=arm===base
+     const bar=add(article,"div","bar "+arm+(check?" repeat":""))
+     const text=check?"↳ Repeat":names[arm]
+     add(bar,"span","",text)
+     if(check)bar.setAttribute("aria-label","Repeat of "+names[arm.slice(0,-1)])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*m.times[arm]/max
+     add(track,"div",width<1?"fill dot":"fill").style.width=width+"%"
+     add(bar,"span","",display(m.times[arm]))
+     const s=ref||check?null:m.scores[base+"-"+arm]
+     const ci=check?m.checks[arm.slice(0,-1)]:null
+     const value=check?(ci[1]>=.95&&ci[2]<=1.05?"Pass":"Failed"):ref?"Base":s.stable?label(s.paired[0]):"—"
+     const mark=add(bar,"strong",s&&s.stable?"":"muted",value)
+     if(check)continue
+     if(s){
+       mark.setAttribute("aria-label",s.stable?(saved?"Time saved ":"Speed ")+value+" vs. "+names[base]+" · "+s.decision:"Noisy repeat")
+       summary.push(difference(m,base,arm))
+       checks.push(names[base]+" / "+text+" · "+(s.stable?interval(s.paired)+" · "+s.decision:"withheld"))
+     }
+   }
+   add(article,"p","summary",summary.join(" "))
+   const detail=add(article,"details")
+   add(detail,"summary","","Code and 95% intervals")
+   add(detail,"p","",m.detail+" Supply paths in file order. Use fresh output names for file exports.")
+   add(detail,"pre","",m.examples[active])
+   for(const line of checks)add(detail,"p","",line)
+   for(const {arm,check} of rows)if(!check)add(detail,"p","",names[arm]+" / repeat · "+interval(m.checks[arm]))
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const b of tabs)b.addEventListener("click",()=>{section=b.dataset.section;draw()})
+for(const id of ["saved","repeat","second"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

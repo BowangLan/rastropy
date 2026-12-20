@@ -2520,6 +2520,270 @@ with rastropy.accelerate_image_limits():
 </details>
 <details>
 <summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>M13 · read five images · 7,238,400 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:62.16281%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.584 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.714 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.7%">1.61×</strong><small><span data-saved="37.6% to 37.9%">1.60–1.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Both methods return a writable array with its own pixels. Rust locates and decodes the unsigned pixels. General FITS scope 6.628 ms. Default getdata scope 8.143 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p) for p in paths]</code></pre>
+<small>Paired speedup 1.606× · 95% interval [1.602, 1.609] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>M13 · disable mapping · 7,238,400 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:64.08385%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.443 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.770 ms</span>
+</span>
+<span class="gain"><strong data-saved="35.8%">1.56×</strong><small><span data-saved="35.5% to 36.1%">1.55–1.57×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer. Rust locates and decodes the unsigned pixels. General FITS scope 6.656 ms. Default getdata scope 8.040 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, memmap=False) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, memmap=False) for p in paths]</code></pre>
+<small>Paired speedup 1.557× · 95% interval [1.551, 1.566] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>M13 · include headers · 7,238,400 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:64.21461%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.663 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.921 ms</span>
+</span>
+<span class="gain"><strong data-saved="36.0%">1.56×</strong><small><span data-saved="35.7% to 36.1%">1.56–1.56×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Include an editable Header with the original cards. Rust locates and decodes the unsigned pixels. General FITS scope 6.677 ms. Default getdata scope 8.092 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, header=True) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, header=True) for p in paths]</code></pre>
+<small>Paired speedup 1.561× · 95% interval [1.555, 1.565] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>JWST · read 15 DQ arrays · 1,966,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:16.18797%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>22.479 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.639 ms</span>
+</span>
+<span class="gain"><strong data-saved="83.8%">6.17×</strong><small><span data-saved="83.8% to 83.9%">6.16–6.20×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read each uint32 DQ extension. Both methods return a writable array with its own pixels. Rust locates and decodes the unsigned pixels. General FITS scope 19.056 ms. Default getdata scope 24.886 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, ext=3) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, ext=3) for p in paths]</code></pre>
+<small>Paired speedup 6.174× · 95% interval [6.160, 6.199] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>JWST · disable mapping · 1,966,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:15.91154%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>22.103 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.517 ms</span>
+</span>
+<span class="gain"><strong data-saved="84.1%">6.29×</strong><small><span data-saved="84.0% to 84.2%">6.26–6.32×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read each uint32 DQ extension. Disable mapping so the decoder can reuse a private read buffer. Rust locates and decodes the unsigned pixels. General FITS scope 18.306 ms. Default getdata scope 24.628 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, ext=3, memmap=False) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, ext=3, memmap=False) for p in paths]</code></pre>
+<small>Paired speedup 6.293× · 95% interval [6.262, 6.318] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>JWST · include headers · 1,966,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.33972%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.056 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.998 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.7%">5.79×</strong><small><span data-saved="82.6% to 82.8%">5.75–5.81×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read each uint32 DQ extension. Include an editable Header with the original cards. Rust locates and decodes the unsigned pixels. General FITS scope 19.511 ms. Default getdata scope 25.581 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, ext=3, header=True) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, ext=3, header=True) for p in paths]</code></pre>
+<small>Paired speedup 5.791× · 95% interval [5.751, 5.815] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>JWST · read all five planes · 9,830,400 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.92911%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>98.653 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.809 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.1%">11.21×</strong><small><span data-saved="91.0% to 91.1%">11.17–11.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read SCI, ERR, DQ and two variance planes per exposure. Four can stay mapped. Only DQ needs unsigned conversion. Rust locates and decodes the unsigned pixels. General FITS scope 81.705 ms. Default getdata scope 31.296 ms.</p><pre>import rastropy
+from examples.fits_open_images import planes</pre><pre><code>original = planes(paths, (1, 2, 3, 4, 5), separate=True)
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = planes(paths, (1, 2, 3, 4, 5), separate=True)</code></pre>
+<small>Paired speedup 11.208× · 95% interval [11.173, 11.235] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · VV124 · 8,586,240 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:66.71782%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.508 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.675 ms</span>
+</span>
+<span class="gain"><strong data-saved="33.4%">1.50×</strong><small><span data-saved="33.2% to 33.8%">1.50–1.51×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Both methods return a writable array with its own pixels. Rust locates and decodes the unsigned pixels. General FITS scope 4.304 ms. Default getdata scope 6.030 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p) for p in paths]</code></pre>
+<small>Paired speedup 1.502× · 95% interval [1.496, 1.510] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · read six biases · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:71.20565%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>40.496 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>28.836 ms</span>
+</span>
+<span class="gain"><strong data-saved="28.8%">1.40×</strong><small><span data-saved="28.6% to 29.0%">1.40–1.41×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Both methods return a writable array with its own pixels. Rust locates and decodes the unsigned pixels. General FITS scope 32.023 ms. Default getdata scope 41.844 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p) for p in paths]</code></pre>
+<small>Paired speedup 1.404× · 95% interval [1.401, 1.409] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · disable mapping · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:70.89115%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>47.076 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>33.373 ms</span>
+</span>
+<span class="gain"><strong data-saved="29.2%">1.41×</strong><small><span data-saved="29.1% to 29.3%">1.41–1.41×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer. Rust locates and decodes the unsigned pixels. General FITS scope 36.224 ms. Default getdata scope 49.015 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, memmap=False) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, memmap=False) for p in paths]</code></pre>
+<small>Paired speedup 1.412× · 95% interval [1.410, 1.414] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · read 24 frames · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:69.89972%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>161.768 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>113.076 ms</span>
+</span>
+<span class="gain"><strong data-saved="30.1%">1.43×</strong><small><span data-saved="29.9% to 30.3%">1.43–1.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Both methods return a writable array with its own pixels. Rust locates and decodes the unsigned pixels. General FITS scope 125.154 ms. Default getdata scope 165.490 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p) for p in paths]</code></pre>
+<small>Paired speedup 1.430× · 95% interval [1.427, 1.434] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · 24 without mapping · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:70.22490%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>192.955 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>135.502 ms</span>
+</span>
+<span class="gain"><strong data-saved="29.8%">1.42×</strong><small><span data-saved="29.4% to 30.2%">1.42–1.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the uint16 primary pixels. Disable mapping so the decoder can reuse a private read buffer. Rust locates and decodes the unsigned pixels. General FITS scope 147.637 ms. Default getdata scope 195.906 ms.</p><pre>import rastropy
+from astropy.io import fits</pre><pre><code>original = [fits.getdata(p, memmap=False) for p in paths]
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, memmap=False) for p in paths]</code></pre>
+<small>Paired speedup 1.424× · 95% interval [1.416, 1.432] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>fits.getdata(path)</b><small class="scope">accelerate_fits_getdata()</small><small>Horsehead · primary image · 1 file</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -4865,6 +5129,96 @@ with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
     accelerated = sheet(paths, next(outputs), ext=1, contrast=0.4)</code></pre>
 <small>Paired speedup 1.516× · 95% interval [1.515, 1.518] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>M13 · sum and save · 7,238,400 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:87.69132%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.279 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>20.413 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read five aligned M13 frames, sum in float64 and write a new FITS file. Choose two new output paths. Rust locates and decodes the unsigned pixels. General FITS scope 22.402 ms. Default getdata scope 25.168 ms.</p><pre>import rastropy
+from examples.fits_image_reads import add_frames
+outputs = iter([&quot;original.fits&quot;, &quot;accelerated.fits&quot;])</pre><pre><code>original = add_frames(paths, next(outputs))
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = add_frames(paths, next(outputs))</code></pre>
+<small>Speedup withheld because a repeat check failed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>JWST · count bad pixels · 1,966,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:18.02009%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.113 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.165 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.0%">5.54×</strong><small><span data-saved="81.9% to 82.0%">5.52–5.57×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Count DO_NOT_USE pixels in each DQ plane, including flag combinations. Rust locates and decodes the unsigned pixels. General FITS scope 19.664 ms. Default getdata scope 25.590 ms.</p><pre>import rastropy
+from examples.unsigned_fits import quality_counts</pre><pre><code>original = quality_counts(paths)
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = quality_counts(paths)</code></pre>
+<small>Paired speedup 5.544× · 95% interval [5.521, 5.568] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · mean and save · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:85.22409%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>87.380 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>74.469 ms</span>
+</span>
+<span class="gain"><strong data-saved="14.8%">1.17×</strong><small><span data-saved="14.6% to 15.0%">1.17–1.18×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Average six biases in float64 and save the result. No clipping or trimming. Choose two new output paths. Rust locates and decodes the unsigned pixels. General FITS scope 78.639 ms. Default getdata scope 88.788 ms.</p><pre>import rastropy
+from examples.unsigned_fits import mean_bias
+outputs = iter([&quot;original.fits&quot;, &quot;accelerated.fits&quot;])</pre><pre><code>original = mean_bias(paths, next(outputs))
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = mean_bias(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.174× · 95% interval [1.171, 1.177] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata · unsigned</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>Palomar · inspect levels · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:79.48837%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>212.188 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>168.665 ms</span>
+</span>
+<span class="gain"><strong data-saved="20.4%">1.26×</strong><small><span data-saved="20.0% to 20.9%">1.25–1.26×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read one frame at a time and report its minimum, maximum and mean. Rust locates and decodes the unsigned pixels. General FITS scope 180.860 ms. Default getdata scope 217.285 ms.</p><pre>import rastropy
+from examples.unsigned_fits import levels</pre><pre><code>original = levels(paths)
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = levels(paths)</code></pre>
+<small>Paired speedup 1.257× · 95% interval [1.251, 1.264] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

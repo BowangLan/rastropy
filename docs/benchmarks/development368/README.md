@@ -30,6 +30,7 @@ input, scope and amount of work. Select the row closest to your script.
 | `ZScaleInterval` | [Display ranges and previews](../development375/README.md) | Select the same valid sample in Rust, then let Astropy fit it |
 | `fits.open`, `fits.getdata` | [Palomar frames](../development251/REPORT.md) | Convert private integer buffers while Astropy manages files |
 | `fits.getdata` | [Maps, private arrays, cutouts and flags](../development373/README.md) | Locate unscaled images in Rust and let Astropy read the arrays |
+| `fits.getdata` | [Unsigned CCD frames and quality planes](../development376/README.md) | Read physical pixel values, count flags and export a mean bias |
 | `fits.info` | [Summaries of 56 files from six archives](../development372/README.md) | Extract the HDU fields in Rust before Astropy formats the output |
 | `fits.getheader` | [Hubble exposure list and survey column names](../development370/README.md) | Read editable primary and first-extension headers from local files |
 | `fits.getval` | [JWST exposure selection](../development369/README.md) | Read ordinary primary keywords, with optional reuse for fixed files |

@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 470
-    assert page.count('<strong data-saved="') == 470 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 486
+    assert page.count('<strong data-saved="') == 486 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 158),
-        ("files", 73),
+        ("methods", 170),
+        ("files", 77),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,7 +67,24 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 370
+    assert len(examples) == 386
+    assert page.count(f"{REPORTS}/development376/REPORT.md") == 16
+    unsigned = [unescape(e) for e in examples if "accelerate_fits_getdata(unsigned=True)" in e]
+    assert len(unsigned) == 16
+    for expr, count in (
+        ("[fits.getdata(p) for p in paths]", 4),
+        ("[fits.getdata(p, memmap=False)", 3),
+        ("fits.getdata(p, header=True)", 1),
+        ("fits.getdata(p, ext=3)", 1),
+        ("fits.getdata(p, ext=3, memmap=False)", 1),
+        ("fits.getdata(p, ext=3, header=True)", 1),
+        ("quality_counts(paths)", 1),
+        ("add_frames(paths, next(outputs))", 1),
+        ("levels(paths)", 1),
+        ("mean_bias(paths, next(outputs))", 1),
+        ("planes(paths, (1, 2, 3, 4, 5), separate=True)", 1),
+    ):
+        assert sum(e.count(expr) == 2 for e in unsigned) == count
     assert page.count(f"{REPORTS}/development375/REPORT.md") == 18
     cuts = [unescape(e) for e in examples if "ZScaleInterval(" in e]
     sheets = [unescape(e) for e in examples if "sheet(paths, next(outputs)" in e]
@@ -96,7 +113,7 @@ def test_portable_comparisons():
     ):
         assert sum(e.count(expr) == 2 for e in opened) == count
     assert page.count(f"{REPORTS}/development373/REPORT.md") == 15
-    images = [unescape(e) for e in examples if "accelerate_fits_getdata(" in e]
+    images = [unescape(e) for e in examples if "accelerate_fits_getdata()" in e]
     assert len(images) == 15
     for expr, count in (
         ("fits.getdata(path)", 5),
@@ -278,7 +295,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 470
+    assert len(reports) == 486
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

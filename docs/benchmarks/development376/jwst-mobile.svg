@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="706" viewBox="0 0 360 706" role="img" font-family="Arial, sans-serif">
+<title>JWST quality flags · 15 NIRSpec exposures · DQ is extension 3</title>
+<desc>Compare median times within each row. Shorter is faster. The multiplier is the median of paired ratios, with one scale per task. Dots mark very short bars.</desc>
+<style>
+text{fill:#172e4a;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#49617b}.rule{stroke:#d1dfea}.track{fill:#e1eaf3}
+.stock{fill:#385e93}.current{fill:#b11a47}.plain{fill:#087569}.prior{fill:#754795}
+@media(prefers-color-scheme:dark){
+text{fill:#eef5ff}.bg{fill:#151f2d}.sub{fill:#bdcfe5}.rule{stroke:#3a526d}.track{fill:#2b3d53}
+.stock{fill:#a0c6fa}.current{fill:#ff98b1}.plain{fill:#69d8c5}.prior{fill:#d6b3ff}}
+</style>
+<rect class="bg" width="360" height="706" rx="13"/>
+<text x="13" y="29" font-size="19" font-weight="700" class="" text-anchor="start">JWST quality flags</text>
+<text x="13" y="51" font-size="13" font-weight="400" class="sub" text-anchor="start">15 NIRSpec exposures · DQ is extension 3</text>
+<text x="13" y="70" font-size="12" font-weight="400" class="sub" text-anchor="start">Shorter bars are faster within each row.</text>
+<g id="jwst">
+<path class="rule" d="M13 81H347"/>
+<text x="13" y="105" font-size="15" font-weight="700" class="" text-anchor="start">Read quality flags</text>
+<text x="13" y="124" font-size="13" font-weight="400" class="sub" text-anchor="start">1.97 million pixels</text>
+<text x="297" y="105" font-size="18" font-weight="700" class="" text-anchor="middle">6.17×</text>
+<text x="297" y="124" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="150" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="139" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="139" width="158.000000" height="12" rx="2"/>
+<text x="347" y="150" font-size="13" font-weight="400" class="" text-anchor="end">22.48 ms</text>
+<text x="13" y="176" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="165" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="165" width="25.576990" height="12" rx="2"/>
+<text x="347" y="176" font-size="13" font-weight="400" class="" text-anchor="end">3.639 ms</text>
+</g>
+<g id="jwst_copy">
+<path class="rule" d="M13 195H347"/>
+<text x="13" y="219" font-size="15" font-weight="700" class="" text-anchor="start">Mapping off</text>
+<text x="13" y="238" font-size="13" font-weight="400" class="sub" text-anchor="start">1.97 million pixels</text>
+<text x="297" y="219" font-size="18" font-weight="700" class="" text-anchor="middle">6.29×</text>
+<text x="297" y="238" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="264" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="253" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="253" width="158.000000" height="12" rx="2"/>
+<text x="347" y="264" font-size="13" font-weight="400" class="" text-anchor="end">22.10 ms</text>
+<text x="13" y="290" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="279" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="279" width="25.140236" height="12" rx="2"/>
+<text x="347" y="290" font-size="13" font-weight="400" class="" text-anchor="end">3.517 ms</text>
+</g>
+<g id="jwst_headers">
+<path class="rule" d="M13 309H347"/>
+<text x="13" y="333" font-size="15" font-weight="700" class="" text-anchor="start">With headers</text>
+<text x="13" y="352" font-size="13" font-weight="400" class="sub" text-anchor="start">1.97 million pixels</text>
+<text x="297" y="333" font-size="18" font-weight="700" class="" text-anchor="middle">5.79×</text>
+<text x="297" y="352" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="378" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="367" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="367" width="158.000000" height="12" rx="2"/>
+<text x="347" y="378" font-size="13" font-weight="400" class="" text-anchor="end">23.06 ms</text>
+<text x="13" y="404" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="393" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="393" width="27.396765" height="12" rx="2"/>
+<text x="347" y="404" font-size="13" font-weight="400" class="" text-anchor="end">3.998 ms</text>
+</g>
+<g id="flags">
+<path class="rule" d="M13 423H347"/>
+<text x="13" y="447" font-size="15" font-weight="700" class="" text-anchor="start">Count bad pixels</text>
+<text x="13" y="466" font-size="13" font-weight="400" class="sub" text-anchor="start">1.97 million pixels</text>
+<text x="297" y="447" font-size="18" font-weight="700" class="" text-anchor="middle">5.54×</text>
+<text x="297" y="466" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="492" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="481" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="481" width="158.000000" height="12" rx="2"/>
+<text x="347" y="492" font-size="13" font-weight="400" class="" text-anchor="end">23.11 ms</text>
+<text x="13" y="518" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="507" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="507" width="28.471742" height="12" rx="2"/>
+<text x="347" y="518" font-size="13" font-weight="400" class="" text-anchor="end">4.165 ms</text>
+</g>
+<g id="jwst_five">
+<path class="rule" d="M13 537H347"/>
+<text x="13" y="561" font-size="15" font-weight="700" class="" text-anchor="start">All five planes</text>
+<text x="13" y="580" font-size="13" font-weight="400" class="sub" text-anchor="start">60 mapped · 15 DQ</text>
+<text x="297" y="561" font-size="18" font-weight="700" class="" text-anchor="middle">11.21×</text>
+<text x="297" y="580" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="606" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="595" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="595" width="158.000000" height="12" rx="2"/>
+<text x="347" y="606" font-size="13" font-weight="400" class="" text-anchor="end">98.65 ms</text>
+<text x="13" y="632" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="621" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="621" width="14.107993" height="12" rx="2"/>
+<text x="347" y="632" font-size="13" font-weight="400" class="" text-anchor="end">8.809 ms</text>
+</g>
+<path class="rule" d="M13 651H347"/>
+<text x="13" y="672" font-size="12" font-weight="400" class="sub" text-anchor="start">Paired speedup · one time scale per row</text>
+<text x="13" y="692" font-size="12" font-weight="400" class="sub" text-anchor="start">Dot = short bar. Dash = repeat check failed.</text>
+</svg>

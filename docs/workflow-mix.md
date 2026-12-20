@@ -16,6 +16,13 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [unsigned FITS comparison](benchmarks/development376/README.md)
+revisits two cases that earlier `fits.getdata` shortcuts delegated.
+It adds a 24-frame detector sample, checks flag counts and both saved
+products, and reports repeat checks for each method on two machines.
+These are 16 tasks based on one public function. They count as no
+additional projects.
+
 The [ZScale comparison](benchmarks/development375/README.md) follows
 [19 calls in 16 HST and MAST notebooks](benchmarks/development375/forms.json).
 It tests all four observed argument forms, with integer, floating-point

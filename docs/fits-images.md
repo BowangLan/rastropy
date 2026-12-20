@@ -80,12 +80,13 @@ readers. Tables, compressed images and most scaled images take the
 original construction path. For a series of scaled unsigned 16-bit
 frames, try the general `accelerate_fits()` scope separately.
 
-On [15 JWST files](benchmarks/development374/README.md), the fastest
+In the [earlier comparison of 15 JWST files](benchmarks/development374/README.md), the fastest
 approach for the science and error planes was one direct `fits.getdata`
 per plane, 2.59 ms in `accelerate_fits_getdata()`. When the task also
 needed the quality and two variance images, `accelerate_fits_open()`
-was fastest at 16.17 ms. The [five-method report](benchmarks/development374/REPORT.md)
-includes the time for the same calls in unmodified Astropy.
+was fastest among the options tested at 16.17 ms. The
+[five-method report](benchmarks/development374/REPORT.md) predates
+[direct unsigned reads](#reading-unsigned-images).
 
 [Try the Hubble example](scripts.md#read-both-detectors-in-one-open-file)
 or review the [checked limits and outstanding gaps](benchmarks/development374/PROOF.md).
@@ -167,6 +168,12 @@ The option adds ordinary 16-, 32- and 64-bit images up to 1 GiB with
 and ambiguous headers go through Astropy. The same scope handles unscaled
 images as above. [Check the conditions and evidence](benchmarks/development376/PROOF.md)
 or [sum five M13 exposures](scripts.md#sum-unsigned-ccd-images).
+
+On the [15 JWST files](benchmarks/development376/README.md), calling
+`fits.getdata` on each of five planes took 98.65 ms with Astropy,
+31.30 ms with the default scope and 8.81 ms with `unsigned=True`.
+Only the third plane uses the unsigned convention. This experiment
+kept separate calls in every method. It did not time `fits.open`.
 
 ## Printing FITS summaries
 

@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[unsigned CCD and quality images](benchmarks/development376/README.md),
 [ZScale limits and FITS previews](benchmarks/development375/README.md),
 [one FITS open vs. separate image reads](benchmarks/development374/README.md),
 [mapping FITS images, copying pixels and writing cutouts](benchmarks/development373/README.md),
@@ -80,6 +81,7 @@ local import does not bypass the replacement.
 |---|---|---|
 | `fits.open(path)` | [`accelerate_fits_open()`](fits-images.md#opening-an-image-once) | [Identify lazy image HDUs and materialize their headers](benchmarks/development374/README.md) |
 | `ZScaleInterval().get_limits(image)` | [`accelerate_image_limits()`](image-limits.md#zscale-display-limits) | [Select valid samples for Astropy’s contrast fit](benchmarks/development375/README.md) |
+| `fits.getdata(path, ext=3)` | [`accelerate_fits_getdata(unsigned=True)`](fits-images.md#reading-unsigned-images) | [Decode unsigned pixels and check quality flags](benchmarks/development376/README.md) |
 | `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](fits-images.md#reading-image-arrays) | [Locate unscaled image pixels for Astropy to map or copy](benchmarks/development373/README.md) |
 | `fits.info(path)` | [`accelerate_fits_info()`](fits-images.md#printing-fits-summaries) | [Read the counts, dimensions and formats for each HDU](benchmarks/development372/README.md) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](fits-images.md#reading-editable-headers) | Check file layout and return the requested cards for a fresh editable header. [Two Astropy and two Rastropy approaches](benchmarks/development370/README.md) |

@@ -279,11 +279,17 @@ jobs:
         run: |
           study=docs/benchmarks/development376
           export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-          uv run --locked --no-sync ruff check "$study"/*.py
+          uv run --locked --no-sync ruff check "$study"/*.py examples/unsigned_fits.py
           uv run --locked --no-sync python -B "$study/screen.py" --installed
           if [[ "${{ matrix.python }}" == "3.12" ]]; then
             uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
             uv run --locked --no-sync python -B "$study/screen.py"
+            bash -n "$study/measure.sh"
+            uv run --locked --no-sync python -B "$study/verify.py"
+            uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+            uv run --locked --no-sync python -B "$study/analysis.py" --second | cmp - "$study/SECOND.md"
+            uv run --locked --no-sync python -B "$study/charts.py" --check
+            node "$study/check_chart.mjs"
             out=$(mktemp -d)
             for arm in stock scope; do
               uv run --locked --no-sync python -B "$study/upstream.py" "$arm" "$out/$arm.json"

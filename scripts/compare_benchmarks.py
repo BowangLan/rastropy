@@ -49,6 +49,8 @@ from docs.benchmarks.development374 import analysis as open_stats
 from docs.benchmarks.development374 import snippets as open_code
 from docs.benchmarks.development375 import analysis as zscale_stats
 from docs.benchmarks.development375 import snippets as zscale_code
+from docs.benchmarks.development376 import analysis as unsigned_stats
+from docs.benchmarks.development376 import snippets as unsigned_code
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -315,6 +317,39 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def unsigned_rows(groups, method):
+    """Separate pixel decoding from the complete tasks that use those pixels."""
+    for task, row in groups.items():
+        if method == row["job"]:
+            continue
+        title = "fits.getdata · unsigned"
+        detail = f"{row['title']} · {row['pixels']:,} pixels"
+        score = row["scores"]["stock-current"]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_getdata",
+            arguments="unsigned=True",
+            call=unsigned_code.operation(task),
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        note = unsigned_code.description(task)
+        if task in ("mean6", "stack"):
+            note += " Choose two new output paths."
+        extra = (
+            f"<p>{escape(note)} Rust locates and decodes the unsigned pixels. "
+            f"General FITS scope {times['prior']:.3f} ms. Default getdata scope "
+            f"{times['plain']:.3f} ms.</p><pre>{escape(unsigned_code.setup(task))}</pre>"
+        )
+        yield item(title, detail, m, extra, 376, method=True)
 
 
 def zscale_rows(groups, method):
@@ -1895,6 +1930,7 @@ def render():
     image_groups = image_stats.data()
     open_groups = open_stats.data()
     zscale_groups = zscale_stats.data()
+    unsigned_groups = unsigned_stats.data()
     panels = [
         panel(
             "methods",
@@ -1913,6 +1949,7 @@ def render():
                 *summary_rows(summary_groups, True),
                 *fits_open_rows(open_groups, True),
                 *zscale_rows(zscale_groups, True),
+                *unsigned_rows(unsigned_groups, True),
                 *fits_image_rows(image_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
@@ -1941,6 +1978,7 @@ def render():
                 *summary_rows(summary_groups, False),
                 *fits_open_rows(open_groups, False),
                 *zscale_rows(zscale_groups, False),
+                *unsigned_rows(unsigned_groups, False),
                 *fits_image_rows(image_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),

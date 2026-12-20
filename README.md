@@ -93,7 +93,7 @@ block. The links explain which inputs can use Rust.
 | `fits.open(path)` | [`accelerate_fits_open()`](docs/fits-images.md#opening-an-image-once) | [Read image dimensions and offsets](rust/src/fits_getheader/info.rs) for [Astropy’s lazy HDUs](src/rastropy/_fits_open.py). Astropy owns the file and pixels. [Compare both calls](#should-i-open-the-file-once) |
 | `ZScaleInterval().get_limits(image)` | [`accelerate_image_limits()`](docs/image-limits.md#zscale-display-limits) | [Select valid pixels](rust/src/zscale.rs) for [Astropy’s contrast fit](src/rastropy/_zscale.py). [Compare the fit and the full PNG job](#how-fast-is-zscale) |
 | `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py). [Compare both](#how-fast-is-reading-fits-images) |
-| `fits.getdata(path)` on unsigned CCD data | [`accelerate_fits_getdata(unsigned=True)`](docs/fits-images.md#reading-unsigned-images) | [Check the FITS offset](rust/src/fits_getheader/info.rs) and [decode signed storage into unsigned pixels](rust/src/fits_image.rs). [Try five M13 frames](docs/scripts.md#sum-unsigned-ccd-images) |
+| `fits.getdata(path)` on unsigned CCD data | [`accelerate_fits_getdata(unsigned=True)`](docs/fits-images.md#reading-unsigned-images) | [Check the FITS offset](rust/src/fits_getheader/info.rs) and [decode signed storage into unsigned pixels](rust/src/fits_image.rs). [Compare JWST, M13 and Palomar](#how-fast-is-reading-unsigned-fits-data) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
@@ -176,10 +176,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 470 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 486 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 370 examples,
+Expand a row for its timing interval and source report. In 386 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -393,10 +393,11 @@ same two approaches took **8.37 ms** and **2.59 ms**.
   <img src="docs/benchmarks/development374/overview.svg" alt="Same-call speedups for 15 JWST files. With one, two and five planes per file, fits.open improved 2.18×, 2.33× and 2.19×. Separate fits.getdata calls improved 11.45×, 13.58× and 3.07×.">
 </picture>
 
-For **all five images per file**, open once. The accelerated `fits.open`
-took **16.17 ms**, compared with **38.80 ms** for accelerated `getdata`.
-The latter delegates the scaled quality image to Astropy. Memory mapping
-can defer reading the other pixels.
+For **all five images per file** in this run, accelerated `fits.open` took
+**16.17 ms**, compared with **38.80 ms** for the default `getdata` scope.
+The default delegates the scaled quality image to Astropy. See the
+[newer unsigned reader](#how-fast-is-reading-unsigned-fits-data) for a
+separate comparison that handles this plane in Rust.
 
 ```python
 from astropy.io import fits
@@ -427,6 +428,46 @@ The general `accelerate_fits()` scope took **7.16 ms**.
 [Charts for 15 tasks](docs/benchmarks/development374/README.md) ·
 [All five methods and intervals](docs/benchmarks/development374/REPORT.md) ·
 [Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development374/compare.html)
+
+### How fast is reading unsigned FITS data?
+
+Reading the quality flags from 15 JWST exposures took **22.48 ms with
+Astropy** and **3.64 ms with Rastropy**. Reading all five image planes
+from each file with separate `fits.getdata` calls went from **98.65 ms
+to 8.81 ms**. That **11.21×** comparison keeps the same 75 calls in
+both runs. The 60 unscaled planes can stay memory mapped.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development376/overview-mobile.svg">
+  <img src="docs/benchmarks/development376/overview.svg" alt="Same getdata calls using Astropy and Rastropy. JWST quality flags 6.17×, all five planes 11.21×. The M13 sum and export failed the repeat check. Image levels across 24 Palomar files improved 1.26×.">
+</picture>
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+# The DQ extension is HDU 3 in these NIRSpec files.
+original = [fits.getdata(p, ext=3) for p in paths]
+with rt.accelerate_fits_getdata(unsigned=True):
+    accelerated = [fits.getdata(p, ext=3) for p in paths]
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/io/fits/hdu/image.py#L781-L829)
+casts the stored signed words to unsigned and subtracts the offset.
+[Rust](rust/src/fits_image.rs) flips the sign bit and reverses byte
+order in one pass. Both return writable unsigned arrays.
+
+The extra work matters. Counting flagged JWST pixels ran **5.54×** as
+fast. Reading and averaging six Palomar biases and saving the mean
+ran **1.17×** as fast. The hosted run showed 15 gains in 16 tasks.
+The M13 export matched every byte but failed the timing repeat check.
+On a [shared development machine](docs/benchmarks/development376/SECOND.md),
+only the nonmapped M13 read passed the repeat check for both methods.
+
+[Try the same script both ways](docs/scripts.md#sum-unsigned-ccd-images) ·
+[All 16 tasks on two machines](docs/benchmarks/development376/README.md) ·
+[Times and intervals](docs/benchmarks/development376/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development376/compare.html)
 
 ### How fast is reading FITS images?
 
