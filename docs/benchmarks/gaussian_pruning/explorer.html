@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bayesian Blocks · Astropy vs. Rastropy</title>
+<style>
+:root{
+  --paper:#f2f6fb;--panel:#fff;--ink:#152a41;--sub:#50637a;--line:#d9e2ed;
+  --track:#dde7f2;--stock:#2c5f9c;--previous:#526979;--rust:#b12151;
+  --accent:#006c5a;--active:#e3f3f0;--caution:#814812;--warm:#fff1e2;--marker:#4d61a7
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#0e1723;--panel:#152438;--ink:#edf3fc;--sub:#b9cbe1;--line:#354b62;
+    --track:#314358;--stock:#9ec5ff;--previous:#b3c6d3;--rust:#ff99b8;
+    --accent:#86dfc9;--active:#153f3e;--caution:#fed29b;--warm:#483428;--marker:#bccefe
+  }
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--paper);
+ font-variant-numeric:tabular-nums}
+main{max-width:1070px;padding:22px clamp(9px,3vw,30px);margin:auto}
+h1,h2,h3,p,dl,dd{margin:0}
+p,footer,details,.hint,small,dt{font-size:13px;color:var(--sub)}
+h1{font-size:clamp(23px,4vw,34px);letter-spacing:-.8px;line-height:1.13}
+h2{font-size:clamp(18px,2.6vw,22px);letter-spacing:-.4px;line-height:1.14}
+h3{font-size:16px;line-height:1.3}
+.overline{font-size:12px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.lede{font-size:14px;margin-top:7px;max-width:79ch}
+.panel{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(13px,2vw,22px)}
+button,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer;font-size:13px;font-weight:650;padding:8px 10px}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+select{display:block;width:100%;margin-top:5px}
+a{color:var(--stock);text-underline-offset:2px}
+label,summary{font-size:13px;font-weight:600;color:var(--sub)}
+summary{cursor:pointer}
+nav{display:grid;grid-template-columns:1.22fr 1.43fr .95fr minmax(136px,1.14fr);gap:12px;align-items:end}
+#sample,#clock,#stage,#compare{width:100%}
+.stock{color:var(--stock)}.rust{color:var(--rust)}.reverse{color:var(--previous)}
+#ruler{display:grid;grid-template-columns:205px 1fr 100px;align-items:center;gap:15px;
+ margin:17px 0 3px;font-size:12px;font-weight:600;color:var(--sub)}
+#ruler span:last-child{text-align:right}
+#axis{position:relative;height:18px;margin:0 1px}
+#axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.rows{display:grid;gap:5px}
+.compare{display:grid;grid-template-columns:205px 1fr 100px;align-items:center;gap:15px;
+ width:100%;text-align:left;font-weight:500;padding:8px 0;border:1px solid transparent}
+.compare[aria-pressed=true]{background:var(--active);border-color:var(--accent)}
+.compare:hover{border-color:var(--accent)}
+.name{display:grid;gap:1px;padding-left:9px}
+.name strong{font-size:14px;line-height:1.2;letter-spacing:-.25px}
+.name small{font-size:12px;line-height:1.27}
+.ratio{text-align:right;padding-right:9px;font-size:17px;letter-spacing:-.2px;font-weight:750;color:var(--rust)}
+.bar{height:7px;position:relative;background:linear-gradient(to right,transparent 18px,var(--track) 18px calc(100% - 18px),transparent calc(100% - 18px))}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--rust);border-radius:3px}
+.tick{position:absolute;top:-4px;height:15px;border-left:1px solid var(--sub);opacity:.42}
+.point,.band{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;
+ height:12px;width:12px;background:var(--rust);border:1.5px solid var(--panel)}
+.band{height:22px;width:1px;transform:translateY(-50%);background:var(--ink);border:none}
+.band.join{height:2px;border-radius:0}
+.uncertain .ratio{font-size:13px;color:var(--caution)}
+.uncertain .point,.uncertain .bar i{background:var(--caution)}
+.hint{margin-top:11px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{background:var(--active);color:var(--accent);display:inline-flex;align-items:center;padding:6px 10px;font-size:13px;font-weight:700;border-radius:9px}
+.badge.caution{background:var(--warm);color:var(--caution)}
+#info{margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:26px;margin-top:16px}
+.time{display:grid;grid-template-columns:106px 1fr 92px;gap:10px;align-items:center;font-size:14px;font-weight:670;margin:12px 0}
+.time span:last-child{text-align:right}
+.track{height:14px;background:var(--track);border-radius:3px}
+.track i{display:block;height:100%;background:currentColor;border-radius:3px}
+#saving,#stability,#retained,#effect{margin-top:10px}
+.side{background:var(--paper);border-radius:12px;padding:14px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;margin-top:10px}
+dd{font-size:14px;white-space:nowrap;font-weight:680;text-align:right}
+.hair{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+#raw{overflow:auto}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:right;font-size:12px;padding:6px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--sub);font-weight:650}
+#rounds{min-width:640px}
+details p{margin:10px 0}
+footer{padding:0 4px 14px}
+footer a{display:inline-block;margin:5px 13px 0 0}
+@media(max-width:760px){
+ nav{grid-template-columns:1fr 1fr}
+ #ruler,.compare{grid-template-columns:180px 1fr 95px;gap:11px}
+ .two{grid-template-columns:1fr;gap:13px}
+ .name strong{font-size:13px}.ratio{font-size:15px}
+}
+@media(max-width:555px){
+ .compare{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 0 14px}
+ .bar{grid-row:2;grid-column:1/-1;margin:3px 12px 0}
+ #ruler{display:block;margin:14px 0 6px;padding:0 12px}
+ #ruler>span{display:none}
+ .band{height:14px}
+ .time{grid-template-columns:93px 1fr 78px;font-size:13px;gap:6px}
+ h3{font-size:15px}
+}
+@media(max-width:420px){
+ main{padding:13px 8px}
+ nav{grid-template-columns:1fr 1fr;gap:9px}
+ label:nth-child(-n+2){grid-column:1/-1}
+ .panel{padding:12px;margin:10px 0}
+ .side{padding:11px}
+ label,select{font-size:12px}
+ button,select{padding:7px}
+ .name{padding-left:6px}.name small{font-size:11px}
+ .ratio{padding-right:6px}
+ dd{font-size:13px}dt{font-size:12px}
+}
+</style></head>
+<body><main>
+<header>
+<div class="overline">Gaussian Bayesian Blocks</div>
+<h1>Astropy vs. Rastropy</h1>
+<p class="lede">How quickly can we find changes in brightness? All three implementations returned identical boundaries and saved files. Select a light curve to inspect its timing and scientific result.</p>
+</header>
+<noscript>This comparison requires JavaScript. See REPORT.md for the printable tables.</noscript>
+<section class="panel" aria-label="Speed comparison">
+<nav aria-label="Comparison choices">
+<label>Light curves<select id="sample">
+<option value="observed">Kepler observations</option>
+<option value="sim">Simulations</option>
+<option value="all">All ten workloads</option>
+</select></label>
+<label>Compare times<select id="compare">
+<option value="current">Astropy vs. Rastropy</option>
+<option value="change">Earlier Rust vs. Rastropy</option>
+<option value="earlier">Astropy vs. earlier Rust</option>
+</select></label>
+<label>Clock<select id="clock">
+<option value="cpu">CPU time</option><option value="wall">Elapsed time</option>
+</select></label>
+<label>Include<select id="stage">
+<option value="">Full job</option><option value="fit_">Fitting only</option>
+</select></label>
+</nav>
+<div id="ruler"><span>Light curve</span><div id="axis"></div><span>Speedup</span></div>
+<div id="list" class="rows" role="group" aria-label="Select a workload"></div>
+<p class="hint" id="axisNote"></p>
+</section>
+<section class="panel" aria-live="polite">
+<div class="top"><h2 id="selected"></h2><div class="badge" id="badge"></div></div>
+<p id="info"></p>
+<div class="two">
+<div>
+<h3 id="duration"></h3>
+<div id="times"></div>
+<p id="saving"></p>
+<p id="stability"></p>
+</div>
+<div class="side">
+<h3>How much did we have to search?</h3>
+<dl id="scores"></dl>
+<p id="effect"></p>
+</div>
+</div>
+<div class="hair">
+<h3>What did all three methods find?</h3>
+<p id="retained"></p>
+</div>
+<details class="hair" id="method">
+<summary>Repeated measurements, uncertainty and memory</summary>
+<p id="conditions"></p>
+<div id="memory"></div>
+<p>Times below are seconds per complete workload or fitting stage. Rows are paired. Scroll sideways to see all six processes.</p>
+<div id="raw" tabindex="0"><table id="rounds"></table></div>
+<p>Each round contains two runs of each implementation in separate processes. The three methods used the same inputs and one logical CPU. The primary statistic is the median paired ratio. The 95% interval resamples 12 whole rounds with replacement 10,000 times. We withhold speed claims if either implementation's control interval crosses the 0.95–1.05 limits. A gain or loss must exceed 5% and the interval must exclude one. A 100× claim requires the lower bound to reach 100.</p>
+<p>Full jobs include local input or generation, fitting, candidate selection where applicable and writing ECSV. The fit includes the Python call, dispatch and prior. Peak memory spans the full process. Possible last blocks were counted in an independent Python replay. Their cost per score can differ. Each simulated exposure uses independent Gaussian noise. Comparing one long curve to ten short ones also changes the noise scale, sampling and signal.</p>
+</details>
+</section>
+<footer>Kepler observations and controlled simulations. Repeats measure timing variation on a fixed dataset. The two GJ 1243 workloads use different cadences for the same star.<br>
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/gaussian_pruning">Results and controls</a>
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/gaussian_pruning/PROOF.md">Rounding assumptions</a>
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/populations">Data and flare detector</a></footer>
+</main>
+<script type="application/json" id="records">__ROWS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const records=JSON.parse($("records").textContent);
+const pairs={current:["stock","rust"],earlier:["stock","reverse"],change:["reverse","rust"]};
+const names={stock:"Astropy",reverse:"Earlier Rust",rust:"Rastropy"};
+const repeat={stock:"control",reverse:"previous",rust:"repeat"};
+const fmt=(v,n=0)=>v.toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const time=s=>s>=1?fmt(s,2)+" s":s>=.001?fmt(s*1000,2)+" ms":fmt(s*1e6,1)+" µs";
+const note=(a,n=2)=>fmt(a[1],n)+"–"+fmt(a[2],n);
+const colors=["stock","reverse","rust"];
+const choices=()=>Object.keys(records).filter(k=>$("sample").value==="all"||records[k].observed===($("sample").value==="observed"));
+const metric=()=>$("stage").value+$("clock").value;
+const stat=k=>records[k].clocks[metric()][$("compare").value];
+let active="low";
+function make(parent,tag,cls,text){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!==undefined)e.textContent=text;
+ parent.append(e);
+ return e;
+}
+function selected(k){
+ active=k;
+ for(const item of $("list").children)item.setAttribute("aria-pressed",String(k===item.dataset.key));
+ const row=records[k], c=row.clocks[metric()],s=stat(k);
+ const [a,b]=pairs[$("compare").value];
+ const decisive=["Faster","Slower"].includes(s.decision);
+ const total={...c.current.median,...c.earlier.median};
+ const amount=Math.max(...colors.map(x=>total[x]));
+ $("selected").textContent=row.title;
+ $("info").textContent=(row.observed?"Observed":"Simulated")+" · "+row.subtitle+" · "+fmt(row.work.blocks)+" fitted blocks";
+ $("duration").textContent=($("stage").value?"Fitting only":"Complete job")+" · "+($("clock").value==="cpu"?"CPU":"elapsed")+" time";
+ $("badge").textContent=s.decision==="Withheld"?"Ratio withheld":s.decision==="Inconclusive"?"No clear change":fmt(s.ratio[0],2)+"× "+(s.decision==="Faster"?"faster":"relative speed");
+ $("badge").classList.toggle("caution",!decisive);
+ $("times").replaceChildren();
+ for(const arm of colors){
+   const line=make($("times"),"div","time "+arm);
+   make(line,"span","",names[arm]);
+   const track=make(line,"div","track");
+   make(track,"i").style.width=100*total[arm]/amount+"%";
+   make(line,"span","",time(total[arm]));
+ }
+ const change=s.saving[0];
+ const relative=names[b]+" vs. "+names[a];
+ $("saving").textContent=s.decision==="Withheld"
+   ? relative+". Repeats varied too much to make a speed claim."
+   : relative+" · median paired ratio "+fmt(s.ratio[0],3)+"× (95% interval "+note(s.ratio,3)+"). "
+     +(decisive?"Median time "+(change<0?"added":"saved")+" per job was "+time(Math.abs(change))+".":"The prespecified minimum change was 5%.");
+ $("stability").textContent="First run divided by repeat, 95% intervals. "+[a,b].map(key=>names[key]+" "+note(s.checks[key],3)).join(" · ")+".";
+ const w=row.work;
+ $("scores").replaceChildren();
+ for(const [label,v] of [
+   ["Astropy · all starts",w.exhaustive],["Earlier Rust",w.reverse],
+   ["Rastropy · reverse",w.total-w.forward],["Rastropy · forward",w.forward],["Rastropy · total",w.total]
+ ]){
+    make($("scores"),"dt","",label);
+    make($("scores"),"dd","",fmt(v));
+ }
+ $("effect").textContent=w.starts
+   ? (w.curves===1?"The forward search resolved this curve. ":"The forward search resolved "+w.accepted+" of "+w.curves+" curves. ")+"Rastropy evaluated "+fmt(100*w.total/w.exhaustive,3)+"% of the possible last blocks, counting both passes."
+   : "The reverse scan kept few enough starts to finish on its own. Both Rust solvers evaluated the same number of candidate blocks.";
+ const out=row.output;
+ let answer;
+ if(out.score) {
+   const q=out.score;
+   answer=fmt(q.predictions)+" flare candidates. Of "+fmt(q.catalog)+" catalog flares, "+fmt(q.matches)+" overlapped by at least two samples and "+fmt(q.strict)+" passed the stricter test. Shifting the candidates by half the sample gave "+fmt(q.shifted)+" overlaps.";
+ } else if(out.indices){
+   if(out.truth.length===0)answer="One block. The simulated light curve had no injected changes and no fitted changes.";
+   else {
+     const [start,finish]=out.truth;
+     const found=out.indices.slice(1,-1);
+     answer="The injected dip began at index "+fmt(start)+" and ended at "+fmt(finish)+" (exclusive). The returned boundaries were "+found.map(x=>fmt(x)).join(" and ")+". The end was "+fmt(found[1]-finish)+" samples late.";
+   }
+ } else if(out.hits_missed_extra.length) {
+   const [hit,lost,extra]=[0,1,2].map(i=>out.hits_missed_extra.reduce((n,c)=>n+c[i],0));
+   answer=hit+lost?fmt(hit)+" exact boundary matches, "+fmt(lost)+" missed and "+fmt(extra)+" additional boundaries across ten simulations.":"All ten quiet simulations stayed in one block each. No changes were injected.";
+ } else {
+   answer=fmt(out.rows)+" saved intervals with the same edges and file bytes. We have no labeled truth for this segmentation. A block boundary alone does not identify an astrophysical event.";
+ }
+ $("retained").textContent=answer;
+ $("conditions").textContent=row.model+" · one logical CPU · "+row.batch+(row.batch===1?" visit":" visits")+" per process in each round. Peak resident memory includes setup and verification. Repeats are separate processes.";
+ $("memory").replaceChildren();
+ const memory=make($("memory"),"table");
+ let tr=make(memory,"tr");
+ for(const h of ["Peak MiB","First","Repeat"])make(tr,"th","",h);
+ for(const arm of colors){
+   tr=make(memory,"tr",arm);
+   for(const label of [names[arm],fmt(row.peak[arm],1),fmt(row.peak[repeat[arm]],1)])make(tr,"td","",label);
+ }
+ $("rounds").replaceChildren();
+ tr=make($("rounds"),"tr");
+ for(const name of ["Round",...colors.flatMap(k=>[names[k],"Repeat"])])make(tr,"th","",name);
+ for(const [i,r] of row.rounds.entries()){
+   tr=make($("rounds"),"tr");
+   make(tr,"td","",i+1);
+   for(const arm of colors){
+     for(const value of [r[arm],r[repeat[arm]]])make(tr,"td",arm,fmt(value[metric()]/(1e9*row.batch),7));
+   }
+ }
+}
+function draw(){
+ const keys=choices();
+ if(!keys.includes(active))active=keys[0];
+ const [a,b]=pairs[$("compare").value];
+ const lower=Math.min(0,Math.floor(Math.log10(Math.min(...keys.map(k=>stat(k).ratio[1])))));
+ const upper=Math.max(1,Math.ceil(Math.log10(Math.max(...keys.map(k=>stat(k).ratio[2])))));
+ const pos=value=>100*(Math.log10(value)-lower)/(upper-lower);
+ const label=i=>i>=3 ? fmt(10**(i-3))+"k×" : fmt(10**i,Math.max(-i,0))+"×";
+ // Reserve 18 px at each end for the endpoint labels and uncertainty marks.
+ const at=p=>"calc("+p+"% + "+(18-.36*p)+"px)";
+ const length=p=>"calc("+p+"% - "+.36*p+"px)";
+ $("axis").replaceChildren();
+ for(let j=lower;j<=upper;j++)make($("axis"),"span","",label(j)).style.left=at(pos(10**j));
+ $("list").replaceChildren();
+ for(const k of keys){
+   const row=records[k],s=stat(k), [center,lo,hi]=s.ratio;
+   const warn=s.decision!=="Faster";
+   const block=make($("list"),"button","compare"+(warn?" uncertain":""));
+   block.dataset.key=k;
+   block.onclick=()=>selected(k);
+   const name=make(block,"span","name");
+   make(name,"strong","",row.title);
+   make(name,"small","",row.subtitle);
+   const track=make(block,"span","bar");
+   track.setAttribute("aria-hidden","true");
+   for(let j=lower;j<=upper;j++)make(track,"span","tick").style.left=at(pos(10**j));
+   if(s.decision!=="Withheld"){
+     const rail=make(track,"i");
+     rail.style.left=at(Math.min(pos(1),pos(center)));
+     rail.style.width=length(Math.abs(pos(center)-pos(1)));
+     const line=make(track,"span","band join");
+     line.style.left=at(pos(lo)); line.style.width=length(pos(hi)-pos(lo));
+     for(const low of [lo,hi])make(track,"span","band").style.left=at(pos(low));
+     make(track,"span","point").style.left=at(pos(center));
+   }
+   block.title=s.decision==="Withheld"?"Repeat check failed":s.decision+" · 95% interval "+note(s.ratio,3);
+   make(block,"span","ratio",s.decision==="Withheld"?"Withheld":fmt(center,2)+"×");
+ }
+ $("axisNote").textContent=names[a]+" time divided by "+names[b]+" time. Each tick to the right is 10× faster. Dots are paired medians. Lines mark 95% intervals."+(keys.some(k=>stat(k).decision!=="Faster")?" Amber indicates a comparison without a clear gain.":"");
+ selected(active);
+}
+for(const key of ["sample","stage","clock","compare"])$(key).onchange=draw;
+draw();
+</script></body></html>

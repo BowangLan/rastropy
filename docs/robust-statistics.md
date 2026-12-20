@@ -207,5 +207,7 @@ the solver resumes the reverse scan. Both strategies run in Rust.
 The [rounding argument and tests](benchmarks/gaussian_pruning/PROOF.md)
 describe the assumptions, the tie rule and the remaining limitations.
 Worst-case time is still quadratic. The
-[comparison plan](benchmarks/gaussian_pruning/METHOD.md) covers quiet
-curves, a single dip, frequent changes and actual Kepler observations.
+[paired measurements](benchmarks/gaussian_pruning/README.md) compare
+both Rust solvers and Astropy on quiet curves, a single dip, frequent
+changes and actual Kepler observations. A separate Python replay
+includes the cost in candidate scores of starting both passes.

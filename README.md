@@ -91,7 +91,8 @@ to sort by seconds saved and inspect every paired run.
 
 ### Does a faster fit find the same flares?
 
-Searching 434,164 Kepler measurements of **GJ 1243** took
+In the [original study](docs/benchmarks/populations/README.md),
+searching 434,164 Kepler measurements of **GJ 1243** took
 **56.59 s with Astropy and 0.228 s with Rastropy** (247.29×).
 Both wrote the same 5,974 candidate intervals. The two detectors
 in the [flare study](docs/benchmarks/populations/README.md) illustrate
@@ -99,9 +100,10 @@ why agreement with Astropy and recovery of known events are separate
 questions. A simple threshold recovered more catalog entries under
 a loose rule. Bayesian Blocks matched more under the stricter rule.
 
-The signal matters. With the same noise draws, speedups were **10.50×**
+With the earlier Rust solver, speedups were **10.50×**
 for noise alone, **22.66×** for one excursion and **339.06×** for
-frequent changes. [Compare ten workloads](docs/benchmarks/populations/README.md)
+frequent changes. The [new solver](#how-fast-is-bayesian-blocks)
+improves the first two cases. [Compare the original workloads](docs/benchmarks/populations/README.md)
 or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
 to separate fitting time from reading, preparation and output.
 
@@ -195,6 +197,29 @@ For Gaussian measurements, Rust can now handle as few as **two visits**.
 For photon arrivals it still needs at least 32 distinct times.
 [Conditions and fallbacks](docs/robust-statistics.md#flux-measurements-with-uncertainties) ·
 [Kepler script](examples/kepler_blocks.py)
+
+### How fast is Bayesian Blocks?
+
+On **observed Kepler data**, a quarter of Kepler-69 took 264 ms with
+Astropy and 7.30 ms with Rastropy (36.16×). The GJ 1243 flare search
+went from 30.46 s to 138 ms (223.03×). Both implementations returned
+the same 5,974 candidates. Of 6,107 catalog flares, 4,527 overlapped a
+candidate by at least two samples. Those counts depend on the detector.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/gaussian_pruning/cost-mobile.svg">
+  <img src="docs/benchmarks/gaussian_pruning/cost.svg" alt="Complete Gaussian Bayesian Blocks jobs on one CPU. With observed Kepler data, 15.05× to 36.60× for one quarter and 223.03× for a flare search. Simulations ranged from 227.16× for ten quiet short series to 979.13× for one quiet long series.">
+</picture>
+
+The biggest gain came on a **simulation**. For 50,000 observations
+of a constant source with noise, the new solver took 13.52 ms, down
+from 2.04 s with the earlier Rust solver and 13.20 s with Astropy.
+All three kept a single interval. After injecting a dip, all three
+found the start exactly and placed the end eight observations late.
+
+[Compare the two Rust solvers and Astropy](docs/benchmarks/gaussian_pruning/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/gaussian_pruning/compare.html) ·
+[See results for millions of short curves](docs/benchmarks/variability/README.md)
 
 ## Install with uv
 

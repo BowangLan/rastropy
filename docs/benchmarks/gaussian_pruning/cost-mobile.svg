@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 1179" role="img" aria-labelledby="title desc" font-family="Arial,Helvetica,sans-serif">
+<title id="title">Gaussian Bayesian Blocks with Astropy and Rastropy</title>
+<desc id="desc">CPU time including input, processing and ECSV output. Circles show the speed of each Rust implementation relative to Astropy. Each step to the right is a tenfold speed increase. Kepler-69 · low scatter, 4,067 points · quarter 10. 36.16×. GJ 1243 · long cadence, 3,670 points · quarter 10. 15.38×. KIC 9832227 · binary, 4,176 points · quarter 10. 15.05×. KIC 9650712 · active galaxy, 4,084 points · quarter 10. 36.60×. GJ 1243 flare search, 434,164 samples · 123 segments. 223.03×. Noise only, 10 × 5,000 points. 227.16×. One bright interval, 10 × 5,000 points. 233.66×. Frequent changes, 10 × 5,000 points. 325.31×. Noise only, 1 × 50,000 points. 979.13×. One faint interval, 1 × 50,000 points. 971.60×.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#15283f}.sub{fill:#50647c}.stock{fill:#305e98}
+.rust{fill:#af214f}.line{stroke:#d5deea}.earlier{fill:#476474}
+.trail{stroke:#93a7b7;stroke-width:2.5}.ring{fill:none;stroke:#476474;stroke-width:2}
+.new{fill:#b52153;stroke:#f7f9fc;stroke-width:1.2}.axis{stroke:#bbcadc;stroke-dasharray:3 4}
+@media (prefers-color-scheme:dark){
+.bg{fill:#132030}.ink{fill:#f4f8fc}.sub{fill:#b7c6d9}.stock{fill:#94c4ff}
+.rust{fill:#ff96b4}.line{stroke:#304458}.earlier{fill:#adc4ce}
+.trail{stroke:#7c96ab}.ring{stroke:#adc4ce}.new{fill:#ff96b4;stroke:#132030}
+.axis{stroke:#3e5166}}
+</style>
+<rect class="bg" width="394" height="1179" rx="15"/>
+<text x="18" y="35" font-size="23" class="ink" font-weight="700" text-anchor="start">Gaussian Bayesian Blocks</text>
+<text x="18" y="59" font-size="14" class="sub" font-weight="500" text-anchor="start">CPU time for input, fitting and saved output</text>
+<text x="18" y="91" font-size="14" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<circle cx="128.00000" cy="86" r="8" class="ring"></circle>
+<text x="145" y="91" font-size="14" class="earlier" font-weight="700" text-anchor="start">Earlier Rust</text>
+<circle cx="295.00000" cy="86" r="5.2" class="new"></circle>
+<text x="376" y="91" font-size="14" class="rust" font-weight="700" text-anchor="end">Rastropy</text>
+<text x="18" y="117" font-size="14" class="sub" font-weight="500" text-anchor="start">Speed vs. Astropy · each step is 10× faster</text>
+<path d="M18 134H376" class="line"/>
+<text x="18" y="164" font-size="18" class="ink" font-weight="700" text-anchor="start">Kepler observations</text>
+<text x="28.0" y="189" font-size="12" class="sub" font-weight="600" text-anchor="start">1×</text>
+<text x="140.66666666666669" y="189" font-size="12" class="sub" font-weight="600" text-anchor="middle">10×</text>
+<text x="253.33333333333334" y="189" font-size="12" class="sub" font-weight="600" text-anchor="middle">100×</text>
+<text x="366.0" y="189" font-size="12" class="sub" font-weight="600" text-anchor="end">1,000×</text>
+<g id="low">
+<text x="18" y="216" font-size="15" class="ink" font-weight="700" text-anchor="start">Kepler-69 · low scatter</text>
+<text x="18" y="233" font-size="12" class="sub" font-weight="500" text-anchor="start">4,067 points · quarter 10</text>
+<text x="18" y="253" font-size="14" class="stock" font-weight="700" text-anchor="start">263.73 ms</text>
+<text x="145" y="253" font-size="14" class="earlier" font-weight="600" text-anchor="start">8.36 ms</text>
+<text x="376" y="253" font-size="14" class="rust" font-weight="700" text-anchor="end">7.30 ms</text>
+<path d="M28 271H366" class="line"/>
+<path d="M28.0 266v10" class="line"/>
+<path d="M140.66666666666669 266v10" class="line"/>
+<path d="M253.33333333333334 266v10" class="line"/>
+<path d="M366.0 266v10" class="line"/>
+<path d="M196.92401716940006 271H203.5601599063149" class="trail"/>
+<circle cx="196.92402" cy="271" r="8" class="ring"><title>Earlier 31.57×</title></circle>
+<circle cx="203.56016" cy="271" r="5.2" class="new"><title>Current 36.16×</title></circle>
+<text x="376" y="216" font-size="16" class="rust" font-weight="700" text-anchor="end">36.16×</text>
+</g>
+<g id="flare">
+<text x="18" y="301" font-size="15" class="ink" font-weight="700" text-anchor="start">GJ 1243 · long cadence</text>
+<text x="18" y="318" font-size="12" class="sub" font-weight="500" text-anchor="start">3,670 points · quarter 10</text>
+<text x="18" y="338" font-size="14" class="stock" font-weight="700" text-anchor="start">243.57 ms</text>
+<text x="145" y="338" font-size="14" class="earlier" font-weight="600" text-anchor="start">16.03 ms</text>
+<text x="376" y="338" font-size="14" class="rust" font-weight="700" text-anchor="end">15.79 ms</text>
+<path d="M28 356H366" class="line"/>
+<path d="M28.0 351v10" class="line"/>
+<path d="M140.66666666666669 351v10" class="line"/>
+<path d="M253.33333333333334 351v10" class="line"/>
+<path d="M366.0 351v10" class="line"/>
+<path d="M161.08871840416097 356H161.73684128760317" class="trail"/>
+<circle cx="161.08872" cy="356" r="8" class="ring"><title>Earlier 15.18×</title></circle>
+<circle cx="161.73684" cy="356" r="5.2" class="new"><title>Current 15.38×</title></circle>
+<text x="376" y="301" font-size="16" class="rust" font-weight="700" text-anchor="end">15.38×</text>
+</g>
+<g id="binary">
+<text x="18" y="386" font-size="15" class="ink" font-weight="700" text-anchor="start">KIC 9832227 · binary</text>
+<text x="18" y="403" font-size="12" class="sub" font-weight="500" text-anchor="start">4,176 points · quarter 10</text>
+<text x="18" y="423" font-size="14" class="stock" font-weight="700" text-anchor="start">284.09 ms</text>
+<text x="145" y="423" font-size="14" class="earlier" font-weight="600" text-anchor="start">18.80 ms</text>
+<text x="376" y="423" font-size="14" class="rust" font-weight="700" text-anchor="end">18.90 ms</text>
+<path d="M28 441H366" class="line"/>
+<path d="M28.0 436v10" class="line"/>
+<path d="M140.66666666666669 436v10" class="line"/>
+<path d="M253.33333333333334 436v10" class="line"/>
+<path d="M366.0 436v10" class="line"/>
+<path d="M160.97669391803393 441H160.66534586638264" class="trail"/>
+<circle cx="160.97669" cy="441" r="8" class="ring"><title>Earlier 15.14×</title></circle>
+<circle cx="160.66535" cy="441" r="5.2" class="new"><title>Current 15.05×</title></circle>
+<text x="376" y="386" font-size="16" class="rust" font-weight="700" text-anchor="end">15.05×</text>
+</g>
+<g id="agn">
+<text x="18" y="471" font-size="15" class="ink" font-weight="700" text-anchor="start">KIC 9650712 · active galaxy</text>
+<text x="18" y="488" font-size="12" class="sub" font-weight="500" text-anchor="start">4,084 points · quarter 10</text>
+<text x="18" y="508" font-size="14" class="stock" font-weight="700" text-anchor="start">264.88 ms</text>
+<text x="145" y="508" font-size="14" class="earlier" font-weight="600" text-anchor="start">7.34 ms</text>
+<text x="376" y="508" font-size="14" class="rust" font-weight="700" text-anchor="end">7.23 ms</text>
+<path d="M28 526H366" class="line"/>
+<path d="M28.0 521v10" class="line"/>
+<path d="M140.66666666666669 521v10" class="line"/>
+<path d="M253.33333333333334 521v10" class="line"/>
+<path d="M366.0 521v10" class="line"/>
+<path d="M203.47949090262568 526H204.14904295824303" class="trail"/>
+<circle cx="203.47949" cy="526" r="8" class="ring"><title>Earlier 36.10×</title></circle>
+<circle cx="204.14904" cy="526" r="5.2" class="new"><title>Current 36.60×</title></circle>
+<text x="376" y="471" font-size="16" class="rust" font-weight="700" text-anchor="end">36.60×</text>
+</g>
+<g id="gj1243">
+<text x="18" y="556" font-size="15" class="ink" font-weight="700" text-anchor="start">GJ 1243 flare search</text>
+<text x="18" y="573" font-size="12" class="sub" font-weight="500" text-anchor="start">434,164 samples · 123 segments</text>
+<text x="18" y="593" font-size="14" class="stock" font-weight="700" text-anchor="start">30.46 s</text>
+<text x="145" y="593" font-size="14" class="earlier" font-weight="600" text-anchor="start">138.87 ms</text>
+<text x="376" y="593" font-size="14" class="rust" font-weight="700" text-anchor="end">137.58 ms</text>
+<path d="M28 611H366" class="line"/>
+<path d="M28.0 606v10" class="line"/>
+<path d="M140.66666666666669 606v10" class="line"/>
+<path d="M253.33333333333334 606v10" class="line"/>
+<path d="M366.0 606v10" class="line"/>
+<path d="M292.11287455815074 611H292.5823717909338" class="trail"/>
+<circle cx="292.11287" cy="611" r="8" class="ring"><title>Earlier 220.90×</title></circle>
+<circle cx="292.58237" cy="611" r="5.2" class="new"><title>Current 223.03×</title></circle>
+<text x="376" y="556" font-size="16" class="rust" font-weight="700" text-anchor="end">223.03×</text>
+</g>
+<text x="18" y="641" font-size="18" class="ink" font-weight="700" text-anchor="start">Simulations</text>
+<text x="28.0" y="666" font-size="12" class="sub" font-weight="600" text-anchor="start">1×</text>
+<text x="140.66666666666669" y="666" font-size="12" class="sub" font-weight="600" text-anchor="middle">10×</text>
+<text x="253.33333333333334" y="666" font-size="12" class="sub" font-weight="600" text-anchor="middle">100×</text>
+<text x="366.0" y="666" font-size="12" class="sub" font-weight="600" text-anchor="end">1,000×</text>
+<g id="noise">
+<text x="18" y="693" font-size="15" class="ink" font-weight="700" text-anchor="start">Noise only</text>
+<text x="18" y="710" font-size="12" class="sub" font-weight="500" text-anchor="start">10 × 5,000 points</text>
+<text x="18" y="730" font-size="14" class="stock" font-weight="700" text-anchor="start">2.53 s</text>
+<text x="145" y="730" font-size="14" class="earlier" font-weight="600" text-anchor="start">262.72 ms</text>
+<text x="376" y="730" font-size="14" class="rust" font-weight="700" text-anchor="end">11.18 ms</text>
+<path d="M28 748H366" class="line"/>
+<path d="M28.0 743v10" class="line"/>
+<path d="M140.66666666666669 743v10" class="line"/>
+<path d="M253.33333333333334 743v10" class="line"/>
+<path d="M366.0 743v10" class="line"/>
+<path d="M138.9225936619331 748H293.4802944508037" class="trail"/>
+<circle cx="138.92259" cy="748" r="8" class="ring"><title>Earlier 9.65×</title></circle>
+<circle cx="293.48029" cy="748" r="5.2" class="new"><title>Current 227.16×</title></circle>
+<text x="376" y="693" font-size="16" class="rust" font-weight="700" text-anchor="end">227.16×</text>
+</g>
+<g id="excursion">
+<text x="18" y="778" font-size="15" class="ink" font-weight="700" text-anchor="start">One bright interval</text>
+<text x="18" y="795" font-size="12" class="sub" font-weight="500" text-anchor="start">10 × 5,000 points</text>
+<text x="18" y="815" font-size="14" class="stock" font-weight="700" text-anchor="start">2.53 s</text>
+<text x="145" y="815" font-size="14" class="earlier" font-weight="600" text-anchor="start">124.18 ms</text>
+<text x="376" y="815" font-size="14" class="rust" font-weight="700" text-anchor="end">10.89 ms</text>
+<path d="M28 833H366" class="line"/>
+<path d="M28.0 828v10" class="line"/>
+<path d="M140.66666666666669 828v10" class="line"/>
+<path d="M253.33333333333334 828v10" class="line"/>
+<path d="M366.0 828v10" class="line"/>
+<path d="M175.3416608116723 833H294.8600242968195" class="trail"/>
+<circle cx="175.34166" cy="833" r="8" class="ring"><title>Earlier 20.31×</title></circle>
+<circle cx="294.86002" cy="833" r="5.2" class="new"><title>Current 233.66×</title></circle>
+<text x="376" y="778" font-size="16" class="rust" font-weight="700" text-anchor="end">233.66×</text>
+</g>
+<g id="frequent">
+<text x="18" y="863" font-size="15" class="ink" font-weight="700" text-anchor="start">Frequent changes</text>
+<text x="18" y="880" font-size="12" class="sub" font-weight="500" text-anchor="start">10 × 5,000 points</text>
+<text x="18" y="900" font-size="14" class="stock" font-weight="700" text-anchor="start">2.52 s</text>
+<text x="145" y="900" font-size="14" class="earlier" font-weight="600" text-anchor="start">7.83 ms</text>
+<text x="376" y="900" font-size="14" class="rust" font-weight="700" text-anchor="end">7.77 ms</text>
+<path d="M28 918H366" class="line"/>
+<path d="M28.0 913v10" class="line"/>
+<path d="M140.66666666666669 913v10" class="line"/>
+<path d="M253.33333333333334 913v10" class="line"/>
+<path d="M366.0 913v10" class="line"/>
+<path d="M310.5213400600485 918H311.05234846521654" class="trail"/>
+<circle cx="310.52134" cy="918" r="8" class="ring"><title>Earlier 321.80×</title></circle>
+<circle cx="311.05235" cy="918" r="5.2" class="new"><title>Current 325.31×</title></circle>
+<text x="376" y="863" font-size="16" class="rust" font-weight="700" text-anchor="end">325.31×</text>
+</g>
+<g id="quiet50">
+<text x="18" y="948" font-size="15" class="ink" font-weight="700" text-anchor="start">Noise only</text>
+<text x="18" y="965" font-size="12" class="sub" font-weight="500" text-anchor="start">1 × 50,000 points</text>
+<text x="18" y="985" font-size="14" class="stock" font-weight="700" text-anchor="start">13.20 s</text>
+<text x="145" y="985" font-size="14" class="earlier" font-weight="600" text-anchor="start">2.04 s</text>
+<text x="376" y="985" font-size="14" class="rust" font-weight="700" text-anchor="end">13.52 ms</text>
+<path d="M28 1003H366" class="line"/>
+<path d="M28.0 998v10" class="line"/>
+<path d="M140.66666666666669 998v10" class="line"/>
+<path d="M253.33333333333334 998v10" class="line"/>
+<path d="M366.0 998v10" class="line"/>
+<path d="M119.46450652200447 1003H364.96802119581486" class="trail"/>
+<circle cx="119.46451" cy="1003" r="8" class="ring"><title>Earlier 6.48×</title></circle>
+<circle cx="364.96802" cy="1003" r="5.2" class="new"><title>Current 979.13×</title></circle>
+<text x="376" y="948" font-size="16" class="rust" font-weight="700" text-anchor="end">979.13×</text>
+</g>
+<g id="dip50">
+<text x="18" y="1033" font-size="15" class="ink" font-weight="700" text-anchor="start">One faint interval</text>
+<text x="18" y="1050" font-size="12" class="sub" font-weight="500" text-anchor="start">1 × 50,000 points</text>
+<text x="18" y="1070" font-size="14" class="stock" font-weight="700" text-anchor="start">13.14 s</text>
+<text x="145" y="1070" font-size="14" class="earlier" font-weight="600" text-anchor="start">1.02 s</text>
+<text x="376" y="1070" font-size="14" class="rust" font-weight="700" text-anchor="end">13.64 ms</text>
+<path d="M28 1088H366" class="line"/>
+<path d="M28.0 1083v10" class="line"/>
+<path d="M140.66666666666669 1083v10" class="line"/>
+<path d="M253.33333333333334 1083v10" class="line"/>
+<path d="M366.0 1083v10" class="line"/>
+<path d="M153.24363782088972 1088H364.5905033466061" class="trail"/>
+<circle cx="153.24364" cy="1088" r="8" class="ring"><title>Earlier 12.93×</title></circle>
+<circle cx="364.59050" cy="1088" r="5.2" class="new"><title>Current 971.60×</title></circle>
+<text x="376" y="1033" font-size="16" class="rust" font-weight="700" text-anchor="end">971.60×</text>
+</g>
+<path d="M18 1107H376" class="line"/>
+<text x="18" y="1134" font-size="14" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<text x="145" y="1134" font-size="14" class="earlier" font-weight="700" text-anchor="start">Earlier Rust</text>
+<text x="376" y="1134" font-size="14" class="rust" font-weight="700" text-anchor="end">Rastropy</text>
+<text x="18" y="1159" font-size="13" class="sub" font-weight="500" text-anchor="start">Times are medians. Dots use paired ratios.</text>
+</svg>

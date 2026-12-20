@@ -56,10 +56,16 @@ eclipsing binary, a galaxy, photon arrivals, infrared visits and
 controlled signals. Both solvers wrote identical outputs. Among the
 Gaussian simulations, work ranged from 1.06% to 100% of candidate
 intervals. Changing the detector altered the flare list. Changing
-the solver preserved it. The [new Gaussian comparison](benchmarks/gaussian_pruning/METHOD.md)
-tests whether tracking possible block means can also speed up quiet
-series. It holds Astropy and the previous Rust solver as separate
-controls and compares every output.
+the solver preserved it.
+
+The [new Gaussian comparison](benchmarks/gaussian_pruning/README.md)
+tracks which block means can still win. On 50,000 simulated quiet
+samples, it reduced the previous Rust time from 2.04 s to 13.52 ms.
+On the observed lower-scatter quarter of Kepler-69, the gain over
+the previous Rust version was 1.14× for the whole job. All three
+implementations still placed the end of a simulated dip eight
+samples late. Compare the recovery of weak changes across more
+cadences and noise models before applying a detection threshold.
 
 [Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 partitions measurements or event times into intervals. The number of
