@@ -5,7 +5,7 @@
 Keep your Astropy imports. Wrap a call in a Rastropy `with` block to
 run supported operations in Rust. Other inputs go to the installed Astropy.
 
-[Install with uv](#install-with-uv) · [Run a script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes) · [Compare ten projects](#how-fast-are-the-ten-projects)
+[Install with uv](#install-with-uv) · [Time your script](docs/script-benchmark.md) · [Run a script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes) · [Compare ten projects](#how-fast-are-the-ten-projects)
 
 ## Astropy vs. Rastropy
 
@@ -46,6 +46,19 @@ Astropy builds the HDU and writes the file in both runs.
 [Run the same script](docs/scripts.md#build-images-from-a-table-header) ·
 [Compare three catalogs](docs/benchmarks/development357/README.md) ·
 [Inspect the timing intervals](docs/benchmarks/development357/REPORT.md)
+
+**Time your own script.** The [script benchmark](docs/script-benchmark.md)
+produces a chart and checks output bytes in fresh Python processes. Use a
+repeatable script, absolute input paths and relative output names. This
+example uses the [DR12Q superset](docs/script-benchmark.md#try-it-with-the-sdss-catalog).
+
+```sh
+uv run --locked --python 3.12 python -m rastropy.benchmark \
+  --scope fits-header-copies --scope fits-header-edits --out benchmark-results/my-maps \
+  examples/sdss_redshift_maps.py "$PWD/Superset_DR12Q.fits" maps
+```
+
+Open `benchmark-results/my-maps/compare.html` to see the timings.
 
 **How often is it 100× faster?** [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.

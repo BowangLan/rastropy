@@ -7,7 +7,7 @@ import json
 import os
 import sys
 import textwrap
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from importlib.machinery import SourceFileLoader
 from types import ModuleType
 
@@ -46,7 +46,8 @@ SCOPES.update(
 def _arguments(argv):
     parser = argparse.ArgumentParser(
         prog="python -m rastropy",
-        usage="%(prog)s --scope NAME [--scope NAME ...] [--audit] script [args ...]",
+        usage="%(prog)s --scope NAME [--scope NAME ...] [--audit | --audit-file FILE] "
+        "script [args ...]",
         description=__doc__,
         allow_abbrev=False,
         epilog="Scopes available\n" + textwrap.fill(", ".join(sorted(SCOPES))),
@@ -59,12 +60,21 @@ def _arguments(argv):
         metavar="NAME",
         help="enter this scope before running the file (repeat for multiple scopes)",
     )
-    parser.add_argument(
+    audit = parser.add_mutually_exclusive_group()
+    audit.add_argument(
         "--audit", action="store_true", help="write recorded dispatch counts as JSON to stderr"
+    )
+    audit.add_argument(
+        "--audit-file", metavar="FILE", help="write the audit to a new file, preserving stderr"
     )
     # Two positional arguments would consume a literal -- after the filename.
     parser.add_argument("script", nargs=argparse.REMAINDER, help="Python file and its arguments")
     opts = parser.parse_args(argv)
+    _validate_script(parser, opts)
+    return opts
+
+
+def _validate_script(parser, opts):
     seen = set()
     for name in opts.scope:
         if name not in SCOPES:
@@ -79,7 +89,6 @@ def _arguments(argv):
         parser.error("missing Python file")
     if not os.path.isfile(opts.script[0]):
         parser.error(f"expected a regular file at {opts.script[0]!r}")
-    return opts
 
 
 def _script(argv):
@@ -101,18 +110,28 @@ def _script(argv):
 
 def main():
     opts = _arguments(sys.argv[1:])
+    # Reserve the file before the script can have side effects or change directories.
+    stream = (
+        open(opts.audit_file, "x", encoding="utf-8")
+        if opts.audit_file is not None
+        else nullcontext(sys.stderr)
+    )
+    with stream as audit:
+        _run(opts, audit)
+
+
+def _run(opts, audit):
     # Match Python's script search path before scopes inspect available packages.
     # The covariance guard must see any local ray module and a stable import path.
     if not sys.flags.safe_path:
         sys.path[0] = os.path.dirname(os.path.realpath(opts.script[0]))
-    stderr = sys.stderr
     counts = None
     try:
         with ExitStack() as stack:
             for name in opts.scope:
                 factory, options = SCOPES[name]
                 stack.enter_context(getattr(rastropy, factory)(**options))
-            if opts.audit:
+            if opts.audit or opts.audit_file is not None:
                 counts = stack.enter_context(rastropy.capture_dispatch())
             _script(opts.script)
     finally:
@@ -121,7 +140,7 @@ def main():
                 dict(operation=op, backend=backend, reason=reason, calls=count)
                 for (op, backend, reason), count in sorted(counts.items())
             ]
-            print(json.dumps({"rastropy_dispatch": calls}), file=stderr)
+            print(json.dumps({"rastropy_dispatch": calls}), file=audit)
 
 
 if __name__ == "__main__":

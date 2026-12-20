@@ -381,3 +381,27 @@ def test_reproject_bounded_cli(tmp_path):
                 "bounded roundtrip": 1,
                 "repeated mapping": 1,
             }
+
+
+def test_audit_file_preserves_stderr_and_reserves_destination(tmp_path):
+    script = tmp_path / "science.py"
+    script.write_text(
+        "from pathlib import Path\n"
+        "import os, sys\n"
+        "Path('ran').touch()\n"
+        "print('observer message', file=sys.stderr)\n"
+        "os.chdir('..')\n"
+        "raise SystemExit(12)\n"
+    )
+    command = (*CLI, "--scope", "tables", "--audit-file", "calls.json", "science.py")
+    result = python(tmp_path, *command)
+    assert result.returncode == 12 and result.stderr == b"observer message\n"
+    file = tmp_path / "calls.json"
+    assert json.loads(file.read_text()) == {"rastropy_dispatch": []}
+    (tmp_path / "ran").unlink()
+    result = python(tmp_path, *command)
+    assert result.returncode != 0 and b"FileExistsError" in result.stderr
+    assert not (tmp_path / "ran").exists()
+    assert json.loads(file.read_text()) == {"rastropy_dispatch": []}
+    result = python(tmp_path, *CLI, "--audit", *command[2:])
+    assert result.returncode == 2 and b"not allowed" in result.stderr

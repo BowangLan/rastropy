@@ -1,0 +1,43 @@
+name: Compare SDSS scripts from launch to exit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sdss-scripts.yml']
+permissions:
+  contents: read
+jobs:
+  script:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [super, large, medium, maps]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the same Python file in three fresh interpreters per round
+        run: bash docs/benchmarks/development358/measure.sh "${{ matrix.tier }}" "$RUNNER_TEMP/sdss-scripts"
+      - name: Record SHA-256 and compressed measurement bytes
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/sdss-scripts/results/report.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("SDSSCLI_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("SDSSCLI_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdss-scripts-${{ matrix.tier }}
+          path: ${{ runner.temp }}/sdss-scripts/results/

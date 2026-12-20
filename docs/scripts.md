@@ -1,5 +1,10 @@
 # Run existing Astropy scripts
 
+[Benchmark an unchanged script](script-benchmark.md) to compare fresh Python
+processes and verify their output files. For a single launch use
+`--audit-file calls.json` to write the dispatch counts to a new file while
+preserving stderr. Use either that option or `--audit`.
+
 The launcher opens one or more selected Rastropy scopes around the top
 level of a Python source file. The file can use ordinary Astropy imports.
 After [installing with uv](../README.md#install-with-uv) in the project
