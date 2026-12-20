@@ -304,6 +304,34 @@ On the qualified build the audit shows a geodetic conversion and a
 Rust copy for the binary table. The earlier invocation enables only the
 geodetic scope.
 
+## Advance Gaia positions to a new epoch
+
+Use the [Gaia example](../examples/gaia_motion.py) for the no-distance
+propagation of ICRS directions. It requires a `GAIA` binary table,
+`TIMESYS=TCB`, `RADESYS=ICRS`, a Julian year in `REFEPOCH`, an unscaled
+signed 64-bit `SOURCE_ID` and binary64 `RA` and `DEC` in degrees plus
+`PMRA` and `PMDEC` in mas/yr. The input RA rate includes cos(dec).
+The output preserves IDs and order, with positions at the requested epoch.
+
+The following compares a public 131,072-source subset. It downloads
+the required byte ranges from the first tile only. Catching ERFA
+warnings about missing distances is up to your application.
+
+```bash
+out=$(mktemp -d)
+study=docs/benchmarks/development365
+PYTHONPATH="$PWD" uv run --locked --extra parquet python -B "$study/stage.py" "$out/cache" "$out/data" medium
+uv run --locked python examples/gaia_motion.py "$out/data/medium.fits" -o "$out/orig.fits"
+uv run --locked python -m rastropy --scope space-motion --audit examples/gaia_motion.py "$out/data/medium.fits" -o "$out/fast.fits"
+cmp "$out/orig.fits" "$out/fast.fits"
+```
+
+See the [scope and version limits](coordinates.md#stellar-proper-motion).
+The [paired benchmark](benchmarks/development365/METHOD.md) uses the
+Lightkurve 2.6.0 helper for the FITS job. That separate environment is
+required only for the `--lightkurve` option.
+
+
 ## Collecting ZTF coordinates
 
 For two lists of numbers, use `--scope angle-lists`. The
