@@ -162,6 +162,18 @@ for sorted widths uses the positive part of the residual before looking
 up the first feasible duration. It restarts with the two-cursor scan
 if it visits more than twice the product of prefix count and duration
 count. The scalar path computes each surviving score and handles tails.
+
+For dense likelihood searches with unit weights and at least four
+durations, a [second filter](benchmarks/bls_screen/PROOF.md) can skip
+windows that cannot tie or beat the current best fit. It uses binary32
+for a conservative bound on centered prefix differences. Periods,
+observation times, bin membership, candidate scoring and tie breaking
+retain the original precision and order. This path requires AVX2 and
+FMA on Linux x86-64, at most 8,192 samples and dense bins each, and
+a maximum absolute prepared flux in [10⁻⁸, 10⁸]. Other inputs keep
+the previous search paths. The filter is newer than the December
+preview built from `282d7c7`.
+
 See the [Kepler and ZTF comparison protocol](benchmarks/development283/METHOD.md),
 the [folding, traversal and sign arguments](benchmarks/development283/PROOF.md),
 the [observed effect of rounding on transit times](benchmarks/development283/PARITY.md),

@@ -1,0 +1,51 @@
+name: Compare full BLS searches in Astropy, preview Rust and the dense window filter
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bls-screen.yml'
+      - 'docs/benchmarks/bls_screen/measure.sh'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --no-self-update
+      - run: echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
+      - name: Run six comparisons per binary and match the original 66 grids
+        run: bash docs/benchmarks/bls_screen/measure.sh "$RUNNER_TEMP/survey" "${{ matrix.shard }}"
+      - name: Record SHA-256 and compressed measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/survey/records" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for path in sorted(Path(sys.argv[1]).glob("*.json")):
+              label = "DENSE_" + path.stem.upper()
+              data = path.read_bytes()
+              print(label + "_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print(label + "_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: bls-screen-results-${{ matrix.shard }}
+          path: ${{ runner.temp }}/survey/records/

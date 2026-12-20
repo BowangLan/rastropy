@@ -6,6 +6,8 @@ use pyo3::types::PyTuple;
 
 #[cfg(target_arch = "x86_64")]
 mod short;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod unit;
 
 #[derive(Default)]
 struct Peak {
@@ -609,6 +611,20 @@ fn search<const LIKELIHOOD: bool>(
             + t.len() * std::mem::size_of::<u64>()
             + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
     }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    let screen = if LIKELIHOOD
+        && simd
+        && is_x86_feature_detected!("avx2")
+        && is_x86_feature_detected!("fma")
+    {
+        unit::Plan::new(y, ivar, size, durations.len())
+    } else {
+        None
+    };
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    if let Some(plan) = screen {
+        scratch += plan.bytes();
+    }
     let weighted: Vec<_> = y
         .iter()
         .zip(ivar)
@@ -640,6 +656,8 @@ fn search<const LIKELIHOOD: bool>(
             total_flux,
             total_weight,
         };
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        let mut unit = screen.map(unit::Plan::allocate);
         let mut events = if any_sparse {
             Sparse::new(t.len(), oversample, map_size)
         } else {
@@ -726,6 +744,12 @@ fn search<const LIKELIHOOD: bool>(
                     sum.weight += bin.weight;
                     *bin = sum;
                 }
+                #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                if let Some(filter) = &mut unit {
+                    // SAFETY: an admitted plan requires AVX2 and FMA. The
+                    // scratch arrays accommodate every dense trial.
+                    unsafe { filter.fill(&grid, count) };
+                }
                 'widths: for &width in &widths {
                     if width == 0 || width >= count {
                         return None;
@@ -738,6 +762,13 @@ fn search<const LIKELIHOOD: bool>(
                                 break 'widths;
                             }
                         }
+                        continue;
+                    }
+                    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                    if let Some(filter) = &unit {
+                        // SAFETY: admission guarantees AVX2, FMA and unit
+                        // weights. This dense trial was just filled.
+                        unsafe { filter.scan(&grid, count, width, &mut peak) };
                         continue;
                     }
                     #[cfg(target_arch = "x86_64")]
