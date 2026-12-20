@@ -54,6 +54,7 @@ cmp original.csv fast.csv
 uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0 hypothesis==6.170.29 psutil
 "$bin/python" -IB -m pytest --rootdir="$root" -q --tb=short --portable \
   "$root"/tests/test_{event_blocks,measure_blocks,sparse_measures,timeseries_diagnostics}.py \
+  "$root"/tests/test_gaussian_pruning.py \
   "$root"/tests/test_{transit_search,short_transit_windows,transit_sparse,transit_finite}.py \
   "$root"/tests/test_{transit_objectives,profile_script,benchmark_script,native_buffers}.py
 cd "$out/wheels"

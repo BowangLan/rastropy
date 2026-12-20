@@ -196,6 +196,16 @@ measures fitting, detection and false alarms with 8–22 visits. The
 [stellar comparison](benchmarks/populations/README.md) includes
 the cost of reading and preparing actual photometry and photon arrivals.
 
-The [argument and limits](benchmarks/development293/PROOF.md) explain
-when a candidate start can be discarded, how rounding is bounded and
-which aspects of equivalence remain conditional.
+On a long quiet curve, [the original reverse scan](benchmarks/development293/PROOF.md)
+can keep every candidate interval. For 1,024 or more samples,
+Rastropy can try a second strategy if the reverse scan still has
+384 possible starts in the first half of the curve. It bounds the
+means that could make each start optimal. The forward sums can round
+differently from Astropy. If a choice on the final path is uncertain,
+the solver resumes the reverse scan. Both strategies run in Rust.
+
+The [rounding argument and tests](benchmarks/gaussian_pruning/PROOF.md)
+describe the assumptions, the tie rule and the remaining limitations.
+Worst-case time is still quadratic. The
+[comparison plan](benchmarks/gaussian_pruning/METHOD.md) covers quiet
+curves, a single dip, frequent changes and actual Kepler observations.

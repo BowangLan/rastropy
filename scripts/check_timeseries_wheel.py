@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 
 import numpy as np
+from astropy.stats import bayesian_blocks as reference_blocks
 from astropy.timeseries import BoxLeastSquares
 
 import rastropy
+from rastropy.stats import bayesian_blocks as accelerated_blocks
 
 CSV_SHA256 = "bb853c2ed13e8c9339792169587155ec4d94691a09205668322fc47988a6a6ff"
 
@@ -22,6 +24,32 @@ def check_blocks():
         if hashlib.sha256(Path(name).read_bytes()).hexdigest() != CSV_SHA256:
             raise ValueError(f"unexpected boundaries in {name}")
     print("84 light curves, 3,346 identical boundaries, two expected delegations")
+
+
+def check_long_curves():
+    """Exercise the Gaussian solver on both sides of a change in brightness."""
+
+    def describe(a):
+        return type(a), a.dtype, a.shape, a.strides, a.flags.num, a.tobytes()
+
+    rng = np.random.default_rng(3872026)
+    t = np.cumsum(rng.geometric(0.9, 4096), dtype=float) / 1440
+    sigma = rng.uniform(0.65, 1.55, len(t))
+    noise = rng.normal(size=len(t)) * sigma
+    for depth in (0.0, 0.9):
+        x = noise.copy()
+        x[1900:2080] -= depth
+        before = [describe(a) for a in (t, x, sigma)]
+        expected = reference_blocks(t, x, sigma, fitness="measures", p0=0.05)
+        with rastropy.capture_dispatch() as calls:
+            actual = accelerated_blocks(t, x, sigma, fitness="measures", p0=0.05)
+        if calls != {("stats.bayesian_blocks", "rust", "measures"): 1}:
+            raise ValueError("unexpected Gaussian dispatch")
+        if [describe(a) for a in (t, x, sigma)] != before:
+            raise ValueError("Gaussian inputs changed")
+        if describe(actual) != describe(expected):
+            raise ValueError("different Gaussian boundaries")
+    print("Two 4,096-point light curves, identical Gaussian boundaries")
 
 
 def check_search(time, *, degenerate):
@@ -64,5 +92,6 @@ def check_search(time, *, degenerate):
 
 if __name__ == "__main__":
     check_blocks()
+    check_long_curves()
     check_search(np.random.default_rng(105).uniform(0, 95, 95), degenerate=False)
     check_search(np.arange(95.0), degenerate=True)

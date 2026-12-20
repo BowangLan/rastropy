@@ -1,7 +1,8 @@
-//! Gaussian point-measure Bayesian Blocks, with conservative PELT pruning.
-//! Keep a contiguous suffix so its reverse sums are identical to NumPy's.
-//! The rounding budget and the discard inequality are derived in
-//! docs/benchmarks/development293/PROOF.md.
+//! Gaussian point-measure Bayesian Blocks. The reverse scan preserves
+//! NumPy's summation order (docs/benchmarks/development293/PROOF.md).
+//! If it still scans long suffixes, try a certified forward solution.
+
+mod functional;
 
 use numpy::{IntoPyArray, PyArray1, PyArrayMethods, PyReadonlyArray1, PyUntypedArrayMethods};
 use pyo3::{exceptions::PyValueError, prelude::*};
@@ -14,13 +15,23 @@ fn budget(a: &[f64], b: &[f64], prior: f64) -> f64 {
     128.0 * f64::EPSILON * n * (1.0 + n * prior + energy)
 }
 
-fn solve(a: &[f64], b: &[f64], prior: f64, guard: f64) -> Vec<usize> {
+fn solve<const ADAPT: bool>(a: &[f64], b: &[f64], prior: f64, guard: f64) -> Vec<usize> {
     let n = a.len();
     let mut best = vec![0.0; n + 1];
     let mut last = vec![0; n + 1];
     let mut scores = vec![0.0; n];
     let mut first = 0;
+    let mut try_forward = ADAPT && n >= 1024 && prior > 0.0;
     for end in 1..=n {
+        // A short active suffix is already cheap. Try the more expensive
+        // per-start bounds at most once, with at least half the fit left.
+        if try_forward && end - first >= 384 && end <= n / 2 {
+            try_forward = false;
+            if let Some(proposal) = functional::solve(a, b, prior) {
+                return proposal.last;
+            }
+            // No state was shared with the attempt. Continue at this end.
+        }
         let (mut weight, mut flux) = (0.0, 0.0);
         let mut winner = f64::NEG_INFINITY;
         let mut index = 0;
@@ -125,7 +136,7 @@ pub fn bayesian_visits<'py>(
             a.push(1.0 / variance);
             b.push(*value / variance);
         }
-        let last = solve(&a, &b, prior, budget(&a, &b, prior));
+        let last = solve::<false>(&a, &b, prior, budget(&a, &b, prior));
         backtrack(&last)
             .into_iter()
             .map(|index| match index as usize {
@@ -158,7 +169,7 @@ pub fn bayesian_measures<'py>(
     {
         return Err(PyValueError::new_err("invalid point-measure inputs"));
     }
-    let edges = py.detach(move || backtrack(&solve(&a, &b, prior, budget(&a, &b, prior))));
+    let edges = py.detach(move || backtrack(&solve::<true>(&a, &b, prior, budget(&a, &b, prior))));
     Ok(edges.into_pyarray(py))
 }
 
@@ -184,8 +195,8 @@ mod tests {
                 })
                 .collect();
             let prior = 10.0 * next();
-            let fast = solve(&a, &b, prior, budget(&a, &b, prior));
-            assert_eq!(fast, solve(&a, &b, prior, f64::INFINITY));
+            let fast = solve::<false>(&a, &b, prior, budget(&a, &b, prior));
+            assert_eq!(fast, solve::<false>(&a, &b, prior, f64::INFINITY));
         }
     }
 
@@ -193,7 +204,7 @@ mod tests {
     fn ties_and_full_change_buffer() {
         let a = [1.0; 8];
         let b = [0.0; 8];
-        assert_eq!(solve(&a, &b, 0.0, 0.0), vec![0; 9]);
+        assert_eq!(solve::<false>(&a, &b, 0.0, 0.0), vec![0; 9]);
         assert_eq!(backtrack(&[0, 0, 1, 2, 3]), vec![0, 2, 3, 4]);
         assert_eq!(backtrack(&[0, 0, 1, 1, 3]), vec![0, 1, 3, 4]);
     }
