@@ -84,6 +84,12 @@ prepares the inputs and builds the result in both cases.
 same observations. [Run the full example](examples/keller_population.py)
 or [see the code for 11 common calls](#common-astropy-calls).
 
+**Planning a long search?** [Count the trial periods first](docs/benchmarks/eclipse_budget/README.md).
+On a separate sample of 64 Gaia candidates, the initial cuts leave
+7 stars and 81.7 million periods. Searching all 64 requires 790.8
+million. The example reads ZTF photometry and writes a CSV with
+the fitted period and the exposure IDs in the winning window.
+
 <details>
 <summary><strong>Other light curves</strong> · Kepler, short ZTF grids, simulations and a single eclipse</summary>
 
