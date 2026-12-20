@@ -73,6 +73,11 @@ The one-, two- and four-hour comparisons replay the measured costs
 in one prespecified shuffled order. Another ordering could reach
 different stars.
 
+**Which observations changed at lower precision?** The
+[rounded-frequency experiment](../bls_precision/README.md) repeated
+these trial positions with frequencies stored in 32 bits. The same
+five periods matched and six stars changed eclipse membership.
+
 ## Where did the other periods go?
 
 A match requires the **first** highest peak across both bands to be

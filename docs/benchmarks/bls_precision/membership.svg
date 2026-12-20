@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 980 393" width="980" height="393" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which observations fall inside the eclipse?</title>
+<desc id="summary">After rounding trial frequencies to 32 bits, 6 of 33 selected masks changed. 0 of 15 in-range periods switched match status.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="980" height="393" rx="15" class="bg"/>
+<text x="30" y="36" class="muted" font-size="15" font-weight="700" text-anchor="start">ZTF   /   33 KNOWN SYSTEMS</text>
+<text x="30" y="78" class="ink" font-size="30" font-weight="750" text-anchor="start">Which observations fall inside the eclipse?</text>
+<text x="30" y="110" class="ink" font-size="18" font-weight="450" text-anchor="start">Round trial frequencies from 64 bits to 32. Fit both grids in 64 bits on the same data.</text>
+<text x="402" y="159" class="muted" font-size="15" font-weight="650" text-anchor="middle">Table 1</text>
+<text x="642.5" y="159" class="muted" font-size="15" font-weight="650" text-anchor="middle">Table A3</text>
+<text x="787" y="159" class="muted" font-size="15" font-weight="650" text-anchor="middle">Table A4</text>
+<text x="30" y="198" class="ink" font-size="17" font-weight="650" text-anchor="start">Winning trial changed</text>
+<text x="950" y="198" class="change" font-size="18" font-weight="720" text-anchor="end">9 of 33</text>
+<circle cx="266" cy="192" r="4.6" class="fill"/>
+<circle cx="282" cy="192" r="4.6" class="fill"/>
+<circle cx="298" cy="192" r="4.6" class="fill"/>
+<circle cx="314" cy="192" r="4.6" class="fill"/>
+<circle cx="330" cy="192" r="4.6" class="fill"/>
+<circle cx="346" cy="192" r="4.6" class="fill"/>
+<circle cx="362" cy="192" r="4.6" class="fill"/>
+<circle cx="378" cy="192" r="4.6" class="fill"/>
+<circle cx="394" cy="192" r="4.6" class="fill"/>
+<rect x="403.5" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="426" cy="192" r="4.6" class="fill"/>
+<circle cx="442" cy="192" r="4.6" class="fill"/>
+<circle cx="458" cy="192" r="4.6" class="fill"/>
+<circle cx="474" cy="192" r="4.6" class="fill"/>
+<circle cx="490" cy="192" r="4.6" class="fill"/>
+<circle cx="506" cy="192" r="4.6" class="fill"/>
+<circle cx="522" cy="192" r="4.6" class="fill"/>
+<circle cx="538" cy="192" r="4.6" class="fill"/>
+<circle cx="578.5" cy="192" r="4.6" class="fill"/>
+<rect x="588" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="610.5" cy="192" r="4.6" class="fill"/>
+<circle cx="626.5" cy="192" r="4.6" class="fill"/>
+<rect x="636" y="185.5" width="13" height="13" rx="1" class="change"/>
+<rect x="652" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="674.5" cy="192" r="4.6" class="fill"/>
+<rect x="684" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="706.5" cy="192" r="4.6" class="fill"/>
+<rect x="740.5" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="763" cy="192" r="4.6" class="fill"/>
+<rect x="772.5" y="185.5" width="13" height="13" rx="1" class="change"/>
+<rect x="788.5" y="185.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="811" cy="192" r="4.6" class="fill"/>
+<rect x="820.5" y="185.5" width="13" height="13" rx="1" class="change"/>
+<text x="30" y="246" class="ink" font-size="17" font-weight="650" text-anchor="start">Eclipse mask changed</text>
+<text x="950" y="246" class="change" font-size="18" font-weight="720" text-anchor="end">6 of 33</text>
+<circle cx="266" cy="240" r="4.6" class="fill"/>
+<circle cx="282" cy="240" r="4.6" class="fill"/>
+<circle cx="298" cy="240" r="4.6" class="fill"/>
+<circle cx="314" cy="240" r="4.6" class="fill"/>
+<circle cx="330" cy="240" r="4.6" class="fill"/>
+<circle cx="346" cy="240" r="4.6" class="fill"/>
+<circle cx="362" cy="240" r="4.6" class="fill"/>
+<circle cx="378" cy="240" r="4.6" class="fill"/>
+<circle cx="394" cy="240" r="4.6" class="fill"/>
+<rect x="403.5" y="233.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="426" cy="240" r="4.6" class="fill"/>
+<circle cx="442" cy="240" r="4.6" class="fill"/>
+<circle cx="458" cy="240" r="4.6" class="fill"/>
+<circle cx="474" cy="240" r="4.6" class="fill"/>
+<circle cx="490" cy="240" r="4.6" class="fill"/>
+<circle cx="506" cy="240" r="4.6" class="fill"/>
+<circle cx="522" cy="240" r="4.6" class="fill"/>
+<circle cx="538" cy="240" r="4.6" class="fill"/>
+<circle cx="578.5" cy="240" r="4.6" class="fill"/>
+<circle cx="594.5" cy="240" r="4.6" class="fill"/>
+<circle cx="610.5" cy="240" r="4.6" class="fill"/>
+<circle cx="626.5" cy="240" r="4.6" class="fill"/>
+<circle cx="642.5" cy="240" r="4.6" class="fill"/>
+<circle cx="658.5" cy="240" r="4.6" class="fill"/>
+<circle cx="674.5" cy="240" r="4.6" class="fill"/>
+<rect x="684" y="233.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="706.5" cy="240" r="4.6" class="fill"/>
+<rect x="740.5" y="233.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="763" cy="240" r="4.6" class="fill"/>
+<rect x="772.5" y="233.5" width="13" height="13" rx="1" class="change"/>
+<rect x="788.5" y="233.5" width="13" height="13" rx="1" class="change"/>
+<circle cx="811" cy="240" r="4.6" class="fill"/>
+<rect x="820.5" y="233.5" width="13" height="13" rx="1" class="change"/>
+<text x="30" y="294" class="ink" font-size="17" font-weight="650" text-anchor="start">Selection changed</text>
+<text x="950" y="294" class="muted" font-size="18" font-weight="720" text-anchor="end">0 of 33</text>
+<circle cx="266" cy="288" r="4.6" class="fill"/>
+<circle cx="282" cy="288" r="4.6" class="fill"/>
+<circle cx="298" cy="288" r="4.6" class="fill"/>
+<circle cx="314" cy="288" r="4.6" class="fill"/>
+<circle cx="330" cy="288" r="4.6" class="fill"/>
+<circle cx="346" cy="288" r="4.6" class="fill"/>
+<circle cx="362" cy="288" r="4.6" class="fill"/>
+<circle cx="378" cy="288" r="4.6" class="fill"/>
+<circle cx="394" cy="288" r="4.6" class="fill"/>
+<circle cx="410" cy="288" r="4.6" class="fill"/>
+<circle cx="426" cy="288" r="4.6" class="fill"/>
+<circle cx="442" cy="288" r="4.6" class="fill"/>
+<circle cx="458" cy="288" r="4.6" class="fill"/>
+<circle cx="474" cy="288" r="4.6" class="fill"/>
+<circle cx="490" cy="288" r="4.6" class="fill"/>
+<circle cx="506" cy="288" r="4.6" class="fill"/>
+<circle cx="522" cy="288" r="4.6" class="fill"/>
+<circle cx="538" cy="288" r="4.6" class="fill"/>
+<circle cx="578.5" cy="288" r="4.6" class="fill"/>
+<circle cx="594.5" cy="288" r="4.6" class="fill"/>
+<circle cx="610.5" cy="288" r="4.6" class="fill"/>
+<circle cx="626.5" cy="288" r="4.6" class="fill"/>
+<circle cx="642.5" cy="288" r="4.6" class="fill"/>
+<circle cx="658.5" cy="288" r="4.6" class="fill"/>
+<circle cx="674.5" cy="288" r="4.6" class="fill"/>
+<circle cx="690.5" cy="288" r="4.6" class="fill"/>
+<circle cx="706.5" cy="288" r="4.6" class="fill"/>
+<circle cx="747" cy="288" r="4.6" class="fill"/>
+<circle cx="763" cy="288" r="4.6" class="fill"/>
+<circle cx="779" cy="288" r="4.6" class="fill"/>
+<circle cx="795" cy="288" r="4.6" class="fill"/>
+<circle cx="811" cy="288" r="4.6" class="fill"/>
+<circle cx="827" cy="288" r="4.6" class="fill"/>
+<rect x="30" y="332" width="10" height="10" rx="1" class="change"/>
+<text x="47" y="342" class="ink" font-size="14" font-weight="600" text-anchor="start">Changed</text>
+<circle cx="141" cy="337" r="4.4" class="fill"/>
+<text x="154" y="342" class="ink" font-size="14" font-weight="600" text-anchor="start">Unchanged</text>
+<text x="950" y="342" class="muted" font-size="13" font-weight="450" text-anchor="end">One column per star</text>
+<text x="30" y="375" class="ink" font-size="17" font-weight="650" text-anchor="start">72 observations moved in or out. Both grids matched the same 5 of 15 periods.</text>
+</svg>

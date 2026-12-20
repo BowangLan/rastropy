@@ -72,6 +72,10 @@ measure peak memory and time on two injections and a ZTF binary. The
 The [33-binary comparison](benchmarks/keller_sample/README.md)
 covers both period ranges on observed data, including tied peaks,
 selection failures and completed searches under fixed CPU budgets.
+The [frequency rounding comparison](benchmarks/bls_precision/README.md)
+shows why replacing the input periods with a rounded grid can change
+the fitted eclipse even when the total number of period matches
+stays the same.
 
 ## Numerical domain
 

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Which observations fall inside an eclipse? · ZTF / Rastropy</title>
+<style>
+:root{color-scheme:light;--bg:#f0f5f8;--panel:white;--ink:#142d44;--sub:#445b72;--line:#d5e0e8;
+--band:#dce9f2;--base:#0a5788;--cast:#aa4213;--both:#037360;--other:#91a5b6;--sel:#ccebe3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#091a29;--panel:#102639;--ink:#f1f6fb;
+--sub:#c2d1df;--line:#304f66;--band:#1c3a52;--base:#83ccff;--cast:#ffb38a;--both:#5ddbc2;--other:#7895ac;--sel:#1c4645}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);
+font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1010px;padding:24px 28px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,4.3vw,2.45rem);line-height:1.12;margin:10px 0}
+h2{font-size:1.19rem}h3{font-size:1rem}p,small{color:var(--sub)}p{max-width:78ch}
+.kicker,label{font-size:.81rem;font-weight:700;letter-spacing:.045em;color:var(--both)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.top,.pick,.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top{justify-content:space-between;margin:0 0 10px}.pill{background:var(--sel);border-radius:10px;padding:4px 9px;font-weight:650;font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0 15px}
+.stats p{font-size:.9rem;line-height:1.25}.stats b{display:block;font-size:1.57rem}
+select,button{background:var(--panel);color:var(--ink);font:inherit;border-radius:9px;min-height:44px;
+border:1px solid var(--other);padding:8px 13px;cursor:pointer;max-width:100%}select{width:228px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--cast);outline-offset:3px}
+button:hover{background:var(--band)}.pick{gap:8px;margin-top:12px}.pick label{width:100%}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:12px 0 5px}
+.value{font-weight:700;color:var(--ink);font-size:.95rem}.line{margin-top:6px}
+svg{display:block;width:100%;height:auto;overflow:visible;color:var(--sub);fill:currentColor;font-size:13px}
+.legend{font-size:.86rem;gap:6px 16px;font-weight:650;margin-bottom:12px}
+.base{color:var(--base)}.cast{color:var(--cast)}.both{color:var(--both)}.rest{color:var(--sub)}
+small{display:block;font-size:.88rem;margin:10px 0 0}
+.scroll{overflow-x:auto;margin-top:12px}table{width:100%;font-size:.93rem;border-collapse:collapse;text-align:right}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.83rem;color:var(--sub)}th:first-child,td:first-child{text-align:left}tr.chosen{background:var(--sel)}
+td button{padding:4px 8px;font-size:.9rem;min-height:36px}
+summary{font-weight:700;cursor:pointer;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:730px){main{padding:16px}section{padding:15px}.side{gap:8px}h3,.value{font-size:.9rem}}
+@media(max-width:610px){main{padding:14px}section{padding:13px;margin:14px 0}.side{grid-template-columns:1fr;gap:15px}
+.stats{grid-template-columns:1fr;gap:5px}.stats div{display:grid;grid-template-columns:95px 1fr;align-items:center}
+.stats b{font-size:1.28rem}.stats p{font-size:.87rem}.legend{font-size:.82rem}.pick button{flex:1}.pick select{width:100%}
+h2{font-size:1.05rem}body{font-size:15px}}
+</style>
+<main>
+<header>
+<div class="kicker">RASTROPY &nbsp; / &nbsp; ZTF &nbsp; / &nbsp; NUMERICAL PRECISION</div>
+<h1>Which observations fall inside an eclipse?</h1>
+<p>Round just the trial frequencies from 64 to 32 bits. Keep all 428,950,215 trial positions.
+Fit each grid in 64 bits. Astropy and Rastropy agreed on each grid.</p>
+</header>
+<div class="stats">
+<div><b id="changed"></b><p>stars changed eclipse membership</p></div>
+<div><b id="matched"></b><p>first peaks matched a published period</p></div>
+<div><b id="switch"></b><p>labels changed match status</p></div>
+</div>
+<div class="pick">
+<label for="source">SELECT A BINARY</label>
+<select id="source"></select>
+<button id="previous" type="button">Previous</button>
+<button id="next" type="button">Next</button>
+<button id="jump" type="button">Next change</button>
+</div>
+<section id="light">
+<div class="top" aria-live="polite"><h2 id="name"></h2><span class="pill" id="status"></span></div>
+<p id="summary"></p>
+<div class="side">
+<div><h3>Original frequencies</h3><div id="info0" class="value"></div><div id="plot0"></div></div>
+<div><h3>Rounded frequencies</h3><div id="info1" class="value"></div><div id="plot1"></div></div>
+</div>
+<div class="legend">
+<span class="both">● Inside both</span><span class="base">◆ Original only</span><span class="cast">▲ Rounded only</span><span class="rest">○ Outside both</span>
+</div>
+<p id="counts" class="line"></p>
+<small>Each panel folds the same ZTF data around its own first peak. The shaded box spans one fitted duration.
+The horizontal axis gives time from mid-eclipse in units of that duration. Fainter points are lower.
+Symbols use the original membership tests, before rounding coordinates for display.</small>
+<details id="details"><summary id="list"></summary>
+<small>Negative offsets precede mid-eclipse. A point is inside when its absolute offset is less than 0.5 duration.
+A value displayed at the edge can be rounded.</small>
+<div class="scroll" tabindex="0" role="region" aria-label="Individual observations with changed eclipse membership">
+<table><thead><tr><th>Exposure</th><th>Filter</th><th>Aligned mag</th><th>Original offset</th><th>Rounded offset</th><th>Inside</th></tr></thead><tbody id="diff"></tbody></table>
+</div></details>
+</section>
+<section>
+<h2>All 33 systems</h2>
+<small>Choose a name to inspect its measurements. A trial identifies the band and its zero-based frequency index.
+A mask tells which observations fell in the winning window. The last column scores only the 15 in-range periods in Keller Table 1.</small>
+<div class="scroll" tabindex="0" role="region" aria-label="All systems in the search">
+<table><thead><tr><th>System</th><th>Table</th><th>Trial</th><th>Mask</th><th>Out</th><th>In</th><th>Period match</th></tr></thead>
+<tbody id="targets"></tbody></table>
+</div>
+</section>
+<footer><p>Known systems from Keller et al. (2022) with public IRSA ZTF photometry. A match requires the first peak
+within one nominal frequency step. No alternative tied peak or harmonic replaces it.
+This comparison isolates one storage choice on a CPU. It cannot establish how a GPU pipeline performs.</p>
+<small>Open this file locally. All values and charts are embedded. No network connection is needed.</small></footer>
+</main>
+<script type="application/json" id="records">@@DATA@@</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const {total,rows}=JSON.parse($("records").textContent)
+const select=$("source")
+const count=(x,y)=>x+" of "+y
+const yes=x=>x?"Yes":"No"
+const change=x=>x?"Changed":"Same"
+const match=r=>r.compared?(r.changed.matches?yes(r.first.direct)+" → "+yes(r.second.direct):yes(r.first.direct)):"—"
+$("changed").textContent=count(total.changes.mask,rows.length)
+$("matched").textContent=(total.matches[0]===total.matches[1]?count(total.matches[0],total.in_range):total.matches.join(" → "))
+$("switch").textContent=count(total.changed_match,total.in_range)
+for(const [i,r] of rows.entries()){
+ const o=new Option(r.name,String(i))
+ select.add(o)
+ const tr=$("targets").insertRow()
+ const btn=document.createElement("button")
+ btn.type="button"
+ btn.textContent=r.name
+ btn.onclick=()=>{choose(i);select.focus();select.scrollIntoView({block:"center"})}
+ tr.insertCell().append(btn)
+ for(const v of [r.table,change(r.changed.pair),change(r.changed.mask),r.lost,r.added,match(r)])tr.insertCell().textContent=v
+}
+function draw(r,k){
+ const W=390,H=230,xmin=46,xmax=378,ymin=18,ymax=177
+ const mag=r.points.map(p=>p[1])
+ const low=Math.min(...mag)-.04,high=Math.max(...mag)+.04
+ const x=v=>xmin+(xmax-xmin)*(v+1.5)/3
+ const y=v=>ymin+(ymax-ymin)*(v-low)/(high-low)
+ let s='<svg role="img" viewBox="0 0 '+W+' '+H+'" aria-label="Brightness around the '+(k?"rounded":"original")+' peak. '+(k?r.second.count:r.first.count)+' observations inside the eclipse.">'
+ const label=(a,b,value,anchor="middle")=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+value+'</text>'
+ const line=(x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--line)"/>'
+ s+='<rect x="'+x(-.5)+'" width="'+(x(.5)-x(-.5))+'" y="'+ymin+'" height="'+(ymax-ymin)+'" fill="var(--band)"/>'
+ for(let i=0;i<4;i++){
+  const value=low+(high-low)*i/3
+  s+=label(39,y(value)+4,value.toFixed(2),"end")+line(xmin,y(value),xmax,y(value))
+ }
+ for(const v of [-1.5,-1,-.5,0,.5,1,1.5]){
+  s+=label(x(v),196,v)+line(x(v),ymax,x(v),ymax+4)
+ }
+ s+=label(3,11,"mag","start")+label(208,221,"Offset from center (durations)")
+ for(const [id,v,a,b,m,n] of [...r.points].sort((a,b)=>Number(a[4]!==a[5])-Number(b[4]!==b[5]))){
+  const u=k?b:a
+  if(Math.abs(u)>1.5)continue
+  const tip="<title>Observation "+(id+1)+" · "+v.toFixed(4)+" mag · "+u.toFixed(4)+" durations</title>"
+  s+='<g transform="translate('+x(u)+' '+y(v)+')">'+tip
+  if(m===n)s+=m?'<circle r="2.6" opacity=".75" fill="var(--both)"/>':'<circle r="2.3" fill="none" stroke="var(--other)" stroke-width="1.3"/>'
+  else s+=m?'<path d="M0 -5L5 0 0 5 -5 0Z" stroke="var(--panel)" fill="var(--base)"/>':'<path d="M0 -5L5 4H-5Z" stroke="var(--panel)" fill="var(--cast)"/>'
+  s+="</g>"
+ }
+ $("plot"+k).innerHTML=s+"</svg>"
+}
+function choose(i){
+ const r=rows[i]
+ select.value=String(i)
+ $("name").textContent=r.name+" · "+r.epochs.toLocaleString("en-US")+" observations"
+ $("status").textContent=r.changed.mask?"Membership changed":"Same membership"
+ const indexShift=r.changed.band?r.first.band+" to "+r.second.band+" period band":
+  r.first.band+" band, "+(r.changed.index?"index "+r.first.index.toLocaleString("en-US")+" → "+r.second.index.toLocaleString("en-US"):"same index "+r.first.index.toLocaleString("en-US"))
+ $("summary").textContent="First peak in the "+indexShift+". "+(r.compared?"Match to the Table 1 period of "+r.period+" days? "+match(r)+".":"Outside the 15-period comparison.")
+ for(const [k,fit] of [r.first,r.second].entries()){
+   $("info"+k).textContent=fit.days.toFixed(10)+" d · "+fit.count+" inside"
+   draw(r,k)
+ }
+ $("counts").textContent=r.shared+" inside both windows · "+r.lost+" left · "+r.added+" entered."
+ $("details").hidden=r.delta.length===0
+ $("details").open=false
+ $("list").textContent="Inspect changed exposures ("+r.delta.length+")"
+ $("diff").replaceChildren()
+ for(const d of r.delta){
+  const tr=$("diff").insertRow()
+  for(const v of [d.exposure,d.filter,d.mag.toFixed(4),d.before.toFixed(6),d.after.toFixed(6),d.added?"Rounded":"Original"])tr.insertCell().textContent=v
+ }
+ for(const [j,tr] of [...$("targets").rows].entries())tr.classList.toggle("chosen",j===i)
+}
+function step(n,only=false){
+ for(let k=1;k<=rows.length;k++){
+  const i=(+select.value+k*n+rows.length)%rows.length
+  if(!only||rows[i].changed.mask){choose(i);break}
+ }
+}
+select.onchange=()=>choose(+select.value)
+$("previous").onclick=()=>step(-1)
+$("next").onclick=()=>step(1)
+$("jump").onclick=()=>step(1,true)
+const first=rows.findIndex(r=>r.changed.mask)
+$("jump").disabled=first<0
+choose(Math.max(0,first))
+</script>
+</html>

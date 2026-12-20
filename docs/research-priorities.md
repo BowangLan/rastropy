@@ -38,6 +38,13 @@ the pipeline would still have missed them. These are known systems.
 Keep target selection, photometric quality, false alarms and the
 cost of follow-up in the comparison before estimating survey yield.
 
+The [frequency precision study](benchmarks/bls_precision/README.md)
+tested one potential difference between CPU and GPU searches. Storing
+only the frequency array in 32 bits changed **six** winning eclipse
+masks while preserving all five published period matches. Keep the
+observation IDs when comparing methods. For J1513+7037 one exposure
+replaced another with no change in the count.
+
 The [selection experiment](benchmarks/eclipse_selection/METHOD.md)
 draws 64 candidates from Gaia DR2 before any variability tests.
 It varies period, duration and depth on measured ZTF light curves,

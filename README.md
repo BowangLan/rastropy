@@ -44,6 +44,12 @@ The experiment cannot estimate discovery rates.
 by downloading the HTML file and opening it locally.
 [Read the paired results, memory cost and missed periods](docs/benchmarks/keller_sample/README.md).
 
+**Does numerical precision matter?** A separate [frequency rounding
+experiment](docs/benchmarks/bls_precision/README.md) kept all 428,950,215
+trials. Storing frequencies in 32 bits changed which observations fell
+inside the eclipse for six stars. Both grids matched the same five
+published periods. Rastropy keeps the periods you supply.
+
 ### What changes in the search?
 
 Keep the Astropy `BoxLeastSquares` model, trial periods and durations.
