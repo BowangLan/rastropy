@@ -332,6 +332,33 @@ Lightkurve 2.6.0 helper for the FITS job. That separate environment is
 required only for the `--lightkurve` option.
 
 
+## SDSS redshifts and distances
+
+The [SDSS example](../examples/sdss_cosmic_time.py) uses a curved
+`LambdaCDM` model. With `SDSS_CATALOGS` pointing at the verified
+[original files](benchmarks/development366/METHOD.md#catalogs-and-inputs),
+try the following on the DR12Q superset. Use `Z_VI` or `Z_PIPE` with
+`--paired` to keep the same spectra in both runs. The example retains
+all classes of targets passing the numeric redshift cuts.
+
+```sh
+out=$(mktemp -d)
+input="$SDSS_CATALOGS/Superset_DR12Q.fits"
+example=examples/sdss_cosmic_time.py
+uv run --locked --python 3.12 python "$example" "$input" --field Z_VI --paired -o "$out/direct.fits"
+uv run --locked --no-sync python "$example" "$input" --field Z_VI --paired --unique -o "$out/grouped.fits"
+uv run --locked --no-sync python -m rastropy --scope curved-distances --audit \
+    "$example" "$input" --field Z_VI --paired -o "$out/scoped.fits"
+cmp "$out/direct.fits" "$out/grouped.fits"
+cmp "$out/direct.fits" "$out/scoped.fits"
+```
+
+`--unique` is a separate, original Astropy strategy that computes only
+once per distinct measured value and reconstructs the input order. The
+scope accepts the original full array. [Supported model parameters,
+input shapes and warnings](cosmology.md#curved-lambdacdm-distances)
+determine whether an integral can run in Rust.
+
 ## Collecting ZTF coordinates
 
 For two lists of numbers, use `--scope angle-lists`. The
