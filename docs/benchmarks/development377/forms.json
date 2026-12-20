@@ -1,0 +1,50 @@
+{
+  "fits_indications": {
+    "notebooks": 21,
+    "repositories": [
+      "astropy-learn/tutorial--vo",
+      "desihub/tutorials",
+      "spacetelescope/hst_notebooks",
+      "spacetelescope/mast_notebooks"
+    ],
+    "sites": 46
+  },
+  "formats": {
+    "ascii": 5,
+    "ascii.commented_header": 1,
+    "ascii.csv": 3,
+    "ascii.ecsv": 7,
+    "ascii.latex": 1,
+    "ascii.no_header": 17,
+    "fits": 3,
+    "pandas.json": 1,
+    "unspecified": 122,
+    "votable": 2
+  },
+  "forms": {
+    "1 positional": 71,
+    "1 positional + data_start + fast_reader + format + guess + names": 1,
+    "1 positional + data_start + format": 1,
+    "1 positional + format": 18,
+    "1 positional + format + hdu": 1,
+    "1 positional + format + header_start": 1,
+    "1 positional + format + names": 18,
+    "1 positional + hdu": 27,
+    "2 positional": 24
+  },
+  "input_suffix": {
+    ".fits": 32,
+    ".fits.gz": 5,
+    "other literal": 29,
+    "unknown": 96
+  },
+  "notebooks": 62,
+  "selectors": {
+    "hdu= integer": 20,
+    "hdu= string": 8,
+    "none": 110,
+    "second positional integer": 14,
+    "second positional string": 10
+  },
+  "sites": 162
+}

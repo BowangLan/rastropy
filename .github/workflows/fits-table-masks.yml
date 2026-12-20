@@ -1,0 +1,42 @@
+name: Compare Astropy FITS tables and catalog sky maps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fits-table-masks.yml'
+      - 'docs/benchmarks/development377/measure.sh'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare eight catalog reads and sky maps with independent repeats
+        run: bash docs/benchmarks/development377/measure.sh "$RUNNER_TEMP/catalogs"
+      - name: Record SHA-256 and compressed measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/catalogs/records" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          for path in sorted(Path(sys.argv[1]).glob("*.json")):
+              label = "MASKS_" + path.stem.upper()
+              data = path.read_bytes()
+              print(label + "_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print(label + "_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fits-table-masks-results
+          path: ${{ runner.temp }}/catalogs/records/

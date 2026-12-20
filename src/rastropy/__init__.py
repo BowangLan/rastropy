@@ -445,11 +445,15 @@ def accelerate_fits_header_edits():
     return scope()
 
 
-def accelerate_fits_tables():
-    """Check packed FITS fields for missing data on read and pack scalar fields on write."""
+def accelerate_fits_tables(*, masks=False):
+    """Check packed FITS fields on read and pack scalar fields on write.
+
+    Pass masks=True to scan floating and complex fields for missing values
+    together. Astropy still creates the table and handles integer and text masks.
+    """
     from ._fits_pack import scope
 
-    return scope()
+    return scope(masks=masks)
 
 
 def accelerate_fits_text():

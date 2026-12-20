@@ -206,7 +206,7 @@ def _writer_scope(*, release=True):
 
 
 @contextmanager
-def scope():
+def scope(*, masks=False):
     """Check for empty masks on read and pack private records on write."""
-    with _fits_valid.scope(), _writer_scope():
+    with _fits_valid.scope(masks=masks), _writer_scope():
         yield

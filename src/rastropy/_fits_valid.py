@@ -67,12 +67,12 @@ def _ready():
     )
 
 
-def _complete(data):
+def _layout(data, *, numeric=False):
     if (
         type(data) is not FITS_rec
         or data.ndim != 1
         or len(data) < 4096
-        or data.nbytes > 512 << 20
+        or data.nbytes > (3 << 30 if numeric else 512 << 20)
         or not data.flags.c_contiguous
         or data.dtype.hasobject
         or data._character_as_bytes is not True
@@ -82,71 +82,114 @@ def _complete(data):
         or not 1 <= len(data.columns) <= 256
         or data.dtype.names != tuple(c.name for c in data.columns)
     ):
-        return False
+        return None
     layout = []
     sum_width = 0
     for col in data.columns:
         if (
             type(col) is not Column
             or type(col.format) is not column._ColumnFormat
-            or col.null is not None
+            or (
+                col.null is not None and not (numeric and col.format.format in ("B", "I", "J", "K"))
+            )
             or col.bscale is not None
             or col.bzero is not None
-            or col.dim is not None
+            or (
+                col.dim is not None
+                and not (
+                    numeric
+                    and col.format.format in _NUMERIC
+                    and col.dim == f"({col.format.repeat})"
+                )
+            )
         ):
-            return False
+            return None
         field, offset = data.dtype.fields[col.name][:2]
         width = field.itemsize
         if offset != sum_width or not 1 <= width <= 4096:
-            return False
+            return None
         repeat = col.format.repeat
         code = col.format.format
         if code == "A":
             if field.kind != "S" or width != repeat:
-                return False
+                return None
             tag = 1
+        elif numeric and code == "L":
+            # Leave conversion of logical bytes to FITS_rec.field.
+            if field.base.str != "|i1" or width != repeat:
+                return None
+            tag = 0
+        elif numeric and code == "X":
+            if field.base.str != "|u1" or width != (repeat + 7) // 8:
+                return None
+            tag = 0
         elif code in _NUMERIC:
             expected, tag = _NUMERIC[code]
             if field.base.str != expected or field.shape != (() if repeat == 1 else (repeat,)):
-                return False
+                return None
         else:
-            return False
+            return None
         layout.append((width, tag))
         sum_width += width
-    if sum_width != data.itemsize or not any(tag for _, tag in layout):
+    return layout if sum_width == data.itemsize else None
+
+
+def _complete(data):
+    layout = _layout(data)
+    if not layout or not any(tag for _, tag in layout):
         return False
     raw = data.view(np.ndarray).view(np.uint8)
     return _KERNEL(raw, data.itemsize, layout)
 
 
-def _candidate(hdus, opts, caller):
+def _candidate(hdus, opts, caller, *, numeric=False):
     # Only the recursive call on the reader's private HDUList. Preserve
-    # Astropy's traversal and decline ambiguous or explicitly named HDUs.
+    # Astropy's traversal. The mask reader also accepts an exact table name.
     hdu = opts.get("hdu")
+    named = (
+        numeric
+        and type(hdu) is str
+        and hdu.isascii()
+        and hdu == hdu.strip().upper()
+        and hdu not in ("", "PRIMARY")
+    )
     if (
         caller.f_code is not _CODE
         or type(caller.f_locals.get("input")) not in _FILES
         or caller.f_locals.get("character_as_bytes") is not True
         or caller.f_locals.get("memmap") is not False
-        or (hdu is not None and (type(hdu) is not int or hdu != 1))
+        or (hdu is not None and not named and (type(hdu) is not int or not 1 <= hdu <= 127))
         or opts.get("mask_invalid") is not True
         or opts.get("strip_spaces") is not False
         or opts.get("astropy_native") is not False
         or opts.get("use_fsspec") is not None
         or opts.get("fsspec_kwargs") is not None
     ):
-        return False
+        return None
     items = [h for h in hdus]
-    return (
-        len(items) == 2
-        and type(items[0]) is PrimaryHDU
-        and type(items[1]) is BinTableHDU
-        and _complete(items[1].data)
-    )
+    if (
+        not 2 <= len(items) <= 128
+        or type(items[0]) is not PrimaryHDU
+        or any(type(h) is not BinTableHDU for h in items[1:])
+        or (len(items) != 2 and (not numeric or hdu is None))
+    ):
+        return None
+    if named:
+        try:
+            index = hdus.index_of(hdu)
+        except KeyError:
+            return None
+    else:
+        index = hdu if hdu is not None else 1
+    if 1 <= index < len(items):
+        return items[index].data
+    return None
 
 
 @contextmanager
-def scope():
+def scope(*, masks=False):
+    if type(masks) is not bool:
+        raise TypeError("masks must be a bool")
     if (
         _ACTIVE.get() is not None
         or threading.current_thread() is not threading.main_thread()
@@ -155,6 +198,12 @@ def scope():
     ):
         yield
         return
+    if masks:
+        from . import _fits_masks
+
+        if not _fits_masks.supported():
+            yield
+            return
     owner = object()
 
     @wraps(_READER)
@@ -166,10 +215,17 @@ def scope():
             and len(args) == 1
             and type(args[0]) is HDUList
             and _ready()
-            and _candidate(args[0], kwargs, sys._getframe(1))
         ):
-            kwargs["mask_invalid"] = False
-            record_dispatch("fits.table_read", "rust", "complete")
+            data = _candidate(args[0], kwargs, sys._getframe(1), numeric=masks)
+            if data is not None:
+                if masks:
+                    reader = _fits_masks.reader(data)
+                    if reader is not None:
+                        record_dispatch("fits.table_read", "rust", "numeric masks")
+                        return reader(*args, **kwargs)
+                elif _complete(data):
+                    kwargs["mask_invalid"] = False
+                    record_dispatch("fits.table_read", "rust", "complete")
         return _READER(*args, **kwargs)
 
     token = _ACTIVE.set(owner)

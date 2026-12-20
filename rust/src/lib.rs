@@ -57,6 +57,7 @@ mod fits_getheader;
 mod fits_getval;
 mod fits_header_copy;
 mod fits_image;
+mod fits_masks;
 mod fits_pack;
 mod fits_text;
 mod fits_valid;
@@ -810,6 +811,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_pack::fits_pack, module)?)?;
     module.add_function(wrap_pyfunction!(fits_valid::fits_all_valid, module)?)?;
+    module.add_function(wrap_pyfunction!(fits_masks::fits_numeric_masks, module)?)?;
     module.add_function(wrap_pyfunction!(fits_fields::fits_card_fields, module)?)?;
     module.add_function(wrap_pyfunction!(
         fits_header_copy::fits_header_copy,
