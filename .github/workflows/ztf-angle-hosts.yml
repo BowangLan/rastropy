@@ -28,16 +28,18 @@ jobs:
           py=.venv/bin/python
           cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
           taskset -c "$cpu" "$py" -Bs docs/benchmarks/development361/hosts.py "$dest" > "$dest/host.json"
-          "$py" -IS - "$dest/host.json" <<'PY'
+          taskset -c "$cpu" "$py" -Bs docs/benchmarks/development361/math_probe.py "$dest" > "$dest/math.json"
+          "$py" -IS - "$dest" <<'PY'
           import base64, gzip, hashlib, sys
           from pathlib import Path
-          data = Path(sys.argv[1]).read_bytes()
-          print("ZTFSKY_SHA256", hashlib.sha256(data).hexdigest())
-          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
-          for i in range(0, len(packed), 900):
-              print("ZTFSKY_RECORDS", i // 900, packed[i:i + 900])
+          for name, tag in (("host", "ZTFSKY"), ("math", "ZTFMATH")):
+              data = (Path(sys.argv[1]) / f"{name}.json").read_bytes()
+              print(tag + "_SHA256", hashlib.sha256(data).hexdigest())
+              packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(packed), 900):
+                  print(tag + "_RECORDS", i // 900, packed[i:i + 900])
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: stock-ztf-angles
-          path: ${{ runner.temp }}/stock/host.json
+          path: ${{ runner.temp }}/stock/*.json
