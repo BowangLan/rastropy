@@ -24,43 +24,125 @@ _VISITS = _native.bayesian_visits
 _DOUBLE = np.dtype("f8")
 _OWNER = ContextVar("rastropy_event_blocks", default=None)
 _BASE = _MODULE.FitnessFunc
-_ORIGINAL = tuple(
-    (obj, name, getattr(obj, name))
-    for obj, fields in (
-        (_MODULE, "Events FitnessFunc bayesian_blocks np signature"),
-        (stats, "Events FitnessFunc bayesian_blocks"),
-        (_BASE, "fit validate_input _fitness_args __init__ p0_prior compute_ncp_prior"),
-        (_EVENTS, "validate_input fitness __init__ _fitness_args p0_prior compute_ncp_prior"),
-        (
-            np,
-            "array asarray unique bincount ones_like log divide multiply argmax cumsum concatenate",
-        ),
-    )
-    for name in fields.split()
-)
 MAX_EVENTS = 2_000_000
-_POINT_ORIGINALS = tuple(
-    (obj, name, getattr(obj, name))
-    for obj, fields in (
-        (_MODULE, "PointMeasures"),
-        (stats, "PointMeasures"),
-        (_MEASURES, "validate_input fitness __init__ _fitness_args p0_prior compute_ncp_prior"),
-        (np, "zeros_like zeros require isfinite abs may_share_memory"),
-    )
-    for name in fields.split()
-)
 _DEFAULT_ERRORS = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}
-
-
 _HANDOFF = ContextVar("rastropy_block_handoff", default=None)
 _OP = "stats.bayesian_blocks"
+
+# Save the original objects once. Direct, short-circuiting identity checks
+# let CPython specialize each attribute load. Never cache the decision.
+_REGULAR = _MODULE.RegularEvents
+_MODULE_BAYESIAN_BLOCKS = _MODULE.bayesian_blocks
+_MODULE_SIGNATURE = _MODULE.signature
+_BASE_VALIDATE_INPUT = _BASE.validate_input
+_BASE_FITNESS_ARGS = _BASE._fitness_args
+_BASE_INIT = _BASE.__init__
+_BASE_P0_PRIOR = _BASE.p0_prior
+_BASE_COMPUTE_NCP_PRIOR = _BASE.compute_ncp_prior
+_EVENTS_VALIDATE_INPUT = _EVENTS.validate_input
+_EVENTS_FITNESS = _EVENTS.fitness
+_MEASURES_VALIDATE_INPUT = _MEASURES.validate_input
+_MEASURES_FITNESS = _MEASURES.fitness
+_MEASURES_INIT = _MEASURES.__init__
+_NP_GETERR = np.geterr
+_NP_ALL = np.all
+_NP_MAX = np.max
+_NP_FLOOR = np.floor
+_NP_SUM = np.sum
+_NP_ANY = np.any
+_NP_ARRAY = np.array
+_NP_ASARRAY = np.asarray
+_NP_UNIQUE = np.unique
+_NP_BINCOUNT = np.bincount
+_NP_ONES_LIKE = np.ones_like
+_NP_LOG = np.log
+_NP_DIVIDE = np.divide
+_NP_MULTIPLY = np.multiply
+_NP_ARGMAX = np.argmax
+_NP_CUMSUM = np.cumsum
+_NP_CONCATENATE = np.concatenate
+_NP_ZEROS_LIKE = np.zeros_like
+_NP_ZEROS = np.zeros
+_NP_REQUIRE = np.require
+_NP_ISFINITE = np.isfinite
+_NP_ABS = np.abs
+_NP_MAY_SHARE_MEMORY = np.may_share_memory
+
+
+def _common_unchanged():
+    try:
+        return (
+            _MODULE.Events is _EVENTS
+            and _MODULE.RegularEvents is _REGULAR
+            and _MODULE.FitnessFunc is _BASE
+            and _MODULE.bayesian_blocks is _MODULE_BAYESIAN_BLOCKS
+            and _MODULE.np is np
+            and _MODULE.signature is _MODULE_SIGNATURE
+            and stats.Events is _EVENTS
+            and stats.FitnessFunc is _BASE
+            and stats.bayesian_blocks is _MODULE_BAYESIAN_BLOCKS
+            and _BASE.fit is _FIT
+            and _BASE.validate_input is _BASE_VALIDATE_INPUT
+            and _BASE._fitness_args is _BASE_FITNESS_ARGS
+            and _BASE.__init__ is _BASE_INIT
+            and _BASE.p0_prior is _BASE_P0_PRIOR
+            and _BASE.compute_ncp_prior is _BASE_COMPUTE_NCP_PRIOR
+            and _EVENTS.validate_input is _EVENTS_VALIDATE_INPUT
+            and _EVENTS.fitness is _EVENTS_FITNESS
+            and _EVENTS.__init__ is _BASE_INIT
+            and _EVENTS._fitness_args is _BASE_FITNESS_ARGS
+            and _EVENTS.p0_prior is _BASE_P0_PRIOR
+            and _EVENTS.compute_ncp_prior is _BASE_COMPUTE_NCP_PRIOR
+            and np.array is _NP_ARRAY
+            and np.asarray is _NP_ASARRAY
+            and np.unique is _NP_UNIQUE
+            and np.bincount is _NP_BINCOUNT
+            and np.ones_like is _NP_ONES_LIKE
+            and np.log is _NP_LOG
+            and np.divide is _NP_DIVIDE
+            and np.multiply is _NP_MULTIPLY
+            and np.argmax is _NP_ARGMAX
+            and np.cumsum is _NP_CUMSUM
+            and np.concatenate is _NP_CONCATENATE
+            and np.any is _NP_ANY
+            and np.all is _NP_ALL
+            and np.max is _NP_MAX
+            and np.floor is _NP_FLOOR
+            and np.sum is _NP_SUM
+            and np.zeros_like is _NP_ZEROS_LIKE
+            and np.zeros is _NP_ZEROS
+            and np.require is _NP_REQUIRE
+            and np.isfinite is _NP_ISFINITE
+            and np.abs is _NP_ABS
+        )
+    except AttributeError:
+        return False
+
+
+def _point_unchanged():
+    try:
+        return (
+            _MODULE.PointMeasures is _MEASURES
+            and stats.PointMeasures is _MEASURES
+            and _MEASURES.validate_input is _MEASURES_VALIDATE_INPUT
+            and _MEASURES.fitness is _MEASURES_FITNESS
+            and _MEASURES.__init__ is _MEASURES_INIT
+            and _MEASURES._fitness_args is _BASE_FITNESS_ARGS
+            and _MEASURES.p0_prior is _BASE_P0_PRIOR
+            and _MEASURES.compute_ncp_prior is _BASE_COMPUTE_NCP_PRIOR
+            and np.may_share_memory is _NP_MAY_SHARE_MEMORY
+        )
+    except AttributeError:
+        return False
 
 
 def _runtime_issue():
     issue = runtime_issue()
     if issue:
         return issue
-    if np.geterr() != _DEFAULT_ERRORS:
+    if getattr(np, "geterr", None) is not _NP_GETERR:
+        return "Astropy or NumPy bindings changed"
+    if _NP_GETERR() != _DEFAULT_ERRORS:
         return "requires the default NumPy floating-point error settings"
     if not (
         type(_KERNEL) is BuiltinFunctionType
@@ -71,7 +153,7 @@ def _runtime_issue():
         return "event kernel unavailable or replaced"
     owner = _OWNER.get()
     if not (
-        all(getattr(obj, name, None) is v for obj, name, v in _ORIGINAL)
+        _common_unchanged()
         and (_EVENTS.fit is _FIT or (owner is not None and owner.get("fit") is _EVENTS.fit))
     ):
         return "Astropy or NumPy bindings changed"
@@ -97,7 +179,7 @@ def _point_runtime_issue():
     ):
         return "measurement kernel unavailable or replaced"
     if not (
-        all(getattr(obj, name, None) is v for obj, name, v in _POINT_ORIGINALS)
+        _point_unchanged()
         and (_MEASURES.fit is _FIT or (owner is not None and owner.get("point") is _MEASURES.fit))
     ):
         return "measurement model or NumPy bindings changed"
@@ -108,9 +190,14 @@ def _prior_ok(model):
     value = model.ncp_prior
     if value is None:
         value = model.gamma if model.gamma is not None else model.p0
+    # Both bounds are finite. The comparisons alone reject infinities
+    # and NaNs on a plain Python float without a scalar NumPy ufunc.
+    if type(value) is float:
+        return 0.0 < value <= 1000.0 if model.ncp_prior is not None else 1e-25 <= value <= 1.0
     if not (
         (type(value) is int and abs(value) <= 2**53)
-        or type(value) in (float, np.float32, np.float64)
+        or type(value) is np.float32
+        or type(value) is np.float64
     ):
         return False
     if model.ncp_prior is not None:
@@ -120,8 +207,13 @@ def _prior_ok(model):
     return np.isfinite(value) and 1e-25 <= value <= 1
 
 
+def _standard_state(model):
+    fields = vars(model)
+    return len(fields) == 3 and "p0" in fields and "gamma" in fields and "ncp_prior" in fields
+
+
 def _event_issue(model, t, x, sigma):
-    if type(model) is not _EVENTS or vars(model).keys() != {"p0", "gamma", "ncp_prior"}:
+    if type(model) is not _EVENTS or not _standard_state(model):
         return "custom event model or state"
     if type(t) is not np.ndarray or t.ndim != 1 or t.dtype.kind not in "fiu":
         return "event times must be a plain one-dimensional real NumPy array"
@@ -218,8 +310,29 @@ def _point_issue(t, x, sigma):
 
 
 def _point_or_issue(model, t, x, sigma):
-    if type(model) is not _MEASURES or vars(model).keys() != {"p0", "gamma", "ncp_prior"}:
+    if type(model) is not _MEASURES or not _standard_state(model):
         return "custom measurement model or state"
+    if (
+        type(t) is np.ndarray
+        and 2 <= t.size <= 256
+        and type(x) is np.ndarray
+        and type(sigma) is np.ndarray
+        and t.dtype is x.dtype is sigma.dtype is _DOUBLE
+        and t.ndim == x.ndim == sigma.ndim == 1
+        and t.size == x.size == sigma.size
+        and x.flags.writeable
+        and _prior_ok(model)
+    ):
+        # Sorted visits have an identity permutation. The kernel checks
+        # all three lengths, writable contiguous storage, alignment,
+        # overlap, ranges and order before any write. Declining is safe.
+        prior = model.ncp_prior
+        if prior is None:
+            prior = model.compute_ncp_prior(t.size)
+        result = _VISITS(t, x, sigma, float(prior))
+        if result is not None:
+            record_dispatch(_OP, "rust", "measures")
+            return result
     if not _numeric(t) or t.ndim != 1:
         return "times must be a plain one-dimensional real NumPy array"
     if not 2 <= t.size <= MAX_EVENTS:
@@ -230,22 +343,6 @@ def _point_or_issue(model, t, x, sigma):
         return "measurement storage must be writable with nonoverlapping elements"
     if not _prior_ok(model):
         return "prior outside the supported range or scalar types"
-    if (
-        t.size <= 256
-        and t.dtype is x.dtype is _DOUBLE
-        and type(sigma) is np.ndarray
-        and sigma.dtype is _DOUBLE
-        and sigma.shape == t.shape
-    ):
-        # Sorted visits have an identity permutation. The kernel checks
-        # shape, ranges, disjoint storage and order before writing to x.
-        prior = model.ncp_prior
-        if prior is None:
-            prior = model.compute_ncp_prior(t.size)
-        result = _VISITS(t, x, sigma, float(prior))
-        if result is not None:
-            record_dispatch(_OP, "rust", "measures")
-            return result
     issue = _point_issue(t, x, sigma)
     if issue:
         return issue
@@ -296,11 +393,18 @@ def _received(t, x, sigma):
         ticket.clear()
 
 
+def _known_keywords(kwargs):
+    for key in kwargs:
+        if type(key) is not str or key not in ("p0", "gamma", "ncp_prior"):
+            return False
+    return True
+
+
 def bayesian_blocks(t, x=None, sigma=None, fitness="events", **kwargs):
     """Fit change points with Astropy, pruning eligible searches in Rust."""
     if type(fitness) is not str or fitness not in ("events", "measures"):
         reason = "direct acceleration requires fitness='events' or 'measures'"
-    elif not all(type(key) is str and key in ("p0", "gamma", "ncp_prior") for key in kwargs):
+    elif not _known_keywords(kwargs):
         reason = "unrecognized fitness arguments"
     elif fitness == "events":
         reason = _runtime_issue()
