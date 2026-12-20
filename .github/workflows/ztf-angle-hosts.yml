@@ -1,0 +1,43 @@
+name: Compare stock ZTF separations with two NumPy CPU settings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ztf-angle-hosts.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Compare unmodified Astropy on default and reduced vector instructions
+        run: |
+          uv sync --locked --extra benchmark-data --no-install-project --python 3.12.16
+          export PYTHONPATH="$PWD" TZ=UTC PYTHONHASHSEED=0 MPLBACKEND=Agg SOURCE_DATE_EPOCH=1483228800
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+          dest="$RUNNER_TEMP/stock"
+          mkdir "$dest"
+          url=https://ipac-irsa-ztf.s3.us-east-1.amazonaws.com/ztf/enhanced/dr24/lc/hats
+          curl -fsSL --proto '=https' --retry 3 --max-time 300 -o "$dest/ztf-dr24-npix558.parquet" \
+            "$url/ztf_dr24_lc-hats/dataset/Norder=3/Dir=0/Npix=558/part0.snappy.parquet"
+          py=.venv/bin/python
+          cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" "$py" -Bs docs/benchmarks/development361/hosts.py "$dest" > "$dest/host.json"
+          "$py" -IS - "$dest/host.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          data = Path(sys.argv[1]).read_bytes()
+          print("ZTFSKY_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("ZTFSKY_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-ztf-angles
+          path: ${{ runner.temp }}/stock/host.json
