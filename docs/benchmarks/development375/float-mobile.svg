@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="592" viewBox="0 0 360 592" role="img" font-family="Arial, sans-serif">
+<title>Floating-point images · ZScale limits in memory</title>
+<desc>Compare median times within each row. Shorter is faster. The multiplier is the median of paired ratios, with one scale per task. Dots mark very short bars.</desc>
+<style>
+text{fill:#172e4a;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#49617b}.rule{stroke:#d1dfea}.track{fill:#e1eaf3}
+.stock{fill:#385e93}.current,.combo{fill:#b11a47}.manual{fill:#087569}.prior{fill:#754795}
+@media(prefers-color-scheme:dark){
+text{fill:#eef5ff}.bg{fill:#151f2d}.sub{fill:#bdcfe5}.rule{stroke:#3a526d}.track{fill:#2b3d53}
+.stock{fill:#a0c6fa}.current,.combo{fill:#ff98b1}.manual{fill:#69d8c5}.prior{fill:#d6b3ff}}
+</style>
+<rect class="bg" width="360" height="592" rx="13"/>
+<text x="13" y="29" font-size="19" font-weight="700" class="" text-anchor="start">Floating-point images</text>
+<text x="13" y="51" font-size="13" font-weight="400" class="sub" text-anchor="start">ZScale limits in memory</text>
+<text x="13" y="70" font-size="12" font-weight="400" class="sub" text-anchor="start">Shorter bars are faster within each row.</text>
+<g id="hst">
+<path class="rule" d="M13 81H347"/>
+<text x="13" y="105" font-size="15" font-weight="700" class="" text-anchor="start">Hubble ACS</text>
+<text x="13" y="124" font-size="13" font-weight="400" class="sub" text-anchor="start">8.39 MP · 1 fit</text>
+<text x="297" y="105" font-size="18" font-weight="700" class="" text-anchor="middle">3.96×</text>
+<text x="297" y="124" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="150" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="139" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="139" width="158.000000" height="12" rx="2"/>
+<text x="347" y="150" font-size="13" font-weight="400" class="" text-anchor="end">8.687 ms</text>
+<text x="13" y="176" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="165" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="165" width="39.863197" height="12" rx="2"/>
+<text x="347" y="176" font-size="13" font-weight="400" class="" text-anchor="end">2.192 ms</text>
+</g>
+<g id="hst_masked">
+<path class="rule" d="M13 195H347"/>
+<text x="13" y="219" font-size="15" font-weight="700" class="" text-anchor="start">Hubble ACS · masked</text>
+<text x="13" y="238" font-size="13" font-weight="400" class="sub" text-anchor="start">8.39 MP · 1 fit</text>
+<text x="297" y="219" font-size="18" font-weight="700" class="" text-anchor="middle">3.77×</text>
+<text x="297" y="238" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="264" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="253" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="253" width="158.000000" height="12" rx="2"/>
+<text x="347" y="264" font-size="13" font-weight="400" class="" text-anchor="end">12.84 ms</text>
+<text x="13" y="290" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="279" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="279" width="41.879553" height="12" rx="2"/>
+<text x="347" y="290" font-size="13" font-weight="400" class="" text-anchor="end">3.404 ms</text>
+</g>
+<g id="tess">
+<path class="rule" d="M13 309H347"/>
+<text x="13" y="333" font-size="15" font-weight="700" class="" text-anchor="start">TESS · one image</text>
+<text x="13" y="352" font-size="13" font-weight="400" class="sub" text-anchor="start">4.44 MP · 1 fit</text>
+<text x="297" y="333" font-size="18" font-weight="700" class="" text-anchor="middle">2.73×</text>
+<text x="297" y="352" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="378" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="367" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="367" width="158.000000" height="12" rx="2"/>
+<text x="347" y="378" font-size="13" font-weight="400" class="" text-anchor="end">4.295 ms</text>
+<text x="13" y="404" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="393" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="393" width="57.982314" height="12" rx="2"/>
+<text x="347" y="404" font-size="13" font-weight="400" class="" text-anchor="end">1.576 ms</text>
+</g>
+<g id="tess_cube">
+<path class="rule" d="M13 423H347"/>
+<text x="13" y="447" font-size="15" font-weight="700" class="" text-anchor="start">TESS · ten images</text>
+<text x="13" y="466" font-size="13" font-weight="400" class="sub" text-anchor="start">44.39 MP · 1 fit</text>
+<text x="297" y="447" font-size="18" font-weight="700" class="" text-anchor="middle">6.22×</text>
+<text x="297" y="466" font-size="11" font-weight="400" class="sub" text-anchor="middle">Faster</text>
+<text x="13" y="492" font-size="13" font-weight="700" class="stock" text-anchor="start">Astropy</text>
+<rect class="track" x="98" y="481" width="158" height="12" rx="2"/>
+<rect class="stock" x="98" y="481" width="158.000000" height="12" rx="2"/>
+<text x="347" y="492" font-size="13" font-weight="400" class="" text-anchor="end">44.61 ms</text>
+<text x="13" y="518" font-size="13" font-weight="700" class="current" text-anchor="start">Rastropy</text>
+<rect class="track" x="98" y="507" width="158" height="12" rx="2"/>
+<rect class="current" x="98" y="507" width="25.411994" height="12" rx="2"/>
+<text x="347" y="518" font-size="13" font-weight="400" class="" text-anchor="end">7.176 ms</text>
+</g>
+<path class="rule" d="M13 537H347"/>
+<text x="13" y="558" font-size="12" font-weight="400" class="sub" text-anchor="start">Paired speedup · one time scale per row</text>
+<text x="13" y="578" font-size="12" font-weight="400" class="sub" text-anchor="start">Dot = short bar. Dash = repeat check failed.</text>
+</svg>

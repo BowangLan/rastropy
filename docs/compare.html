@@ -2256,6 +2256,270 @@ with rastropy.accelerate_fits_open():
 </details>
 <details>
 <summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Horsehead Nebula · 795,663 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:77.03587%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1.093 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.842 ms</span>
+</span>
+<span class="gain"><strong data-saved="23.2%">1.30×</strong><small><span data-saved="22.9% to 23.4%">1.30–1.31×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the signed 16-bit primary image. Use a C-contiguous image. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.708 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(image)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(image)</code></pre>
+<small>Paired speedup 1.301× · 95% interval [1.297, 1.306] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>VV124 science exposure · 8,586,240 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:20.11237%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4.577 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.921 ms</span>
+</span>
+<span class="gain"><strong data-saved="79.9%">4.98×</strong><small><span data-saved="79.8% to 80.0%">4.96–4.99×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the 8.59 million unsigned detector pixels of VV124 in the i band. Use a C-contiguous image. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.782 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(image)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(image)</code></pre>
+<small>Paired speedup 4.976× · 95% interval [4.958, 4.991] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Three g-band flats · 25,758,720 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.60453%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.826 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.127 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.4%">13.17×</strong><small><span data-saved="92.3% to 92.5%">13.03–13.29×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use a common range for three 70-second flats in the g band. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.980 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(cube)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(cube)</code></pre>
+<small>Paired speedup 13.168× · 95% interval [13.030, 13.290] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Three darks · 25,758,720 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.72714%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.801 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.144 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.3%">12.97×</strong><small><span data-saved="92.2% to 92.3%">12.86–13.06×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use a common range for three 300-second dark exposures. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.994 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(cube)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(cube)</code></pre>
+<small>Paired speedup 12.972× · 95% interval [12.856, 13.065] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Six biases · shared range · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.81814%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>29.981 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.145 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.2%">26.11×</strong><small><span data-saved="96.1% to 96.2%">25.90–26.35×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep gray levels comparable across six bias exposures. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.998 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(cube)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(cube)</code></pre>
+<small>Paired speedup 26.110× · 95% interval [25.904, 26.350] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Six biases · separate ranges · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.59713%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>27.034 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.757 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.5%">5.70×</strong><small><span data-saved="82.4% to 82.5%">5.68–5.72×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Show local structure by fitting each of the six exposures separately. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 4.446 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = [ZScaleInterval().get_limits(frame) for frame in cube]
+with rastropy.accelerate_image_limits():
+    accelerated = [ZScaleInterval().get_limits(frame) for frame in cube]</code></pre>
+<small>Paired speedup 5.698× · 95% interval [5.683, 5.717] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Mixed set · shared range (stress test) · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.00838%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>113.181 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.141 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.0%">99.24×</strong><small><span data-saved="99.0% to 99.0%">98.63–99.79×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Stress test only. One range across different exposure types can hide detail. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 0.993 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(cube)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(cube)</code></pre>
+<small>Paired speedup 99.245× · 95% interval [98.633, 99.792] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Mixed set · separate ranges · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:16.35679%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>105.649 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>17.281 ms</span>
+</span>
+<span class="gain"><strong data-saved="83.6%">6.09×</strong><small><span data-saved="83.5% to 83.7%">6.07–6.13×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Fit each bias, dark, flat or science frame independently. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 16.243 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = [ZScaleInterval().get_limits(frame) for frame in cube]
+with rastropy.accelerate_image_limits():
+    accelerated = [ZScaleInterval().get_limits(frame) for frame in cube]</code></pre>
+<small>Paired speedup 6.089× · 95% interval [6.066, 6.133] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Hubble ACS · 8,388,608 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:25.22987%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.687 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.192 ms</span>
+</span>
+<span class="gain"><strong data-saved="74.8%">3.96×</strong><small><span data-saved="74.6% to 74.9%">3.94–3.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read extension 1 of the NGC104-WFC field without a mask. Use a C-contiguous image. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 3.469 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval().get_limits(image)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(image)</code></pre>
+<small>Paired speedup 3.964× · 95% interval [3.936, 3.981] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>Hubble ACS · quality mask · 8,388,608 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.50605%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.842 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.404 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.5%">3.77×</strong><small><span data-saved="73.4% to 73.6%">3.77–3.79×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Mask 481,126 pixels with nonzero quality flags from extension 3. Use a NumPy masked array. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 12.891 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval(contrast=0.1).get_limits(image)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval(contrast=0.1).get_limits(image)</code></pre>
+<small>Paired speedup 3.775× · 95% interval [3.765, 3.792] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>TESS · single exposure · 4,438,608 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:36.69767%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4.295 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.576 ms</span>
+</span>
+<span class="gain"><strong data-saved="63.4%">2.73×</strong><small><span data-saved="63.1% to 63.5%">2.71–2.74×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the first sector 1 exposure in this set. Use a C-contiguous image. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 2.116 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval(contrast=0.2).get_limits(image)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval(contrast=0.2).get_limits(image)</code></pre>
+<small>Paired speedup 2.730× · 95% interval [2.713, 2.737] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScaleInterval.get_limits</b><small class="scope">accelerate_image_limits()</small><small>TESS · ten exposures · 44,386,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:16.08354%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.614 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.176 ms</span>
+</span>
+<span class="gain"><strong data-saved="83.9%">6.22×</strong><small><span data-saved="83.9% to 84.0%">6.20–6.23×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the same limits across ten consecutive full-frame images. Use a C-contiguous cube ordered by frame, row and column. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 15.721 ms.</p><pre>import rastropy
+from astropy.visualization import ZScaleInterval</pre><pre><code>original = ZScaleInterval(contrast=0.4).get_limits(cube)
+with rastropy.accelerate_image_limits():
+    accelerated = ZScaleInterval(contrast=0.4).get_limits(cube)</code></pre>
+<small>Paired speedup 6.217× · 95% interval [6.198, 6.232] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>fits.getdata(path)</b><small class="scope">accelerate_fits_getdata()</small><small>Horsehead · primary image · 1 file</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -4463,6 +4727,144 @@ with rastropy.accelerate_fits_open():
     accelerated = sum_frames(paths, next(outputs))</code></pre>
 <small>Speedup withheld because a repeat check failed ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development374/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>VV124 science exposure · 8,586,240 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:76.72831%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>21.152 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.229 ms</span>
+</span>
+<span class="gain"><strong data-saved="23.2%">1.30×</strong><small><span data-saved="23.1% to 23.4%">1.30–1.31×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the 8.59 million unsigned detector pixels of VV124 in the i band. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 16.493 ms. ZScale only 17.599 ms. FITS only 20.558 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs))
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.301× · 95% interval [1.300, 1.306] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Six biases · shared range · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:59.42176%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>140.701 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>83.607 ms</span>
+</span>
+<span class="gain"><strong data-saved="40.6%">1.68×</strong><small><span data-saved="40.5% to 40.6%">1.68–1.68×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep gray levels comparable across six bias exposures. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 106.332 ms. ZScale only 111.497 ms. FITS only 113.525 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs))
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.684× · 95% interval [1.680, 1.684] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Six biases · separate ranges · 51,517,440 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:62.66160%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>132.952 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>83.310 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.3%">1.59×</strong><small><span data-saved="37.2% to 37.4%">1.59–1.60×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Show local structure by fitting each of the six exposures separately. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 111.217 ms. The manual control failed its repeat check. ZScale only 111.352 ms. FITS only 106.311 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs), per_frame=True)
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs), per_frame=True)</code></pre>
+<small>Paired speedup 1.594× · 95% interval [1.592, 1.597] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Mixed set · shared range (stress test) · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:62.16673%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>582.982 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>362.421 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.9%">1.61×</strong><small><span data-saved="37.7% to 38.0%">1.61–1.61×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Stress test only. One range across different exposure types can hide detail. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 450.932 ms. ZScale only 469.172 ms. FITS only 474.789 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs))
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs))</code></pre>
+<small>Paired speedup 1.609× · 95% interval [1.606, 1.612] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>Mixed set · separate ranges · 206,069,760 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:63.41732%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>523.106 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>331.740 ms</span>
+</span>
+<span class="gain"><strong data-saved="36.6%">1.58×</strong><small><span data-saved="36.5% to 36.7%">1.58–1.58×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Fit each bias, dark, flat or science frame independently. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 439.597 ms. ZScale only 438.225 ms. FITS only 417.785 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs), per_frame=True)
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs), per_frame=True)</code></pre>
+<small>Paired speedup 1.578× · 95% interval [1.575, 1.579] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>ZScale · FITS to PNG</b><small class="scope">accelerate_fits()</small><small class="scope">accelerate_image_limits()</small><small>TESS · ten exposures · 44,386,080 pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:65.95297%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>112.827 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>74.413 ms</span>
+</span>
+<span class="gain"><strong data-saved="34.0%">1.52×</strong><small><span data-saved="34.0% to 34.1%">1.51–1.52×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the same limits across ten consecutive full-frame images. Supply paths in file order and choose two unused output names. Rust selects samples and Astropy fits the limits. Hand-written NumPy slice with Astropy fitting 84.076 ms. ZScale only 74.135 ms. FITS only 112.948 ms.</p><pre>import rastropy
+from examples.zscale_sheet import sheet
+outputs = iter([&quot;original.png&quot;, &quot;accelerated.png&quot;])</pre><pre><code>original = sheet(paths, next(outputs), ext=1, contrast=0.4)
+with rastropy.accelerate_fits(), rastropy.accelerate_image_limits():
+    accelerated = sheet(paths, next(outputs), ext=1, contrast=0.4)</code></pre>
+<small>Paired speedup 1.516× · 95% interval [1.515, 1.518] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development375/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

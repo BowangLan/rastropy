@@ -61,6 +61,12 @@ range to compare detector counts across related exposures. Separate
 ranges bring out detail in each frame and change the meaning of the same
 gray level between frames.
 
+On [six Palomar exposures](benchmarks/development375/README.md) the
+shared fit sped up 26.11×. The complete job including reads and PNG
+output sped up 1.68× using both scopes. See the [NumPy slicing control
+and masked Hubble image](benchmarks/development375/README.md#does-a-numpy-slice-work-too)
+before changing an existing custom sampler.
+
 ## Apply the stretch and palette
 
 The separate `accelerate_image_rendering()` scope accelerates eligible

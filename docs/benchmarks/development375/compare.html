@@ -1,0 +1,2468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZScale timings · Astropy and Rastropy</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --fg:var(--foreground,light-dark(#192e46,#eef6ff));
+ --dim:var(--muted-foreground,light-dark(#485f78,#bccce0));
+ --rule:var(--border,light-dark(#cedbe9,#3b5067));
+ --track:var(--secondary,light-dark(#e9eff6,#26374c));
+ --base:var(--background,light-dark(#fff,#162333));
+ --original:var(--chart-1,light-dark(#385e93,#a0c6fa));
+ --current:var(--chart-5,light-dark(#b11a47,#ff98b1));
+ --prior:var(--chart-4,light-dark(#6b4199,#dab1ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.43 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:895px;margin:auto;padding:12px 10px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.45px}h2{font-size:15px;letter-spacing:-.15px}
+header,.row,.head,.tabs,.switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+header,.row,.head{justify-content:space-between}
+header{margin-bottom:10px;align-items:baseline}
+header span{color:var(--dim);font-size:12px;font-weight:600}
+.tabs{background:var(--track);border-radius:9px;gap:1px;padding:3px}
+button,label,input,summary{cursor:pointer}
+button{color:var(--dim);border:none;border-radius:6px;background:none;font:inherit;font-weight:560;font-size:12px;padding:6px 9px;min-height:30px}
+button[aria-pressed="true"]{color:var(--fg);background:var(--base);font-weight:700;box-shadow:0 1px 2px #172b441a}
+button:hover,summary:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--original);outline-offset:1px}
+.row+.row{margin-top:7px}
+#about,.summary,footer,.head span,details,.switch{font-size:12px;color:var(--dim)}
+#about{font-size:13px;color:var(--fg);margin:9px 0}
+.switch{gap:8px 16px}
+label{display:inline-flex;align-items:center;gap:6px}
+input{accent-color:var(--original);margin:0;width:15px;height:15px}
+article,footer{padding:11px 0;border-top:1px solid var(--rule)}
+.head{margin-bottom:8px;gap:1px 10px}
+.bar{display:grid;align-items:center;grid-template-columns:166px minmax(0,1fr) 85px 87px;gap:10px;font-size:13px;font-weight:635;white-space:nowrap}
+.bar+.bar{margin-top:4px}
+.bar.pair{margin-top:10px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-size:15px}
+strong.muted{font-size:12px;font-weight:510;color:var(--dim)}
+.track{height:12px;border-radius:3px;background:var(--track)}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;right:0;top:50%;transform:translate(50%,-50%);border-radius:50%;content:"";width:5px;height:5px;background:currentColor}
+.stock,summary,a{color:var(--original)}
+.current,.combo{color:var(--current)}
+.manual{color:light-dark(#087569,#75dacc)}
+.prior{color:var(--prior)}
+.repeat{color:var(--dim);font-weight:500}
+.summary{margin-top:7px}
+details{margin-top:3px}
+summary{font-weight:590;width:fit-content}
+details p{margin-top:7px;overflow-wrap:anywhere}
+pre{background:var(--code-background,var(--track));color:var(--fg);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.43 var(--font-mono,monospace)}
+@media(max-width:680px){
+ main{padding:9px 7px}h1{font-size:18px}
+ header{gap:3px 8px}header span{font-size:11px}
+ .row{gap:5px}.tabs{width:100%}
+ button{padding:6px 2px;font-size:11.5px;flex:1 auto}
+ .bar{grid-template-columns:132px minmax(0,1fr) 73px 75px;gap:5px;font-size:12px}
+ .bar>span:first-child{letter-spacing:-.22px}
+ strong{font-size:13px}strong.muted{font-size:11px}
+ .track{height:10px}
+ h2{font-size:14px}.switch{gap:4px 12px;padding:3px}
+ #about,.summary,footer,.head span,details{font-size:11.5px}
+ .bar+.bar{margin-top:6px}.bar.pair{margin-top:9px}
+}
+@media(max-width:435px){
+ nav.tabs{display:grid;grid-template-columns:1fr 1fr}
+ .bar{grid-template-columns:125px minmax(0,1fr) 69px 71px;font-size:11.5px}
+}
+@media(max-width:355px){
+ button{font-size:10.8px}
+ .bar{grid-template-columns:117px minmax(0,1fr) 63px 64px;font-size:10.7px;gap:4px}
+ strong{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How much time does faster ZScale save?</h1>
+  <span>Astropy 7.2.4 · Rastropy 0.13.0</span>
+</header>
+<div class="row">
+  <nav class="tabs" aria-label="Data">
+    <button data-section="bias">Six biases</button>
+    <button data-section="integer">Integer frames</button>
+    <button data-section="float">Float images</button>
+    <button data-section="jobs">FITS to PNG</button>
+    <button data-section="mixed">24 frames</button>
+  </nav>
+  <div class="switch">
+    <label><input type="checkbox" id="saved">Time saved</label>
+    <label><input type="checkbox" id="repeat">Repeat runs</label>
+  </div>
+</div>
+<div class="row">
+  <div class="tabs" role="group" aria-label="Methods to compare">
+    <button data-key="main">Astropy vs. Rastropy</button>
+    <button data-key="manual">vs. NumPy slice</button>
+    <button data-key="parts">Each scope</button>
+    <button data-key="all">All methods</button>
+  </div>
+  <span class="switch">Median times · shorter is faster</span>
+</div>
+<p id="about"></p>
+<section aria-label="Comparisons" aria-live="polite"></section>
+<footer>
+ <p>Compare bars within each task. Each track ends at the slowest displayed median. A dot marks a very short time.
+ The first method is the baseline. Speedups use within-round ratios, so dividing the displayed medians can give a different number.</p>
+ <p>Each method has two independent workers. A dash means a repeat check failed. Intervals are paired 95% bootstrap estimates.
+ The measurements use warm files, one CPU and release builds. They include entering and leaving each scope.</p>
+ <p><a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/development375" target="_blank" rel="noopener">Protocol and reports</a>
+ · <a href="https://github.com/BowangLan/rastropy/blob/040e7b89cf225d536b757264ea06b2617e8c58ef/examples/zscale_sheet.py" target="_blank" rel="noopener">Contact sheet script</a>
+ · <a href="https://github.com/BowangLan/rastropy/actions/runs/50630775867" target="_blank" rel="noopener">Raw run</a></p>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "horse": {
+    "title": "Horsehead Nebula",
+    "sheet": false,
+    "count": 1,
+    "calls": 1,
+    "dtype": ">i2",
+    "shape": [
+      893,
+      891
+    ],
+    "pixels": 795663,
+    "valid": 795663,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 1.09261553125,
+      "stock2": 1.093823125,
+      "manual": 0.7079138125,
+      "manual2": 0.7182268125,
+      "current": 0.84170584375,
+      "current2": 0.845164375
+    },
+    "cpu": {
+      "stock": 1.09442828125,
+      "stock2": 1.09584240625,
+      "manual": 0.710026875,
+      "manual2": 0.7204095625,
+      "current": 0.84395121875,
+      "current2": 0.847300625
+    },
+    "rss": {
+      "stock": 85.6015625,
+      "stock2": 86.0234375,
+      "manual": 85.5546875,
+      "manual2": 85.26171875,
+      "current": 87.97265625,
+      "current2": 88.13671875
+    },
+    "checks": {
+      "stock": [
+        1.0001228215445828,
+        0.9983180633849272,
+        1.0026845798621322
+      ],
+      "manual": [
+        0.9840815015341282,
+        0.9796361889780925,
+        0.9893672838275885
+      ],
+      "current": [
+        0.9946463410491114,
+        0.9905246766508332,
+        0.9987204056475586
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.5434651839504272,
+          1.5384418095995382,
+          1.545700137918861
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.301448918748783,
+          1.2966948407516736,
+          1.3060483812608445
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.8414537266334541,
+          0.838628769218391,
+          0.8456532274900649
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(image)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(image)",
+    "detail": "Use the signed 16-bit primary image. Use a C-contiguous image."
+  },
+  "vv124": {
+    "title": "VV124 science exposure",
+    "sheet": false,
+    "count": 1,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      4128,
+      2080
+    ],
+    "pixels": 8586240,
+    "valid": 8586240,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 4.577384625,
+      "stock2": 4.596235,
+      "manual": 0.78231375,
+      "manual2": 0.78571025,
+      "current": 0.92062075,
+      "current2": 0.921465875
+    },
+    "cpu": {
+      "stock": 4.58052125,
+      "stock2": 4.600027625,
+      "manual": 0.784657375,
+      "manual2": 0.787933625,
+      "current": 0.922944875,
+      "current2": 0.92386875
+    },
+    "rss": {
+      "stock": 118.296875,
+      "stock2": 118.23046875,
+      "manual": 107.24609375,
+      "manual2": 106.38671875,
+      "current": 108.44921875,
+      "current2": 109.03125
+    },
+    "checks": {
+      "stock": [
+        0.9964669303754944,
+        0.9938148831783687,
+        0.9988910755577172
+      ],
+      "manual": [
+        0.9976744209802988,
+        0.9915942066803121,
+        1.0017661821678676
+      ],
+      "current": [
+        0.9973728180196595,
+        0.9944143604691897,
+        1.0029276414553594
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          5.861423525794516,
+          5.840968168937077,
+          5.877639546933892
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          4.9764874172955516,
+          4.958345348428724,
+          4.990629843409728
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.8507142550365763,
+          0.8460419246593763,
+          0.8563608059176531
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(image)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(image)",
+    "detail": "Use the 8.59 million unsigned detector pixels of VV124 in the i band. Use a C-contiguous image."
+  },
+  "flat3": {
+    "title": "Three g-band flats",
+    "sheet": false,
+    "count": 3,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      3,
+      4128,
+      2080
+    ],
+    "pixels": 25758720,
+    "valid": 25758720,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 14.8260315,
+      "stock2": 14.8589495,
+      "manual": 0.9796115,
+      "manual2": 0.9836075,
+      "current": 1.12745,
+      "current2": 1.135627
+    },
+    "cpu": {
+      "stock": 14.8304215,
+      "stock2": 14.863556,
+      "manual": 0.9824355,
+      "manual2": 0.9864115,
+      "current": 1.1302045,
+      "current2": 1.138261
+    },
+    "rss": {
+      "stock": 212.015625,
+      "stock2": 211.8359375,
+      "manual": 143.65234375,
+      "manual2": 143.8515625,
+      "current": 146.2578125,
+      "current2": 145.50390625
+    },
+    "checks": {
+      "stock": [
+        0.9981437758350735,
+        0.9956743517454681,
+        1.0002937319314664
+      ],
+      "manual": [
+        1.0010374010396674,
+        0.9917895126036849,
+        1.009656124157739
+      ],
+      "current": [
+        0.9941685023971238,
+        0.9802874671950224,
+        1.0051249579247017
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          15.12149019513841,
+          14.986653718455138,
+          15.25395306926049
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          13.167513573698525,
+          13.030438804408801,
+          13.290323154567398
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.86843500975107,
+          0.8606635944369643,
+          0.8839056301512291
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(cube)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(cube)",
+    "detail": "Use a common range for three 70-second flats in the g band. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "dark3": {
+    "title": "Three darks",
+    "sheet": false,
+    "count": 3,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      3,
+      4128,
+      2080
+    ],
+    "pixels": 25758720,
+    "valid": 25758720,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 14.8006075,
+      "stock2": 14.8082235,
+      "manual": 0.994073,
+      "manual2": 0.992921,
+      "current": 1.1436635,
+      "current2": 1.1400375
+    },
+    "cpu": {
+      "stock": 14.804889,
+      "stock2": 14.8103675,
+      "manual": 0.996366,
+      "manual2": 0.99603,
+      "current": 1.1463935,
+      "current2": 1.143579
+    },
+    "rss": {
+      "stock": 212.41015625,
+      "stock2": 212.49609375,
+      "manual": 143.6796875,
+      "manual2": 142.98828125,
+      "current": 146.29296875,
+      "current2": 146.08203125
+    },
+    "checks": {
+      "stock": [
+        0.9999218479525631,
+        0.9971426269882803,
+        1.0012725565602223
+      ],
+      "manual": [
+        1.0053568112142226,
+        0.9901245787270687,
+        1.010324534944923
+      ],
+      "current": [
+        1.0028554603698079,
+        0.9880913297310999,
+        1.020893383879843
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          14.951091520627454,
+          14.84838899736376,
+          15.055089820955185
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          12.972382782558828,
+          12.856168535780181,
+          13.064515159869645
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.8654190413188593,
+          0.853390413770797,
+          0.8772415615861757
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(cube)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(cube)",
+    "detail": "Use a common range for three 300-second dark exposures. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "bias6": {
+    "title": "Six biases · shared range",
+    "sheet": false,
+    "count": 6,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      6,
+      4128,
+      2080
+    ],
+    "pixels": 51517440,
+    "valid": 51517440,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 29.981144,
+      "stock2": 30.0188595,
+      "manual": 0.997553,
+      "manual2": 1.0012085,
+      "current": 1.144721,
+      "current2": 1.1440295
+    },
+    "cpu": {
+      "stock": 29.9763865,
+      "stock2": 30.0227145,
+      "manual": 1.0005225,
+      "manual2": 1.003907,
+      "current": 1.1477805,
+      "current2": 1.1469595
+    },
+    "rss": {
+      "stock": 339.48828125,
+      "stock2": 339.32421875,
+      "manual": 192.1875,
+      "manual2": 192.12890625,
+      "current": 195.3359375,
+      "current2": 194.66015625
+    },
+    "checks": {
+      "stock": [
+        0.9982986363659333,
+        0.9974200320490709,
+        1.0008637127482154
+      ],
+      "manual": [
+        0.9989102401485508,
+        0.9917273465428821,
+        1.0064441903400392
+      ],
+      "current": [
+        1.0024400180969912,
+        0.9913852913968547,
+        1.010823096583623
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          30.131484897404135,
+          29.955633360265733,
+          30.307338595426028
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          26.11005815337999,
+          25.90437406566891,
+          26.350056150056982
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.8694205778988788,
+          0.8617166224342451,
+          0.8762088028713408
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(cube)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(cube)",
+    "detail": "Keep gray levels comparable across six bias exposures. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "each6": {
+    "title": "Six biases · separate ranges",
+    "sheet": false,
+    "count": 6,
+    "calls": 6,
+    "dtype": "\u003cu2",
+    "shape": [
+      6,
+      4128,
+      2080
+    ],
+    "pixels": 51517440,
+    "valid": 51517440,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 27.033711,
+      "stock2": 27.344525,
+      "manual": 4.4456655,
+      "manual2": 4.3985615,
+      "current": 4.757156,
+      "current2": 4.9203815
+    },
+    "cpu": {
+      "stock": 27.035564,
+      "stock2": 27.350656,
+      "manual": 4.448716,
+      "manual2": 4.4019915,
+      "current": 4.760483,
+      "current2": 4.923089
+    },
+    "rss": {
+      "stock": 200.32421875,
+      "stock2": 200.8984375,
+      "manual": 192.80078125,
+      "manual2": 192.046875,
+      "current": 194.7890625,
+      "current2": 194.62109375
+    },
+    "checks": {
+      "stock": [
+        0.9893981334454545,
+        0.9863487485231607,
+        0.9914946178525047
+      ],
+      "manual": [
+        1.0111557835277882,
+        1.0072206678292448,
+        1.0161732491862774
+      ],
+      "current": [
+        0.9652370650534803,
+        0.9635307279035883,
+        0.9670218060910185
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          6.08482558615587,
+          6.062127288485518,
+          6.1121532810492445
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          5.698023054380931,
+          5.683321859464806,
+          5.717369290015046
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.9349219839714927,
+          0.931930030360123,
+          0.9388558489161303
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = [ZScaleInterval().get_limits(frame) for frame in cube]\nwith rastropy.accelerate_image_limits():\n    accelerated = [ZScaleInterval().get_limits(frame) for frame in cube]",
+    "detail": "Show local structure by fitting each of the six exposures separately. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "all24": {
+    "title": "Mixed set · shared range (stress test)",
+    "sheet": false,
+    "count": 24,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      24,
+      4128,
+      2080
+    ],
+    "pixels": 206069760,
+    "valid": 206069760,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 113.180525,
+      "stock2": 113.1578135,
+      "manual": 0.9929765,
+      "manual2": 0.9867775,
+      "current": 1.141285,
+      "current2": 1.1294825
+    },
+    "cpu": {
+      "stock": 113.1793595,
+      "stock2": 113.1570365,
+      "manual": 0.9959105,
+      "manual2": 0.9893655,
+      "current": 1.143994,
+      "current2": 1.133229
+    },
+    "rss": {
+      "stock": 1076.28515625,
+      "stock2": 1076.3125,
+      "manual": 487.0078125,
+      "manual2": 486.76171875,
+      "current": 489.5234375,
+      "current2": 489.625
+    },
+    "checks": {
+      "stock": [
+        1.0009464925481857,
+        0.9998124030721173,
+        1.0015596247154632
+      ],
+      "manual": [
+        1.0073496680813663,
+        0.9976497769686307,
+        1.0122492826799936
+      ],
+      "current": [
+        1.0069920396281669,
+        0.9990724037416644,
+        1.016985236866136
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          113.94361917900966,
+          113.21812810602982,
+          114.75932162605112
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": true
+      },
+      "stock-current": {
+        "paired": [
+          99.24491550387597,
+          98.63326301334844,
+          99.79241682973
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.8714163304039833,
+          0.8641500937436404,
+          0.8762922572072088
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(cube)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(cube)",
+    "detail": "Stress test only. One range across different exposure types can hide detail. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "each24": {
+    "title": "Mixed set · separate ranges",
+    "sheet": false,
+    "count": 24,
+    "calls": 24,
+    "dtype": "\u003cu2",
+    "shape": [
+      24,
+      4128,
+      2080
+    ],
+    "pixels": 206069760,
+    "valid": 206069760,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 105.648514,
+      "stock2": 106.555475,
+      "manual": 16.24315,
+      "manual2": 16.48964,
+      "current": 17.280707,
+      "current2": 17.246757
+    },
+    "cpu": {
+      "stock": 105.5598155,
+      "stock2": 106.559061,
+      "manual": 16.2462145,
+      "manual2": 16.4931305,
+      "current": 17.283586,
+      "current2": 17.249696
+    },
+    "rss": {
+      "stock": 494.953125,
+      "stock2": 494.98046875,
+      "manual": 486.89453125,
+      "manual2": 486.8359375,
+      "current": 489.51171875,
+      "current2": 489.4765625
+    },
+    "checks": {
+      "stock": [
+        0.990622738135186,
+        0.9865249293357067,
+        0.9962139533495534
+      ],
+      "manual": [
+        0.984621505556483,
+        0.9810028441431137,
+        0.9885602429144821
+      ],
+      "current": [
+        1.0032028243718325,
+        1.000188791906391,
+        1.006626957182556
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          6.497222250239904,
+          6.4678691639871255,
+          6.525496172517294
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          6.088821704474388,
+          6.065949690080236,
+          6.13278899356577
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.9391396513485606,
+          0.9359616213829243,
+          0.9420653303055266
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = [ZScaleInterval().get_limits(frame) for frame in cube]\nwith rastropy.accelerate_image_limits():\n    accelerated = [ZScaleInterval().get_limits(frame) for frame in cube]",
+    "detail": "Fit each bias, dark, flat or science frame independently. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "hst": {
+    "title": "Hubble ACS",
+    "sheet": false,
+    "count": 1,
+    "calls": 1,
+    "dtype": ">f4",
+    "shape": [
+      2048,
+      4096
+    ],
+    "pixels": 8388608,
+    "valid": 8388608,
+    "contrast": 0.25,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 8.686695,
+      "stock2": 8.74106325,
+      "manual": 3.46930675,
+      "manual2": 3.43463275,
+      "current": 2.191642,
+      "current2": 2.19516225
+    },
+    "cpu": {
+      "stock": 8.6903525,
+      "stock2": 8.74451025,
+      "manual": 3.4689645,
+      "manual2": 3.43747525,
+      "current": 2.1947565,
+      "current2": 2.1983295
+    },
+    "rss": {
+      "stock": 266.3359375,
+      "stock2": 267.0859375,
+      "manual": 266.94921875,
+      "manual2": 266.2890625,
+      "current": 268.33984375,
+      "current2": 269.11328125
+    },
+    "checks": {
+      "stock": [
+        0.9940096423624067,
+        0.9890322619134536,
+        0.9968402619266118
+      ],
+      "manual": [
+        1.0085696379537594,
+        1.006180026752494,
+        1.0129289160008743
+      ],
+      "current": [
+        0.9976582343626085,
+        0.995306944595548,
+        1.0015193795787087
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          2.501743186469209,
+          2.497174157108142,
+          2.5218698013470773
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          3.9636988850170285,
+          3.935826716215968,
+          3.9807950508507215
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          1.5812459952491635,
+          1.5736470823129876,
+          1.5897563840369529
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval().get_limits(image)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval().get_limits(image)",
+    "detail": "Read extension 1 of the NGC104-WFC field without a mask. Use a C-contiguous image."
+  },
+  "hst_masked": {
+    "title": "Hubble ACS · quality mask",
+    "sheet": false,
+    "count": 1,
+    "calls": 1,
+    "dtype": ">f4",
+    "shape": [
+      2048,
+      4096
+    ],
+    "pixels": 8388608,
+    "valid": 7907482,
+    "contrast": 0.1,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 12.841819,
+      "stock2": 12.8898615,
+      "manual": 12.890546,
+      "manual2": 12.8897445,
+      "current": 3.4038585,
+      "current2": 3.3918455
+    },
+    "cpu": {
+      "stock": 12.848265,
+      "stock2": 12.8949395,
+      "manual": 12.896201,
+      "manual2": 12.894569,
+      "current": 3.4082745,
+      "current2": 3.3962015
+    },
+    "rss": {
+      "stock": 274.1953125,
+      "stock2": 274.23828125,
+      "manual": 274.23828125,
+      "manual2": 274.2265625,
+      "current": 276.51953125,
+      "current2": 276.40234375
+    },
+    "checks": {
+      "stock": [
+        0.9979188075155814,
+        0.9955267778289825,
+        0.9989381146511583
+      ],
+      "manual": [
+        0.9988229089551697,
+        0.9978847578536412,
+        1.0009961316551343
+      ],
+      "current": [
+        1.0025527389171938,
+        0.9989255919894556,
+        1.0049216892271957
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          0.998040414093442,
+          0.996105734523363,
+          0.9994294005002178
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          3.7746235136723514,
+          3.765425380548469,
+          3.7919697425092957
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          3.783706554665715,
+          3.776108835919171,
+          3.8002367422985768
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval(contrast=0.1).get_limits(image)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval(contrast=0.1).get_limits(image)",
+    "detail": "Mask 481,126 pixels with nonzero quality flags from extension 3. Use a NumPy masked array."
+  },
+  "tess": {
+    "title": "TESS · single exposure",
+    "sheet": false,
+    "count": 1,
+    "calls": 1,
+    "dtype": ">f4",
+    "shape": [
+      2078,
+      2136
+    ],
+    "pixels": 4438608,
+    "valid": 4438608,
+    "contrast": 0.2,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 4.294927,
+      "stock2": 4.317547166666666,
+      "manual": 2.115765,
+      "manual2": 2.120535666666667,
+      "current": 1.576138,
+      "current2": 1.5664435
+    },
+    "cpu": {
+      "stock": 4.2986235,
+      "stock2": 4.321300666666667,
+      "manual": 2.118270166666667,
+      "manual2": 2.1232406666666663,
+      "current": 1.5788625,
+      "current2": 1.5691563333333332
+    },
+    "rss": {
+      "stock": 124.5546875,
+      "stock2": 125.19140625,
+      "manual": 124.7734375,
+      "manual2": 124.59375,
+      "current": 126.69140625,
+      "current2": 126.9609375
+    },
+    "checks": {
+      "stock": [
+        0.9937842828920949,
+        0.9901062985689135,
+        0.9989770820036992
+      ],
+      "manual": [
+        0.9954295128899748,
+        0.9871435551719464,
+        1.0049072365090614
+      ],
+      "current": [
+        1.0038960093354763,
+        0.9975805886930968,
+        1.0083150152830564
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          2.027130202976435,
+          2.0130875161499424,
+          2.039619766160447
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          2.7295321005450637,
+          2.712884271854406,
+          2.7367153270406224
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          1.3458154073944115,
+          1.331795803309816,
+          1.3560146609542258
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval(contrast=0.2).get_limits(image)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval(contrast=0.2).get_limits(image)",
+    "detail": "Read the first sector 1 exposure in this set. Use a C-contiguous image."
+  },
+  "tess_cube": {
+    "title": "TESS · ten exposures",
+    "sheet": false,
+    "count": 10,
+    "calls": 1,
+    "dtype": ">f4",
+    "shape": [
+      10,
+      2078,
+      2136
+    ],
+    "pixels": 44386080,
+    "valid": 44386080,
+    "contrast": 0.4,
+    "png": null,
+    "rounds": 48,
+    "times": {
+      "stock": 44.614269,
+      "stock2": 44.750911,
+      "manual": 15.720721,
+      "manual2": 15.702885,
+      "current": 7.175554,
+      "current2": 7.1967905
+    },
+    "cpu": {
+      "stock": 44.6188895,
+      "stock2": 44.751536,
+      "manual": 15.721141,
+      "manual2": 15.707061,
+      "current": 7.1811595,
+      "current2": 7.202826
+    },
+    "rss": {
+      "stock": 459.34375,
+      "stock2": 459.27734375,
+      "manual": 289.828125,
+      "manual2": 290.8046875,
+      "current": 277.734375,
+      "current2": 278.43359375
+    },
+    "checks": {
+      "stock": [
+        0.9969654474749896,
+        0.9950104631133281,
+        0.9996901378013885
+      ],
+      "manual": [
+        1.000729680781767,
+        0.9983829223051691,
+        1.0059861340495155
+      ],
+      "current": [
+        0.9990733900475447,
+        0.9973039507704018,
+        1.002309959465175
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          2.836684860738721,
+          2.8288692428691435,
+          2.844354543095804
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          6.216784464743753,
+          6.198364099241165,
+          6.232466563033343
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          2.1887716732209483,
+          2.1848900362206733,
+          2.193048470173795
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom astropy.visualization import ZScaleInterval\n\noriginal = ZScaleInterval(contrast=0.4).get_limits(cube)\nwith rastropy.accelerate_image_limits():\n    accelerated = ZScaleInterval(contrast=0.4).get_limits(cube)",
+    "detail": "Use the same limits across ten consecutive full-frame images. Use a C-contiguous cube ordered by frame, row and column."
+  },
+  "sheet_vv124": {
+    "title": "VV124 science exposure",
+    "sheet": true,
+    "count": 1,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      4128,
+      2080
+    ],
+    "pixels": 8586240,
+    "valid": 8586240,
+    "contrast": 0.25,
+    "png": 95955,
+    "rounds": 40,
+    "times": {
+      "stock": 21.1516835,
+      "stock2": 22.0907485,
+      "manual": 16.492515,
+      "manual2": 16.5042255,
+      "current": 17.5986445,
+      "current2": 17.536803,
+      "prior": 20.558257,
+      "prior2": 21.0613235,
+      "combo": 16.229329,
+      "combo2": 16.0117735
+    },
+    "cpu": {
+      "stock": 21.156349,
+      "stock2": 22.095125,
+      "manual": 16.496696,
+      "manual2": 16.5085285,
+      "current": 17.602995,
+      "current2": 17.541243,
+      "prior": 20.5627445,
+      "prior2": 21.06591,
+      "combo": 16.2337715,
+      "combo2": 16.016179
+    },
+    "rss": {
+      "stock": 118.3203125,
+      "stock2": 119.046875,
+      "manual": 110.0,
+      "manual2": 110.33203125,
+      "current": 112.546875,
+      "current2": 113.41796875,
+      "prior": 137.65234375,
+      "prior2": 137.9140625,
+      "combo": 121.5703125,
+      "combo2": 121.43359375
+    },
+    "checks": {
+      "stock": [
+        0.9565526677097231,
+        0.9547731182805987,
+        0.9606932833625276
+      ],
+      "manual": [
+        0.9994077815750696,
+        0.998058878520075,
+        1.0013977364156885
+      ],
+      "current": [
+        1.0042874004523237,
+        1.0014821464259533,
+        1.0059537563740077
+      ],
+      "prior": [
+        0.9762800280580438,
+        0.974789835573151,
+        0.9778180472721485
+      ],
+      "combo": [
+        1.0139675537852963,
+        1.0117724701182773,
+        1.015401764978236
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.2818252883057801,
+          1.2764930092346765,
+          1.2867190064851337
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.2008045628225776,
+          1.1981730263948895,
+          1.20429051844759
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.0293104858539759,
+          1.0255460781288792,
+          1.031815685271665
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.301302518797462,
+          1.30015487480363,
+          1.305920654505619
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.9376219601293295,
+          0.9352907840130503,
+          0.9401889384508292
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          0.8018275831727557,
+          0.8008957430236816,
+          0.8032320247591322
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.0177338475665345,
+          1.0156605463034651,
+          1.020431332358152
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          0.856317797641353,
+          0.854446796051646,
+          0.8583389984044948
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          1.085710775355688,
+          1.0833085802628337,
+          1.087308389443797
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.2676159377543041,
+          1.265901102478737,
+          1.2690663357658076
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs))\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs))",
+    "detail": "Use the 8.59 million unsigned detector pixels of VV124 in the i band. Supply paths in file order and choose two unused output names."
+  },
+  "sheet_bias6": {
+    "title": "Six biases · shared range",
+    "sheet": true,
+    "count": 6,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      6,
+      4128,
+      2080
+    ],
+    "pixels": 51517440,
+    "valid": 51517440,
+    "contrast": 0.25,
+    "png": 539660,
+    "rounds": 40,
+    "times": {
+      "stock": 140.701419,
+      "stock2": 135.562451,
+      "manual": 106.33202,
+      "manual2": 111.340286,
+      "current": 111.4972305,
+      "current2": 106.3028185,
+      "prior": 113.5249025,
+      "prior2": 113.5614215,
+      "combo": 83.607254,
+      "combo2": 85.1628315
+    },
+    "cpu": {
+      "stock": 140.701279,
+      "stock2": 135.5615045,
+      "manual": 106.3229865,
+      "manual2": 111.3406405,
+      "current": 111.4888695,
+      "current2": 106.3073635,
+      "prior": 113.5212605,
+      "prior2": 113.5661425,
+      "combo": 83.6099205,
+      "combo2": 85.157399
+    },
+    "rss": {
+      "stock": 323.80859375,
+      "stock2": 323.28515625,
+      "manual": 208.45703125,
+      "manual2": 208.4921875,
+      "current": 210.9453125,
+      "current2": 211.15234375,
+      "prior": 350.515625,
+      "prior2": 350.59375,
+      "combo": 203.59765625,
+      "combo2": 203.5390625
+    },
+    "checks": {
+      "stock": [
+        1.0380761336492832,
+        1.0365296020008872,
+        1.0393552035916245
+      ],
+      "manual": [
+        0.9549403775125578,
+        0.9543650743556035,
+        0.9568990121138032
+      ],
+      "current": [
+        1.0473061175726524,
+        1.0464517327558078,
+        1.0489290070933892
+      ],
+      "prior": [
+        1.0005459628688054,
+        0.9904415398812217,
+        1.0019445422077378
+      ],
+      "combo": [
+        0.9829727187136632,
+        0.979879083701507,
+        0.9924971556567066
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.3223530562071555,
+          1.3204666795774918,
+          1.3247311998131008
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.2625370305402006,
+          1.260629339337471,
+          1.2649490251939817
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2398023420150581,
+          1.2389915695527982,
+          1.2411316730960265
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.6835431776980534,
+          1.6802060923978361,
+          1.684460432318754
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.954318412336674,
+          0.9536310547481114,
+          0.9559662318869444
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          0.9370942103307616,
+          0.9358522051277696,
+          0.9384588833869396
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.2725975384511679,
+          1.2692614914511982,
+          1.2750523634065147
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          0.9817235799103541,
+          0.9801885134094681,
+          0.9837035289523638
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          1.3328499218518726,
+          1.330387370140285,
+          1.3350755589479677
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.357894200256922,
+          1.3541228572948583,
+          1.3595897435469215
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs))\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs))",
+    "detail": "Keep gray levels comparable across six bias exposures. Supply paths in file order and choose two unused output names."
+  },
+  "sheet_each6": {
+    "title": "Six biases · separate ranges",
+    "sheet": true,
+    "count": 6,
+    "calls": 6,
+    "dtype": "\u003cu2",
+    "shape": [
+      6,
+      4128,
+      2080
+    ],
+    "pixels": 51517440,
+    "valid": 51517440,
+    "contrast": 0.25,
+    "png": 597770,
+    "rounds": 40,
+    "times": {
+      "stock": 132.9517405,
+      "stock2": 132.7223775,
+      "manual": 111.216791,
+      "manual2": 105.5528005,
+      "current": 111.3522905,
+      "current2": 111.573202,
+      "prior": 106.3106625,
+      "prior2": 108.008929,
+      "combo": 83.3096855,
+      "combo2": 86.090353
+    },
+    "cpu": {
+      "stock": 132.941308,
+      "stock2": 132.7070005,
+      "manual": 111.214278,
+      "manual2": 105.5394205,
+      "current": 111.3568445,
+      "current2": 111.5782225,
+      "prior": 106.309712,
+      "prior2": 108.0004665,
+      "combo": 83.314854,
+      "combo2": 86.095053
+    },
+    "rss": {
+      "stock": 208.59765625,
+      "stock2": 208.50390625,
+      "manual": 209.24609375,
+      "manual2": 208.59765625,
+      "current": 211.86328125,
+      "current2": 211.08203125,
+      "prior": 211.51171875,
+      "prior2": 211.328125,
+      "combo": 203.48828125,
+      "combo2": 203.5078125
+    },
+    "checks": {
+      "stock": [
+        1.000651501059786,
+        0.9986399438197398,
+        1.0029831600172894
+      ],
+      "manual": [
+        1.0532712471793138,
+        1.0519659633978575,
+        1.0554444316637497
+      ],
+      "current": [
+        0.9977716305405917,
+        0.9959962543612575,
+        0.9996707516677303
+      ],
+      "prior": [
+        0.9838683264016201,
+        0.9823343521821184,
+        0.9852790443183941
+      ],
+      "combo": [
+        0.9696759552885083,
+        0.9671794730822161,
+        0.970773710932564
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.1940218454390907,
+          1.1897047017041094,
+          1.1970967269886674
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.1932934150490166,
+          1.1918065848016905,
+          1.1970382882266
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2485446848635728,
+          1.2456116067310536,
+          1.250642067554433
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.5942463174247834,
+          1.5915833081385418,
+          1.5973838245629999
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.9992837780753213,
+          0.9985952558322146,
+          1.0015122131133447
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          1.045391716037584,
+          1.044609190719526,
+          1.0483668196523006
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.3360085070301455,
+          1.3328060285716188,
+          1.339342542574634
+        ],
+        "decision": "Unstable",
+        "stable": false,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          1.0459760449010513,
+          1.0432419416222953,
+          1.048208393896258
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          1.3362164847130575,
+          1.33379009838929,
+          1.338607558235016
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.277805635687205,
+          1.2756336736119946,
+          1.2804786524469347
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs), per_frame=True)\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs), per_frame=True)",
+    "detail": "Show local structure by fitting each of the six exposures separately. Supply paths in file order and choose two unused output names."
+  },
+  "sheet_all24": {
+    "title": "Mixed set · shared range (stress test)",
+    "sheet": true,
+    "count": 24,
+    "calls": 1,
+    "dtype": "\u003cu2",
+    "shape": [
+      24,
+      4128,
+      2080
+    ],
+    "pixels": 206069760,
+    "valid": 206069760,
+    "contrast": 0.25,
+    "png": 442529,
+    "rounds": 40,
+    "times": {
+      "stock": 582.9816225,
+      "stock2": 584.3003155,
+      "manual": 450.9323855,
+      "manual2": 471.0797495,
+      "current": 469.1715805,
+      "current2": 468.871531,
+      "prior": 474.7893365,
+      "prior2": 474.674968,
+      "combo": 362.420619,
+      "combo2": 360.2567005
+    },
+    "cpu": {
+      "stock": 582.9174495,
+      "stock2": 584.2507455,
+      "manual": 450.9118635,
+      "manual2": 471.07154,
+      "current": 469.147706,
+      "current2": 468.852477,
+      "prior": 474.7664795,
+      "prior2": 474.676697,
+      "combo": 362.4197985,
+      "combo2": 360.248632
+    },
+    "rss": {
+      "stock": 1060.21875,
+      "stock2": 1060.125,
+      "manual": 503.32421875,
+      "manual2": 503.27734375,
+      "current": 506.53515625,
+      "current2": 505.7421875,
+      "prior": 1087.765625,
+      "prior2": 1087.91796875,
+      "combo": 498.3046875,
+      "combo2": 498.38671875
+    },
+    "checks": {
+      "stock": [
+        0.9978545952814998,
+        0.9969496276338303,
+        0.9983353422392707
+      ],
+      "manual": [
+        0.9572433670134881,
+        0.9560911924917468,
+        0.9581034429749773
+      ],
+      "current": [
+        1.0009924885495332,
+        0.9994930553274908,
+        1.00154571129936
+      ],
+      "prior": [
+        1.0003065214656273,
+        0.9988489017752049,
+        1.0007626766279847
+      ],
+      "combo": [
+        1.0047036191567682,
+        1.0021037929199297,
+        1.0086453208093569
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.2921826838639277,
+          1.2913180809342881,
+          1.2932502381798645
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.2425068214712205,
+          1.2405509099875844,
+          1.2431526467762402
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2279173221399824,
+          1.2267866003180923,
+          1.2292028000719581
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.609127104254772,
+          1.60602105545736,
+          1.6116558046763674
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          0.9612237487069213,
+          0.9604499041838099,
+          0.9619457377310354
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          0.9499504626286746,
+          0.9494140023725803,
+          0.9508444529771221
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.2458724208347105,
+          1.2416502826492137,
+          1.246725423520667
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          0.9885038612195391,
+          0.9874829598758272,
+          0.9890330642561733
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          1.2959817170865469,
+          1.293071402654038,
+          1.297303176116102
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.3097694600456475,
+          1.3075141174588478,
+          1.3122416317174452
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs))\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs))",
+    "detail": "Stress test only. One range across different exposure types can hide detail. Supply paths in file order and choose two unused output names."
+  },
+  "sheet_each24": {
+    "title": "Mixed set · separate ranges",
+    "sheet": true,
+    "count": 24,
+    "calls": 24,
+    "dtype": "\u003cu2",
+    "shape": [
+      24,
+      4128,
+      2080
+    ],
+    "pixels": 206069760,
+    "valid": 206069760,
+    "contrast": 0.25,
+    "png": 2364900,
+    "rounds": 40,
+    "times": {
+      "stock": 523.106068,
+      "stock2": 524.01625,
+      "manual": 439.5971455,
+      "manual2": 439.819911,
+      "current": 438.2247495,
+      "current2": 439.829392,
+      "prior": 417.7845555,
+      "prior2": 417.356621,
+      "combo": 331.739852,
+      "combo2": 334.1477465
+    },
+    "cpu": {
+      "stock": 523.078585,
+      "stock2": 524.008374,
+      "manual": 439.588001,
+      "manual2": 439.8053085,
+      "current": 438.206009,
+      "current2": 439.7838215,
+      "prior": 417.7538185,
+      "prior2": 417.321147,
+      "combo": 331.734998,
+      "combo2": 334.1234275
+    },
+    "rss": {
+      "stock": 503.16015625,
+      "stock2": 503.3125,
+      "manual": 503.140625,
+      "manual2": 503.2265625,
+      "current": 505.94140625,
+      "current2": 505.76171875,
+      "prior": 506.23046875,
+      "prior2": 506.390625,
+      "combo": 498.26171875,
+      "combo2": 498.2890625
+    },
+    "checks": {
+      "stock": [
+        0.9978000212850815,
+        0.9974651702162767,
+        0.9992856281914914
+      ],
+      "manual": [
+        0.9992913159496102,
+        0.9983171489547318,
+        0.9999975845927317
+      ],
+      "current": [
+        0.9961608596496259,
+        0.9955240745505567,
+        0.9970478383293715
+      ],
+      "prior": [
+        1.0006710304026751,
+        0.9938477887161031,
+        1.0034860762143578
+      ],
+      "combo": [
+        0.9958262245244389,
+        0.9888289595809202,
+        1.0070665356119721
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.1899221011485916,
+          1.18889106433727,
+          1.1914208395888988
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.193801284128707,
+          1.1927685046245478,
+          1.194814739782112
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2518282600178177,
+          1.2503315326048954,
+          1.2530363253279844
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.5778669269970416,
+          1.575387466577264,
+          1.5794160467977698
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          1.002997199470925,
+          1.0021759773931627,
+          1.0033105700427525
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          1.0519673913170586,
+          1.0507575437813403,
+          1.05275041963578
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.3253772073456531,
+          1.3241461901366578,
+          1.3266948224011343
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          1.0491538540909338,
+          1.0477703762109254,
+          1.0498861952002447
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          1.3207710511266193,
+          1.3198738951502167,
+          1.321803485945421
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.2595651866915154,
+          1.2584966171873868,
+          1.2611145359101141
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs), per_frame=True)\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs), per_frame=True)",
+    "detail": "Fit each bias, dark, flat or science frame independently. Supply paths in file order and choose two unused output names."
+  },
+  "sheet_tess": {
+    "title": "TESS · ten exposures",
+    "sheet": true,
+    "count": 10,
+    "calls": 1,
+    "dtype": ">f4",
+    "shape": [
+      10,
+      2078,
+      2136
+    ],
+    "pixels": 44386080,
+    "valid": 44386080,
+    "contrast": 0.4,
+    "png": 604831,
+    "rounds": 40,
+    "times": {
+      "stock": 112.827237,
+      "stock2": 112.509012,
+      "manual": 84.075629,
+      "manual2": 84.159232,
+      "current": 74.13525,
+      "current2": 74.2706335,
+      "prior": 112.948129,
+      "prior2": 113.3053545,
+      "combo": 74.412919,
+      "combo2": 74.858773
+    },
+    "cpu": {
+      "stock": 112.83216,
+      "stock2": 112.5110945,
+      "manual": 84.0805335,
+      "manual2": 84.1637165,
+      "current": 74.1363155,
+      "current2": 74.2766435,
+      "prior": 112.9529245,
+      "prior2": 113.291836,
+      "combo": 74.4123995,
+      "combo2": 74.8579445
+    },
+    "rss": {
+      "stock": 475.0703125,
+      "stock2": 475.29296875,
+      "manual": 306.53125,
+      "manual2": 306.765625,
+      "current": 266.30859375,
+      "current2": 267.15625,
+      "prior": 486.32421875,
+      "prior2": 486.671875,
+      "combo": 275.41015625,
+      "combo2": 275.13671875
+    },
+    "checks": {
+      "stock": [
+        1.002653347304825,
+        1.001451598235489,
+        1.004165984282598
+      ],
+      "manual": [
+        0.9988052452119245,
+        0.9970559607562707,
+        1.0007182417305365
+      ],
+      "current": [
+        0.997174484806989,
+        0.9952869852342036,
+        1.000664475047376
+      ],
+      "prior": [
+        0.9960401988054179,
+        0.9948757066642366,
+        0.9980689165263974
+      ],
+      "combo": [
+        0.994277174948443,
+        0.9914502837007937,
+        0.9955157117210571
+      ]
+    },
+    "scores": {
+      "stock-manual": {
+        "paired": [
+          1.3426533852472102,
+          1.340843180136769,
+          1.3453896251988233
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-current": {
+        "paired": [
+          1.522190769113436,
+          1.5203307458301496,
+          1.5239555701394991
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.999034168595576,
+          0.9981049062457845,
+          1.0009370756296807
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-combo": {
+        "paired": [
+          1.515966822577281,
+          1.514754848707002,
+          1.5180340373076917
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-current": {
+        "paired": [
+          1.13318881798293,
+          1.131729143245257,
+          1.1353466265920233
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-prior": {
+        "paired": [
+          0.7448941687113432,
+          0.7427326773625268,
+          0.74581261726594
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "manual-combo": {
+        "paired": [
+          1.1289380024679603,
+          1.1281441093901998,
+          1.130694258241249
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "current-prior": {
+        "paired": [
+          0.6566746284698677,
+          0.6549587764652196,
+          0.6578000630173324
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "current-combo": {
+        "paired": [
+          0.9966931883326497,
+          0.9953834500879073,
+          0.9975995324305353
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-combo": {
+        "paired": [
+          1.5169435053473097,
+          1.5154405199178318,
+          1.5196549742907908
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "example": "import rastropy\nfrom examples.zscale_sheet import sheet\noutputs = iter([\"original.png\", \"accelerated.png\"])\n\noriginal = sheet(paths, next(outputs), ext=1, contrast=0.4)\nwith rastropy.accelerate_fits(), rastropy.accelerate_image_limits():\n    accelerated = sheet(paths, next(outputs), ext=1, contrast=0.4)",
+    "detail": "Use the same limits across ten consecutive full-frame images. Supply paths in file order and choose two unused output names."
+  }
+}
+</script>
+<script>
+"use strict"
+const find=selector=>document.querySelector(selector)
+const data=JSON.parse(find("#timings").textContent)
+const groups={
+  bias:["bias6","sheet_bias6","each6","sheet_each6"],
+  integer:["horse","vv124","flat3","dark3","bias6","each6"],
+  float:["hst","hst_masked","tess","tess_cube"],
+  jobs:["sheet_vv124","sheet_bias6","sheet_each6","sheet_tess","sheet_all24","sheet_each24"],
+  mixed:["all24","sheet_all24","each24","sheet_each24"]
+}
+const explanation={
+  bias:"Six Palomar bias frames, 51.52 million pixels. A shared range keeps gray levels comparable. Separate fits bring out detail in each frame.",
+  integer:"Unmasked integers are all finite. Rust jumps to the requested pixels and Astropy fits the sampled values.",
+  float:"Rust counts valid pixels before selecting them. The masked Hubble case excludes 481,126 flagged pixels.",
+  jobs:"Each run reads all exposures, fits the limits, maps the pixels and writes a PNG. One range across the mixed set is a stress test.",
+  mixed:"These 206 million pixels mix biases, darks, flats and science exposures. A shared range is a stress test and can hide structure."
+}
+const legend={stock:"Astropy",manual:"NumPy slice",current:"Rastropy · ZScale",prior:"Rastropy · FITS",combo:"Rastropy · both"}
+const notes={
+  main:"In memory uses ZScale alone. File jobs use both FITS and ZScale scopes.",
+  manual:"Both sides use Astropy for fitting. The first hand-slices in Python. The second uses the ZScale scope, with stock FITS reads.",
+  parts:"Compare ordinary Astropy with individual scopes. The file jobs also show the two scopes together.",
+  all:"The controls include a manual slice, stock Astropy, and each applicable combination of scopes."
+}
+const buttons=document.querySelectorAll("button[data-key]")
+const sections=document.querySelectorAll("button[data-section]")
+const saved=find("#saved"), repeat=find("#repeat"), panel=find("section")
+let section="bias", key="main"
+function element(tag,parent,txt="",cls=""){
+  const e=document.createElement(tag)
+  e.className=cls
+  e.textContent=txt
+  parent.append(e)
+  return e
+}
+function choices(row){
+  if(key==="manual")return ["manual","current"]
+  if(key==="main")return ["stock",row.sheet?"combo":"current"]
+  const array=key==="all"?["stock","manual","current"]:["stock","current"]
+  return row.sheet?[...array,"prior","combo"]:array
+}
+function duration(t){
+  return t>=1000?(t/1000).toFixed(3)+" s":t.toFixed(t<10?3:2)+" ms"
+}
+function ratio(r,detail=false){
+  if(!saved.checked)return r.toFixed(detail&&r<10?3:2)+"×"
+  const delta=(1-1/r)*100
+  return (delta<=(detail?-.005:-.05)?"−":"")+Math.abs(delta).toFixed(detail?2:1)+"%"
+}
+function stable([,lo,hi]){
+  return lo>=.95&&hi<=1.05
+}
+function bar(article,arm,max,t,txt,muted){
+  const row=element("div",article,"","bar")
+  const second=arm.endsWith("2")
+  const cls=second?"repeat":arm
+  const title=second?"↳ Repeat":legend[arm]
+  element("span",row,title,cls)
+  const rail=element("div",row,"","track "+cls)
+  rail.setAttribute("aria-hidden","true")
+  const percent=100*t/max
+  const paint=element("div",rail,"",percent<1?"fill dot":"fill")
+  paint.style.width=percent+"%"
+  element("span",row,duration(t),cls)
+  element("strong",row,txt,muted?"muted":cls)
+}
+function range([mid,low,high]){
+  return ratio(mid)+" ["+ratio(low,true)+", "+ratio(high,true)+"]"
+}
+function heading(tier,r){
+  if(section==="bias"||section==="mixed"){
+    const count=r.calls===1?"One shared range":r.calls+" separate ranges"
+    return count+" · "+(r.sheet?"FITS to PNG":"In memory")
+  }
+  return r.title
+}
+function render(){
+  for(const item of buttons)item.setAttribute("aria-pressed",String(item.dataset.key===key))
+  for(const item of sections)item.setAttribute("aria-pressed",String(item.dataset.section===section))
+  find("#about").textContent=explanation[section]+" "+notes[key]
+  panel.replaceChildren()
+  for(const tier of groups[section]){
+    const r=data[tier], names=choices(r), base=names[0]
+    const all=names.flatMap(a=>repeat.checked?[a,a+"2"]:[a])
+    const max=Math.max(...all.map(name=>r.times[name]))
+    const article=element("article",panel)
+    const head=element("div",article,"","head")
+    element("h2",head,heading(tier,r))
+    const unit=r.calls===1?" fit":" fits"
+    const stamp=(r.pixels/1e6).toFixed(2)+" MP · "+r.calls+unit+" · "+r.rounds+" rounds"
+    element("span",head,stamp)
+    const summaries=[]
+    for(const a of names){
+      const s=a===base?null:r.scores[base+"-"+a]
+      const value=s?(s.stable?ratio(s.paired[0]):"—"):"Baseline"
+      bar(article,a,max,r.times[a],value,!s||!s.stable)
+      if(repeat.checked)bar(article,a+"2",max,r.times[a+"2"],stable(r.checks[a])?"Pass":"Failed",true)
+      if(s){
+        const why=s.stable?range(s.paired)+" · "+s.decision.toLowerCase():"withheld after repeat check"
+        summaries.push(legend[a]+" vs. "+legend[base]+" · "+why)
+      }
+    }
+    if(names.length===2){
+      const pair=r.scores[base+"-"+names[1]]
+      const label=pair.stable?"95% interval "+ratio(pair.paired[1],true)+" to "+ratio(pair.paired[2],true):
+        "Ratio withheld · repeat check failed"
+      element("p",article,label,"summary")
+    }
+    const detail=element("details",article)
+    element("summary",detail,"Code, controls and intervals")
+    element("p",detail,r.detail)
+    const source=r.sheet?" · "+r.png.toLocaleString("en-US")+" PNG bytes":""
+    element("p",detail,r.valid.toLocaleString("en-US")+" valid pixels · contrast "+r.contrast+source)
+    for(const item of summaries)element("p",detail,item)
+    if(r.sheet){
+      const extra=r.scores["prior-combo"]
+      element("p",detail,"Adding ZScale to the FITS scope · "+(extra.stable?range(extra.paired):"withheld"))
+    }
+    const stats=names.map(k=>legend[k]+" "+r.checks[k][1].toFixed(3)+"–"+r.checks[k][2].toFixed(3))
+    element("p",detail,"Repeat intervals (first time / second time) · "+stats.join(" · "))
+    element("p",detail,"Original Astropy and the main Rastropy comparison")
+    element("pre",detail,r.example)
+    if(key==="manual"||key==="all"){
+      const link=element("a",detail,"Read the NumPy slicing control")
+      link.href="https://github.com/BowangLan/rastropy/blob/040e7b89cf225d536b757264ea06b2617e8c58ef/docs/benchmarks/development375/outcome.py#L14-L26"
+      link.target="_blank"
+      link.rel="noopener"
+    }
+  }
+}
+for(const b of buttons)b.addEventListener("click",()=>{key=b.dataset.key;render()})
+for(const b of sections)b.addEventListener("click",()=>{section=b.dataset.section;render()})
+for(const input of [saved,repeat])input.addEventListener("change",render)
+render()
+</script>
+</body>
+</html>

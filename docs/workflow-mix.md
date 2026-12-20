@@ -16,6 +16,12 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [ZScale comparison](benchmarks/development375/README.md) follows
+[19 calls in 16 HST and MAST notebooks](benchmarks/development375/forms.json).
+It tests all four observed argument forms, with integer, floating-point
+and quality-masked images. The single-range and per-frame preview jobs
+are examples of using this API. They do not count as additional projects.
+
 The [FITS open comparison](benchmarks/development374/README.md) follows
 [386 direct calls in 106 notebooks](benchmarks/development374/forms.json).
 It measures reading one or several images per file using `fits.open` or

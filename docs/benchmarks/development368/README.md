@@ -27,6 +27,7 @@ input, scope and amount of work. Select the row closest to your script.
 | When your notebook uses | Compare | What changes |
 |---|---|---|
 | `fits.open`, `fits.getdata` | [One open vs. separate calls](../development374/README.md) | Prepare Astropy image HDUs lazily or locate each image directly |
+| `ZScaleInterval` | [Display ranges and previews](../development375/README.md) | Select the same valid sample in Rust, then let Astropy fit it |
 | `fits.open`, `fits.getdata` | [Palomar frames](../development251/REPORT.md) | Convert private integer buffers while Astropy manages files |
 | `fits.getdata` | [Maps, private arrays, cutouts and flags](../development373/README.md) | Locate unscaled images in Rust and let Astropy read the arrays |
 | `fits.info` | [Summaries of 56 files from six archives](../development372/README.md) | Extract the HDU fields in Rust before Astropy formats the output |

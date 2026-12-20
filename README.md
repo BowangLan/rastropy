@@ -91,7 +91,7 @@ block. The links explain which inputs can use Rust.
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
 | `fits.open(path)` | [`accelerate_fits_open()`](docs/fits-images.md#opening-an-image-once) | [Read image dimensions and offsets](rust/src/fits_getheader/info.rs) for [Astropy’s lazy HDUs](src/rastropy/_fits_open.py). Astropy owns the file and pixels. [Compare both calls](#should-i-open-the-file-once) |
-| `ZScaleInterval().get_limits(image)` | [`accelerate_image_limits()`](docs/image-limits.md#zscale-display-limits) | [Select valid pixels](rust/src/zscale.rs) for [Astropy’s contrast fit](src/rastropy/_zscale.py). [Try a contact sheet](docs/scripts.md#zscale-contact-sheets) |
+| `ZScaleInterval().get_limits(image)` | [`accelerate_image_limits()`](docs/image-limits.md#zscale-display-limits) | [Select valid pixels](rust/src/zscale.rs) for [Astropy’s contrast fit](src/rastropy/_zscale.py). [Compare the fit and the full PNG job](#how-fast-is-zscale) |
 | `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py). [Compare both](#how-fast-is-reading-fits-images) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
@@ -175,10 +175,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 452 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 470 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 352 examples,
+Expand a row for its timing interval and source report. In 370 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -1296,7 +1296,45 @@ with rastropy.accelerate_wcs_copies():
 </details>
 
 <details>
-<summary><strong>Images</strong> · CCD arithmetic and cosmic-ray removal</summary>
+<summary><strong>Images</strong> · ZScale limits, FITS previews, CCD arithmetic and cosmic-ray removal</summary>
+
+### How fast is ZScale?
+
+For **six Palomar bias frames**, computing a shared display range took
+**29.98 ms in Astropy and 1.15 ms with Rastropy**. The whole job,
+from opening the files to closing a grayscale PNG, took **140.70 ms
+and 83.61 ms**. The two runs wrote identical files.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development375/overview-mobile.svg">
+  <img src="docs/benchmarks/development375/overview.svg" alt="Six Palomar frames. One shared ZScale fit sped up 26.11× and the complete preview 1.68×. With six individual fits, the limits sped up 5.70× and the preview 1.59×.">
+</picture>
+
+```python
+from astropy.visualization import ZScaleInterval
+import rastropy as rt
+
+# cube has shape (6, 4128, 2080) and dtype uint16.
+original = ZScaleInterval().get_limits(cube)
+with rt.accelerate_image_limits():
+    accelerated = ZScaleInterval().get_limits(cube)
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/visualization/interval.py#L321-L382)
+copies valid pixels before taking a sample. [Rust](rust/src/zscale.rs)
+goes straight to the sampled pixels on unmasked integers. Astropy sorts
+them and fits the contrast in both cases. The PNG jobs also use
+`rt.accelerate_fits()` to read the images.
+
+If you already slice the integers yourself, keep that comparison in
+mind. [A NumPy slice](docs/benchmarks/development375/outcome.py#L14-L26)
+took **1.00 ms** for the same fit. Masked floats require a scan. On a
+Hubble exposure with 481,126 flagged pixels, Rastropy was **3.78×**
+as fast as the manual approach and **3.77×** as fast as stock Astropy.
+
+[Compare 18 tasks](docs/benchmarks/development375/README.md) ·
+[Try a contact sheet](docs/scripts.md#zscale-contact-sheets) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development375/compare.html)
 
 ## How fast is CCD arithmetic?
 

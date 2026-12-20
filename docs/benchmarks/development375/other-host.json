@@ -1,0 +1,85 @@
+{
+  "differences": [
+    {
+      "endpoint": "upper",
+      "hosted": {
+        "bits": "d990802620a39340",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 1256.781396874276
+      },
+      "local": {
+        "bits": "dd90802620a39340",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 1256.7813968742769
+      },
+      "range_index": 15,
+      "task": "each24",
+      "ulps": 4
+    },
+    {
+      "endpoint": "upper",
+      "hosted": {
+        "bits": "aa366f40dd209340",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 1224.2160661103358
+      },
+      "local": {
+        "bits": "a6366f40dd209340",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 1224.2160661103349
+      },
+      "range_index": 20,
+      "task": "each24",
+      "ulps": 4
+    },
+    {
+      "endpoint": "upper",
+      "hosted": {
+        "bits": "bd2002c136406040",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 130.00668383041003
+      },
+      "local": {
+        "bits": "bc2002c136406040",
+        "dtype": "<f8",
+        "type": "float64",
+        "value": 130.00668383041
+      },
+      "range_index": 0,
+      "task": "hst",
+      "ulps": 1
+    }
+  ],
+  "hosted_model": "AMD EPYC 9V74 80-Core Processor",
+  "identical": [
+    "horse",
+    "vv124",
+    "flat3",
+    "dark3",
+    "bias6",
+    "each6",
+    "all24",
+    "hst_masked",
+    "tess",
+    "tess_cube",
+    "sheet_vv124",
+    "sheet_bias6",
+    "sheet_each6",
+    "sheet_all24",
+    "sheet_tess"
+  ],
+  "local_model": "AMD EPYC Processor (with IBPB)",
+  "pixels_digest": "1a137deb3e6ddb0883871fb3ae35f2da892da0ad94a5c909b7e9b5655c8d9b0f",
+  "python": "3.12.16",
+  "stock_digest": "d25512b4e63cf4149da59bfd274d4b6acfedb88f7806b610b66221ec3f4caf08",
+  "versions": [
+    "7.2.4",
+    "2.5.5",
+    "13.0.0"
+  ]
+}

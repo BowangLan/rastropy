@@ -47,6 +47,8 @@ from docs.benchmarks.development373 import analysis as image_stats
 from docs.benchmarks.development373 import snippets as image_code
 from docs.benchmarks.development374 import analysis as open_stats
 from docs.benchmarks.development374 import snippets as open_code
+from docs.benchmarks.development375 import analysis as zscale_stats
+from docs.benchmarks.development375 import snippets as zscale_code
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -313,6 +315,45 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def zscale_rows(groups, method):
+    """Keep display limits in memory separate from complete file jobs."""
+    for task, row in groups.items():
+        file_job = row["sheet"]
+        if method == file_job:
+            continue
+        title = "ZScale · FITS to PNG" if file_job else "ZScaleInterval.get_limits"
+        detail = f"{row['title']} · {row['pixels']:,} pixels"
+        target = "combo" if file_job else "current"
+        score = row["scores"]["stock-" + target]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times[target],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits" if file_job else "accelerate_image_limits",
+            second_scope="accelerate_image_limits" if file_job else None,
+            call=zscale_code.operation(task),
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        manual = f"Hand-written NumPy slice with Astropy fitting {times['manual']:.3f} ms."
+        if not zscale_stats.consistent(row["checks"]["manual"]):
+            manual += " The manual control failed its repeat check."
+        controls = (
+            f" ZScale only {times['current']:.3f} ms. FITS only {times['prior']:.3f} ms."
+            if file_job
+            else ""
+        )
+        extra = (
+            f"<p>{escape(zscale_code.description(task))} Rust selects samples and Astropy fits "
+            f"the limits. {manual}{controls}</p><pre>{escape(zscale_code.setup(task))}</pre>"
+        )
+        yield item(title, detail, m, extra, 375, method=True)
 
 
 def fits_open_rows(groups, method):
@@ -1853,6 +1894,7 @@ def render():
     summary_groups = summary_stats.data()
     image_groups = image_stats.data()
     open_groups = open_stats.data()
+    zscale_groups = zscale_stats.data()
     panels = [
         panel(
             "methods",
@@ -1870,6 +1912,7 @@ def render():
                 *metadata_rows(metadata_groups, True),
                 *summary_rows(summary_groups, True),
                 *fits_open_rows(open_groups, True),
+                *zscale_rows(zscale_groups, True),
                 *fits_image_rows(image_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
@@ -1897,6 +1940,7 @@ def render():
                 *metadata_rows(metadata_groups, False),
                 *summary_rows(summary_groups, False),
                 *fits_open_rows(open_groups, False),
+                *zscale_rows(zscale_groups, False),
                 *fits_image_rows(image_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
