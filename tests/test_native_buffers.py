@@ -286,6 +286,7 @@ def native_cases():
         (_native.sky_degree_words, [x.astype("u4"), x.astype("u4"), True]),
         (_native.sky_degrees, [x, x]),
         (_native.sky_degrees, [x.astype("f4"), x.astype("f4")]),
+        (_native.angle_numbers, [[1.5, 2.75]]),
         (_native.quantity_collect, [[1 * u.m, 2 * u.m], u.Quantity, False]),
         (_native.quantity_row, [x * u.m, x[:2], u.Quantity, (type(u.m),)]),
         (_native.table_list_positions, [list(np.arange(256, dtype=np.intp)), 256]),

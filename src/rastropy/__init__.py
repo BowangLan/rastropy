@@ -17,6 +17,7 @@ __version__ = "0.13.0"
 __astropy_version__ = _astropy.__version__
 __all__ = list(_astropy.__all__) + [
     "accelerate_absorption_distance",
+    "accelerate_angle_lists",
     "accelerate_angle_parsing",
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
@@ -253,6 +254,17 @@ def accelerate_ccdproc(*, lacosmic=True, fused_lacosmic=False):
 def accelerate_coordinate_formatting():
     """Batch original SkyCoord.to_string and Angle.to_string calls on catalogs."""
     from .coordinates._format import scope
+
+    return scope()
+
+
+def accelerate_angle_lists():
+    """Collect homogeneous lists of numbers or scalar angles in Rust.
+
+    Keep the original Astropy classes for Angle, Longitude, Latitude,
+    SkyCoord and QTable. Other inputs retain the Astropy constructors.
+    """
+    from .coordinates._angle_lists import scope
 
     return scope()
 

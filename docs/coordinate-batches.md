@@ -44,6 +44,56 @@ reference implementation inside a scope, use
 `with rastropy.use_backend("astropy"):`. The environment setting
 `RASTROPY_DISABLE_ACCELERATION=1` also disables acceleration.
 
+## Lists of numbers or angles
+
+If the data already live in NumPy arrays, keep them as arrays. For
+Python lists, use the same Astropy classes and pass the same arguments.
+
+```python
+import rastropy
+from astropy import units as u
+from astropy.coordinates import Angle, SkyCoord
+from astropy.table import QTable
+
+ra, dec = [17.5] * 1000, [-28.0] * 1000
+offsets = [Angle(i / 10, u.arcsec) for i in range(1000)]
+with rastropy.accelerate_angle_lists(), rastropy.capture_dispatch() as calls:
+    sky = SkyCoord(ra, dec, unit="deg")
+    observations = QTable({"offset": offsets})
+assert type(sky) is SkyCoord
+assert observations["offset"].unit is u.arcsec
+print(calls)
+```
+
+Astropy normally constructs an angle for every scalar before stacking
+them. Rust checks and copies the numbers in order into one array.
+Astropy still handles the unit, wrapping, latitude limits, frame,
+table metadata and failures. Existing imports work. For scripts use
+`python -m rastropy --scope angle-lists --audit script.py`.
+
+* Use CPython 3.12, Astropy 7.2.4 and NumPy 2.5.5 on a supported
+  little-endian system with ordinary floating-point settings.
+* Pass 32 to 2,000,000 finite numbers of one type per list. Python
+  floats and integers and NumPy float32, float64, int32 and int64
+  qualify. The integer range is −2⁵³ through 2⁵³. Supply the unit.
+* Alternatively, pass scalar `Angle`, `Longitude`, `Latitude` or
+  `Quantity` objects of one exact type and native float32 or float64
+  dtype with a shared unit. Omit the target unit or use that very unit.
+  Extra instance attributes or nondefault source wraps use Astropy.
+* General angles support degrees, radians, hour angles, arcminutes,
+  arcseconds and milliarcseconds. Latitude accepts degrees and radians
+  including the poles. Longitudes must already lie in the default
+  half-open range in degrees, radians or hour angles. An explicit
+  output wrap is applied by Astropy after assembly.
+* Run on the main thread without overlapping patches. The temporary
+  `Angle.__new__` is visible process-wide. Other threads and unrelated
+  contexts follow Astropy. Use the text parsing scope separately.
+
+For two numeric degree lists with matching output precision, the
+[numeric column](#numeric-columns) interface also accepts lists. Use
+either `accelerate_coordinates()` on Astropy or `rastropy.coordinates.SkyCoord`.
+The local import returns a subclass. See the [test and proof boundaries](benchmarks/development361/PROOF.md).
+
 ## Numeric columns
 
 For two existing arrays use the ordinary constructor. The scope preserves

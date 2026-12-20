@@ -42,6 +42,7 @@ fn plain_unit<'py>(
     py: Python<'py>,
     item: &Bound<'py, PyAny>,
     unit_key: &Bound<'py, pyo3::types::PyString>,
+    wrap_angle: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Option<Bound<'py, PyAny>>> {
     // SAFETY: CPython returns a new reference to the object's real
     // attribute dictionary, or NULL with an exception. No attribute
@@ -64,6 +65,23 @@ fn plain_unit<'py>(
     };
     // A user-supplied method can alter conversions even on an instance
     // of the exact class. Decline any additional attributes.
+    if let Some(expected) = wrap_angle {
+        // A Longitude additionally stores its wrapping boundary. Only the
+        // shared default object qualifies. Check identities, never equality.
+        if dict.len() != 2 {
+            return Ok(None);
+        }
+        let wrap_key = pyo3::intern!(py, "_wrap_angle");
+        let mut unit = None;
+        for (key, value) in dict.iter() {
+            if key.is(unit_key) {
+                unit = Some(value);
+            } else if !key.is(wrap_key) || !value.is(expected) {
+                return Ok(None);
+            }
+        }
+        return Ok(unit);
+    }
     if dict.len() != 1 {
         return Ok(None);
     }
@@ -101,7 +119,7 @@ pub(crate) fn quantity_row<'py>(
         return Ok(None);
     }
     let key = pyo3::intern!(py, "_unit");
-    let Some(unit) = plain_unit(py, source, key)? else {
+    let Some(unit) = plain_unit(py, source, key, None)? else {
         return Ok(None);
     };
     let unit_type = unit.get_type();
@@ -135,6 +153,7 @@ fn gather<'py, T: Element + Copy>(
     n: usize,
     cls: &Bound<'py, PyType>,
     join: bool,
+    wrap_angle: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Option<Batch<'py>>> {
     let first = entries.get_item(0)?;
     let Ok(array) = first.cast::<PyArrayDyn<T>>() else {
@@ -168,7 +187,7 @@ fn gather<'py, T: Element + Copy>(
         if item.get_type_ptr() != row_type {
             return Ok(None);
         }
-        let Some(unit) = plain_unit(py, &item, unit_key)? else {
+        let Some(unit) = plain_unit(py, &item, unit_key, wrap_angle)? else {
             return Ok(None);
         };
         let code = match units.iter().position(|u| unit.is(u)) {
@@ -218,12 +237,13 @@ fn gather<'py, T: Element + Copy>(
     Ok(Some((data.into_any(), units, codes)))
 }
 
-#[pyfunction]
+#[pyfunction(signature = (entries, cls, join, *, wrap_angle=None))]
 pub(crate) fn quantity_collect<'py>(
     py: Python<'py>,
     entries: &Bound<'py, PyAny>,
     cls: &Bound<'py, PyType>,
     join: bool,
+    wrap_angle: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Option<Batch<'py>>> {
     if !entries.is_exact_instance_of::<PyList>() && !entries.is_exact_instance_of::<PyTuple>() {
         return Ok(None);
@@ -237,9 +257,9 @@ pub(crate) fn quantity_collect<'py>(
         return Ok(None);
     }
     if first.cast::<PyArrayDyn<f64>>().is_ok() {
-        gather::<f64>(py, entries, n, cls, join)
+        gather::<f64>(py, entries, n, cls, join, wrap_angle)
     } else if first.cast::<PyArrayDyn<f32>>().is_ok() {
-        gather::<f32>(py, entries, n, cls, join)
+        gather::<f32>(py, entries, n, cls, join, wrap_angle)
     } else {
         Ok(None)
     }

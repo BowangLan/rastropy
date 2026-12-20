@@ -2,6 +2,7 @@
 //! No fast-math or aliases into Python-owned mutable data.
 //! Explicit EPV00 scopes additionally own bounded exact-byte reuse caches.
 mod angle_format;
+mod angle_lists;
 mod angle_parse;
 mod apparent;
 mod blocks;
@@ -658,6 +659,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(index_order::index_order, module)?)?;
     module.add_function(wrap_pyfunction!(index_order::index_byte_order, module)?)?;
     module.add_function(wrap_pyfunction!(build_info, module)?)?;
+    module.add_function(wrap_pyfunction!(angle_lists::angle_numbers, module)?)?;
     module.add_function(wrap_pyfunction!(angle_parse::skycoord_text_rows, module)?)?;
     module.add_function(wrap_pyfunction!(
         angle_parse::skycoord_decimal_degrees,

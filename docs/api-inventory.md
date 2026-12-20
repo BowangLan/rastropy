@@ -38,7 +38,11 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 45 G rows, 46 P rows and 12 R rows in this deliberately selected list.
+There are 45 G rows, 47 P rows and 11 R rows in this deliberately selected list.
+`QTable` in row 44 now counts as partial. Both [plain numeric rows](table.md#constructing-tables-from-rows)
+and [columns of scalar angles](coordinate-batches.md#lists-of-numbers-or-angles)
+can use Rust inside the constructor. The angle constructors share that same
+packing step and add no rows to this inventory.
 [Celestial axes and projected pixel sizes](benchmarks/development360/PROOF.md)
 move row 56 to partial and row 57 to guarded native. The area utility
 and the unit-bearing method share this work and add no rows.
@@ -244,7 +248,7 @@ population-coverage claim.
 | 41 | `HDUList.writeto` | P | Scoped writeback of eligible [Unicode](fits-text.md) and [bit](fits-bits.md) columns uses Rust. Astropy handles HDU composition and verification. |
 | 42 | `Table.read` | G | [Fixed-width text, CDS and MRT](table.md#reading-fixed-width-catalogs), [scalar ECSV](ecsv.md), [selected FITS fields](fits-text.md) and [numeric Parquet vectors](table.md#parquet-catalogs) can use Rust. Parquet reads support [automatic format detection](benchmarks/development249/REPORT.md) and explicit selection. The separate packed light-curve API adds no Astropy entry. |
 | 43 | `Table.write` | G | [ECSV export](ecsv.md) can use Rust on scalar columns, including masks. Astropy retains schema, mixins, streams and other formats. |
-| 44 | `table.QTable` | R | Local subclass retains reference construction, units and mixin state; selected indexing operations can accelerate. |
+| 44 | `table.QTable` | P | [Numeric rows](../tests/test_table_rows.py) and [lists of individual angles](../tests/test_angle_lists.py) can use Rust. Astropy builds columns, handles units and owns mixin state. |
 | 45 | `table.join` | G | Nonempty ordinary Tables, ≥8,192 combined rows, 1–8 named integer/bool keys with paired kind/width; shared names or keys_left/keys_right aliases. Unique tuples or version-gated linear duplicates; many-to-many, QTable, custom info and unsupported mixins delegate. See the table contract for exact order/state guards. |
 | 46 | `table.vstack` | G | [Numeric columns with mixed byte orders and two-part time columns](stacking.md), including Gammapy. Astropy handles schema fallback and table metadata. [Tests](../tests/test_vstack.py). |
 | 47 | `table.hstack` | R | Reference behavior; no native candidate or dedicated benchmark. |

@@ -8,7 +8,7 @@ from itertools import repeat, starmap
 
 import numpy as np
 from astropy import units as u
-from astropy.coordinates import ICRS, SkyCoord, frame_transform_graph
+from astropy.coordinates import ICRS, Angle, SkyCoord, frame_transform_graph
 from astropy.coordinates import sky_coordinate as sky
 from astropy.coordinates import sky_coordinate_parsers as parsers
 from astropy.coordinates.representation import SphericalRepresentation
@@ -17,6 +17,10 @@ from . import _native
 from ._config import record_dispatch
 
 _INIT = SkyCoord.__init__
+# Both the text and numeric scopes load this module before they can
+# replace a constructor. A first import inside either scope must never
+# preserve the temporary wrapper as the reference constructor.
+_ANGLE_DESCRIPTOR = vars(Angle)["__new__"]
 _NATIVE = getattr(_native, "skycoord_sexagesimal_components", None)
 _DECIMAL = getattr(_native, "skycoord_decimal_degrees", None)
 _SEQUENCE = getattr(_native, "skycoord_text_rows", None)

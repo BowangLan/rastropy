@@ -304,13 +304,13 @@ usage frequencies are unknown. The 100× goal for 90% of workflows remains unpro
 | Catalogs | [Reads and joins](docs/table.md), [FITS bit fields](docs/fits-bits.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
 | Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md), [pixel sizes](docs/benchmarks/development360/PROOF.md) |
 | Spectra | [Polynomial continuum fits](docs/polynomial-fits.md), [spectral conversions](docs/spectral-units.md) |
-| Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
+| Positions | [Coordinates](docs/coordinates.md), [numeric lists](docs/coordinate-batches.md#lists-of-numbers-or-angles), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
 Of the 103 entries in the [API inventory](docs/api-inventory.md), 45 have
-a guarded native path, 46 can use native work for part of the operation,
-and 12 delegate entirely to Astropy. These counts describe available paths.
+a guarded native path, 47 can use native work for part of the operation,
+and 11 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 
 ## Benchmark gallery

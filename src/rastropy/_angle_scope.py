@@ -37,6 +37,7 @@ from astropy.utils import parsing as _parsing
 from astropy.utils.compat import COPY_IF_NEEDED as _COPY_IF_NEEDED
 
 from . import _ephemeris as _epv
+from ._coordinate_text import _ANGLE_DESCRIPTOR
 
 _MODULE = sys.modules[__name__]
 _NATIVE = _epv.native
@@ -61,7 +62,7 @@ _NUMERIC_HELPERS_OK = all(
     for name, function in _NUMERIC_HELPERS
 )
 _ANGLE, _LONGITUDE, _LATITUDE = _core.Angle, _core.Longitude, _core.Latitude
-_NEW_DESCRIPTOR = vars(_ANGLE)["__new__"]
+_NEW_DESCRIPTOR = _ANGLE_DESCRIPTOR
 _ORIGINAL = _NEW_DESCRIPTOR.__func__
 _ORIGINAL_CODE = _ORIGINAL.__code__
 _ORIGINAL_DEFAULTS = _ORIGINAL.__defaults__

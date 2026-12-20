@@ -5,7 +5,7 @@ from collections import deque
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
-from itertools import repeat
+from itertools import repeat, starmap
 
 import astropy
 import numpy as np
@@ -35,7 +35,7 @@ from rastropy import _native
 from rastropy._config import acceleration_enabled, record_dispatch
 from rastropy._coordinate_text import _INIT
 
-from . import _separation
+from . import _angle_lists, _separation
 
 _ARRAY = SkyCoord.__array_function__
 _CONCAT = funcs.concatenate
@@ -75,7 +75,6 @@ _BINDINGS = (
     (Latitude, "_validate_angles"),
     (Longitude, "__new__"),
     (Latitude, "__new__"),
-    (Angle, "__new__"),
     (Angle, "_convert_unit_to_angle_unit"),
     (Angle, "_set_unit"),
     (Longitude, "__array_finalize__"),
@@ -93,7 +92,10 @@ _BINDINGS = (
     (sky_coordinate_parsers, "_get_representation_component_units"),
     (sky_coordinate_parsers, "_get_frame_class"),
 )
-_METHODS = tuple((cls, key, getattr(cls, key)) for cls, key in _BINDINGS)
+_METHODS = (
+    (Angle, "__new__", _angle_lists._NEW),
+    *((cls, key, getattr(cls, key)) for cls, key in _BINDINGS),
+)
 
 
 def _contract(item_type, frame_type):
@@ -343,6 +345,7 @@ def _columns(args, kwargs):
         elif not _degree_unit(unit):
             return None
     columns = type(lon) is Column and type(lat) is Column
+    normalizations = 6
     if columns:
         if (
             Column.info is not _COLUMN_INFO
@@ -364,6 +367,14 @@ def _columns(args, kwargs):
         return None
     elif type(lon) is np.ndarray and type(lat) is np.ndarray:
         x, y = lon, lat
+    elif type(lon) is list and type(lat) is list:
+        pair = _angle_lists.degree_pair(lon, lat)
+        if pair is None:
+            return None
+        x, y = pair
+        # Two angle lists each take 3*n + 4 unit lookups, followed by
+        # one per copied coordinate component.
+        normalizations = 6 * len(lon) + 10
     elif type(lon) in (float, np.float64, np.float32) and type(lat) is type(lon):
         x, y = np.asarray(lon), np.asarray(lat)
     else:
@@ -373,7 +384,7 @@ def _columns(args, kwargs):
     packed = _validated(x, y, columns)
     if packed is None:
         return None
-    return frame, x, y, packed
+    return frame, x, y, packed, normalizations
 
 
 def _column_data(x, y, explicit, packed):
@@ -415,7 +426,7 @@ def _frame(frame, x, y, normalizations):
     # Preserve the observable cache_info of Angle._convert_unit_to_angle_unit.
     # Numeric input uses six degree lookups. A homogeneous list uses four
     # per object, two per scalar promotion and four for the result.
-    deque(map(_NORMALIZE, repeat(u.deg, normalizations - 2)), maxlen=0)
+    deque(starmap(_NORMALIZE, repeat((u.deg,), normalizations - 2)), maxlen=0)
     return _realize(frame, data)
 
 
@@ -450,13 +461,14 @@ def construct(args, kwargs):
     columns = _columns(args, kwargs)
     if columns is None:
         return None
-    frame, lon, lat, packed = columns
+    frame, lon, lat, packed, normalizations = columns
     if type(lon) is Column:
         bulk = _realize(frame, _column_data(lon, lat, "unit" in kwargs, packed))
         record_dispatch("coordinates.SkyCoord.table", "rust", "degree columns")
         return bulk
-    bulk = _frame(frame, lon, lat, 6)
-    record_dispatch("coordinates.SkyCoord.columns", "rust", "canonical degrees")
+    bulk = _frame(frame, lon, lat, normalizations)
+    reason = "degree lists" if normalizations != 6 else "canonical degrees"
+    record_dispatch("coordinates.SkyCoord.columns", "rust", reason)
     return bulk
 
 
