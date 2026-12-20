@@ -51,6 +51,9 @@ from docs.benchmarks.development375 import analysis as zscale_stats
 from docs.benchmarks.development375 import snippets as zscale_code
 from docs.benchmarks.development376 import analysis as unsigned_stats
 from docs.benchmarks.development376 import snippets as unsigned_code
+from docs.benchmarks.development378 import analysis as common_stats
+from docs.benchmarks.development378.charts import INFO as COMMON_INFO
+from docs.benchmarks.development378.snippets import scopes as common_scopes
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -317,6 +320,47 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def common_rows():
+    """Show the 11 prespecified tasks together, with the list example separated by its label."""
+    for key, row in common_stats.data().items():
+        score = row["score"]
+        names = common_scopes(key)
+        first = names[0].partition("(")[0]
+        ratio, lo, hi = score["paired"]
+        unit, explanation = COMMON_INFO[key]
+        fn = row["case"]["function"]
+        m = dict(
+            stock=row["times"]["stock"],
+            scoped=row["times"]["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope=first,
+            arguments=names[0][len(first) + 1 : -1],
+            call=fn + "(*next(inputs))",
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        if len(names) == 2:
+            m["second_scope"] = names[1].removesuffix("()")
+        setup = (
+            "import os\nfrom pathlib import Path\nimport rastropy\n"
+            f"from examples.common_calls import {fn}\n"
+            "from docs.benchmarks.development378.inputs import prepare\n\n"
+            "folder = Path(os.environ['COMMON_INPUTS'])\n"
+            f"inputs = iter([prepare(folder, {key!r}) for _ in range(2)])"
+        )
+        extra = (
+            f"<p>{escape(explanation)} Run from the repository root. "
+            "Set COMMON_INPUTS to the directory of downloaded files. "
+            "Prepare both sets of arguments before the calls. The timer excludes this step.</p>"
+            f"<pre>{escape(setup)}</pre>"
+        )
+        if key == "collect":
+            unit = "Additional case · " + unit
+        yield item(row["usage"]["expr"], unit, m, extra, 378, method=True)
 
 
 def unsigned_rows(groups, method):
@@ -1932,6 +1976,13 @@ def render():
     zscale_groups = zscale_stats.data()
     unsigned_groups = unsigned_stats.data()
     panels = [
+        panel(
+            "common",
+            "Original Astropy call",
+            "11 frequent names on one CPU. The last row shows a different input for Quantity. "
+            "Open a row for the matching code and what changed.",
+            common_rows(),
+        ),
         panel(
             "methods",
             "Original method or function",

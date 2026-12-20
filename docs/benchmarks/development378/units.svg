@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="948" height="452" viewBox="0 0 948 452" role="img" font-family="Arial, sans-serif">
+<title>Which calls use Rust? · Two forms of Quantity and unit parsing</title>
+<desc>Shorter time wins. Compare the two bars on each row. The multiplier is the median of paired ratios. A dash means one or both repeat checks failed.</desc>
+<style>
+text{fill:#152e47;font-variant-numeric:tabular-nums}
+.bg{fill:#f8fafd}.sub{fill:#485e76}.rule{stroke:#d2dfe9}.track{fill:#e3ebf4}
+.stock{fill:#365f96}.current{fill:#ae1c49}.prior{fill:#71469a}
+@media(prefers-color-scheme:dark){
+text{fill:#f2f6ff}.bg{fill:#121f2f}.sub{fill:#bbcee4}.rule{stroke:#3a516c}.track{fill:#293c54}
+.stock{fill:#a1c6fe}.current{fill:#ff98b8}.prior{fill:#d9baff}}
+</style>
+<rect class="bg" width="948" height="452" rx="14"/>
+<text x="23" y="37" font-size="27" class="" font-weight="700" text-anchor="start">Which calls use Rust?</text>
+<text x="23" y="62" font-size="16" class="sub" font-weight="500" text-anchor="start">Two forms of Quantity and unit parsing</text>
+<text x="925" y="36" font-size="15" class="sub" font-weight="500" text-anchor="end">Astropy 7.2.4 · Rastropy 0.13.0</text>
+<text x="23" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Task</text>
+<text x="342" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Method</text>
+<text x="437" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Median time · shorter is faster</text>
+<text x="819" y="90" font-size="15" class="sub" font-weight="500" text-anchor="end">Elapsed</text>
+<text x="884" y="90" font-size="15" class="sub" font-weight="500" text-anchor="middle">Speed</text>
+<g id="scalar">
+<title>u.Quantity(value, u.deg) · 7.611 ms vs. 8.739 ms · 0.87×</title>
+<path d="M23 104H925" class="rule"/>
+<text x="23" y="136" font-size="17" class="" font-weight="700" text-anchor="start">u.Quantity(value, u.deg)</text>
+<text x="23" y="157" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 4,096 separate numbers</text>
+<text x="23" y="177" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_quantities()</text>
+<text x="884" y="148" font-size="21" class="" font-weight="700" text-anchor="middle">0.87×</text>
+<text x="884" y="167" font-size="14" class="sub" font-weight="500" text-anchor="middle">Slower</text>
+<text x="342" y="145" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="134" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="134" width="244.727493" height="12" rx="2" class="stock"/>
+<text x="819" y="145" font-size="15" class="stock" font-weight="600" text-anchor="end">7.611 ms</text>
+<text x="342" y="169" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="158" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="158" width="281.000000" height="12" rx="2" class="current"/>
+<text x="819" y="169" font-size="15" class="current" font-weight="600" text-anchor="end">8.739 ms</text>
+</g>
+<g id="unit">
+<title>u.Unit(word) · 66.47 ms vs. 5.809 ms · 11.47×</title>
+<path d="M23 201H925" class="rule"/>
+<text x="23" y="233" font-size="17" class="" font-weight="700" text-anchor="start">u.Unit(word)</text>
+<text x="23" y="254" font-size="14" class="sub" font-weight="500" text-anchor="start">102 strings · 14 ValueErrors</text>
+<text x="23" y="274" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_unit_parsing()</text>
+<text x="884" y="245" font-size="21" class="" font-weight="700" text-anchor="middle">11.47×</text>
+<text x="884" y="264" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="242" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="231" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="231" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="242" font-size="15" class="stock" font-weight="600" text-anchor="end">66.47 ms</text>
+<text x="342" y="266" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="255" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="255" width="24.555345" height="12" rx="2" class="current"/>
+<text x="819" y="266" font-size="15" class="current" font-weight="600" text-anchor="end">5.809 ms</text>
+</g>
+<g id="collect">
+<title>u.Quantity(points, u.deg) · 9.781 ms vs. 0.327 ms · —</title>
+<path d="M23 298H925" class="rule"/>
+<text x="23" y="330" font-size="17" class="" font-weight="700" text-anchor="start">u.Quantity(points, u.deg)</text>
+<text x="23" y="351" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 4,096 existing quantities</text>
+<text x="23" y="371" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_quantities()</text>
+<text x="884" y="342" font-size="21" class="" font-weight="700" text-anchor="middle">—</text>
+<text x="884" y="361" font-size="14" class="sub" font-weight="500" text-anchor="middle">Noisy repeat</text>
+<text x="342" y="339" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="328" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="328" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="339" font-size="15" class="stock" font-weight="600" text-anchor="end">9.781 ms</text>
+<text x="342" y="363" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="352" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="352" width="9.404753" height="12" rx="2" class="current"/>
+<text x="819" y="363" font-size="15" class="current" font-weight="600" text-anchor="end">0.327 ms</text>
+</g>
+<path d="M23 395H925" class="rule"/>
+<text x="23" y="415" font-size="15" class="sub" font-weight="500" text-anchor="start">Each task uses its own time scale. Speedups use paired runs.</text>
+<text x="23" y="435" font-size="15" class="sub" font-weight="500" text-anchor="start">A dash means a repeat check failed. A dot marks a very short bar.</text>
+</svg>

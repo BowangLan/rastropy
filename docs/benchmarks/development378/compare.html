@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How fast are common Astropy calls?</title>
+<style>
+:root{
+ --fg:var(--foreground,light-dark(#162d44,#edf6ff));
+ --muted:var(--muted-foreground,light-dark(#46607b,#b4c9df));
+ --line:var(--border,light-dark(#d3dfec,#344a61));
+ --well:var(--secondary,light-dark(#eaf0f6,#26394e));
+ --card:var(--background,light-dark(#fff,#172538));
+ --blue:var(--chart-1,light-dark(#355e97,#a7cbff));
+ --red:var(--chart-5,light-dark(#ae1c49,#ff9dbc));
+ --purple:var(--chart-4,light-dark(#694198,#d4b7ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:965px;margin:auto;padding:13px 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px;line-height:1.2}
+h2{font-size:16px;line-height:1.33;letter-spacing:-.23px}
+h3{font-size:13px}
+header,.line,.tools,.tabs,.filters,.caption,.subject,.checks,.result{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+header,.line,.tools,.caption,.subject{justify-content:space-between}
+header{align-items:baseline}
+header span,.tools,.caption,footer,.context,.note,.checks,.quiet,details{font-size:12px;color:var(--muted)}
+#intro{font-size:14px;margin:7px 0 12px}
+.tabs{border-radius:9px;padding:3px;background:var(--well);gap:1px}
+button,input,label,summary,select{cursor:pointer}
+button,select{font:inherit;color:var(--muted);font-weight:600;min-height:32px;padding:6px 10px;border:0;background:none;border-radius:6px}
+button[aria-pressed="true"],select{background:var(--card);color:var(--fg)}
+button[aria-pressed="true"]{box-shadow:0 1px 3px #152f491e}
+a{color:var(--blue);text-underline-offset:2px}
+button:hover,summary:hover{text-decoration:underline}
+:is(button,input,a,summary,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{border:1px solid var(--line);max-width:100%;padding:4px 6px}
+label{display:inline-flex;align-items:center;gap:5px}
+input{margin:0;accent-color:var(--blue);width:15px;height:15px}
+.filters{gap:5px 14px}
+.caption{margin:10px 0 6px}
+.caption strong{color:var(--fg)}
+article,footer{padding:12px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(210px,31%) 1fr 90px;gap:5px 17px}
+.subject{display:block;min-width:0}
+.context{margin-top:3px;overflow-wrap:anywhere}
+.chart{min-width:0}
+.bar{display:grid;align-items:center;grid-template-columns:85px 1fr 82px;gap:8px;font-size:13px;font-weight:600;min-height:25px}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.bar.repeat{font-size:12px;min-height:21px}.bar.repeat span{color:var(--muted)}
+.bar.repeat .fill{opacity:.63}
+.stock{color:var(--blue)}
+.current{color:var(--red)}
+.prior{color:var(--purple)}
+.track{height:12px;border-radius:3px;background:var(--well);position:relative}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.dot::after{content:"";display:block;position:relative;width:6px;height:6px;border-radius:50%;background:currentColor;top:3px}
+.result{display:block;text-align:center;white-space:nowrap}
+.result strong{font-size:20px;letter-spacing:-.55px}
+.result span{display:block;font-size:12px;color:var(--muted)}
+.note{margin:7px 0 1px;color:var(--fg)}
+.note code{color:var(--red);font-weight:620}
+details{margin-top:4px}
+summary{font-weight:600;width:fit-content;color:var(--blue)}
+pre,code{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:5px 0;color:var(--fg)}
+.sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.sample>div{background:var(--well);border-radius:9px;padding:10px 12px}
+.sample pre{margin-bottom:0}
+details p{margin-top:8px}
+.setup{padding-top:3px}
+.checks{gap:4px 15px;margin-top:8px}
+.checks span{display:block}
+footer{line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ main{padding:11px 9px}
+ h1{font-size:20px}h2{font-size:15px}
+ .line{grid-template-columns:minmax(0,1fr) 84px;gap:7px 9px}
+ .result{grid-area:1/2}.result strong{font-size:18px}
+ .chart{grid-area:2/1/3/3}
+ .tabs{width:100%}.tabs button{flex:1 auto;padding:5px 4px}
+ .filters{gap:7px 12px}
+ .tools{gap:9px 15px}
+ .caption{gap:3px 8px;margin-top:10px}
+ .bar{grid-template-columns:81px minmax(0,1fr) 84px;gap:9px}
+}
+@media(max-width:680px){
+ .sample{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(max-width:390px){
+ main{padding:9px 7px}
+ h1{font-size:19px}h2{font-size:14px;overflow-wrap:anywhere}
+ .filters{font-size:11.5px}
+ .bar{grid-template-columns:73px minmax(0,1fr) 76px;gap:7px;font-size:12px}
+ article,footer{padding:10px 0}
+ .line{grid-template-columns:minmax(0,1fr) 76px;gap:5px}
+ .result strong{font-size:17px}
+ .result span{font-size:11px}
+ .sample pre,code{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>How fast are common Astropy calls?</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span></header>
+<p id="intro">The same calls inside and outside the indicated scopes. Ranked by the number of public notebooks using each name.</p>
+<div class="tools">
+ <nav aria-label="Chart views" class="tabs"><button data-view="common">11 common calls</button>
+<button data-view="fits">FITS images</button>
+<button data-view="catalog">Tables and sky</button>
+<button data-view="units">Units</button></nav>
+ <div class="filters">
+
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeats">Show repeats</label>
+  <label>Sort <select id="order">
+    <option value="selected">Notebook count</option>
+    <option value="speed">Speedup</option>
+    <option value="cost">Original time</option>
+  </select></label>
+ </div>
+</div>
+<div class="caption"><strong id="counts" aria-live="polite"></strong><span>Shorter bars are faster within each pair.</span></div>
+<section aria-label="Paired benchmark times"></section>
+<footer>
+ Paired medians · warm files · one logical CPU. Repeat workers have lighter bars.
+ A dash means at least one repeat interval missed the 0.95–1.05 range.
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md">Times and intervals</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/METHOD.md">Method</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/README.md">Guide</a>
+</footer>
+<noscript>Use the times and intervals link for a full text table.</noscript>
+</main>
+<script id="timings" type="application/json">
+{
+  "names": {
+    "stock": "Astropy",
+    "current": "Rastropy"
+  },
+  "pairs": [
+    {
+      "id": "main",
+      "label": "Original vs. scoped",
+      "methods": [
+        "stock",
+        "current"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "common",
+      "label": "11 common calls",
+      "clock": "call",
+      "keys": [
+        "open",
+        "read",
+        "getdata",
+        "table",
+        "header",
+        "sky",
+        "getval",
+        "wcs",
+        "info",
+        "scalar",
+        "unit"
+      ],
+      "intro": "The same calls inside and outside the indicated scopes. Ranked by the number of public notebooks using each name."
+    },
+    {
+      "id": "fits",
+      "label": "FITS images",
+      "clock": "call",
+      "keys": [
+        "open",
+        "getdata",
+        "header",
+        "getval",
+        "info"
+      ],
+      "intro": "One scope per batch. Mapped reads can delay pixel access. Unsigned M13 reads include decoding every pixel."
+    },
+    {
+      "id": "catalog",
+      "label": "Tables and sky",
+      "clock": "call",
+      "keys": [
+        "read",
+        "table",
+        "sky",
+        "wcs"
+      ],
+      "intro": "Table.read includes file access. The other three calls start with prepared inputs. Open a row for the exact code."
+    },
+    {
+      "id": "units",
+      "label": "Units",
+      "clock": "call",
+      "keys": [
+        "scalar",
+        "unit",
+        "collect"
+      ],
+      "intro": "Scalar construction delegates. The extra list example returns one array and is excluded from the count of 11."
+    }
+  ],
+  "rows": {
+    "open": {
+      "key": "open",
+      "call": "fits.open(path)",
+      "context": "15 JWST files · science and error",
+      "rounds": 48,
+      "explain": "Open each file once and keep two arrays. Rust locates the images. Astropy maps the pixels, so some work is deferred until access.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L18",
+      "scopes": {
+        "main": "rt.accelerate_fits_open()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.io import fits\nimport rastropy as rt",
+          "stock": "original = []\nfor path in paths:\n    with fits.open(path) as hdus:\n        original.extend((\n            hdus[1].data,\n            hdus[2].data,\n        ))",
+          "current": "with rt.accelerate_fits_open():\n    fast = []\n    for path in paths:\n        with fits.open(path) as hdus:\n            fast.extend((\n                hdus[1].data,\n                hdus[2].data,\n            ))"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 23.739144,
+            "stock2": 23.9330755,
+            "current": 10.477579,
+            "current2": 10.525283
+          },
+          "checks": {
+            "stock": [
+              0.9926064509384576,
+              0.9886899369314915,
+              0.9966314050609204
+            ],
+            "current": [
+              0.9971572280931663,
+              0.9889632253763727,
+              1.0032792840313216
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                2.2704607429547234,
+                2.2571184719312805,
+                2.2832765659903083
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "read": {
+      "key": "read",
+      "call": "Table.read(path)",
+      "context": "SDSS · 546,856 rows and 23 fields",
+      "rounds": 48,
+      "explain": "Read the whole table. Rust checks packed fields for completeness. Astropy builds the columns and issues the same warnings.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L24",
+      "scopes": {
+        "main": "rt.accelerate_fits_tables()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.table import Table\nimport rastropy as rt",
+          "stock": "original = Table.read(path)",
+          "current": "with rt.accelerate_fits_tables():\n    fast = Table.read(path)"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 80.657425,
+            "stock2": 80.774086,
+            "current": 63.335856,
+            "current2": 63.087134
+          },
+          "checks": {
+            "stock": [
+              0.9967392710975664,
+              0.9879529966654861,
+              1.0086621536539297
+            ],
+            "current": [
+              1.0020618664362413,
+              0.9978480526937666,
+              1.0078116268464195
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                1.2728774404489993,
+                1.2635214420530299,
+                1.278484013603409
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "getdata": {
+      "key": "getdata",
+      "call": "fits.getdata(path)",
+      "context": "5 M13 images · 7.24 million pixels",
+      "rounds": 48,
+      "explain": "Rust checks the FITS offset and converts the signed storage to native unsigned pixels. The returned arrays are independent and writable.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L28",
+      "scopes": {
+        "main": "rt.accelerate_fits_getdata(unsigned=True)"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.io import fits\nimport rastropy as rt",
+          "stock": "original = [fits.getdata(path) for path in paths]",
+          "current": "with rt.accelerate_fits_getdata(unsigned=True):\n    fast = [fits.getdata(path) for path in paths]"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 10.146216,
+            "stock2": 10.2410045,
+            "current": 5.8282405,
+            "current2": 5.8236015
+          },
+          "checks": {
+            "stock": [
+              0.9911706110277145,
+              0.988343715214058,
+              0.9949416922494039
+            ],
+            "current": [
+              1.0053268786189866,
+              0.9914092672942055,
+              1.0124035202643047
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                1.7428591898547288,
+                1.7261515292278196,
+                1.7563886984760044
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "table": {
+      "key": "table",
+      "call": "Table(records)",
+      "context": "SDSS · 546,856 fresh FITS records",
+      "rounds": 48,
+      "explain": "Start with freshly loaded records for each version. Rust gathers independent columns and decodes the fixed-width names. File I/O is outside this timer.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L32",
+      "scopes": {
+        "main": "rt.accelerate_table_records(), rt.accelerate_fits_text()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.table import Table\nimport rastropy as rt",
+          "stock": "original = Table(records)",
+          "current": "with (\n    rt.accelerate_table_records(),\n    rt.accelerate_fits_text(),\n):\n    fast = Table(records)"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 365.9683125,
+            "stock2": 367.071216,
+            "current": 78.4450105,
+            "current2": 77.8729665
+          },
+          "checks": {
+            "stock": [
+              0.9984254655044895,
+              0.9932696506525108,
+              1.0023902251885437
+            ],
+            "current": [
+              1.0073083630818689,
+              0.9994316110320053,
+              1.0114845284646539
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                4.674004012046811,
+                4.625891163550104,
+                4.7133909523271385
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "header": {
+      "key": "header",
+      "call": "fits.getheader(path, 1)",
+      "context": "15 JWST science headers",
+      "rounds": 48,
+      "explain": "Rust checks the first image extension and scans card positions. Astropy returns new, editable headers. No pixel values are read.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L36",
+      "scopes": {
+        "main": "rt.accelerate_fits_getheader()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.io import fits\nimport rastropy as rt",
+          "stock": "original = [fits.getheader(path, 1) for path in paths]",
+          "current": "with rt.accelerate_fits_getheader():\n    fast = [fits.getheader(path, 1) for path in paths]"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 21.0986855,
+            "stock2": 20.954658,
+            "current": 2.0052145,
+            "current2": 2.0415615
+          },
+          "checks": {
+            "stock": [
+              1.0045703340537397,
+              0.9991778773239872,
+              1.0100119004501475
+            ],
+            "current": [
+              0.9849422691604278,
+              0.9688821762870319,
+              1.003329986316857
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                10.518558333704075,
+                10.35758230431992,
+                10.643108542692204
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "sky": {
+      "key": "sky",
+      "call": "SkyCoord(ra=ra, dec=dec)",
+      "context": "SDSS · 546,856 positions in degrees",
+      "rounds": 48,
+      "explain": "Pass two float64 degree quantities. Rust checks that each pair is already in range. The result is an ordinary Astropy ICRS coordinate.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L40",
+      "scopes": {
+        "main": "rt.accelerate_coordinates()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.coordinates import SkyCoord\nimport rastropy as rt",
+          "stock": "original = SkyCoord(ra=ra, dec=dec)",
+          "current": "with rt.accelerate_coordinates():\n    fast = SkyCoord(ra=ra, dec=dec)"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 5.6060145,
+            "stock2": 5.59471,
+            "current": 1.59821,
+            "current2": 1.577642
+          },
+          "checks": {
+            "stock": [
+              1.000289440347353,
+              0.9954567133328295,
+              1.0049117636490354
+            ],
+            "current": [
+              1.0123070823249076,
+              1.004788883401072,
+              1.023561221041086
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                3.50695083563187,
+                3.4683506954821954,
+                3.557705505551988
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "getval": {
+      "key": "getval",
+      "call": "fits.getval(path, \"DETECTOR\")",
+      "context": "15 JWST files · one key per file",
+      "rounds": 48,
+      "explain": "Rust scans each primary header and extracts a simple string. The scope reopens every file. No cross-call header cache is enabled.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L44",
+      "scopes": {
+        "main": "rt.accelerate_fits_getval()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.io import fits\nimport rastropy as rt",
+          "stock": "original = [fits.getval(path, \"DETECTOR\") for path in paths]",
+          "current": "with rt.accelerate_fits_getval():\n    fast = [fits.getval(path, \"DETECTOR\") for path in paths]"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 13.853407,
+            "stock2": 13.9754805,
+            "current": 0.6885205,
+            "current2": 0.706013
+          },
+          "checks": {
+            "stock": [
+              0.9912186920078314,
+              0.9885044308667152,
+              0.9978063064411942
+            ],
+            "current": [
+              0.9802106451241286,
+              0.9657034350054404,
+              1.000282747347661
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                20.008813740233776,
+                19.861154703800814,
+                20.28602399296849
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "wcs": {
+      "key": "wcs",
+      "call": "WCS(header)",
+      "context": "TESS · 20 prepared headers",
+      "rounds": 48,
+      "explain": "Use fresh headers in each version. Rust prepares the header and SIP distortion arrays. Astropy and WCSLIB build the projection. File reading is excluded.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L48",
+      "scopes": {
+        "main": "rt.accelerate_wcs_headers()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.wcs import WCS\nimport rastropy as rt",
+          "stock": "original = [WCS(header) for header in headers]",
+          "current": "with rt.accelerate_wcs_headers():\n    fast = [WCS(header) for header in headers]"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 197.3457795,
+            "stock2": 200.505657,
+            "current": 53.2353125,
+            "current2": 53.355256
+          },
+          "checks": {
+            "stock": [
+              0.9828016210688089,
+              0.9811872551317422,
+              0.9864554525473469
+            ],
+            "current": [
+              0.9985991373140896,
+              0.9952630398754344,
+              1.0029747205405877
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                3.7030278662998874,
+                3.6907396748148673,
+                3.710358996109969
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "info": {
+      "key": "info",
+      "call": "fits.info(path)",
+      "context": "15 JWST summaries · in memory",
+      "rounds": 48,
+      "explain": "Rust extracts the extension summaries. Astropy formats them and writes to a StringIO stream. This excludes terminal rendering.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L53",
+      "scopes": {
+        "main": "rt.accelerate_fits_info()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy.io import fits\nimport rastropy as rt",
+          "stock": "for path in paths:\n    fits.info(path)",
+          "current": "with rt.accelerate_fits_info():\n    for path in paths:\n        fits.info(path)"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 51.5833425,
+            "stock2": 52.162006,
+            "current": 1.855462,
+            "current2": 1.867627
+          },
+          "checks": {
+            "stock": [
+              0.9874071129196994,
+              0.9833980033772599,
+              0.9901770647236484
+            ],
+            "current": [
+              0.9869921109171388,
+              0.9705566132118016,
+              0.9931016925221453
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                27.83663433743573,
+                27.638607332901827,
+                27.966601912248606
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "scalar": {
+      "key": "scalar",
+      "call": "u.Quantity(value, u.deg)",
+      "context": "SDSS · 4,096 separate numbers",
+      "rounds": 48,
+      "explain": "Each float produces a scalar. Astropy handles every value, and the scope adds dispatch overhead. For this loop, leave the scope off.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L57",
+      "scopes": {
+        "main": "rt.accelerate_quantities()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy import units as u\nimport rastropy as rt",
+          "stock": "original = [u.Quantity(value, u.deg) for value in values]",
+          "current": "with rt.accelerate_quantities():\n    fast = [u.Quantity(value, u.deg) for value in values]"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 7.6108835,
+            "stock2": 7.5519675,
+            "current": 8.7389375,
+            "current2": 8.6845875
+          },
+          "checks": {
+            "stock": [
+              1.008089976190984,
+              1.0051952663762505,
+              1.0138895420215834
+            ],
+            "current": [
+              1.0055406839807346,
+              0.9980313302865662,
+              1.012501600713672
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                0.8722450256089751,
+                0.8672444219104098,
+                0.8769191483762488
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "unit": {
+      "key": "unit",
+      "call": "u.Unit(word)",
+      "context": "102 strings · 14 ValueErrors",
+      "rounds": 48,
+      "explain": "Use the default registry. Rust parses 60 expressions and helps suggest corrections in 14 failure cases. The original errors and their text are retained.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L64",
+      "scopes": {
+        "main": "rt.accelerate_unit_parsing()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy import units as u\nimport rastropy as rt",
+          "stock": "original = []\nfor word in words:\n    try:\n        original.append(u.Unit(word))\n    except ValueError as exc:\n        original.append((\n            type(exc).__name__,\n            str(exc),\n        ))",
+          "current": "with rt.accelerate_unit_parsing():\n    fast = []\n    for word in words:\n        try:\n            fast.append(u.Unit(word))\n        except ValueError as exc:\n            fast.append((\n                type(exc).__name__,\n                str(exc),\n            ))"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 66.4714955,
+            "stock2": 66.441525,
+            "current": 5.8086495,
+            "current2": 5.7209985
+          },
+          "checks": {
+            "stock": [
+              1.0016451876178873,
+              0.9994618060886303,
+              1.0033329956851207
+            ],
+            "current": [
+              1.0144552198769192,
+              1.0072166682115138,
+              1.0248070604899793
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                11.469583369054467,
+                11.413212537915145,
+                11.509364329547802
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "collect": {
+      "key": "collect",
+      "call": "u.Quantity(points, u.deg)",
+      "context": "SDSS · 4,096 existing quantities",
+      "rounds": 48,
+      "explain": "An additional case. Rust collects the list into one array. The two Rastropy workers disagreed beyond the allowed range. Creating the list is excluded.",
+      "source": "https://github.com/BowangLan/rastropy/blob/467168233005403067a1dc8280b45bd36a6c03d2/examples/common_calls.py#L72",
+      "scopes": {
+        "main": "rt.accelerate_quantities()"
+      },
+      "examples": {
+        "call": {
+          "setup": "from astropy import units as u\nimport rastropy as rt",
+          "stock": "original = u.Quantity(points, u.deg)",
+          "current": "with rt.accelerate_quantities():\n    fast = u.Quantity(points, u.deg)"
+        }
+      },
+      "clocks": {
+        "call": {
+          "times": {
+            "stock": 9.7810885,
+            "stock2": 9.75372,
+            "current": 0.327362,
+            "current2": 0.3124695
+          },
+          "checks": {
+            "stock": [
+              1.0050948208446753,
+              1.0004327351674018,
+              1.0109034792244547
+            ],
+            "current": [
+              1.0513906317372914,
+              1.0087776604670893,
+              1.078932752159599
+            ]
+          },
+          "scores": {
+            "stock-current": {
+              "paired": [
+                30.176205222591495,
+                29.52594330516906,
+                31.229345943334984
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict"
+const $=selector=>document.querySelector(selector)
+const model=JSON.parse($("#timings").textContent)
+const buttons=Array.from(document.querySelectorAll("[data-view]"))
+const expanded=new Set([model.views[0].keys[0]])
+let active=model.views[0]
+const add=(parent,tag,cls,text)=>{
+  const node=document.createElement(tag)
+  if(cls)node.className=cls
+  if(text!==undefined)node.textContent=text
+  parent.append(node)
+  return node
+}
+const elapsed=ms=>ms>=1000?(ms/1000).toFixed(3)+" s":ms.toFixed(ms<10?3:2)+" ms"
+const interval=([r,lo,hi])=>r.toFixed(3)+"× ["+lo.toFixed(3)+", "+hi.toFixed(3)+"]"
+const safe=([,lo,hi])=>lo>=.95&&hi<=1.05
+function metric(s){
+ if(!s.stable)return "—"
+ const r=s.paired[0]
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const change=100*(1-1/r)
+ return (change<=-.05?"−":"")+Math.abs(change).toFixed(1)+"%"
+}
+function summary(base,other,s){
+ if(!s.stable)return "Speedup withheld. At least one method failed the repeat check."
+ const r=s.paired[0]
+ if(s.decision==="Inconclusive")return "The measured difference is inconclusive."
+ const pct=(100*Math.abs(1-1/r)).toFixed(1)
+ return other+" took "+pct+(r>=1?"% less":"% more")+" time than "+base+"."
+}
+function codePanel(article,row,clock,methods,q,s){
+ const detail=add(article,"details")
+ detail.open=expanded.has(row.key)
+ detail.addEventListener("toggle",()=>{
+  if(detail.isConnected){
+    if(detail.open)expanded.add(row.key)
+    else expanded.delete(row.key)
+  }
+ })
+ add(detail,"summary","","Compare code and check the timing")
+ const ex=row.examples[clock]
+ if(ex.setup)add(detail,"pre","setup",ex.setup)
+ const cols=add(detail,"div","sample")
+ for(const key of methods){
+   const col=add(cols,"div")
+   add(col,"h3",key,model.names[key])
+   add(col,"pre","",ex[key])
+ }
+ add(detail,"p","",row.explain)
+ const f=add(detail,"p")
+ const source=add(f,"a","","Measured code")
+ source.href=row.source
+ const [a,b]=methods.map(k=>model.names[k])
+ add(f,"span",""," · "+row.rounds+" paired rounds · "+a+" / "+b+" · "+(s.stable?interval(s.paired):"withheld"))
+ const checks=add(detail,"div","checks")
+ for(const k of methods){
+   const c=q.checks[k]
+   add(checks,"span","",model.names[k]+" / repeat · "+interval(c)+" · "+(safe(c)?"Pass":"Failed"))
+ }
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.view===active.id))
+ const pair=$("#pair")?.value||model.pairs[0].id
+ const methods=model.pairs.find(p=>p.id===pair).methods
+ const order=$("#order").value
+ const clock=active.clock
+ const rows=active.keys.map(key=>{
+   const row=model.rows[key]
+   const q=row.clocks[clock]
+   return {row,q,s:q.scores[methods.join("-")]}
+ })
+ const speed=s=>s.stable?s.paired[0]:-1
+ if(order==="speed")rows.sort((a,b)=>speed(b.s)-speed(a.s))
+ if(order==="cost")rows.sort((a,b)=>b.q.times[methods[0]]-a.q.times[methods[0]])
+ const count=decision=>rows.filter(({s})=>s.decision===decision).length
+ const messages=[count("Faster")+" of "+rows.length+" faster"]
+ for(const [decision,name] of [["Slower","slower"],["Inconclusive","inconclusive"],["Unstable","withheld"]]){
+   if(count(decision))messages.push(count(decision)+" "+name)
+ }
+ $("#counts").textContent=messages.join(" · ")
+ $("#intro").textContent=active.intro+($("#saved").checked?" Negative savings mean more time.":"")
+ const list=$("section")
+ list.replaceChildren()
+ const labels=methods.map(k=>model.names[k])
+ for(const {row,q,s} of rows){
+   const card=add(list,"article")
+   card.setAttribute("data-key",row.key)
+   const top=add(card,"div","line")
+   const desc=add(top,"div","subject")
+   add(desc,"h2","",row.call)
+   add(desc,"p","context",row.context)
+   const chart=add(top,"div","chart")
+   const arms=methods.flatMap(k=>$("#repeats").checked?[k,k+"2"]:[k])
+   const max=Math.max(...arms.map(k=>q.times[k]))
+   for(const arm of arms){
+     const replicate=arm.endsWith("2")
+     const k=replicate?arm.slice(0,-1):arm
+     const bar=add(chart,"div","bar "+k+(replicate?" repeat":""))
+     add(bar,"span","",replicate?"↳ Repeat":model.names[k])
+     if(replicate)bar.setAttribute("aria-label","Repeat of "+model.names[k])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*q.times[arm]/max
+     const rect=add(track,"div",width<1?"fill dot":"fill")
+     rect.style.width=width+"%"
+     add(bar,"span","",elapsed(q.times[arm]))
+   }
+   const result=add(top,"div","result")
+   add(result,"strong",!s.stable?"quiet":"",metric(s))
+   add(result,"span","",{Unstable:"Noisy repeat",Inconclusive:"Uncertain"}[s.decision]||s.decision)
+   const note=add(card,"p","note")
+   if(row.scopes[pair])add(note,"code","",row.scopes[pair])
+   add(note,"span","",(row.scopes[pair]?" · ":"")+summary(...labels,s))
+   codePanel(card,row,clock,methods,q,s)
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{
+ active=model.views.find(v=>v.id===b.dataset.view)
+ if(!active.keys.some(k=>expanded.has(k)))expanded.add(active.keys[0])
+ draw()
+})
+for(const key of ["saved","repeats","order","pair"])$("#"+key)?.addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

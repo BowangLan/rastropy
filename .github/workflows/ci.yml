@@ -275,6 +275,17 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Rebuild paired charts and check the common Astropy call examples
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development378
+          export PYTHONPATH="$PWD/src:$PWD"
+          uv run --locked --no-sync ruff check "$study"/*.py scripts/paired_bars.py scripts/method_comparison.py examples/common_calls.py
+          bash -n "$study/measure.sh"
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node scripts/check_method_comparison.mjs "$study"
       - name: Compare physical unsigned FITS pixels, array ownership and errors
         run: |
           study=docs/benchmarks/development376

@@ -45,11 +45,12 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 486
-    assert page.count('<strong data-saved="') == 486 - page.count("<strong>—</strong>")
-    assert page.count('data-saved="Time saved"') == 12
+    assert page.count("<details>") == 498
+    assert page.count('<strong data-saved="') == 498 - page.count("<strong>—</strong>")
+    assert page.count('data-saved="Time saved"') == 13
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
+        ("common", 12),
         ("methods", 170),
         ("files", 77),
         ("projects", 10),
@@ -66,7 +67,19 @@ def test_portable_comparisons():
         assert page.count(f'aria-controls="{pane}"') == 1
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
-    examples = re.findall(r"<code>(.*?)</code>", page, re.S)
+    all_examples = re.findall(r"<code>(.*?)</code>", page, re.S)
+    assert len(all_examples) == 398
+    common = [unescape(e) for e in all_examples if "(*next(inputs))" in e]
+    assert len(common) == page.count(f"{REPORTS}/development378/REPORT.md") == 12
+    from docs.benchmarks.development378.snippets import scopes
+    from docs.benchmarks.development378.tasks import CASES
+
+    for (key, case), snippet in zip(CASES.items(), common, strict=True):
+        compile(snippet, "<common call>", "exec")
+        call = case.function + "(*next(inputs))"
+        context = ", ".join("rastropy." + s for s in scopes(key))
+        assert snippet == f"original = {call}\nwith {context}:\n    accelerated = {call}"
+    examples = [e for e in all_examples if "(*next(inputs))" not in e]
     assert len(examples) == 386
     assert page.count(f"{REPORTS}/development376/REPORT.md") == 16
     unsigned = [unescape(e) for e in examples if "accelerate_fits_getdata(unsigned=True)" in e]
@@ -295,7 +308,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 486
+    assert len(reports) == 498
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

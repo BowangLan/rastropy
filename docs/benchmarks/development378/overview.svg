@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="948" height="1248" viewBox="0 0 948 1248" role="img" font-family="Arial, sans-serif">
+<title>Astropy vs. Rastropy · 11 common calls · same data and CPU</title>
+<desc>Shorter time wins. Compare the two bars on each row. The multiplier is the median of paired ratios. A dash means one or both repeat checks failed.</desc>
+<style>
+text{fill:#152e47;font-variant-numeric:tabular-nums}
+.bg{fill:#f8fafd}.sub{fill:#485e76}.rule{stroke:#d2dfe9}.track{fill:#e3ebf4}
+.stock{fill:#365f96}.current{fill:#ae1c49}.prior{fill:#71469a}
+@media(prefers-color-scheme:dark){
+text{fill:#f2f6ff}.bg{fill:#121f2f}.sub{fill:#bbcee4}.rule{stroke:#3a516c}.track{fill:#293c54}
+.stock{fill:#a1c6fe}.current{fill:#ff98b8}.prior{fill:#d9baff}}
+</style>
+<rect class="bg" width="948" height="1248" rx="14"/>
+<text x="23" y="37" font-size="27" class="" font-weight="700" text-anchor="start">Astropy vs. Rastropy</text>
+<text x="23" y="62" font-size="16" class="sub" font-weight="500" text-anchor="start">11 common calls · same data and CPU</text>
+<text x="925" y="36" font-size="15" class="sub" font-weight="500" text-anchor="end">Astropy 7.2.4 · Rastropy 0.13.0</text>
+<text x="23" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Task</text>
+<text x="342" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Method</text>
+<text x="437" y="90" font-size="15" class="sub" font-weight="500" text-anchor="start">Median time · shorter is faster</text>
+<text x="819" y="90" font-size="15" class="sub" font-weight="500" text-anchor="end">Elapsed</text>
+<text x="884" y="90" font-size="15" class="sub" font-weight="500" text-anchor="middle">Speed</text>
+<g id="open">
+<title>fits.open(path) · 23.74 ms vs. 10.48 ms · 2.27×</title>
+<path d="M23 104H925" class="rule"/>
+<text x="23" y="136" font-size="17" class="" font-weight="700" text-anchor="start">fits.open(path)</text>
+<text x="23" y="157" font-size="14" class="sub" font-weight="500" text-anchor="start">15 JWST files · science and error</text>
+<text x="23" y="177" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_open()</text>
+<text x="884" y="148" font-size="21" class="" font-weight="700" text-anchor="middle">2.27×</text>
+<text x="884" y="167" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="145" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="134" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="134" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="145" font-size="15" class="stock" font-weight="600" text-anchor="end">23.74 ms</text>
+<text x="342" y="169" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="158" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="158" width="124.022993" height="12" rx="2" class="current"/>
+<text x="819" y="169" font-size="15" class="current" font-weight="600" text-anchor="end">10.48 ms</text>
+</g>
+<g id="read">
+<title>Table.read(path) · 80.66 ms vs. 63.34 ms · 1.27×</title>
+<path d="M23 201H925" class="rule"/>
+<text x="23" y="233" font-size="17" class="" font-weight="700" text-anchor="start">Table.read(path)</text>
+<text x="23" y="254" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 546,856 rows and 23 fields</text>
+<text x="23" y="274" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_tables()</text>
+<text x="884" y="245" font-size="21" class="" font-weight="700" text-anchor="middle">1.27×</text>
+<text x="884" y="264" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="242" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="231" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="231" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="242" font-size="15" class="stock" font-weight="600" text-anchor="end">80.66 ms</text>
+<text x="342" y="266" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="255" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="255" width="220.653902" height="12" rx="2" class="current"/>
+<text x="819" y="266" font-size="15" class="current" font-weight="600" text-anchor="end">63.34 ms</text>
+</g>
+<g id="getdata">
+<title>fits.getdata(path) · 10.15 ms vs. 5.828 ms · 1.74×</title>
+<path d="M23 298H925" class="rule"/>
+<text x="23" y="330" font-size="17" class="" font-weight="700" text-anchor="start">fits.getdata(path)</text>
+<text x="23" y="351" font-size="14" class="sub" font-weight="500" text-anchor="start">5 M13 images · 7.24 million pixels</text>
+<text x="23" y="371" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_getdata(unsigned=True)</text>
+<text x="884" y="342" font-size="21" class="" font-weight="700" text-anchor="middle">1.74×</text>
+<text x="884" y="361" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="339" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="328" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="328" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="339" font-size="15" class="stock" font-weight="600" text-anchor="end">10.15 ms</text>
+<text x="342" y="363" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="352" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="352" width="161.413435" height="12" rx="2" class="current"/>
+<text x="819" y="363" font-size="15" class="current" font-weight="600" text-anchor="end">5.828 ms</text>
+</g>
+<g id="table">
+<title>Table(records) · 365.97 ms vs. 78.45 ms · 4.67×</title>
+<path d="M23 395H925" class="rule"/>
+<text x="23" y="427" font-size="17" class="" font-weight="700" text-anchor="start">Table(records)</text>
+<text x="23" y="448" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 546,856 fresh FITS records</text>
+<text x="23" y="468" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_table_records()</text>
+<text x="23" y="488" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_text()</text>
+<text x="884" y="449" font-size="21" class="" font-weight="700" text-anchor="middle">4.67×</text>
+<text x="884" y="468" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="446" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="435" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="435" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="446" font-size="15" class="stock" font-weight="600" text-anchor="end">365.97 ms</text>
+<text x="342" y="470" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="459" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="459" width="60.232122" height="12" rx="2" class="current"/>
+<text x="819" y="470" font-size="15" class="current" font-weight="600" text-anchor="end">78.45 ms</text>
+</g>
+<g id="header">
+<title>fits.getheader(path, 1) · 21.10 ms vs. 2.005 ms · 10.52×</title>
+<path d="M23 512H925" class="rule"/>
+<text x="23" y="544" font-size="17" class="" font-weight="700" text-anchor="start">fits.getheader(path, 1)</text>
+<text x="23" y="565" font-size="14" class="sub" font-weight="500" text-anchor="start">15 JWST science headers</text>
+<text x="23" y="585" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_getheader()</text>
+<text x="884" y="556" font-size="21" class="" font-weight="700" text-anchor="middle">10.52×</text>
+<text x="884" y="575" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="553" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="542" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="542" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="553" font-size="15" class="stock" font-weight="600" text-anchor="end">21.10 ms</text>
+<text x="342" y="577" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="566" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="566" width="26.706179" height="12" rx="2" class="current"/>
+<text x="819" y="577" font-size="15" class="current" font-weight="600" text-anchor="end">2.005 ms</text>
+</g>
+<g id="sky">
+<title>SkyCoord(ra=ra, dec=dec) · 5.606 ms vs. 1.598 ms · 3.51×</title>
+<path d="M23 609H925" class="rule"/>
+<text x="23" y="641" font-size="17" class="" font-weight="700" text-anchor="start">SkyCoord(ra=ra, dec=dec)</text>
+<text x="23" y="662" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 546,856 positions in degrees</text>
+<text x="23" y="682" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_coordinates()</text>
+<text x="884" y="653" font-size="21" class="" font-weight="700" text-anchor="middle">3.51×</text>
+<text x="884" y="672" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="650" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="639" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="639" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="650" font-size="15" class="stock" font-weight="600" text-anchor="end">5.606 ms</text>
+<text x="342" y="674" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="663" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="663" width="80.109855" height="12" rx="2" class="current"/>
+<text x="819" y="674" font-size="15" class="current" font-weight="600" text-anchor="end">1.598 ms</text>
+</g>
+<g id="getval">
+<title>fits.getval(path, &quot;DETECTOR&quot;) · 13.85 ms vs. 0.689 ms · 20.01×</title>
+<path d="M23 706H925" class="rule"/>
+<text x="23" y="738" font-size="17" class="" font-weight="700" text-anchor="start">fits.getval(path, &quot;DETECTOR&quot;)</text>
+<text x="23" y="759" font-size="14" class="sub" font-weight="500" text-anchor="start">15 JWST files · one key per file</text>
+<text x="23" y="779" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_getval()</text>
+<text x="884" y="750" font-size="21" class="" font-weight="700" text-anchor="middle">20.01×</text>
+<text x="884" y="769" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="747" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="736" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="736" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="747" font-size="15" class="stock" font-weight="600" text-anchor="end">13.85 ms</text>
+<text x="342" y="771" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="760" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="760" width="13.965825" height="12" rx="2" class="current"/>
+<text x="819" y="771" font-size="15" class="current" font-weight="600" text-anchor="end">0.689 ms</text>
+</g>
+<g id="wcs">
+<title>WCS(header) · 197.35 ms vs. 53.24 ms · 3.70×</title>
+<path d="M23 803H925" class="rule"/>
+<text x="23" y="835" font-size="17" class="" font-weight="700" text-anchor="start">WCS(header)</text>
+<text x="23" y="856" font-size="14" class="sub" font-weight="500" text-anchor="start">TESS · 20 prepared headers</text>
+<text x="23" y="876" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_wcs_headers()</text>
+<text x="884" y="847" font-size="21" class="" font-weight="700" text-anchor="middle">3.70×</text>
+<text x="884" y="866" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="844" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="833" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="833" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="844" font-size="15" class="stock" font-weight="600" text-anchor="end">197.35 ms</text>
+<text x="342" y="868" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="857" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="857" width="75.801585" height="12" rx="2" class="current"/>
+<text x="819" y="868" font-size="15" class="current" font-weight="600" text-anchor="end">53.24 ms</text>
+</g>
+<g id="info">
+<title>fits.info(path) · 51.58 ms vs. 1.855 ms · 27.84×</title>
+<path d="M23 900H925" class="rule"/>
+<text x="23" y="932" font-size="17" class="" font-weight="700" text-anchor="start">fits.info(path)</text>
+<text x="23" y="953" font-size="14" class="sub" font-weight="500" text-anchor="start">15 JWST summaries · in memory</text>
+<text x="23" y="973" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_fits_info()</text>
+<text x="884" y="944" font-size="21" class="" font-weight="700" text-anchor="middle">27.84×</text>
+<text x="884" y="963" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="941" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="930" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="930" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="941" font-size="15" class="stock" font-weight="600" text-anchor="end">51.58 ms</text>
+<text x="342" y="965" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="954" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="954" width="10.107620" height="12" rx="2" class="current"/>
+<text x="819" y="965" font-size="15" class="current" font-weight="600" text-anchor="end">1.855 ms</text>
+</g>
+<g id="scalar">
+<title>u.Quantity(value, u.deg) · 7.611 ms vs. 8.739 ms · 0.87×</title>
+<path d="M23 997H925" class="rule"/>
+<text x="23" y="1029" font-size="17" class="" font-weight="700" text-anchor="start">u.Quantity(value, u.deg)</text>
+<text x="23" y="1050" font-size="14" class="sub" font-weight="500" text-anchor="start">SDSS · 4,096 separate numbers</text>
+<text x="23" y="1070" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_quantities()</text>
+<text x="884" y="1041" font-size="21" class="" font-weight="700" text-anchor="middle">0.87×</text>
+<text x="884" y="1060" font-size="14" class="sub" font-weight="500" text-anchor="middle">Slower</text>
+<text x="342" y="1038" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="1027" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="1027" width="244.727493" height="12" rx="2" class="stock"/>
+<text x="819" y="1038" font-size="15" class="stock" font-weight="600" text-anchor="end">7.611 ms</text>
+<text x="342" y="1062" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="1051" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="1051" width="281.000000" height="12" rx="2" class="current"/>
+<text x="819" y="1062" font-size="15" class="current" font-weight="600" text-anchor="end">8.739 ms</text>
+</g>
+<g id="unit">
+<title>u.Unit(word) · 66.47 ms vs. 5.809 ms · 11.47×</title>
+<path d="M23 1094H925" class="rule"/>
+<text x="23" y="1126" font-size="17" class="" font-weight="700" text-anchor="start">u.Unit(word)</text>
+<text x="23" y="1147" font-size="14" class="sub" font-weight="500" text-anchor="start">102 strings · 14 ValueErrors</text>
+<text x="23" y="1167" font-size="14" class="current" font-weight="600" text-anchor="start">accelerate_unit_parsing()</text>
+<text x="884" y="1138" font-size="21" class="" font-weight="700" text-anchor="middle">11.47×</text>
+<text x="884" y="1157" font-size="14" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="342" y="1135" font-size="16" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="437" y="1124" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="1124" width="281.000000" height="12" rx="2" class="stock"/>
+<text x="819" y="1135" font-size="15" class="stock" font-weight="600" text-anchor="end">66.47 ms</text>
+<text x="342" y="1159" font-size="16" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="437" y="1148" width="281" height="12" rx="2" class="track"/>
+<rect x="437" y="1148" width="24.555345" height="12" rx="2" class="current"/>
+<text x="819" y="1159" font-size="15" class="current" font-weight="600" text-anchor="end">5.809 ms</text>
+</g>
+<path d="M23 1191H925" class="rule"/>
+<text x="23" y="1211" font-size="15" class="sub" font-weight="500" text-anchor="start">Each task uses its own time scale. Speedups use paired runs.</text>
+<text x="23" y="1231" font-size="15" class="sub" font-weight="500" text-anchor="start">A dash means a repeat check failed. A dot marks a very short bar.</text>
+</svg>

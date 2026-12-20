@@ -6,9 +6,61 @@ Rastropy speeds up selected **Astropy** calls with Rust. Keep your
 Astropy imports and put the call in a `with` block. Inputs outside the
 supported range still go through Astropy.
 
-[Install with uv](#install-with-uv) · [Compare methods](#how-fast-is-each-astropy-call) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
+[Install with uv](#install-with-uv) · [Compare common calls](#astropy-vs-rastropy) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
+
+**10 of 11 common calls were faster on the inputs below.** The
+speedups ranged from **1.27×** for `Table.read` to **27.84×** for
+`fits.info`. The scalar `Quantity` loop took **15% more time**.
+None of these 11 cases reached 100×. Among
+[ten project workflows](#how-fast-are-the-ten-projects), one did.
+
+Here’s the change for `fits.getval`. Reading the detector name from
+15 JWST files took **13.85 ms with Astropy** and **0.689 ms with
+Rastropy**. Both versions read each file once.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+# paths is a list of local JWST FITS files.
+original = [fits.getval(path, "DETECTOR") for path in paths]
+
+with rt.accelerate_fits_getval():
+    fast = [fits.getval(path, "DETECTOR") for path in paths]
+
+assert fast == original
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/io/fits/convenience.py)
+builds the header to look up the keyword. [Rastropy](src/rastropy/_fits_getval.py)
+uses [Rust](rust/src/fits_getval.rs) to read a simple value directly
+from a supported primary header. For example, a header missing
+`EXTEND` goes through Astropy. The block restores the original
+function on exit.
+
+**Shorter bars are faster.** Each row compares the same inputs on
+one CPU. Blue is Astropy. Red shows the Rastropy function to put
+after `with rt.` and the time for the whole block.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development378/overview-mobile.svg">
+  <img src="docs/benchmarks/development378/overview.svg" alt="Paired speedups for 11 common calls. fits.open 2.27×, Table.read 1.27×, fits.getdata 1.74×, Table 4.67×, fits.getheader 10.52×, SkyCoord 3.51×, fits.getval 20.01×, WCS 3.70×, fits.info 27.84×, scalar Quantity 0.87× (slower), Unit 11.47×.">
+</picture>
+
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development378/compare.html)
+and open it locally to see the code side by side, sort by speedup
+or show time saved. [Read the numbers as a table](docs/benchmarks/development378/REPORT.md) ·
+[Find the Rust implementation](docs/benchmarks/development378/README.md)
+
+We picked these calls from [public notebooks and libraries](docs/benchmarks/development378/SOURCES.md)
+before timing them. The names appear in 184 of 214 notebooks with
+direct calls. Only 29 use the measured argument forms throughout.
+Those counts describe code in the sample. They don’t tell us how
+many astronomers would see the same speedups.
+
+### How much of the speedup survives file I/O?
 
 For the 750,414-row SDSS DR16Q catalog, building an image from a
 table header was **11.83× faster**. The full job went from **486 ms to
@@ -176,10 +228,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 486 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 498 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 386 examples,
+Expand a row for its timing interval and source report. In 398 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>

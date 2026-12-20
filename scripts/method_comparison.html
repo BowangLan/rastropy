@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>@@TITLE@@</title>
+<style>
+:root{
+ --fg:var(--foreground,light-dark(#162d44,#edf6ff));
+ --muted:var(--muted-foreground,light-dark(#46607b,#b4c9df));
+ --line:var(--border,light-dark(#d3dfec,#344a61));
+ --well:var(--secondary,light-dark(#eaf0f6,#26394e));
+ --card:var(--background,light-dark(#fff,#172538));
+ --blue:var(--chart-1,light-dark(#355e97,#a7cbff));
+ --red:var(--chart-5,light-dark(#ae1c49,#ff9dbc));
+ --purple:var(--chart-4,light-dark(#694198,#d4b7ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:965px;margin:auto;padding:13px 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px;line-height:1.2}
+h2{font-size:16px;line-height:1.33;letter-spacing:-.23px}
+h3{font-size:13px}
+header,.line,.tools,.tabs,.filters,.caption,.subject,.checks,.result{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+header,.line,.tools,.caption,.subject{justify-content:space-between}
+header{align-items:baseline}
+header span,.tools,.caption,footer,.context,.note,.checks,.quiet,details{font-size:12px;color:var(--muted)}
+#intro{font-size:14px;margin:7px 0 12px}
+.tabs{border-radius:9px;padding:3px;background:var(--well);gap:1px}
+button,input,label,summary,select{cursor:pointer}
+button,select{font:inherit;color:var(--muted);font-weight:600;min-height:32px;padding:6px 10px;border:0;background:none;border-radius:6px}
+button[aria-pressed="true"],select{background:var(--card);color:var(--fg)}
+button[aria-pressed="true"]{box-shadow:0 1px 3px #152f491e}
+a{color:var(--blue);text-underline-offset:2px}
+button:hover,summary:hover{text-decoration:underline}
+:is(button,input,a,summary,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{border:1px solid var(--line);max-width:100%;padding:4px 6px}
+label{display:inline-flex;align-items:center;gap:5px}
+input{margin:0;accent-color:var(--blue);width:15px;height:15px}
+.filters{gap:5px 14px}
+.caption{margin:10px 0 6px}
+.caption strong{color:var(--fg)}
+article,footer{padding:12px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(210px,31%) 1fr 90px;gap:5px 17px}
+.subject{display:block;min-width:0}
+.context{margin-top:3px;overflow-wrap:anywhere}
+.chart{min-width:0}
+.bar{display:grid;align-items:center;grid-template-columns:85px 1fr 82px;gap:8px;font-size:13px;font-weight:600;min-height:25px}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.bar.repeat{font-size:12px;min-height:21px}.bar.repeat span{color:var(--muted)}
+.bar.repeat .fill{opacity:.63}
+.stock{color:var(--blue)}
+.current{color:var(--red)}
+.prior{color:var(--purple)}
+.track{height:12px;border-radius:3px;background:var(--well);position:relative}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.dot::after{content:"";display:block;position:relative;width:6px;height:6px;border-radius:50%;background:currentColor;top:3px}
+.result{display:block;text-align:center;white-space:nowrap}
+.result strong{font-size:20px;letter-spacing:-.55px}
+.result span{display:block;font-size:12px;color:var(--muted)}
+.note{margin:7px 0 1px;color:var(--fg)}
+.note code{color:var(--red);font-weight:620}
+details{margin-top:4px}
+summary{font-weight:600;width:fit-content;color:var(--blue)}
+pre,code{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:5px 0;color:var(--fg)}
+.sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.sample>div{background:var(--well);border-radius:9px;padding:10px 12px}
+.sample pre{margin-bottom:0}
+details p{margin-top:8px}
+.setup{padding-top:3px}
+.checks{gap:4px 15px;margin-top:8px}
+.checks span{display:block}
+footer{line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ main{padding:11px 9px}
+ h1{font-size:20px}h2{font-size:15px}
+ .line{grid-template-columns:minmax(0,1fr) 84px;gap:7px 9px}
+ .result{grid-area:1/2}.result strong{font-size:18px}
+ .chart{grid-area:2/1/3/3}
+ .tabs{width:100%}.tabs button{flex:1 auto;padding:5px 4px}
+ .filters{gap:7px 12px}
+ .tools{gap:9px 15px}
+ .caption{gap:3px 8px;margin-top:10px}
+ .bar{grid-template-columns:81px minmax(0,1fr) 84px;gap:9px}
+}
+@media(max-width:680px){
+ .sample{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(max-width:390px){
+ main{padding:9px 7px}
+ h1{font-size:19px}h2{font-size:14px;overflow-wrap:anywhere}
+ .filters{font-size:11.5px}
+ .bar{grid-template-columns:73px minmax(0,1fr) 76px;gap:7px;font-size:12px}
+ article,footer{padding:10px 0}
+ .line{grid-template-columns:minmax(0,1fr) 76px;gap:5px}
+ .result strong{font-size:17px}
+ .result span{font-size:11px}
+ .sample pre,code{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>@@TITLE@@</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span></header>
+<p id="intro">@@INTRO@@</p>
+<div class="tools">
+ <nav aria-label="Chart views" class="tabs">@@TABS@@</nav>
+ <div class="filters">
+@@PAIR@@
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeats">Show repeats</label>
+  <label>Sort <select id="order">
+    <option value="selected">@@RANK@@</option>
+    <option value="speed">Speedup</option>
+    <option value="cost">Original time</option>
+  </select></label>
+ </div>
+</div>
+<div class="caption"><strong id="counts" aria-live="polite"></strong><span>Shorter bars are faster within each pair.</span></div>
+<section aria-label="Paired benchmark times"></section>
+<footer>
+ Paired medians · warm files · one logical CPU. Repeat workers have lighter bars.
+ A dash means at least one repeat interval missed the 0.95–1.05 range.
+ <a href="@@URL@@/REPORT.md">Times and intervals</a> ·
+ <a href="@@URL@@/METHOD.md">Method</a> ·
+ <a href="@@URL@@/README.md">Guide</a>
+</footer>
+<noscript>Use the times and intervals link for a full text table.</noscript>
+</main>
+<script id="timings" type="application/json">
+@@DATA@@
+</script>
+<script>
+"use strict"
+const $=selector=>document.querySelector(selector)
+const model=JSON.parse($("#timings").textContent)
+const buttons=Array.from(document.querySelectorAll("[data-view]"))
+const expanded=new Set([model.views[0].keys[0]])
+let active=model.views[0]
+const add=(parent,tag,cls,text)=>{
+  const node=document.createElement(tag)
+  if(cls)node.className=cls
+  if(text!==undefined)node.textContent=text
+  parent.append(node)
+  return node
+}
+const elapsed=ms=>ms>=1000?(ms/1000).toFixed(3)+" s":ms.toFixed(ms<10?3:2)+" ms"
+const interval=([r,lo,hi])=>r.toFixed(3)+"× ["+lo.toFixed(3)+", "+hi.toFixed(3)+"]"
+const safe=([,lo,hi])=>lo>=.95&&hi<=1.05
+function metric(s){
+ if(!s.stable)return "—"
+ const r=s.paired[0]
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const change=100*(1-1/r)
+ return (change<=-.05?"−":"")+Math.abs(change).toFixed(1)+"%"
+}
+function summary(base,other,s){
+ if(!s.stable)return "Speedup withheld. At least one method failed the repeat check."
+ const r=s.paired[0]
+ if(s.decision==="Inconclusive")return "The measured difference is inconclusive."
+ const pct=(100*Math.abs(1-1/r)).toFixed(1)
+ return other+" took "+pct+(r>=1?"% less":"% more")+" time than "+base+"."
+}
+function codePanel(article,row,clock,methods,q,s){
+ const detail=add(article,"details")
+ detail.open=expanded.has(row.key)
+ detail.addEventListener("toggle",()=>{
+  if(detail.isConnected){
+    if(detail.open)expanded.add(row.key)
+    else expanded.delete(row.key)
+  }
+ })
+ add(detail,"summary","","Compare code and check the timing")
+ const ex=row.examples[clock]
+ if(ex.setup)add(detail,"pre","setup",ex.setup)
+ const cols=add(detail,"div","sample")
+ for(const key of methods){
+   const col=add(cols,"div")
+   add(col,"h3",key,model.names[key])
+   add(col,"pre","",ex[key])
+ }
+ add(detail,"p","",row.explain)
+ const f=add(detail,"p")
+ const source=add(f,"a","","Measured code")
+ source.href=row.source
+ const [a,b]=methods.map(k=>model.names[k])
+ add(f,"span",""," · "+row.rounds+" paired rounds · "+a+" / "+b+" · "+(s.stable?interval(s.paired):"withheld"))
+ const checks=add(detail,"div","checks")
+ for(const k of methods){
+   const c=q.checks[k]
+   add(checks,"span","",model.names[k]+" / repeat · "+interval(c)+" · "+(safe(c)?"Pass":"Failed"))
+ }
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.view===active.id))
+ const pair=$("#pair")?.value||model.pairs[0].id
+ const methods=model.pairs.find(p=>p.id===pair).methods
+ const order=$("#order").value
+ const clock=active.clock
+ const rows=active.keys.map(key=>{
+   const row=model.rows[key]
+   const q=row.clocks[clock]
+   return {row,q,s:q.scores[methods.join("-")]}
+ })
+ const speed=s=>s.stable?s.paired[0]:-1
+ if(order==="speed")rows.sort((a,b)=>speed(b.s)-speed(a.s))
+ if(order==="cost")rows.sort((a,b)=>b.q.times[methods[0]]-a.q.times[methods[0]])
+ const count=decision=>rows.filter(({s})=>s.decision===decision).length
+ const messages=[count("Faster")+" of "+rows.length+" faster"]
+ for(const [decision,name] of [["Slower","slower"],["Inconclusive","inconclusive"],["Unstable","withheld"]]){
+   if(count(decision))messages.push(count(decision)+" "+name)
+ }
+ $("#counts").textContent=messages.join(" · ")
+ $("#intro").textContent=active.intro+($("#saved").checked?" Negative savings mean more time.":"")
+ const list=$("section")
+ list.replaceChildren()
+ const labels=methods.map(k=>model.names[k])
+ for(const {row,q,s} of rows){
+   const card=add(list,"article")
+   card.setAttribute("data-key",row.key)
+   const top=add(card,"div","line")
+   const desc=add(top,"div","subject")
+   add(desc,"h2","",row.call)
+   add(desc,"p","context",row.context)
+   const chart=add(top,"div","chart")
+   const arms=methods.flatMap(k=>$("#repeats").checked?[k,k+"2"]:[k])
+   const max=Math.max(...arms.map(k=>q.times[k]))
+   for(const arm of arms){
+     const replicate=arm.endsWith("2")
+     const k=replicate?arm.slice(0,-1):arm
+     const bar=add(chart,"div","bar "+k+(replicate?" repeat":""))
+     add(bar,"span","",replicate?"↳ Repeat":model.names[k])
+     if(replicate)bar.setAttribute("aria-label","Repeat of "+model.names[k])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*q.times[arm]/max
+     const rect=add(track,"div",width<1?"fill dot":"fill")
+     rect.style.width=width+"%"
+     add(bar,"span","",elapsed(q.times[arm]))
+   }
+   const result=add(top,"div","result")
+   add(result,"strong",!s.stable?"quiet":"",metric(s))
+   add(result,"span","",{Unstable:"Noisy repeat",Inconclusive:"Uncertain"}[s.decision]||s.decision)
+   const note=add(card,"p","note")
+   if(row.scopes[pair])add(note,"code","",row.scopes[pair])
+   add(note,"span","",(row.scopes[pair]?" · ":"")+summary(...labels,s))
+   codePanel(card,row,clock,methods,q,s)
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{
+ active=model.views.find(v=>v.id===b.dataset.view)
+ if(!active.keys.some(k=>expanded.has(k)))expanded.add(active.keys[0])
+ draw()
+})
+for(const key of ["saved","repeats","order","pair"])$("#"+key)?.addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

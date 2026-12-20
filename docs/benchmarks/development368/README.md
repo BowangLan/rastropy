@@ -20,6 +20,10 @@ with extensive unit arithmetic.
 
 ## How fast are those operations?
 
+The [11-call comparison](../development378/README.md) uses these names
+in the same order on one CPU. The [argument counts](../development378/SOURCES.md)
+show which combinations of positional and keyword arguments we tested.
+
 The [timing explorer](../../compare.html) shows original Astropy and
 Rastropy code for measured examples. Each comparison applies to a particular
 input, scope and amount of work. Select the row closest to your script.

@@ -8,6 +8,12 @@ The benchmark is an experiment, not a test asserting a desired speedup.
 
 ## Astropy methods and Rastropy scopes
 
+Start with the [11 common calls](benchmarks/development378/README.md).
+Each has the same argument form in both runs. The interactive chart
+puts the two code samples next to each other and shows both timings,
+the repeat checks and the cost of one complete batch. The [source
+survey](benchmarks/development378/SOURCES.md) explains the ordering.
+
 The [README comparison](../README.md#astropy-vs-rastropy) shows the
 Astropy method, the corresponding Rastropy scope and the work Rust
 performed. Each pair of time bars uses its own linear scale.
@@ -22,7 +28,8 @@ of the same task. The method and the complete job have separate clocks
 and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
-between methods, file-based jobs, ten projects,
+between the 11 common calls and an extra `Quantity` case,
+other methods, file-based jobs, ten projects,
 [unsigned CCD and quality images](benchmarks/development376/README.md),
 [ZScale limits and FITS previews](benchmarks/development375/README.md),
 [one FITS open vs. separate image reads](benchmarks/development374/README.md),

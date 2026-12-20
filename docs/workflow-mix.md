@@ -10,6 +10,15 @@ tutorials. Unit constructors appear across many package releases.
 The samples overlap in authorship and code. Each informs which calls
 to benchmark, without adding votes to the ten-project results.
 
+The [common-call chart](benchmarks/development378/README.md) measures
+11 names seen in at least 25 notebooks or seven packages. The names
+appear in 1,421 of 2,031 notebook sites. Matching the most frequent
+argument form for each name leaves 890 sites. Only 29 of 214 notebooks
+with recognized calls match throughout, and actual argument types
+remain unknown. For the selected inputs, ten cases improved and one
+slowed down. None cleared 100×. See the [selection rules](benchmarks/development378/METHOD.md)
+and the [complete timings](benchmarks/development378/REPORT.md).
+
 The [SDSS sky maps](benchmarks/development357/README.md) use a method
 observed at [29 sites in six packages](benchmarks/development229/SURVEY.md).
 The example is a new application of that method on public data. It adds

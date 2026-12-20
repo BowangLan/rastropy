@@ -128,7 +128,8 @@ a{color:var(--original)}
 <h1>Astropy vs. Rastropy</h1>
 <header>
 <nav aria-label="Benchmarks" hidden>
-<button aria-pressed="true" aria-controls="methods">Methods</button>
+<button aria-pressed="true" aria-controls="common">Common calls</button>
+<button aria-pressed="false" aria-controls="methods">Methods</button>
 <button aria-pressed="false" aria-controls="files">File to file</button>
 <button aria-pressed="false" aria-controls="projects">Projects</button>
 <button aria-pressed="false" aria-controls="fits">FITS</button>
@@ -153,6 +154,348 @@ a{color:var(--original)}
   <output for="query" id="matches" aria-live="polite"></output>
   <button type="button" id="clear" hidden>Clear</button>
 </aside>
+<div id="common">
+<p class="hint">11 frequent names on one CPU. The last row shows a different input for Quantity. Open a row for the matching code and what changed.</p>
+<div class="cols"><span>Original Astropy call</span><span>Median elapsed time</span>
+<span data-saved="Time saved">Speedup</span></div>
+<details>
+<summary>
+<span class="label"><b>fits.open(path)</b><small class="scope">accelerate_fits_open()</small><small>15 JWST files · science and error</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:44.13630%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>23.739 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>10.478 ms</span>
+</span>
+<span class="gain"><strong data-saved="56.0%">2.27×</strong><small><span data-saved="55.7% to 56.2%">2.26–2.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Open each file once and keep two arrays. Rust locates the images. Astropy maps the pixels, so some work is deferred until access. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import open_images
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;open&#x27;) for _ in range(2)])</pre><pre><code>original = open_images(*next(inputs))
+with rastropy.accelerate_fits_open():
+    accelerated = open_images(*next(inputs))</code></pre>
+<small>Paired speedup 2.270× · 95% interval [2.257, 2.283] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read(path)</b><small class="scope">accelerate_fits_tables()</small><small>SDSS · 546,856 rows and 23 fields</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:78.52452%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>80.657 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>63.336 ms</span>
+</span>
+<span class="gain"><strong data-saved="21.4%">1.27×</strong><small><span data-saved="20.9% to 21.8%">1.26–1.28×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the whole table. Rust checks packed fields for completeness. Astropy builds the columns and issues the same warnings. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import read_catalog
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;read&#x27;) for _ in range(2)])</pre><pre><code>original = read_catalog(*next(inputs))
+with rastropy.accelerate_fits_tables():
+    accelerated = read_catalog(*next(inputs))</code></pre>
+<small>Paired speedup 1.273× · 95% interval [1.264, 1.278] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getdata(path)</b><small class="scope">accelerate_fits_getdata(unsigned=True)</small><small>5 M13 images · 7.24 million pixels</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:57.44250%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.146 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.828 ms</span>
+</span>
+<span class="gain"><strong data-saved="42.6%">1.74×</strong><small><span data-saved="42.1% to 43.1%">1.73–1.76×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks the FITS offset and converts the signed storage to native unsigned pixels. The returned arrays are independent and writable. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import unsigned_images
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;getdata&#x27;) for _ in range(2)])</pre><pre><code>original = unsigned_images(*next(inputs))
+with rastropy.accelerate_fits_getdata(unsigned=True):
+    accelerated = unsigned_images(*next(inputs))</code></pre>
+<small>Paired speedup 1.743× · 95% interval [1.726, 1.756] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table(records)</b><small class="scope">accelerate_table_records()</small><small class="scope">accelerate_fits_text()</small><small>SDSS · 546,856 fresh FITS records</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:21.43492%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>365.968 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>78.445 ms</span>
+</span>
+<span class="gain"><strong data-saved="78.6%">4.67×</strong><small><span data-saved="78.4% to 78.8%">4.63–4.71×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with freshly loaded records for each version. Rust gathers independent columns and decodes the fixed-width names. File I/O is outside this timer. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import copy_records
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;table&#x27;) for _ in range(2)])</pre><pre><code>original = copy_records(*next(inputs))
+with rastropy.accelerate_table_records(), rastropy.accelerate_fits_text():
+    accelerated = copy_records(*next(inputs))</code></pre>
+<small>Paired speedup 4.674× · 95% interval [4.626, 4.713] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getheader(path, 1)</b><small class="scope">accelerate_fits_getheader()</small><small>15 JWST science headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:9.50398%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>21.099 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.005 ms</span>
+</span>
+<span class="gain"><strong data-saved="90.5%">10.52×</strong><small><span data-saved="90.3% to 90.6%">10.36–10.64×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust checks the first image extension and scans card positions. Astropy returns new, editable headers. No pixel values are read. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import science_headers
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;header&#x27;) for _ in range(2)])</pre><pre><code>original = science_headers(*next(inputs))
+with rastropy.accelerate_fits_getheader():
+    accelerated = science_headers(*next(inputs))</code></pre>
+<small>Paired speedup 10.519× · 95% interval [10.358, 10.643] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SkyCoord(ra=ra, dec=dec)</b><small class="scope">accelerate_coordinates()</small><small>SDSS · 546,856 positions in degrees</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:28.50885%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5.606 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.598 ms</span>
+</span>
+<span class="gain"><strong data-saved="71.5%">3.51×</strong><small><span data-saved="71.2% to 71.9%">3.47–3.56×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Pass two float64 degree quantities. Rust checks that each pair is already in range. The result is an ordinary Astropy ICRS coordinate. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import positions
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;sky&#x27;) for _ in range(2)])</pre><pre><code>original = positions(*next(inputs))
+with rastropy.accelerate_coordinates():
+    accelerated = positions(*next(inputs))</code></pre>
+<small>Paired speedup 3.507× · 95% interval [3.468, 3.558] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.getval(path, &quot;DETECTOR&quot;)</b><small class="scope">accelerate_fits_getval()</small><small>15 JWST files · one key per file</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.97004%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>13.853 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.689 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.0%">20.01×</strong><small><span data-saved="95.0% to 95.1%">19.86–20.29×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust scans each primary header and extracts a simple string. The scope reopens every file. No cross-call header cache is enabled. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import detectors
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;getval&#x27;) for _ in range(2)])</pre><pre><code>original = detectors(*next(inputs))
+with rastropy.accelerate_fits_getval():
+    accelerated = detectors(*next(inputs))</code></pre>
+<small>Paired speedup 20.009× · 95% interval [19.861, 20.286] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>WCS(header)</b><small class="scope">accelerate_wcs_headers()</small><small>TESS · 20 prepared headers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:26.97565%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>197.346 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>53.235 ms</span>
+</span>
+<span class="gain"><strong data-saved="73.0%">3.70×</strong><small><span data-saved="72.9% to 73.0%">3.69–3.71×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use fresh headers in each version. Rust prepares the header and SIP distortion arrays. Astropy and WCSLIB build the projection. File reading is excluded. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import projections
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;wcs&#x27;) for _ in range(2)])</pre><pre><code>original = projections(*next(inputs))
+with rastropy.accelerate_wcs_headers():
+    accelerated = projections(*next(inputs))</code></pre>
+<small>Paired speedup 3.703× · 95% interval [3.691, 3.710] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>15 JWST summaries · in memory</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.59702%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>51.583 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.855 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.84×</strong><small><span data-saved="96.4% to 96.4%">27.64–27.97×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust extracts the extension summaries. Astropy formats them and writes to a StringIO stream. This excludes terminal rendering. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import print_summaries
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;info&#x27;) for _ in range(2)])</pre><pre><code>original = print_summaries(*next(inputs))
+with rastropy.accelerate_fits_info():
+    accelerated = print_summaries(*next(inputs))</code></pre>
+<small>Paired speedup 27.837× · 95% interval [27.639, 27.967] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>u.Quantity(value, u.deg)</b><small class="scope">accelerate_quantities()</small><small>SDSS · 4,096 separate numbers</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:87.09163%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>7.611 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>8.739 ms</span>
+</span>
+<span class="gain"><strong data-saved="-14.6%">0.87×</strong><small><span data-saved="-15.3% to -14.0%">0.87–0.88×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each float produces a scalar. Astropy handles every value, and the scope adds dispatch overhead. For this loop, leave the scope off. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import scalar_degrees
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;scalar&#x27;) for _ in range(2)])</pre><pre><code>original = scalar_degrees(*next(inputs))
+with rastropy.accelerate_quantities():
+    accelerated = scalar_degrees(*next(inputs))</code></pre>
+<small>Paired speedup 0.872× · 95% interval [0.867, 0.877] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>u.Unit(word)</b><small class="scope">accelerate_unit_parsing()</small><small>102 strings · 14 ValueErrors</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.73856%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>66.471 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.809 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.3%">11.47×</strong><small><span data-saved="91.2% to 91.3%">11.41–11.51×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Use the default registry. Rust parses 60 expressions and helps suggest corrections in 14 failure cases. The original errors and their text are retained. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import parse_units
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;unit&#x27;) for _ in range(2)])</pre><pre><code>original = parse_units(*next(inputs))
+with rastropy.accelerate_unit_parsing():
+    accelerated = parse_units(*next(inputs))</code></pre>
+<small>Paired speedup 11.470× · 95% interval [11.413, 11.509] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>u.Quantity(points, u.deg)</b><small class="scope">accelerate_quantities()</small><small>Additional case · SDSS · 4,096 existing quantities</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.34689%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>9.781 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.327 ms</span>
+</span>
+<span class="gain"><strong>—</strong><small>Noisy repeat</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>An additional case. Rust collects the list into one array. The two Rastropy workers disagreed beyond the allowed range. Creating the list is excluded. Run from the repository root. Set COMMON_INPUTS to the directory of downloaded files. Prepare both sets of arguments before the calls. The timer excludes this step.</p><pre>import os
+from pathlib import Path
+import rastropy
+from examples.common_calls import collect_degrees
+from docs.benchmarks.development378.inputs import prepare
+
+folder = Path(os.environ[&#x27;COMMON_INPUTS&#x27;])
+inputs = iter([prepare(folder, &#x27;collect&#x27;) for _ in range(2)])</pre><pre><code>original = collect_degrees(*next(inputs))
+with rastropy.accelerate_quantities():
+    accelerated = collect_degrees(*next(inputs))</code></pre>
+<small>Speedup withheld because a repeat check failed ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development378/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<footer>Shorter is faster. Compare bars within a row. Ranges are 95% bootstrap intervals.</footer>
+</div>
 <div id="methods">
 <p class="hint">Open a row to see the original call and all active Rastropy scopes.</p>
 <div class="cols"><span>Original method or function</span><span>Median elapsed time</span>
