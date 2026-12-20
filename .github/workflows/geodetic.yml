@@ -1,0 +1,45 @@
+name: Fermi LAT and observatory positions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/geodetic.yml'
+      - 'docs/benchmarks/development363/measure.sh'
+permissions:
+  contents: read
+jobs:
+  positions:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [super, large, medium, standard, sites]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compare Astropy, a repeat and Rastropy for EarthLocation on one CPU
+        run: bash docs/benchmarks/development363/measure.sh "${{ matrix.tier }}" "$RUNNER_TEMP/positions"
+      - name: Record SHA-256 and compressed measurements
+        if: always()
+        run: |
+          python3 -IS - "$RUNNER_TEMP/positions/records/${{ matrix.tier }}.json" <<'PY'
+          import base64, gzip, hashlib, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = path.read_bytes() if path.exists() else b"{}"
+          print("EARTHLOC_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("EARTHLOC_RECORDS", i // 900, packed[i:i + 900])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geodetic-${{ matrix.tier }}
+          path: ${{ runner.temp }}/positions/records/

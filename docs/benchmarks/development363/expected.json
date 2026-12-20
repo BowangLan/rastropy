@@ -1,0 +1,22 @@
+{
+  "sites": {
+    "file": "465f583cb329f7fa91890064d3724e3f572a477de80952f954db3e40719b02e3",
+    "size": 10631
+  },
+  "standard": {
+    "file": "bc06c15683cbe2883d6d556b0ef586cfa171fa6ea2c361b1f9165de9aac4ad0f",
+    "size": 688320
+  },
+  "medium": {
+    "file": "d4d23b46561ba40f2cc6cc42c2aa752e9736ce90d7cba82d51693a64ac45691e",
+    "size": 20399040
+  },
+  "large": {
+    "file": "6addaf69b201c6d56efebb4182f67deecf3ba8b9e8349ecc760a54a1c9b4f6df",
+    "size": 81699840
+  },
+  "super": {
+    "file": "99c3f26ac213eb5afbd68998a15b5f9df6c2ad84186ff8a44766edaa259b00ce",
+    "size": 163054080
+  }
+}
