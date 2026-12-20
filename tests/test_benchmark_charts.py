@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 409
-    assert page.count('<strong data-saved="') == 409 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 422
+    assert page.count('<strong data-saved="') == 422 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 110),
-        ("files", 60),
+        ("methods", 122),
+        ("files", 61),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,7 +67,16 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 309
+    assert len(examples) == 322
+    assert page.count(f"{REPORTS}/development372/REPORT.md") == 13
+    summaries = [unescape(e) for e in examples if "accelerate_fits_info(" in e]
+    assert len(summaries) == 13
+    for expr, count in (
+        ("display(paths)", 6),
+        ("summaries(paths)", 6),
+        ("save_report(paths, next(outputs))", 1),
+    ):
+        assert sum(e.count(expr) == 2 for e in summaries) == count
     assert page.count(f"{REPORTS}/development370/REPORT.md") == 6
     metadata = [unescape(e) for e in examples if "accelerate_fits_getheader(" in e]
     assert len(metadata) == 6
@@ -228,7 +237,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 409
+    assert len(reports) == 422
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

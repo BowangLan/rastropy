@@ -16,6 +16,12 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [FITS summary example](benchmarks/development372/README.md)
+uses `fits.info`, called directly in [25 notebooks](benchmarks/development368/REPORT.md).
+It measures the printed form used in HST and MAST lessons, returning
+rows in Python and saving an inventory to a file. These tasks share a
+reader and add no project votes.
+
 The [Hubble COS example](benchmarks/development370/README.md) uses
 `fits.getheader`, which appears in [42 notebooks](benchmarks/development368/REPORT.md).
 It follows the [STScI association tutorial](https://spacetelescope.github.io/hst_notebooks/notebooks/COS/AsnFile/AsnFile.html)

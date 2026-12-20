@@ -192,6 +192,9 @@ On the [supported builds](fits-images.md#printing-fits-summaries) the
 audit on stderr reports 10 Rust calls covering 28 HDUs. To work with the
 rows in Python, use `fits.info(path, output=False)`.
 
+[Compare timings for six archives](benchmarks/development372/README.md)
+or [reproduce the 56-file report](benchmarks/development372/METHOD.md#reproduce).
+
 ## Read an exposure list from FITS headers
 
 The [example](../examples/fits_exposure_inventory.py) reads the two

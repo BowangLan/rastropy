@@ -1728,6 +1728,270 @@ with rastropy.accelerate_fits_getheader():
 </details>
 <details>
 <summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>Hubble COS · 10 files · 28 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.53898%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>11.783 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.535 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.5%">22.45×</strong><small><span data-saved="95.5% to 95.6%">22.15–22.68×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 9.299 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 22.446× · 95% interval [22.147, 22.675] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>JWST NIRSpec · 15 files · 105 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.42867%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>24.813 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.099 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.6%">22.57×</strong><small><span data-saved="95.5% to 95.6%">22.15–22.68×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 22.426 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 22.569× · 95% interval [22.150, 22.682] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>Kepler-69 · 17 files · 51 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.61853%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>19.837 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.718 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.61×</strong><small><span data-saved="96.3% to 96.4%">27.29–27.85×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 17.930 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 27.610× · 95% interval [27.292, 27.851] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>TESS sector 1 · 10 files · 30 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.33494%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.319 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.534 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.7%">23.01×</strong><small><span data-saved="95.6% to 95.7%">22.83–23.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 9.792 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 23.012× · 95% interval [22.828, 23.336] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>Legacy Surveys DR9 · 2 files · 4 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.28871%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.626 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.139 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.8%">19.10×</strong><small><span data-saved="94.6% to 94.8%">18.59–19.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 2.539 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 19.102× · 95% interval [18.587, 19.341] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path)</b><small class="scope">accelerate_fits_info()</small><small>SDSS DR16Q · 2 files · 4 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.19189%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.362 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.141 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.8%">23.67×</strong><small><span data-saved="95.7% to 95.9%">23.28–24.10×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Print each summary to captured stdout. Notebook drawing time is excluded. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 3.094 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import display</pre><pre><code>original = display(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = display(paths)</code></pre>
+<small>Paired speedup 23.671× · 95% interval [23.277, 24.103] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>Hubble COS · 10 files · 28 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.34220%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>11.811 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.513 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.6%">22.89×</strong><small><span data-saved="95.6% to 95.7%">22.56–23.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 9.315 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 22.888× · 95% interval [22.561, 23.088] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>JWST NIRSpec · 15 files · 105 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.20972%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>25.159 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1.059 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.8%">23.76×</strong><small><span data-saved="95.7% to 95.9%">23.40–24.13×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 22.226 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 23.763× · 95% interval [23.398, 24.132] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>Kepler-69 · 17 files · 51 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.43742%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>20.696 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.711 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.6%">29.09×</strong><small><span data-saved="96.5% to 96.6%">28.84–29.33×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 18.461 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 29.092× · 95% interval [28.842, 29.326] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>TESS sector 1 · 10 files · 30 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.21228%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.183 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.513 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.8%">23.67×</strong><small><span data-saved="95.7% to 95.8%">23.40–24.02×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 9.617 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 23.670× · 95% interval [23.400, 24.020] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>Legacy Surveys DR9 · 2 files · 4 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.99986%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.626 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.131 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.0%">20.13×</strong><small><span data-saved="94.9% to 95.1%">19.71–20.33×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 2.551 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 20.129× · 95% interval [19.713, 20.334] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info(path, output=False)</b><small class="scope">accelerate_fits_info()</small><small>SDSS DR16Q · 2 files · 4 HDUs</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.06547%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3.271 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.133 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.9%">24.44×</strong><small><span data-saved="95.8% to 96.0%">23.92–25.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Keep one list of HDU tuples per file in path order. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 2.983 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import summaries</pre><pre><code>original = summaries(paths)
+with rastropy.accelerate_fits_info():
+    accelerated = summaries(paths)</code></pre>
+<small>Paired speedup 24.440× · 95% interval [23.924, 25.006] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -3581,6 +3845,28 @@ with rastropy.accelerate_fits_getheader():
     accelerated = catalog_schemas(paths)</code></pre>
 <small>Paired speedup 1.382× · 95% interval [1.376, 1.385] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development370/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.info · Write an inventory</b><small class="scope">accelerate_fits_info()</small><small>56 files · 222 HDUs · 22,530 output bytes</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.68010%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>75.025 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>2.761 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.3%">27.13×</strong><small><span data-saved="96.3% to 96.3%">26.89–27.29×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Supply two new output paths. Include opening and closing each report. Rust extracts the fields needed for each summary. Astropy assembles the output. With only Rust card splitting the task took 62.500 ms. These timings cover metadata on warm local files.</p><pre>import rastropy
+from examples.fits_file_inventory import save_report</pre><pre><code>original = save_report(paths, next(outputs))
+with rastropy.accelerate_fits_info():
+    accelerated = save_report(paths, next(outputs))</code></pre>
+<small>Paired speedup 27.126× · 95% interval [26.893, 27.294] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

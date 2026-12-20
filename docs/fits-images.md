@@ -74,6 +74,10 @@ aliases and calls on already open `HDUList` objects keep their original
 implementations. Try the [Hubble example](scripts.md#list-the-extensions-in-a-directory)
 and see the [tested domain and proof limits](benchmarks/development372/PROOF.md).
 
+[Compare printing, returning rows and writing a report](benchmarks/development372/README.md).
+The 56-file report took **75.03 ms** with Astropy, **62.50 ms** with
+`accelerate_fits()` and **2.76 ms** with `accelerate_fits_info()`.
+
 ## Reading one keyword from each exposure
 
 Use the separate `accelerate_fits_getval()` context for repeated

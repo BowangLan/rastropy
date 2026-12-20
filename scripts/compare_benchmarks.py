@@ -42,6 +42,7 @@ from docs.benchmarks.development366 import charts as cosmology_charts
 from docs.benchmarks.development367 import charts as record_charts
 from docs.benchmarks.development369 import analysis as keyword_stats
 from docs.benchmarks.development370 import analysis as metadata_stats
+from docs.benchmarks.development372 import analysis as summary_stats
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -308,6 +309,49 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def summary_rows(groups, method):
+    """Compare complete batches of fits.info calls, including the output operation."""
+    for task, row in groups.items():
+        if method == (task == "save"):
+            continue
+        detail = f"{row['title']} · {row['count']} files · {row['hdus']} HDUs"
+        if task == "save":
+            name = "fits.info · Write an inventory"
+            detail = "56 files · 222 HDUs · 22,530 output bytes"
+            fn, call = "save_report", "save_report(paths, next(outputs))"
+            note = "Supply two new output paths. Include opening and closing each report."
+        elif task.startswith("rows_"):
+            name = "fits.info(path, output=False)"
+            fn, call = "summaries", "summaries(paths)"
+            note = "Keep one list of HDU tuples per file in path order."
+        else:
+            name = "fits.info(path)"
+            fn, call = "display", "display(paths)"
+            note = "Print each summary to captured stdout. Notebook drawing time is excluded."
+        score = row["scores"]["stock-current"]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_info",
+            call=call,
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        setup = f"import rastropy\nfrom examples.fits_file_inventory import {fn}"
+        extra = (
+            f"<p>{note} Rust extracts the fields needed for each summary. Astropy "
+            f"assembles the output. With only Rust card splitting the task took "
+            f"{times['prior']:.3f} ms. These timings cover metadata on warm local files.</p>"
+            f"<pre>{escape(setup)}</pre>"
+        )
+        yield item(name, detail, m, extra, 372, method=True)
 
 
 def metadata_rows(groups, method):
@@ -1715,6 +1759,7 @@ def render():
     record_groups = record_charts.data()
     keyword_groups = keyword_stats.data()
     metadata_groups = metadata_stats.data()
+    summary_groups = summary_stats.data()
     panels = [
         panel(
             "methods",
@@ -1730,6 +1775,7 @@ def render():
                 *record_rows(record_groups, True),
                 *keyword_rows(keyword_groups, True),
                 *metadata_rows(metadata_groups, True),
+                *summary_rows(summary_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1754,6 +1800,7 @@ def render():
                 *record_rows(record_groups, False),
                 *keyword_rows(keyword_groups, False),
                 *metadata_rows(metadata_groups, False),
+                *summary_rows(summary_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

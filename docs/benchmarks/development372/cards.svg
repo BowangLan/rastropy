@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490" viewBox="0 0 900 490" font-family="Arial, sans-serif" role="img">
+<title>Inside fits.info · speed relative to Rust cards</title>
+<desc>Elapsed time for a complete task. Shorter bars are faster. Compare within each task. Ratios are paired medians.</desc>
+<style>
+text{fill:#152d45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#4b6177}.rule{stroke:#d4deea}.track{fill:#e8edf4}
+.stock{fill:#3c5d8d}.current{fill:#b21748}.prior{fill:#69409e}
+@media(prefers-color-scheme:dark){
+text{fill:#edf5ff}.bg{fill:#161e2b}.sub{fill:#c3d2e2}.rule{stroke:#3c5169}.track{fill:#2b3d53}
+.stock{fill:#9dbef0}.current{fill:#ff91ae}.prior{fill:#d6afff}}
+</style>
+<rect class="bg" x="0" y="0" width="900" height="490" rx="12"/>
+<text x="22" y="27" font-size="22" class="" text-anchor="start" font-weight="700">Inside fits.info</text>
+<text x="878" y="27" font-size="18" class="sub" text-anchor="end" font-weight="700">vs. Rust cards</text>
+<text x="22" y="51" font-size="16" class="sub" text-anchor="start" font-weight="400">Median time per task · shorter is faster · Astropy 7.2.4 and Rastropy 0.13.0 · 48 paired rounds</text>
+<g id="save">
+<path class="rule" d="M 22 73 H 878"/>
+<text x="22" y="98" font-size="19" class="" text-anchor="start" font-weight="700">Write the full report</text>
+<text x="878" y="98" font-size="16" class="sub" text-anchor="end" font-weight="400">56 files · 222 HDUs</text>
+<text x="22" y="135" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · cards</text>
+<path class="track" d="M 216 124 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="124" height="12" width="399.000000" rx="2"/>
+<text x="727" y="135" font-size="16" class="prior" text-anchor="end" font-weight="700">62.50 ms</text>
+<text x="878" y="135" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="165" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · summary</text>
+<path class="track" d="M 216 154 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="154" height="12" width="17.626364" rx="2"/>
+<text x="727" y="165" font-size="16" class="current" text-anchor="end" font-weight="700">2.761 ms</text>
+<text x="878" y="165" font-size="17" class="current" text-anchor="end" font-weight="700">22.51×</text>
+</g>
+<g id="display_hst">
+<path class="rule" d="M 22 195 H 878"/>
+<text x="22" y="220" font-size="19" class="" text-anchor="start" font-weight="700">Print · Hubble COS</text>
+<text x="878" y="220" font-size="16" class="sub" text-anchor="end" font-weight="400">10 files · 28 HDUs</text>
+<text x="22" y="257" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · cards</text>
+<path class="track" d="M 216 246 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="246" height="12" width="399.000000" rx="2"/>
+<text x="727" y="257" font-size="16" class="prior" text-anchor="end" font-weight="700">9.299 ms</text>
+<text x="878" y="257" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="287" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · summary</text>
+<path class="track" d="M 216 276 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="276" height="12" width="22.947129" rx="2"/>
+<text x="727" y="287" font-size="16" class="current" text-anchor="end" font-weight="700">0.535 ms</text>
+<text x="878" y="287" font-size="17" class="current" text-anchor="end" font-weight="700">17.53×</text>
+</g>
+<g id="display_tess">
+<path class="rule" d="M 22 317 H 878"/>
+<text x="22" y="342" font-size="19" class="" text-anchor="start" font-weight="700">Print · TESS sector 1</text>
+<text x="878" y="342" font-size="16" class="sub" text-anchor="end" font-weight="400">10 files · 30 HDUs</text>
+<text x="22" y="379" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · cards</text>
+<path class="track" d="M 216 368 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="368" height="12" width="399.000000" rx="2"/>
+<text x="727" y="379" font-size="16" class="prior" text-anchor="end" font-weight="700">9.792 ms</text>
+<text x="878" y="379" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="409" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · summary</text>
+<path class="track" d="M 216 398 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="398" height="12" width="21.760179" rx="2"/>
+<text x="727" y="409" font-size="16" class="current" text-anchor="end" font-weight="700">0.534 ms</text>
+<text x="878" y="409" font-size="17" class="current" text-anchor="end" font-weight="700">18.31×</text>
+</g>
+<path class="rule" d="M 22 439 H 878"/>
+<text x="22" y="466" font-size="15" class="sub" text-anchor="start" font-weight="400">Compare within a task. A dash means noisy repeats. Timings cover metadata only.</text>
+</svg>

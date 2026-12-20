@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summarizing FITS files • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --current:var(--chart-5,light-dark(#b51c49,#ff93a9));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:10px 8px}
+.summary{color:var(--fg)}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{overflow-wrap:anywhere;font-size:15px;letter-spacing:-.15px}
+header,.tools,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+.filters,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.filters{justify-content:space-between;border-top:1px solid var(--rule);padding:7px 0;gap:5px 12px}
+.tabs{background:var(--track);padding:3px;border-radius:8px}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 10px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--current));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--current);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:10px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.current{color:var(--current)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+#about{font-size:13px;color:var(--fg);margin:7px 0}
+header{align-items:end}
+nav{flex-wrap:wrap}
+
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;top:50%;right:0;transform:translate(50%,-50%);content:"";border-radius:50%;background:currentColor;width:6px;height:6px}
+.switches{gap:9px 14px}
+article{padding:9px 0}
+.bar{grid-template-columns:100px minmax(0,1fr) 93px 82px}
+#choice{font-size:12px;color:var(--dim);margin:4px 0 9px}
+code{font:inherit;color:var(--current)}
+@media(max-width:705px){
+  header,nav{width:100%}
+  nav{justify-content:space-between}
+  button{padding:7px 6px;font-size:11.5px;flex:1}
+  .tools{font-size:11px}.switches{width:100%;justify-content:flex-start}
+  .bar{grid-template-columns:72px minmax(0,1fr) 77px 65px;font-size:12px;gap:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about,#choice{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+  .bar+.bar{margin-top:6px}
+  h2{font-size:14px}
+}
+@media(max-width:705px){
+  .tabs{width:100%}
+}
+@media(max-width:425px){
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  button{padding:6px 1px}
+  .switches{gap:4px 8px}
+  label{gap:3px}
+}
+@media(max-width:350px){
+  .bar{grid-template-columns:63px minmax(0,1fr) 66px 58px;font-size:11px;gap:4px}
+  button{font-size:11px}
+  strong{font-size:12px}
+}
+.prior{color:var(--chart-4,light-dark(#70439b,#d9b2fa))}
+.bar{grid-template-columns:158px minmax(0,1fr) 82px 75px}
+.bar.repeat{color:var(--dim);font-weight:480}
+.fill.dot::after{height:5px;width:5px}
+p#choice{font-size:12px}
+@media(max-width:600px){
+  .bar{grid-template-columns:136px minmax(0,1fr) 69px 60px}
+  .bar>span:first-child{letter-spacing:-.35px}
+  .switches{justify-content:flex-start}
+}
+@media(max-width:400px){
+  .bar{grid-template-columns:126px minmax(0,1fr) 67px 57px;gap:4px;font-size:11px}
+  strong{font-size:11.5px}
+  main{padding:6px 3px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>FITS.INFO · 56 LOCAL FILES</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose the baseline">
+<button data-key="stock" aria-pressed="true">vs. Astropy</button>
+<button data-key="prior" aria-pressed="false">vs. Rust cards</button>
+</nav>
+</header>
+<div class="filters">
+<div role="group" aria-label="Select results" class="tabs">
+<button data-section="tasks" aria-pressed="true">Overview</button>
+<button data-section="printed" aria-pressed="false">Print to stdout</button>
+<button data-section="returned" aria-pressed="false">Return rows</button>
+</div>
+<p id="about"></p>
+</div>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="repeat">Show repeats</label>
+</div>
+</div>
+<p id="choice">All three call <code>fits.info</code>. <b>Cards</b> splits the header in Rust and lets Astropy construct each HDU. <b>Summary</b> reads just the fields for the report. Astropy formats the output in all three.</p>
+<section aria-live="polite" aria-label="Paired comparisons"></section>
+<noscript>Enable JavaScript to compare methods or read the report below.</noscript>
+<footer>Compare bar lengths within a task. Ratios are medians across 48 paired rounds on one CPU. A dash means at least one repeat was noisy. Times include opening files and entering and leaving each scope. These are warm local files. Timings exclude downloads, notebook rendering and loading image or table arrays.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/REPORT.md" target="_blank" rel="noopener">Report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development372/METHOD.md" target="_blank" rel="noopener">Method</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/examples/fits_file_inventory.py" target="_blank" rel="noopener">Example</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "display_hst": {
+    "title": "Hubble COS",
+    "hdus": 28,
+    "action": "Print",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 11.782799,
+      "stock2": 11.674704,
+      "prior": 9.299315,
+      "prior2": 9.255448,
+      "current": 0.5348185,
+      "current2": 0.522865
+    },
+    "cpu": {
+      "stock": 11.7849365,
+      "stock2": 11.676375,
+      "prior": 9.3014355,
+      "prior2": 9.257685,
+      "current": 0.5370815,
+      "current2": 0.5248835
+    },
+    "rss": {
+      "stock": 63.08203125,
+      "stock2": 62.0625,
+      "prior": 90.3515625,
+      "prior2": 90.4453125,
+      "current": 89.48828125,
+      "current2": 89.38671875
+    },
+    "checks": {
+      "stock": [
+        1.0053630557565014,
+        1.00153724649536,
+        1.0103559555860777
+      ],
+      "prior": [
+        1.0054667396103256,
+        1.001138995089004,
+        1.0121492132436525
+      ],
+      "current": [
+        1.006846095236027,
+        0.997256694198263,
+        1.0257342580705764
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          22.44570294388017,
+          22.147213987016293,
+          22.675272546593533
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2704463347735668,
+          1.2611435739138879,
+          1.2809287235123443
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          17.534218408433837,
+          17.40092010064556,
+          17.839203921771464
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "display_jwst": {
+    "title": "JWST NIRSpec",
+    "hdus": 105,
+    "action": "Print",
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 24.81323,
+      "stock2": 24.840396,
+      "prior": 22.4256915,
+      "prior2": 22.432717,
+      "current": 1.098896,
+      "current2": 1.0920255
+    },
+    "cpu": {
+      "stock": 24.815908,
+      "stock2": 24.842603,
+      "prior": 22.428676,
+      "prior2": 22.432006,
+      "current": 1.1020245,
+      "current2": 1.0953045
+    },
+    "rss": {
+      "stock": 63.0078125,
+      "stock2": 63.12890625,
+      "prior": 90.41015625,
+      "prior2": 90.296875,
+      "current": 89.34765625,
+      "current2": 89.48828125
+    },
+    "checks": {
+      "stock": [
+        0.9951630653973121,
+        0.9855844163774814,
+        0.9989022654646478
+      ],
+      "prior": [
+        0.9986453523094008,
+        0.9933797555760729,
+        1.0029677038728506
+      ],
+      "current": [
+        1.0069285131073937,
+        0.994074862897168,
+        1.012683080466882
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          22.569062564919715,
+          22.14951342759372,
+          22.68244145315752
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1049547976592242,
+          1.0993485015208155,
+          1.1154622099910356
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          20.264098652047636,
+          20.15214697413913,
+          20.585882694977762
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "display_kepler": {
+    "title": "Kepler-69",
+    "hdus": 51,
+    "action": "Print",
+    "count": 17,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 19.8372145,
+      "stock2": 20.009469,
+      "prior": 17.9300165,
+      "prior2": 17.773745,
+      "current": 0.7178155,
+      "current2": 0.7240345
+    },
+    "cpu": {
+      "stock": 19.839522,
+      "stock2": 20.0110725,
+      "prior": 17.9260065,
+      "prior2": 17.776964,
+      "current": 0.7201645,
+      "current2": 0.726003
+    },
+    "rss": {
+      "stock": 63.0703125,
+      "stock2": 62.9453125,
+      "prior": 90.62890625,
+      "prior2": 90.48828125,
+      "current": 90.36328125,
+      "current2": 90.19921875
+    },
+    "checks": {
+      "stock": [
+        0.992209046545357,
+        0.9882111278475576,
+        0.9981184161030322
+      ],
+      "prior": [
+        1.0055425106767597,
+        0.9983935711916565,
+        1.0097067395337744
+      ],
+      "current": [
+        0.9836806943916663,
+        0.9761587947979373,
+        0.9890099143923223
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          27.610317837728736,
+          27.292193916820512,
+          27.850807270547335
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1118561679777175,
+          1.1061079226643264,
+          1.113892354754157
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          24.926107073633087,
+          24.75717710581635,
+          25.19913554813029
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "display_tess": {
+    "title": "TESS sector 1",
+    "hdus": 30,
+    "action": "Print",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 12.31865,
+      "stock2": 12.423112,
+      "prior": 9.7916745,
+      "prior2": 9.6943825,
+      "current": 0.5340065,
+      "current2": 0.537923
+    },
+    "cpu": {
+      "stock": 12.3205955,
+      "stock2": 12.424616,
+      "prior": 9.7947165,
+      "prior2": 9.69663,
+      "current": 0.5366855,
+      "current2": 0.540161
+    },
+    "rss": {
+      "stock": 62.15625,
+      "stock2": 62.05859375,
+      "prior": 90.16796875,
+      "prior2": 90.0078125,
+      "current": 89.6640625,
+      "current2": 89.55859375
+    },
+    "checks": {
+      "stock": [
+        0.9927721616390945,
+        0.9871218757861673,
+        0.9986368790132157
+      ],
+      "prior": [
+        1.0097293597518544,
+        1.0026693221563123,
+        1.0170545908345692
+      ],
+      "current": [
+        0.9965573351003753,
+        0.9844437236457996,
+        1.0029641324788838
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          23.012238484653366,
+          22.827908270662746,
+          23.335882727497243
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.261492993297661,
+          1.2534137768085665,
+          1.2693467310363582
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          18.312857809661583,
+          17.948965556504007,
+          18.4416878554669
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "display_legacy": {
+    "title": "Legacy Surveys DR9",
+    "hdus": 4,
+    "action": "Print",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 2.625682166666667,
+      "stock2": 2.6052308333333336,
+      "prior": 2.538572,
+      "prior2": 2.533639666666667,
+      "current": 0.13886483333333333,
+      "current2": 0.13621266666666665
+    },
+    "cpu": {
+      "stock": 2.627120666666667,
+      "stock2": 2.6071005,
+      "prior": 2.5391423333333334,
+      "prior2": 2.5338561666666664,
+      "current": 0.14035283333333332,
+      "current2": 0.137649
+    },
+    "rss": {
+      "stock": 62.171875,
+      "stock2": 62.125,
+      "prior": 90.59375,
+      "prior2": 90.375,
+      "current": 90.37109375,
+      "current2": 90.109375
+    },
+    "checks": {
+      "stock": [
+        1.006818080582717,
+        0.9994339812340539,
+        1.0106646418033176
+      ],
+      "prior": [
+        0.9987981575643889,
+        0.990213593244562,
+        1.00972631771271
+      ],
+      "current": [
+        1.0134127906733372,
+        1.006840493635068,
+        1.0273795832049173
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          19.10247564044814,
+          18.58743719818545,
+          19.341165390954213
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.0352670141964093,
+          1.029574231662493,
+          1.044607081284009
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          18.26946017102412,
+          18.01816249746736,
+          18.673196610632907
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "display_sdss": {
+    "title": "SDSS DR16Q",
+    "hdus": 4,
+    "action": "Print",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 3.3618016666666666,
+      "stock2": 3.3707833333333332,
+      "prior": 3.0935326666666665,
+      "prior2": 3.0695645,
+      "current": 0.140923,
+      "current2": 0.1412335
+    },
+    "cpu": {
+      "stock": 3.3632675,
+      "stock2": 3.372592833333333,
+      "prior": 3.0954676666666665,
+      "prior2": 3.071932666666667,
+      "current": 0.14230916666666665,
+      "current2": 0.14285166666666665
+    },
+    "rss": {
+      "stock": 63.0703125,
+      "stock2": 62.109375,
+      "prior": 90.265625,
+      "prior2": 90.47265625,
+      "current": 89.8046875,
+      "current2": 89.6328125
+    },
+    "checks": {
+      "stock": [
+        0.9879106784235981,
+        0.984437655515508,
+        0.9977151886163684
+      ],
+      "prior": [
+        1.011177726236028,
+        1.0071638386770994,
+        1.0159458979406593
+      ],
+      "current": [
+        0.9983813351353146,
+        0.9842341588016086,
+        1.0102636099226672
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          23.670511002340074,
+          23.276999810961335,
+          24.102636080638906
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.078041745468626,
+          1.0711319577470877,
+          1.0823880500265026
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          21.940196510256005,
+          21.333092470292907,
+          22.32732287204277
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_hst": {
+    "title": "Hubble COS",
+    "hdus": 28,
+    "action": "Return rows",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 11.8109675,
+      "stock2": 11.852725,
+      "prior": 9.3149445,
+      "prior2": 9.2448285,
+      "current": 0.5128555,
+      "current2": 0.5160605
+    },
+    "cpu": {
+      "stock": 11.813194,
+      "stock2": 11.8547355,
+      "prior": 9.3177905,
+      "prior2": 9.2482665,
+      "current": 0.515159,
+      "current2": 0.5180735
+    },
+    "rss": {
+      "stock": 63.109375,
+      "stock2": 62.1328125,
+      "prior": 89.4375,
+      "prior2": 90.4453125,
+      "current": 90.046875,
+      "current2": 89.97265625
+    },
+    "checks": {
+      "stock": [
+        0.9916720539901522,
+        0.9857109089453127,
+        0.997243278181652
+      ],
+      "prior": [
+        1.0034309018556604,
+        0.9930651361531113,
+        1.013807075105941
+      ],
+      "current": [
+        0.9978134316911411,
+        0.975154429550251,
+        1.002763769148076
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          22.888495079541528,
+          22.56078473707971,
+          23.087967456768872
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2650104926646741,
+          1.2572476961980508,
+          1.2795557416317984
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          18.129583902253284,
+          17.854191466700083,
+          18.303844246366772
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_jwst": {
+    "title": "JWST NIRSpec",
+    "hdus": 105,
+    "action": "Return rows",
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 25.159272,
+      "stock2": 24.9090195,
+      "prior": 22.225924,
+      "prior2": 22.0182245,
+      "current": 1.059136,
+      "current2": 1.0548595
+    },
+    "cpu": {
+      "stock": 25.1612735,
+      "stock2": 24.9104445,
+      "prior": 22.2244855,
+      "prior2": 22.017011,
+      "current": 1.0610785,
+      "current2": 1.056942
+    },
+    "rss": {
+      "stock": 62.14453125,
+      "stock2": 63.10546875,
+      "prior": 89.71484375,
+      "prior2": 89.625,
+      "current": 90.2734375,
+      "current2": 90.4140625
+    },
+    "checks": {
+      "stock": [
+        1.0120742784961234,
+        1.007809344369425,
+        1.01587524096129
+      ],
+      "prior": [
+        1.0078061791842685,
+        1.0034490100777298,
+        1.0135428148271135
+      ],
+      "current": [
+        1.005461255778211,
+        0.9860144152438721,
+        1.0099701636014937
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          23.762676303804888,
+          23.39772877164601,
+          24.131737467223132
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1322378608953714,
+          1.1261696380606239,
+          1.1370050629325124
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          20.97602567822156,
+          20.68052905808554,
+          21.304846598401607
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_kepler": {
+    "title": "Kepler-69",
+    "hdus": 51,
+    "action": "Return rows",
+    "count": 17,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 20.6959425,
+      "stock2": 20.4250575,
+      "prior": 18.4605825,
+      "prior2": 18.215968,
+      "current": 0.7114055,
+      "current2": 0.7108545
+    },
+    "cpu": {
+      "stock": 20.694012,
+      "stock2": 20.4206285,
+      "prior": 18.463698,
+      "prior2": 18.21995,
+      "current": 0.713826,
+      "current2": 0.7134495
+    },
+    "rss": {
+      "stock": 61.9765625,
+      "stock2": 62.10546875,
+      "prior": 90.09375,
+      "prior2": 90.03125,
+      "current": 89.4921875,
+      "current2": 89.55078125
+    },
+    "checks": {
+      "stock": [
+        1.0124945606364026,
+        1.008885847232845,
+        1.02021419348027
+      ],
+      "prior": [
+        1.0148031787210057,
+        1.007947763423103,
+        1.0202574699427356
+      ],
+      "current": [
+        0.994844516248086,
+        0.9860071803703124,
+        1.0126752966558792
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          29.091843098704864,
+          28.842020219452316,
+          29.325748036122796
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1177524992714654,
+          1.1115327556055457,
+          1.1266937698447335
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          26.08208046160879,
+          25.835728300608388,
+          26.322563062534112
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_tess": {
+    "title": "TESS sector 1",
+    "hdus": 30,
+    "action": "Return rows",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 12.1831995,
+      "stock2": 12.0558075,
+      "prior": 9.6165655,
+      "prior2": 9.648083,
+      "current": 0.513191,
+      "current2": 0.505524
+    },
+    "cpu": {
+      "stock": 12.185124,
+      "stock2": 12.0576535,
+      "prior": 9.619656,
+      "prior2": 9.651348,
+      "current": 0.515579,
+      "current2": 0.5082035
+    },
+    "rss": {
+      "stock": 62.109375,
+      "stock2": 63.01171875,
+      "prior": 89.55078125,
+      "prior2": 90.24609375,
+      "current": 90.05078125,
+      "current2": 90.26171875
+    },
+    "checks": {
+      "stock": [
+        1.0050104258976265,
+        0.9991341679430842,
+        1.0100439361695948
+      ],
+      "prior": [
+        0.9988036869353165,
+        0.9911116157089572,
+        1.0145052723717964
+      ],
+      "current": [
+        1.0104294928756936,
+        0.9976260609449608,
+        1.027189772742464
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          23.670195862604594,
+          23.39980404358706,
+          24.020212608741076
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2560669864243383,
+          1.2485307143829756,
+          1.2642374962171938
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          18.858821824199005,
+          18.568511015397952,
+          19.042639940709606
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_legacy": {
+    "title": "Legacy Surveys DR9",
+    "hdus": 4,
+    "action": "Return rows",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 2.6256686666666664,
+      "stock2": 2.623762333333333,
+      "prior": 2.550818833333333,
+      "prior2": 2.534899666666667,
+      "current": 0.13127983333333332,
+      "current2": 0.1320195
+    },
+    "cpu": {
+      "stock": 2.627252333333333,
+      "stock2": 2.625832,
+      "prior": 2.5527025,
+      "prior2": 2.5368155,
+      "current": 0.13269466666666668,
+      "current2": 0.13331716666666665
+    },
+    "rss": {
+      "stock": 62.12109375,
+      "stock2": 63.0390625,
+      "prior": 90.3984375,
+      "prior2": 89.69921875,
+      "current": 89.52734375,
+      "current2": 89.4375
+    },
+    "checks": {
+      "stock": [
+        1.004166278225562,
+        0.9976666518075594,
+        1.0084563663710502
+      ],
+      "prior": [
+        0.9984945316415701,
+        0.9910501395085902,
+        1.0112139103830176
+      ],
+      "current": [
+        0.995529542289983,
+        0.9706668556732347,
+        1.0172507148445993
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          20.128640716338126,
+          19.713040877172336,
+          20.333715480239714
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.0397569365053778,
+          1.0323697244055718,
+          1.0447069166036107
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          19.291283827024287,
+          19.084875347269126,
+          19.601609606864947
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "rows_sdss": {
+    "title": "SDSS DR16Q",
+    "hdus": 4,
+    "action": "Return rows",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 3.2710303333333335,
+      "stock2": 3.2647073333333334,
+      "prior": 2.9833406666666664,
+      "prior2": 3.0006888333333337,
+      "current": 0.1329828333333333,
+      "current2": 0.1320913333333333
+    },
+    "cpu": {
+      "stock": 3.272446666666667,
+      "stock2": 3.263827,
+      "prior": 2.984991,
+      "prior2": 3.002499,
+      "current": 0.13422,
+      "current2": 0.1334525
+    },
+    "rss": {
+      "stock": 62.046875,
+      "stock2": 63.06640625,
+      "prior": 89.7734375,
+      "prior2": 90.2421875,
+      "current": 90.01953125,
+      "current2": 90.24609375
+    },
+    "checks": {
+      "stock": [
+        1.0056334896161252,
+        0.9988663218430174,
+        1.0136771709476378
+      ],
+      "prior": [
+        1.00062795364825,
+        0.991506059447453,
+        1.0082166642392254
+      ],
+      "current": [
+        1.012337801218678,
+        0.9949413114034017,
+        1.0261836273259073
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          24.44015270913141,
+          23.924076864664503,
+          25.00641947265852
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.093435861984248,
+          1.087293148251958,
+          1.0977624861978605
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          22.489383708373907,
+          21.922242677430336,
+          22.924551634067583
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  },
+  "save": {
+    "title": "Write the full report",
+    "hdus": 222,
+    "action": "Save",
+    "count": 56,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 75.025471,
+      "stock2": 75.565197,
+      "prior": 62.4998095,
+      "prior2": 63.2695145,
+      "current": 2.7610135,
+      "current2": 2.7415985
+    },
+    "cpu": {
+      "stock": 75.0273645,
+      "stock2": 75.5677055,
+      "prior": 62.5026235,
+      "prior2": 63.271115,
+      "current": 2.7639495,
+      "current2": 2.74378
+    },
+    "rss": {
+      "stock": 61.98046875,
+      "stock2": 62.06640625,
+      "prior": 89.5078125,
+      "prior2": 89.5703125,
+      "current": 89.76171875,
+      "current2": 89.72265625
+    },
+    "checks": {
+      "stock": [
+        0.9958318624970576,
+        0.9912235788488039,
+        1.000620736450684
+      ],
+      "prior": [
+        0.9850993765224658,
+        0.9838302907023855,
+        0.9897816615670659
+      ],
+      "current": [
+        1.0015631777861977,
+        0.9962704650639909,
+        1.0078909883847222
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          27.12568114314901,
+          26.892880330534933,
+          27.29359963311549
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1999338055559363,
+          1.1967968234093342,
+          1.2036012078970355
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          22.51146953775888,
+          22.33259518087121,
+          22.827325000313948
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    }
+  }
+}
+</script>
+<script>
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button[data-key]")
+const tabs=document.querySelectorAll("button[data-section]")
+const datasets=["hst","jwst","kepler","tess","legacy","sdss"]
+const views={
+ tasks:["save","display_hst","display_tess"],
+ printed:datasets.map(k=>"display_"+k),
+ returned:datasets.map(k=>"rows_"+k)
+}
+let active="stock",section="tasks"
+const names={stock:"Astropy · fits.info",prior:"Rastropy · cards",current:"Rastropy · summary"}
+const info={
+ save:"Open a new file, write every summary, flush and close it. All three reports contained the same 22,530 bytes.",
+ hst:"Two Hubble COS association tables and eight member exposures from observations of PDS 456.",
+ jwst:"Fifteen NIRSpec exposures from JWST program 1128, including images, quality flags and tables.",
+ kepler:"Seventeen Kepler-69 long-cadence light curves. Each contains a primary HDU, a table and an aperture image.",
+ tess:"Ten TESS full-frame images from sector 1, camera 4 and CCD 3.",
+ legacy:"A DR9 north sweep and its photo-z companion. Each table contains 2,014,996 rows.",
+ sdss:"The SDSS DR16 quasar superset and main catalog. The two files occupy 4.20 GB. This operation reads their metadata."
+}
+function example(k){
+ const start="import rastropy as rt\n"
+ if(k==="save")return start+
+   "from examples.fits_file_inventory import save_report\nfrom pathlib import Path\n\n"+
+   "# Supply the 56 paths and choose new output names.\n"+
+   'save_report(paths, "original.txt")\n'+
+   'with rt.accelerate_fits():\n    save_report(paths, "cards.txt")\n'+
+   'with rt.accelerate_fits_info():\n    save_report(paths, "summary.txt")\n\n'+
+   'assert len({Path(p).read_bytes() for p in ("original.txt", "cards.txt", "summary.txt")}) == 1'
+ const rows=k.startsWith("rows_")
+ const call=rows?"[fits.info(p, output=False) for p in paths]":"for p in paths:\n        fits.info(p)"
+ const prefix=rows?"original = "+call:call.replace("        ","    ")
+ return start+"from astropy.io import fits\n\n# Use a list of local FITS paths.\n"+prefix+
+  "\nwith rt.accelerate_fits():\n    "+(rows?"cards = ":"")+call+
+  "\nwith rt.accelerate_fits_info():\n    "+(rows?"summary = ":"")+call+
+  (rows?"\n\nassert original == cards == summary":"")
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(6)+", "+values[2].toFixed(6)+"]"
+}
+function display(ms){
+ if(ms>=1000)return (ms/1000).toFixed(3)+" s"
+ return ms.toFixed(ms<10?3:2)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.section===section))
+ const main=$("section")
+ $("#about").textContent=active==="stock"?
+  "Baseline · original Astropy":
+  "Baseline · Rust card splitting"
+ const methods=active==="stock"?["stock","prior","current"]:["prior","current"]
+ const repeat=$("#repeat").checked
+ const choices=methods.flatMap(a=>repeat?[a,a+"2"]:[a])
+ main.replaceChildren()
+ for(const key of views[section]){
+  const m=groups[key]
+  const article=add(main,"article")
+  const h=add(article,"div","heading")
+  add(h,"h2","",key==="save"?m.title:m.action+" · "+m.title)
+  add(h,"span","detail",m.count+" files · "+m.hdus+" HDUs")
+  const max=Math.max(...choices.map(a=>m.times[a]))
+  for(const a of choices){
+    const check=a.endsWith("2")
+    const bar=add(article,"div","bar "+a+(check?" repeat":""))
+    add(bar,"span","",check?"Repeat":names[a])
+    if(check)bar.setAttribute("aria-label","Repeat of "+names[a.slice(0,-1)])
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const pct=100*m.times[a]/max
+    const fill=add(track,"div",pct<1?"fill dot":"fill")
+    fill.style.width=pct+"%"
+    add(bar,"span","",display(m.times[a]))
+    const s=m.scores[active+"-"+a]
+    const value=check?"Check":a===active?"Base":s.stable?label(s.paired[0]):"—"
+    const metric=add(bar,"strong",s&&s.stable?"":"muted",value)
+    if(s)metric.setAttribute("aria-label",s.stable?
+      ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+s.decision:"Noisy repeat")
+  }
+  const summary=[]
+  for(const a of methods.slice(1)){
+    const s=m.scores[active+"-"+a]
+    const title=a==="current"?"Summary":"Cards"
+    const delta=m.times[active]-m.times[a]
+    if(s.decision==="Faster"&&delta>0)summary.push(title+" saves "+display(delta)+".")
+    else if(s.decision==="Slower"&&delta<0)summary.push(title+" takes "+display(-delta)+" longer.")
+    else if(!s.stable)summary.push(title+" has a noisy comparison.")
+    else summary.push(title+" shows no clear change.")
+  }
+  add(article,"p","summary",summary.join(" "))
+  const details=add(article,"details")
+  add(details,"summary","","Show code and 95% intervals")
+  add(details,"p","",info[key.split("_").at(-1)])
+  add(details,"pre","",example(key))
+  for(const a of methods){
+    add(details,"p","",names[a]+" / repeat "+interval(m.checks[a]))
+    if(a!==active){
+        const s=m.scores[active+"-"+a]
+        add(details,"p","",names[active]+" / "+names[a]+" "+(s.stable?interval(s.paired)+" · "+s.decision:"withheld"))
+    }
+  }
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const b of tabs)b.addEventListener("click",()=>{section=b.dataset.section;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

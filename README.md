@@ -172,10 +172,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 409 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 422 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 309 examples,
+Expand a row for its timing interval and source report. In 322 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -376,6 +376,42 @@ lists elapsed times and intervals for the overview charts.
 
 <details>
 <summary><strong>FITS input and output</strong> · Hubble headers, JWST keywords, catalog reads, writes and Fermi event flags</summary>
+
+### How fast is listing FITS extensions?
+
+Writing one report for **56 FITS files** took **75.03 ms with Astropy**
+and **2.76 ms with Rastropy**. The new reader ran **27.13×** as fast
+and wrote identical text for all 222 headers.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development372/overview-mobile.svg">
+  <img src="docs/benchmarks/development372/overview.svg" alt="Write a FITS inventory with Astropy in 75.03 ms, Rastropy card splitting in 62.50 ms or the dedicated Rastropy summary reader in 2.761 ms. Printing Hubble summaries ran 22.45× as fast and TESS ran 23.01× as fast.">
+</picture>
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+# Original Astropy
+original = fits.info(path, output=False)
+
+# Rastropy reads the summary fields in Rust
+with rt.accelerate_fits_info():
+    fast = fits.info(path, output=False)
+
+assert fast == original
+```
+
+Omit `output=False` to print the summary. **Cards** splits header
+cards in Rust and lets Astropy build each HDU. **Summary** skips
+that construction. Astropy formats the report in both cases. The
+files total 5.63 GB, of which 1.91 MB are headers. This benchmark
+covers metadata on a warm local filesystem.
+
+[Try 10 Hubble files](docs/scripts.md#list-the-extensions-in-a-directory) ·
+[See all six archives](docs/benchmarks/development372/README.md) ·
+[Timings and intervals](docs/benchmarks/development372/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development372/compare.html)
 
 ### How fast is reading FITS keywords?
 
