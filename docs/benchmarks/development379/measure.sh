@@ -17,6 +17,7 @@ export PYTHONPATH="$root"
 if [[ -n "${SCALARS_INPUTS:-}" ]]; then
     ln -s "$(realpath -e "$SCALARS_INPUTS")" "$out/inputs"
 else
+    mkdir "$out/inputs"
     "$py" -IS docs/benchmarks/development357/download.py dr12/boss/qso/DR12Q/Superset_DR12Q.fits 115951680 "$out/inputs"
 fi
 cpu=$("$py" -c 'import os;print(min(os.sched_getaffinity(0)))')
