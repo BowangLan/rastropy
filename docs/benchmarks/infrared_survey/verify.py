@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import math
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -13,6 +15,7 @@ from docs.benchmarks.infrared_survey import (
     convert,
     photometry,
     replay,
+    sensitivity,
     signals,
     study,
 )
@@ -26,6 +29,7 @@ SOURCE = dict(
     files=330, combined="3716515130fc68c221c6da8782b6c4996d9b40a04f3cd318e7033ca1ed5f5f5c"
 )
 PROJECT = "https://github.com/BowangLan/rastropy"
+SENSITIVITY = "4b21ad72958b23bf03614a4d6d944ae9c2fb01125867d55b37975ebbf0c85bac"
 
 
 def git():
@@ -119,6 +123,52 @@ def compare(local, doc):
         max_relative=max(changes),
         different_digests={k: sum(x[k] != y[k] for x, y in pairs) for k in pairs[0][0]},
     )
+
+
+def check_sensitivity(record, doc, baseline):
+    """Audit the stock comparison on all hosts, including permutations and non-candidates."""
+    original = compare(baseline, doc)
+    require(record["script"] == sha(HERE / "sensitivity.py"), "photometry comparison")
+    require(record["replay"] == sha(HERE / "replay.py"), "solver comparison")
+    require(record["versions"] == ["3.12.16", "7.2.4", "2.5.5"], "replay versions")
+    require(record["measurements"] == photometry.OBSERVED, "timed input")
+    require(record["power"] == sensitivity.POWER, "conversion tables")
+    require(record["baseline"] == sensitivity.BASELINE, "independent conversion")
+    scores = doc["scores"]
+    draws = [scores["observed"], *scores["trials"]]
+    results = record["records"]
+    require(len(results) == len(draws) == 1 + signals.TRIALS, "sensitivity draws")
+    seen = set()
+    for i, (r, metrics) in enumerate(zip(results, draws, strict=True)):
+        require(r["index"] == i and r["n"] == metrics["n"] == 823, "host panel")
+        require(r["changed"] == [], "mask or decision differs")
+        left, right = r["masks_and_dates"]
+        require(left == right and re.fullmatch("[0-9a-f]{64}", left), "decision digest")
+        require(left not in seen, "reused draw")
+        seen.add(left)
+        require(r["shared_candidates"] == metrics["candidates"], "candidate count")
+        n, d = r["score_changes"], r["max_relative"]
+        require(type(n) is int and 0 <= n <= metrics["candidates"], "number of score changes")
+        require(math.isfinite(d) and d >= 0 and (n == 0) == (d == 0), "relative error")
+    for k in ("changed_scores", "max_relative"):
+        require(
+            original[k] == results[0]["score_changes" if k == "changed_scores" else k],
+            "observed score change",
+        )
+    return dict(
+        hosts_by_draw=sum(r["n"] for r in results),
+        candidates=sum(r["shared_candidates"] for r in results),
+        score_changes=sum(r["score_changes"] for r in results),
+        max_relative=max(r["max_relative"] for r in results),
+    )
+
+
+def portability(doc, baseline):
+    raw = (HERE / "sensitivity.json").read_bytes()
+    require(digest(raw) == SENSITIVITY, "conversion replay digest")
+    record = json.loads(raw)
+    require(raw == canonical(record) + b"\n", "conversion replay encoding")
+    return check_sensitivity(record, doc, baseline)
 
 
 if __name__ == "__main__":

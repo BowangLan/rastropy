@@ -129,6 +129,35 @@ def test_processor_comparison_demands_the_correct_photometry(doc):
         photometry.measured_table(tables, doc)
 
 
+def test_two_conversions_keep_all_host_decisions_including_shuffles(doc):
+    baseline = sensitivity.load()[-1]
+    report = verify.portability(doc, baseline)
+    assert report == {
+        "hosts_by_draw": 823 * 101,
+        "candidates": 15_616,
+        "score_changes": 5_044,
+        "max_relative": 6.7445541642580956e-15,
+    }
+    raw = json.loads((HERE / "sensitivity.json").read_bytes())
+    # Deliberately perturb the last control and the observed scores, independently.
+    last = raw["records"][-1]
+    for field, value in {
+        "changed": [101],
+        "n": 822,
+        "index": 99,
+        "masks_and_dates": [last["masks_and_dates"][0], "f" * 64],
+        "score_changes": last["shared_candidates"] + 1,
+        "max_relative": float("nan"),
+    }.items():
+        damaged = deepcopy(raw)
+        damaged["records"][-1][field] = value
+        with pytest.raises(ValueError):
+            verify.check_sensitivity(damaged, doc, baseline)
+    raw["records"][0]["score_changes"] += 1
+    with pytest.raises(ValueError, match="observed score change"):
+        verify.check_sensitivity(raw, doc, baseline)
+
+
 def test_conversion_rejects_unknown_magnitudes():
     tables = sensitivity.load()[1]
     with pytest.raises(ValueError, match="magnitude set"):

@@ -58,6 +58,7 @@ def generate(*, git=False, check=False):
     doc, power, baseline = sensitivity.load()
     require(doc == verify.read(with_git=git), "study file")
     delta = verify_power(doc, power, baseline)
+    controls = verify.portability(doc, baseline)
     measured = verify.scalar(doc, photometry.measured_table(power, doc), detailed=True)
     for name, contents in artifacts(doc, measured).items():
         path = HERE / name
@@ -68,6 +69,7 @@ def generate(*, git=False, check=False):
     return dict(
         chronological=doc["scores"]["observed"],
         cross_processor=delta,
+        conversion_sensitivity=controls,
         scalar_comparison=measured[-1],
     )
 

@@ -127,6 +127,15 @@ identical input data during verification. Both timed programs used their
 ordinary native NumPy operations. Replaying stock Astropy with the
 original flux conversion reproduces the measured file and decisions.
 
+We also ran **stock Astropy with both conversions** on the observed
+sequence and every shuffle. All 83,123 host decisions (823 × 101)
+agreed, including the variability cut, each visit's high or low state
+in each band, and the start, end and peak dates of each candidate.
+Of 15,616 peak scores across those draws, 5,044 changed. The largest
+relative difference was 6.75 × 10⁻¹⁵ or less. The
+[per-draw comparisons](sensitivity.json) cover repeated measurements
+of the same hosts. Other data could lie closer to a decision threshold.
+
 The [independent checks](audit.py) also rebuild association, ordering,
 quality masks, visit membership and the candidate decisions using
 scalar Python. The slower formulas allow a relative difference of
@@ -164,6 +173,8 @@ uv run --locked --no-sync python -m docs.benchmarks.infrared_survey.replay "$out
   --reference "$study/full.json" --power-table "$study/power.json"
 uv run --locked --no-sync python -m docs.benchmarks.infrared_survey.verify \
   --check-replay "$out/replay.json" --compare "$study/baseline.json"
+uv run --locked --no-sync python -m docs.benchmarks.infrared_survey.sensitivity "$out/sensitivity.json"
+cmp "$study/sensitivity.json" "$out/sensitivity.json"
 ```
 
 For a native conversion, omit both replay options and pass the
