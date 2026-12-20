@@ -1,0 +1,2344 @@
+{
+  "methods": {
+    "astropy.coordinates.SkyCoord": {
+      "arg0": {
+        "BinOp": 12,
+        "Call": 2,
+        "Constant": 12,
+        "Name": 7,
+        "NoneType": 37,
+        "Subscript": 7
+      },
+      "examples": {
+        "0 positional + ** + dec + distance + obstime + ra": {
+          "blob": "fef7273581cdf1ff7ec10a79a48ddeb3444312b8",
+          "path": "4_Coordinates-Crossmatch.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + b + frame + l + unit": {
+          "blob": "ddb9720be8463f53315d51d27a8bb1106c1909ef",
+          "path": "notebooks/Visualizations/mast_sky/mast_sky.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        },
+        "0 positional + dec + distance + frame + ra": {
+          "blob": "39ed449c9b716622a6bb31c808e3895f0dfeaaa8",
+          "path": "2_Coordinates-Transforms.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + distance + obstime + pm_dec + pm_ra_cosdec + ra": {
+          "blob": "5cecb235692fdc1c03a933d5150844476e80a794",
+          "path": "3_Coordinates-Velocities.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + distance + pm_dec + pm_ra_cosdec + ra + radial_velocity": {
+          "blob": "5cecb235692fdc1c03a933d5150844476e80a794",
+          "path": "3_Coordinates-Velocities.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + distance + ra": {
+          "blob": "4f2e9bf433a816122257601350d756e8258bd24c",
+          "path": "1_Coordinates-Intro.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + frame + ra": {
+          "blob": "4532fdce4be69626474c880f88b158b2b2e6766f",
+          "path": "notebooks/ACS/hst_orbits_ephem/hst_orbits_ephem.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "0 positional + dec + frame + ra + unit": {
+          "blob": "f7ee6b50c716354084e24b2e7403a6aa8abba4a6",
+          "path": "catalog-overlay-on-fits.ipynb",
+          "repo": "astropy-learn/tutorial--catalog-overlay-on-fits"
+        },
+        "0 positional + dec + obstime + pm_dec + pm_ra_cosdec + ra": {
+          "blob": "9f2f9c8550a52ab34670809c7df4e217bf7e475a",
+          "path": "notebooks/DrizzlePac/align_to_catalogs/align_to_catalogs.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra": {
+          "blob": "5cecb235692fdc1c03a933d5150844476e80a794",
+          "path": "3_Coordinates-Velocities.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra + radial_velocity": {
+          "blob": "5cecb235692fdc1c03a933d5150844476e80a794",
+          "path": "3_Coordinates-Velocities.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + ra": {
+          "blob": "39ed449c9b716622a6bb31c808e3895f0dfeaaa8",
+          "path": "2_Coordinates-Transforms.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "0 positional + dec + ra + unit": {
+          "blob": "9f2f9c8550a52ab34670809c7df4e217bf7e475a",
+          "path": "notebooks/DrizzlePac/align_to_catalogs/align_to_catalogs.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional": {
+          "blob": "4532fdce4be69626474c880f88b158b2b2e6766f",
+          "path": "notebooks/ACS/hst_orbits_ephem/hst_orbits_ephem.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + frame + unit": {
+          "blob": "4f2e9bf433a816122257601350d756e8258bd24c",
+          "path": "1_Coordinates-Intro.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "2 positional": {
+          "blob": "4f2e9bf433a816122257601350d756e8258bd24c",
+          "path": "1_Coordinates-Intro.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "2 positional + distance": {
+          "blob": "4f2e9bf433a816122257601350d756e8258bd24c",
+          "path": "1_Coordinates-Intro.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "2 positional + distance + pm_dec + pm_ra_cosdec": {
+          "blob": "fef7273581cdf1ff7ec10a79a48ddeb3444312b8",
+          "path": "4_Coordinates-Crossmatch.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "2 positional + distance + pm_dec + pm_ra_cosdec + radial_velocity": {
+          "blob": "7ce3110103194bf99e4bbf8e9b8094d17c2cc5c0",
+          "path": "gaia-visualization.ipynb",
+          "repo": "astropy-learn/tutorial--gaia-visualization"
+        },
+        "2 positional + frame": {
+          "blob": "4f2e9bf433a816122257601350d756e8258bd24c",
+          "path": "1_Coordinates-Intro.ipynb",
+          "repo": "astropy-learn/tutorial--astropy-coordinates"
+        },
+        "2 positional + frame + unit": {
+          "blob": "21e5f8e87b236e3929163b396ef508138305578c",
+          "path": "notebooks/MIRI/Coronagraphy/JWPipeNB-MIRI-Coron.ipynb",
+          "repo": "spacetelescope/jwst-pipeline-notebooks"
+        },
+        "2 positional + unit": {
+          "blob": "53787c4c70cea0642aca0458223130c572f8ce4d",
+          "path": "notebooks/JWST/MAST_metadata_search/MAST_metadata_search.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        }
+      },
+      "forms": {
+        "0 positional + ** + dec + distance + obstime + ra": 1,
+        "0 positional + b + frame + l + unit": 1,
+        "0 positional + dec + distance + frame + ra": 1,
+        "0 positional + dec + distance + obstime + pm_dec + pm_ra_cosdec + ra": 1,
+        "0 positional + dec + distance + pm_dec + pm_ra_cosdec + ra + radial_velocity": 2,
+        "0 positional + dec + distance + ra": 3,
+        "0 positional + dec + frame + ra": 2,
+        "0 positional + dec + frame + ra + unit": 1,
+        "0 positional + dec + obstime + pm_dec + pm_ra_cosdec + ra": 1,
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra": 3,
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra + radial_velocity": 1,
+        "0 positional + dec + ra": 15,
+        "0 positional + dec + ra + unit": 5,
+        "1 positional": 3,
+        "1 positional + frame + unit": 1,
+        "2 positional": 7,
+        "2 positional + distance": 1,
+        "2 positional + distance + pm_dec + pm_ra_cosdec": 1,
+        "2 positional + distance + pm_dec + pm_ra_cosdec + radial_velocity": 1,
+        "2 positional + frame": 8,
+        "2 positional + frame + unit": 5,
+        "2 positional + unit": 13
+      }
+    },
+    "astropy.io.fits.getdata": {
+      "arg0": {
+        "BinOp": 6,
+        "Call": 5,
+        "Constant": 85,
+        "JoinedStr": 29,
+        "Name": 87,
+        "Subscript": 2
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "e716c31462fa5636f67195b620848dd7b5306d01",
+          "path": "FITS-images.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-images"
+        },
+        "1 positional + ext": {
+          "blob": "ce27f6e3c804314be8c193dd7715c60dbda13fbf",
+          "path": "notebooks/ACS/acs_cte_forward_model/acs_cte_forward_model_example.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + ext + header": {
+          "blob": "b475eef84ca1afa5470d59c96ee6a5f46803a15d",
+          "path": "FITS-header.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-header"
+        },
+        "1 positional + header": {
+          "blob": "b475eef84ca1afa5470d59c96ee6a5f46803a15d",
+          "path": "FITS-header.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-header"
+        },
+        "2 positional": {
+          "blob": "f6d13fcd17189cd9a32c572c744705c6c3addb88",
+          "path": "notebooks/ACS/acs_exception_report/exception_report_checks.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "3 positional": {
+          "blob": "8887e45d7539457383789fe63dd014a6e18519e4",
+          "path": "notebooks/DrizzlePac/align_sparse_fields/align_sparse_fields.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional": 114,
+        "1 positional + ext": 70,
+        "1 positional + ext + header": 1,
+        "1 positional + header": 1,
+        "2 positional": 25,
+        "3 positional": 3
+      }
+    },
+    "astropy.io.fits.getheader": {
+      "arg0": {
+        "BinOp": 2,
+        "Constant": 3,
+        "Name": 121,
+        "Subscript": 8
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "ce27f6e3c804314be8c193dd7715c60dbda13fbf",
+          "path": "notebooks/ACS/acs_cte_forward_model/acs_cte_forward_model_example.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + ext": {
+          "blob": "312fed2da0acc2a4c3b220176474857e2133ba1e",
+          "path": "notebooks/ACS/acs_subarrays/acs_subarrays.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "2 positional": {
+          "blob": "b475eef84ca1afa5470d59c96ee6a5f46803a15d",
+          "path": "FITS-header.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-header"
+        }
+      },
+      "forms": {
+        "1 positional": 46,
+        "1 positional + ext": 35,
+        "2 positional": 53
+      }
+    },
+    "astropy.io.fits.getval": {
+      "arg0": {
+        "Constant": 1,
+        "Name": 243,
+        "Subscript": 13
+      },
+      "examples": {
+        "1 positional + ext + keyword": {
+          "blob": "803bf0514e534cb541e7b64a282dfd21907041b2",
+          "path": "notebooks/STIS/cross-correlation/cross-correlation.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + keyword": {
+          "blob": "327ad7ae817144f404715fee65467a7ebe45357d",
+          "path": "notebooks/COS/DayNight/DayNight.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "2 positional": {
+          "blob": "1be2e628be1bcdef57e704c498927e1c9ef42a97",
+          "path": "notebooks/ACS/acs_grism_extraction_fullframe/slitlessutils_ACSWFC_fullframe_extraction.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "2 positional + ext": {
+          "blob": "1be2e628be1bcdef57e704c498927e1c9ef42a97",
+          "path": "notebooks/ACS/acs_grism_extraction_fullframe/slitlessutils_ACSWFC_fullframe_extraction.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "3 positional": {
+          "blob": "ebeed0c33d9fe561c9cf4bedbeabd405f33527b4",
+          "path": "notebooks/DrizzlePac/using_updated_astrometry_solutions/using_updated_astrometry_solutions.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional + ext + keyword": 6,
+        "1 positional + keyword": 2,
+        "2 positional": 155,
+        "2 positional + ext": 84,
+        "3 positional": 10
+      }
+    },
+    "astropy.io.fits.info": {
+      "arg0": {
+        "Constant": 4,
+        "Name": 28,
+        "Subscript": 1
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "337753782ac34fac29a635c3035d424808c6ce2c",
+          "path": "notebooks/COS/ViewData/ViewData.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional": 33
+      }
+    },
+    "astropy.io.fits.open": {
+      "arg0": {
+        "BinOp": 21,
+        "Call": 4,
+        "Constant": 63,
+        "JoinedStr": 26,
+        "Name": 233,
+        "Subscript": 39
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "88c94516d0ad7c6ca108e089730a08fba5fc3f56",
+          "path": "FITS-cubes.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-cubes"
+        },
+        "1 positional + fsspec_kwargs": {
+          "blob": "af1a3aa475b69e21e5f2f0f66f47cc0471985c40",
+          "path": "notebooks/GALEX/mis_mosaic/mis_mosaic.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        },
+        "1 positional + fsspec_kwargs + use_fsspec": {
+          "blob": "b845d9a1372a78d0aa6cadc72840cc3879cf2f3c",
+          "path": "notebooks/multi_mission/cloud_data_access/cloud_data_access.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        },
+        "1 positional + ignore_missing_simple": {
+          "blob": "f7ee6b50c716354084e24b2e7403a6aa8abba4a6",
+          "path": "catalog-overlay-on-fits.ipynb",
+          "repo": "astropy-learn/tutorial--catalog-overlay-on-fits"
+        },
+        "1 positional + memmap": {
+          "blob": "3008c8291375cd90466db28a2b2a34b2e7f6a6bd",
+          "path": "FITS-tables.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-tables"
+        },
+        "1 positional + memmap + mode": {
+          "blob": "179f77fc165eebea05cb374053d0f5f3497848fe",
+          "path": "FITS-large.ipynb",
+          "repo": "astropy-learn/tutorial--working-with-large-FITS-files"
+        },
+        "1 positional + mode": {
+          "blob": "b475eef84ca1afa5470d59c96ee6a5f46803a15d",
+          "path": "FITS-header.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-header"
+        },
+        "2 positional": {
+          "blob": "8e235e19b5d78a3f2fceb4acb85cab500497d6bf",
+          "path": "notebooks/STIS/drizpac_notebook/STIS_DrizzlePac_Tutorial.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional": 325,
+        "1 positional + fsspec_kwargs": 3,
+        "1 positional + fsspec_kwargs + use_fsspec": 1,
+        "1 positional + ignore_missing_simple": 1,
+        "1 positional + memmap": 6,
+        "1 positional + memmap + mode": 9,
+        "1 positional + mode": 40,
+        "2 positional": 1
+      }
+    },
+    "astropy.table.Table": {
+      "arg0": {
+        "Attribute": 11,
+        "Call": 17,
+        "Dict": 7,
+        "List": 9,
+        "Name": 17,
+        "NoneType": 12,
+        "Subscript": 7,
+        "Tuple": 1
+      },
+      "examples": {
+        "0 positional": {
+          "blob": "e33db110cb21e1ed66ac287390e54a59e0fe7182",
+          "path": "fiberassign/FiberAssign.ipynb",
+          "repo": "desihub/tutorials"
+        },
+        "0 positional + data": {
+          "blob": "3d96521923174b2294fda00c2af0e5e23c637435",
+          "path": "notebooks/ACS/acs_saturation_trails/acs_saturation_trails.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "0 positional + dtype + names": {
+          "blob": "d73792e17f6d97bb926fd3af03476610d81a8975",
+          "path": "notebooks/ACS/acs_sbc_dark_analysis/acs_sbc_dark_analysis.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "0 positional + dtype + names + rows": {
+          "blob": "179f77fc165eebea05cb374053d0f5f3497848fe",
+          "path": "FITS-large.ipynb",
+          "repo": "astropy-learn/tutorial--working-with-large-FITS-files"
+        },
+        "0 positional + names + rows": {
+          "blob": "2d47c82aaecbe45e48b23e0db966c2177f74801c",
+          "path": "notebooks/HSC/HCV_API/HCV_API_demo.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        },
+        "1 positional": {
+          "blob": "3008c8291375cd90466db28a2b2a34b2e7f6a6bd",
+          "path": "FITS-tables.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-tables"
+        },
+        "1 positional + copy": {
+          "blob": "9f2f9c8550a52ab34670809c7df4e217bf7e475a",
+          "path": "notebooks/DrizzlePac/align_to_catalogs/align_to_catalogs.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + dtype + names": {
+          "blob": "eee5a65d1ff9b844c717bb0b744b5ee6dd5d45a6",
+          "path": "notebooks/DrizzlePac/align_mosaics/align_mosaics.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + names": {
+          "blob": "9f2f9c8550a52ab34670809c7df4e217bf7e475a",
+          "path": "notebooks/DrizzlePac/align_to_catalogs/align_to_catalogs.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "0 positional": 2,
+        "0 positional + data": 1,
+        "0 positional + dtype + names": 4,
+        "0 positional + dtype + names + rows": 1,
+        "0 positional + names + rows": 4,
+        "1 positional": 52,
+        "1 positional + copy": 1,
+        "1 positional + dtype + names": 8,
+        "1 positional + names": 8
+      }
+    },
+    "astropy.table.Table.read": {
+      "arg0": {
+        "BinOp": 4,
+        "Call": 5,
+        "Constant": 55,
+        "JoinedStr": 11,
+        "Name": 74,
+        "Subscript": 13
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "a5aadd8f82412bbc542c73753142ea3968b11e2c",
+          "path": "color-excess.ipynb",
+          "repo": "astropy-learn/tutorial--color-excess"
+        },
+        "1 positional + data_start + fast_reader + format + guess + names": {
+          "blob": "931a0349d0932fc2050020020c5d1b63bd4f8cb4",
+          "path": "notebooks/WFC3/point_spread_function/hst_point_spread_function.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + data_start + format": {
+          "blob": "3638668406e6946f317d319a0d86a693f73c62ba",
+          "path": "conesearch.ipynb",
+          "repo": "astropy-learn/tutorial--vo"
+        },
+        "1 positional + format": {
+          "blob": "9f2f9c8550a52ab34670809c7df4e217bf7e475a",
+          "path": "notebooks/DrizzlePac/align_to_catalogs/align_to_catalogs.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + format + hdu": {
+          "blob": "3c222157ca39938c7ee8a848d2740c8c56109127",
+          "path": "meetings/Dec2021/Everest_Tutorial_Dec2021.ipynb",
+          "repo": "desihub/tutorials"
+        },
+        "1 positional + format + header_start": {
+          "blob": "952a1af7b0284923cff5e13638cb328e8b9f6ea6",
+          "path": "notebooks/COS/LSF/LSF.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + format + names": {
+          "blob": "eee5a65d1ff9b844c717bb0b744b5ee6dd5d45a6",
+          "path": "notebooks/DrizzlePac/align_mosaics/align_mosaics.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "1 positional + hdu": {
+          "blob": "cbc5ec58e16753d8e1e6ab842879b97bf2c7bcc0",
+          "path": "notebooks/COS/DataDl/DataDl.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        },
+        "2 positional": {
+          "blob": "c36c0a0e7f40e4dc9e0accf5212e8407e7170135",
+          "path": "notebooks/COS/Extract/Extract.ipynb",
+          "repo": "spacetelescope/hst_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional": 71,
+        "1 positional + data_start + fast_reader + format + guess + names": 1,
+        "1 positional + data_start + format": 1,
+        "1 positional + format": 18,
+        "1 positional + format + hdu": 1,
+        "1 positional + format + header_start": 1,
+        "1 positional + format + names": 18,
+        "1 positional + hdu": 27,
+        "2 positional": 24
+      }
+    },
+    "astropy.units.Quantity": {
+      "arg0": {
+        "BinOp": 2,
+        "Constant": 4,
+        "Subscript": 2
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "6bc7ecbeb81f2fcd41531f316f362c263641c36b",
+          "path": "gaia-galactic-orbits.ipynb",
+          "repo": "astropy-learn/tutorial--gaia-galactic-orbits"
+        },
+        "1 positional + unit": {
+          "blob": "581e51ed634269bbfbbe99c241db8c40f521c820",
+          "path": "quantities.ipynb",
+          "repo": "astropy-learn/tutorial--quantities"
+        },
+        "2 positional": {
+          "blob": "f7ee6b50c716354084e24b2e7403a6aa8abba4a6",
+          "path": "catalog-overlay-on-fits.ipynb",
+          "repo": "astropy-learn/tutorial--catalog-overlay-on-fits"
+        }
+      },
+      "forms": {
+        "1 positional": 2,
+        "1 positional + unit": 1,
+        "2 positional": 5
+      }
+    },
+    "astropy.units.Unit": {
+      "arg0": {
+        "Attribute": 1
+      },
+      "examples": {
+        "1 positional": {
+          "blob": "469737ce5f734a155126871d8422d07142c800c5",
+          "path": "notebooks/Roman/first-images/first-images.ipynb",
+          "repo": "spacetelescope/mast_notebooks"
+        }
+      },
+      "forms": {
+        "1 positional": 1
+      }
+    },
+    "astropy.wcs.WCS": {
+      "arg0": {
+        "Attribute": 48,
+        "Call": 4,
+        "Dict": 2,
+        "Name": 11,
+        "NoneType": 2,
+        "Subscript": 1
+      },
+      "examples": {
+        "0 positional + naxis": {
+          "blob": "2c257e091d447757ce276505fe255d3c653462ae",
+          "path": "synthetic-images.ipynb",
+          "repo": "astropy-learn/tutorial--synthetic-images"
+        },
+        "1 positional": {
+          "blob": "88c94516d0ad7c6ca108e089730a08fba5fc3f56",
+          "path": "FITS-cubes.ipynb",
+          "repo": "astropy-learn/tutorial--FITS-cubes"
+        }
+      },
+      "forms": {
+        "0 positional + naxis": 2,
+        "1 positional": 66
+      }
+    }
+  },
+  "sources": {
+    "0054863506b5b4f8deb988694772b0b14f6aab78": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4,
+        "1 positional + ext": 4
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 2,
+        "2 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "009e3aa93133ef17cfb2fca6a66f817ef8e99fcb": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      }
+    },
+    "028527d5d043b7e4d84a573c5d485c93331ef167": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      }
+    },
+    "0397b064e8890260f8cdc48efeef41d93af3fbdc": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4,
+        "1 positional + ext": 4
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "0725139fbc8bca87fd8ef0111b8385157c725a93": {
+      "astropy.io.fits.getval": {
+        "2 positional": 15,
+        "2 positional + ext": 6
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 23
+      }
+    },
+    "07a225b490b64ce11465d7832d5b98f33f6a896f": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + frame + unit": 1
+      }
+    },
+    "07edf28e1905c288af353db9c4fd53a1bd270b95": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 6
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 3,
+        "3 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      }
+    },
+    "09704fb68ad8133c9a5b21342b785b270ddc1c16": {
+      "astropy.table.Table": {
+        "1 positional": 2
+      }
+    },
+    "0af6c72da69aef04dbc95f0f57f2038ef9f2744c": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "0b593f1ee3c36478ce5f6807f99b0a63d61c78f0": {
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "0cbf82891e379c71f88c2bc21441a1fe05b9cd64": {
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "0ee6e4c204863a6c577245cbf4d9d3c7bcdea250": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 2,
+        "1 positional + ext": 9
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 8
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 5
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 11
+      }
+    },
+    "0f74da7cb87a9dc6d758ef1b357049adf05e23e4": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + frame": 2
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 7
+      }
+    },
+    "1194a1788d983f68b13b941dfc6a2cb5a3b62817": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 4,
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 28
+      }
+    },
+    "12f26856b1519857e1e4158147cd7a839d3ea505": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      }
+    },
+    "160b41a8546eeea8dd67e99e9cab5801dde485bd": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 3
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 9,
+        "1 positional + memmap + mode": 2,
+        "1 positional + mode": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1,
+        "1 positional + hdu": 1
+      }
+    },
+    "1719374560ec32680d4e8fd7397f3dc5c761daa7": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + frame": 2
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 7
+      }
+    },
+    "173a9932ca5f15301db1d673f994e81ee92d1327": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "175a0f723ad1a1e6a4bac667c289f6068a8ff359": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 10
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 2
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional + dtype + names": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 2
+      }
+    },
+    "179f77fc165eebea05cb374053d0f5f3497848fe": {
+      "astropy.io.fits.open": {
+        "1 positional": 1,
+        "1 positional + memmap + mode": 7
+      },
+      "astropy.table.Table": {
+        "0 positional + dtype + names + rows": 1,
+        "1 positional": 1
+      }
+    },
+    "17c71f37a408549c81e2d422d960d1a70d423bca": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + frame": 2
+      }
+    },
+    "1be2e628be1bcdef57e704c498927e1c9ef42a97": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 3,
+        "1 positional + ext": 3
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 1,
+        "2 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "1dfdef57829800b9a5c7e02198697e3764a68f2b": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "1e321027b8cccb18fa81a0d335704c8273d80ab9": {
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "1e346f2ec34b6b263da7845172bd909c2b7d3e9c": {
+      "astropy.io.fits.getdata": {
+        "2 positional": 1
+      }
+    },
+    "2054e2557cd76f980b37efc77c5653c25f139852": {
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "213b6ac5023b4c782d989f12fed3400c2df11f5b": {
+      "astropy.table.Table.read": {
+        "1 positional": 1,
+        "2 positional": 2
+      }
+    },
+    "21e5f8e87b236e3929163b396ef508138305578c": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + frame + unit": 2
+      },
+      "astropy.io.fits.getval": {
+        "3 positional": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "224f4e23fb1a057e7520f871aaf8df2a2d3c9837": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "23a7d9fb1aa8a660036f111ec20b71c17a44d6a6": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 6,
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "3 positional": 1
+      }
+    },
+    "24afa7041a557a3fdead45cc655e671062393a1c": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 2
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "28d9788a8c869702ba705b610374cc0fe82f64ac": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional + names": 4
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "2bb50fe9e6cd96a092de7a82678ffc1bc56c1e87": {
+      "astropy.table.Table": {
+        "0 positional + names + rows": 1
+      }
+    },
+    "2c17bd4fcf3229d9ec310a469e09a81fd2aaf7a3": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 5,
+        "1 positional + ext": 2,
+        "2 positional": 11
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "2c257e091d447757ce276505fe255d3c653462ae": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.wcs.WCS": {
+        "0 positional + naxis": 1,
+        "1 positional": 3
+      }
+    },
+    "2cbccc0684c2fbdfbef066360f1e6be6b52f58fb": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "2d18e465c91cb51d5cd6bf26299cefc2fa3610e8": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "2d47c82aaecbe45e48b23e0db966c2177f74801c": {
+      "astropy.table.Table": {
+        "0 positional + names + rows": 1
+      }
+    },
+    "2ddb8c70dd06657a3b4daa6efecaa2ee667b2db1": {
+      "astropy.table.Table.read": {
+        "1 positional": 4,
+        "2 positional": 4
+      }
+    },
+    "2f17b81c6ad111d2df29ca953c22bbfd92af0265": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 4
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "2fc3807059f6a5f7181fb6147e22aaccc8a22f86": {
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 3
+      }
+    },
+    "3008c8291375cd90466db28a2b2a34b2e7f6a6bd": {
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "312fed2da0acc2a4c3b220176474857e2133ba1e": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 2,
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2,
+        "1 positional + mode": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 3
+      }
+    },
+    "327ad7ae817144f404715fee65467a7ebe45357d": {
+      "astropy.io.fits.getval": {
+        "1 positional + keyword": 2,
+        "2 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 4
+      }
+    },
+    "337753782ac34fac29a635c3035d424808c6ce2c": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 5,
+        "1 positional + ext": 1,
+        "2 positional": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 4
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 8
+      }
+    },
+    "352bb259d08d076526e6052d2ed105d78b97ef2f": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "2 positional": 1
+      }
+    },
+    "3638668406e6946f317d319a0d86a693f73c62ba": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 2,
+        "1 positional + data_start + format": 1
+      }
+    },
+    "36d29677907729fe3d47a3a1801cf408ede0269d": {
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 1
+      }
+    },
+    "39c6322b538ae6d80fa25f7742daa72face5e117": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "39ed449c9b716622a6bb31c808e3895f0dfeaaa8": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + distance + frame + ra": 1,
+        "0 positional + dec + distance + ra": 2,
+        "0 positional + dec + ra": 1,
+        "2 positional": 1
+      }
+    },
+    "3b999345d3e2142be606e2ff0359cd5345675d44": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1,
+        "1 positional + hdu": 1
+      }
+    },
+    "3c222157ca39938c7ee8a848d2740c8c56109127": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 1,
+        "1 positional + format + hdu": 1,
+        "1 positional + hdu": 1
+      }
+    },
+    "3d4229f81a0156e9189590c33e396b0637f487da": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "3d96521923174b2294fda00c2af0e5e23c637435": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 6,
+        "1 positional + ext": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table": {
+        "0 positional + data": 1
+      }
+    },
+    "41bd9705fb411d866699810d5d6d7c425252dc7b": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 8
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 5
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 2,
+        "2 positional + ext": 20
+      }
+    },
+    "43b4a35cfc9ab277cd70a3d8081151f3b0757bee": {
+      "astropy.table.Table": {
+        "0 positional + names + rows": 1
+      }
+    },
+    "4532fdce4be69626474c880f88b158b2b2e6766f": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + frame + ra": 1,
+        "1 positional": 2
+      },
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 2
+      }
+    },
+    "45cafecfaf0d82e49632991a9b9dbf02b0623762": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "469737ce5f734a155126871d8422d07142c800c5": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra + unit": 1
+      },
+      "astropy.units.Unit": {
+        "1 positional": 1
+      }
+    },
+    "47c90f7f9044a73790081668459860e1c1f67ab5": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "49ecf904bfcba7ba9c779ca914ef4794a9a3533d": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3,
+        "1 positional + mode": 1
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "4f2e9bf433a816122257601350d756e8258bd24c": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + distance + ra": 1,
+        "1 positional + frame + unit": 1,
+        "2 positional": 2,
+        "2 positional + distance": 1,
+        "2 positional + frame": 2
+      }
+    },
+    "4f3f571ca2a9f38d90aa8216ddf2f25b512ac7dd": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 6
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 11
+      }
+    },
+    "53787c4c70cea0642aca0458223130c572f8ce4d": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 2
+      }
+    },
+    "54cafb973684647aa0f35b66be792dda0703541b": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 4
+      },
+      "astropy.table.Table": {
+        "0 positional + dtype + names": 1,
+        "1 positional": 4
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 2
+      }
+    },
+    "5552ea27161e3f087ee00f669dc28f225ddc40ef": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      }
+    },
+    "5697276f683457c92815656cf0d14b4f5da687a3": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional": 2,
+        "2 positional + unit": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "56f6737258a963b409eed892dcb33727b98f769d": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + frame + ra": 1,
+        "2 positional + unit": 1
+      },
+      "astropy.io.fits.getdata": {
+        "1 positional": 1,
+        "2 positional": 1
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 3
+      }
+    },
+    "581e51ed634269bbfbbe99c241db8c40f521c820": {
+      "astropy.units.Quantity": {
+        "1 positional + unit": 1
+      }
+    },
+    "582ae3cc6f2866a3ee15f18a11c7e8f30cbd3a8f": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "5910b9e952da411cc2fe44a1277e97e71c9bd21a": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 3
+      }
+    },
+    "5aaadc563e4149b95e3b43fc335fb297d18d9a31": {
+      "astropy.io.fits.open": {
+        "1 positional": 7
+      }
+    },
+    "5b4704d877fa904a54f6b7f0544a376e507b8921": {
+      "astropy.table.Table": {
+        "1 positional": 2
+      }
+    },
+    "5b8ed632af6f924cfc61510f5669ccb97a183693": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2,
+        "1 positional + mode": 1
+      }
+    },
+    "5c703b460a1c09bf24c1baebde5ea39c28bf5b8c": {
+      "astropy.io.fits.getval": {
+        "2 positional": 15
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "5cb6644fe76c99a270dc08ac116dc615616e7e0c": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 3
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      }
+    },
+    "5cecb235692fdc1c03a933d5150844476e80a794": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + distance + obstime + pm_dec + pm_ra_cosdec + ra": 1,
+        "0 positional + dec + distance + pm_dec + pm_ra_cosdec + ra + radial_velocity": 1,
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra": 3,
+        "0 positional + dec + pm_dec + pm_ra_cosdec + ra + radial_velocity": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "5dcca7d6cb34de787f28a359629a524911d2676c": {
+      "astropy.table.Table": {
+        "1 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 3,
+        "1 positional + hdu": 1
+      }
+    },
+    "623ae1c34c3379c3f55c0dfe43d864318785914d": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 3
+      }
+    },
+    "667ad926ca6d9d49b3e0dd71e93fe35317fbe92f": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "66a110ce0385b896d96c34160c1207c7a8605aab": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra + unit": 1
+      },
+      "astropy.io.fits.getdata": {
+        "1 positional": 2,
+        "2 positional": 5
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1,
+        "1 positional + dtype + names": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 1
+      },
+      "astropy.units.Quantity": {
+        "2 positional": 1
+      }
+    },
+    "66e49a0b6711c3256e89b4b83a9267f775e74563": {
+      "astropy.table.Table": {
+        "1 positional + names": 2
+      }
+    },
+    "689b2b0e775d5228587b78ce3dc3ed20914a68ac": {
+      "astropy.table.Table.read": {
+        "2 positional": 1
+      }
+    },
+    "68a7cec9a02506f751011c8aa4d67a2eeade4cf8": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2,
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "6bc7ecbeb81f2fcd41531f316f362c263641c36b": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + distance + pm_dec + pm_ra_cosdec + ra + radial_velocity": 1
+      },
+      "astropy.units.Quantity": {
+        "1 positional": 1
+      }
+    },
+    "6dcfbe9382fed4f50675c83e883b323e7e62a31d": {
+      "astropy.io.fits.open": {
+        "1 positional": 15
+      }
+    },
+    "7041ec7e7c2665f8293ec2a6dcaf5f4474a8fb23": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 2,
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 18
+      }
+    },
+    "7186a84e78a1ce2473be8ab7a28a8bac6a220490": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 1
+      }
+    },
+    "71dc920c8cb44b0be501fa8e2656f6528f9084cc": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 2
+      }
+    },
+    "73d36c5de85c853ba9dd169e08d544769fab99c2": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "75a357e6ee762ed3cc5b9ae0515397638002516b": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3,
+        "1 positional + mode": 1
+      }
+    },
+    "75a42569d35f9647982699a384b082dffcb58157": {
+      "astropy.table.Table": {
+        "1 positional": 4
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 4,
+        "1 positional + hdu": 1
+      }
+    },
+    "764629e36c6d0916db5dad5753042ed969b5e77c": {
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 2
+      }
+    },
+    "77019ebb6a62301053214b1bdd70d8be01c98018": {
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "7a2b7879410b64269105c25fb2e3973316169d2b": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "7a4295f912fb7951206e3db674e4e988743ed280": {
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "7b38a633759bb3d5bee5412e3cb4106f835aa1a3": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 21
+      }
+    },
+    "7ce3110103194bf99e4bbf8e9b8094d17c2cc5c0": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + distance + pm_dec + pm_ra_cosdec + radial_velocity": 1
+      },
+      "astropy.units.Quantity": {
+        "1 positional": 1
+      }
+    },
+    "7d3d4256bd34fa7b85a25269f2043318e1e18818": {
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "803bf0514e534cb541e7b64a282dfd21907041b2": {
+      "astropy.io.fits.getval": {
+        "1 positional + ext + keyword": 1,
+        "3 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 8
+      }
+    },
+    "80afa2fa60a6acb12b4c822c8b46132b645e4af8": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 3
+      }
+    },
+    "86a49f5dd4e9661efe93610e0503ccfbfc2005ea": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4,
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 1,
+        "2 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "8887e45d7539457383789fe63dd014a6e18519e4": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2,
+        "3 positional": 2
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1,
+        "1 positional + dtype + names": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 3
+      }
+    },
+    "88c217c622d418a0be4112582849e107d86cc9e8": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 10
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 4
+      }
+    },
+    "88c94516d0ad7c6ca108e089730a08fba5fc3f56": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "8914f5ebf82585e0dc629e9ea1faa46661aa8c58": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      }
+    },
+    "897716a9a2ad11a7bc0a4ac1fe32b1a43fb79dc9": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 4
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 11
+      }
+    },
+    "8b36b376367a98b742479f852856c9243d474e18": {
+      "astropy.io.fits.getdata": {
+        "2 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 2
+      }
+    },
+    "8cdebc853b2a0efe58cb43930789f047fdcb4169": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      }
+    },
+    "8e235e19b5d78a3f2fceb4acb85cab500497d6bf": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 3
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1,
+        "2 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 1
+      }
+    },
+    "930e662404aa84f76c1dedce02424fd25582dd15": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 1
+      }
+    },
+    "931a0349d0932fc2050020020c5d1b63bd4f8cb4": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional + data_start + fast_reader + format + guess + names": 1,
+        "1 positional + format + names": 1
+      }
+    },
+    "952a1af7b0284923cff5e13638cb328e8b9f6ea6": {
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 5,
+        "1 positional + format + header_start": 1
+      }
+    },
+    "96ca138dd242ed973ef19fbd89f73441ce04dc5a": {
+      "astropy.table.Table": {
+        "0 positional + names + rows": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "9b6e44139e118160a5ba75d2dce7ce5d9df3b3c8": {
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 2
+      }
+    },
+    "9b77625c2a25bb4bb38437bb3839e9ec166734b7": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 8
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "9c4ed35779955a0e28d51921050a381c85155e8a": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 2
+      }
+    },
+    "9f2f9c8550a52ab34670809c7df4e217bf7e475a": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + obstime + pm_dec + pm_ra_cosdec + ra": 1,
+        "0 positional + dec + ra": 1,
+        "0 positional + dec + ra + unit": 1
+      },
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 2,
+        "1 positional + copy": 1,
+        "1 positional + dtype + names": 1,
+        "1 positional + names": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format": 2,
+        "1 positional + format + names": 3
+      },
+      "astropy.units.Quantity": {
+        "2 positional": 2
+      }
+    },
+    "a07d9ed2969466436831b8c9b572b6ac96072a5b": {
+      "astropy.table.Table.read": {
+        "1 positional + format": 1
+      }
+    },
+    "a1b3e4e7ecd293acea2abaa8b2a7da156e005e75": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 7
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 2
+      }
+    },
+    "a5aadd8f82412bbc542c73753142ea3968b11e2c": {
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "a815aaf876e62d48f35ece691e5478125712dfcc": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1,
+        "1 positional + hdu": 2
+      }
+    },
+    "a9f05008eca08f17a9a583aa94249861c64e9edd": {
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "aa2f8d6c7486ef9df5af978e558779b9b2cd27e4": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "abb8fb579b22088152ef34d1ba4ccccd4d1ff99b": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 8
+      }
+    },
+    "ac0aa1941e81e21c912d8c3641246dbd40fc9724": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "ad72ca7859ed80e9996a42213e937cb08642b6c5": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.table.Table": {
+        "0 positional + dtype + names": 1
+      }
+    },
+    "af1a3aa475b69e21e5f2f0f66f47cc0471985c40": {
+      "astropy.io.fits.open": {
+        "1 positional + fsspec_kwargs": 1
+      }
+    },
+    "b2a48112eac3d2380391a8301a3e205b304d34a4": {
+      "astropy.table.Table": {
+        "1 positional + names": 1
+      }
+    },
+    "b2c681a3a3bd2cdc3f21270b3f61ca95b8e9ebd9": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      }
+    },
+    "b475eef84ca1afa5470d59c96ee6a5f46803a15d": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext + header": 1,
+        "1 positional + header": 1
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2,
+        "1 positional + mode": 1
+      }
+    },
+    "b7e455c52370b0d54e715114f2941ca33a675ec3": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      }
+    },
+    "b845d9a1372a78d0aa6cadc72840cc3879cf2f3c": {
+      "astropy.io.fits.open": {
+        "1 positional": 1,
+        "1 positional + fsspec_kwargs": 2,
+        "1 positional + fsspec_kwargs + use_fsspec": 1
+      }
+    },
+    "b8a48f079f6fc0aa6ab63ab9c58c64226f03b26b": {
+      "astropy.io.fits.open": {
+        "1 positional": 4
+      }
+    },
+    "b9749d1b266e89d237d1147d35f04d1f44aedb75": {
+      "astropy.io.fits.open": {
+        "1 positional": 6
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1
+      }
+    },
+    "bab2eec24a9513b9fc5c7addee92df7885c8a12f": {
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 2
+      }
+    },
+    "bba64c952f609391b46225b3faa3c3fb139c0dff": {
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "be6f9932b2b9bc188cfad7f7e8262053112e4a4f": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "0 positional + naxis": 1,
+        "1 positional": 2
+      }
+    },
+    "bed4bc6b47d55d59932cafae0c3a10a17e76f8bb": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "bf3e27096bb84977d9558dfe62efdeef8ce0abdb": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "c0ff165f938f0f1ae5411073562fe4c50c5695f6": {
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 1
+      }
+    },
+    "c1ba3949a1015a6f1b29d28afd17c1f68e376425": {
+      "astropy.table.Table.read": {
+        "1 positional + format": 4
+      }
+    },
+    "c36c0a0e7f40e4dc9e0accf5212e8407e7170135": {
+      "astropy.io.fits.getheader": {
+        "1 positional": 8
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 7
+      },
+      "astropy.table.Table.read": {
+        "2 positional": 3
+      }
+    },
+    "c709fe1befc19e5415e2380fa92293bdd20483e0": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 6,
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      }
+    },
+    "c9790677ed3828a8f0cbaed968aeb4f95eb076c0": {
+      "astropy.coordinates.SkyCoord": {
+        "2 positional + unit": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "c97be207793996ce7eea94d692be5b38845c3d0b": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 1
+      },
+      "astropy.io.fits.getval": {
+        "1 positional + ext + keyword": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      },
+      "astropy.table.Table.read": {
+        "2 positional": 2
+      }
+    },
+    "cbc5ec58e16753d8e1e6ab842879b97bf2c7bcc0": {
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 1
+      }
+    },
+    "cc479beb33fb9944f3bf9f88c8bc682c74a9dc11": {
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      }
+    },
+    "ce27f6e3c804314be8c193dd7715c60dbda13fbf": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 8
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 11
+      }
+    },
+    "ce75791c0437459f8b2b128ae6d1398a668e847d": {
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      }
+    },
+    "d04c2956b9b8e66331a7ff33f14e7a0ab90f5b69": {
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "d07e85fd3e3fa683178bb145bf2a6ead7651bb8f": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "d1c273e43974eedf93b6ba3f877af0567b1434e2": {
+      "astropy.table.Table": {
+        "1 positional": 3
+      },
+      "astropy.table.Table.read": {
+        "2 positional": 3
+      }
+    },
+    "d25d59a1f9c2362b486a71aa88d764506105accf": {
+      "astropy.io.fits.getdata": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1,
+        "2 positional": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      }
+    },
+    "d2f6df7f02f8ffa8d157310032f609871441d72c": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 2
+      }
+    },
+    "d73792e17f6d97bb926fd3af03476610d81a8975": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 8
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 7
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1,
+        "1 positional + mode": 2
+      },
+      "astropy.table.Table": {
+        "0 positional + dtype + names": 1
+      }
+    },
+    "d8d49dcca26e96a741cf8b8f57504e1718b892b9": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 5
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 7
+      },
+      "astropy.table.Table": {
+        "1 positional": 1,
+        "1 positional + dtype + names": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 2
+      }
+    },
+    "d95a376d7db0432cc6f6d02645a2cfdd7639ed40": {
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 1
+      }
+    },
+    "d95dd063c64ed227428fa574a4d453d8259bc998": {
+      "astropy.io.fits.open": {
+        "1 positional": 5
+      },
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 6
+      }
+    },
+    "db9c2baebabb13c0c5d933e0ea172b319eb7c491": {
+      "astropy.coordinates.SkyCoord": {
+        "1 positional": 1,
+        "2 positional + unit": 1
+      }
+    },
+    "ddb9720be8463f53315d51d27a8bb1106c1909ef": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + b + frame + l + unit": 1,
+        "0 positional + dec + ra": 1,
+        "2 positional + frame + unit": 2
+      }
+    },
+    "df1219cfd48c91ce0ec6925a42a975b7ad5b78ea": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 2
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 1
+      }
+    },
+    "df35b49e057edef48ad35fa3d5ea07adc432921e": {
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "e33db110cb21e1ed66ac287390e54a59e0fe7182": {
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table": {
+        "0 positional": 2
+      },
+      "astropy.table.Table.read": {
+        "2 positional": 3
+      }
+    },
+    "e716c31462fa5636f67195b620848dd7b5306d01": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      }
+    },
+    "e820f92c3280a53392dc6d99b37719fd20fa7b21": {
+      "astropy.io.fits.getdata": {
+        "1 positional + ext": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + mode": 2
+      }
+    },
+    "e9215072d520fa19ee38a92ea06c158944cd16d9": {
+      "astropy.io.fits.info": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "e9643fcd01693409ab28cba4fd007b4e3c41a27c": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra + unit": 2
+      }
+    },
+    "ea5dfe61dd44c1da2d33997b4a9f773eb20378d0": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 15
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 10
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 4
+      }
+    },
+    "ea812758436dbcab6d304d3cf36da4e737d66329": {
+      "astropy.io.fits.getdata": {
+        "2 positional": 1,
+        "3 positional": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1,
+        "2 positional": 6
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      }
+    },
+    "ebeed0c33d9fe561c9cf4bedbeabd405f33527b4": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 6
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 4,
+        "2 positional + ext": 10,
+        "3 positional": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3,
+        "1 positional + mode": 1
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 4
+      }
+    },
+    "eee5a65d1ff9b844c717bb0b744b5ee6dd5d45a6": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 4
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 6
+      },
+      "astropy.table.Table": {
+        "1 positional": 2,
+        "1 positional + dtype + names": 2
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 2
+      }
+    },
+    "efbdd84442676fc10e9e0465c894c580cf25c111": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 1
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 1
+      },
+      "astropy.io.fits.getval": {
+        "2 positional": 15
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 11
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 4
+      }
+    },
+    "f1946c84132001785b19f502620e255c424ed6ef": {
+      "astropy.io.fits.getheader": {
+        "2 positional": 2
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 3
+      },
+      "astropy.table.Table": {
+        "1 positional": 1,
+        "1 positional + dtype + names": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional + format + names": 2
+      }
+    },
+    "f3517e934c00bb7244eb292a14c2c218213d600b": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.getheader": {
+        "1 positional": 3
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 1
+      },
+      "astropy.table.Table": {
+        "0 positional + dtype + names": 1
+      }
+    },
+    "f6d13fcd17189cd9a32c572c744705c6c3addb88": {
+      "astropy.io.fits.getdata": {
+        "2 positional": 1
+      },
+      "astropy.io.fits.getheader": {
+        "2 positional": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      }
+    },
+    "f74bc5d26386020d4ef41d4a1602aea16c6acb68": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 10,
+        "1 positional + mode": 2
+      }
+    },
+    "f7ee6b50c716354084e24b2e7403a6aa8abba4a6": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + frame + ra + unit": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + ignore_missing_simple": 1
+      },
+      "astropy.units.Quantity": {
+        "2 positional": 2
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "f980d5ae55d3217cc446289198ad86b527a22a8b": {
+      "astropy.io.fits.getheader": {
+        "1 positional + ext": 3,
+        "2 positional": 3
+      },
+      "astropy.io.fits.getval": {
+        "1 positional + ext + keyword": 1
+      },
+      "astropy.io.fits.info": {
+        "1 positional": 4
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 6
+      },
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 1,
+        "2 positional": 5
+      }
+    },
+    "fa7ebc4615316285588c75c9c95c765cd51783ca": {
+      "astropy.io.fits.open": {
+        "1 positional": 2
+      },
+      "astropy.table.Table": {
+        "1 positional": 1
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 1,
+        "1 positional + hdu": 2
+      }
+    },
+    "fcafcac5dc054d3fbe1e9fa766c089b61a2b265d": {
+      "astropy.io.fits.getdata": {
+        "1 positional": 5
+      },
+      "astropy.io.fits.getval": {
+        "2 positional + ext": 1
+      },
+      "astropy.io.fits.open": {
+        "1 positional + memmap": 1
+      },
+      "astropy.wcs.WCS": {
+        "1 positional": 1
+      }
+    },
+    "fef7273581cdf1ff7ec10a79a48ddeb3444312b8": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + ** + dec + distance + obstime + ra": 1,
+        "2 positional": 1,
+        "2 positional + distance + pm_dec + pm_ra_cosdec": 1
+      }
+    },
+    "fef82127d8170702336bfc227b4beb524f733e79": {
+      "astropy.io.fits.getval": {
+        "2 positional": 9
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 10
+      },
+      "astropy.table.Table.read": {
+        "1 positional": 5,
+        "1 positional + hdu": 1
+      }
+    },
+    "ffbebf255e27a8678646318efb06576b1aa5705e": {
+      "astropy.coordinates.SkyCoord": {
+        "0 positional + dec + ra": 2
+      },
+      "astropy.io.fits.open": {
+        "1 positional": 6
+      },
+      "astropy.table.Table.read": {
+        "1 positional + hdu": 1
+      }
+    }
+  }
+}
