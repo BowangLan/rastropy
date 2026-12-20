@@ -1,4 +1,4 @@
-"""Preserve the original clock and change only the post-timing no-fit comparison."""
+"""Preserve the original clock. Handle missing fits and large tie sets after timing."""
 
 import gc
 import os
@@ -17,15 +17,10 @@ from astropy.utils import data
 
 from docs.benchmarks.development275.schedule import host, require, sha
 from docs.benchmarks.eclipse_grid.study import canonical, digest
-from docs.benchmarks.eclipse_grid.worker import outcome, snapshot
+from docs.benchmarks.eclipse_grid.worker import snapshot
 from docs.benchmarks.eclipse_selection.completion import bridge
-from docs.benchmarks.eclipse_selection.study import (
-    ARMS,
-    check_science,
-    decide,
-    inputs,
-    rows,
-)
+from docs.benchmarks.eclipse_selection.completion.ties import check_science, decide, record
+from docs.benchmarks.eclipse_selection.study import ARMS, inputs, rows
 from docs.benchmarks.keller_sample.worker import bindings
 from examples import keller_population as app
 
@@ -44,14 +39,8 @@ def band_search(t, flux, band, api):
         result = app.peak(model, t, p, w)
     candidate = app.candidate(result)
     g, h = WALL(), CPU()
-    # The shared state recorder expects a reference period. Give it the
-    # first solution itself and discard all reference-dependent fields.
     audited, missing = bridge.defined(result, (t, flux, p, w))
-    measured = outcome((model, t, flux, p, w, df, candidate["days"], None), audited, before)
-    for key in ("truth", "true", "recovered"):
-        del measured[key]
-    for tie in measured["ties"]:
-        del tie["steps"]
+    measured = record((model, t, flux, p, w, df), audited, before)
     measured["candidate"] = candidate
     measured["no_fit"] = missing
     route = None

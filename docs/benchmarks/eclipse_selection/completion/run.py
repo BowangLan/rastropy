@@ -16,7 +16,8 @@ from docs.benchmarks.eclipse_selection.completion.bridge import (
     schedule,
     verify,
 )
-from docs.benchmarks.eclipse_selection.study import check_science, inputs, rows
+from docs.benchmarks.eclipse_selection.completion.ties import check_science
+from docs.benchmarks.eclipse_selection.study import inputs, rows
 
 
 def execute(folder, index, case, arm, smoke):

@@ -79,6 +79,39 @@ delegates the entire affected band to Astropy.
   original native-only coverage separately. Continue to treat single
   visits as feasibility measurements without stable speedup claims.
 
+## When a million periods have identical likelihood
+
+The [first supplementary job](https://github.com/BowangLan/rastropy/actions/runs/50686096607/job/156402433995)
+stopped in the original output recorder after timing. Its
+[journal](attempt-446b377.jsonl) contains **no completed visits**.
+The file came from artifact 17390750912 with ZIP SHA-256
+`f980125434c01da70255fe1cf8d5429e344a8fbb21b232c96b36bead1232ba35`.
+The [original recorder](../../eclipse_grid/worker.py) rejected more
+than 10,000 equally powerful periods. A diagnostic on the long grid
+of index 19 returned **1,482,120** equal maxima for 177 observations.
+The first has period 0.1 days and just one in-window observation.
+It fails two post-search cuts. No period is substituted.
+
+The [extended recorder](ties.py) preserves the original list for
+up to 10,000 maxima. For larger sets, `ties.first` gives the same
+first result and `ties.count` gives the full multiplicity.
+`ties.trials` stores one bit per trial, set for a maximum. For
+each set bit in order, `ties.membership` stores one mask from
+Astropy's `transit_mask`, one bit per observation with zero padding
+to the next byte. Both arrays use the low bit first, XZ compression
+and Base64 with SHA-256 of the raw bytes. `periods_sha256` covers the
+ordered binary64 periods reconstructed from the indices. The change
+applies after timing. Peak memory includes these checks.
+
+Both workers must agree on the full record. Before accepting it,
+refit every tied period with stock Astropy in blocks and reconstruct
+every mask independently from the fitted phase and duration.
+Use all ties when computing the secondary closest period, including
+all co-winning bands. The first-peak decision and the primary outcome
+remain unchanged. [Tests](../../../../tests/test_eclipse_ties.py)
+compare the two encodings on the same grids, including tied bands
+and corruption of a non-winning mask.
+
 ## Reproduction
 
 In a full clean clone, use a new output path. Give the zero-based

@@ -11,6 +11,7 @@ from benchmarks.keller_bls import grid
 from docs.benchmarks.development275.schedule import ROOT, require, sha
 from docs.benchmarks.eclipse_grid.study import SCIENCE, canonical, digest
 from docs.benchmarks.eclipse_selection import study
+from docs.benchmarks.eclipse_selection.completion import ties
 from docs.benchmarks.eclipse_selection.signals import CASES
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +20,7 @@ FILES = (
     ".github/workflows/eclipse-completion.yml",
     *(
         f"docs/benchmarks/eclipse_selection/completion/{file}"
-        for file in ("README.md", "measure.sh", "worker.py", "run.py", "bridge.py")
+        for file in ("README.md", "measure.sh", "worker.py", "run.py", "bridge.py", "ties.py")
     ),
 )
 SOURCE = dict(
@@ -96,6 +97,9 @@ def route(result):
 
 
 def check_band(series, band, result, refit=False):
+    peaks = ties.indices(result)
+    if type(result["ties"]) is dict:
+        ties.check_large(series, band, result, peaks, refit)
     ids = result["no_fit"]
     require(
         type(ids) is list and ids == sorted(set(ids)) and all(type(i) is int for i in ids),
@@ -103,7 +107,7 @@ def check_band(series, band, result, refit=False):
     )
     if ids:
         require(0 <= ids[0] <= ids[-1] < result["sizes"][1], "no-fit range")
-        require(set(ids).isdisjoint(p["index"] for p in result["ties"]), "missing winner")
+        require(not np.any(np.isin(ids, peaks)), "missing winner")
         if refit:
             periods, widths, _ = grid(band, np.ptp(series.time))
             model = BoxLeastSquares(series.time, series.flux)
@@ -142,7 +146,7 @@ def verify(doc, index, start, refit=False):
     for block, (i, case, order) in zip(doc["pairs"], schedule(index, start), strict=True):
         series, meta = study.inputs(i, case, *rows, False)
         science = block["science"]
-        study.check_science(science, series, meta)
+        ties.check_science(science, series, meta)
         for band, value in science["bands"].items():
             check_band(series, band, value, refit)
         for sample, arm in zip(block["visits"], order, strict=True):

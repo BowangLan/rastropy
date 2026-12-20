@@ -35,7 +35,7 @@ jobs:
           enable-cache: false
       - run: rustup toolchain install 1.100.1 --profile minimal --no-self-update
       - run: echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
-      - name: Complete the original pairs and verify all defined fit values
+      - name: Complete the original pairs and verify all defined fit values and tied masks
         run: bash docs/benchmarks/eclipse_selection/completion/measure.sh "$RUNNER_TEMP/survey" "$INDEX" "$START"
       - name: Record SHA-256 and compressed measurements
         if: always()
@@ -47,6 +47,9 @@ jobs:
               label = "RESUME_" + path.stem.upper()
               data = path.read_bytes()
               print(label + "_SHA256", hashlib.sha256(data).hexdigest())
+              if len(data) > 500_000:
+                  print(label + "_BYTES_IN_ARTIFACT", len(data))
+                  continue
               packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
               for i in range(0, len(packed), 900):
                   print(label + "_RECORDS", i // 900, packed[i:i + 900])
