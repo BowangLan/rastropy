@@ -67,6 +67,13 @@ thread. Class bindings are visible to other code until the scope exits.
 See the [model bounds, numerical assumptions and tests](benchmarks/development366/PROOF.md).
 Other builds and unsupported calls stay with Astropy.
 
+The [SDSS comparisons](benchmarks/development366/README.md) show
+`lookback_time` and both distances on up to 1,158,118 redshifts.
+On the same 324,424 spectra, the full job ran 50.77× as fast with
+visual redshifts and 10.66× as fast with pipeline estimates. The
+[timing report](benchmarks/development366/REPORT.md) also compares
+Astropy with explicit grouping of repeated values.
+
 ## Constructing many flat models
 
 A posterior sample can contain thousands of different (H0, Ωm) pairs.

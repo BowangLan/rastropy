@@ -297,6 +297,10 @@ jobs:
           export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
           bash -n "$study/measure.sh"
           uv run --locked --no-sync ruff check "$study"/*.py examples/sdss_cosmic_time.py tests/test_sdss_cosmic_time.py
+          uv run --locked --no-sync python -B "$study/verify.py"
+          uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
+          uv run --locked --no-sync python -B "$study/charts.py" --check
+          node "$study/check_chart.mjs"
           uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
           uv run --locked --no-sync python -B "$study/screen.py"
           uv run --locked --no-sync python -B "$study/upstream.py"

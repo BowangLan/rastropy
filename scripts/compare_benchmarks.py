@@ -38,6 +38,7 @@ from docs.benchmarks.development363.analysis import for_chart as earth_pair
 from docs.benchmarks.development364 import charts as ft2_charts
 from docs.benchmarks.development364.analysis import for_chart as ft2_pair
 from docs.benchmarks.development365 import charts as motion_charts
+from docs.benchmarks.development366 import charts as cosmology_charts
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -302,6 +303,60 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def distance_rows(groups, method):
+    setup = (
+        "from examples.sdss_cosmic_time import model, distances\nmodels = iter([model(), model()])"
+    )
+    captions = dict(
+        lookback_time="Elapsed time since emission in Gyr.",
+        comoving_distance="Line-of-sight comoving distance in Mpc.",
+        absorption_distance="Dimensionless absorption path.",
+        calculate="All three calculations, including the Hubble scales.",
+        job="Read FITS, filter the spectra, construct the model, calculate and save all rows.",
+    )
+    for key in (
+        ("lookback_time", "comoving_distance", "absorption_distance", "calculate")
+        if method
+        else ("job",)
+    ):
+        for g in groups.values():
+            row = g["clocks"][key]
+            paired = g["options"]["paired"]
+            settings = f'field="{g["field"]}", paired={paired}, limit={g["options"]["limit"]}'
+            if key == "job":
+                name = "SDSS · distances from FITS"
+                text = (
+                    "from examples.sdss_cosmic_time import attach\n"
+                    'outputs = iter(["stock.fits", "fast.fits"])\n'
+                    f"options = dict({settings})"
+                )
+                call = "attach(path, next(outputs), **options)"
+            else:
+                name = "LambdaCDM." + key
+                text = setup
+                call = f"next(models).{key}(z)"
+                if key == "calculate":
+                    name = "LambdaCDM · three calculations"
+                    call = "distances(next(models), z)"
+            m = cosmology_charts.for_chart(row)
+            m.update(scope="accelerate_curved_distances", call=call)
+            detail = f"SDSS {g['title']} · {g['field']} · {g['size']:,} spectra"
+            _, lo, hi = row["control"]
+            extra = (
+                f"<p>{captions[key]} Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 "
+                f"and Tcmb0 = 2.7255 K. These spectra contain {g['distinct']:,} distinct "
+                f"redshifts in (0, 6].</p><p>{row['rounds']} paired rounds. "
+                f"Stock repeat interval [{lo:.3f}, {hi:.3f}].</p>"
+            )
+            if "after" in row:
+                extra += (
+                    "<p>Stock Astropy with separate grouping and restoration of row order "
+                    f"took {row['times']['unique']:,.3f} ms.</p>"
+                )
+            extra += f"<pre>{escape(text)}</pre>"
+            yield item(name, detail, m, extra, 366, method=True)
 
 
 def motion_rows(groups, method):
@@ -1482,6 +1537,7 @@ def render():
     earth_groups = earth_charts.data()
     ft2_groups = ft2_charts.data()
     motion_groups = motion_charts.data()
+    cosmology_groups = cosmology_charts.data()
     panels = [
         panel(
             "methods",
@@ -1493,6 +1549,7 @@ def render():
                 *earth_rows(earth_groups, True),
                 *ft2_rows(ft2_groups, True),
                 *motion_rows(motion_groups, True),
+                *distance_rows(cosmology_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1513,6 +1570,7 @@ def render():
                 *earth_rows(earth_groups, False),
                 *ft2_rows(ft2_groups, False),
                 *motion_rows(motion_groups, False),
+                *distance_rows(cosmology_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

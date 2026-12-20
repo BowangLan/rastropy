@@ -165,10 +165,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 356 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 381 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 256 examples,
+Expand a row for its timing interval and source report. In 281 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -193,6 +193,41 @@ Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 For detector data, see [how 24 FITS frames become color images](#how-fast-is-displaying-a-fits-image).
 
 </details>
+
+### Why does the same call have different speedups?
+
+These are the **same 324,424 SDSS spectra**. Only the redshift column
+changes. The visual estimates (`Z_VI`) have 4,835 distinct values. The
+pipeline estimates (`Z_PIPE`) have 316,538. Rust can reuse an integral
+when it sees exactly the same redshift again during a call.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development366/matched-mobile.svg">
+  <img src="docs/benchmarks/development366/matched.svg" alt="Astropy versus Rastropy for 324,424 spectra. lookback_time took 1,619.111 vs 3.305 ms with visual redshifts, 490.29×, and 1,623.986 vs 91.147 ms with pipeline redshifts, 17.80×. The full file jobs sped up 50.77× and 10.66× respectively.">
+</picture>
+
+```python
+from astropy.cosmology import LambdaCDM
+import rastropy as rt
+
+# z is the selected array of redshifts. Use a fresh model for each run.
+model = LambdaCDM(70.0, 0.3, 0.65, Tcmb0=2.7255)
+original = model.lookback_time(z)
+model = LambdaCDM(70.0, 0.3, 0.65, Tcmb0=2.7255)
+with rt.accelerate_curved_distances():
+    fast = model.lookback_time(z)
+```
+
+The first two rows time `lookback_time` on a prepared model. Each file
+job also reads and filters the catalog, builds the model, calculates two
+distances and writes the results. For `Z_VI`, grouping repeated values
+in Astropy first cuts the job from **4.364 s to 152 ms**. Rastropy takes
+**86 ms**, or **1.76×** faster than that grouped version. All three
+write identical FITS bytes.
+
+[Compare all five samples](docs/benchmarks/development366/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development366/compare.html) ·
+[See the measured calls](examples/sdss_cosmic_time.py)
 
 ## Install with uv
 

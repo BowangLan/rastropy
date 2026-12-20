@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="613" viewBox="0 0 360 613" font-family="Arial, sans-serif" role="img">
+<title>model.lookback_time · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">model.lookback_time</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR12 prefix · Z_PIPE</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">16,384 spectra</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">17.13×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">94.2% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">82.299 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="8.629" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">4.798 ms</text>
+</g>
+<g transform="translate(0 157)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR12 visual · Z_VI</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">324,424 spectra</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">490.29×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">99.8% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">1,619.111 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="0.302" height="13" class="scoped"/>
+<circle cx="86.302" cy="87.5" r="3.5" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">3.305 ms</text>
+</g>
+<g transform="translate(0 269)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR12 pipeline · Z_PIPE</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">324,424 spectra</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">17.80×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">94.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">1,623.986 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="8.307" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">91.147 ms</text>
+</g>
+<g transform="translate(0 381)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR16 main · Z</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">750,140 spectra</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">27.94×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">96.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">3,792.565 ms</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="5.285" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">135.426 ms</text>
+</g>
+<g transform="translate(0 493)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR16 superset · Z_PIPE</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">1,158,118 spectra</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">17.91×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">94.4% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">5.840 s</text>
+<text x="13" y="93" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="81" width="8.256" height="13" class="scoped"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">0.326 s</text>
+</g>
+</svg>

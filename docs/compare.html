@@ -930,6 +930,446 @@ with rastropy.accelerate_space_motion():
 </details>
 <details>
 <summary>
+<span class="label"><b>LambdaCDM.lookback_time</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 prefix · Z_PIPE · 16,384 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.83026%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>82.299 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.798 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.2%">17.13×</strong><small><span data-saved="94.1% to 94.2%">17.08–17.23×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Elapsed time since emission in Gyr. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 16,362 distinct redshifts in (0, 6].</p><p>20 paired rounds. Stock repeat interval [1.004, 1.011].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).lookback_time(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).lookback_time(z)</code></pre>
+<small>Paired speedup 17.126× · 95% interval [17.083, 17.227] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.lookback_time</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 visual · Z_VI · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.20413%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,619.111 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.305 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">490.29×</strong><small><span data-saved="99.8% to 99.8%">481.44–495.08×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Elapsed time since emission in Gyr. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 4,835 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.999, 1.004].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).lookback_time(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).lookback_time(z)</code></pre>
+<small>Paired speedup 490.287× · 95% interval [481.440, 495.078] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.lookback_time</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 pipeline · Z_PIPE · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.61257%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,623.986 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>91.147 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.4%">17.80×</strong><small><span data-saved="94.4% to 94.4%">17.77–17.83×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Elapsed time since emission in Gyr. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 316,538 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.998, 1.002].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).lookback_time(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).lookback_time(z)</code></pre>
+<small>Paired speedup 17.798× · 95% interval [17.774, 17.834] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.lookback_time</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 main · Z · 750,140 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:3.57082%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,792.565 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>135.426 ms</span>
+</span>
+<span class="gain"><strong data-saved="96.4%">27.94×</strong><small><span data-saved="96.4% to 96.4%">27.92–28.01×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Elapsed time since emission in Gyr. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 424,948 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.998, 1.006].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).lookback_time(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).lookback_time(z)</code></pre>
+<small>Paired speedup 27.940× · 95% interval [27.916, 28.011] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.lookback_time</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 superset · Z_PIPE · 1,158,118 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.57834%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>5,839.965 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>325.773 ms</span>
+</span>
+<span class="gain"><strong data-saved="94.4%">17.91×</strong><small><span data-saved="94.4% to 94.4%">17.86–17.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Elapsed time since emission in Gyr. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 1,115,169 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.995, 1.001].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).lookback_time(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).lookback_time(z)</code></pre>
+<small>Paired speedup 17.912× · 95% interval [17.862, 17.979] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.comoving_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 prefix · Z_PIPE · 16,384 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:11.70107%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>42.896 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>5.019 ms</span>
+</span>
+<span class="gain"><strong data-saved="88.3%">8.54×</strong><small><span data-saved="88.3% to 88.4%">8.53–8.59×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Line-of-sight comoving distance in Mpc. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 16,362 distinct redshifts in (0, 6].</p><p>20 paired rounds. Stock repeat interval [0.991, 1.000].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).comoving_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).comoving_distance(z)</code></pre>
+<small>Paired speedup 8.541× · 95% interval [8.530, 8.592] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.comoving_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 visual · Z_VI · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.46473%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>859.234 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>3.993 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.5%">215.10×</strong><small><span data-saved="99.5% to 99.5%">214.22–215.97×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Line-of-sight comoving distance in Mpc. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 4,835 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.994, 1.002].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).comoving_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).comoving_distance(z)</code></pre>
+<small>Paired speedup 215.101× · 95% interval [214.223, 215.974] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.comoving_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 pipeline · Z_PIPE · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:11.23152%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>865.430 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>97.201 ms</span>
+</span>
+<span class="gain"><strong data-saved="88.8%">8.90×</strong><small><span data-saved="88.7% to 88.8%">8.89–8.95×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Line-of-sight comoving distance in Mpc. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 316,538 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.986, 0.993].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).comoving_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).comoving_distance(z)</code></pre>
+<small>Paired speedup 8.896× · 95% interval [8.888, 8.948] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.comoving_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 main · Z · 750,140 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.11434%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2,010.852 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>143.059 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.9%">14.07×</strong><small><span data-saved="92.9% to 92.9%">14.00–14.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Line-of-sight comoving distance in Mpc. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 424,948 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.996, 1.007].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).comoving_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).comoving_distance(z)</code></pre>
+<small>Paired speedup 14.071× · 95% interval [14.004, 14.112] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.comoving_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 superset · Z_PIPE · 1,158,118 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:11.18423%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>3,091.042 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>345.709 ms</span>
+</span>
+<span class="gain"><strong data-saved="88.8%">8.95×</strong><small><span data-saved="88.8% to 88.9%">8.93–8.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Line-of-sight comoving distance in Mpc. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 1,115,169 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.989, 0.997].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).comoving_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).comoving_distance(z)</code></pre>
+<small>Paired speedup 8.955× · 95% interval [8.926, 8.982] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.absorption_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 prefix · Z_PIPE · 16,384 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.25948%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>90.907 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.508 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.7%">12.11×</strong><small><span data-saved="91.7% to 91.8%">12.10–12.17×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Dimensionless absorption path. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 16,362 distinct redshifts in (0, 6].</p><p>20 paired rounds. Stock repeat interval [0.993, 1.002].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).absorption_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).absorption_distance(z)</code></pre>
+<small>Paired speedup 12.109× · 95% interval [12.097, 12.168] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.absorption_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 visual · Z_VI · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.23905%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,809.288 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.325 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.8%">419.80×</strong><small><span data-saved="99.8% to 99.8%">414.82–420.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Dimensionless absorption path. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 4,835 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.969, 0.976].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).absorption_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).absorption_distance(z)</code></pre>
+<small>Paired speedup 419.805× · 95% interval [414.818, 420.893] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.absorption_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 pipeline · Z_PIPE · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.11775%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,814.827 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>147.323 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.9%">12.32×</strong><small><span data-saved="91.9% to 91.9%">12.30–12.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Dimensionless absorption path. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 316,538 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.992, 0.995].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).absorption_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).absorption_distance(z)</code></pre>
+<small>Paired speedup 12.316× · 95% interval [12.300, 12.336] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.absorption_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 main · Z · 750,140 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:5.01819%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,287.734 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>215.167 ms</span>
+</span>
+<span class="gain"><strong data-saved="95.0%">19.85×</strong><small><span data-saved="95.0% to 95.0%">19.82–19.95×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Dimensionless absorption path. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 424,948 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [1.005, 1.018].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).absorption_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).absorption_distance(z)</code></pre>
+<small>Paired speedup 19.850× · 95% interval [19.823, 19.951] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM.absorption_distance</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 superset · Z_PIPE · 1,158,118 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.04000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>6,531.982 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>525.172 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.0%">12.44×</strong><small><span data-saved="91.9% to 92.0%">12.41–12.46×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Dimensionless absorption path. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 1,115,169 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.996, 1.001].</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = next(models).absorption_distance(z)
+with rastropy.accelerate_curved_distances():
+    accelerated = next(models).absorption_distance(z)</code></pre>
+<small>Paired speedup 12.436× · 95% interval [12.412, 12.464] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM · three calculations</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 prefix · Z_PIPE · 16,384 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.01482%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>216.329 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>17.338 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.0%">12.47×</strong><small><span data-saved="92.0% to 92.0%">12.45–12.49×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All three calculations, including the Hubble scales. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 16,362 distinct redshifts in (0, 6].</p><p>20 paired rounds. Stock repeat interval [0.997, 1.002].</p><p>Stock Astropy with separate grouping and restoration of row order took 215.897 ms.</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = distances(next(models), z)
+with rastropy.accelerate_curved_distances():
+    accelerated = distances(next(models), z)</code></pre>
+<small>Paired speedup 12.473× · 95% interval [12.453, 12.493] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM · three calculations</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 visual · Z_VI · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:0.27159%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,292.908 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>11.659 ms</span>
+</span>
+<span class="gain"><strong data-saved="99.7%">367.95×</strong><small><span data-saved="99.7% to 99.7%">367.25–369.27×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All three calculations, including the Hubble scales. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 4,835 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.986, 0.992].</p><p>Stock Astropy with separate grouping and restoration of row order took 77.751 ms.</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = distances(next(models), z)
+with rastropy.accelerate_curved_distances():
+    accelerated = distances(next(models), z)</code></pre>
+<small>Paired speedup 367.954× · 95% interval [367.245, 369.273] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM · three calculations</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 pipeline · Z_PIPE · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.79880%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,304.762 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>335.720 ms</span>
+</span>
+<span class="gain"><strong data-saved="92.2%">12.83×</strong><small><span data-saved="92.2% to 92.2%">12.80–12.84×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All three calculations, including the Hubble scales. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 316,538 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.993, 0.997].</p><p>Stock Astropy with separate grouping and restoration of row order took 4,203.996 ms.</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = distances(next(models), z)
+with rastropy.accelerate_curved_distances():
+    accelerated = distances(next(models), z)</code></pre>
+<small>Paired speedup 12.834× · 95% interval [12.799, 12.844] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM · three calculations</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 main · Z · 750,140 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.89216%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.098 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.494 s</span>
+</span>
+<span class="gain"><strong data-saved="95.1%">20.39×</strong><small><span data-saved="95.1% to 95.1%">20.35–20.49×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All three calculations, including the Hubble scales. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 424,948 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [1.000, 1.010].</p><p>Stock Astropy with separate grouping and restoration of row order took 5,695.988 ms.</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = distances(next(models), z)
+with rastropy.accelerate_curved_distances():
+    accelerated = distances(next(models), z)</code></pre>
+<small>Paired speedup 20.393× · 95% interval [20.346, 20.486] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>LambdaCDM · three calculations</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 superset · Z_PIPE · 1,158,118 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:7.73472%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>15.472 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.197 s</span>
+</span>
+<span class="gain"><strong data-saved="92.3%">12.93×</strong><small><span data-saved="92.3% to 92.3%">12.90–12.96×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>All three calculations, including the Hubble scales. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 1,115,169 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.995, 1.000].</p><p>Stock Astropy with separate grouping and restoration of row order took 14,952.167 ms.</p><pre>from examples.sdss_cosmic_time import model, distances
+models = iter([model(), model()])</pre><pre><code>original = distances(next(models), z)
+with rastropy.accelerate_curved_distances():
+    accelerated = distances(next(models), z)</code></pre>
+<small>Paired speedup 12.929× · 95% interval [12.903, 12.965] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -2280,6 +2720,121 @@ with rastropy.accelerate_space_motion():
     accelerated = advance(path, next(outputs), correct=correct)</code></pre>
 <small>Paired speedup 1.114× · 95% interval [1.109, 1.120] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development365/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS · distances from FITS</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 prefix · Z_PIPE · 16,384 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:19.76476%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>248.126 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>49.042 ms</span>
+</span>
+<span class="gain"><strong data-saved="80.2%">5.06×</strong><small><span data-saved="79.8% to 80.4%">4.96–5.11×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, filter the spectra, construct the model, calculate and save all rows. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 16,362 distinct redshifts in (0, 6].</p><p>20 paired rounds. Stock repeat interval [0.998, 1.005].</p><p>Stock Astropy with separate grouping and restoration of row order took 247.376 ms.</p><pre>from examples.sdss_cosmic_time import attach
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])
+options = dict(field=&quot;Z_PIPE&quot;, paired=True, limit=16384)</pre><pre><code>original = attach(path, next(outputs), **options)
+with rastropy.accelerate_curved_distances():
+    accelerated = attach(path, next(outputs), **options)</code></pre>
+<small>Paired speedup 5.059× · 95% interval [4.962, 5.111] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS · distances from FITS</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 visual · Z_VI · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:1.97152%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,363.816 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>86.034 ms</span>
+</span>
+<span class="gain"><strong data-saved="98.0%">50.77×</strong><small><span data-saved="98.0% to 98.1%">50.46–51.34×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, filter the spectra, construct the model, calculate and save all rows. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 4,835 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.986, 0.992].</p><p>Stock Astropy with separate grouping and restoration of row order took 151.564 ms.</p><pre>from examples.sdss_cosmic_time import attach
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])
+options = dict(field=&quot;Z_VI&quot;, paired=True, limit=None)</pre><pre><code>original = attach(path, next(outputs), **options)
+with rastropy.accelerate_curved_distances():
+    accelerated = attach(path, next(outputs), **options)</code></pre>
+<small>Paired speedup 50.767× · 95% interval [50.464, 51.338] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS · distances from FITS</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR12 pipeline · Z_PIPE · 324,424 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:9.38278%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>4,379.154 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>410.886 ms</span>
+</span>
+<span class="gain"><strong data-saved="90.6%">10.66×</strong><small><span data-saved="90.6% to 90.6%">10.63–10.68×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, filter the spectra, construct the model, calculate and save all rows. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 316,538 distinct redshifts in (0, 6].</p><p>16 paired rounds. Stock repeat interval [0.994, 0.998].</p><p>Stock Astropy with separate grouping and restoration of row order took 4,277.583 ms.</p><pre>from examples.sdss_cosmic_time import attach
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])
+options = dict(field=&quot;Z_PIPE&quot;, paired=True, limit=None)</pre><pre><code>original = attach(path, next(outputs), **options)
+with rastropy.accelerate_curved_distances():
+    accelerated = attach(path, next(outputs), **options)</code></pre>
+<small>Paired speedup 10.659× · 95% interval [10.626, 10.677] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS · distances from FITS</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 main · Z · 750,140 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:6.48952%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.268 s</span>
+<span class="fast"><span class="sr">Rastropy </span>0.666 s</span>
+</span>
+<span class="gain"><strong data-saved="93.5%">15.38×</strong><small><span data-saved="93.5% to 93.5%">15.35–15.47×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, filter the spectra, construct the model, calculate and save all rows. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 424,948 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [1.000, 1.010].</p><p>Stock Astropy with separate grouping and restoration of row order took 5,866.441 ms.</p><pre>from examples.sdss_cosmic_time import attach
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])
+options = dict(field=&quot;Z&quot;, paired=False, limit=None)</pre><pre><code>original = attach(path, next(outputs), **options)
+with rastropy.accelerate_curved_distances():
+    accelerated = attach(path, next(outputs), **options)</code></pre>
+<small>Paired speedup 15.383× · 95% interval [15.355, 15.475] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>SDSS · distances from FITS</b><small class="scope">accelerate_curved_distances()</small><small>SDSS DR16 superset · Z_PIPE · 1,158,118 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:9.23334%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>15.731 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.452 s</span>
+</span>
+<span class="gain"><strong data-saved="90.8%">10.83×</strong><small><span data-saved="90.7% to 90.8%">10.80–10.87×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read FITS, filter the spectra, construct the model, calculate and save all rows. Original LambdaCDM with H0 = 70, Ωm = 0.3, ΩΛ = 0.65 and Tcmb0 = 2.7255 K. These spectra contain 1,115,169 distinct redshifts in (0, 6].</p><p>12 paired rounds. Stock repeat interval [0.995, 1.000].</p><p>Stock Astropy with separate grouping and restoration of row order took 15,204.130 ms.</p><pre>from examples.sdss_cosmic_time import attach
+outputs = iter([&quot;stock.fits&quot;, &quot;fast.fits&quot;])
+options = dict(field=&quot;Z_PIPE&quot;, paired=False, limit=None)</pre><pre><code>original = attach(path, next(outputs), **options)
+with rastropy.accelerate_curved_distances():
+    accelerated = attach(path, next(outputs), **options)</code></pre>
+<small>Paired speedup 10.826× · 95% interval [10.804, 10.875] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development366/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

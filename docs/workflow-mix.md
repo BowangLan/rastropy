@@ -9,6 +9,12 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [SDSS redshift comparison](benchmarks/development366/README.md)
+uses the same DR12 spectra twice, once with visual estimates and once
+with pipeline estimates. Both use the original Astropy LambdaCDM
+methods. The different rates of repeated values give useful context
+for the timings. Neither sample enters the ten-project count.
+
 The working mix is derived from official documentation, published software and
 science papers, and actual public projects that depend on Astropy. It is not
 selected from the kernels Rastropy happens to accelerate. Research was checked

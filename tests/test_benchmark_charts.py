@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 356
-    assert page.count('<strong data-saved="') == 356 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 381
+    assert page.count('<strong data-saved="') == 381 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 76),
-        ("files", 41),
+        ("methods", 96),
+        ("files", 46),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,7 +67,19 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 256
+    assert len(examples) == 281
+    assert page.count(f"{REPORTS}/development366/REPORT.md") == 25
+    distances = [unescape(e) for e in examples if "accelerate_curved_distances()" in e]
+    assert len(distances) == 25
+    for expr in (
+        "next(models).lookback_time(z)",
+        "next(models).comoving_distance(z)",
+        "next(models).absorption_distance(z)",
+        "distances(next(models), z)",
+        "attach(path, next(outputs), **options)",
+    ):
+        assert sum(e.count(expr) == 2 for e in distances) == 5
+    assert page.count("324,424 spectra") == 10
     assert page.count(f"{REPORTS}/development365/REPORT.md") == 16
     motion = [unescape(e) for e in examples if "accelerate_space_motion()" in e]
     assert len(motion) == 16
@@ -194,7 +206,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 356
+    assert len(reports) == 381
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4
