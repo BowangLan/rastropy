@@ -28,7 +28,7 @@ input, scope and amount of work. Select the row closest to your script.
 |---|---|---|
 | `fits.open`, `fits.getdata` | [Palomar frames](../development251/REPORT.md) | Convert private integer buffers while Astropy manages files |
 | `Table.read` | [FITS table imports](../development349/README.md) | Check eligible fields for missing values |
-| `Table(fits.getdata(...))` | [SDSS import design](../development367/METHOD.md) | Copy fields and optionally decode strings |
+| `Table(fits.getdata(...))` | [SDSS table imports](../development367/README.md) | Copy fields and optionally decode strings |
 | `SkyCoord` | [Catalog coordinates](../../coordinates.md) | Parse or convert selected input forms |
 | `WCS(header)` | [TESS image headers](../development304/README.md) | Prepare the header for WCSLIB |
 

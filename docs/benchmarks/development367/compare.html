@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDSS catalog imports • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --current:var(--chart-5,light-dark(#b51c49,#ff93a9));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:8px 2px}
+article:first-child .summary{font-weight:570;color:var(--fg)}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{overflow-wrap:anywhere;font-size:15px;letter-spacing:-.15px}
+header,.tools,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 10px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--current));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--current);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:10px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.current{color:var(--current)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+#about{font-size:13px;color:var(--fg);margin:7px 0}
+header{align-items:end}
+nav{flex-wrap:wrap}
+.copies{color:var(--chart-2,light-dark(#046d61,#6fdbca))}
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;top:50%;right:0;transform:translate(50%,-50%);content:"";border-radius:50%;background:currentColor;width:6px;height:6px}
+.switches{gap:9px 14px}
+article{padding:9px 0}
+.bar{grid-template-columns:100px minmax(0,1fr) 93px 82px}
+#choice{font-size:12px;color:var(--dim);margin:4px 0 9px}
+code{font:inherit;color:var(--current)}
+@media(max-width:705px){
+  header,nav{width:100%}
+  nav{justify-content:space-between}
+  button{padding:7px 6px;font-size:11.5px;flex:1}
+  .tools{font-size:11px}.switches{width:100%;justify-content:flex-start}
+  .bar{grid-template-columns:72px minmax(0,1fr) 77px 65px;font-size:12px;gap:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about,#choice{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+  .bar+.bar{margin-top:6px}
+  h2{font-size:14px}
+}
+@media(max-width:425px){
+  nav{display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
+  button{padding:6px 1px}
+  .switches{gap:4px 8px}
+  label{gap:3px}
+}
+@media(max-width:350px){
+  .bar{grid-template-columns:63px minmax(0,1fr) 66px 58px;font-size:11px;gap:4px}
+  button{font-size:11px}
+  strong{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>SDSS · CATALOG IMPORTS</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose an SDSS catalog">
+<button data-key="standard" aria-label="DR12 prefix, 16,384 rows">16k</button>
+<button data-key="medium" aria-label="DR12 superset, 546,856 rows">DR12</button>
+<button data-key="large" aria-label="DR16 main, 750,414 rows">DR16 main</button>
+<button data-key="super" aria-label="DR16 superset, 1,440,615 rows" aria-pressed="true">DR16 superset</button>
+</nav>
+</header>
+<p id="about"></p>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="copies">Copies only</label>
+<label><input type="checkbox" id="repeat">Repeats</label>
+</div>
+</div>
+<p id="choice">Rastropy copies fields in Rust. For Table it also decodes text. Turn on Copies only to see how much decoding contributes.</p>
+<section aria-live="polite" aria-label="Paired comparisons"></section>
+<noscript>Enable JavaScript for the charts or open the report below.</noscript>
+<footer>Each import includes the method directly below it. Compare bar lengths within a row.
+A dash means a noisy repeat. All raw and decoded fields matched.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development367/REPORT.md" target="_blank" rel="noopener">Report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development367/METHOD.md" target="_blank" rel="noopener">Method</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "standard": {
+    "title": "DR12 prefix",
+    "size": 16384,
+    "fields": 23,
+    "strings": 1,
+    "stride": 212,
+    "clocks": {
+      "table": {
+        "times": {
+          "stock": 5.7161085,
+          "repeat": 5.743434,
+          "copies": 5.2563685,
+          "current": 1.6403255
+        },
+        "cpu": {
+          "stock": 5.719234,
+          "repeat": 5.7468325,
+          "copies": 5.2593165,
+          "current": 1.6435195
+        },
+        "rounds": 32,
+        "control": [
+          0.9842717570509918,
+          0.9767117620367323,
+          1.0124522841054184
+        ],
+        "stable": true,
+        "paired": [
+          3.4378051289246905,
+          3.391143793748272,
+          3.579118353671072
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.4343916669744785,
+          3.3866240894143225,
+          3.5750204312682334
+        ],
+        "copy": [
+          1.081572027510282,
+          1.0650052304243058,
+          1.0879595123764667
+        ],
+        "after": [
+          3.194653608779188,
+          3.1124240838853345,
+          3.2518598123783224
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "catalog": {
+        "times": {
+          "stock": 10.14728,
+          "repeat": 10.174878,
+          "copies": 9.684477,
+          "current": 6.1195105
+        },
+        "cpu": {
+          "stock": 10.1487195,
+          "repeat": 10.1765975,
+          "copies": 9.6786575,
+          "current": 6.121224
+        },
+        "rounds": 32,
+        "control": [
+          0.9927298122569993,
+          0.9827847499850828,
+          1.018640349886527
+        ],
+        "stable": true,
+        "paired": [
+          1.648539846072411,
+          1.6350054680942245,
+          1.6931556585698684
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          1.648487094146743,
+          1.6347656966248745,
+          1.6939377744522874
+        ],
+        "copy": [
+          1.038794420024793,
+          1.0292361956863851,
+          1.0480564766171194
+        ],
+        "after": [
+          1.577872499420499,
+          1.5670727626915881,
+          1.5934020432051565
+        ],
+        "copy_decision": "Inconclusive",
+        "after_decision": "Faster"
+      },
+      "close": {
+        "times": {
+          "stock": 1.312785,
+          "repeat": 1.309985,
+          "copies": 0.6393725,
+          "current": 0.6331475
+        },
+        "cpu": {
+          "stock": 1.3149775,
+          "repeat": 1.312166,
+          "copies": 0.6416165,
+          "current": 0.63554
+        },
+        "rounds": 32,
+        "control": [
+          0.9990751370332003,
+          0.9952469452762542,
+          1.0136252938149177
+        ],
+        "stable": true,
+        "paired": [
+          2.0797016250838336,
+          2.020674377269313,
+          2.1081052466095795
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          2.075505287972117,
+          2.0173341730581145,
+          2.1037209049588625
+        ],
+        "native_repeat": [
+          1.015104341554021,
+          0.9893762890194608,
+          1.0272311988930771
+        ]
+      },
+      "retained": {
+        "times": {
+          "stock": 5.4959395,
+          "repeat": 5.4670335,
+          "copies": 4.8539765,
+          "current": 4.8577195
+        },
+        "cpu": {
+          "stock": 5.498196,
+          "repeat": 5.4687025,
+          "copies": 4.855567,
+          "current": 4.859335
+        },
+        "rounds": 32,
+        "control": [
+          1.0030459029903318,
+          0.9998724668431933,
+          1.0089966033401967
+        ],
+        "stable": true,
+        "paired": [
+          1.1291798763183265,
+          1.1228704357692845,
+          1.135393936861113
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          1.1291822862757592,
+          1.122799615841736,
+          1.1357933261553583
+        ],
+        "native_repeat": [
+          0.9953214174524592,
+          0.9914785525625494,
+          1.0003468397413413
+        ]
+      }
+    }
+  },
+  "medium": {
+    "title": "DR12 superset",
+    "size": 546856,
+    "fields": 23,
+    "strings": 1,
+    "stride": 212,
+    "clocks": {
+      "table": {
+        "times": {
+          "stock": 259.1599445,
+          "repeat": 255.446904,
+          "copies": 197.193696,
+          "current": 66.002835
+        },
+        "cpu": {
+          "stock": 259.13214,
+          "repeat": 255.44644,
+          "copies": 196.936025,
+          "current": 65.9938895
+        },
+        "rounds": 20,
+        "control": [
+          1.0176877787252296,
+          1.0053593193565415,
+          1.0228627716881582
+        ],
+        "stable": true,
+        "paired": [
+          3.914130150312136,
+          3.8916358751650675,
+          3.9395974836035696
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.913667116787191,
+          3.891175674038326,
+          3.939433607830135
+        ],
+        "copy": [
+          1.316849527271413,
+          1.28816476841057,
+          1.3312634523099622
+        ],
+        "after": [
+          2.965879285385842,
+          2.9531354468365674,
+          2.9882422799214474
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "catalog": {
+        "times": {
+          "stock": 264.3591965,
+          "repeat": 260.584171,
+          "copies": 202.480493,
+          "current": 71.331272
+        },
+        "cpu": {
+          "stock": 264.325988,
+          "repeat": 260.5815565,
+          "copies": 202.2010185,
+          "current": 71.3209615
+        },
+        "rounds": 20,
+        "control": [
+          1.0172460550617628,
+          1.005288271018765,
+          1.0225050110194829
+        ],
+        "stable": true,
+        "paired": [
+          3.6936274627374184,
+          3.676711936261005,
+          3.7213271746515737
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.6933804678190167,
+          3.676353008629654,
+          3.7212693354297666
+        ],
+        "copy": [
+          1.3080348043208478,
+          1.2800848009215435,
+          1.3223156234386102
+        ],
+        "after": [
+          2.8202087359015664,
+          2.8091244586906217,
+          2.838727760560377
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "close": {
+        "times": {
+          "stock": 108.350239,
+          "repeat": 102.576719,
+          "copies": 43.0669125,
+          "current": 43.5703895
+        },
+        "cpu": {
+          "stock": 108.354361,
+          "repeat": 102.572131,
+          "copies": 43.0718465,
+          "current": 43.5744415
+        },
+        "rounds": 20,
+        "control": [
+          1.012807177586152,
+          0.9863278380267886,
+          1.0500163714531303
+        ],
+        "stable": false,
+        "paired": [
+          2.481001733337208,
+          2.3587959567826253,
+          2.5408796611864632
+        ],
+        "decision": "Unstable",
+        "cpu_ratio": [
+          2.4810822588605506,
+          2.3588819743305125,
+          2.540708908685666
+        ],
+        "native_repeat": [
+          1.0018531645046356,
+          0.9875873141423546,
+          1.0046400894655765
+        ]
+      },
+      "retained": {
+        "times": {
+          "stock": 112.742766,
+          "repeat": 107.003547,
+          "copies": 47.740839,
+          "current": 48.114226
+        },
+        "cpu": {
+          "stock": 112.7439845,
+          "repeat": 106.996264,
+          "copies": 47.7428545,
+          "current": 48.1161885
+        },
+        "rounds": 20,
+        "control": [
+          1.0119755931025889,
+          0.9870855883807305,
+          1.0478959482782688
+        ],
+        "stable": true,
+        "paired": [
+          2.3411000089881813,
+          2.2287294916062415,
+          2.3959047625939625
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          2.3412080315381565,
+          2.228832571257107,
+          2.3957499220980294
+        ],
+        "native_repeat": [
+          1.001003610254662,
+          0.9880705889566548,
+          1.0044497557652257
+        ]
+      }
+    }
+  },
+  "large": {
+    "title": "DR16 main",
+    "size": 750414,
+    "fields": 183,
+    "strings": 9,
+    "stride": 2290,
+    "clocks": {
+      "table": {
+        "times": {
+          "stock": 3265.3616375,
+          "repeat": 3257.5407805,
+          "copies": 2798.190072,
+          "current": 979.117257
+        },
+        "cpu": {
+          "stock": 3265.138938,
+          "repeat": 3257.319742,
+          "copies": 2798.025201,
+          "current": 979.0682795
+        },
+        "rounds": 16,
+        "control": [
+          0.9986932333669565,
+          0.9880118580119901,
+          1.019436325000619
+        ],
+        "stable": true,
+        "paired": [
+          3.3398094621557277,
+          3.288461541756859,
+          3.440170937814678
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.3397478883528002,
+          3.288080562056253,
+          3.4400408319127567
+        ],
+        "copy": [
+          1.1767824569254177,
+          1.1535497709209026,
+          1.2119806345538426
+        ],
+        "after": [
+          2.8522027437741446,
+          2.8230395953430225,
+          2.896511894310847
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "catalog": {
+        "times": {
+          "stock": 3293.6473295,
+          "repeat": 3286.386829,
+          "copies": 2827.132435,
+          "current": 1008.292759
+        },
+        "cpu": {
+          "stock": 3293.422556,
+          "repeat": 3286.0893315,
+          "copies": 2826.966409,
+          "current": 1008.169293
+        },
+        "rounds": 16,
+        "control": [
+          0.9986456681047261,
+          0.9880781921244517,
+          1.0191857991735591
+        ],
+        "stable": true,
+        "paired": [
+          3.2719226312668344,
+          3.2223616777556305,
+          3.3706479326610492
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.2718721342196675,
+          3.2219925561876033,
+          3.370519635204341
+        ],
+        "copy": [
+          1.1748531936849544,
+          1.151840095304421,
+          1.2096034984555888
+        ],
+        "after": [
+          2.7997415081820654,
+          2.7691217740032688,
+          2.841455187930565
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "close": {
+        "times": {
+          "stock": 1540.576884,
+          "repeat": 1547.676142,
+          "copies": 686.6020795,
+          "current": 689.037272
+        },
+        "cpu": {
+          "stock": 1539.86897,
+          "repeat": 1547.5637665,
+          "copies": 686.5661675,
+          "current": 689.006736
+        },
+        "rounds": 16,
+        "control": [
+          1.00709813735646,
+          0.9470871302618811,
+          1.0354230671686482
+        ],
+        "stable": false,
+        "paired": [
+          2.22991483723367,
+          2.179761914106345,
+          2.31128831605941
+        ],
+        "decision": "Unstable",
+        "cpu_ratio": [
+          2.229850145969279,
+          2.179777319804726,
+          2.311276820592662
+        ],
+        "native_repeat": [
+          1.0065679348658287,
+          0.9967403309775813,
+          1.0177282928047036
+        ]
+      },
+      "retained": {
+        "times": {
+          "stock": 1561.526297,
+          "repeat": 1568.6821905,
+          "copies": 707.8172785,
+          "current": 710.0891345
+        },
+        "cpu": {
+          "stock": 1560.814704,
+          "repeat": 1568.566207,
+          "copies": 707.701764,
+          "current": 710.054866
+        },
+        "rounds": 16,
+        "control": [
+          1.006912405677367,
+          0.9476411355411621,
+          1.03473926014279
+        ],
+        "stable": false,
+        "paired": [
+          2.1928486261580318,
+          2.1431789916132478,
+          2.2721211835096793
+        ],
+        "decision": "Unstable",
+        "cpu_ratio": [
+          2.1927918956890373,
+          2.143177598295788,
+          2.2720926875024285
+        ],
+        "native_repeat": [
+          1.0060295495249711,
+          0.9965352450779085,
+          1.0167700898029643
+        ]
+      }
+    }
+  },
+  "super": {
+    "title": "DR16 superset",
+    "size": 1440615,
+    "fields": 97,
+    "strings": 7,
+    "stride": 1723,
+    "clocks": {
+      "table": {
+        "times": {
+          "stock": 4467.1484135,
+          "repeat": 4481.142943,
+          "copies": 3827.0699655,
+          "current": 1186.414471
+        },
+        "cpu": {
+          "stock": 4424.6825885,
+          "repeat": 4438.191935,
+          "copies": 3826.641758,
+          "current": 1186.333735
+        },
+        "rounds": 16,
+        "control": [
+          0.9984201219402837,
+          0.991233646675896,
+          1.0165492968902312
+        ],
+        "stable": true,
+        "paired": [
+          3.768557930066989,
+          3.740742656502036,
+          3.8370221160213207
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.733484151589529,
+          3.706769515915121,
+          3.8065195831202177
+        ],
+        "copy": [
+          1.17160252392311,
+          1.1626867705750634,
+          1.1933310737435097
+        ],
+        "after": [
+          3.2194615493340644,
+          3.2023258524092113,
+          3.232113113164837
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "catalog": {
+        "times": {
+          "stock": 4489.465413,
+          "repeat": 4503.4883625,
+          "copies": 3849.838823,
+          "current": 1208.8177565
+        },
+        "cpu": {
+          "stock": 4446.9976485,
+          "repeat": 4460.5278725,
+          "copies": 3849.409837,
+          "current": 1208.735764
+        },
+        "rounds": 16,
+        "control": [
+          0.996446044500293,
+          0.9912320037626408,
+          1.0164839400698484
+        ],
+        "stable": true,
+        "paired": [
+          3.716152370766449,
+          3.6897921341774835,
+          3.7830628448472954
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          3.681751370873731,
+          3.656447183962621,
+          3.753169528430698
+        ],
+        "copy": [
+          1.1705355350982547,
+          1.1615432688849268,
+          1.1920486451265746
+        ],
+        "after": [
+          3.1771964256445377,
+          3.16085088943249,
+          3.190691815210427
+        ],
+        "copy_decision": "Faster",
+        "after_decision": "Faster"
+      },
+      "close": {
+        "times": {
+          "stock": 1751.6168965,
+          "repeat": 1754.221433,
+          "copies": 799.9783255,
+          "current": 800.7535095
+        },
+        "cpu": {
+          "stock": 1739.865799,
+          "repeat": 1739.0997535,
+          "copies": 799.923974,
+          "current": 800.687222
+        },
+        "rounds": 16,
+        "control": [
+          1.002436358091015,
+          0.9893003205759602,
+          1.0112231208933082
+        ],
+        "stable": true,
+        "paired": [
+          2.1942986113337906,
+          2.1669294825503016,
+          2.2207517730242174
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          2.179390854671398,
+          2.157870590443686,
+          2.1981033122973805
+        ],
+        "native_repeat": [
+          0.9996605143663829,
+          0.9948447514880385,
+          1.0019141279854358
+        ]
+      },
+      "retained": {
+        "times": {
+          "stock": 1763.8785145,
+          "repeat": 1766.170199,
+          "copies": 812.104031,
+          "current": 812.7454465
+        },
+        "cpu": {
+          "stock": 1751.734285,
+          "repeat": 1751.1299985,
+          "copies": 812.0440705,
+          "current": 812.676466
+        },
+        "rounds": 16,
+        "control": [
+          1.0023969333140315,
+          0.989458546780941,
+          1.0110282128164967
+        ],
+        "stable": true,
+        "paired": [
+          2.176063515082083,
+          2.148913782659945,
+          2.202737131636608
+        ],
+        "decision": "Faster",
+        "cpu_ratio": [
+          2.162085651298206,
+          2.1403607843163512,
+          2.180276693886711
+        ],
+        "native_repeat": [
+          0.9995958121727759,
+          0.9947965232348787,
+          1.0017872503383316
+        ]
+      }
+    }
+  }
+}
+</script>
+<script>
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button")
+let active="super"
+const arms={stock:"Astropy",repeat:"A. repeat",copies:"Copies",current:"Rastropy"}
+const titles={catalog:"FITS → Table",table:"Table(rows)",retained:"FITS → retained columns",close:"hdus.close()"}
+const hints={
+ catalog:"Read the file, copy every column and decode text",
+ table:"Constructor only · includes string conversion",
+ retained:"Open the file, keep the raw fields and close",
+ close:"Close only · detach the fields from the file"
+}
+const info={
+ catalog:"Use the original FITS catalog as path. Each import opens the file afresh. Removing the second scope gives the Copies measurement.",
+ table:"Time only Table(rows). Load fresh records for each run because Astropy can cache the decoded strings on the input.",
+ retained:"Read the data and retain the column definitions. The raw arrays must stay usable after the file closes. Both Rastropy runs use the same scope.",
+ close:"Time only hdus.close() with the column definitions still in use. This path copies the arrays so they can outlive their file."
+}
+function example(k,g){
+ const pre="import rastropy as rt\nfrom astropy.io import fits\n"
+ if(k==="catalog"||k==="table")return pre+"from astropy.table import Table\n\n"+
+  "def load(path):\n    rows = fits.getdata(path, 1, memmap=True)\n    return Table(rows)\n\n"+
+  "original = load(path)\nwith rt.accelerate_table_records(), rt.accelerate_fits_text():\n    fast = load(path)"
+ return pre+"\ndef keep(path):\n    hdus = fits.open(path, memmap=True)\n"+
+  "    try:\n        hdu = hdus[1]\n        hdu.data  # Load the mapped record\n        columns = hdu.columns\n"+
+  "    finally:\n        hdus.close()\n    return columns\n\n"+
+  "original = keep(path)\nwith rt.accelerate_fits_close():\n    fast = keep(path)"
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(6)+", "+values[2].toFixed(6)+"]"
+}
+function display(ms,max){
+ if(max>=1000)return (ms/1000).toFixed(3)+" s"
+ if(max<1)return (ms*1000).toFixed(1)+" µs"
+ return ms.toFixed(ms<10?3:ms<100?2:1)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ const g=groups[active]
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ const main=$("section")
+ const count=n=>n.toLocaleString("en-US")
+ $("#about").textContent=g.title+" · "+count(g.size)+" rows · "+g.fields+" fields ("+g.strings+" text) · "+
+   count(g.stride)+" bytes per row · "+g.clocks.catalog.rounds+" paired rounds · 1 CPU"
+ main.replaceChildren()
+ for(const key of Object.keys(titles)){
+  const m=g.clocks[key]
+  const article=add(main,"article")
+  const h=add(article,"div","heading")
+  add(h,"h2","",titles[key])
+  add(h,"span","detail",hints[key])
+  const show=$("#copies").checked && m.copy
+  const repeat=$("#repeat").checked
+  const choices=["stock",...(repeat?["repeat"]:[]),...(show?["copies"]:[]),"current",...(repeat&&m.native_repeat?["copies"]:[])]
+  const max=Math.max(...choices.map(a=>m.times[a]))
+  for(const a of choices){
+    const bar=add(article,"div","bar "+a)
+    const nativeCheck=a==="copies" && !!m.native_repeat
+    add(bar,"span","",nativeCheck?"R. repeat":arms[a])
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const pct=100*m.times[a]/max
+    const fill=add(track,"div",pct<1?"fill dot":"fill")
+    fill.style.width=pct+"%"
+    add(bar,"span","",display(m.times[a],max))
+    const original=a==="stock"||a==="repeat"||nativeCheck
+    const value=original?(a==="stock"?"Base":"Check"):m.stable?label((a==="copies"?m.copy:m.paired)[0]):"—"
+    const metric=add(bar,"strong",original||!m.stable?"muted":"",value)
+    if(!original)metric.setAttribute("aria-label",m.stable?
+     ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+(a==="copies"?m.copy_decision:m.decision):"Unstable baseline")
+  }
+  let message=""
+  if(!m.stable)message="The repeats differ too much to give a speedup."
+  else if(m.decision==="Inconclusive")message="No clear gain over the original."
+  else if(m.decision==="Slower")message="The accelerated call took longer."
+  else if(key==="catalog"||key==="retained"){
+   const delta=m.times.stock-m.times.current
+   if(delta>0)message="The median import time drops by "+display(delta,delta)+"."
+  }
+  if(show&&m.stable){
+   if(m.after_decision==="Faster")message+=" Rastropy runs "+m.after[0].toFixed(2)+"× as fast as copying alone."
+   if(m.after_decision==="Slower")message+=" Adding text decoding in Rust takes longer."
+   if(m.after_decision==="Inconclusive")message+=" No clear gain from the Rust text decoder."
+  }
+  if(message)add(article,"p","summary",message.trim())
+  const details=add(article,"details")
+  add(details,"summary","","Compare code and 95% intervals")
+  add(details,"p","",info[key])
+  add(details,"pre","",example(key,g))
+  add(details,"p","","Astropy / repeat "+interval(m.control))
+  if(m.native_repeat)add(details,"p","","Native repeat / Rastropy "+interval(m.native_repeat))
+  if(m.stable){
+   add(details,"p","","Astropy / Rastropy "+interval(m.paired)+" · "+m.decision)
+   if(m.copy){
+     add(details,"p","","Astropy / Copies "+interval(m.copy)+" · "+m.copy_decision)
+     add(details,"p","","Copies / Rastropy "+interval(m.after)+" · "+m.after_decision)
+   }
+  }
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const id of ["saved","repeat","copies"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="601" viewBox="0 0 360 601" font-family="Arial, sans-serif" role="img">
+<title>SDSS · Table(rows) · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">SDSS · Table(rows)</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR12 prefix</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">16,384 rows · 23 fields</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.44×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">70.9% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">5.716 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Copies</text>
+<rect x="86" y="81" width="136.097" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">5.256 ms</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="42.471" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">1.640 ms</text>
+</g>
+<g transform="translate(0 182)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR12 superset</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">546,856 rows · 23 fields</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.91×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">74.5% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">259.160 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Copies</text>
+<rect x="86" y="81" width="112.613" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">197.194 ms</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="37.693" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">66.003 ms</text>
+</g>
+<g transform="translate(0 319)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR16 main</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">750,414 rows · 183 fields</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.34×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">70.1% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">3.265 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Copies</text>
+<rect x="86" y="81" width="126.826" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">2.798 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="44.378" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.979 s</text>
+</g>
+<g transform="translate(0 456)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">DR16 superset</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">1,440,615 rows · 97 fields</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">3.77×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">73.5% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">4.467 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Copies</text>
+<rect x="86" y="81" width="126.794" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">3.827 s</text>
+<text x="13" y="118" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="86" y="106" width="39.307" height="13" class="scoped"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">1.186 s</text>
+</g>
+</svg>

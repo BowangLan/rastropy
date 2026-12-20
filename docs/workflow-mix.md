@@ -22,7 +22,7 @@ with pipeline estimates. Both use the original Astropy LambdaCDM
 methods. The different rates of repeated values give useful context
 for the timings. Neither sample enters the ten-project count.
 
-The [wide catalog protocol](benchmarks/development367/METHOD.md) uses
+The [wide catalog comparison](benchmarks/development367/README.md) uses
 `Table(fits.getdata(...))`, a pattern in the public
 [SDSS pipeline](https://github.com/sdss/idlspec2d/blob/2062a6d26692db7d4bf518f34a616eba2106c53a/python/boss_drp/post/spSpec_reformat.py#L109-L140)
 and [DESI loader](https://github.com/desihub/desitarget/blob/4bb0bc650348287fa9c5e40cdb7d0a4c447c8d4f/db/scripts/load_tractor_db#L343).

@@ -165,10 +165,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 381 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 397 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 281 examples,
+Expand a row for its timing interval and source report. In 297 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -369,6 +369,40 @@ lists elapsed times and intervals for the overview charts.
 
 <details>
 <summary><strong>FITS input and output</strong> · reads, writes, metadata and Fermi event flags</summary>
+
+### How fast is importing every FITS column?
+
+A **1,440,615-row** SDSS catalog took **4.489 s with Astropy** and
+**1.209 s with Rastropy** to become an independent Table. The **3.72×**
+speedup includes opening the file, copying 97 fields and decoding
+the seven text fields.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development367/overview-mobile.svg">
+  <img src="docs/benchmarks/development367/overview.svg" alt="SDSS DR16 superset. File to Table 3.72× and Table(rows) 3.77×. File to retained FITS columns 2.18× and hdus.close() 2.19×.">
+</picture>
+
+```python
+from astropy.io import fits
+from astropy.table import Table
+import rastropy as rt
+
+# Astropy
+original = Table(fits.getdata(path, 1, memmap=True))
+
+# Rastropy
+with rt.accelerate_table_records(), rt.accelerate_fits_text():
+    fast = Table(fits.getdata(path, 1, memmap=True))
+```
+
+The first two rows compare this import and its constructor. The last two
+measure a separate task that keeps low-level FITS columns after closing
+the file. Compare each pair of bars within its own row.
+
+[Four catalogs and both code paths](docs/benchmarks/development367/README.md) ·
+[Copying alone vs. decoding](docs/benchmarks/development367/catalog.svg) ·
+[Intervals and three withheld ratios](docs/benchmarks/development367/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development367/compare.html)
 
 ### How much do FITS reads and writes cost?
 

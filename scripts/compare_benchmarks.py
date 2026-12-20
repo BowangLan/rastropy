@@ -39,6 +39,7 @@ from docs.benchmarks.development364 import charts as ft2_charts
 from docs.benchmarks.development364.analysis import for_chart as ft2_pair
 from docs.benchmarks.development365 import charts as motion_charts
 from docs.benchmarks.development366 import charts as cosmology_charts
+from docs.benchmarks.development367 import charts as record_charts
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -281,7 +282,9 @@ def item(name, detail, m, extra, study, *, method=False):
     else:
         gain = "<strong>—</strong>"
         remark = remark or "Noisy repeat"
-        estimate = "Speedup withheld because the two original runs disagreed"
+        estimate = m.get(
+            "unstable_reason", "Speedup withheld because the two original runs disagreed"
+        )
     report_path = m.get("report_file", "RESULTS.md" if study == 334 else "REPORT.md")
     report_url = f"{REPORTS}/development{study}/{report_path}"
     return f"""<details>
@@ -303,6 +306,81 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def record_rows(groups, method):
+    table = (
+        "import rastropy\nfrom astropy.io import fits\nfrom astropy.table import Table\n\n"
+        "def load(path):\n"
+        "    rows = fits.getdata(path, 1, memmap=True)\n"
+        "    return Table(rows)"
+    )
+    low = (
+        "import rastropy\nfrom astropy.io import fits\n\n"
+        "def keep(path):\n"
+        "    hdus = fits.open(path, memmap=True)\n"
+        "    try:\n"
+        "        hdu = hdus[1]\n"
+        "        hdu.data  # Load the mapped record\n"
+        "        columns = hdu.columns\n"
+        "    finally:\n"
+        "        hdus.close()\n"
+        "    return columns"
+    )
+    examples = {
+        "catalog": (
+            "SDSS · file to Table",
+            "load(path)",
+            table,
+            "Read, copy and decode all fields including scope setup.",
+        ),
+        "table": (
+            "Table(rows)",
+            "Table(next(records))",
+            table.split("def load")[0]
+            + "records = iter([fits.getdata(path, 1, memmap=True) for _ in range(2)])",
+            "Time only the constructor with fresh input records, including text conversion.",
+        ),
+        "retained": (
+            "SDSS · file to FITS columns",
+            "keep(path)",
+            low,
+            "Open, load the record, retain the raw column definitions and close.",
+        ),
+        "close": (
+            "hdus.close()",
+            "next(files).close()",
+            low.split("def keep")[0] + "pair = [fits.open(path, memmap=True) for _ in range(2)]\n"
+            "for hdus in pair:\n    hdus[1].data\n"
+            "columns = [hdus[1].columns for hdus in pair]\n"
+            "files = iter(pair)",
+            "Time only close with column definitions retained. Each call returns None. "
+            "Inspect the data on columns after both calls.",
+        ),
+    }
+    for key in ("table", "close") if method else ("catalog", "retained"):
+        name, call, setup, about = examples[key]
+        for group in groups.values():
+            row = group["clocks"][key]
+            m = record_charts.for_chart(row)
+            m["call"] = call
+            details = f"SDSS {group['title']} · {group['size']:,} rows · {group['fields']} fields"
+            _, lo, hi = row["control"]
+            extra = (
+                f"<p>{about} Each record holds {group['stride']:,} bytes with "
+                f"{group['strings']} text fields.</p><p>{row['rounds']} paired rounds. "
+                f"Astropy repeat interval [{lo:.6f}, {hi:.6f}]. "
+            )
+            if "copy" in row:
+                m.update(scope="accelerate_table_records", second_scope="accelerate_fits_text")
+                extra += f"Copy scope alone {row['times']['copies']:,.3f} ms."
+            else:
+                m.update(scope="accelerate_fits_close")
+                _, left, right = row["native_repeat"]
+                extra += f"Rust repeat interval [{left:.6f}, {right:.6f}]."
+                m["unstable_reason"] = "Speedup withheld because a repeat check failed"
+            extra += f"</p><pre>{escape(setup)}</pre>"
+            yield item(name, details, m, extra, 367, method=True)
 
 
 def distance_rows(groups, method):
@@ -1538,6 +1616,7 @@ def render():
     ft2_groups = ft2_charts.data()
     motion_groups = motion_charts.data()
     cosmology_groups = cosmology_charts.data()
+    record_groups = record_charts.data()
     panels = [
         panel(
             "methods",
@@ -1550,6 +1629,7 @@ def render():
                 *ft2_rows(ft2_groups, True),
                 *motion_rows(motion_groups, True),
                 *distance_rows(cosmology_groups, True),
+                *record_rows(record_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1571,6 +1651,7 @@ def render():
                 *ft2_rows(ft2_groups, False),
                 *motion_rows(motion_groups, False),
                 *distance_rows(cosmology_groups, False),
+                *record_rows(record_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

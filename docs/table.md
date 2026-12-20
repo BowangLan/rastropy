@@ -36,6 +36,11 @@ With `from rastropy.table import Table, QTable` the local subclasses
 try the record path automatically and enable text conversion when
 resolving fields of an eligible FITS record.
 
+The [SDSS import charts](benchmarks/development367/README.md) compare
+copying alone with copying and text conversion. On 1,440,615 rows the
+full import took 4.489 s with Astropy, 3.850 s with Rust copies and
+1.209 s with both scopes. Each measurement starts from a new file open.
+
 The fast path targets unmasked, copying constructors with no dtype
 conversion, 16,384 to 16,777,216 rows, 8 to 4,096 fields and 1 MiB to
 3 GiB of records. Budget for the input, all copies and any decoded text.

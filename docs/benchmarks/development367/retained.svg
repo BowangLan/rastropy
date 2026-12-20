@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="365" viewBox="0 0 900 365" font-family="Arial, sans-serif" role="img">
+<title>SDSS · file to columns · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<text x="22" y="30" class="" font-size="19" font-weight="bold" text-anchor="start">SDSS · file to columns</text>
+<text x="324" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="start">Median time · shorter is faster</text>
+<text x="878" y="30" class="sub" font-size="16" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">DR12 prefix</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">16,384 rows · 23 fields</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">1.13×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">11.4% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">5.496 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="194.452" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">4.858 ms</text>
+</g>
+<g transform="translate(0 123)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">DR12 superset</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">546,856 rows · 23 fields</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">2.34×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">57.3% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">112.743 ms</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="93.887" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">48.114 ms</text>
+</g>
+<g transform="translate(0 201)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">DR16 main</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">750,414 rows · 183 fields</text>
+<text x="878" y="38" class="sub" font-size="23" font-weight="bold" text-anchor="end">—</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">Noisy repeat</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">1.562 s</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="100.043" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">0.710 s</text>
+</g>
+<g transform="translate(0 279)">
+<path d="M22 0H878" class="rule"/>
+<text x="22" y="34" class="" font-size="19" font-weight="bold" text-anchor="start">DR16 superset</text>
+<text x="22" y="57" class="sub" font-size="16" font-weight="normal" text-anchor="start">1,440,615 rows · 97 fields</text>
+<text x="878" y="38" class="" font-size="23" font-weight="bold" text-anchor="end">2.18×</text>
+<text x="878" y="64" class="sub" font-size="15" font-weight="normal" text-anchor="end">54.0% saved</text>
+<text x="324" y="32" class="stock" font-size="17" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="416" y="20" width="220.000" height="13" class="stock"/>
+<text x="763" y="32" class="" font-size="17" font-weight="normal" text-anchor="end">1.764 s</text>
+<text x="324" y="57" class="scoped" font-size="17" font-weight="normal" text-anchor="start">Rastropy</text>
+<rect x="416" y="45" width="101.370" height="13" class="scoped"/>
+<text x="763" y="57" class="" font-size="17" font-weight="normal" text-anchor="end">0.813 s</text>
+</g>
+</svg>

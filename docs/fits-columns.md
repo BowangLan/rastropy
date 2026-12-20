@@ -110,6 +110,11 @@ payloads can dominate even when every eligible definition uses Rust.
 
 ## Keeping columns after a FITS file closes
 
+On the [SDSS DR16 superset](benchmarks/development367/README.md#i-keep-fits-column-definitions-after-closing-the-file),
+opening the 2.48 GB file and retaining all 97 fields after close took
+1.764 s with Astropy and 0.813 s with the scope. The paired speedup
+was 2.18×. This operation preserves the raw FITS string representation.
+
 A script can read a binary table, keep a reference to its column definitions
 and use a column after leaving the file context. When Astropy releases
 the memory-mapped record, it can have to copy every surviving field.

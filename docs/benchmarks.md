@@ -72,8 +72,8 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
-| `Table(records)`, `QTable(records)` | [`accelerate_table_records()`](table.md#copying-columns-from-structured-arrays) | Read several fields from each block of rows and give each column independent storage |
-| `hdus.close()` | [`accelerate_fits_close()`](fits-columns.md#keeping-columns-after-a-fits-file-closes) | Copy fixed fields into independent arrays when the record is released |
+| `Table(records)`, `QTable(records)` | [`accelerate_table_records()`](table.md#copying-columns-from-structured-arrays) | Read several fields from each block of rows and give each column independent storage. [Copying and text conversion](benchmarks/development367/README.md) |
+| `hdus.close()` | [`accelerate_fits_close()`](fits-columns.md#keeping-columns-after-a-fits-file-closes) | Copy fixed fields into independent arrays when the record is released. [Four SDSS catalogs](benchmarks/development367/retained.svg) |
 | `EarthLocation.from_geodetic(lon, lat, height)` | [`accelerate_geodetic()`](benchmarks/development363/README.md) | Convert east longitude, geodetic latitude and height to Earth-fixed Cartesian coordinates |
 | `m.lookback_time(z)`, `m.comoving_distance(z)`, `m.absorption_distance(z)` | [`accelerate_curved_distances()`](cosmology.md#curved-lambdacdm-distances) | Integrate the LambdaCDM model in batches and reuse identical redshifts within a call. [Five SDSS comparisons](benchmarks/development366/README.md) |
 | `stars.apply_space_motion(new_obstime=t)` | [`accelerate_space_motion()`](benchmarks/development365/README.md) | Project unit-spherical positions and proper motions. Astropy still propagates with ERFA. |
