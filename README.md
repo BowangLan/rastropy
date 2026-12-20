@@ -88,6 +88,7 @@ block. The links explain which inputs can use Rust.
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `EarthLocation.from_geodetic(lon, lat, h)` | [`accelerate_geodetic()`](docs/coordinates.md#earth-fixed-positions) | [Convert geographic coordinates and heights to Earth-fixed x, y, z](rust/src/geodetic.rs) |
+| `stars.apply_space_motion(new_obstime=t)` | [`accelerate_space_motion()`](docs/coordinates.md#stellar-proper-motion) | [Convert positions and proper motions for ERFA](rust/src/space_motion.rs) |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
 | `hstack([photometry, redshifts])` | [`accelerate_hstack()`](docs/benchmarks/development362/README.md) | [Resolve duplicate names and copy row-matched columns](rust/src/hstack.rs) |
@@ -313,8 +314,8 @@ usage frequencies are unknown. The 100× goal for 90% of workflows remains unpro
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
 Of the 103 entries in the [API inventory](docs/api-inventory.md), 47 have
-a guarded native path, 47 can use native work for part of the operation,
-and 9 delegate entirely to Astropy. These counts describe available paths.
+a guarded native path, 48 can use native work for part of the operation,
+and 8 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 
 ## Benchmark gallery

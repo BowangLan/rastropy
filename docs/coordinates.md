@@ -318,3 +318,56 @@ strings, named sites, units outside the supported set and invalid latitude.
 A site registry can still use the accelerated conversions while it loads.
 For a complete example, [run either script with and without the
 scope](scripts.md#observatory-and-spacecraft-positions).
+
+## Stellar proper motion
+
+How far does a star move between two observations? Start with an ICRS
+catalog at its stated reference epoch. In Gaia DR3, `pmra` already
+includes cos(dec). Pass it as `pm_ra_cosdec` without scaling it again.
+See the [Gaia column definitions](https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html)
+and [Astropy's propagation guide](https://docs.astropy.org/en/stable/coordinates/apply_space_motion.html).
+
+```python
+import numpy as np
+import astropy.units as u
+from astropy.coordinates import SkyCoord
+from astropy.time import Time
+import rastropy as rt
+
+# Example arrays in degrees and milliarcseconds per year.
+ra = np.linspace(10.0, 11.0, 8192)
+dec = np.linspace(-32.0, -31.0, 8192)
+pmra, pmdec = np.full(8192, -8.5), np.full(8192, 3.0)
+start = Time(2016.0, format="jyear", scale="tcb")
+end = Time(2025.0, format="jyear", scale="tcb")
+
+def catalog():
+    return SkyCoord(ra * u.deg, dec * u.deg, frame="icrs", obstime=start,
+                    pm_ra_cosdec=pmra * u.mas / u.yr, pm_dec=pmdec * u.mas / u.yr)
+
+original = catalog().apply_space_motion(new_obstime=end)
+stars = catalog()  # A fresh frame avoids reusing the first conversion.
+with rt.capture_dispatch() as calls, rt.accelerate_space_motion():
+    advanced = stars.apply_space_motion(new_obstime=end)
+print(calls)
+for a, b in [(original.ra, advanced.ra), (original.dec, advanced.dec)]:
+    assert a.unit == b.unit and a.value.tobytes() == b.value.tobytes()
+```
+
+Astropy can report an ERFA distance override when no distance was
+provided. The scope keeps that warning. Use measured distances and
+radial velocities when your science requires them. Keep the same calls
+in an existing script with `python -m rastropy --scope space-motion --audit script.py`.
+
+The [Rust code](../rust/src/space_motion.rs) computes positions and
+the tangent components used by `SkyCoord.apply_space_motion`. Astropy
+keeps the frame cache, time scales and propagation through ERFA. A hit
+appears as `coordinates.UnitSphericalRepresentation.represent_as`.
+A second call on the same object can reuse Astropy's cached conversion.
+
+Use this scope for synchronous work on the main thread. It temporarily
+changes a class method. The [supported domain and tests](benchmarks/development365/PROOF.md)
+cover ordinary one-dimensional arrays of 1,024 to 16,777,216 directions,
+with proper motions in mas/yr for the rate conversion. The qualified
+build uses CPython 3.12 on Linux x86-64. Smaller arrays, full
+distance-bearing representations and other cases can stay in Astropy.

@@ -38,7 +38,10 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 47 G rows, 47 P rows and 9 R rows in this deliberately selected list.
+There are 47 G rows, 48 P rows and 8 R rows in this deliberately selected list.
+[`SkyCoord.apply_space_motion`](coordinates.md#stellar-proper-motion) in row 21
+can use Rust for representation changes in an explicit scope. Its epoch
+propagation remains with Astropy and ERFA.
 [`EarthLocation.from_geodetic`](coordinates.md#earth-fixed-positions) in row 20
 can use Rust for numeric positions on three ellipsoids in an explicit scope.
 [`hstack`](benchmarks/development362/PROOF.md) moves row 47 to guarded
@@ -152,7 +155,7 @@ writes the canonical Astropy tag and restores a reference object.
 | 18 | `coordinates.search_around_sky` | G | [Sparse angular search](sky-search.md) on same-frame ICRS and Galactic catalogs with scalar or per-source radii. Also supports physical-distance searches. |
 | 19 | `coordinates.concatenate` | G | [Homogeneous ICRS and Galactic directions](coordinate-batches.md). The original helper retains warning and representation behavior. |
 | 20 | `EarthLocation.from_geodetic` | G | [Geographic positions to Cartesian coordinates](benchmarks/development363/PROOF.md) in WGS84, WGS72 and GRS80 for scalars and 1D tracks. |
-| 21 | `SkyCoord.apply_space_motion` | R | Reference motion/time behavior; native rotations explicitly exclude motion data. |
+| 21 | `SkyCoord.apply_space_motion` | P | [Rust projects unit-spherical positions and rates](benchmarks/development365/PROOF.md) under `accelerate_space_motion()`. Epochs, propagation and frames use Astropy and ERFA. |
 | 22 | `SkyCoord.spherical_offsets_to` | G | [Fixed or paired offsets](coordinates.md#angular-offsets) in warmed ICRS or Galactic frames, up to 2²⁶ directions. |
 
 ## Time — 12 entries

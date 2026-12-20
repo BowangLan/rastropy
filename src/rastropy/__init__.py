@@ -20,6 +20,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_angle_lists",
     "accelerate_angle_parsing",
     "accelerate_geodetic",
+    "accelerate_space_motion",
     "accelerate_bayesian_blocks",
     "accelerate_binning_pipeline",
     "accelerate_blocks",
@@ -268,6 +269,18 @@ def accelerate_angle_lists():
     SkyCoord and QTable. Other inputs retain the Astropy constructors.
     """
     from .coordinates._angle_lists import scope
+
+    return scope()
+
+
+def accelerate_space_motion():
+    """Batch position and proper-motion representation changes for large catalogs.
+
+    Apply the scope around SkyCoord.apply_space_motion on ordinary
+    unit-spherical directions. Astropy and ERFA keep the frame, epoch,
+    actual propagation, warnings and output coordinate construction.
+    """
+    from .coordinates._space_motion import scope
 
     return scope()
 

@@ -284,7 +284,7 @@ fn rectangular(lon: f64, lat: f64, radius: f64) -> [f64; 3] {
 }
 
 #[inline]
-fn polar(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
+pub(crate) fn polar(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     let planar = x * x + y * y;
     let lon = if planar == 0.0 { 0.0 } else { y.atan2(x) };
     let lat = if z == 0.0 {

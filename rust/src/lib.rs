@@ -95,6 +95,7 @@ mod sigma_axis;
 mod sigma_state;
 mod sky_batch;
 mod sky_search;
+mod space_motion;
 mod spatial_median;
 mod spectral;
 mod stack;
@@ -706,6 +707,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(stack::stack_bytes, module)?)?;
     module.add_function(wrap_pyfunction!(stack::stack_array, module)?)?;
     module.add_function(wrap_pyfunction!(geodetic::geodetic_xyz, module)?)?;
+    module.add_function(wrap_pyfunction!(space_motion::motion_components, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_names, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_fields, module)?)?;
     module.add_function(wrap_pyfunction!(lomb_scargle::lomb_grid, module)?)?;
