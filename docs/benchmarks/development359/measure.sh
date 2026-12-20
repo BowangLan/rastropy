@@ -28,7 +28,10 @@ cmp "$out/previous/src/rastropy/stats/jackknife.py" src/rastropy/stats/jackknife
 UV_PROJECT_ENVIRONMENT="$out/tools" uv sync --locked --no-install-project --python 3.12.16
 py="$out/tools/bin/python"
 rustc --version --verbose
-PYO3_PYTHON="$py" cargo test --locked --lib jackknife
+# The Rust test executable links libpython from the uv interpreter.
+python_lib=$("$py" -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')
+LD_LIBRARY_PATH="$python_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+    PYO3_PYTHON="$py" cargo test --locked --lib jackknife
 for arm in prior current; do
     base="$root"
     if [[ "$arm" = prior ]]; then base="$out/previous"; fi
