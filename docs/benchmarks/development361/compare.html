@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZTF DR24 · Astropy vs. Rastropy</title>
+<style>
+:root{color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#152637,#edf4fa));
+  --muted:var(--muted-foreground,light-dark(#506178,#becadb));
+  --stock:light-dark(#3f6294,#a1c5f9);--current:light-dark(#b91c46,#ff88a4);
+  --array:light-dark(#007267,#7edccd);--line:light-dark(#d7dfeb,#425166);
+  --surface:light-dark(#edf2f8,#233145);--active:light-dark(#dbe6f5,#33465d);
+  --track:light-dark(#e7edf6,#2a394d)
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--fg);font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:880px;padding:14px 16px}
+header,nav,.toolbar,.row-title,.toggles,.summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:680;letter-spacing:-.55px}
+h2{font-size:16px;font-weight:640;letter-spacing:-.18px}
+header span{display:block;letter-spacing:.08em;font-size:10px;font-weight:700;color:var(--muted)}
+nav{padding:3px;gap:1px;background:var(--surface);border-radius:8px}
+button{background:none;border:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 11px;border-radius:6px;font-weight:600}
+button:hover{color:var(--fg)}
+button[aria-pressed=true]{background:var(--active);color:var(--fg)}
+#about{font-size:13px;margin:9px 0;color:var(--muted)}
+.toolbar{font-size:12px;color:var(--muted);padding:0 0 9px}
+.toggles{gap:6px 12px}label{display:flex;align-items:center;gap:4px;font-weight:560;color:var(--fg)}
+input{margin:0;accent-color:var(--array)}
+button,input,label,summary{cursor:pointer}
+#hint{color:var(--array);font-size:12px;padding:0 0 8px}
+article,footer{border-top:1px solid var(--line);padding:10px 0}
+.row-title{margin-bottom:5px;align-items:baseline;gap:4px 12px}
+h2 small{margin-left:7px;font-weight:470;letter-spacing:0}
+.summary{justify-content:flex-end;gap:6px}
+strong{letter-spacing:-.4px;font-weight:680;font-size:19px;line-height:1}
+small,footer,summary,details p{font-size:12px;color:var(--muted)}
+.stock{color:var(--stock)}.current{color:var(--current)}.array{color:var(--array)}.control{color:var(--muted)}
+.bar{margin-top:3px;display:grid;align-items:center;gap:10px;grid-template-columns:100px minmax(0,1fr) 102px;font-size:13px;font-weight:590;white-space:nowrap}
+.bar span:last-child{text-align:right}
+.track{height:11px;background:var(--track);border-radius:3px}
+.fill{position:relative;height:100%;border-radius:3px;background:currentColor}
+.mark:after{content:"";position:absolute;right:-3px;top:2px;width:7px;height:7px;background:currentColor;border-radius:50%}
+details{margin-top:6px}summary{width:fit-content;font-weight:560;overflow-wrap:anywhere}
+details p{margin:6px 0}
+pre{font:12px/1.5 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);padding:9px 12px;border-radius:7px;margin:6px 0}
+a{color:var(--stock)}
+@media(max-width:580px){
+  main{padding:10px}header div,nav{width:100%}nav button{flex:1;padding:5px 2px;font-size:12px;white-space:nowrap}
+  h1{font-size:17px}h2{font-size:14px}h2 small,.summary small{display:block;margin:0}
+  strong{font-size:17px}.row-title{align-items:flex-start;flex-wrap:nowrap}
+  .summary{display:block;text-align:right}
+  small{font-size:11px}
+  .bar{grid-template-columns:80px minmax(0,1fr) 81px;font-size:12px;gap:6px}
+  .toolbar{font-size:11px}#about{font-size:12px}.toggles{width:100%;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>ZTF DR24 · SKY POSITIONS</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose an operation">
+<button data-key="positions" aria-pressed="true">SkyCoord</button>
+<button data-key="catalog" aria-pressed="false">Cone search</button>
+<button data-key="table" aria-pressed="false">QTable</button>
+</nav></header>
+<p id="about"></p>
+<div class="toolbar">
+<span>Median time · shorter is faster</span>
+<div class="toggles">
+<label><input type="checkbox" id="arrays">Astropy with arrays</label>
+<label><input type="checkbox" id="repeat">Stock repeat</label>
+</div></div>
+<p id="hint" hidden></p>
+<section aria-live="polite" aria-label="Paired measurements"></section>
+<footer>
+Each row has its own scale. Blue and red run the same list-based call.
+Speedups are medians of paired ratios. A dot marks the end of a very short bar.
+Open a row for code and 95% intervals.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development361/REPORT.md" rel="noopener" target="_blank">Measurements</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/examples/ztf_angle_lists.py" rel="noopener" target="_blank">Run the example</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "positions": [
+    {
+      "times": {
+        "stock": 365.246881,
+        "control": 359.4269765,
+        "array": 0.3949205,
+        "current": 5.588117
+      },
+      "stock": [
+        65.28796360894913,
+        65.04371781348223,
+        65.61728387327837
+      ],
+      "alternative": [
+        921.6173097850976,
+        890.7158923053001,
+        938.4351701385032
+      ],
+      "control": [
+        1.0179752782440854,
+        1.0137106069209596,
+        1.0201376550071048
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "positions",
+      "task": "medium",
+      "rows": 16384,
+      "name": "SkyCoord from lists",
+      "detail": "16,384 positions",
+      "call": "SkyCoord(ra, dec, unit=\"deg\", frame=\"icrs\")",
+      "info": "Rust collects two Python lists. Astropy constructs the ICRS frame.",
+      "source": 16384,
+      "selected": 12799,
+      "rounds": 24
+    },
+    {
+      "times": {
+        "stock": 3190.7537,
+        "control": 3216.84565,
+        "array": 2.4628355,
+        "current": 41.3390515
+      },
+      "stock": [
+        77.12883241868343,
+        77.027955477944,
+        77.33954987851405
+      ],
+      "alternative": [
+        1294.6428073447041,
+        1273.4016928553365,
+        1328.4426743372221
+      ],
+      "control": [
+        0.9892642143178241,
+        0.9857526382669547,
+        0.9940844865994649
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "positions",
+      "task": "large",
+      "rows": 131072,
+      "name": "SkyCoord from lists",
+      "detail": "131,072 positions",
+      "call": "SkyCoord(ra, dec, unit=\"deg\", frame=\"icrs\")",
+      "info": "Rust collects two Python lists. Astropy constructs the ICRS frame.",
+      "source": 131072,
+      "selected": 41131,
+      "rounds": 20
+    },
+    {
+      "times": {
+        "stock": 32280.5652025,
+        "control": 32237.6018545,
+        "array": 4.784886,
+        "current": 487.437998
+      },
+      "stock": [
+        66.49079637187063,
+        65.93401926550854,
+        66.89069407161782
+      ],
+      "alternative": [
+        6812.901467281678,
+        6510.5919519390845,
+        7132.365445172398
+      ],
+      "control": [
+        1.001843606508025,
+        0.9955448651798507,
+        1.0105566952672467
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "positions",
+      "task": "super",
+      "rows": 899259,
+      "name": "SkyCoord from lists",
+      "detail": "899,259 positions",
+      "call": "SkyCoord(ra, dec, unit=\"deg\", frame=\"icrs\")",
+      "info": "Rust collects two Python lists. Astropy constructs the ICRS frame.",
+      "source": 899259,
+      "selected": 420574,
+      "rounds": 16
+    }
+  ],
+  "catalog": [
+    {
+      "times": {
+        "stock": 380.300856,
+        "control": 374.3007265,
+        "array": 9.345466,
+        "current": 20.723939
+      },
+      "stock": [
+        18.359481876888466,
+        18.24889148268712,
+        18.46721861165743
+      ],
+      "alternative": [
+        40.6278219868031,
+        40.334505692699345,
+        40.87606967979282
+      ],
+      "control": [
+        1.0175855605893274,
+        1.01428327677436,
+        1.0206391225649019
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "catalog",
+      "task": "medium",
+      "rows": 16384,
+      "name": "Parquet → search → FITS",
+      "detail": "16,384 objects",
+      "call": "cone_search(path, destination, rows)",
+      "info": "Includes the SkyCoord call, angular separation, filtering and FITS output.",
+      "source": 16384,
+      "selected": 12799,
+      "rounds": 24
+    },
+    {
+      "times": {
+        "stock": 3253.2557965,
+        "control": 3279.597949,
+        "array": 20.905618,
+        "current": 105.4455785
+      },
+      "stock": [
+        30.812547281411426,
+        30.771979579511477,
+        31.052453902392244
+      ],
+      "alternative": [
+        155.28681357306036,
+        153.7499166239764,
+        156.63586311944763
+      ],
+      "control": [
+        0.9892342688659003,
+        0.9860352285306293,
+        0.9936530064489302
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "catalog",
+      "task": "large",
+      "rows": 131072,
+      "name": "Parquet → search → FITS",
+      "detail": "131,072 objects",
+      "call": "cone_search(path, destination, rows)",
+      "info": "Includes the SkyCoord call, angular separation, filtering and FITS output.",
+      "source": 131072,
+      "selected": 41131,
+      "rounds": 20
+    },
+    {
+      "times": {
+        "stock": 32843.527104,
+        "control": 32796.0028005,
+        "array": 129.951976,
+        "current": 1063.629504
+      },
+      "stock": [
+        31.050210697113698,
+        30.630699901031235,
+        31.336214467711518
+      ],
+      "alternative": [
+        253.08638161633763,
+        251.88044014280499,
+        253.69016593547386
+      ],
+      "control": [
+        1.0021079516282674,
+        0.9962806637046501,
+        1.010426565314034
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "catalog",
+      "task": "super",
+      "rows": 899259,
+      "name": "Parquet → search → FITS",
+      "detail": "899,259 objects",
+      "call": "cone_search(path, destination, rows)",
+      "info": "Includes the SkyCoord call, angular separation, filtering and FITS output.",
+      "source": 899259,
+      "selected": 420574,
+      "rounds": 16
+    }
+  ],
+  "table": [
+    {
+      "times": {
+        "stock": 41.654575,
+        "control": 41.5399495,
+        "array": 0.184432,
+        "current": 1.47727
+      },
+      "stock": [
+        28.21294538671492,
+        27.802711435533528,
+        28.92351215321002
+      ],
+      "alternative": [
+        226.83718891365524,
+        220.29322827488534,
+        231.2983053428472
+      ],
+      "control": [
+        1.006007873684975,
+        1.0022840014549714,
+        1.0111594852248276
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "table",
+      "task": "medium",
+      "rows": 12799,
+      "name": "QTable from angles",
+      "detail": "12,799 matches",
+      "call": "QTable({\"objectid\": ids, \"radius\": measurements})",
+      "info": "One scalar Angle per match. This separate call excludes input preparation.",
+      "source": 16384,
+      "selected": 12799,
+      "rounds": 24
+    },
+    {
+      "times": {
+        "stock": 139.9189235,
+        "control": 139.5612895,
+        "array": 0.2128395,
+        "current": 4.048458
+      },
+      "stock": [
+        34.57787629516358,
+        34.060792552546594,
+        34.944856261773126
+      ],
+      "alternative": [
+        653.6035691127527,
+        637.9061783035148,
+        665.5242445970446
+      ],
+      "control": [
+        0.998208003609498,
+        0.9916673478395827,
+        1.0066558261318614
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "table",
+      "task": "large",
+      "rows": 41131,
+      "name": "QTable from angles",
+      "detail": "41,131 matches",
+      "call": "QTable({\"objectid\": ids, \"radius\": measurements})",
+      "info": "One scalar Angle per match. This separate call excludes input preparation.",
+      "source": 131072,
+      "selected": 41131,
+      "rounds": 20
+    },
+    {
+      "times": {
+        "stock": 2583.7576355,
+        "control": 2594.2041,
+        "array": 0.7740765,
+        "current": 52.44567
+      },
+      "stock": [
+        49.342004314361105,
+        48.78953093686489,
+        49.51972559201233
+      ],
+      "alternative": [
+        3335.152148159615,
+        3288.143797932008,
+        3456.892189384403
+      ],
+      "control": [
+        0.9954226574767334,
+        0.988176680342411,
+        0.9992038165746149
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "other_decision": "Faster",
+      "key": "table",
+      "task": "super",
+      "rows": 420574,
+      "name": "QTable from angles",
+      "detail": "420,574 matches",
+      "call": "QTable({\"objectid\": ids, \"radius\": measurements})",
+      "info": "One scalar Angle per match. This separate call excludes input preparation.",
+      "source": 899259,
+      "selected": 420574,
+      "rounds": 16
+    }
+  ]
+}
+</script>
+<script>
+const one = key => document.querySelector(key)
+const records = JSON.parse(one("#timings").textContent)
+const buttons = Array.from(document.querySelectorAll("button"))
+const intro = {
+  positions: "Build ICRS sky positions from two Python lists of numbers in degrees. Rust collects the numbers and Astropy builds the frame.",
+  catalog: "Read Parquet, build sky positions, find objects within 2° of the center and save a FITS table. This includes the SkyCoord call.",
+  table: "Build a separate table of object IDs and individual angular distances. This clock starts after the measurements have been made."
+}
+const labels = {stock:"Astropy",current:"Rastropy",array:"Arrays",control:"Repeat"}
+const groupName = {medium:"Medium",large:"Large",super:"Full partition"}
+const number = n => n.toLocaleString("en-US")
+const time = n => n>=1000 ? (n/1000).toFixed(3)+" s" : n.toFixed(3)+" ms"
+const bounds = ([ratio,low,high]) => low.toFixed(2)+"–"+high.toFixed(2)+"×"
+let active = "positions"
+function code(row, showArray) {
+  if(row.key==="catalog"){
+    const script="examples/ztf_angle_lists.py"
+    const tail=" --size "+row.task
+    const extra=showArray ? `\n# Input change with stock Astropy\nuv run python ${script} "$ZTF_CATALOG" array.fits${tail} --array` : ""
+    return `# Original Astropy\nuv run python ${script} "$ZTF_CATALOG" stock.fits${tail}\n# Rastropy\nuv run python -m rastropy --scope angle-lists ${script} "$ZTF_CATALOG" scoped.fits${tail}${extra}`
+  }
+  const arrayCode=row.key==="positions" ?
+    'sky = SkyCoord(ra_array, dec_array, unit="deg", frame="icrs")' :
+    'table = QTable({"objectid": ids, "radius": angle_array})'
+  const extra=showArray ? `\n\n# Keep the original arrays with stock Astropy\n${arrayCode}` : ""
+  return `# Original Astropy\noriginal = ${row.call}\n\n# Same inputs with Rastropy\nwith rastropy.accelerate_angle_lists():\n    fast = ${row.call}${extra}`
+}
+function display(){
+  const output = one("section")
+  const arrays = one("#arrays").checked
+  const repeat = one("#repeat").checked
+  one("#about").textContent = intro[active]
+  one("#hint").hidden = !arrays
+  one("#hint").textContent = "Green shows a code change using unmodified Astropy. The red speedup always compares the two list-based calls."
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(active===b.dataset.key)))
+  output.replaceChildren()
+  for(const row of records[active]){
+    const article=document.createElement("article")
+    const speed = row.stable ? row.stock[0].toFixed(2)+"×" : "Withheld"
+    const benefit = row.decision==="Faster" ? (100*(1-1/row.stock[0])).toFixed(1)+"% less time" :
+      ({Slower:"Slower",Unstable:"Noisy repeat",Inconclusive:"No clear gain"})[row.decision]
+    const sub = active==="catalog" ? number(row.selected)+" saved" : groupName[row.task]
+    article.innerHTML=`<div class="row-title"><h2>${row.detail}<small>${sub}</small></h2><div class="summary"><strong class="current">${speed}</strong><small>${benefit}</small></div></div>`
+    const arms=["stock","current"]
+    if(arrays) arms.push("array")
+    if(repeat) arms.push("control")
+    const longest=Math.max(...arms.map(k=>row.times[k]))
+    for(const k of arms){
+      const bar=document.createElement("div")
+      bar.className="bar "+k
+      const stamp=time(row.times[k])
+      const pct=100*row.times[k]/longest
+      bar.setAttribute("aria-label",labels[k]+" "+stamp)
+      bar.innerHTML=`<span>${labels[k]}</span><div class="track"><div class="fill${pct<1?" mark":""}" style="width:${pct}%"></div></div><span>${stamp}</span>`
+      article.append(bar)
+    }
+    const details=document.createElement("details")
+    const ci = row.stable ? "95% speedup interval "+bounds(row.stock) : "Speedup withheld because the stock repeat fell outside the acceptance interval"
+    const alt = arrays && row.stable ? " List time divided by array time was "+row.alternative[0].toFixed(2)+"× ("+bounds(row.alternative)+")." : ""
+    details.innerHTML=`<summary>Code and measurements · ${row.rounds} rounds</summary><p>${row.info} ${ci}. Stock repeat interval ${bounds(row.control)}.${alt}</p>`
+    const pre=document.createElement("pre")
+    pre.textContent=code(row,arrays)
+    details.append(pre)
+    article.append(details)
+    output.append(article)
+  }
+}
+buttons.forEach(b=>b.addEventListener("click",()=>{active=b.dataset.key;display()}))
+for(const id of ["#arrays","#repeat"]) one(id).addEventListener("change",display)
+display()
+</script>
+</body>
+</html>

@@ -29,6 +29,8 @@ from docs.benchmarks.development358 import analysis as sdss_scripts
 from docs.benchmarks.development359 import analysis as jackknife
 from docs.benchmarks.development360 import charts as pixel_charts
 from docs.benchmarks.development360.analysis import for_chart as pixel_pair
+from docs.benchmarks.development361 import charts as angle_charts
+from docs.benchmarks.development361.analysis import for_chart as angle_pair
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -293,6 +295,24 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def angle_rows(groups, method):
+    for key, records in groups.items():
+        if (key == "catalog") == method:
+            continue
+        for r in records:
+            m = angle_pair(r)
+            m.update(call=r["call"], scope="accelerate_angle_lists")
+            name = r["call"] if method else "Read positions → 2° search → FITS"
+            detail = f"ZTF DR24 · {r['detail']}"
+            _, low, high = r["control"]
+            extra = (
+                f"<p>{r['info']} Stock Astropy with arrays took "
+                f"{r['times']['array']:,.3f} ms. That version changes the input code. "
+                f"{r['rounds']} paired rounds. Stock repeat interval [{low:.3f}, {high:.3f}].</p>"
+            )
+            yield item(name, detail, m, extra, 361, method=method)
 
 
 def pixel_rows(groups, method):
@@ -1304,6 +1324,7 @@ def panel(key, heading, hint, rows):
 
 def render():
     pixel_groups = pixel_charts.data()
+    angle_groups = angle_charts.data()
     panels = [
         panel(
             "methods",
@@ -1311,6 +1332,7 @@ def render():
             "Open a row to see the original call and all active Rastropy scopes.",
             [
                 *astropy_rows(True),
+                *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
                 *wcs_rows(),
@@ -1326,6 +1348,7 @@ def render():
             "These jobs include local file input and output. Open a row for the measured steps.",
             [
                 *astropy_rows(False),
+                *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),
                 *script_rows(),

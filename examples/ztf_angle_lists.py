@@ -4,7 +4,6 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-import pyarrow.parquet as pq
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astropy.table import QTable
@@ -14,6 +13,8 @@ SIZES = {"medium": 16_384, "large": 131_072, "super": 899_259}
 
 
 def read_columns(path, rows, *, array=False):
+    import pyarrow.parquet as pq
+
     with pq.ParquetFile(path) as source:
         if not 1 <= rows <= source.metadata.num_rows:
             raise ValueError("requested row count is outside the catalog")

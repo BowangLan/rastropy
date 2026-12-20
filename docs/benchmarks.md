@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[ZTF cone searches and scalar angles](benchmarks/development361/README.md),
 [sky projections and detector sizes](benchmarks/development360/README.md),
 [SDSS name lookup](benchmarks/development345/README.md) and [table construction](benchmarks/development334/README.md),
 [SDSS bootstrap estimates](benchmarks/development319/README.md),

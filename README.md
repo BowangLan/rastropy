@@ -86,6 +86,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
+| `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
@@ -158,10 +159,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 299 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 308 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 202 examples,
+Expand a row for its timing interval and source report. In 208 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -657,7 +658,39 @@ NumPy gathers each column. Astropy builds the table. You can also use
 </details>
 
 <details>
-<summary><strong>Coordinates and units</strong> · collecting measurements and parsing SkyCoord text</summary>
+<summary><strong>Coordinates and units</strong> · SkyCoord from lists or text, QTable and units</summary>
+
+## How fast is SkyCoord with two Python lists?
+
+For 899,259 ZTF positions, `SkyCoord` took **32.28 s with Astropy**
+and **487 ms with Rastropy**. The entire 2° search went from
+**32.84 s to 1.06 s**. Both wrote the same 420,574 matches, byte for
+byte, on the test machine.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development361/overview-mobile.svg">
+  <img src="docs/benchmarks/development361/overview.svg" alt="Astropy vs. Rastropy on ZTF DR24. SkyCoord from lists 66.49×, full Parquet to FITS search 31.05× and a separate QTable from individual angles 49.34×.">
+</picture>
+
+```python
+from astropy.coordinates import SkyCoord
+import rastropy
+
+original = SkyCoord(ra, dec, unit="deg", frame="icrs")
+with rastropy.accelerate_angle_lists():
+    accelerated = SkyCoord(ra, dec, unit="deg", frame="icrs")
+```
+
+Astropy normally converts each value to an angle. [Rust](rust/src/angle_lists.rs)
+collects each list in one pass, then Astropy builds the frame. The search
+includes that call. The last row measures a separate table construction.
+
+**Already have arrays?** Keep them. With the same precision, stock
+Astropy took **130 ms** for the entire search using NumPy arrays.
+
+[Compare all three sizes](docs/benchmarks/development361/README.md) ·
+[Check input limits](docs/coordinate-batches.md#lists-of-numbers-or-angles) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development361/compare.html)
 
 ## How fast is collecting positions with units?
 
