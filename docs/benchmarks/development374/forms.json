@@ -1,0 +1,20 @@
+{
+  "explicit_mode_keyword": {
+    "append": 1,
+    "denywrite": 3,
+    "readonly": 17,
+    "update": 28
+  },
+  "forms": {
+    "1 positional": 325,
+    "1 positional + fsspec_kwargs": 3,
+    "1 positional + fsspec_kwargs + use_fsspec": 1,
+    "1 positional + ignore_missing_simple": 1,
+    "1 positional + memmap": 6,
+    "1 positional + memmap + mode": 9,
+    "1 positional + mode": 40,
+    "2 positional": 1
+  },
+  "notebooks": 106,
+  "sites": 386
+}
