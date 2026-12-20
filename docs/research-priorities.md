@@ -8,7 +8,7 @@ show how different speedups can save similar amounts of time.
 
 ## 1. Search for eclipses at the published frequency spacing
 
-[Keller et al. (2022), `3.1](https://arxiv.org/abs/2105.14028) had
+[Keller et al. (2022), section 3.1](https://arxiv.org/abs/2105.14028) had
 232,956 white dwarf candidates with at least 100 measurements. Variability,
 skewness and faint-epoch cuts reduced that number to 16,916 before
 running Astropy’s [box least squares search](https://docs.astropy.org/en/stable/timeseries/bls.html).
@@ -45,6 +45,13 @@ cannot predict performance on a quiet star. In the
 [Flaires survey](https://www.aanda.org/articles/aa/pdf/2025/03/aa51340-24.pdf#page=4),
 the authors used visit-level WISE measurements and an explicit prior.
 Exposure counts alone do not say how many points reached the fitter.
+The [2026 correction](https://www.aanda.org/articles/aa/pdf/2026/08/aa61646e-26.pdf)
+addresses inferred radii and luminosities. The visit prior used here
+comes from equation 3 of the original paper.
+
+The [short-series implementation](benchmarks/variability/PROOF.md)
+now accepts Gaussian measurements from two visits onward. Validate
+the time saved per source and the total time to process a survey.
 
 Compare quiet stars, injected flares and eclipses, variable galactic
 nuclei, short visit series and photon arrivals. Keep the exposure and

@@ -726,6 +726,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_function(wrap_pyfunction!(robust::bayesian_events, module)?)?;
     module.add_function(wrap_pyfunction!(measure_blocks::bayesian_measures, module)?)?;
+    module.add_function(wrap_pyfunction!(measure_blocks::bayesian_visits, module)?)?;
     module.add_function(wrap_pyfunction!(table::table_group_indices, module)?)?;
     module.add_function(wrap_pyfunction!(table_runs::table_group_runs, module)?)?;
     module.add_function(wrap_pyfunction!(parquet::parquet_leaf, module)?)?;

@@ -3,7 +3,7 @@
 //! The rounding budget and the discard inequality are derived in
 //! docs/benchmarks/development293/PROOF.md.
 
-use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
+use numpy::{IntoPyArray, PyArray1, PyArrayMethods, PyReadonlyArray1, PyUntypedArrayMethods};
 use pyo3::{exceptions::PyValueError, prelude::*};
 
 const MAX: usize = 2_000_000;
@@ -60,6 +60,83 @@ fn backtrack(last: &[usize]) -> Vec<i64> {
     changes.push(0);
     changes.reverse();
     changes
+}
+
+// Short, time-ordered Gaussian fits with one uncertainty per visit.
+// Keep the GIL and reject before the first write. The guarded Python
+// caller handles other layouts and unsorted or repeated times as usual.
+#[pyfunction]
+pub fn bayesian_visits<'py>(
+    py: Python<'py>,
+    times: &Bound<'py, PyArray1<f64>>,
+    values: &Bound<'py, PyArray1<f64>>,
+    errors: &Bound<'py, PyArray1<f64>>,
+    prior: f64,
+) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
+    let n = times.len();
+    if !(2..=256).contains(&n)
+        || !(0.0..=1000.0).contains(&prior)
+        || !crate::short_stack_mad::short_stack_fp_supported()
+    {
+        return Ok(None);
+    }
+    let dst = values.data() as usize;
+    let bytes = n * std::mem::size_of::<f64>();
+    for arr in [times, errors, values] {
+        if arr.len() != n
+            || !arr.is_c_contiguous()
+            || !arr.dtype().is(numpy::dtype::<f64>(py))
+            || arr.data().align_offset(std::mem::align_of::<f64>()) != 0
+        {
+            return Ok(None);
+        }
+    }
+    // Explicit address checks cover distinct ndarray owners exposing
+    // overlapping memory. The two read-only inputs may share storage.
+    if [times, errors]
+        .iter()
+        .any(|arr| dst.abs_diff(arr.data() as usize) < bytes)
+    {
+        return Ok(None);
+    }
+    let result = {
+        let (Ok(t), Ok(s), Ok(mut x)) = (
+            times.try_readonly(),
+            errors.try_readonly(),
+            values.try_readwrite(),
+        ) else {
+            return Ok(None);
+        };
+        let (t, s, x) = (t.as_slice()?, s.as_slice()?, x.as_slice_mut()?);
+        if t.iter().any(|v| !(-1e100..=1e100).contains(v))
+            || t.windows(2).any(|v| v[1] <= v[0])
+            || x.iter().any(|v| !(-1e12..=1e12).contains(v))
+            || s.iter().any(|v| !(1e-12..=1e12).contains(v))
+        {
+            return Ok(None);
+        }
+        let mut a = Vec::with_capacity(n);
+        let mut b = Vec::with_capacity(n);
+        for (value, error) in x.iter_mut().zip(s) {
+            // Astropy 7.2.4 validates x with an observable in-place
+            // addition. A negative zero becomes positive here.
+            *value += 0.0;
+            let variance = error * error;
+            a.push(1.0 / variance);
+            b.push(*value / variance);
+        }
+        let last = solve(&a, &b, prior, budget(&a, &b, prior));
+        backtrack(&last)
+            .into_iter()
+            .map(|index| match index as usize {
+                0 => t[0],
+                i if i == n => t[n - 1],
+                i => 0.5 * (t[i] + t[i - 1]),
+            })
+            .collect::<Vec<_>>()
+    };
+    // Astropy's advanced indexing produces a writable NumPy-owned array.
+    Ok(Some(PyArray1::from_slice(py, &result)))
 }
 
 #[pyfunction]

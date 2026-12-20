@@ -169,7 +169,7 @@ the scope, instances and class arguments that use the exact Astropy
 original function identity. The [Kepler example](../examples/kepler_blocks.py)
 uses ordinary Astropy imports.
 
-Use 32–2,000,000 unique finite times up to magnitude 1e100 and a matching
+Use 2–2,000,000 unique finite times up to magnitude 1e100 and a matching
 writable array of finite measurements up to magnitude 1e12. Supply
 standard errors between 1e-12 and 1e12 as a scalar, a one-element
 array or one per measurement. Omitting errors implies unit weights.
@@ -179,6 +179,13 @@ Time and measurement arrays must be one-dimensional. The prior rules
 above also apply here, allowing a computed zero prior for gamma = 1.
 Keep observations in chronological order. Astropy 7.2.4 leaves
 per-sample errors in the supplied order when it sorts measurements.
+
+For 2–256 time-ordered visits, use contiguous float64 vectors for
+time, measurement and uncertainty. With disjoint measurement storage
+Rust can prepare the weights, solve the partition and return the
+edges directly. Other accepted layouts use Astropy's input preparation
+before the Rust solver. The event fitness still requires at least 32
+distinct times. See [short series, tie behavior and validation](benchmarks/variability/PROOF.md).
 
 The [argument and limits](benchmarks/development293/PROOF.md) explain
 when a candidate start can be discarded, how rounding is bounded and

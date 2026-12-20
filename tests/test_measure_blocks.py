@@ -99,7 +99,9 @@ def test_reverse_sums_and_original_uncertainty_order():
 def test_input_state_errors_and_fallback():
     t = np.arange(48.0)
     x = np.full(t.size, -0.0)
-    assert compare(t[:31], x[:31]) == 0
+    assert compare(t[:1], x[:1]) == 0
+    assert compare(t[:2], x[:2]) == 2
+    assert compare(t[:31], x[:31]) == 2
     assert compare(t, None) == 0
     assert compare(t, x[:-1]) == 0
     assert compare(t, x, np.ones(18)) == 0

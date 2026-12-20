@@ -75,6 +75,8 @@ evaluates every possible start for the next interval.
 the fit, allowing for rounding. The [Kepler benchmark](docs/benchmarks/development294/README.md)
 also accelerates FITS column access. To keep your original import, use
 `with rt.accelerate_bayesian_blocks():` around the Astropy call.
+For Gaussian measurements, Rust can now handle as few as **two visits**.
+For photon arrivals it still needs at least 32 distinct times.
 [Conditions and fallbacks](docs/robust-statistics.md#flux-measurements-with-uncertainties) ·
 [Kepler script](examples/kepler_blocks.py)
 

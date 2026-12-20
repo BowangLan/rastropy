@@ -478,6 +478,7 @@ def native_cases():
         ),
         (_native.bayesian_events, [np.linspace(2.0, 0.0, 257), np.ones(256), 4.0]),
         (_native.bayesian_measures, [np.ones(256), np.linspace(-1.0, 1.0, 256), 4.0]),
+        (_native.bayesian_visits, [np.arange(18.0), np.linspace(-1.0, 1.0, 18), np.ones(18), 2.0]),
         (
             _native.bls_likelihood,
             [
@@ -561,6 +562,7 @@ def test_every_native_input_array_is_checked_before_forming_a_slice(function, ar
                 _native.time_index_ordered,
                 _native.delta_objects,
                 _native.time_objects,
+                _native.bayesian_visits,
             ):
                 assert function(*invalid) is None
                 continue
@@ -938,6 +940,7 @@ def test_every_native_binding_accepts_readonly_snapshots_without_input_mutation(
                 in (
                     _native.block_sum,
                     _native.block_expand,
+                    _native.bayesian_visits,
                     _native.fits_bits,
                     _native.fits_decode,
                     _native.fits_pixels,

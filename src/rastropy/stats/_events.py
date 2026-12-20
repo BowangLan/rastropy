@@ -20,6 +20,8 @@ _MEASURES = _MODULE.PointMeasures
 _FIT = _EVENTS.fit
 _KERNEL = _native.bayesian_events
 _POINT_KERNEL = _native.bayesian_measures
+_VISITS = _native.bayesian_visits
+_DOUBLE = np.dtype("f8")
 _OWNER = ContextVar("rastropy_event_blocks", default=None)
 _BASE = _MODULE.FitnessFunc
 _ORIGINAL = tuple(
@@ -143,6 +145,10 @@ def _point_ready():
         and getattr(_native, "bayesian_measures", None) is _POINT_KERNEL
         and _POINT_KERNEL.__self__ is _native
         and _POINT_KERNEL.__name__ == "bayesian_measures"
+        and type(_VISITS) is BuiltinFunctionType
+        and getattr(_native, "bayesian_visits", None) is _VISITS
+        and _VISITS.__self__ is _native
+        and _VISITS.__name__ == "bayesian_visits"
         and all(getattr(obj, name, None) is v for obj, name, v in _POINT_ORIGINALS)
         and (_MEASURES.fit is _FIT or (owner is not None and owner.get("point") is _MEASURES.fit))
     )
@@ -152,20 +158,9 @@ def _numeric(value):
     return type(value) is np.ndarray and value.dtype.kind in "fiu" and value.itemsize <= 8
 
 
-def _point_admit(model, t, x, sigma):
+def _point_admit(t, x, sigma):
     if not (
-        type(model) is _MEASURES
-        and vars(model).keys() == {"p0", "gamma", "ncp_prior"}
-        and _numeric(t)
-        and t.ndim == 1
-        and 32 <= t.size <= MAX_EVENTS
-        and _numeric(x)
-        and x.shape == t.shape
-        and x.flags.writeable
-        and abs(x.strides[0]) >= x.itemsize
-        and _point_ready()
-        and _prior_ok(model)
-        and np.isfinite(t).all()
+        np.isfinite(t).all()
         and np.max(np.abs(t.astype(float, copy=False))) <= 1e100
         and np.isfinite(x).all()
         and np.max(np.abs(x.astype(float, copy=False))) <= 1e12
@@ -186,6 +181,37 @@ def _point_admit(model, t, x, sigma):
 
 
 def _point_fit(model, t, x, sigma):
+    if not (
+        type(model) is _MEASURES
+        and vars(model).keys() == {"p0", "gamma", "ncp_prior"}
+        and _numeric(t)
+        and t.ndim == 1
+        and 2 <= t.size <= MAX_EVENTS
+        and _numeric(x)
+        and x.shape == t.shape
+        and x.flags.writeable
+        and abs(x.strides[0]) >= x.itemsize
+        and _prior_ok(model)
+    ):
+        return None
+    if (
+        t.size <= 256
+        and t.dtype is x.dtype is _DOUBLE
+        and type(sigma) is np.ndarray
+        and sigma.dtype is _DOUBLE
+        and sigma.shape == t.shape
+    ):
+        # Sorted visits have an identity permutation. The kernel checks
+        # shape, ranges, disjoint storage and order before writing to x.
+        prior = model.ncp_prior
+        if prior is None:
+            prior = model.compute_ncp_prior(t.size)
+        result = _VISITS(t, x, sigma, float(prior))
+        if result is not None:
+            record_dispatch("stats.bayesian_blocks", "rust", "measures")
+            return result
+    if not _point_admit(t, x, sigma):
+        return None
     # Preserve x += 0, duplicate-time failures and the reference's ordering
     # of sigma (even when validate_input sorts x).
     t, x, sigma = model.validate_input(t, x, sigma)
@@ -208,16 +234,15 @@ def bayesian_blocks(t, x=None, sigma=None, fitness="events", **kwargs):
         type(fitness) is str
         and fitness in ("events", "measures")
         and all(type(key) is str and key in ("p0", "gamma", "ncp_prior") for key in kwargs)
-        and _ready()
     ):
-        if fitness == "events":
+        if fitness == "events" and _ready():
             model = _EVENTS(**kwargs)
             if _admit(model, t, x, sigma):
                 return _fit(model, t, x, sigma)
-        elif _point_ready():
-            model = _MEASURES(**kwargs)
-            if _point_admit(model, t, x, sigma):
-                return _point_fit(model, t, x, sigma)
+        elif fitness == "measures" and _point_ready():
+            result = _point_fit(_MEASURES(**kwargs), t, x, sigma)
+            if result is not None:
+                return result
     record_dispatch("stats.bayesian_blocks", "astropy", "unsupported events domain or fitness")
     return stats.bayesian_blocks(t, x=x, sigma=sigma, fitness=fitness, **kwargs)
 
@@ -251,9 +276,11 @@ def scope():
             and _OWNER.get() is owner
             and owner
             and _MEASURES.fit is point
-            and _point_admit(self, t, x, sigma)
+            and _point_ready()
         ):
-            return _point_fit(self, t, x, sigma)
+            result = _point_fit(self, t, x, sigma)
+            if result is not None:
+                return result
         return _FIT(self, t, x, sigma)
 
     install_point = "fit" not in vars(_MEASURES) and _point_ready()
