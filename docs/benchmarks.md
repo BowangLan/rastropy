@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[mapping FITS images, copying pixels and writing cutouts](benchmarks/development373/README.md),
 [printing FITS summaries and returning HDU rows](benchmarks/development372/README.md),
 [Hubble, JWST and survey headers](benchmarks/development370/README.md),
 [JWST keyword reads](benchmarks/development369/README.md),
@@ -75,6 +76,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
+| `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](fits-images.md#reading-image-arrays) | [Locate unscaled image pixels for Astropy to map or copy](benchmarks/development373/README.md) |
 | `fits.info(path)` | [`accelerate_fits_info()`](fits-images.md#printing-fits-summaries) | [Read the counts, dimensions and formats for each HDU](benchmarks/development372/README.md) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](fits-images.md#reading-editable-headers) | Check file layout and return the requested cards for a fresh editable header. [Two Astropy and two Rastropy approaches](benchmarks/development370/README.md) |
 | `fits.getval(path, key)` | [`accelerate_fits_getval()`](fits-images.md#reading-one-keyword-from-each-exposure) | Check bytes in a bounded primary header and return simple strings. [Repeated lookups and one read per file](benchmarks/development369/README.md) |

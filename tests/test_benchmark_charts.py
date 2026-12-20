@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 422
-    assert page.count('<strong data-saved="') == 422 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 437
+    assert page.count('<strong data-saved="') == 437 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 122),
-        ("files", 61),
+        ("methods", 134),
+        ("files", 64),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,7 +67,21 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 322
+    assert len(examples) == 337
+    assert page.count(f"{REPORTS}/development373/REPORT.md") == 15
+    images = [unescape(e) for e in examples if "accelerate_fits_getdata(" in e]
+    assert len(images) == 15
+    for expr, count in (
+        ("fits.getdata(path)", 5),
+        ("fits.getdata(path, ext=1)", 3),
+        ("fits.getdata(path, ext=1, header=True)", 2),
+        ("fits.getdata(path, ext=1, memmap=False)", 1),
+        ("science_chips(paths[0])", 1),
+        ("flag_counts(paths)", 1),
+        ("crop_cube(paths, next(outputs))", 1),
+        ("add_frames(paths, next(outputs))", 1),
+    ):
+        assert sum(e.count(expr) == 2 for e in images) == count
     assert page.count(f"{REPORTS}/development372/REPORT.md") == 13
     summaries = [unescape(e) for e in examples if "accelerate_fits_info(" in e]
     assert len(summaries) == 13
@@ -237,7 +251,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 422
+    assert len(reports) == 437
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

@@ -90,7 +90,7 @@ block. The links explain which inputs can use Rust.
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
 | `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
-| `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py) |
+| `fits.getdata(path, ext=1)` | [`accelerate_fits_getdata()`](docs/fits-images.md#reading-image-arrays) | [Locate the image in Rust](rust/src/fits_getheader/info.rs) and let [Astropy map or copy its pixels](src/rastropy/_fits_getdata.py). [Compare both](#how-fast-is-reading-fits-images) |
 | `fits.getheader(path, ext=1)` | [`accelerate_fits_getheader()`](docs/fits-images.md#reading-editable-headers) | [Check file layout and scan the cards](rust/src/fits_getheader.rs) for [fresh, editable headers](#how-fast-is-reading-editable-fits-headers) |
 | `fits.info(path)`, `fits.info(path, output=False)` | [`accelerate_fits_info()`](docs/fits-images.md#printing-fits-summaries) | [Count cards and read dimensions and formats](rust/src/fits_getheader/info.rs) for every HDU. Astropy prints the summary or returns tuples |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
@@ -173,10 +173,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 422 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 437 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 322 examples,
+Expand a row for its timing interval and source report. In 337 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -376,7 +376,43 @@ Expand a topic for the code, input sizes and comparisons. The
 lists elapsed times and intervals for the overview charts.
 
 <details>
-<summary><strong>FITS input and output</strong> · Hubble headers, JWST keywords, catalog reads, writes and Fermi event flags</summary>
+<summary><strong>FITS input and output</strong> · TESS images, Hubble headers, JWST keywords, catalogs and Fermi event flags</summary>
+
+### How fast is reading FITS images?
+
+The same ten TESS frames illustrate why the next line of code matters.
+Mapping the science images took **7.82 ms with Astropy** and **1.14 ms
+with Rastropy**. Copying all 177.54 MB of science pixels took **63.68 ms**
+and **54.71 ms**. Writing a 64 × 64 cutout from each frame to a new
+FITS cube took **9.49 ms** and **2.96 ms**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development373/overview-mobile.svg">
+  <img src="docs/benchmarks/development373/overview.svg" alt="Astropy versus Rastropy on ten TESS files. The image scope maps the arrays 6.88× as fast, copies the full arrays 1.16× as fast and writes a cutout cube 3.20× as fast.">
+</picture>
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.getdata(path, ext=1)
+with rt.accelerate_fits_getdata():
+    fast = fits.getdata(path, ext=1)
+```
+
+**FITS** is the general `accelerate_fits()` scope. Rust splits header
+cards and can convert unsigned images. **Image** locates the plane in
+Rust and lets Astropy map or copy the array. Mapping can defer pixel
+reads. To copy every pixel, add `memmap=False` to both calls.
+
+For the five scaled M13 images, the general scope was **1.46×** as
+fast as Astropy. The image scope delegated to Astropy and took
+about 5% longer. These timings use warm local files.
+
+[Try it on the Horsehead Nebula or TESS](docs/scripts.md#read-a-local-fits-image) ·
+[Hubble, JWST, TESS and M13 charts](docs/benchmarks/development373/README.md) ·
+[Times and intervals](docs/benchmarks/development373/REPORT.md) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development373/compare.html)
 
 ### How fast is listing FITS extensions?
 

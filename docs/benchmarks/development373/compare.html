@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading FITS images • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --current:var(--chart-5,light-dark(#b51c49,#ff93a9));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:10px 8px}
+.summary{color:var(--fg)}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{overflow-wrap:anywhere;font-size:15px;letter-spacing:-.15px}
+header,.tools,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+.filters,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.filters{justify-content:space-between;border-top:1px solid var(--rule);padding:7px 0;gap:5px 12px}
+.tabs{background:var(--track);padding:3px;border-radius:8px}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 10px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--current));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--current);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:10px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.current{color:var(--current)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+#about{font-size:13px;color:var(--fg);margin:7px 0}
+header{align-items:end}
+nav{flex-wrap:wrap}
+
+.fill.dot{position:relative}
+.fill.dot::after{position:absolute;top:50%;right:0;transform:translate(50%,-50%);content:"";border-radius:50%;background:currentColor;width:6px;height:6px}
+.switches{gap:9px 14px}
+article{padding:9px 0}
+.bar{grid-template-columns:100px minmax(0,1fr) 93px 82px}
+#choice{font-size:12px;color:var(--dim);margin:4px 0 9px}
+code{font:inherit;color:var(--current)}
+@media(max-width:705px){
+  header,nav{width:100%}
+  nav{justify-content:space-between}
+  button{padding:7px 6px;font-size:11.5px;flex:1}
+  .tools{font-size:11px}.switches{width:100%;justify-content:flex-start}
+  .bar{grid-template-columns:72px minmax(0,1fr) 77px 65px;font-size:12px;gap:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about,#choice{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+  .bar+.bar{margin-top:6px}
+  h2{font-size:14px}
+}
+@media(max-width:705px){
+  .tabs{width:100%}
+}
+@media(max-width:425px){
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  button{padding:6px 1px}
+  .switches{gap:4px 8px}
+  label{gap:3px}
+}
+@media(max-width:350px){
+  .bar{grid-template-columns:63px minmax(0,1fr) 66px 58px;font-size:11px;gap:4px}
+  button{font-size:11px}
+  strong{font-size:12px}
+}
+.prior{color:var(--chart-4,light-dark(#70439b,#d9b2fa))}
+.bar{grid-template-columns:158px minmax(0,1fr) 82px 75px}
+.bar.repeat{color:var(--dim);font-weight:480}
+.fill.dot::after{height:5px;width:5px}
+p#choice{font-size:12px}
+@media(max-width:600px){
+  .bar{grid-template-columns:136px minmax(0,1fr) 69px 60px}
+  .bar>span:first-child{letter-spacing:-.35px}
+  .switches{justify-content:flex-start}
+}
+@media(max-width:400px){
+  .bar{grid-template-columns:126px minmax(0,1fr) 67px 57px;gap:4px;font-size:11px}
+  strong{font-size:11.5px}
+  main{padding:6px 3px}
+}
+@media(max-width:470px){
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1.3fr .78fr}
+  .tabs button{font-size:11px;padding:7px 0;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>FITS.GETDATA · 33 LOCAL FILES</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose the baseline">
+<button data-key="stock" aria-pressed="true">vs. Astropy</button>
+<button data-key="prior" aria-pressed="false">vs. FITS scope</button>
+</nav>
+</header>
+<div class="filters">
+<div role="group" aria-label="Select results" class="tabs">
+<button data-section="tasks" aria-pressed="true">Overview</button>
+<button data-section="primary" aria-pressed="false">HST &amp; DSS</button>
+<button data-section="missions" aria-pressed="false">JWST &amp; TESS</button>
+<button data-section="pixels" aria-pressed="false">Pixels</button>
+</div>
+<p id="about"></p>
+</div>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="repeat">Show repeats</label>
+</div>
+</div>
+<p id="choice">All three run <code>fits.getdata</code>. <b>FITS</b> splits cards in Rust. <b>Image</b> finds the pixels in Rust. Astropy maps or copies the array. Mapping can defer most pixel reads. On scaled M13 images only the general FITS scope accelerates conversion.</p>
+<section aria-live="polite" aria-label="Paired comparisons"></section>
+<noscript>Enable JavaScript to compare methods or read the report below.</noscript>
+<footer>Compare bar lengths within a task. Ratios are medians across 48 paired rounds on one CPU. A dash means at least one repeat was noisy. Times include opening files and entering and leaving each scope. These are warm local files. Mapped reads stop at array return. Cutout and sum include writing the output. Downloads and verification are excluded.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development373/REPORT.md" target="_blank" rel="noopener">Report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development373/METHOD.md" target="_blank" rel="noopener">Method</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/examples/fits_image_reads.py" target="_blank" rel="noopener">Example</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "horse": {
+    "title": "Horsehead · primary image",
+    "calls": 1,
+    "action": "Map",
+    "count": 1,
+    "unit": "file",
+    "rounds": 48,
+    "times": {
+      "stock": 0.9606305,
+      "stock2": 0.9505025,
+      "prior": 1.1236518333333332,
+      "prior2": 1.1124548333333335,
+      "current": 0.29082066666666667,
+      "current2": 0.2872808333333333
+    },
+    "cpu": {
+      "stock": 0.9623575,
+      "stock2": 0.9523698333333334,
+      "prior": 1.1258691666666665,
+      "prior2": 1.1105448333333334,
+      "current": 0.29246466666666665,
+      "current2": 0.28932
+    },
+    "rss": {
+      "stock": 62.2265625,
+      "stock2": 62.11328125,
+      "prior": 88.75,
+      "prior2": 89.51171875,
+      "current": 90.0546875,
+      "current2": 90.31640625
+    },
+    "checks": {
+      "stock": [
+        1.0086103049414024,
+        1.002774590305946,
+        1.015452212455398
+      ],
+      "prior": [
+        1.0135122824431562,
+        1.0057123467585656,
+        1.020397155174131
+      ],
+      "current": [
+        1.0102308301040268,
+        1.0055151982373725,
+        1.023207249151818
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          3.313601651756464,
+          3.2542557792886733,
+          3.348171369102149
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.8536743410229579,
+          0.8486262965426845,
+          0.8591311642107318
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          3.857914544438831,
+          3.82852134518758,
+          3.914404412039984
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Horsehead · primary",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path) for path in paths]",
+    "detail": "One primary image from the Horsehead Nebula tutorial. Timing ends when the mapped arrays return."
+  },
+  "hst": {
+    "title": "Hubble · default",
+    "calls": 2,
+    "action": "Map",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 9.6271895,
+      "stock2": 9.5375205,
+      "prior": 9.859906,
+      "prior2": 9.81470375,
+      "current": 0.86724125,
+      "current2": 0.863468
+    },
+    "cpu": {
+      "stock": 9.62957275,
+      "stock2": 9.54204175,
+      "prior": 9.86241875,
+      "prior2": 9.81923425,
+      "current": 0.8700155,
+      "current2": 0.86622975
+    },
+    "rss": {
+      "stock": 89.00390625,
+      "stock2": 88.109375,
+      "prior": 115.171875,
+      "prior2": 115.79296875,
+      "current": 115.8359375,
+      "current2": 116.140625
+    },
+    "checks": {
+      "stock": [
+        1.0094436353926834,
+        1.0046989099895203,
+        1.0131121696507916
+      ],
+      "prior": [
+        1.004860802281613,
+        1.0013100829802202,
+        1.0088664304108432
+      ],
+      "current": [
+        1.006245703053911,
+        0.9993975399833769,
+        1.0108783939118204
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          11.131298080833133,
+          11.087311141367042,
+          11.167036986127375
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9790380127268301,
+          0.9732644088631986,
+          0.9803934462239605
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          11.361444694225556,
+          11.308966794991534,
+          11.414274916203757
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · default",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path) for path in paths]",
+    "detail": "An empty primary makes the default call check all HDUs in both Hubble ACS files. Timing ends when the mapped arrays return."
+  },
+  "hst_first": {
+    "title": "Hubble · ext=1",
+    "calls": 2,
+    "action": "Map",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 2.97604275,
+      "stock2": 2.9134175,
+      "prior": 2.9487395,
+      "prior2": 2.9837545,
+      "current": 0.579547,
+      "current2": 0.584836
+    },
+    "cpu": {
+      "stock": 2.979057,
+      "stock2": 2.91612525,
+      "prior": 2.9529735,
+      "prior2": 2.98793,
+      "current": 0.581747,
+      "current2": 0.58738825
+    },
+    "rss": {
+      "stock": 89.0390625,
+      "stock2": 88.109375,
+      "prior": 115.83203125,
+      "prior2": 116.40625,
+      "current": 116.41796875,
+      "current2": 116.35546875
+    },
+    "checks": {
+      "stock": [
+        1.0203046728024046,
+        1.0138156380297616,
+        1.0303694538048058
+      ],
+      "prior": [
+        0.9842201686666798,
+        0.9799717685139449,
+        0.9961131840929305
+      ],
+      "current": [
+        1.0006086958298666,
+        0.9900737514567401,
+        1.0153171873723945
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          5.129687908877392,
+          5.085061200892185,
+          5.178688280591075
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.011440688874119,
+          1.000737259577729,
+          1.0203529760979464
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          5.084028771660966,
+          5.052753573234664,
+          5.120631265868015
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · ext=1",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1) for path in paths]",
+    "detail": "Read the same Hubble science arrays by selecting the first extension directly. Timing ends when the mapped arrays return."
+  },
+  "chips": {
+    "title": "ACS/WFC · both chips",
+    "calls": 2,
+    "action": "Map",
+    "count": 1,
+    "unit": "file",
+    "rounds": 48,
+    "times": {
+      "stock": 4.00103025,
+      "stock2": 4.0111525,
+      "prior": 3.96724925,
+      "prior2": 3.892779,
+      "current": 0.6392825,
+      "current2": 0.64552
+    },
+    "cpu": {
+      "stock": 4.004796,
+      "stock2": 4.01477825,
+      "prior": 3.97082075,
+      "prior2": 3.896897,
+      "current": 0.64197425,
+      "current2": 0.64815625
+    },
+    "rss": {
+      "stock": 117.140625,
+      "stock2": 116.078125,
+      "prior": 143.10546875,
+      "prior2": 144.3828125,
+      "current": 144.3671875,
+      "current2": 144.4765625
+    },
+    "checks": {
+      "stock": [
+        0.9945814337529706,
+        0.9895183771423038,
+        0.9997444629721322
+      ],
+      "prior": [
+        1.019580894219596,
+        1.0143184848645033,
+        1.022304645591994
+      ],
+      "current": [
+        0.9922408468960928,
+        0.9837898994204354,
+        1.0003643174820123
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          6.241633019002105,
+          6.185430858957639,
+          6.317269718950467
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.008282224344345,
+          0.9993438450141436,
+          1.0147309221954188
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          6.203097951657044,
+          6.1624888888888885,
+          6.270481573635337
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "ACS/WFC · both chips",
+    "example": "import rastropy as rt\nfrom examples.fits_image_reads import science_chips\n\n# Use the same ordered list of local paths in all three calls.\nstock = science_chips(paths[0])\nwith rt.accelerate_fits():\n    general = science_chips(paths[0])\nwith rt.accelerate_fits_getdata():\n    image = science_chips(paths[0])",
+    "detail": "Two fresh calls select extensions 1 and 4 in a single ACS/WFC exposure. Timing ends when the mapped arrays return."
+  },
+  "jwst": {
+    "title": "JWST · default",
+    "calls": 15,
+    "action": "Map",
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 35.2654235,
+      "stock2": 35.5396075,
+      "prior": 33.56312,
+      "prior2": 33.3105815,
+      "current": 2.482898,
+      "current2": 2.4634125
+    },
+    "cpu": {
+      "stock": 35.2697305,
+      "stock2": 35.544257,
+      "prior": 33.5647295,
+      "prior2": 33.30983,
+      "current": 2.4825485,
+      "current2": 2.4672765
+    },
+    "rss": {
+      "stock": 63.1328125,
+      "stock2": 62.1015625,
+      "prior": 89.2890625,
+      "prior2": 89.375,
+      "current": 90.125,
+      "current2": 89.65625
+    },
+    "checks": {
+      "stock": [
+        0.9930122232572016,
+        0.9903871723313052,
+        0.9944008498229423
+      ],
+      "prior": [
+        1.0061118386990384,
+        1.0021368568077365,
+        1.0146249061277408
+      ],
+      "current": [
+        1.0077784417627165,
+        1.0032581590177774,
+        1.0119180411457669
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          14.181499826018076,
+          14.13219211754159,
+          14.268735256027359
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.0508658084129288,
+          1.0482548374190093,
+          1.0542816177550929
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          13.547978418553328,
+          13.464473439081555,
+          13.627514639933711
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · default",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path) for path in paths]",
+    "detail": "The default call checks every HDU in each JWST NIRSpec exposure. Timing ends when the mapped arrays return."
+  },
+  "jwst_first": {
+    "title": "JWST · ext=1",
+    "calls": 15,
+    "action": "Map",
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 16.7123445,
+      "stock2": 16.961746,
+      "prior": 13.9862695,
+      "prior2": 13.8048,
+      "current": 1.5880805,
+      "current2": 1.5775105
+    },
+    "cpu": {
+      "stock": 16.7165625,
+      "stock2": 16.965874,
+      "prior": 13.9908275,
+      "prior2": 13.809514,
+      "current": 1.591052,
+      "current2": 1.580301
+    },
+    "rss": {
+      "stock": 61.71484375,
+      "stock2": 63.0546875,
+      "prior": 89.33203125,
+      "prior2": 89.484375,
+      "current": 88.9375,
+      "current2": 88.83984375
+    },
+    "checks": {
+      "stock": [
+        0.9843056279035641,
+        0.9821799661299759,
+        0.9884222354912208
+      ],
+      "prior": [
+        1.0125104850355062,
+        1.0070419776787807,
+        1.0161834654717494
+      ],
+      "current": [
+        1.0084943277613685,
+        1.0018559524393327,
+        1.0158701931183856
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          10.500455732244234,
+          10.422618394517464,
+          10.590269747626014
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1950198457145824,
+          1.1909219030418643,
+          1.1979691838430153
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          8.778033663810689,
+          8.692298667225838,
+          8.858366656557667
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · ext=1",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1) for path in paths]",
+    "detail": "Select the first extension of each JWST NIRSpec exposure directly. Timing ends when the mapped arrays return."
+  },
+  "jwst_headers": {
+    "title": "JWST · image and header",
+    "calls": 15,
+    "action": "Map",
+    "count": 15,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 19.386209,
+      "stock2": 19.046135,
+      "prior": 15.393571,
+      "prior2": 15.617848,
+      "current": 2.5852125,
+      "current2": 2.600819
+    },
+    "cpu": {
+      "stock": 19.3880325,
+      "stock2": 19.050655,
+      "prior": 15.398596,
+      "prior2": 15.622774,
+      "current": 2.5889455,
+      "current2": 2.604518
+    },
+    "rss": {
+      "stock": 61.73046875,
+      "stock2": 62.10546875,
+      "prior": 90.2890625,
+      "prior2": 90.20703125,
+      "current": 88.921875,
+      "current2": 89.5234375
+    },
+    "checks": {
+      "stock": [
+        1.0213845386632416,
+        1.0137330945813101,
+        1.0285068417763044
+      ],
+      "prior": [
+        0.9885869807761363,
+        0.9841056631333908,
+        0.9930229405815227
+      ],
+      "current": [
+        0.9958742995900473,
+        0.9876361587822367,
+        1.0006613904548438
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          7.492969635327884,
+          7.4653668891174405,
+          7.518855561773734
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.2637199028039148,
+          1.2575041048966318,
+          1.269878425504093
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          5.951869505472125,
+          5.895750727785976,
+          5.971791323809598
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "JWST · image and header",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1, header=True) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1, header=True) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1, header=True) for path in paths]",
+    "detail": "Return the JWST arrays and 15 independent, editable Astropy headers. Timing ends when the mapped arrays return."
+  },
+  "tess": {
+    "title": "TESS · default",
+    "calls": 10,
+    "action": "Map",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 11.364917,
+      "stock2": 11.3122945,
+      "prior": 12.3941175,
+      "prior2": 12.4415585,
+      "current": 1.315411,
+      "current2": 1.3383705
+    },
+    "cpu": {
+      "stock": 11.369826,
+      "stock2": 11.316751,
+      "prior": 12.3987925,
+      "prior2": 12.4463965,
+      "current": 1.3190115,
+      "current2": 1.3413975
+    },
+    "rss": {
+      "stock": 222.11328125,
+      "stock2": 223.05078125,
+      "prior": 249.64453125,
+      "prior2": 250.29296875,
+      "current": 249.67578125,
+      "current2": 250.3515625
+    },
+    "checks": {
+      "stock": [
+        1.0037580558632344,
+        0.99713932925376,
+        1.0089491215309268
+      ],
+      "prior": [
+        0.9941625759198685,
+        0.9898394212688753,
+        0.9987510882612125
+      ],
+      "current": [
+        0.9858621546501648,
+        0.9765091127862651,
+        0.9965709514864179
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          8.651614476875615,
+          8.589027738459533,
+          8.703217777014698
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9176285142119371,
+          0.9095407109086167,
+          0.9236036703432211
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          9.429197104928617,
+          9.36858707067255,
+          9.47514935223212
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · default",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path) for path in paths]",
+    "detail": "The default call checks every HDU before returning the TESS images. Timing ends when the mapped arrays return."
+  },
+  "tess_first": {
+    "title": "TESS · ext=1",
+    "calls": 10,
+    "action": "Map",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 7.821395,
+      "stock2": 7.8554405,
+      "prior": 8.3641915,
+      "prior2": 8.4826045,
+      "current": 1.1399845,
+      "current2": 1.137354
+    },
+    "cpu": {
+      "stock": 7.8264075,
+      "stock2": 7.8599105,
+      "prior": 8.368765,
+      "prior2": 8.486985,
+      "current": 1.1427475,
+      "current2": 1.1397675
+    },
+    "rss": {
+      "stock": 221.65234375,
+      "stock2": 222.03125,
+      "prior": 249.54296875,
+      "prior2": 249.3203125,
+      "current": 248.94140625,
+      "current2": 249.5546875
+    },
+    "checks": {
+      "stock": [
+        0.998345382037378,
+        0.9924407027720842,
+        1.0031164480750452
+      ],
+      "prior": [
+        0.9849962316951787,
+        0.9804153455077139,
+        0.9892794167818858
+      ],
+      "current": [
+        0.9999137098683171,
+        0.9916968126613498,
+        1.0133052939387122
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          6.883963184461797,
+          6.847589989886081,
+          6.943691215715818
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9333312133982445,
+          0.9302848051616255,
+          0.9388691043755478
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          7.331666546007311,
+          7.285034123649591,
+          7.37633729648366
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · map images",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1) for path in paths]",
+    "detail": "Map ten TESS science arrays. Reading the pixels can wait until later. Timing ends when the mapped arrays return."
+  },
+  "tess_headers": {
+    "title": "TESS · image and header",
+    "calls": 10,
+    "action": "Map",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 12.4354485,
+      "stock2": 12.49448,
+      "prior": 10.8292815,
+      "prior2": 10.923597,
+      "current": 2.9442305,
+      "current2": 2.948091
+    },
+    "cpu": {
+      "stock": 12.435548,
+      "stock2": 12.4991795,
+      "prior": 10.8340565,
+      "prior2": 10.928672,
+      "current": 2.9485205,
+      "current2": 2.952504
+    },
+    "rss": {
+      "stock": 221.73046875,
+      "stock2": 222.921875,
+      "prior": 249.75,
+      "prior2": 250.22265625,
+      "current": 249.65234375,
+      "current2": 249.7734375
+    },
+    "checks": {
+      "stock": [
+        0.9957520962685334,
+        0.989146447190809,
+        0.9972185559831657
+      ],
+      "prior": [
+        0.9899371345794485,
+        0.9837749136677869,
+        0.9953564542311982
+      ],
+      "current": [
+        0.9988198056754723,
+        0.9916693550414927,
+        1.007781642167637
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          4.231047378262037,
+          4.20391773745995,
+          4.253393312871421
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.1494071524579956,
+          1.1432393628933315,
+          1.1547713235880461
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          3.6795032374164083,
+          3.6461792958177055,
+          3.6965828478114062
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · image and header",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1, header=True) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1, header=True) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1, header=True) for path in paths]",
+    "detail": "Map the TESS frames and return an editable header with each array. Timing ends when the mapped arrays return."
+  },
+  "tess_copy": {
+    "title": "TESS · read all pixels",
+    "calls": 10,
+    "action": "Copy",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 63.6809515,
+      "stock2": 63.505162,
+      "prior": 64.374108,
+      "prior2": 65.021395,
+      "current": 54.707616,
+      "current2": 54.6971855
+    },
+    "cpu": {
+      "stock": 63.686905,
+      "stock2": 63.5090215,
+      "prior": 64.380391,
+      "prior2": 64.9917895,
+      "current": 54.7142505,
+      "current2": 54.7021985
+    },
+    "rss": {
+      "stock": 221.3125,
+      "stock2": 222.14453125,
+      "prior": 248.93359375,
+      "prior2": 248.984375,
+      "current": 249.65625,
+      "current2": 249.67578125
+    },
+    "checks": {
+      "stock": [
+        0.9999622264538988,
+        0.993213336231659,
+        1.0085399903758168
+      ],
+      "prior": [
+        0.9903223820608726,
+        0.9823881212071827,
+        0.997822078491505
+      ],
+      "current": [
+        0.9990887139384133,
+        0.9946201453860343,
+        1.010461668918545
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          1.1630884532824854,
+          1.1536231893994826,
+          1.172400391918084
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9902615774513046,
+          0.9835309226909292,
+          0.9994117104269078
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.176684167491254,
+          1.1648475276658887,
+          1.183192005176783
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · copy all pixels",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path, ext=1, memmap=False) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path, ext=1, memmap=False) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path, ext=1, memmap=False) for path in paths]",
+    "detail": "Read all 177.54 MB of TESS science pixels into private arrays."
+  },
+  "flags": {
+    "title": "Hubble · count quality flags",
+    "calls": 2,
+    "action": "Count",
+    "count": 2,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 11.1605705,
+      "stock2": 11.176698,
+      "prior": 11.308372,
+      "prior2": 11.260711,
+      "current": 7.7241395,
+      "current2": 7.8111065
+    },
+    "cpu": {
+      "stock": 11.165285,
+      "stock2": 11.184952,
+      "prior": 11.3135315,
+      "prior2": 11.2664155,
+      "current": 7.7289025,
+      "current2": 7.8157215
+    },
+    "rss": {
+      "stock": 87.0,
+      "stock2": 87.03125,
+      "prior": 111.61328125,
+      "prior2": 111.67578125,
+      "current": 112.4140625,
+      "current2": 111.796875
+    },
+    "checks": {
+      "stock": [
+        1.0040450189269365,
+        0.9957672621414324,
+        1.0066403998028994
+      ],
+      "prior": [
+        1.0046189421147527,
+        0.9998652015424645,
+        1.009904583109264
+      ],
+      "current": [
+        0.9895556416379425,
+        0.9861328332556656,
+        0.9952255605092267
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          1.4459571077728839,
+          1.436009622628396,
+          1.4526166799672795
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9881397109133365,
+          0.9840909879061679,
+          0.9910771563175131
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          1.4644133555458918,
+          1.4592244419225573,
+          1.4692530229699021
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "Hubble · count flags",
+    "example": "import rastropy as rt\nfrom examples.fits_image_reads import flag_counts\n\n# Use the same ordered list of local paths in all three calls.\nstock = flag_counts(paths)\nwith rt.accelerate_fits():\n    general = flag_counts(paths)\nwith rt.accelerate_fits_getdata():\n    image = flag_counts(paths)",
+    "detail": "Read both Hubble quality planes. Bit 256 is set in 0 and 6,349 pixels."
+  },
+  "crop": {
+    "title": "TESS · write a cutout cube",
+    "calls": 10,
+    "action": "Cut out",
+    "count": 10,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 9.49142,
+      "stock2": 9.4392525,
+      "prior": 9.9670365,
+      "prior2": 9.976138,
+      "current": 2.961891,
+      "current2": 2.9654005
+    },
+    "cpu": {
+      "stock": 9.4933335,
+      "stock2": 9.4437215,
+      "prior": 9.971445,
+      "prior2": 9.9808935,
+      "current": 2.965775,
+      "current2": 2.9689315
+    },
+    "rss": {
+      "stock": 63.0546875,
+      "stock2": 63.125,
+      "prior": 88.73828125,
+      "prior2": 89.37109375,
+      "current": 89.5390625,
+      "current2": 89.359375
+    },
+    "checks": {
+      "stock": [
+        1.0069452243623225,
+        1.002777205673104,
+        1.0100818128896485
+      ],
+      "prior": [
+        0.998995326611509,
+        0.9927038194195557,
+        1.0028683587744358
+      ],
+      "current": [
+        0.9964909922308733,
+        0.9907007592069171,
+        1.001804470511674
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          3.2030910489611184,
+          3.1871937602303033,
+          3.2268092465139486
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          0.9535389998853193,
+          0.9492545992610348,
+          0.9588853662606374
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          3.3572403049931907,
+          3.3279218996174498,
+          3.3821084912848876
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "TESS · write a cutout cube",
+    "example": "import rastropy as rt\nfrom examples.fits_image_reads import crop_cube\nfrom pathlib import Path\n\n# Choose three new output paths in an empty directory.\nfiles = [Path(n) for n in (\"stock.fits\", \"general.fits\", \"image.fits\")]\noutputs = iter(files)\n\n# Use the same ordered list of local paths in all three calls.\ncrop_cube(paths, next(outputs))\nwith rt.accelerate_fits():\n    crop_cube(paths, next(outputs))\nwith rt.accelerate_fits_getdata():\n    crop_cube(paths, next(outputs))\n\nassert len({p.read_bytes() for p in files}) == 1",
+    "detail": "Read a 64 × 64 window per frame. Write the ten cutouts into a 167,040-byte FITS cube."
+  },
+  "m13": {
+    "title": "M13 · five scaled images",
+    "calls": 5,
+    "action": "Convert",
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 12.0349845,
+      "stock2": 12.3926695,
+      "prior": 8.2662985,
+      "prior2": 8.267194,
+      "current": 12.65421,
+      "current2": 12.7288645
+    },
+    "cpu": {
+      "stock": 12.0391825,
+      "stock2": 12.3969365,
+      "prior": 8.2709355,
+      "prior2": 8.2674945,
+      "current": 12.658744,
+      "current2": 12.73372
+    },
+    "rss": {
+      "stock": 70.52734375,
+      "stock2": 69.4921875,
+      "prior": 94.40625,
+      "prior2": 94.94140625,
+      "current": 94.28515625,
+      "current2": 94.9453125
+    },
+    "checks": {
+      "stock": [
+        0.9676237019403081,
+        0.9653293701174489,
+        0.9729515528240797
+      ],
+      "prior": [
+        1.0016018505143942,
+        0.9985321036584199,
+        1.0085786052751617
+      ],
+      "current": [
+        0.9964915642509087,
+        0.9922659352472094,
+        1.0003726730379408
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          0.9490794670617413,
+          0.9445647998697598,
+          0.9528399166397545
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.4551101347082311,
+          1.4493858926594507,
+          1.4591766959086112
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          0.6520274212168287,
+          0.649911902986585,
+          0.6549637385527616
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "M13 · convert to uint16",
+    "example": "import rastropy as rt\nfrom astropy.io import fits\n\n# Use the same ordered list of local paths in all three calls.\nstock = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits():\n    general = [fits.getdata(path) for path in paths]\nwith rt.accelerate_fits_getdata():\n    image = [fits.getdata(path) for path in paths]",
+    "detail": "Decode five unsigned primary images using the offset stored in the FITS header. Only the general FITS scope accelerates the unsigned conversion. The image scope delegates these reads to Astropy."
+  },
+  "stack": {
+    "title": "M13 · add and write",
+    "calls": 5,
+    "action": "Add",
+    "count": 5,
+    "unit": "files",
+    "rounds": 48,
+    "times": {
+      "stock": 31.3910695,
+      "stock2": 32.118587,
+      "prior": 29.256036,
+      "prior2": 29.742459,
+      "current": 32.4672855,
+      "current2": 33.144424
+    },
+    "cpu": {
+      "stock": 31.3969765,
+      "stock2": 32.108574,
+      "prior": 29.26191,
+      "prior2": 29.743475,
+      "current": 32.4670775,
+      "current2": 33.1438465
+    },
+    "rss": {
+      "stock": 77.90234375,
+      "stock2": 78.859375,
+      "prior": 102.55859375,
+      "prior2": 102.671875,
+      "current": 102.5078125,
+      "current2": 103.13671875
+    },
+    "checks": {
+      "stock": [
+        0.977935459663487,
+        0.9722227506111016,
+        0.9909148307653174
+      ],
+      "prior": [
+        0.987034491850957,
+        0.9789081991242842,
+        0.9974085038127547
+      ],
+      "current": [
+        0.9786904501288303,
+        0.9700372948566661,
+        0.9874299398381577
+      ]
+    },
+    "scores": {
+      "stock-current": {
+        "paired": [
+          0.9680630644571959,
+          0.9579266859790715,
+          0.9766408793806246
+        ],
+        "decision": "Inconclusive",
+        "stable": true,
+        "hundred": false
+      },
+      "stock-prior": {
+        "paired": [
+          1.0724212351852875,
+          1.066716623508908,
+          1.0823423293294747
+        ],
+        "decision": "Faster",
+        "stable": true,
+        "hundred": false
+      },
+      "prior-current": {
+        "paired": [
+          0.9022259658640583,
+          0.8944652434428412,
+          0.9093930367126359
+        ],
+        "decision": "Slower",
+        "stable": true,
+        "hundred": false
+      }
+    },
+    "short": "M13 · add and write",
+    "example": "import rastropy as rt\nfrom examples.fits_image_reads import add_frames\nfrom pathlib import Path\n\n# Choose three new output paths in an empty directory.\nfiles = [Path(n) for n in (\"stock.fits\", \"general.fits\", \"image.fits\")]\noutputs = iter(files)\n\n# Use the same ordered list of local paths in all three calls.\nadd_frames(paths, next(outputs))\nwith rt.accelerate_fits():\n    add_frames(paths, next(outputs))\nwith rt.accelerate_fits_getdata():\n    add_frames(paths, next(outputs))\n\nassert len({p.read_bytes() for p in files}) == 1",
+    "detail": "Sum all five M13 images in order and write a new 11,586,240-byte FITS image. Only the general FITS scope accelerates the unsigned conversion. The image scope delegates these reads to Astropy."
+  }
+}
+</script>
+<script>
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button[data-key]")
+const tabs=document.querySelectorAll("button[data-section]")
+const views={
+ "tasks": [
+  "tess_first",
+  "tess_copy",
+  "crop"
+ ],
+ "primary": [
+  "horse",
+  "hst",
+  "hst_first",
+  "chips"
+ ],
+ "missions": [
+  "jwst",
+  "jwst_first",
+  "jwst_headers",
+  "tess",
+  "tess_first",
+  "tess_headers"
+ ],
+ "pixels": [
+  "tess_copy",
+  "flags",
+  "crop",
+  "m13",
+  "stack"
+ ]
+}
+let active="stock",section="tasks"
+const names={stock:"Astropy · original",prior:"Rastropy · FITS",current:"Rastropy · image"}
+function addName(a,k){
+ return a==="current" && ["m13","stack"].includes(k) ? "Rastropy · fallback" : names[a]
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(6)+", "+values[2].toFixed(6)+"]"
+}
+function display(ms){
+ if(ms>=1000)return (ms/1000).toFixed(3)+" s"
+ return ms.toFixed(ms<10?3:2)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.section===section))
+ const main=$("section")
+ $("#about").textContent=active==="stock"?
+  "Baseline · original Astropy":
+  "Baseline · general FITS scope"
+ const methods=active==="stock"?["stock","prior","current"]:["prior","current"]
+ const repeat=$("#repeat").checked
+ const choices=methods.flatMap(a=>repeat?[a,a+"2"]:[a])
+ main.replaceChildren()
+ for(const key of views[section]){
+  const m=groups[key]
+  const article=add(main,"article")
+  const h=add(article,"div","heading")
+  add(h,"h2","",section==="tasks"?m.short:m.action+" · "+m.title)
+  add(h,"span","detail",m.count+" "+m.unit+" · "+m.calls+(m.calls===1?" call":" calls"))
+  const max=Math.max(...choices.map(a=>m.times[a]))
+  for(const a of choices){
+    const check=a.endsWith("2")
+    const bar=add(article,"div","bar "+a+(check?" repeat":""))
+    add(bar,"span","",check?"Repeat":addName(a,key))
+    if(check)bar.setAttribute("aria-label","Repeat of "+addName(a.slice(0,-1),key))
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const pct=100*m.times[a]/max
+    const fill=add(track,"div",pct<1?"fill dot":"fill")
+    fill.style.width=pct+"%"
+    add(bar,"span","",display(m.times[a]))
+    const s=m.scores[active+"-"+a]
+    const value=check?"Check":a===active?"Base":s.stable?label(s.paired[0]):"—"
+    const metric=add(bar,"strong",s&&s.stable?"":"muted",value)
+    if(s)metric.setAttribute("aria-label",s.stable?
+      ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+s.decision:"Noisy repeat")
+  }
+  const summary=[]
+  for(const a of methods.slice(1)){
+    const s=m.scores[active+"-"+a]
+    const title=a==="current"?(["m13","stack"].includes(key)?"Fallback":"Image"):"FITS"
+    const delta=m.times[active]-m.times[a]
+    if(s.decision==="Faster"&&delta>0)summary.push(title+" saves "+display(delta)+".")
+    else if(s.decision==="Slower"&&delta<0)summary.push(title+" takes "+display(-delta)+" longer.")
+    else if(!s.stable)summary.push(title+" has a noisy comparison.")
+    else summary.push(title+" shows no clear change.")
+  }
+  add(article,"p","summary",summary.join(" "))
+  const details=add(article,"details")
+  add(details,"summary","","Show code and 95% intervals")
+  add(details,"p","",m.detail)
+  add(details,"pre","",m.example)
+  for(const a of methods){
+    add(details,"p","",addName(a,key)+" / repeat "+interval(m.checks[a]))
+    if(a!==active){
+        const s=m.scores[active+"-"+a]
+        add(details,"p","",names[active]+" / "+addName(a,key)+" "+(s.stable?interval(s.paired)+" · "+s.decision:"withheld"))
+    }
+  }
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const b of tabs)b.addEventListener("click",()=>{section=b.dataset.section;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

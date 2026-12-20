@@ -79,6 +79,11 @@ verification stay with Astropy. For unsigned CCD frames stored with
 See [exact limits and checks](benchmarks/development373/PROOF.md) and
 [try the same script both ways](scripts.md#read-a-local-fits-image).
 
+[Compare the two scopes on 33 real files](benchmarks/development373/README.md).
+On ten TESS frames the image scope ran **6.88×** as fast for the mapped
+arrays and **1.16×** for full copies. Writing a cutout cube ran **3.20×**
+as fast. The general scope was faster on five unsigned M13 images.
+
 ## Printing FITS summaries
 
 To see which extensions a file contains, call [`fits.info`](https://docs.astropy.org/en/stable/io/fits/api/files.html#astropy.io.fits.info).

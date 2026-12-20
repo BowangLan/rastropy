@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="732" viewBox="0 0 900 732" font-family="Arial, sans-serif" role="img">
+<title>Horsehead &amp; Hubble · speed relative to Astropy</title>
+<desc>Elapsed time for a complete task. Shorter bars are faster. Compare within each task. Ratios are paired medians.</desc>
+<style>
+text{fill:#152d45;font-variant-numeric:tabular-nums}
+.bg{fill:#f7f9fc}.sub{fill:#4b6177}.rule{stroke:#d4deea}.track{fill:#e8edf4}
+.stock{fill:#3c5d8d}.current{fill:#b21748}.prior{fill:#69409e}
+@media(prefers-color-scheme:dark){
+text{fill:#edf5ff}.bg{fill:#161e2b}.sub{fill:#c3d2e2}.rule{stroke:#3c5169}.track{fill:#2b3d53}
+.stock{fill:#9dbef0}.current{fill:#ff91ae}.prior{fill:#d6afff}}
+</style>
+<rect class="bg" x="0" y="0" width="900" height="732" rx="12"/>
+<text x="22" y="27" font-size="22" class="" text-anchor="start" font-weight="700">Horsehead &amp; Hubble</text>
+<text x="878" y="27" font-size="18" class="sub" text-anchor="end" font-weight="700">vs. Astropy</text>
+<text x="22" y="51" font-size="16" class="sub" text-anchor="start" font-weight="400">Median time per task · shorter is faster · Astropy 7.2.4 and Rastropy 0.13.0 · 48 paired rounds</text>
+<g id="horse">
+<path class="rule" d="M 22 73 H 878"/>
+<text x="22" y="98" font-size="19" class="" text-anchor="start" font-weight="700">Horsehead · primary</text>
+<text x="878" y="98" font-size="16" class="sub" text-anchor="end" font-weight="400">1 file</text>
+<text x="22" y="135" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy · original</text>
+<path class="track" d="M 216 124 h 399 v 12 h -399 Z"/>
+<rect class="stock" x="216" y="124" height="12" width="341.112396" rx="2"/>
+<text x="727" y="135" font-size="16" class="stock" text-anchor="end" font-weight="700">0.961 ms</text>
+<text x="878" y="135" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="165" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · FITS</text>
+<path class="track" d="M 216 154 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="154" height="12" width="399.000000" rx="2"/>
+<text x="727" y="165" font-size="16" class="prior" text-anchor="end" font-weight="700">1.124 ms</text>
+<text x="878" y="165" font-size="17" class="prior" text-anchor="end" font-weight="700">0.85×</text>
+<text x="22" y="195" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · image</text>
+<path class="track" d="M 216 184 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="184" height="12" width="103.268150" rx="2"/>
+<text x="727" y="195" font-size="16" class="current" text-anchor="end" font-weight="700">0.291 ms</text>
+<text x="878" y="195" font-size="17" class="current" text-anchor="end" font-weight="700">3.31×</text>
+</g>
+<g id="hst">
+<path class="rule" d="M 22 225 H 878"/>
+<text x="22" y="250" font-size="19" class="" text-anchor="start" font-weight="700">Hubble · default</text>
+<text x="878" y="250" font-size="16" class="sub" text-anchor="end" font-weight="400">2 files</text>
+<text x="22" y="287" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy · original</text>
+<path class="track" d="M 216 276 h 399 v 12 h -399 Z"/>
+<rect class="stock" x="216" y="276" height="12" width="389.582681" rx="2"/>
+<text x="727" y="287" font-size="16" class="stock" text-anchor="end" font-weight="700">9.627 ms</text>
+<text x="878" y="287" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="317" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · FITS</text>
+<path class="track" d="M 216 306 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="306" height="12" width="399.000000" rx="2"/>
+<text x="727" y="317" font-size="16" class="prior" text-anchor="end" font-weight="700">9.860 ms</text>
+<text x="878" y="317" font-size="17" class="prior" text-anchor="end" font-weight="700">0.98×</text>
+<text x="22" y="347" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · image</text>
+<path class="track" d="M 216 336 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="336" height="12" width="35.094580" rx="2"/>
+<text x="727" y="347" font-size="16" class="current" text-anchor="end" font-weight="700">0.867 ms</text>
+<text x="878" y="347" font-size="17" class="current" text-anchor="end" font-weight="700">11.13×</text>
+</g>
+<g id="hst_first">
+<path class="rule" d="M 22 377 H 878"/>
+<text x="22" y="402" font-size="19" class="" text-anchor="start" font-weight="700">Hubble · ext=1</text>
+<text x="878" y="402" font-size="16" class="sub" text-anchor="end" font-weight="400">2 files</text>
+<text x="22" y="439" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy · original</text>
+<path class="track" d="M 216 428 h 399 v 12 h -399 Z"/>
+<rect class="stock" x="216" y="428" height="12" width="399.000000" rx="2"/>
+<text x="727" y="439" font-size="16" class="stock" text-anchor="end" font-weight="700">2.976 ms</text>
+<text x="878" y="439" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="469" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · FITS</text>
+<path class="track" d="M 216 458 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="458" height="12" width="395.339435" rx="2"/>
+<text x="727" y="469" font-size="16" class="prior" text-anchor="end" font-weight="700">2.949 ms</text>
+<text x="878" y="469" font-size="17" class="prior" text-anchor="end" font-weight="700">1.01×</text>
+<text x="22" y="499" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · image</text>
+<path class="track" d="M 216 488 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="488" height="12" width="77.700246" rx="2"/>
+<text x="727" y="499" font-size="16" class="current" text-anchor="end" font-weight="700">0.580 ms</text>
+<text x="878" y="499" font-size="17" class="current" text-anchor="end" font-weight="700">5.13×</text>
+</g>
+<g id="chips">
+<path class="rule" d="M 22 529 H 878"/>
+<text x="22" y="554" font-size="19" class="" text-anchor="start" font-weight="700">ACS/WFC · both chips</text>
+<text x="878" y="554" font-size="16" class="sub" text-anchor="end" font-weight="400">1 file</text>
+<text x="22" y="591" font-size="16" class="stock" text-anchor="start" font-weight="700">Astropy · original</text>
+<path class="track" d="M 216 580 h 399 v 12 h -399 Z"/>
+<rect class="stock" x="216" y="580" height="12" width="399.000000" rx="2"/>
+<text x="727" y="591" font-size="16" class="stock" text-anchor="end" font-weight="700">4.001 ms</text>
+<text x="878" y="591" font-size="16" class="sub" text-anchor="end" font-weight="400">Base</text>
+<text x="22" y="621" font-size="16" class="prior" text-anchor="start" font-weight="700">Rastropy · FITS</text>
+<path class="track" d="M 216 610 h 399 v 12 h -399 Z"/>
+<rect class="prior" x="216" y="610" height="12" width="395.631213" rx="2"/>
+<text x="727" y="621" font-size="16" class="prior" text-anchor="end" font-weight="700">3.967 ms</text>
+<text x="878" y="621" font-size="17" class="prior" text-anchor="end" font-weight="700">1.01×</text>
+<text x="22" y="651" font-size="16" class="current" text-anchor="start" font-weight="700">Rastropy · image</text>
+<path class="track" d="M 216 640 h 399 v 12 h -399 Z"/>
+<rect class="current" x="216" y="640" height="12" width="63.752009" rx="2"/>
+<text x="727" y="651" font-size="16" class="current" text-anchor="end" font-weight="700">0.639 ms</text>
+<text x="878" y="651" font-size="17" class="current" text-anchor="end" font-weight="700">6.24×</text>
+</g>
+<path class="rule" d="M 22 681 H 878"/>
+<text x="22" y="708" font-size="15" class="sub" text-anchor="start" font-weight="400">Each task has its own scale. A dash means noisy repeats. Mapping can defer reading the pixels.</text>
+</svg>

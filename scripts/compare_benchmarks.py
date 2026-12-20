@@ -43,6 +43,8 @@ from docs.benchmarks.development367 import charts as record_charts
 from docs.benchmarks.development369 import analysis as keyword_stats
 from docs.benchmarks.development370 import analysis as metadata_stats
 from docs.benchmarks.development372 import analysis as summary_stats
+from docs.benchmarks.development373 import analysis as image_stats
+from docs.benchmarks.development373 import snippets as image_code
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -309,6 +311,50 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def fits_image_rows(groups, method):
+    """Distinguish the mapped image from the time spent using the pixels."""
+    for task, row in groups.items():
+        if method == (task in ("flags", "crop", "stack")):
+            continue
+        detail = f"{row['title']} · {row['count']} {row['unit']}"
+        call = image_code.operation(task)
+        title = (
+            call[1 : -len(" for path in paths]")]
+            if call.startswith("[")
+            else {
+                "chips": "fits.getdata · ext=1 and ext=4",
+                "flags": "fits.getdata · Count flags",
+                "crop": "fits.getdata · Write a cutout cube",
+                "stack": "fits.getdata · Add five frames and write",
+            }[task]
+        )
+        score = row["scores"]["stock-current"]
+        ratio, lo, hi = score["paired"]
+        times = row["times"]
+        m = dict(
+            stock=times["stock"],
+            scoped=times["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_getdata",
+            call=call,
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        setup = f"import rastropy\n{image_code.imports(task)}"
+        note = image_code.description(task)
+        if task in ("crop", "stack"):
+            setup += '\noutputs = iter(["original.fits", "accelerated.fits"])'
+            note += " Choose two new output paths."
+        extra = (
+            f"<p>{escape(note)} The general FITS scope took {times['prior']:.3f} ms. "
+            "All approaches use the same warm local files.</p>"
+            f"<pre>{escape(setup)}</pre>"
+        )
+        yield item(title, detail, m, extra, 373, method=True)
 
 
 def summary_rows(groups, method):
@@ -1760,6 +1806,7 @@ def render():
     keyword_groups = keyword_stats.data()
     metadata_groups = metadata_stats.data()
     summary_groups = summary_stats.data()
+    image_groups = image_stats.data()
     panels = [
         panel(
             "methods",
@@ -1776,6 +1823,7 @@ def render():
                 *keyword_rows(keyword_groups, True),
                 *metadata_rows(metadata_groups, True),
                 *summary_rows(summary_groups, True),
+                *fits_image_rows(image_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1801,6 +1849,7 @@ def render():
                 *keyword_rows(keyword_groups, False),
                 *metadata_rows(metadata_groups, False),
                 *summary_rows(summary_groups, False),
+                *fits_image_rows(image_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

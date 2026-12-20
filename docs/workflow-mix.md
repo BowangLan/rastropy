@@ -16,6 +16,12 @@ The example is a new application of that method on public data. It adds
 no project vote. The counts describe source sites, without weighting by
 frequency or runtime.
 
+The [FITS image comparison](benchmarks/development373/README.md)
+covers `fits.getdata`, used in [53 notebooks](benchmarks/development368/REPORT.md).
+It follows the image calls in the Learn Astropy and Hubble ACS examples
+and separates memory mapping, full-array copies, quality flags and
+FITS exports. The 15 tasks share files and add no project votes.
+
 The [FITS summary example](benchmarks/development372/README.md)
 uses `fits.info`, called directly in [25 notebooks](benchmarks/development368/REPORT.md).
 It measures the printed form used in HST and MAST lessons, returning

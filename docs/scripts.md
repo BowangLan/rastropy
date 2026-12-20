@@ -204,6 +204,9 @@ cmp "$out/stock.fits" "$out/current.fits"
 Each output is a new 10 × 64 × 64 array in detector coordinates.
 This example does no sky alignment, photometry or calibration.
 
+[Compare 15 tasks](benchmarks/development373/README.md) or
+[repeat the complete timing protocol](benchmarks/development373/METHOD.md#reproduce).
+
 ## List the extensions in a directory
 
 The [file inventory](../examples/fits_file_inventory.py) prints a summary
