@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382 640" role="img" font-family="Arial,Helvetica,sans-serif" aria-labelledby="title desc">
+<title id='title'>Searching 33 known binaries with Astropy and Rastropy</title>
+<desc id='desc'>CPU time for both full period grids. Astropy 239.9 min, Rastropy 31.4 min. Each strip shows the same 33 targets in order. A dot marks a direct match. A solid block marks another completed search. Gray indicates an unsearched star.</desc>
+<style>
+.bg{fill:#f6f8fc}.ink{fill:#142438}.sub{fill:#4b627c}
+.stock{fill:#345d96}.rust{fill:#b52153}.off{fill:#d7e0ec}
+.pale{opacity:.44}.dot{fill:#fff}.rule{stroke:#d1dbe8}
+@media(prefers-color-scheme:dark){
+.bg{fill:#141f2c}.ink{fill:#f4f8ff}.sub{fill:#b5c3d7}.stock{fill:#97c1ff}
+.rust{fill:#ff8caa}.off{fill:#303f52}.dot{fill:#142438}.rule{stroke:#384a60}}
+</style>
+<rect class="bg" width="382" height="640" rx="16"/>
+<text x="17" y="31" font-size="22" class="ink" font-weight="700" text-anchor="start">33 eclipsing binaries</text>
+<text x="365" y="30" font-size="14" class="rust" font-weight="700" text-anchor="end">7.65× faster</text>
+<text x="17" y="55" font-size="14" class="sub" font-weight="500" text-anchor="start">CPU time for both grids · shorter is faster</text>
+<text x="17" y="88" font-size="14" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<rect id="time-stock" x="100" y="75" class="stock" width="172.000000" height="16" rx="3"/>
+<text x="365" y="88" font-size="14" class="stock" font-weight="700" text-anchor="end">239.9 min</text>
+<text x="17" y="120" font-size="14" class="rust" font-weight="700" text-anchor="start">Rastropy</text>
+<rect id="time-rust" x="100" y="107" class="rust" width="22.486172" height="16" rx="3"/>
+<text x="365" y="120" font-size="14" class="rust" font-weight="700" text-anchor="end">31.4 min</text>
+<path d="M17 145H365" class="rule"/>
+<text x="17" y="174" font-size="19" class="ink" font-weight="700" text-anchor="start">How far does one CPU get?</text>
+<text x="17" y="195" font-size="13" class="sub" font-weight="500" text-anchor="start">Each block is one star, always in the same order.</text>
+<path d="M17 216H365" class="rule"/>
+<text x="17" y="237" font-size="15" class="ink" font-weight="700" text-anchor="start">1 h</text>
+<text x="365" y="237" font-size="12" class="sub" font-weight="500" text-anchor="end">Searched  /  matched</text>
+<text x="17" y="259" font-size="13" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<text x="365" y="259" font-size="14" class="stock" font-weight="700" text-anchor="end">8  /  2</text>
+<g id="budget-1-stock">
+<rect x="17.000" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="264" width="8.945" height="14" rx="2" class="stock"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="271" r="2.2"/>
+<rect x="80.273" y="264" width="8.945" height="14" rx="2" class="stock pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="264" width="8.945" height="14" rx="2" class="stock"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="271" r="2.2"/>
+<rect x="101.364" y="264" width="8.945" height="14" rx="2" class="off"><title>J0722-1839</title></rect>
+<rect x="111.909" y="264" width="8.945" height="14" rx="2" class="off"><title>J1946+3203</title></rect>
+<rect x="122.455" y="264" width="8.945" height="14" rx="2" class="off"><title>J1844+4857</title></rect>
+<rect x="133.000" y="264" width="8.945" height="14" rx="2" class="off"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="264" width="8.945" height="14" rx="2" class="off"><title>J1356+5705</title></rect>
+<rect x="154.091" y="264" width="8.945" height="14" rx="2" class="off"><title>J2048+1930</title></rect>
+<rect x="164.636" y="264" width="8.945" height="14" rx="2" class="off"><title>J1749+0924</title></rect>
+<rect x="175.182" y="264" width="8.945" height="14" rx="2" class="off"><title>J2212+5347</title></rect>
+<rect x="185.727" y="264" width="8.945" height="14" rx="2" class="off"><title>J1539+5027</title></rect>
+<rect x="196.273" y="264" width="8.945" height="14" rx="2" class="off"><title>J2029+1534</title></rect>
+<rect x="206.818" y="264" width="8.945" height="14" rx="2" class="off"><title>J0113+2257</title></rect>
+<rect x="217.364" y="264" width="8.945" height="14" rx="2" class="off"><title>J1513+7037</title></rect>
+<rect x="227.909" y="264" width="8.945" height="14" rx="2" class="off"><title>J1637+4917</title></rect>
+<rect x="238.455" y="264" width="8.945" height="14" rx="2" class="off"><title>J1644+2434</title></rect>
+<rect x="249.000" y="264" width="8.945" height="14" rx="2" class="off"><title>J0935+1619</title></rect>
+<rect x="259.545" y="264" width="8.945" height="14" rx="2" class="off"><title>J1724+6044</title></rect>
+<rect x="270.091" y="264" width="8.945" height="14" rx="2" class="off"><title>J1100+5210</title></rect>
+<rect x="280.636" y="264" width="8.945" height="14" rx="2" class="off"><title>J0609+3652</title></rect>
+<rect x="291.182" y="264" width="8.945" height="14" rx="2" class="off"><title>J1905+3134</title></rect>
+<rect x="301.727" y="264" width="8.945" height="14" rx="2" class="off"><title>J1901+5309</title></rect>
+<rect x="312.273" y="264" width="8.945" height="14" rx="2" class="off"><title>J1936+3710</title></rect>
+<rect x="322.818" y="264" width="8.945" height="14" rx="2" class="off"><title>J0219+4623</title></rect>
+<rect x="333.364" y="264" width="8.945" height="14" rx="2" class="off"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="264" width="8.945" height="14" rx="2" class="off"><title>J1747+5529</title></rect>
+<rect x="354.455" y="264" width="8.945" height="14" rx="2" class="off"><title>OV_Boo</title></rect>
+</g>
+<text x="17" y="301" font-size="13" class="rust" font-weight="700" text-anchor="start">Rastropy</text>
+<text x="365" y="301" font-size="14" class="rust" font-weight="700" text-anchor="end">33  /  5</text>
+<g id="budget-1-rust">
+<rect x="17.000" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="306" width="8.945" height="14" rx="2" class="rust"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="313" r="2.2"/>
+<rect x="80.273" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="306" width="8.945" height="14" rx="2" class="rust"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="313" r="2.2"/>
+<rect x="101.364" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0722-1839</title></rect>
+<rect x="111.909" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1946+3203</title></rect>
+<rect x="122.455" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1844+4857</title></rect>
+<rect x="133.000" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1356+5705</title></rect>
+<rect x="154.091" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2048+1930</title></rect>
+<rect x="164.636" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1749+0924</title></rect>
+<rect x="175.182" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2212+5347</title></rect>
+<rect x="185.727" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1539+5027</title></rect>
+<rect x="196.273" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J2029+1534</title></rect>
+<rect x="206.818" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0113+2257</title></rect>
+<rect x="217.364" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1513+7037</title></rect>
+<rect x="227.909" y="306" width="8.945" height="14" rx="2" class="rust"><title>J1637+4917</title></rect>
+<circle class="dot" cx="232.382" cy="313" r="2.2"/>
+<rect x="238.455" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1644+2434</title></rect>
+<rect x="249.000" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0935+1619</title></rect>
+<rect x="259.545" y="306" width="8.945" height="14" rx="2" class="rust"><title>J1724+6044</title></rect>
+<circle class="dot" cx="264.018" cy="313" r="2.2"/>
+<rect x="270.091" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1100+5210</title></rect>
+<rect x="280.636" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0609+3652</title></rect>
+<rect x="291.182" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1905+3134</title></rect>
+<rect x="301.727" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1901+5309</title></rect>
+<rect x="312.273" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J1936+3710</title></rect>
+<rect x="322.818" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>J0219+4623</title></rect>
+<rect x="333.364" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="306" width="8.945" height="14" rx="2" class="rust"><title>J1747+5529</title></rect>
+<circle class="dot" cx="348.382" cy="313" r="2.2"/>
+<rect x="354.455" y="306" width="8.945" height="14" rx="2" class="rust pale"><title>OV_Boo</title></rect>
+</g>
+<path d="M17 333H365" class="rule"/>
+<text x="17" y="354" font-size="15" class="ink" font-weight="700" text-anchor="start">2 h</text>
+<text x="365" y="354" font-size="12" class="sub" font-weight="500" text-anchor="end">Searched  /  matched</text>
+<text x="17" y="376" font-size="13" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<text x="365" y="376" font-size="14" class="stock" font-weight="700" text-anchor="end">16  /  2</text>
+<g id="budget-2-stock">
+<rect x="17.000" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="381" width="8.945" height="14" rx="2" class="stock"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="388" r="2.2"/>
+<rect x="80.273" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="381" width="8.945" height="14" rx="2" class="stock"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="388" r="2.2"/>
+<rect x="101.364" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J0722-1839</title></rect>
+<rect x="111.909" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J1946+3203</title></rect>
+<rect x="122.455" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J1844+4857</title></rect>
+<rect x="133.000" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J1356+5705</title></rect>
+<rect x="154.091" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J2048+1930</title></rect>
+<rect x="164.636" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J1749+0924</title></rect>
+<rect x="175.182" y="381" width="8.945" height="14" rx="2" class="stock pale"><title>J2212+5347</title></rect>
+<rect x="185.727" y="381" width="8.945" height="14" rx="2" class="off"><title>J1539+5027</title></rect>
+<rect x="196.273" y="381" width="8.945" height="14" rx="2" class="off"><title>J2029+1534</title></rect>
+<rect x="206.818" y="381" width="8.945" height="14" rx="2" class="off"><title>J0113+2257</title></rect>
+<rect x="217.364" y="381" width="8.945" height="14" rx="2" class="off"><title>J1513+7037</title></rect>
+<rect x="227.909" y="381" width="8.945" height="14" rx="2" class="off"><title>J1637+4917</title></rect>
+<rect x="238.455" y="381" width="8.945" height="14" rx="2" class="off"><title>J1644+2434</title></rect>
+<rect x="249.000" y="381" width="8.945" height="14" rx="2" class="off"><title>J0935+1619</title></rect>
+<rect x="259.545" y="381" width="8.945" height="14" rx="2" class="off"><title>J1724+6044</title></rect>
+<rect x="270.091" y="381" width="8.945" height="14" rx="2" class="off"><title>J1100+5210</title></rect>
+<rect x="280.636" y="381" width="8.945" height="14" rx="2" class="off"><title>J0609+3652</title></rect>
+<rect x="291.182" y="381" width="8.945" height="14" rx="2" class="off"><title>J1905+3134</title></rect>
+<rect x="301.727" y="381" width="8.945" height="14" rx="2" class="off"><title>J1901+5309</title></rect>
+<rect x="312.273" y="381" width="8.945" height="14" rx="2" class="off"><title>J1936+3710</title></rect>
+<rect x="322.818" y="381" width="8.945" height="14" rx="2" class="off"><title>J0219+4623</title></rect>
+<rect x="333.364" y="381" width="8.945" height="14" rx="2" class="off"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="381" width="8.945" height="14" rx="2" class="off"><title>J1747+5529</title></rect>
+<rect x="354.455" y="381" width="8.945" height="14" rx="2" class="off"><title>OV_Boo</title></rect>
+</g>
+<text x="17" y="418" font-size="13" class="rust" font-weight="700" text-anchor="start">Rastropy</text>
+<text x="365" y="418" font-size="14" class="rust" font-weight="700" text-anchor="end">33  /  5</text>
+<g id="budget-2-rust">
+<rect x="17.000" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="423" width="8.945" height="14" rx="2" class="rust"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="430" r="2.2"/>
+<rect x="80.273" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="423" width="8.945" height="14" rx="2" class="rust"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="430" r="2.2"/>
+<rect x="101.364" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0722-1839</title></rect>
+<rect x="111.909" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1946+3203</title></rect>
+<rect x="122.455" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1844+4857</title></rect>
+<rect x="133.000" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1356+5705</title></rect>
+<rect x="154.091" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2048+1930</title></rect>
+<rect x="164.636" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1749+0924</title></rect>
+<rect x="175.182" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2212+5347</title></rect>
+<rect x="185.727" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1539+5027</title></rect>
+<rect x="196.273" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J2029+1534</title></rect>
+<rect x="206.818" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0113+2257</title></rect>
+<rect x="217.364" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1513+7037</title></rect>
+<rect x="227.909" y="423" width="8.945" height="14" rx="2" class="rust"><title>J1637+4917</title></rect>
+<circle class="dot" cx="232.382" cy="430" r="2.2"/>
+<rect x="238.455" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1644+2434</title></rect>
+<rect x="249.000" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0935+1619</title></rect>
+<rect x="259.545" y="423" width="8.945" height="14" rx="2" class="rust"><title>J1724+6044</title></rect>
+<circle class="dot" cx="264.018" cy="430" r="2.2"/>
+<rect x="270.091" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1100+5210</title></rect>
+<rect x="280.636" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0609+3652</title></rect>
+<rect x="291.182" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1905+3134</title></rect>
+<rect x="301.727" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1901+5309</title></rect>
+<rect x="312.273" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J1936+3710</title></rect>
+<rect x="322.818" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>J0219+4623</title></rect>
+<rect x="333.364" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="423" width="8.945" height="14" rx="2" class="rust"><title>J1747+5529</title></rect>
+<circle class="dot" cx="348.382" cy="430" r="2.2"/>
+<rect x="354.455" y="423" width="8.945" height="14" rx="2" class="rust pale"><title>OV_Boo</title></rect>
+</g>
+<path d="M17 450H365" class="rule"/>
+<text x="17" y="471" font-size="15" class="ink" font-weight="700" text-anchor="start">4 h</text>
+<text x="365" y="471" font-size="12" class="sub" font-weight="500" text-anchor="end">Searched  /  matched</text>
+<text x="17" y="493" font-size="13" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<text x="365" y="493" font-size="14" class="stock" font-weight="700" text-anchor="end">33  /  5</text>
+<g id="budget-4-stock">
+<rect x="17.000" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="498" width="8.945" height="14" rx="2" class="stock"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="505" r="2.2"/>
+<rect x="80.273" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="498" width="8.945" height="14" rx="2" class="stock"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="505" r="2.2"/>
+<rect x="101.364" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0722-1839</title></rect>
+<rect x="111.909" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1946+3203</title></rect>
+<rect x="122.455" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1844+4857</title></rect>
+<rect x="133.000" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1356+5705</title></rect>
+<rect x="154.091" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2048+1930</title></rect>
+<rect x="164.636" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1749+0924</title></rect>
+<rect x="175.182" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2212+5347</title></rect>
+<rect x="185.727" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1539+5027</title></rect>
+<rect x="196.273" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J2029+1534</title></rect>
+<rect x="206.818" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0113+2257</title></rect>
+<rect x="217.364" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1513+7037</title></rect>
+<rect x="227.909" y="498" width="8.945" height="14" rx="2" class="stock"><title>J1637+4917</title></rect>
+<circle class="dot" cx="232.382" cy="505" r="2.2"/>
+<rect x="238.455" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1644+2434</title></rect>
+<rect x="249.000" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0935+1619</title></rect>
+<rect x="259.545" y="498" width="8.945" height="14" rx="2" class="stock"><title>J1724+6044</title></rect>
+<circle class="dot" cx="264.018" cy="505" r="2.2"/>
+<rect x="270.091" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1100+5210</title></rect>
+<rect x="280.636" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0609+3652</title></rect>
+<rect x="291.182" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1905+3134</title></rect>
+<rect x="301.727" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1901+5309</title></rect>
+<rect x="312.273" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J1936+3710</title></rect>
+<rect x="322.818" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>J0219+4623</title></rect>
+<rect x="333.364" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="498" width="8.945" height="14" rx="2" class="stock"><title>J1747+5529</title></rect>
+<circle class="dot" cx="348.382" cy="505" r="2.2"/>
+<rect x="354.455" y="498" width="8.945" height="14" rx="2" class="stock pale"><title>OV_Boo</title></rect>
+</g>
+<text x="17" y="535" font-size="13" class="rust" font-weight="700" text-anchor="start">Rastropy</text>
+<text x="365" y="535" font-size="14" class="rust" font-weight="700" text-anchor="end">33  /  5</text>
+<g id="budget-4-rust">
+<rect x="17.000" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2036+5506</title></rect>
+<rect x="27.545" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>NZ_Boo</title></rect>
+<rect x="38.091" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0538+1953</title></rect>
+<rect x="48.636" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2131+4654</title></rect>
+<rect x="59.182" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2055+4651</title></rect>
+<rect x="69.727" y="540" width="8.945" height="14" rx="2" class="rust"><title>J1758+7642</title></rect>
+<circle class="dot" cx="74.200" cy="547" r="2.2"/>
+<rect x="80.273" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1920+2722</title></rect>
+<rect x="90.818" y="540" width="8.945" height="14" rx="2" class="rust"><title>J2219+5628</title></rect>
+<circle class="dot" cx="95.291" cy="547" r="2.2"/>
+<rect x="101.364" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0722-1839</title></rect>
+<rect x="111.909" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1946+3203</title></rect>
+<rect x="122.455" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1844+4857</title></rect>
+<rect x="133.000" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>WZ_Sge</title></rect>
+<rect x="143.545" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1356+5705</title></rect>
+<rect x="154.091" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2048+1930</title></rect>
+<rect x="164.636" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1749+0924</title></rect>
+<rect x="175.182" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2212+5347</title></rect>
+<rect x="185.727" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1539+5027</title></rect>
+<rect x="196.273" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J2029+1534</title></rect>
+<rect x="206.818" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0113+2257</title></rect>
+<rect x="217.364" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1513+7037</title></rect>
+<rect x="227.909" y="540" width="8.945" height="14" rx="2" class="rust"><title>J1637+4917</title></rect>
+<circle class="dot" cx="232.382" cy="547" r="2.2"/>
+<rect x="238.455" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1644+2434</title></rect>
+<rect x="249.000" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0935+1619</title></rect>
+<rect x="259.545" y="540" width="8.945" height="14" rx="2" class="rust"><title>J1724+6044</title></rect>
+<circle class="dot" cx="264.018" cy="547" r="2.2"/>
+<rect x="270.091" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1100+5210</title></rect>
+<rect x="280.636" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0609+3652</title></rect>
+<rect x="291.182" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1905+3134</title></rect>
+<rect x="301.727" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1901+5309</title></rect>
+<rect x="312.273" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J1936+3710</title></rect>
+<rect x="322.818" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>J0219+4623</title></rect>
+<rect x="333.364" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>Gaia14aae</title></rect>
+<rect x="343.909" y="540" width="8.945" height="14" rx="2" class="rust"><title>J1747+5529</title></rect>
+<circle class="dot" cx="348.382" cy="547" r="2.2"/>
+<rect x="354.455" y="540" width="8.945" height="14" rx="2" class="rust pale"><title>OV_Boo</title></rect>
+</g>
+<text x="17" y="587" font-size="13" class="sub" font-weight="500" text-anchor="start">Dot = period match. Gray = unsearched.</text>
+<text x="17" y="609" font-size="13" class="sub" font-weight="500" text-anchor="start">First peak within one step. No cuts.</text>
+<text x="17" y="627" font-size="12" class="sub" font-weight="500" text-anchor="start">Times and counts use the primary runs.</text>
+</svg>

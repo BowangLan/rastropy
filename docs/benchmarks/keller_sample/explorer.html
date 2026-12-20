@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>33 eclipsing binaries · Astropy vs. Rastropy</title>
+<style>
+:root{
+  --paper:#f2f6fa;--panel:#fff;--ink:#102b46;--sub:#48627a;--line:#cedbea;--quiet:#dfe7f0;
+  --stock:#285990;--rust:#ab2050;--accent:#007261;--soft:#e3f3ee;--point:#45678d;
+  --box:#edf3fb;--faint:#829bb8;--focus:#0754d5;--mark:#fff;--warn:#995113;--warm:#fff2e4;
+}
+@media(prefers-color-scheme:dark){:root{
+  --paper:#0f1825;--panel:#152538;--ink:#f3f8ff;--sub:#b3c6dc;--line:#364f68;--quiet:#304359;
+  --stock:#98c2ff;--rust:#ff96b5;--accent:#7de3c7;--soft:#163f3c;--point:#a5c3e7;
+  --box:#1e334b;--faint:#728fae;--focus:#c3ccff;--mark:#102337;--warn:#f5c691;--warm:#453527;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+main{max-width:1020px;margin:auto;padding:20px clamp(10px,3vw,30px)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(22px,4.1vw,32px);letter-spacing:-.8px;line-height:1.12}
+h2{font-size:clamp(17px,3vw,21px);letter-spacing:-.3px;line-height:1.22}
+small,footer,p,dt,details{font-size:13px;color:var(--sub)}
+.lede{font-size:14px;margin-top:7px}
+header{margin-bottom:16px}
+.tag,.label{font-size:12px;font-weight:700}
+.label{letter-spacing:1.2px;color:var(--accent);margin-bottom:6px;text-transform:uppercase}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;background:var(--soft);color:var(--accent)}
+.tag.miss{color:var(--warn);background:var(--warm)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(13px,2.3vw,21px);border-radius:16px;margin:13px 0}
+a{color:var(--stock);text-underline-offset:2px}
+label,summary{font-size:13px;color:var(--sub);font-weight:600}
+button,input,select{font:inherit;color:var(--ink);background:var(--panel);cursor:pointer;font-variant-numeric:tabular-nums}
+button,select{border-radius:8px;border:1px solid var(--line);padding:7px 10px;font-size:13px;font-weight:600}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+select{min-width:0;max-width:100%}
+.times{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;align-items:center;gap:8px 15px;margin:14px 0 10px}
+.times b{font-size:14px}
+.stock{color:var(--stock)}.rust{color:var(--rust)}
+.track{border-radius:3px;height:15px;background:var(--quiet)}
+.track i{display:block;background:currentColor;height:100%;border-radius:3px}
+.hair{border-top:1px solid var(--line);margin:17px 0}
+.price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.price output{min-width:94px;font-size:17px;font-weight:700}
+.price input{flex:1 1 140px;min-width:70px;accent-color:var(--accent)}
+.shortcuts{display:flex;gap:5px}
+.examples{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.examples button{padding:5px 8px;font-size:12px}
+.strip{display:grid;grid-template-columns:90px 1fr 86px 86px;align-items:center;gap:12px;margin:8px 0;font-size:14px;font-weight:700}
+.strip>:nth-child(n+3){text-align:right}
+.strip.key{font-weight:600;font-size:12px;color:var(--sub)}
+.line{display:flex;gap:2px;min-width:0}
+.cell{flex:1 1 1px;min-width:0;height:23px;background:var(--quiet);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:2px}
+.cell.done{background:color-mix(in srgb,currentColor 52%,var(--panel))}
+.cell.hit{background:currentColor}
+.hit:after{content:"";width:min(5px,65%);aspect-ratio:1;background:var(--mark);border-radius:100%}
+.line .cell.selected{outline:2px solid var(--ink);outline-offset:1px}
+.line .cell:hover{outline:2px solid var(--focus);outline-offset:1px}
+.help{margin-top:10px}
+nav{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:14px 0 11px}
+nav label{flex:1 1 148px;min-width:0}
+nav label:first-child{flex:1.3 1 180px}
+nav select{display:block;width:100%;margin-top:4px}
+#facts{margin:6px 0}
+.inspection{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);align-items:start;gap:22px;margin-top:17px}
+.graph{min-width:0}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px system-ui,sans-serif;fill:var(--sub)}
+.gridline{stroke:var(--line);stroke-width:1}
+.base{stroke:var(--sub);stroke-dasharray:4 4}
+#orbit circle{fill:var(--point);opacity:.56}
+#orbit circle.picked{fill:var(--rust);opacity:1;stroke:var(--panel);stroke-width:.6}
+#orbit circle:hover{fill:var(--ink);opacity:1;stroke:var(--ink);stroke-width:3}
+.plothead{font-size:13px;font-weight:700;color:var(--sub)}
+#read{font-size:12px;color:var(--sub);margin-top:4px;min-height:2.9em}
+#foldNote{margin-top:4px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 9px;align-items:baseline}
+dd{font-size:13px;font-weight:650;text-align:right}
+dd,dt{overflow-wrap:anywhere}
+.factbox{background:var(--paper);border-radius:10px;padding:12px}
+#matched,#screen{margin-top:10px}
+summary{cursor:pointer;color:var(--stock)}
+details p{margin:8px 0}
+footer{padding:0 4px 12px}
+footer a{display:inline-block;margin-top:6px;margin-right:10px}
+@media(max-width:740px){
+ .inspection{grid-template-columns:1fr;gap:10px}
+ .strip{grid-template-columns:73px 1fr 67px 66px;gap:8px}
+ .price{gap:8px}
+}
+@media(max-width:600px){
+ .strip,.strip.key{grid-template-columns:1fr 72px 62px;gap:5px 8px}
+ .strip{margin:11px 0}
+ .strip.key{margin:9px 0 -6px}
+ .line{grid-column:1/-1;grid-row:2}
+ .strip.key>:nth-child(2){display:none}
+ .strip.key>:nth-child(n+3){font-size:11px}
+ .cell{height:17px}
+ .price input{flex-basis:calc(100% - 116px)}
+ .price{margin:9px 0 6px}
+ .shortcuts button{padding:6px 14px}
+ .times{gap:7px 10px}
+ .times b{font-size:13px}
+ .inspection{margin-top:12px}
+ nav{gap:8px}
+ nav label:first-child{flex-basis:100%}
+ .tag{font-size:12px}
+}
+@media(max-width:375px){
+ dl{gap:6px}
+ .times{gap:7px}
+ .panel{padding:12px}
+ main{padding:14px 8px}
+ .line{gap:1px}
+}
+</style></head><body>
+<main>
+<header>
+<div class="label">Zwicky Transient Facility &nbsp; / &nbsp; 33 binaries</div>
+<h1>How many eclipse periods can we recover?</h1>
+<p class="lede">Same observations, two full period grids per star. Both implementations chose the same peaks and eclipse masks.</p>
+</header>
+<noscript>This interactive chart requires JavaScript. The adjacent REPORT.md file includes all figures and tables.</noscript>
+<section class="panel" aria-label="Processing time and search budgets">
+<div class="row"><h2>CPU time for 428,950,215 periods</h2><span id="speed" class="tag"></span></div>
+<div class="times">
+<b class="stock">Astropy</b><div class="track stock"><i id="stockTime"></i></div><b class="stock" id="stockValue"></b>
+<b class="rust">Rastropy</b><div class="track rust"><i id="rustTime"></i></div><b class="rust" id="rustValue"></b>
+</div>
+<p id="timing"></p>
+<div class="hair"></div>
+<div class="row"><h2><label for="budget" style="font:inherit;color:inherit">Search time available</label></h2>
+<select id="pair" aria-label="Measurements"><option value="first">Primary runs</option><option value="repeat">Independent repeats</option></select></div>
+<div class="price"><output id="amount" for="budget"></output><input type="range" min="0" value="60" step="1" max="240" id="budget">
+<div class="shortcuts" aria-label="Prespecified budgets"><button data-minute="60">1 h</button><button data-minute="120">2 h</button><button data-minute="240">4 h</button></div>
+</div>
+<div class="strip key"><span>Method</span><span>One star per block</span><span>Searched</span><span>Matched</span></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="strip stock"><span>Astropy</span><div id="stockLine" class="line" aria-hidden="true"></div><span id="stockCount"></span><span id="stockHits"></span></div>
+<div class="strip rust"><span>Rastropy</span><div id="rustLine" class="line" aria-hidden="true"></div><span id="rustCount"></span><span id="rustHits"></span></div>
+</div>
+<p class="help">Each block is one star in a fixed order. A dot means the first peak matched within one frequency step. Pale blocks missed. Gray blocks were out of time. Select a block or use the list below.</p>
+<p id="summary" class="help"></p>
+</section>
+<section class="panel" aria-label="Folded photometry">
+<div class="row"><h2>Inspect the light curve</h2><span id="status" class="tag"></span></div>
+<div class="examples" role="group" aria-label="Examples">
+<button data-source="J1637+4917">Direct match</button>
+<button data-source="J0609+3652">Tied peaks</button>
+<button data-source="J1724+6044">Lost to a cut</button>
+<button data-source="J1901+5309">Rounded period</button>
+</div>
+<nav aria-label="Choose a system and fold">
+<label>Known system<select id="star"></select></label>
+<label>Fold at<select id="fit"></select></label>
+<label>Phase range<select id="zoom"><option value="all">Full orbit</option><option value="near">Zoom on eclipse</option></select></label>
+</nav>
+<p id="facts"></p>
+<div class="inspection">
+<div class="graph"><div class="plothead">Magnitude relative to the median · fainter below</div>
+<svg id="orbit" role="img" aria-label="Observed light curve folded in phase"></svg>
+<div id="read">Hover over a point to inspect the observation.</div>
+<p id="foldNote"></p>
+</div>
+<div>
+<dl class="factbox" id="stats"></dl>
+<p id="matched"></p>
+<p id="screen"></p>
+</div>
+</div>
+<div class="hair"></div>
+<details id="method"><summary>How matching, selection and timing work</summary>
+<p>We supplied 33 positions from Keller et al. (2022) and used current public ZTF photometry during the DR3 observing windows. We searched all 33, including three Table 1 periods longer than the upper search limit. Every search covers 0.004–0.01 and 0.01–0.1 days.</p>
+<p>We score the first maximum of the larger likelihood, using Keller for Tables 1 and A3 and the more precise Burdge orbital periods for A4. Twice and four times the published frequency and other equal peaks are diagnostics. Choosing another fold changes only the plot. The search received no reference periods.</p>
+<p>Times add reading, preparation, grid creation and the public search calls over five hosts, one logical CPU per target. Each budget buys consecutive complete targets only. Selection cuts are shown separately. Repeats check stability. The confidence interval resamples paired systems within each host. Only the 1, 2 and 4 hour budgets were specified in advance.</p>
+<p>Each magnitude has its filter median aligned to r. The curve uses the first observation as the time origin. A reported period folds around the first fitted center with no refitting. Error values in the tooltips come from ZTF. Every point was weighted equally. Magnitudes are rounded to six decimals for display.</p>
+</details>
+</section>
+<footer>Known targets only. These results do not measure discovery rates or survey completeness. Data from ZTF and NASA/IPAC IRSA.<br>
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample">Methods and records</a>
+<a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+<a href="https://arxiv.org/abs/2009.02567">Burdge et al.</a></footer>
+</main>
+<script type="application/json" id="records">__RECORDS__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("records").textContent);
+const {systems,order,folds,costs} = data;
+const nameOf = row => row.name.replaceAll("_"," ");
+const format = (n,d=0) => n.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const seconds = ns => format(ns/1e9,2)+" s";
+const labels = {keller:"Keller",burdge:"Burdge"};
+const source = row => row.labels[row.ref];
+const arms = () => $("pair").value==="first" ? ["stock","rust"] : ["control","repeat"];
+const types = ["stock","rust"];
+const minutes = value => Math.floor(value/60)+" h "+String(value%60).padStart(2,"0")+" min";
+const chosen = () => systems[Number($("star").value)];
+const ratio = costs.cpu.sum;
+const total = costs.cpu.seconds;
+for (const [position,id] of order.entries()) {
+  const row = systems[id];
+  $("star").add(new Option(`${position+1}. ${nameOf(row)} · ${row.table==="1"?"Table 1":row.table}`, id));
+}
+$("star").value = "0";
+const examples = [...document.querySelectorAll("[data-source]")];
+for (const b of examples) b.onclick = () => selectStar(systems.findIndex(row=>row.name===b.dataset.source));
+const preset = [...document.querySelectorAll("[data-minute]")];
+for (const b of preset) b.onclick = () => {
+  $("budget").value = b.dataset.minute;
+  replay();
+};
+const timestamps = value => format(value/60,1)+" min";
+function showTimes() {
+  const repeat = $("pair").value==="repeat", values = arms().map(a=>total[a]);
+  for(const [j,arm] of types.entries()) {
+    $(arm+"Time").style.width = values[j]/Math.max(...values)*100+"%";
+    $(arm+"Value").textContent = timestamps(values[j]);
+  }
+  const supported = ["Faster","Slower"].includes(ratio.decision);
+  $("speed").textContent = repeat ? "Independent repeats" : data.decision;
+  $("speed").classList.toggle("miss", !supported && !repeat);
+  $("timing").textContent = repeat
+    ? "These independent repeat measurements check how much the timings vary. Select primary runs for the main comparison."
+    : ratio.decision==="Withheld"
+    ? "The repeat interval crossed the stability limits. Treat the bars as measured costs only."
+    : `Shorter is faster. The 95% interval for Astropy time divided by Rastropy time is ${format(ratio.ratio[1],2)}–${format(ratio.ratio[2],2)}. Both repeated runs passed the stability check.`;
+}
+function selectStar(index) {
+  $("star").value = index;
+  setupFold();
+  replay();
+}
+function replay() {
+  const value = Number($("budget").value);
+  $("amount").value = minutes(value);
+  $("budget").setAttribute("aria-valuetext",minutes(value));
+  for(const b of preset) b.setAttribute("aria-pressed",String(value===Number(b.dataset.minute)));
+  for (const [j,arm] of arms().entries()) {
+    const method = types[j], boxes = $(method+"Line");
+    boxes.replaceChildren();
+    let used=0, n=0, hits=0, open=true;
+    for(const i of order) {
+      const row = systems[i], time = row.cpu[arm];
+      if(used+time > value*60*1e9) open = false;
+      const hit = open && source(row).direct;
+      if(open) { n++; used+=time; if(hit) hits++; }
+      const block = document.createElement("span");
+      block.className = ["cell",open?"done":"",hit?"hit":"",i===chosen().index?"selected":""].join(" ");
+      block.title = nameOf(row)+" · "+seconds(time)+" · "+(hit?"matched":open?"missed":"out of time");
+      block.onclick = () => selectStar(i);
+      boxes.append(block);
+    }
+    $(method+"Count").textContent = n;
+    $(method+"Hits").textContent = hits;
+  }
+}
+const facts = data.recovery.all;
+$("summary").textContent = `Of 33 first peaks, ${facts.direct} matched. The cuts kept ${facts.kept} of them. Another ${facts.other_tied} systems had a matching tied peak, which does not count here.`;
+$("budget").oninput = replay;
+$("star").onchange = () => selectStar($("star").value);
+function setupFold() {
+  const row = chosen(), ref = source(row);
+  for(const b of examples) b.setAttribute("aria-pressed",String(row.name===b.dataset.source));
+  const fit = $("fit");
+  fit.replaceChildren();
+  for (const [j,tie] of row.ties.entries()) {
+    const steps = Math.abs(1/tie.days-1/ref.period)/tie.df;
+    fit.add(new Option((j===0?"First peak":"Tie "+(j+1))+" · "+format(steps,2)+" steps","fit"+j));
+  }
+  for(const key of Object.keys(row.labels)) fit.add(new Option(labels[key]+" period","label"+key));
+  const harmonic = ref.harmonic;
+  $("status").classList.toggle("miss",!ref.direct);
+  $("status").textContent = ref.direct ? "First peak matched" : harmonic ? "Matched "+harmonic+"× frequency only" : "First peak missed";
+  const r = row.grids;
+  $("facts").textContent = `${format(row.n)} observations over ${format(row.baseline,1)} days · ${format(r.short+r.long)} periods · ${format(row.n-row.clear)} flagged observations`;
+  const shown = row.ref==="keller" ? ref.printed+" d" : ref.printed+" s";
+  const pairs=[
+    ["Astropy CPU",seconds(row.cpu[arms()[0]])],
+    ["Rastropy CPU",seconds(row.cpu[arms()[1]])],
+    ["First period",row.peak.days.toFixed(10)+" d"],
+    [labels[row.ref]+" period",shown],
+    ["Gap in steps",format(ref.steps[0],3)],
+    ["Tied maxima",format(row.ties.length)],
+    ["In eclipse",format(row.peak.in_transit)+" of "+format(row.n)]
+  ];
+  $("stats").replaceChildren();
+  for (const [heading,value] of pairs) {
+    const t=document.createElement("dt"),d=document.createElement("dd");
+    t.textContent=heading; d.textContent=value;
+    $("stats").append(t,d);
+  }
+  let caption;
+  if(!ref.direct && ref.closest_equal[0]<=1) {
+    caption=`Another equal peak is only ${format(ref.closest_equal[0],3)} steps away. The first one still misses.`;
+  } else if(!ref.direct && row.ref==="keller" && row.labels.burdge?.direct) {
+    caption=`The same peak is ${format(row.labels.burdge.steps[0],3)} steps from the more precise Burdge period. This score uses the rounded Keller value.`;
+  } else if(ref.period>0.1 || ref.period<0.004) {
+    caption="The published period lies outside the search range.";
+  } else {
+    const closest=ref.steps.indexOf(Math.min(...ref.steps));
+    const diagnostic=ref.diagnostics[closest];
+    const comparison=closest===0 ? "the published frequency" : diagnostic.k+" times the published frequency";
+    caption=`Against ${comparison}, the two predictions drift by ${format(diagnostic.widths,2)} fitted eclipse widths over the observations. This does not change the score.`;
+  }
+  $("matched").textContent=caption;
+  const describe = (title,reasons) => title+(reasons.length?" failed for "+reasons.join(", "):" passed")+".";
+  $("screen").textContent=describe("Initial cuts",row.reasons.pre)+" "+describe("Final cuts",row.reasons.post);
+  plot();
+}
+$("fit").onchange = $("zoom").onchange = plot;
+$("pair").onchange = () => {
+  const prev = $("fit").value;
+  showTimes(); replay(); setupFold();
+  $("fit").value=prev; plot();
+};
+
+function plot() {
+  const row=chosen(), fold=folds[row.index], id=$("fit").value;
+  const label=id.startsWith("label") ? id.slice(5) : null;
+  const j=label?0:Number(id.slice(3));
+  const fit=fold.fits[j], tie=row.ties[j], inside=new Set(fit.inside);
+  const period=label ? row.labels[label].period : tie.days;
+  const half=fit.duration/(2*period);
+  const window=$("zoom").value==="near" ? Math.min(.5,Math.max(.005,4*half)) : .5;
+  const svg=$("orbit"), width=Math.max(226,svg.parentElement.clientWidth);
+  const height=width<370?219:248,l=47,r=width-16,top=14,b=height-48;
+  const values=fold.points.map(p=>p[1]), min=Math.min(...values), max=Math.max(...values);
+  const lo=min-(max-min)*.06, hi=max+(max-min)*.06;
+  const x=p=>l+(r-l)*.5*(p/window+1), y=m=>top+(b-top)*(m-lo)/(hi-lo);
+  svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+  svg.setAttribute("height",height);
+  svg.setAttribute("aria-label",`${nameOf(row)} folded at ${period.toFixed(10)} days. ${inside.size} points in the selected mask.`);
+  svg.replaceChildren();
+  function add(tag,attrs={},text=""){
+    const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const k in attrs) e.setAttribute(k,attrs[k]);
+    if(text) e.textContent=text;
+    svg.append(e);
+    return e;
+  }
+  if(!label) add("rect",{x:x(-half),y:top,width:x(half)-x(-half),height:b-top,fill:"var(--soft)"});
+  for(let j=0;j<=4;j++) {
+    const m=min+j*(max-min)/4;
+    add("line",{x1:l,y1:y(m),x2:r,y2:y(m),class:"gridline"});
+    add("text",{x:l-8,y:y(m)+4,"text-anchor":"end"},m.toFixed(2).replace("-","−"));
+  }
+  const ticks=width<380?[-1,0,1]:[-1,-.5,0,.5,1];
+  for(const a of ticks) {
+    const p=a*window;
+    add("line",{x1:x(p),y1:top,x2:x(p),y2:b,class:a===0?"base":"gridline"});
+    add("text",{x:x(p),y:b+17,"text-anchor":a===1?"end":a===-1?"start":"middle"},
+      p===0?"0":p.toFixed(window===.5?2:3).replace("-","−"));
+  }
+  add("text",{x:(l+r)/2,y:height-4,"text-anchor":"middle"},"Phase relative to fitted center");
+  let shown=0;
+  for(const pick of [false,true]) {
+    for(const [index,[t,mag,err,band,flag]] of fold.points.entries()) {
+      if(inside.has(index)!==pick)continue;
+      const raw=(t-fit.center)/period, phase=raw-Math.floor(raw+.5);
+      if(Math.abs(phase)>window)continue;
+      shown++;
+      const dot=add("circle",{cx:x(phase),cy:y(mag),r:pick?3.7:2.1,class:pick?"picked":"other"});
+      dot.onpointerenter=()=> {
+        $("read").textContent=`Day ${t.toFixed(5)} · ${band} · Δmag ${mag.toFixed(4)} ± ${err.toFixed(4)} · flag ${flag} · phase ${phase.toFixed(5)}`;
+      };
+    }
+  }
+  function reset() {
+    $("read").textContent=`${format(shown)} of ${format(row.n)} observations shown. Hover over a point for details.`;
+  }
+  svg.onpointerleave=reset;
+  reset();
+  let note;
+  if(label) {
+    note="Red points show the original winning mask. The first fitted center is unchanged. No fit at the published value.";
+  } else {
+    const tag=j===0 ? "First peak" : tie.same?"Same mask as the first peak":"Different mask from the first peak";
+    note=`${tag}. Red points mark ${fit.inside.length} observations inside the fitted eclipse.`;
+  }
+  $("foldNote").textContent=`${label?labels[label]:"Trial"} period ${period.toFixed(10)} d. ${note}`;
+}
+showTimes(); setupFold(); replay();
+let timer;
+window.addEventListener("resize",()=>{clearTimeout(timer);timer=setTimeout(plot,80)});
+</script></body></html>

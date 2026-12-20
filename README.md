@@ -10,6 +10,66 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 ## Astropy vs. Rastropy
 
+Searching **33 known eclipsing binaries** took **239.9 CPU minutes
+with Astropy and 31.4 with Rastropy** (7.65× faster). We tried all
+428,950,215 periods at the spacing used by
+[Keller et al.](https://arxiv.org/abs/2105.14028). Both implementations
+returned the same periodograms, peaks and eclipse masks.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/keller_sample/budget-mobile.svg">
+  <img src="docs/benchmarks/keller_sample/budget.svg" alt="Astropy vs. Rastropy on the same 33 known binaries. In a one-hour CPU budget, Astropy searched 8 and matched 2 periods. Rastropy searched 33 and matched 5. With four hours both finished all 33 and matched the same 5.">
+</picture>
+
+**What did the time buy?** Replaying one CPU hour in the same order
+reached 25 more stars and three more period matches. Both methods
+matched 5 of the 15 in-range periods in Keller's Table 1 when given
+time to finish. Four others had a matching tied peak. We scored the
+first peak only, within one frequency step. These are known systems.
+The experiment cannot estimate discovery rates.
+
+[Explore all 33 light curves and adjust the time budget](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/keller_sample/compare.html)
+by downloading the HTML file and opening it locally.
+[Read the paired results, memory cost and missed periods](docs/benchmarks/keller_sample/README.md).
+
+### What changes in the search?
+
+Keep the Astropy `BoxLeastSquares` model, trial periods and durations.
+The `with` block selects the Rust search and restores Astropy on exit.
+Here is a smaller example with a simulated eclipse every 0.05 days.
+
+```python
+import numpy as np
+from astropy.timeseries import BoxLeastSquares
+import rastropy as rt
+
+t = np.sort(np.random.default_rng(42).uniform(0, 365, 600))
+model = BoxLeastSquares(t, np.where(t % 0.05 < 0.001, 0.8, 1.0))
+periods, durations = np.linspace(0.04, 0.06, 1001), [0.001]
+
+# Original Astropy
+original = model.power(periods, durations, method="fast")
+
+# Rastropy on one CPU
+with rt.accelerate_transit_search(workers=1) as scope:
+    fast = model.power(periods, durations, method="fast")
+
+np.testing.assert_array_equal(fast.power, original.power)
+print(fast.period[fast.power.argmax()], scope.accepted, scope.restored)
+```
+
+On the tested build, this prints `0.05 1 True`.
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/methods.py)
+prepares the inputs and builds the result in both cases.
+[Rastropy](docs/transit-search.md) can skip repeated windows with the
+same observations. [Run the full example](examples/keller_population.py)
+or [see the code for 11 common calls](#common-astropy-calls).
+
+<details>
+<summary><strong>Other light curves</strong> · Kepler, short ZTF grids, two million simulations and a single eclipse</summary>
+
+### How much faster are different searches?
+
 Finding changes in the brightness of Kepler-69 and saving the intervals took
 **17.85 seconds with Astropy and 70.5 milliseconds with Rastropy**.
 Both produced the same 328 boundary values and byte-identical ECSV files.
@@ -23,6 +83,7 @@ saved a similar amount of time at a much smaller speedup.
 
 Blue shows the original packages, including Astropy. Red shows the same
 job with Rastropy. The ZTF clocks start with selected data in memory.
+The 368.92× result is for a small grid of just 512 periods.
 Both Kepler jobs read local files. Each pair uses one logical CPU.
 [Inspect the times and 95% intervals](docs/science/README.md) or
 [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/science/compare.html)
@@ -65,7 +126,7 @@ to vary the number of visits and compare recovery with false alarms.
 
 ### Can it recover a published eclipse?
 
-The **368.92×** result above used 512 periods from 1 to 40 days.
+The **368.92×** result above covers periods from 1 to 40 days.
 [Keller et al.](https://arxiv.org/abs/2105.14028) searched much shorter
 periods, from 0.004 to 0.1 days. Their search took about a week on 32
 cores after filtering to 16,916 sources.
@@ -87,7 +148,10 @@ selected the same 15 observations. Both synthetic injections passed.
 [Download the interactive folds](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_grid/compare.html)
 to compare the two peaks. See the [original experiment](docs/benchmarks/keller-bls/README.md)
 and [research priorities](docs/research-priorities.md) for what this
-can tell us about a larger search.
+can tell us about a larger search. The [33-system search](docs/benchmarks/keller_sample/README.md)
+uses a longer observing window for this star. Its first peak matched.
+
+</details>
 
 ### Try Bayesian Blocks
 

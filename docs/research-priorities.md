@@ -27,12 +27,16 @@ published period lies closer to the second one. Keep the first-maximum
 score as defined and report ties separately. This distinction matters
 when a search agrees perfectly with Astropy but misses an external label.
 
-The [33-binary study](benchmarks/keller_sample/METHOD.md) tests both
-period bands and asks how many complete searches fit in a fixed CPU
-budget. Six binaries were missing from the original input catalog.
-Relaxing filters later in the pipeline would still have missed them.
-All 33 are known systems. Time input, screening and output separately
-before estimating survey cost.
+In the [33-binary study](benchmarks/keller_sample/README.md), the
+same one-hour CPU budget reached eight stars with Astropy and 33
+with Rastropy. Both implementations matched the same five first
+peaks given time to finish. The longer observing window for J1637
+gave a direct match. J1724+6044 would have been lost to our initial
+variance cut despite a matching period. Six other binaries were
+missing from the original input catalog. Relaxing filters later in
+the pipeline would still have missed them. These are known systems.
+Keep target selection, photometric quality, false alarms and the
+cost of follow-up in the comparison before estimating survey yield.
 
 The [selection experiment](benchmarks/eclipse_selection/METHOD.md)
 draws 64 candidates from Gaia DR2 before any variability tests.
@@ -52,7 +56,10 @@ eclipsing binary, a galaxy, photon arrivals, infrared visits and
 controlled signals. Both solvers wrote identical outputs. Among the
 Gaussian simulations, work ranged from 1.06% to 100% of candidate
 intervals. Changing the detector altered the flare list. Changing
-the solver preserved it.
+the solver preserved it. The [new Gaussian comparison](benchmarks/gaussian_pruning/METHOD.md)
+tests whether tracking possible block means can also speed up quiet
+series. It holds Astropy and the previous Rust solver as separate
+controls and compares every output.
 
 [Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 partitions measurements or event times into intervals. The number of

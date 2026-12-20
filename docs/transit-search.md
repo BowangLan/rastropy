@@ -69,6 +69,9 @@ input snapshot, Astropy arrays and native workspace. For 6,570,001 periods
 the outputs occupy about 351 MiB. The [repeated eclipse searches](benchmarks/eclipse_grid/README.md)
 measure peak memory and time on two injections and a ZTF binary. The
 [first experiment](benchmarks/keller-bls/README.md) explains the input selection.
+The [33-binary comparison](benchmarks/keller_sample/README.md)
+covers both period ranges on observed data, including tied peaks,
+selection failures and completed searches under fixed CPU budgets.
 
 ## Numerical domain
 

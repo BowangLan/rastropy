@@ -41,6 +41,12 @@ jobs:
           uv run --locked --no-sync python -B "$study/verify.py"
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
+      - name: Verify all 66 eclipse grids, their tied masks and the Gaussian pruning inequalities
+        if: matrix.python == '3.12'
+        run: |
+          uv run --locked --no-sync ruff check docs/benchmarks/{keller_sample,gaussian_pruning}/*.py
+          uv run --locked --no-sync python -B -m docs.benchmarks.keller_sample.charts --check --grids
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B docs/benchmarks/gaussian_pruning/prove.py
       - name: Check SkyCoord timings and survey position charts
         if: matrix.python == '3.12'
         run: |
