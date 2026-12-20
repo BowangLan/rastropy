@@ -1,0 +1,37 @@
+name: Build and test Linux preview wheels
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/preview-wheels.yml
+      - scripts/build_linux_wheel.sh
+      - scripts/verify_wheel.py
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Build from the verified sdist and exercise the installed wheel
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          export RUSTUP_TOOLCHAIN=1.100.1
+          bash scripts/build_linux_wheel.sh "${{ matrix.python }}" "$RUNNER_TEMP/preview"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rastropy-linux-${{ matrix.python }}
+          if-no-files-found: error
+          path: ${{ runner.temp }}/preview/wheels/*.whl
