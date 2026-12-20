@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astropy vs. Rastropy · SDSS scripts</title>
+<style>
+:root{color-scheme:light dark;--sub:var(--muted-foreground,light-dark(#50617a,#b7c5d9));--rule:var(--border,light-dark(#d9e2f0,#3c495e));--track:var(--secondary,light-dark(#eef2f8,#263549))}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#182941,#edf4ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:800px;padding:8px 12px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:18px}label,footer,p,small,summary{font-size:12px;color:var(--sub)}
+label,summary,input{cursor:pointer}input{vertical-align:middle}
+p{margin:5px 0}small{display:block}article,footer{border-top:1px solid var(--rule);padding:9px 0}
+article header{margin-bottom:5px;flex-wrap:nowrap}article header div:last-child{text-align:right}
+strong{font-size:19px;line-height:1.2}.stock{color:var(--chart-2,light-dark(#375c92,#a7ccff))}
+.scoped{color:var(--chart-1,light-dark(#b51b4e,#ff96b8))}
+.row{display:grid;align-items:center;gap:6px;grid-template-columns:70px minmax(0,1fr) 94px;line-height:22px;font-size:13px}
+.row b{font-weight:600}.row b:last-child{text-align:right}i,span{height:10px;border-radius:3px;display:block}i{background:var(--track)}span{background:currentColor}
+.repeat{color:var(--sub)}main:has(input:not(:checked)) .repeat{display:none}
+summary{margin-top:3px}pre{font:12px/1.5 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid currentColor;padding-left:9px}
+@media(max-width:450px){h1{font-size:16px}strong{font-size:17px}article header b{font-size:13px}.row{grid-template-columns:60px minmax(0,1fr) 85px;font-size:12px}small{font-size:11px}}
+</style><main>
+<header><h1>SDSS · Python launch to exit</h1><label><input type="checkbox"> Show stock repeat</label></header>
+<p>Each pair runs the same script, including imports and file I/O. Compare within each row. Shorter is faster.</p>
+ROWS
+<footer>Each pair uses one CPU and 24 rounds on its own host. All checked outputs matched.
+Speedup is the median paired ratio. The repeat runs stock Astropy a second time.</footer>
+</main></html>

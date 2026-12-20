@@ -39,13 +39,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 270
-    assert page.count('<strong data-saved="') == 270 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 274
+    assert page.count('<strong data-saved="') == 274 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 21),
-        ("files", 10),
+        ("files", 14),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -133,7 +133,10 @@ def test_portable_comparisons():
         "write_maps(path, next(outputs))",
     ):
         assert sum(e.count(expr) == 2 for e in edited) == 3
-    assert len(reports) == 270
+    assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
+    assert page.count("SDSS · Python launch to exit") == 4
+    assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
+    assert len(reports) == 274
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

@@ -44,6 +44,22 @@ uv run --locked --python 3.12 python -m rastropy.benchmark \
   examples/sdss_redshift_maps.py "$PWD/Superset_DR12Q.fits" maps
 ```
 
+## Results with a fresh Python process
+
+The [hosted comparison](benchmarks/development358/README.md) runs the
+two examples above with 24 paired rounds on one CPU per case. It includes
+launch, imports and shutdown. A shorter bar means less time.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="benchmarks/development358/scripts-mobile.svg">
+  <img src="benchmarks/development358/scripts.svg" alt="Time from Python launch to exit. Astropy and Rastropy, respectively. 20 sky maps 0.253 s vs 0.242 s, 1.04×. Jackknife · 1 bin 1.138 s vs 0.607 s, 1.87×. Jackknife · 8 bins 8.528 s vs 0.766 s, 11.14×. Jackknife · 199 bins 24.043 s vs 1.093 s, 21.94×.">
+</picture>
+
+All 300 launches produced the expected file and stream digests. The
+20-map result was below the threshold for a clear gain. For the
+283,225-spectrum analysis, the median time dropped by almost 23 seconds.
+[See the controls and intervals](benchmarks/development358/REPORT.md).
+
 ## Use your own script
 
 1. Check that your program runs in an empty working directory. It must write

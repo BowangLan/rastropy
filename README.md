@@ -59,6 +59,10 @@ uv run --locked --python 3.12 python -m rastropy.benchmark \
 ```
 
 Open `benchmark-results/my-maps/compare.html` to see the timings.
+[Compare four complete script runs](docs/script-benchmark.md#results-with-a-fresh-python-process),
+including Python startup. With the DR12Q input, the maps took 253 ms
+with Astropy and 242 ms with Rastropy, below the 5% threshold for a clear
+gain. The 283,225-spectrum jackknife script took **24.04 s vs. 1.09 s**.
 
 **How often is it 100× faster?** [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
@@ -111,7 +115,7 @@ For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-ar
 with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 270 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 274 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
 Expand a result for timings and a link to the study. In 182 examples,
@@ -172,7 +176,7 @@ block. The links explain which inputs can use Rust.
 | `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development347/README.md) | [Gather packed records](rust/src/record_gather.rs) and [update the copied index](rust/src/index_dense.rs) |
 | `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L475) |
 | `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
-| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L75) |
+| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L44) |
 | `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
 | `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](docs/benchmarks/development324/README.md#sdss-quasar-names) | Parse compact J-prefixed names |
 | `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |

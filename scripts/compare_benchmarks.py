@@ -25,6 +25,7 @@ from docs.benchmarks.development354 import analysis as rendering
 from docs.benchmarks.development355 import analysis as transits
 from docs.benchmarks.development356 import method as mosaic_colors
 from docs.benchmarks.development357 import analysis as sdss_maps
+from docs.benchmarks.development358 import analysis as sdss_scripts
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -294,6 +295,29 @@ def astropy_rows(method):
         m = measurements(study, case, scopes=scopes)
         notes = METHOD_NOTES if method else FILE_NOTES
         yield item(name, detail, m, f"<p>{notes[case]}</p>", study, method=method)
+
+
+def script_rows():
+    for label, detail, m in sdss_scripts.rows():
+        tier = m["tier"]
+        options = " ".join("--scope " + s for s in m["scopes"])
+        m["scope"] = "accelerate_" + m["scopes"][0].replace("-", "_")
+        if tier == "maps":
+            m["second_scope"] = "accelerate_fits_header_edits"
+            args = 'examples/sdss_redshift_maps.py "$PWD/Superset_DR12Q.fits" maps'
+        else:
+            args = (
+                f'examples/sdss_jackknife.py "$PWD/Superset_DR12Q.fits" sample.ecsv --tier {tier}'
+            )
+        _, low, high = m["control"]
+        extra = (
+            f"<p>Each visit includes imports, I/O and shutdown. Rust calls during warmup "
+            f"{m['calls']}. Stock repeat interval [{low:.3f}, {high:.3f}]. "
+            "Run in the locked environment with a fresh output name for each command.</p>"
+            f'<pre class="stock">python {escape(args)}</pre>'
+            f'<pre class="fast">python -m rastropy {options} {escape(args)}</pre>'
+        )
+        yield item(label, f"SDSS · Python launch to exit · {detail}", m, extra, 358)
 
 
 def catalog_rows():
@@ -1238,7 +1262,12 @@ def render():
             "files",
             "File-based job",
             "These jobs include local file input and output. Open a row for the measured steps.",
-            [*astropy_rows(False), *iteration_rows("total"), *quantity_rows("total")],
+            [
+                *astropy_rows(False),
+                *script_rows(),
+                *iteration_rows("total"),
+                *quantity_rows("total"),
+            ],
         ),
         panel(
             "projects",

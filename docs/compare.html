@@ -682,6 +682,82 @@ with rastropy.accelerate_quantities():
 </details>
 <details>
 <summary>
+<span class="label"><b>20 sky maps</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS · Python launch to exit · 431,105 spectra binned</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:95.70078%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>253.276 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>242.387 ms</span>
+</span>
+<span class="gain"><strong data-saved="4.3%">1.04×</strong><small>Below 5% gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each visit includes imports, I/O and shutdown. Rust calls during warmup 40. Stock repeat interval [0.995, 1.002]. Run in the locked environment with a fresh output name for each command.</p><pre class="stock">python examples/sdss_redshift_maps.py &quot;$PWD/Superset_DR12Q.fits&quot; maps</pre><pre class="fast">python -m rastropy --scope fits-header-copies --scope fits-header-edits examples/sdss_redshift_maps.py &quot;$PWD/Superset_DR12Q.fits&quot; maps</pre>
+<small>Paired speedup 1.045× · 95% interval [1.041, 1.048] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development358/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Jackknife · 1 bin</b><small class="scope">accelerate_jackknife()</small><small>SDSS · Python launch to exit · 7,441 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:53.33666%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,137.773 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>606.850 ms</span>
+</span>
+<span class="gain"><strong data-saved="46.5%">1.87×</strong><small><span data-saved="46.3% to 47.0%">1.86–1.89×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each visit includes imports, I/O and shutdown. Rust calls during warmup 3. Stock repeat interval [0.995, 1.008]. Run in the locked environment with a fresh output name for each command.</p><pre class="stock">python examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier medium</pre><pre class="fast">python -m rastropy --scope jackknife examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier medium</pre>
+<small>Paired speedup 1.870× · 95% interval [1.864, 1.889] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development358/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Jackknife · 8 bins</b><small class="scope">accelerate_jackknife()</small><small>SDSS · Python launch to exit · 55,027 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.98428%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8,528.094 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>766.188 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.0%">11.14×</strong><small><span data-saved="91.0% to 91.0%">11.13–11.16×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each visit includes imports, I/O and shutdown. Rust calls during warmup 24. Stock repeat interval [0.998, 1.002]. Run in the locked environment with a fresh output name for each command.</p><pre class="stock">python examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier large</pre><pre class="fast">python -m rastropy --scope jackknife examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier large</pre>
+<small>Paired speedup 11.141× · 95% interval [11.125, 11.164] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development358/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Jackknife · 199 bins</b><small class="scope">accelerate_jackknife()</small><small>SDSS · Python launch to exit · 283,225 spectra</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:4.54697%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>24.043 s</span>
+<span class="fast"><span class="sr">Rastropy </span>1.093 s</span>
+</span>
+<span class="gain"><strong data-saved="95.4%">21.94×</strong><small><span data-saved="95.4% to 95.5%">21.84–22.00×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Each visit includes imports, I/O and shutdown. Rust calls during warmup 597. Stock repeat interval [0.999, 1.002]. Run in the locked environment with a fresh output name for each command.</p><pre class="stock">python examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier super</pre><pre class="fast">python -m rastropy --scope jackknife examples/sdss_jackknife.py &quot;$PWD/Superset_DR12Q.fits&quot; sample.ecsv --tier super</pre>
+<small>Paired speedup 21.942× · 95% interval [21.840, 22.004] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development358/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>Galactic catalog · iteration and collection</b><small class="scope">accelerate_quantities()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
