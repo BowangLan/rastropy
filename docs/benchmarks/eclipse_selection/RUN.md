@@ -4,6 +4,9 @@
 [Synthetic signals](signals.py) · [Paired worker](worker.py) ·
 [Run matrix](../../../.github/workflows/eclipse-selection.yml)
 
+The [record audit](ANALYSIS.md) documents the original interruption,
+the measured fallback cost and the rules for combining completed pairs.
+
 **Interrupted group.** The original native-only assertion failed on
 index 19, where Astropy leaves some fit values undefined. The
 [supplementary protocol](completion/README.md) keeps the original

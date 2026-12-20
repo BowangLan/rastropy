@@ -1,0 +1,49 @@
+{
+  "revision": "057cbbbfa929a635291c3f5e36ee74b3af823906",
+  "run": 50666811563,
+  "cohorts": {
+    "00": {
+      "job": 156341694652,
+      "sha": "86c749127a32df08f19be0743167ba8a4ae5f4ce963ca8b2987b74d7d4cacf36"
+    },
+    "01": {
+      "job": 156341694655,
+      "sha": "ece9e0180de02525384d0c50f8c33e51a49bb979607ca6617b329ed6ec10fe24"
+    },
+    "02": {
+      "job": 156341694579,
+      "sha": "731b1545d68abba2973fa8ec96f4d2d71ef800470c101b779c70a865ccb69c59"
+    },
+    "03": {
+      "job": 156341694547,
+      "sha": "76d1fc0ec61fb84d752a7e778a5eed710e51fa2fca7abdc1a227789bbbb0522c"
+    },
+    "05": {
+      "job": 156341694663,
+      "sha": "b4fb461bf9b7fafcb58b40d10ffac65ebd49a6a738daf115196c8c4a60862e94"
+    },
+    "07": {
+      "job": 156341694497,
+      "sha": "9fa0ea8b33b60c74a66fa72e10322600dce95a78730362837740b239207271a5"
+    }
+  },
+  "supplement": {
+    "19": {
+      "sha": "b34f2d9b4030b3b314b34494f1aaef1dd78b3b7d5732bb40b5495356125aed26",
+      "rev": "2c3b99d6fed715ad74f3583699992e6da61ea174",
+      "run": 50687751547,
+      "job": 156407657590,
+      "matched": [
+        "aa2a42d5d614799aa7fe0d4fe5d19f6ac88c013f4671711ae7be1cc0d038f541",
+        "d93bbe465006b65037aef35e35051ad37d624391de524532a74136d4613b5110",
+        "42b605d1fe251812d624560124d1fe8ffe02075f5c1b1e8f3722369c4818e99a",
+        "56e99f7dc16f0ca83106fa7e019da071a1600cfdf53f41667f9204ea030cb021",
+        "68adcb0b109a89740009f8377b76eb46372f386f1c8ac5f6f2892b62842dc063",
+        "09dc2b5cc6a666a945092d269a1594ce11848c23be07f9806cb419356e744a24"
+      ],
+      "start": 0,
+      "artifact": 17392528901,
+      "archive": "716fca3d9571f9002aa52db6bdb50434c4d611bdca5a6ac272ec6825362705e3"
+    }
+  }
+}
