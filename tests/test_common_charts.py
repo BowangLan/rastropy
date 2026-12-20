@@ -15,6 +15,7 @@ from docs.benchmarks.development275.schedule import ROOT
 from docs.benchmarks.development377.tasks import CATALOGS
 from docs.benchmarks.development377.tasks import HERE as TABLES
 from docs.benchmarks.development378.tasks import HERE, PRIMARY, TASKS
+from docs.benchmarks.development379.tasks import HERE as SCALARS
 from rastropy import _fits_getval, _fits_masks
 
 
@@ -73,7 +74,7 @@ def check_intervals(folder, page, seed):
 
             def series(arm):
                 values = [v["arms"][arm]["wall"] for v in visits]
-                return np.array(values if clock == "call" else [v[clock] for v in values])
+                return np.array(values if clock in ("call", "wall") else [v[clock] for v in values])
 
             def interval(a, b):
                 r = series(a) / series(b)
@@ -150,6 +151,20 @@ def test_common_bar_lengths_and_labels(size):
         ("overview", "images", "sky", "units"), timings(HERE)["views"], strict=True
     ):
         check_bars(HERE, name + size, "call", view["keys"])
+
+
+def test_quantity_modes_and_example():
+    page = timings(SCALARS)
+    counts = check_intervals(SCALARS, page, 3792026)
+    assert sum(counts.values()) == 39
+    assert counts["wall", "main", "Faster"] == 5
+    assert counts["wall", "main", "Slower"] == 3
+    assert counts["wall", "main", "Unstable"] == 4
+    assert counts["wall", "main", "Inconclusive"] == 1
+    assert not page["rows"]["scalar"]["clocks"]["wall"]["scores"]["stock-current"]["stable"]
+    for name in ("elapsed", "elapsed-mobile"):
+        check_bars(SCALARS, name, "wall", list(page["rows"]))
+    exec(first_example(SCALARS), {})
 
 
 @pytest.mark.parametrize("n", [4095, 4096, 4097])

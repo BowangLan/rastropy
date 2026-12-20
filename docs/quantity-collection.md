@@ -28,6 +28,11 @@ representations separately.
 
 ## Creating individual measurements
 
+The [Astropy, default and scalar comparison](benchmarks/development379/README.md)
+shows the cost of each step. Making and collecting 4,096 right
+ascensions took 12.13 ms, 6.15 ms and 4.67 ms respectively.
+For a prepared NumPy column, one unscoped Astropy call was faster.
+
 If the next step needs a separate object for each measurement, the
 `scalars=True` option also handles the numbers themselves. For example,
 compare the same list of sky positions before and inside the scope.

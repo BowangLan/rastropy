@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1523" viewBox="0 0 360 1523" role="img" font-family="Arial, sans-serif">
+<title>Creating quantities · Astropy vs. Rastropy with scalars=True</title>
+<desc>Shorter time wins. Compare the two bars on each row. The multiplier is the median of paired ratios. A dash means one or both repeat checks failed.</desc>
+<style>
+text{fill:#152e47;font-variant-numeric:tabular-nums}
+.bg{fill:#f8fafd}.sub{fill:#485e76}.rule{stroke:#d2dfe9}.track{fill:#e3ebf4}
+.stock{fill:#365f96}.current{fill:#ae1c49}.prior{fill:#71469a}
+@media(prefers-color-scheme:dark){
+text{fill:#f2f6ff}.bg{fill:#121f2f}.sub{fill:#bbcee4}.rule{stroke:#3a516c}.track{fill:#293c54}
+.stock{fill:#a1c6fe}.current{fill:#ff98b8}.prior{fill:#d9baff}}
+</style>
+<rect class="bg" width="360" height="1523" rx="14"/>
+<text x="13" y="30" font-size="20" class="" font-weight="700" text-anchor="start">Creating quantities</text>
+<text x="13" y="55" font-size="13" class="sub" font-weight="500" text-anchor="start">Astropy vs. Rastropy with scalars=True</text>
+<g id="scalar">
+<title>Python floats · 4.599 ms vs. 4.321 ms · —</title>
+<path d="M13 77H347" class="rule"/>
+<text x="13" y="100" font-size="14" class="" font-weight="700" text-anchor="start">Python floats</text>
+<text x="13" y="119" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 individual angles</text>
+<text x="301" y="102" font-size="18" class="" font-weight="700" text-anchor="middle">—</text>
+<text x="301" y="121" font-size="11" class="sub" font-weight="500" text-anchor="middle">Noisy repeat</text>
+<text x="13" y="144" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="133" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="133" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="144" font-size="13" class="stock" font-weight="600" text-anchor="end">4.599 ms</text>
+<text x="13" y="168" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="157" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="157" width="155.967016" height="12" rx="2" class="current"/>
+<text x="347" y="168" font-size="13" class="current" font-weight="600" text-anchor="end">4.321 ms</text>
+</g>
+<g id="degrees">
+<title>Text unit · 10.09 ms vs. 8.667 ms · —</title>
+<path d="M13 184H347" class="rule"/>
+<text x="13" y="207" font-size="14" class="" font-weight="700" text-anchor="start">Text unit</text>
+<text x="13" y="226" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 calls with unit=&#x27;deg&#x27;</text>
+<text x="301" y="209" font-size="18" class="" font-weight="700" text-anchor="middle">—</text>
+<text x="301" y="228" font-size="11" class="sub" font-weight="500" text-anchor="middle">Noisy repeat</text>
+<text x="13" y="251" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="240" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="240" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="251" font-size="13" class="stock" font-weight="600" text-anchor="end">10.09 ms</text>
+<text x="13" y="275" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="264" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="264" width="142.558102" height="12" rx="2" class="current"/>
+<text x="347" y="275" font-size="13" class="current" font-weight="600" text-anchor="end">8.667 ms</text>
+</g>
+<g id="angles">
+<title>NumPy float64 · 114.78 ms vs. 98.04 ms · 1.17×</title>
+<path d="M13 291H347" class="rule"/>
+<text x="13" y="314" font-size="14" class="" font-weight="700" text-anchor="start">NumPy float64</text>
+<text x="13" y="333" font-size="12" class="sub" font-weight="500" text-anchor="start">65,536 individual angles</text>
+<text x="301" y="316" font-size="18" class="" font-weight="700" text-anchor="middle">1.17×</text>
+<text x="301" y="335" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="358" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="347" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="347" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="358" font-size="13" class="stock" font-weight="600" text-anchor="end">114.78 ms</text>
+<text x="13" y="382" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="371" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="371" width="141.787641" height="12" rx="2" class="current"/>
+<text x="347" y="382" font-size="13" class="current" font-weight="600" text-anchor="end">98.04 ms</text>
+</g>
+<g id="epochs">
+<title>NumPy int32 · 129.02 ms vs. 97.51 ms · 1.32×</title>
+<path d="M13 398H347" class="rule"/>
+<text x="13" y="421" font-size="14" class="" font-weight="700" text-anchor="start">NumPy int32</text>
+<text x="13" y="440" font-size="12" class="sub" font-weight="500" text-anchor="start">65,536 observing days</text>
+<text x="301" y="423" font-size="18" class="" font-weight="700" text-anchor="middle">1.32×</text>
+<text x="301" y="442" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="465" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="454" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="454" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="465" font-size="13" class="stock" font-weight="600" text-anchor="end">129.02 ms</text>
+<text x="13" y="489" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="478" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="478" width="125.467216" height="12" rx="2" class="current"/>
+<text x="347" y="489" font-size="13" class="current" font-weight="600" text-anchor="end">97.51 ms</text>
+</g>
+<g id="redshifts">
+<title>NumPy float32 · 4.427 ms vs. 4.440 ms · —</title>
+<path d="M13 505H347" class="rule"/>
+<text x="13" y="528" font-size="14" class="" font-weight="700" text-anchor="start">NumPy float32</text>
+<text x="13" y="547" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 dimensionless values</text>
+<text x="301" y="530" font-size="18" class="" font-weight="700" text-anchor="middle">—</text>
+<text x="301" y="549" font-size="11" class="sub" font-weight="500" text-anchor="middle">Noisy repeat</text>
+<text x="13" y="572" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="561" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="561" width="165.505134" height="12" rx="2" class="stock"/>
+<text x="347" y="572" font-size="13" class="stock" font-weight="600" text-anchor="end">4.427 ms</text>
+<text x="13" y="596" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="585" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="585" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="596" font-size="13" class="current" font-weight="600" text-anchor="end">4.440 ms</text>
+</g>
+<g id="tiny">
+<title>Public code · 0.545 ms vs. 0.637 ms · 0.86×</title>
+<path d="M13 612H347" class="rule"/>
+<text x="13" y="635" font-size="14" class="" font-weight="700" text-anchor="start">Public code</text>
+<text x="13" y="654" font-size="12" class="sub" font-weight="500" text-anchor="start">38 numeric literals</text>
+<text x="301" y="637" font-size="18" class="" font-weight="700" text-anchor="middle">0.86×</text>
+<text x="301" y="656" font-size="11" class="sub" font-weight="500" text-anchor="middle">Slower</text>
+<text x="13" y="679" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="668" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="668" width="142.000750" height="12" rx="2" class="stock"/>
+<text x="347" y="679" font-size="13" class="stock" font-weight="600" text-anchor="end">0.545 ms</text>
+<text x="13" y="703" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="692" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="692" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="703" font-size="13" class="current" font-weight="600" text-anchor="end">0.637 ms</text>
+</g>
+<g id="public">
+<title>Repeated public code · 36.93 ms vs. 37.47 ms · 0.99×</title>
+<path d="M13 719H347" class="rule"/>
+<text x="13" y="742" font-size="14" class="" font-weight="700" text-anchor="start">Repeated public code</text>
+<text x="13" y="761" font-size="12" class="sub" font-weight="500" text-anchor="start">108 passes · 4,104 literals</text>
+<text x="301" y="744" font-size="18" class="" font-weight="700" text-anchor="middle">0.99×</text>
+<text x="301" y="763" font-size="11" class="sub" font-weight="500" text-anchor="middle">Uncertain</text>
+<text x="13" y="786" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="775" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="775" width="163.606208" height="12" rx="2" class="stock"/>
+<text x="347" y="786" font-size="13" class="stock" font-weight="600" text-anchor="end">36.93 ms</text>
+<text x="13" y="810" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="799" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="799" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="810" font-size="13" class="current" font-weight="600" text-anchor="end">37.47 ms</text>
+</g>
+<g id="catalog">
+<title>Read file and make objects · 1.393 s vs. 1.284 s · 1.08×</title>
+<path d="M13 826H347" class="rule"/>
+<text x="13" y="849" font-size="14" class="" font-weight="700" text-anchor="start">Read file and make objects</text>
+<text x="13" y="868" font-size="12" class="sub" font-weight="500" text-anchor="start">546,856 individual angles</text>
+<text x="301" y="851" font-size="18" class="" font-weight="700" text-anchor="middle">1.08×</text>
+<text x="301" y="870" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="893" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="882" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="882" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="893" font-size="13" class="stock" font-weight="600" text-anchor="end">1.393 s</text>
+<text x="13" y="917" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="906" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="906" width="153.010990" height="12" rx="2" class="current"/>
+<text x="347" y="917" font-size="13" class="current" font-weight="600" text-anchor="end">1.284 s</text>
+</g>
+<g id="collect">
+<title>Collect existing objects · 6.916 ms vs. 0.354 ms · 19.40×</title>
+<path d="M13 933H347" class="rule"/>
+<text x="13" y="956" font-size="14" class="" font-weight="700" text-anchor="start">Collect existing objects</text>
+<text x="13" y="975" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 quantities to one array</text>
+<text x="301" y="958" font-size="18" class="" font-weight="700" text-anchor="middle">19.40×</text>
+<text x="301" y="977" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="1000" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="989" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="989" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="1000" font-size="13" class="stock" font-weight="600" text-anchor="end">6.916 ms</text>
+<text x="13" y="1024" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="1013" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1013" width="8.501476" height="12" rx="2" class="current"/>
+<text x="347" y="1024" font-size="13" class="current" font-weight="600" text-anchor="end">0.354 ms</text>
+</g>
+<g id="packed">
+<title>Build and collect · 12.13 ms vs. 4.667 ms · 2.60×</title>
+<path d="M13 1040H347" class="rule"/>
+<text x="13" y="1063" font-size="14" class="" font-weight="700" text-anchor="start">Build and collect</text>
+<text x="13" y="1082" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 floats to one array</text>
+<text x="301" y="1065" font-size="18" class="" font-weight="700" text-anchor="middle">2.60×</text>
+<text x="301" y="1084" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="1107" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="1096" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1096" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="1107" font-size="13" class="stock" font-weight="600" text-anchor="end">12.13 ms</text>
+<text x="13" y="1131" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="1120" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1120" width="63.848336" height="12" rx="2" class="current"/>
+<text x="347" y="1131" font-size="13" class="current" font-weight="600" text-anchor="end">4.667 ms</text>
+</g>
+<g id="array">
+<title>Five bands at once · 4.920 ms vs. 5.685 ms · 0.87×</title>
+<path d="M13 1147H347" class="rule"/>
+<text x="13" y="1170" font-size="14" class="" font-weight="700" text-anchor="start">Five bands at once</text>
+<text x="13" y="1189" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 rows of five magnitudes</text>
+<text x="301" y="1172" font-size="18" class="" font-weight="700" text-anchor="middle">0.87×</text>
+<text x="301" y="1191" font-size="11" class="sub" font-weight="500" text-anchor="middle">Slower</text>
+<text x="13" y="1214" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="1203" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1203" width="143.643337" height="12" rx="2" class="stock"/>
+<text x="347" y="1214" font-size="13" class="stock" font-weight="600" text-anchor="end">4.920 ms</text>
+<text x="13" y="1238" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="1227" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1227" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="1238" font-size="13" class="current" font-weight="600" text-anchor="end">5.685 ms</text>
+</g>
+<g id="flags">
+<title>Python booleans · 4.253 ms vs. 4.961 ms · —</title>
+<path d="M13 1254H347" class="rule"/>
+<text x="13" y="1277" font-size="14" class="" font-weight="700" text-anchor="start">Python booleans</text>
+<text x="13" y="1296" font-size="12" class="sub" font-weight="500" text-anchor="start">4,096 SDSS quality flags</text>
+<text x="301" y="1279" font-size="18" class="" font-weight="700" text-anchor="middle">—</text>
+<text x="301" y="1298" font-size="11" class="sub" font-weight="500" text-anchor="middle">Noisy repeat</text>
+<text x="13" y="1321" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="1310" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1310" width="142.305494" height="12" rx="2" class="stock"/>
+<text x="347" y="1321" font-size="13" class="stock" font-weight="600" text-anchor="end">4.253 ms</text>
+<text x="13" y="1345" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="1334" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1334" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="1345" font-size="13" class="current" font-weight="600" text-anchor="end">4.961 ms</text>
+</g>
+<g id="column">
+<title>Single array · 0.497 ms vs. 0.608 ms · 0.82×</title>
+<path d="M13 1361H347" class="rule"/>
+<text x="13" y="1384" font-size="14" class="" font-weight="700" text-anchor="start">Single array</text>
+<text x="13" y="1403" font-size="12" class="sub" font-weight="500" text-anchor="start">546,856 angles in one call</text>
+<text x="301" y="1386" font-size="18" class="" font-weight="700" text-anchor="middle">0.82×</text>
+<text x="301" y="1405" font-size="11" class="sub" font-weight="500" text-anchor="middle">Slower</text>
+<text x="13" y="1428" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="1417" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1417" width="135.743122" height="12" rx="2" class="stock"/>
+<text x="347" y="1428" font-size="13" class="stock" font-weight="600" text-anchor="end">0.497 ms</text>
+<text x="13" y="1452" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="1441" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="1441" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="1452" font-size="13" class="current" font-weight="600" text-anchor="end">0.608 ms</text>
+</g>
+<path d="M13 1468H347" class="rule"/>
+<text x="13" y="1488" font-size="12" class="sub" font-weight="500" text-anchor="start">Shorter is faster · one scale per row</text>
+<text x="13" y="1508" font-size="12" class="sub" font-weight="500" text-anchor="start">A dash means a repeat check failed.</text>
+</svg>

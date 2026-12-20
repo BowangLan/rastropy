@@ -43,9 +43,10 @@ const time=x=>x>=1000?(x/1000).toFixed(3)+" s":x.toFixed(x<10?3:2)+" ms"
 const raw={}
 const selected=new Set(views.flatMap(v=>v.keys))
 assert.deepEqual(new Set(Object.keys(rows)),selected)
-const common=rows.scalar!==undefined
-assert.equal(selected.size,common?12:8)
-assert.equal(views[0].keys.length,common?11:8)
+const scalars=rows.angles!==undefined
+const common=!scalars&&rows.scalar!==undefined
+assert.equal(selected.size,scalars?13:common?12:8)
+assert.equal(views[0].keys.length,scalars?13:common?11:8)
 if(common){
  assert(!views[0].keys.includes("collect"))
  assert.equal(views.at(-1).keys.at(-1),"collect")
@@ -127,7 +128,12 @@ for(const [j,view] of views.entries())for(const pair of pairs){
      assert.deepEqual(cols.children.map(x=>x.children[0].textContent),pair.methods.map(k=>names[k]))
      const code=cols.children.map(x=>x.children[1].textContent)
      assert.deepEqual(code,pair.methods.map(m=>r.examples[view.clock][m]))
-     if(common){
+     if(scalars){
+       const actions=code.map(txt=>txt.match(/result = .+/)[0])
+       assert.equal(actions[0],actions[1])
+       assert.equal(code[0].includes("with rt."),a==="prior")
+       assert.equal(code[1].includes("scalars=True"),b==="current")
+     }else if(common){
        assert(code.every(txt=>txt.includes(r.call)))
        assert(!code[0].includes("with rt."))
        assert(code[1].includes("with rt.")||code[1].includes("with ("))

@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Astropy vs. Rastropy · Quantity</title>
+<style>
+:root{
+ --fg:var(--foreground,light-dark(#162d44,#edf6ff));
+ --muted:var(--muted-foreground,light-dark(#46607b,#b4c9df));
+ --line:var(--border,light-dark(#d3dfec,#344a61));
+ --well:var(--secondary,light-dark(#eaf0f6,#26394e));
+ --card:var(--background,light-dark(#fff,#172538));
+ --blue:var(--chart-1,light-dark(#355e97,#a7cbff));
+ --red:var(--chart-5,light-dark(#ae1c49,#ff9dbc));
+ --purple:var(--chart-4,light-dark(#694198,#d4b7ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:965px;margin:auto;padding:13px 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px;line-height:1.2}
+h2{font-size:16px;line-height:1.33;letter-spacing:-.23px}
+h3{font-size:13px}
+header,.line,.tools,.tabs,.filters,.caption,.subject,.checks,.result{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+header,.line,.tools,.caption,.subject{justify-content:space-between}
+header{align-items:baseline}
+header span,.tools,.caption,footer,.context,.note,.checks,.quiet,details{font-size:12px;color:var(--muted)}
+#intro{font-size:14px;margin:7px 0 12px}
+.tabs{border-radius:9px;padding:3px;background:var(--well);gap:1px}
+button,input,label,summary,select{cursor:pointer}
+button,select{font:inherit;color:var(--muted);font-weight:600;min-height:32px;padding:6px 10px;border:0;background:none;border-radius:6px}
+button[aria-pressed="true"],select{background:var(--card);color:var(--fg)}
+button[aria-pressed="true"]{box-shadow:0 1px 3px #152f491e}
+a{color:var(--blue);text-underline-offset:2px}
+button:hover,summary:hover{text-decoration:underline}
+:is(button,input,a,summary,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{border:1px solid var(--line);max-width:100%;padding:4px 6px}
+label{display:inline-flex;align-items:center;gap:5px}
+input{margin:0;accent-color:var(--blue);width:15px;height:15px}
+.filters{gap:5px 14px}
+.caption{margin:10px 0 6px}
+.caption strong{color:var(--fg)}
+article,footer{padding:12px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(210px,31%) 1fr 90px;gap:5px 17px}
+.subject{display:block;min-width:0}
+.context{margin-top:3px;overflow-wrap:anywhere}
+.chart{min-width:0}
+.bar{display:grid;align-items:center;grid-template-columns:85px 1fr 82px;gap:8px;font-size:13px;font-weight:600;min-height:25px}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.bar.repeat{font-size:12px;min-height:21px}.bar.repeat span{color:var(--muted)}
+.bar.repeat .fill{opacity:.63}
+.stock{color:var(--blue)}
+.current{color:var(--red)}
+.prior{color:var(--purple)}
+.track{height:12px;border-radius:3px;background:var(--well);position:relative}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.dot::after{content:"";display:block;position:relative;width:6px;height:6px;border-radius:50%;background:currentColor;top:3px}
+.result{display:block;text-align:center;white-space:nowrap}
+.result strong{font-size:20px;letter-spacing:-.55px}
+.result span{display:block;font-size:12px;color:var(--muted)}
+.note{margin:7px 0 1px;color:var(--fg)}
+.note code{color:var(--red);font-weight:620}
+details{margin-top:4px}
+summary{font-weight:600;width:fit-content;color:var(--blue)}
+pre,code{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:5px 0;color:var(--fg)}
+.sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.sample>div{background:var(--well);border-radius:9px;padding:10px 12px}
+.sample pre{margin-bottom:0}
+details p{margin-top:8px}
+.setup{padding-top:3px}
+.checks{gap:4px 15px;margin-top:8px}
+.checks span{display:block}
+footer{line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ main{padding:11px 9px}
+ h1{font-size:20px}h2{font-size:15px}
+ .line{grid-template-columns:minmax(0,1fr) 84px;gap:7px 9px}
+ .result{grid-area:1/2}.result strong{font-size:18px}
+ .chart{grid-area:2/1/3/3}
+ .tabs{width:100%}.tabs button{flex:1 auto;padding:5px 4px}
+ .filters{gap:7px 12px}
+ .tools{gap:9px 15px}
+ .caption{gap:3px 8px;margin-top:10px}
+ .bar{grid-template-columns:81px minmax(0,1fr) 84px;gap:9px}
+}
+@media(max-width:680px){
+ .sample{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(max-width:390px){
+ main{padding:9px 7px}
+ h1{font-size:19px}h2{font-size:14px;overflow-wrap:anywhere}
+ .filters{font-size:11.5px}
+ .bar{grid-template-columns:73px minmax(0,1fr) 76px;gap:7px;font-size:12px}
+ article,footer{padding:10px 0}
+ .line{grid-template-columns:minmax(0,1fr) 76px;gap:5px}
+ .result strong{font-size:17px}
+ .result span{font-size:11px}
+ .sample pre,code{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Astropy vs. Rastropy · Quantity</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span></header>
+<p id="intro">Change the pair to isolate the scalar option. Each row measures one batch. The default scope already collects existing measurements into a single array.</p>
+<div class="tools">
+ <nav aria-label="Chart views" class="tabs"><button data-view="all">All 13 cases</button>
+<button data-view="measure">Scalar loops</button>
+<button data-view="use">Public literals</button>
+<button data-view="pack">Arrays and delegation</button></nav>
+ <div class="filters">
+<label>Pair <select id="pair"><option value="main">Astropy vs. scalars=True</option><option value="prior">Astropy vs. default scope</option><option value="change">Default scope vs. scalars=True</option></select></label>
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeats">Show repeats</label>
+  <label>Sort <select id="order">
+    <option value="selected">Study order</option>
+    <option value="speed">Speedup</option>
+    <option value="cost">Original time</option>
+  </select></label>
+ </div>
+</div>
+<div class="caption"><strong id="counts" aria-live="polite"></strong><span>Shorter bars are faster within each pair.</span></div>
+<section aria-label="Paired benchmark times"></section>
+<footer>
+ Paired medians · warm files · one logical CPU. Repeat workers have lighter bars.
+ A dash means at least one repeat interval missed the 0.95–1.05 range.
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development379/REPORT.md">Times and intervals</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development379/METHOD.md">Method</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development379/README.md">Guide</a>
+</footer>
+<noscript>Use the times and intervals link for a full text table.</noscript>
+</main>
+<script id="timings" type="application/json">
+{
+  "names": {
+    "stock": "Astropy",
+    "prior": "Default",
+    "current": "Scalars"
+  },
+  "pairs": [
+    {
+      "id": "main",
+      "label": "Astropy vs. scalars=True",
+      "methods": [
+        "stock",
+        "current"
+      ]
+    },
+    {
+      "id": "prior",
+      "label": "Astropy vs. default scope",
+      "methods": [
+        "stock",
+        "prior"
+      ]
+    },
+    {
+      "id": "change",
+      "label": "Default scope vs. scalars=True",
+      "methods": [
+        "prior",
+        "current"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "all",
+      "label": "All 13 cases",
+      "clock": "wall",
+      "keys": [
+        "scalar",
+        "degrees",
+        "angles",
+        "epochs",
+        "redshifts",
+        "tiny",
+        "public",
+        "catalog",
+        "collect",
+        "packed",
+        "array",
+        "flags",
+        "column"
+      ],
+      "intro": "Change the pair to isolate the scalar option. Each row measures one batch. The default scope already collects existing measurements into a single array."
+    },
+    {
+      "id": "measure",
+      "label": "Scalar loops",
+      "clock": "wall",
+      "keys": [
+        "scalar",
+        "degrees",
+        "angles",
+        "epochs",
+        "redshifts",
+        "catalog"
+      ],
+      "intro": "Each entry becomes a separate Astropy Quantity. Only the full catalog row includes reading the FITS file."
+    },
+    {
+      "id": "use",
+      "label": "Public literals",
+      "clock": "wall",
+      "keys": [
+        "tiny",
+        "public"
+      ],
+      "intro": "These are individual constructor expressions extracted from public code. Application runtime is outside the clock."
+    },
+    {
+      "id": "pack",
+      "label": "Arrays and delegation",
+      "clock": "wall",
+      "keys": [
+        "collect",
+        "packed",
+        "array",
+        "flags",
+        "column"
+      ],
+      "intro": "Only the first two cases use the collector. The last three expose the cost of delegating to Astropy."
+    }
+  ],
+  "rows": {
+    "scalar": {
+      "key": "scalar",
+      "call": "Python floats",
+      "context": "4,096 individual angles",
+      "rounds": 48,
+      "explain": "Default leaves scalar creation to Astropy. The repeat check for the primary comparison failed.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/common_calls.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import scalar_degrees\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'scalar')",
+          "stock": "result = scalar_degrees(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = scalar_degrees(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = scalar_degrees(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 4.598545,
+            "stock2": 4.935471,
+            "prior": 5.546465,
+            "prior2": 5.8194,
+            "current": 4.3206105,
+            "current2": 3.8529885
+          },
+          "cpu": {
+            "stock": 4.6010715,
+            "stock2": 4.938426,
+            "prior": 5.549595,
+            "prior2": 5.8223095,
+            "current": 4.323206,
+            "current2": 3.855787
+          },
+          "checks": {
+            "stock": [
+              0.9319992839594201,
+              0.925455615061282,
+              0.9388700820911535
+            ],
+            "prior": [
+              0.9534759109766335,
+              0.9493790020616518,
+              0.961170684029744
+            ],
+            "current": [
+              1.1186016102248022,
+              1.1081338484342722,
+              1.1293796223716028
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.8268828620053226,
+                0.823617415527945,
+                0.8302084318452312
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.0643949432014623,
+                1.0575029798163356,
+                1.0717371750446054
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.2868549956465996,
+                1.2732369732594961,
+                1.2970434968519637
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.671875,
+            "stock2": 88.625,
+            "prior": 95.125,
+            "prior2": 95.1875,
+            "current": 95.12109375,
+            "current2": 94.921875
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "degrees": {
+      "key": "degrees",
+      "call": "Text unit",
+      "context": "4,096 calls with unit='deg'",
+      "rounds": 48,
+      "explain": "A simple unit name can use the live Astropy registry in the scalar path.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import named_degrees\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'degrees')",
+          "stock": "result = named_degrees(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = named_degrees(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = named_degrees(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 10.091852,
+            "stock2": 10.0084155,
+            "prior": 11.175819,
+            "prior2": 11.2006895,
+            "current": 8.6667185,
+            "current2": 8.1972685
+          },
+          "cpu": {
+            "stock": 10.0942445,
+            "stock2": 10.010943,
+            "prior": 11.178543,
+            "prior2": 11.2033265,
+            "current": 8.6693155,
+            "current2": 8.1997205
+          },
+          "checks": {
+            "stock": [
+              1.0047314482647063,
+              1.0011158072395512,
+              1.0088912130232013
+            ],
+            "prior": [
+              0.9953819562803268,
+              0.9895592456469698,
+              1.0013694384287297
+            ],
+            "current": [
+              1.057542513006881,
+              1.0512104037736585,
+              1.0659277516185992
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9025965707883944,
+                0.8986554064826889,
+                0.9092930827779031
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.164164426137018,
+                1.157670662397705,
+                1.16963405897194
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.2911302397224063,
+                1.284214340598936,
+                1.2949643130028576
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.76171875,
+            "stock2": 89.33203125,
+            "prior": 95.2578125,
+            "prior2": 94.91796875,
+            "current": 95.15234375,
+            "current2": 95.03125
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "angles": {
+      "key": "angles",
+      "call": "NumPy float64",
+      "context": "65,536 individual angles",
+      "rounds": 36,
+      "explain": "One Python loop over a NumPy column. Each angle has its own buffer.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/common_calls.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import scalar_degrees\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'angles')",
+          "stock": "result = scalar_degrees(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = scalar_degrees(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = scalar_degrees(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 114.7819755,
+            "stock2": 110.465692,
+            "prior": 122.4633435,
+            "prior2": 122.6045315,
+            "current": 98.0401535,
+            "current2": 99.7461405
+          },
+          "cpu": {
+            "stock": 114.7777655,
+            "stock2": 110.461228,
+            "prior": 122.463848,
+            "prior2": 122.608639,
+            "current": 98.040417,
+            "current2": 99.746139
+          },
+          "checks": {
+            "stock": [
+              1.039988860138637,
+              1.028528315996923,
+              1.0498977406672036
+            ],
+            "prior": [
+              0.9975709816873837,
+              0.9893711152844082,
+              1.0019420264117742
+            ],
+            "current": [
+              0.9798558097529908,
+              0.9693528327014231,
+              0.9952970093519511
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9386387518112148,
+                0.9321311319986911,
+                0.9470608975461025
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.166811568675798,
+                1.157897429924978,
+                1.180267312533738
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.2476682032818665,
+                1.2347661606713287,
+                1.2590604566995884
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 130.55859375,
+            "stock2": 131.109375,
+            "prior": 133.4140625,
+            "prior2": 133.27734375,
+            "current": 133.765625,
+            "current2": 133.53515625
+          },
+          "rounds": 36
+        }
+      }
+    },
+    "epochs": {
+      "key": "epochs",
+      "call": "NumPy int32",
+      "context": "65,536 observing days",
+      "rounds": 36,
+      "explain": "The default dtype converts integer inputs to float64. Both methods do that work.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import days\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'epochs')",
+          "stock": "result = days(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = days(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = days(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 129.017014,
+            "stock2": 129.026605,
+            "prior": 141.5393215,
+            "prior2": 140.9503165,
+            "current": 97.5144915,
+            "current2": 98.7908425
+          },
+          "cpu": {
+            "stock": 129.0085905,
+            "stock2": 129.026823,
+            "prior": 141.538984,
+            "prior2": 140.9453925,
+            "current": 97.5147405,
+            "current2": 98.7898885
+          },
+          "checks": {
+            "stock": [
+              0.9983481681393647,
+              0.9892824296882253,
+              1.0067559295525412
+            ],
+            "prior": [
+              1.0008153545099776,
+              0.992366747622932,
+              1.00554927892916
+            ],
+            "current": [
+              0.9893868821802869,
+              0.9820740966872308,
+              0.9988884579538994
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9158284884278454,
+                0.9085953435131835,
+                0.9233855346664728
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.3159549490757803,
+                1.3102893159270896,
+                1.3315796556027861
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.4377988334554082,
+                1.4296401039921163,
+                1.4580635187173194
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 130.546875,
+            "stock2": 130.67578125,
+            "prior": 133.50390625,
+            "prior2": 133.3359375,
+            "current": 133.45703125,
+            "current2": 133.48046875
+          },
+          "rounds": 36
+        }
+      }
+    },
+    "redshifts": {
+      "key": "redshifts",
+      "call": "NumPy float32",
+      "context": "4,096 dimensionless values",
+      "rounds": 48,
+      "explain": "Preserve each NumPy scalar's precision when constructing a dimensionless quantity.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import dimensionless\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'redshifts')",
+          "stock": "result = dimensionless(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = dimensionless(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = dimensionless(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 4.4270365,
+            "stock2": 4.7233975,
+            "prior": 5.2926365,
+            "prior2": 5.221686,
+            "current": 4.4402735,
+            "current2": 4.278037
+          },
+          "cpu": {
+            "stock": 4.432362,
+            "stock2": 4.7260065,
+            "prior": 5.2939175,
+            "prior2": 5.224205,
+            "current": 4.442792,
+            "current2": 4.280815
+          },
+          "checks": {
+            "stock": [
+              0.9396220850443879,
+              0.935401815414102,
+              0.9430055450317991
+            ],
+            "prior": [
+              1.0113838913477822,
+              1.0084566202691472,
+              1.0152028219777791
+            ],
+            "current": [
+              1.037687468079064,
+              1.0287977180666694,
+              1.0479245284804706
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.8375964108265352,
+                0.8350644905058398,
+                0.8394444686974636
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9998950278495038,
+                0.9944173439768912,
+                1.0055997288419591
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.1925922647617595,
+                1.1864442524997922,
+                1.1982807687118802
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 89.1875,
+            "stock2": 88.47265625,
+            "prior": 94.83984375,
+            "prior2": 95.16796875,
+            "current": 95.15234375,
+            "current2": 95.1015625
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "tiny": {
+      "key": "tiny",
+      "call": "Public code",
+      "context": "38 numeric literals",
+      "rounds": 72,
+      "explain": "One pass through individual constructors identified in public tutorials and packages. Seven unit expressions use Astropy.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import literals\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'tiny')",
+          "stock": "result = literals(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = literals(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = literals(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 0.5450455,
+            "stock2": 0.539483,
+            "prior": 0.606879,
+            "prior2": 0.5971695,
+            "current": 0.6371625,
+            "current2": 0.6382855
+          },
+          "cpu": {
+            "stock": 0.5471595,
+            "stock2": 0.541993,
+            "prior": 0.609463,
+            "prior2": 0.5996305,
+            "current": 0.6394415,
+            "current2": 0.641182
+          },
+          "checks": {
+            "stock": [
+              1.0104233604257742,
+              1.0006114665545396,
+              1.0223347525247362
+            ],
+            "prior": [
+              1.0145530140575958,
+              1.0042125953880214,
+              1.0272444888408434
+            ],
+            "current": [
+              0.9921064268023501,
+              0.9761093685100015,
+              1.0085972636809823
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.891829872662991,
+                0.8856139606091773,
+                0.9024899295512667
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.859491551769309,
+                0.8504381980017253,
+                0.8721861981547692
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9533873475028505,
+                0.9425820178663621,
+                0.9658107812565349
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.7265625,
+            "stock2": 89.1015625,
+            "prior": 95.09765625,
+            "prior2": 95.20703125,
+            "current": 95.05859375,
+            "current2": 95.23046875
+          },
+          "rounds": 72
+        }
+      }
+    },
+    "public": {
+      "key": "public",
+      "call": "Repeated public code",
+      "context": "108 passes · 4,104 literals",
+      "rounds": 48,
+      "explain": "Replay the 38 expressions in order. These timings exclude the applications that contain them.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import literals\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'public')",
+          "stock": "result = literals(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = literals(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = literals(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 36.926578,
+            "stock2": 36.8184645,
+            "prior": 38.1908005,
+            "prior2": 38.7089855,
+            "current": 37.4668665,
+            "current2": 38.0853045
+          },
+          "cpu": {
+            "stock": 36.927462,
+            "stock2": 36.8224905,
+            "prior": 38.1967015,
+            "prior2": 38.7140825,
+            "current": 37.471921,
+            "current2": 38.090108
+          },
+          "checks": {
+            "stock": [
+              1.0042157248955548,
+              1.0017400826287814,
+              1.0056908027812503
+            ],
+            "prior": [
+              0.9859040714195348,
+              0.9849972096223154,
+              0.9891409929169558
+            ],
+            "current": [
+              0.9840186689097203,
+              0.9821907350428473,
+              0.9856010471027465
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9663875180172802,
+                0.9648797287272664,
+                0.9676150428902033
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9860685722552045,
+                0.9831287276702019,
+                0.9872608104474575
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.0195800292586468,
+                1.0171723936440569,
+                1.0225713962501701
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.62890625,
+            "stock2": 89.21484375,
+            "prior": 95.15625,
+            "prior2": 95.0703125,
+            "current": 95.171875,
+            "current2": 94.9921875
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "catalog": {
+      "key": "catalog",
+      "call": "Read file and make objects",
+      "context": "546,856 individual angles",
+      "rounds": 24,
+      "explain": "Open the SDSS FITS file, prepare a list of floats, then construct one independent angle per entry.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import read_points\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'catalog')",
+          "stock": "result = read_points(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = read_points(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = read_points(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 1392.7467025,
+            "stock2": 1391.0050325,
+            "prior": 1493.87973,
+            "prior2": 1507.0402065,
+            "current": 1283.768384,
+            "current2": 1288.9816485
+          },
+          "cpu": {
+            "stock": 1392.6988725,
+            "stock2": 1390.919012,
+            "prior": 1493.8052905,
+            "prior2": 1506.8414365,
+            "current": 1283.698059,
+            "current2": 1285.877709
+          },
+          "checks": {
+            "stock": [
+              0.9995321701515056,
+              0.9929358434193447,
+              1.0069746795636458
+            ],
+            "prior": [
+              0.988351447310628,
+              0.9852507846534011,
+              0.9949935372209068
+            ],
+            "current": [
+              0.996726132769879,
+              0.9905124493450321,
+              1.0052213569856248
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9346026361321602,
+                0.9242706527885084,
+                0.9365041819533736
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.0816870598941635,
+                1.0794627655825648,
+                1.0909895736967274
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.1641757674272664,
+                1.1577528702647895,
+                1.1717759077867564
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 550.02734375,
+            "stock2": 550.04296875,
+            "prior": 552.6015625,
+            "prior2": 552.28515625,
+            "current": 552.609375,
+            "current2": 552.55078125
+          },
+          "rounds": 24
+        }
+      }
+    },
+    "collect": {
+      "key": "collect",
+      "call": "Collect existing objects",
+      "context": "4,096 quantities to one array",
+      "rounds": 48,
+      "explain": "Both scopes collect measurements that were constructed outside the clock. This isolates collection cost.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/common_calls.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import collect_degrees\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'collect')",
+          "stock": "result = collect_degrees(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = collect_degrees(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = collect_degrees(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 6.9161365,
+            "stock2": 6.884733,
+            "prior": 0.330338,
+            "prior2": 0.3289345,
+            "current": 0.354201,
+            "current2": 0.36195
+          },
+          "cpu": {
+            "stock": 6.921335,
+            "stock2": 6.889625,
+            "prior": 0.33388,
+            "prior2": 0.3338835,
+            "current": 0.358046,
+            "current2": 0.36575
+          },
+          "checks": {
+            "stock": [
+              1.0012249827221056,
+              0.9975334211902422,
+              1.0080092258951945
+            ],
+            "prior": [
+              0.9939971714429106,
+              0.9703129409318422,
+              1.0312834901892014
+            ],
+            "current": [
+              0.9783157333656889,
+              0.952403018001229,
+              1.0110769674673592
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                20.9317627255966,
+                20.352030260600614,
+                21.391198887995092
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                19.396263840184695,
+                18.97415477578365,
+                19.746546214046653
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9467813576559901,
+                0.8945512224519409,
+                0.9781985414381651
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.67578125,
+            "stock2": 88.71484375,
+            "prior": 95.13671875,
+            "prior2": 95.1875,
+            "current": 95.1953125,
+            "current2": 94.70703125
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "packed": {
+      "key": "packed",
+      "call": "Build and collect",
+      "context": "4,096 floats to one array",
+      "rounds": 48,
+      "explain": "Construct the independent measurements, then pack them into one array. Both steps count.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import make_series\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'packed')",
+          "stock": "result = make_series(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = make_series(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = make_series(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 12.132718,
+            "stock2": 12.240057,
+            "prior": 6.1453305,
+            "prior2": 6.3769785,
+            "current": 4.6665895,
+            "current2": 4.7300215
+          },
+          "cpu": {
+            "stock": 12.1370505,
+            "stock2": 12.2442035,
+            "prior": 6.148921,
+            "prior2": 6.3819625,
+            "current": 4.669836,
+            "current2": 4.734451
+          },
+          "checks": {
+            "stock": [
+              0.9925073437745446,
+              0.9855752346842962,
+              0.9967757005457831
+            ],
+            "prior": [
+              0.9635048184467161,
+              0.9565365374922427,
+              0.9700948542512545
+            ],
+            "current": [
+              0.9908813264899551,
+              0.9853544603736443,
+              0.9969426684748868
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.975543178176842,
+                1.9696061673897503,
+                1.977781137954192
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                2.5989815076626535,
+                2.5789048677417914,
+                2.622391635042972
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.3156390784394025,
+                1.3099659716305216,
+                1.3270581426974362
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 89.234375,
+            "stock2": 88.5625,
+            "prior": 95.16796875,
+            "prior2": 95.265625,
+            "current": 94.99609375,
+            "current2": 95.0625
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "array": {
+      "key": "array",
+      "call": "Five bands at once",
+      "context": "4,096 rows of five magnitudes",
+      "rounds": 48,
+      "explain": "Each value here is a small vector. Both scopes delegate to Astropy.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import magnitudes\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'array')",
+          "stock": "result = magnitudes(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = magnitudes(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = magnitudes(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 4.9195355,
+            "stock2": 4.8634425,
+            "prior": 6.4038825,
+            "prior2": 6.0796415,
+            "current": 5.6852125,
+            "current2": 5.957044
+          },
+          "cpu": {
+            "stock": 4.9222685,
+            "stock2": 4.866537,
+            "prior": 6.4071545,
+            "prior2": 6.0831525,
+            "current": 5.6882925,
+            "current2": 5.9601505
+          },
+          "checks": {
+            "stock": [
+              1.0128231515919117,
+              1.0098612513253415,
+              1.0185318879278542
+            ],
+            "prior": [
+              1.0525412506423075,
+              1.0482974350041088,
+              1.0569397272603867
+            ],
+            "current": [
+              0.9547397382132531,
+              0.952245541093212,
+              0.9587969460768713
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.7694849525684346,
+                0.7659714009246318,
+                0.7722385786802031
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.8652362735876441,
+                0.860561733864682,
+                0.8702490802343928
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.1216034458717798,
+                1.1177490205725709,
+                1.1275855033728632
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 89.26171875,
+            "stock2": 89.0546875,
+            "prior": 95.1875,
+            "prior2": 95.09765625,
+            "current": 95.16796875,
+            "current2": 95.19921875
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "flags": {
+      "key": "flags",
+      "call": "Python booleans",
+      "context": "4,096 SDSS quality flags",
+      "rounds": 48,
+      "explain": "Both scopes delegate individual booleans to Astropy.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import dimensionless\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'flags')",
+          "stock": "result = dimensionless(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = dimensionless(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = dimensionless(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 4.2525065,
+            "stock2": 4.565257,
+            "prior": 5.1036085,
+            "prior2": 5.237754,
+            "current": 4.960568,
+            "current2": 5.1397265
+          },
+          "cpu": {
+            "stock": 4.255666,
+            "stock2": 4.5682905,
+            "prior": 5.1063245,
+            "prior2": 5.2405965,
+            "current": 4.963932,
+            "current2": 5.1422625
+          },
+          "checks": {
+            "stock": [
+              0.9338717416181713,
+              0.9276063130821364,
+              0.9366987010429634
+            ],
+            "prior": [
+              0.9733366915103092,
+              0.9698483119291262,
+              0.9780236588765175
+            ],
+            "current": [
+              0.9637929930314472,
+              0.959886778758921,
+              0.967514953637846
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.8333642254227411,
+                0.8290811937947338,
+                0.8369037264272999
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.8572908315502847,
+                0.853726257481036,
+                0.8616835988056715
+              ],
+              "decision": "Unstable",
+              "stable": false,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.0273514328399729,
+                1.0230409184233424,
+                1.0346142724989549
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 88.7734375,
+            "stock2": 89.25,
+            "prior": 94.89453125,
+            "prior2": 95.05078125,
+            "current": 95.20703125,
+            "current2": 95.2109375
+          },
+          "rounds": 48
+        }
+      }
+    },
+    "column": {
+      "key": "column",
+      "call": "Single array",
+      "context": "546,856 angles in one call",
+      "rounds": 72,
+      "explain": "The NumPy input is ready before the clock. This returns one array and leaves conversion to Astropy.",
+      "source": "https://github.com/BowangLan/rastropy/blob/9bd88c8d055bc0ef8c351b8ce9bf310949735225/examples/quantity_scalars.py",
+      "scopes": {
+        "main": "rt.accelerate_quantities(scalars=True)",
+        "prior": "rt.accelerate_quantities()",
+        "change": "rt.accelerate_quantities(scalars=True)"
+      },
+      "examples": {
+        "wall": {
+          "setup": "from pathlib import Path\nimport rastropy as rt\nfrom examples.quantity_scalars import vector_degrees\nfrom docs.benchmarks.development379.tasks import prepare\nargs = prepare(Path('.'), 'column')",
+          "stock": "result = vector_degrees(*args)",
+          "prior": "with rt.accelerate_quantities():\n    result = vector_degrees(*args)",
+          "current": "with rt.accelerate_quantities(scalars=True):\n    result = vector_degrees(*args)"
+        }
+      },
+      "clocks": {
+        "wall": {
+          "times": {
+            "stock": 0.497492,
+            "stock2": 0.486209,
+            "prior": 0.566741,
+            "prior2": 0.5698765,
+            "current": 0.608382,
+            "current2": 0.6136015
+          },
+          "cpu": {
+            "stock": 0.501523,
+            "stock2": 0.4903185,
+            "prior": 0.570742,
+            "prior2": 0.574352,
+            "current": 0.612475,
+            "current2": 0.618192
+          },
+          "checks": {
+            "stock": [
+              1.0145329107026433,
+              0.9923210553438296,
+              1.0389273892107012
+            ],
+            "prior": [
+              1.0084827556254399,
+              0.9881702676390502,
+              1.0250974041475631
+            ],
+            "current": [
+              0.9882814608346553,
+              0.9768827028058624,
+              1.0038527933573729
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.8770081842464688,
+                0.8505223844821668,
+                0.8997965552667792
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.8165238650919333,
+                0.808229674594487,
+                0.8275204225684106
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9333510769040274,
+                0.9137445299356755,
+                0.9531327002224323
+              ],
+              "decision": "Slower",
+              "stable": true,
+              "hundred": false
+            }
+          },
+          "rss": {
+            "stock": 210.2890625,
+            "stock2": 210.33203125,
+            "prior": 212.27734375,
+            "prior2": 212.3515625,
+            "current": 212.39453125,
+            "current2": 212.25390625
+          },
+          "rounds": 72
+        }
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict"
+const $=selector=>document.querySelector(selector)
+const model=JSON.parse($("#timings").textContent)
+const buttons=Array.from(document.querySelectorAll("[data-view]"))
+const expanded=new Set([model.views[0].keys[0]])
+let active=model.views[0]
+const add=(parent,tag,cls,text)=>{
+  const node=document.createElement(tag)
+  if(cls)node.className=cls
+  if(text!==undefined)node.textContent=text
+  parent.append(node)
+  return node
+}
+const elapsed=ms=>ms>=1000?(ms/1000).toFixed(3)+" s":ms.toFixed(ms<10?3:2)+" ms"
+const interval=([r,lo,hi])=>r.toFixed(3)+"× ["+lo.toFixed(3)+", "+hi.toFixed(3)+"]"
+const safe=([,lo,hi])=>lo>=.95&&hi<=1.05
+function metric(s){
+ if(!s.stable)return "—"
+ const r=s.paired[0]
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const change=100*(1-1/r)
+ return (change<=-.05?"−":"")+Math.abs(change).toFixed(1)+"%"
+}
+function summary(base,other,s){
+ if(!s.stable)return "Speedup withheld. At least one method failed the repeat check."
+ const r=s.paired[0]
+ if(s.decision==="Inconclusive")return "The measured difference is inconclusive."
+ const pct=(100*Math.abs(1-1/r)).toFixed(1)
+ return other+" took "+pct+(r>=1?"% less":"% more")+" time than "+base+"."
+}
+function codePanel(article,row,clock,methods,q,s){
+ const detail=add(article,"details")
+ detail.open=expanded.has(row.key)
+ detail.addEventListener("toggle",()=>{
+  if(detail.isConnected){
+    if(detail.open)expanded.add(row.key)
+    else expanded.delete(row.key)
+  }
+ })
+ add(detail,"summary","","Compare code and check the timing")
+ const ex=row.examples[clock]
+ if(ex.setup)add(detail,"pre","setup",ex.setup)
+ const cols=add(detail,"div","sample")
+ for(const key of methods){
+   const col=add(cols,"div")
+   add(col,"h3",key,model.names[key])
+   add(col,"pre","",ex[key])
+ }
+ add(detail,"p","",row.explain)
+ const f=add(detail,"p")
+ const source=add(f,"a","","Measured code")
+ source.href=row.source
+ const [a,b]=methods.map(k=>model.names[k])
+ add(f,"span",""," · "+row.rounds+" paired rounds · "+a+" / "+b+" · "+(s.stable?interval(s.paired):"withheld"))
+ const checks=add(detail,"div","checks")
+ for(const k of methods){
+   const c=q.checks[k]
+   add(checks,"span","",model.names[k]+" / repeat · "+interval(c)+" · "+(safe(c)?"Pass":"Failed"))
+ }
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.view===active.id))
+ const pair=$("#pair")?.value||model.pairs[0].id
+ const methods=model.pairs.find(p=>p.id===pair).methods
+ const order=$("#order").value
+ const clock=active.clock
+ const rows=active.keys.map(key=>{
+   const row=model.rows[key]
+   const q=row.clocks[clock]
+   return {row,q,s:q.scores[methods.join("-")]}
+ })
+ const speed=s=>s.stable?s.paired[0]:-1
+ if(order==="speed")rows.sort((a,b)=>speed(b.s)-speed(a.s))
+ if(order==="cost")rows.sort((a,b)=>b.q.times[methods[0]]-a.q.times[methods[0]])
+ const count=decision=>rows.filter(({s})=>s.decision===decision).length
+ const messages=[count("Faster")+" of "+rows.length+" faster"]
+ for(const [decision,name] of [["Slower","slower"],["Inconclusive","inconclusive"],["Unstable","withheld"]]){
+   if(count(decision))messages.push(count(decision)+" "+name)
+ }
+ $("#counts").textContent=messages.join(" · ")
+ $("#intro").textContent=active.intro+($("#saved").checked?" Negative savings mean more time.":"")
+ const list=$("section")
+ list.replaceChildren()
+ const labels=methods.map(k=>model.names[k])
+ for(const {row,q,s} of rows){
+   const card=add(list,"article")
+   card.setAttribute("data-key",row.key)
+   const top=add(card,"div","line")
+   const desc=add(top,"div","subject")
+   add(desc,"h2","",row.call)
+   add(desc,"p","context",row.context)
+   const chart=add(top,"div","chart")
+   const arms=methods.flatMap(k=>$("#repeats").checked?[k,k+"2"]:[k])
+   const max=Math.max(...arms.map(k=>q.times[k]))
+   for(const arm of arms){
+     const replicate=arm.endsWith("2")
+     const k=replicate?arm.slice(0,-1):arm
+     const bar=add(chart,"div","bar "+k+(replicate?" repeat":""))
+     add(bar,"span","",replicate?"↳ Repeat":model.names[k])
+     if(replicate)bar.setAttribute("aria-label","Repeat of "+model.names[k])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*q.times[arm]/max
+     const rect=add(track,"div",width<1?"fill dot":"fill")
+     rect.style.width=width+"%"
+     add(bar,"span","",elapsed(q.times[arm]))
+   }
+   const result=add(top,"div","result")
+   add(result,"strong",!s.stable?"quiet":"",metric(s))
+   add(result,"span","",{Unstable:"Noisy repeat",Inconclusive:"Uncertain"}[s.decision]||s.decision)
+   const note=add(card,"p","note")
+   if(row.scopes[pair])add(note,"code","",row.scopes[pair])
+   add(note,"span","",(row.scopes[pair]?" · ":"")+summary(...labels,s))
+   codePanel(card,row,clock,methods,q,s)
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{
+ active=model.views.find(v=>v.id===b.dataset.view)
+ if(!active.keys.some(k=>expanded.has(k)))expanded.add(active.keys[0])
+ draw()
+})
+for(const key of ["saved","repeats","order","pair"])$("#"+key)?.addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

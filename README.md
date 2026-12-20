@@ -111,8 +111,9 @@ reproduce a particular revision.
 **10 of 11 common calls were faster on the inputs below.** The
 speedups ranged from **1.27×** for `Table.read` to **27.84×** for
 `fits.info`. The scalar `Quantity` loop took **15% more time** with
-the default collection scope. That comparison predates the
-[opt-in scalar constructor](docs/quantity-collection.md#creating-individual-measurements).
+the default collection scope. A [three-way comparison](docs/benchmarks/development379/README.md)
+found **2.60×** for creating and collecting 4,096 objects with
+`scalars=True`. The scalar loop alone failed its repeat checks.
 None of these 11 cases reached 100×. Among
 [ten project workflows](#how-fast-are-the-ten-projects), one did.
 
