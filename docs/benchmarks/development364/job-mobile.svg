@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="701" viewBox="0 0 360 701" font-family="Arial, sans-serif" role="img">
+<title>Fermi · FITS to FITS · median elapsed time</title>
+<desc>Compare bars within each row. Shorter is faster. Speedups are medians of paired ratios.</desc>
+<style>
+text{fill:#172337;font-variant-numeric:tabular-nums}
+.bg{fill:#f6f8fb}.rule{stroke:#d7dee8}.sub{fill:#485972}
+.stock{fill:#465e80}.scoped{fill:#c41747}
+@media(prefers-color-scheme:dark){
+text{fill:#eff4fa}.bg{fill:#161e2b}.rule{stroke:#334155}.sub{fill:#b5c3d7}
+.stock{fill:#9db5d6}.scoped{fill:#ff7697}}
+</style>
+<rect width="100%" height="100%" rx="12" class="bg"/>
+<style>.previous{fill:#08756b}@media(prefers-color-scheme:dark){.previous{fill:#78d3c6}}</style>
+<style>.baseline{fill:#78559d}@media(prefers-color-scheme:dark){.baseline{fill:#c5a9ed}}</style>
+<text x="13" y="30" class="" font-size="16" font-weight="bold" text-anchor="start">Fermi · FITS to FITS</text>
+<text x="347" y="30" class="sub" font-size="15" font-weight="normal" text-anchor="end">Speedup</text>
+<g transform="translate(0 45)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">17,061 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">LAT week 510</text>
+<text x="347" y="26" class="sub" font-size="18" font-weight="bold" text-anchor="end">1.03×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">No clear gain</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="146.627" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">10.126 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Geo</text>
+<rect x="86" y="81" width="141.587" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">9.778 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Close</text>
+<rect x="86" y="106" width="148.000" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">10.221 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Both</text>
+<rect x="86" y="131" width="141.789" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">9.792 ms</text>
+</g>
+<g transform="translate(0 207)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">509,780 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">LAT week 500</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.49×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">32.7% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">146.553 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Geo</text>
+<rect x="86" y="81" width="139.387" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">138.024 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Close</text>
+<rect x="86" y="106" width="107.574" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">106.522 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Both</text>
+<rect x="86" y="131" width="99.830" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">98.854 ms</text>
+</g>
+<g transform="translate(0 369)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">2,042,312 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">LAT weeks 500–503</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.43×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">30.3% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">604.268 ms</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Geo</text>
+<rect x="86" y="81" width="141.742" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">578.717 ms</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Close</text>
+<rect x="86" y="106" width="108.999" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">445.029 ms</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Both</text>
+<rect x="86" y="131" width="103.135" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">421.087 ms</text>
+</g>
+<g transform="translate(0 531)">
+<path d="M13 0H347" class="rule"/>
+<text x="13" y="24" class="" font-size="15" font-weight="bold" text-anchor="start">4,076,144 positions</text>
+<text x="13" y="44" class="sub" font-size="14" font-weight="normal" text-anchor="start">LAT weeks 500–507</text>
+<text x="347" y="26" class="" font-size="18" font-weight="bold" text-anchor="end">1.42×</text>
+<text x="347" y="45" class="sub" font-size="13" font-weight="normal" text-anchor="end">29.8% saved</text>
+<text x="13" y="68" class="stock" font-size="14" font-weight="normal" text-anchor="start">Astropy</text>
+<rect x="86" y="56" width="148.000" height="13" class="stock"/>
+<text x="347" y="68" class="" font-size="14" font-weight="normal" text-anchor="end">1.217 s</text>
+<text x="13" y="93" class="previous" font-size="14" font-weight="normal" text-anchor="start">Geo</text>
+<rect x="86" y="81" width="142.148" height="13" class="previous"/>
+<text x="347" y="93" class="" font-size="14" font-weight="normal" text-anchor="end">1.169 s</text>
+<text x="13" y="118" class="baseline" font-size="14" font-weight="normal" text-anchor="start">Close</text>
+<rect x="86" y="106" width="108.766" height="13" class="baseline"/>
+<text x="347" y="118" class="" font-size="14" font-weight="normal" text-anchor="end">0.894 s</text>
+<text x="13" y="143" class="scoped" font-size="14" font-weight="normal" text-anchor="start">Both</text>
+<rect x="86" y="131" width="105.014" height="13" class="scoped"/>
+<text x="347" y="143" class="" font-size="14" font-weight="normal" text-anchor="end">0.864 s</text>
+</g>
+</svg>

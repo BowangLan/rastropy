@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fermi LAT • Astropy vs. Rastropy</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#14273f,#eff5fd));
+  --dim:var(--muted-foreground,light-dark(#4d637b,#b7c7db));
+  --rule:var(--border,light-dark(#d5dfea,#394c60));
+  --track:var(--secondary,light-dark(#e9eff6,#243448));
+  --pill:var(--accent,light-dark(#d5e2f1,#3c526b));
+  --original:var(--chart-1,light-dark(#405f8e,#a9caf6));
+  --geo:var(--chart-2,light-dark(#006e62,#7adac3));
+  --close:var(--chart-4,light-dark(#704999,#d5b8f8));
+  --both:var(--chart-5,light-dark(#b51c49,#ff93a9))
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px}h2{font-size:15px;letter-spacing:-.15px}
+header,.tools,.filters,.heading,.switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px}
+header{margin-bottom:7px}header span{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+nav{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:8px}
+button,input,summary,label{cursor:pointer}
+button{font:inherit;font-size:12px;font-weight:620;color:var(--dim);padding:7px 12px;border:none;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:var(--pill);color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--geo));outline-offset:2px}
+label{display:flex;gap:5px;align-items:center}
+input{accent-color:var(--geo);margin:0}
+#about,.tools,small,footer,.detail,summary{color:var(--dim);font-size:12px}
+.tools{margin-bottom:9px}.tools label{color:var(--fg)}
+article{border-top:1px solid var(--rule);padding:11px 0}
+.heading{gap:2px 9px;margin-bottom:7px}
+.detail{font-weight:480}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 94px 85px;gap:10px;align-items:center;font-size:13px;font-weight:610;white-space:nowrap}
+.bar+.bar{margin-top:5px}
+.bar>span:nth-child(3),strong{text-align:right}
+strong{font-weight:700;font-size:15px}
+.track{height:12px;background:var(--track);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--original)}.geodetic{color:var(--geo)}.close{color:var(--close)}.both{color:var(--both)}.repeat{color:var(--dim)}
+strong.muted{color:var(--dim);font-size:12px;font-weight:500}
+.summary{color:var(--dim);margin-top:6px;font-size:12px}
+details{margin-top:5px}
+summary{width:fit-content;font-weight:550;color:var(--original)}
+details p{font-size:12px;overflow-wrap:anywhere;margin-top:5px}
+pre{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--radius,8px);padding:16px;background:var(--code-background,var(--track));margin:5px 0 0}
+footer{border-top:1px solid var(--rule);padding:9px 0}
+a{color:var(--original)}
+@media(max-width:660px){
+  header,nav{width:100%}header div{flex:1 1 100%}nav button{flex:1;padding:6px 4px;white-space:nowrap}
+  h1{font-size:17px}h2{font-size:14px}.heading{display:block}.detail{display:block}
+  .tools{gap:5px;font-size:11px}.switches{width:100%;justify-content:flex-start;gap:14px}
+  .bar{grid-template-columns:75px minmax(0,1fr) 74px 60px;font-size:12px;gap:6px}
+  .bar+.bar{margin-top:6px}
+  strong{font-size:13px}strong.muted{font-size:11px}
+  .track{height:10px}.summary,small,footer,.detail,summary,#about{font-size:11.5px}
+  .bar>span:first-child{letter-spacing:-.25px}
+}
+@media(max-width:345px){.bar{grid-template-columns:67px minmax(0,1fr) 68px 55px;font-size:11px;gap:4px}nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>FERMI LAT · SPACECRAFT POSITIONS</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose a spacecraft dataset">
+<button data-key="standard" aria-label="17,061 rows">17k</button>
+<button data-key="medium" aria-label="509,780 rows">510k</button>
+<button data-key="large" aria-label="2,042,312 rows">2.04M</button>
+<button data-key="super" aria-label="4,076,144 rows" aria-pressed="true">4.08M</button>
+</nav>
+</header>
+<p id="about"></p>
+<div class="tools">
+<span>Median elapsed time · shorter is faster</span>
+<div class="switches">
+<label><input type="checkbox" id="saved">Time saved</label>
+<label><input type="checkbox" id="repeat">Astropy repeat</label>
+</div>
+</div>
+<section aria-live="polite" aria-label="Timings"></section>
+<noscript>Enable JavaScript for the measured comparisons or open the timing report below.</noscript>
+<footer>
+Times share a scale within each chart. Each ratio compares runs from the same round.
+A dash flags a noisy Astropy repeat. All outputs matched byte for byte.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development364/REPORT.md" target="_blank" rel="noopener">Timing report</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development364/METHOD.md" target="_blank" rel="noopener">Method</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "standard": {
+    "sample": "LAT week 510",
+    "size": 17061,
+    "files": 1,
+    "clocks": {
+      "job": {
+        "clock": "job",
+        "times": {
+          "stock": 10.126019,
+          "repeat": 10.0863585,
+          "geodetic": 9.777977,
+          "close": 10.2208325,
+          "both": 9.791903
+        },
+        "cpu": {
+          "stock": 10.1176955,
+          "repeat": 10.0893885,
+          "geodetic": 9.7756725,
+          "close": 10.2239995,
+          "both": 9.795367
+        },
+        "control": [
+          1.0036687215649573,
+          0.9948587286283637,
+          1.0109442833371838
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.0322765470011226,
+              1.0200825351541247,
+              1.0409415908490929
+            ],
+            "cpu": [
+              1.0309795987925607,
+              1.0200726685556518,
+              1.0412222176638641
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              0.9887941194681085,
+              0.976726218178624,
+              1.00531883585111
+            ],
+            "cpu": [
+              0.9888070934774635,
+              0.9766658867293475,
+              1.0053667534292692
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.0281789351212578,
+              1.0199587550248057,
+              1.0357509666908207
+            ],
+            "cpu": [
+              1.028195718007374,
+              1.0199020658947693,
+              1.0357400996780373
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "both"
+          },
+          "added": {
+            "paired": [
+              0.9973579033195565,
+              0.9907434328290818,
+              1.0038152074346014
+            ],
+            "cpu": [
+              0.9968137118757284,
+              0.9907227642027083,
+              1.0033717223225658
+            ],
+            "decision": "Inconclusive",
+            "first": "geodetic",
+            "second": "both"
+          }
+        },
+        "rounds": 40,
+        "tier": "standard"
+      },
+      "close": {
+        "clock": "close",
+        "times": {
+          "stock": 0.7287775,
+          "repeat": 0.725974,
+          "geodetic": 0.7423835,
+          "close": 0.684952,
+          "both": 0.6989175
+        },
+        "cpu": {
+          "stock": 0.7327745,
+          "repeat": 0.730321,
+          "geodetic": 0.74655,
+          "close": 0.6890035,
+          "both": 0.7010675
+        },
+        "control": [
+          0.9966528901766594,
+          0.9838137321114352,
+          1.016859633333278
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              0.9884241368569553,
+              0.9514388087351116,
+              0.9984762495233961
+            ],
+            "cpu": [
+              0.9882082719169025,
+              0.9514588067696923,
+              0.9987223861299735
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              1.0717062830649176,
+              1.03231472063857,
+              1.0937369630729887
+            ],
+            "cpu": [
+              1.071988179817339,
+              1.0349738018421042,
+              1.0941601292864198
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.0372242463088437,
+              1.027120737991941,
+              1.0536432211845304
+            ],
+            "cpu": [
+              1.0375447358707879,
+              1.0289237691035615,
+              1.0525265772177455
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 40,
+        "tier": "standard"
+      },
+      "call": {
+        "clock": "call",
+        "times": {
+          "stock": 0.837672,
+          "repeat": 0.833166,
+          "geodetic": 0.473291,
+          "close": 0.830541,
+          "both": 0.460267
+        },
+        "cpu": {
+          "stock": 0.841758,
+          "repeat": 0.836815,
+          "geodetic": 0.4766355,
+          "close": 0.8336205,
+          "both": 0.4632505
+        },
+        "control": [
+          0.9956723503350385,
+          0.9876140533272748,
+          1.0088129705153188
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.755668039352661,
+              1.737023574005819,
+              1.7998369039305961
+            ],
+            "cpu": [
+              1.7584227607637044,
+              1.7340395074421497,
+              1.7921785871357243
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              0.9961247576762273,
+              0.9794362541532855,
+              1.0127683049046297
+            ],
+            "cpu": [
+              0.9958972913980167,
+              0.9799821734398706,
+              1.0138295111991287
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.7888944722647886,
+              1.7659270409098586,
+              1.8617046391413776
+            ],
+            "cpu": [
+              1.7850610383109258,
+              1.7636449991026881,
+              1.8598608619004726
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 40,
+        "tier": "standard"
+      }
+    }
+  },
+  "medium": {
+    "sample": "LAT week 500",
+    "size": 509780,
+    "files": 1,
+    "clocks": {
+      "job": {
+        "clock": "job",
+        "times": {
+          "stock": 146.552871,
+          "repeat": 145.132137,
+          "geodetic": 138.023821,
+          "close": 106.521778,
+          "both": 98.8542765
+        },
+        "cpu": {
+          "stock": 146.514198,
+          "repeat": 145.121788,
+          "geodetic": 137.994991,
+          "close": 106.514443,
+          "both": 98.835035
+        },
+        "control": [
+          1.0085563395070802,
+          1.0023691481161325,
+          1.013888119032986
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.060048293460957,
+              1.053962513558886,
+              1.0751981943394022
+            ],
+            "cpu": [
+              1.0600661900410548,
+              1.053802033102139,
+              1.0753974786628568
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              1.3756589073600654,
+              1.361846382963838,
+              1.3866540284012507
+            ],
+            "cpu": [
+              1.3759206807532285,
+              1.361788513973127,
+              1.3864437277409647
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.4858239563326077,
+              1.4778949034435072,
+              1.490627593995353
+            ],
+            "cpu": [
+              1.4863462653659623,
+              1.4779668510994886,
+              1.4910080510350796
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          },
+          "added": {
+            "paired": [
+              1.39965055296687,
+              1.3858335558491752,
+              1.4028394208037849
+            ],
+            "cpu": [
+              1.3998322695550227,
+              1.3853502948228287,
+              1.4031154958725391
+            ],
+            "decision": "Faster",
+            "first": "geodetic",
+            "second": "both"
+          }
+        },
+        "rounds": 30,
+        "tier": "medium"
+      },
+      "close": {
+        "clock": "close",
+        "times": {
+          "stock": 74.0955585,
+          "repeat": 74.1884435,
+          "geodetic": 65.746114,
+          "close": 34.507067,
+          "both": 27.715502
+        },
+        "cpu": {
+          "stock": 74.093519,
+          "repeat": 74.176819,
+          "geodetic": 65.7340565,
+          "close": 34.499478,
+          "both": 27.7219535
+        },
+        "control": [
+          0.9995838585820185,
+          0.9893460096263507,
+          1.0075900042576782
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.1266261768937968,
+              1.1192350022667596,
+              1.1340782665989195
+            ],
+            "cpu": [
+              1.1269112711718465,
+              1.1193285920733713,
+              1.1339198877961891
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              2.1458670352066127,
+              2.1341827747789113,
+              2.1596936061751895
+            ],
+            "cpu": [
+              2.145487373957131,
+              2.132948935532519,
+              2.1597493700269115
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              2.6728143661131694,
+              2.6573041088118545,
+              2.69322908317654
+            ],
+            "cpu": [
+              2.672365210658132,
+              2.6562294685481644,
+              2.6927289206956635
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 30,
+        "tier": "medium"
+      },
+      "call": {
+        "clock": "call",
+        "times": {
+          "stock": 21.5833695,
+          "repeat": 21.5429585,
+          "geodetic": 11.9894495,
+          "close": 21.453471,
+          "both": 12.5392235
+        },
+        "cpu": {
+          "stock": 21.5897025,
+          "repeat": 21.548396,
+          "geodetic": 11.9895885,
+          "close": 21.4524265,
+          "both": 12.52336
+        },
+        "control": [
+          1.0004107911049753,
+          0.9924830886362438,
+          1.012978528506287
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.7933744041433255,
+              1.785811766540322,
+              1.805844242730164
+            ],
+            "cpu": [
+              1.7929797493154238,
+              1.7860682166421669,
+              1.8041098336399242
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              1.0008387315120286,
+              0.9961732719919605,
+              1.011788435522051
+            ],
+            "cpu": [
+              1.0007711066268805,
+              0.9962144656371672,
+              1.0120237496280224
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.7162209224244425,
+              1.7088430456386576,
+              1.7246626414637651
+            ],
+            "cpu": [
+              1.7160392997390548,
+              1.7104301705076188,
+              1.7244181355951933
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 30,
+        "tier": "medium"
+      }
+    }
+  },
+  "large": {
+    "sample": "LAT weeks 500–503",
+    "size": 2042312,
+    "files": 4,
+    "clocks": {
+      "job": {
+        "clock": "job",
+        "times": {
+          "stock": 604.267679,
+          "repeat": 601.806366,
+          "geodetic": 578.7172615,
+          "close": 445.0292015,
+          "both": 421.0873375
+        },
+        "cpu": {
+          "stock": 604.17853,
+          "repeat": 601.736446,
+          "geodetic": 578.64473,
+          "close": 444.9491755,
+          "both": 421.042005
+        },
+        "control": [
+          1.0001917761411396,
+          0.9940891361147974,
+          1.0075435759430393
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.0457757393303209,
+              1.038884946762126,
+              1.056179912752851
+            ],
+            "cpu": [
+              1.0458336241218966,
+              1.0388076745443249,
+              1.0561929886777213
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              1.3577509781896933,
+              1.3483406115757421,
+              1.3714404121140458
+            ],
+            "cpu": [
+              1.3576598203881167,
+              1.3483992693749904,
+              1.371286813185233
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.4337256310012239,
+              1.4239690824513045,
+              1.4535387807457412
+            ],
+            "cpu": [
+              1.4336618462674855,
+              1.4239601427566448,
+              1.453551188641648
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          },
+          "added": {
+            "paired": [
+              1.3744663389245626,
+              1.3568718629033247,
+              1.3864936321387624
+            ],
+            "cpu": [
+              1.3744886582104054,
+              1.3567743749788095,
+              1.3864713773059396
+            ],
+            "decision": "Faster",
+            "first": "geodetic",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "large"
+      },
+      "close": {
+        "clock": "close",
+        "times": {
+          "stock": 285.6783755,
+          "repeat": 284.0845745,
+          "geodetic": 287.025977,
+          "close": 126.6469825,
+          "both": 126.709137
+        },
+        "cpu": {
+          "stock": 285.661793,
+          "repeat": 284.073284,
+          "geodetic": 286.942328,
+          "close": 126.657335,
+          "both": 126.695266
+        },
+        "control": [
+          1.0036227376668139,
+          1.0001597691979394,
+          1.0104040547136308
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              0.9906850156383477,
+              0.9692218906653051,
+              1.0011390007300636
+            ],
+            "cpu": [
+              0.9903897888581421,
+              0.9691619137587411,
+              1.0010820973508814
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              2.2561934821624288,
+              2.240055462293962,
+              2.267972198673071
+            ],
+            "cpu": [
+              2.255639889061669,
+              2.2385911150506477,
+              2.2679325689677303
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              2.257568472840476,
+              2.2476260088846995,
+              2.269010685054575
+            ],
+            "cpu": [
+              2.2585855724574024,
+              2.247377229166906,
+              2.2693677337391196
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "large"
+      },
+      "call": {
+        "clock": "call",
+        "times": {
+          "stock": 65.5073205,
+          "repeat": 65.2138425,
+          "geodetic": 44.5750455,
+          "close": 65.7434215,
+          "both": 44.8822685
+        },
+        "cpu": {
+          "stock": 65.4981875,
+          "repeat": 65.214722,
+          "geodetic": 44.58174,
+          "close": 65.7224785,
+          "both": 44.8775035
+        },
+        "control": [
+          0.998988061015476,
+          0.9960184006509623,
+          1.0102346417370844
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.4676662118542447,
+              1.4619031558002722,
+              1.4773776302144555
+            ],
+            "cpu": [
+              1.467288288210215,
+              1.4618605109790401,
+              1.4771173523961272
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              0.9976275791392147,
+              0.9915105838177933,
+              1.006956621570854
+            ],
+            "cpu": [
+              0.9980317527574509,
+              0.9916518998128436,
+              1.0071365277404922
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.4548293726545087,
+              1.4460487140449048,
+              1.4706830085118505
+            ],
+            "cpu": [
+              1.4545496636875321,
+              1.4459952038255852,
+              1.4706653421757125
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "large"
+      }
+    }
+  },
+  "super": {
+    "sample": "LAT weeks 500–507",
+    "size": 4076144,
+    "files": 8,
+    "clocks": {
+      "job": {
+        "clock": "job",
+        "times": {
+          "stock": 1217.030127,
+          "repeat": 1227.548697,
+          "geodetic": 1168.9043955,
+          "close": 894.398153,
+          "both": 863.545914
+        },
+        "cpu": {
+          "stock": 1216.814236,
+          "repeat": 1227.198656,
+          "geodetic": 1165.8513025,
+          "close": 894.258372,
+          "both": 863.328961
+        },
+        "control": [
+          1.003112881964046,
+          0.9970514878481369,
+          1.007252970861813
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.0386722816836655,
+              1.0307064066719438,
+              1.0405279652363781
+            ],
+            "cpu": [
+              1.0405251345337374,
+              1.0322553902360507,
+              1.0443231291872035
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              1.3681163983101732,
+              1.3584225126510554,
+              1.381591293949826
+            ],
+            "cpu": [
+              1.368099021589953,
+              1.3584068666048013,
+              1.3815541971805545
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.423733269844758,
+              1.4158199689550903,
+              1.4375010039596887
+            ],
+            "cpu": [
+              1.4237488033703434,
+              1.4157577902400287,
+              1.4372327055870895
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          },
+          "added": {
+            "paired": [
+              1.3696500024991747,
+              1.3536541359987637,
+              1.378478680164215
+            ],
+            "cpu": [
+              1.3644855664501976,
+              1.3511825935626134,
+              1.3755870798649208
+            ],
+            "decision": "Faster",
+            "first": "geodetic",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "super"
+      },
+      "close": {
+        "clock": "close",
+        "times": {
+          "stock": 594.924011,
+          "repeat": 599.096628,
+          "geodetic": 599.309411,
+          "close": 278.75716,
+          "both": 278.5088175
+        },
+        "cpu": {
+          "stock": 594.868243,
+          "repeat": 599.0293075,
+          "geodetic": 598.4004645,
+          "close": 278.758045,
+          "both": 278.4286815
+        },
+        "control": [
+          0.9964106566968955,
+          0.9861231051787844,
+          1.0035576218448883
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              0.9968925513510563,
+              0.9856209807020636,
+              1.0038819943052202
+            ],
+            "cpu": [
+              0.9989822096759147,
+              0.9869550594902438,
+              1.0038533698651744
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              2.132007381971929,
+              2.1188171642855402,
+              2.1703775331115445
+            ],
+            "cpu": [
+              2.1319709431340232,
+              2.1183369037649884,
+              2.1700538448596207
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              2.1490548017289868,
+              2.1087984408545815,
+              2.1689895123305423
+            ],
+            "cpu": [
+              2.1485550104725735,
+              2.109140120856228,
+              2.1693738000745224
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "super"
+      },
+      "call": {
+        "clock": "call",
+        "times": {
+          "stock": 132.2808535,
+          "repeat": 132.05064,
+          "geodetic": 89.9151635,
+          "close": 131.895657,
+          "both": 90.1458765
+        },
+        "cpu": {
+          "stock": 132.2705265,
+          "repeat": 132.038594,
+          "geodetic": 89.89362,
+          "close": 131.8724295,
+          "both": 90.134777
+        },
+        "control": [
+          0.997074856839343,
+          0.9943076223045355,
+          1.0111370605923258
+        ],
+        "stable": true,
+        "scores": {
+          "geodetic": {
+            "paired": [
+              1.463874915114114,
+              1.456455853020148,
+              1.4881938372675392
+            ],
+            "cpu": [
+              1.463743221850987,
+              1.4563476591188866,
+              1.4885206405635598
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "geodetic"
+          },
+          "close": {
+            "paired": [
+              0.9981530137344286,
+              0.9912186049357767,
+              1.0014280297857325
+            ],
+            "cpu": [
+              0.9983829665682753,
+              0.9913162740484489,
+              1.0014051089866864
+            ],
+            "decision": "Inconclusive",
+            "first": "stock",
+            "second": "close"
+          },
+          "both": {
+            "paired": [
+              1.466149718316422,
+              1.4561997339498218,
+              1.4890774123883261
+            ],
+            "cpu": [
+              1.4659562404568223,
+              1.4566494730836161,
+              1.4890901127378637
+            ],
+            "decision": "Faster",
+            "first": "stock",
+            "second": "both"
+          }
+        },
+        "rounds": 20,
+        "tier": "super"
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict"
+const $=s=>document.querySelector(s)
+const groups=JSON.parse($("#timings").textContent)
+const buttons=document.querySelectorAll("button")
+let active="super"
+const titles={job:"FITS → FITS",close:"HDUList.close()",call:"EarthLocation.from_geodetic()"}
+const armLabels={stock:"Astropy",geodetic:"Geo only",close:"Close only",both:"Both",repeat:"Repeat"}
+const methods={
+ job:"Geo converts positions. Close copies columns on file release.",
+ close:"Separate replay with all 31 fields retained",
+ call:"One conversion inside the job"
+}
+const code={
+job:`from examples.fermi_earth import track
+import rastropy as rt
+
+original = track(paths, "stock.fits")
+with rt.accelerate_geodetic(), rt.accelerate_fits_close():
+    fast = track(paths, "both.fits")`,
+close:`from astropy.io import fits
+import rastropy as rt
+
+def prepare(path):
+    hdus = fits.open(path, memmap=True)
+    hdu = hdus["SC_DATA"]
+    _ = len(hdu.data)
+    return hdus, hdu.columns
+
+hdus, original = prepare(path)
+hdus.close()
+hdus, fast = prepare(path)
+with rt.accelerate_fits_close():
+    hdus.close()`,
+call:`from astropy.coordinates import EarthLocation
+import rastropy as rt
+
+original = EarthLocation.from_geodetic(lon, lat, height, ellipsoid="WGS84")
+with rt.accelerate_geodetic():
+    fast = EarthLocation.from_geodetic(lon, lat, height, ellipsoid="WGS84")`,
+}
+const captions={
+ job:"Use ordered source paths and fresh destinations. Geo only and Close only each use one of the two scopes below.",
+ close:"Astropy owns the file and decides when to release the record. Rust copies fields into independent arrays. The example shows one file. Durations are summed across the selected files.",
+ call:"Longitude and latitude are in degrees and height in metres. Rust computes WGS84 positions. Astropy constructs the public EarthLocation."
+}
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!=null)node.textContent=text
+ parent.append(node)
+ return node
+}
+function interval(values){
+ return values[0].toFixed(3)+"× ["+values[1].toFixed(3)+", "+values[2].toFixed(3)+"]"
+}
+function display(ms,max){
+ if(max>=1000)return (ms/1000).toFixed(3)+" s"
+ if(max<1)return (ms*1000).toFixed(1)+" µs"
+ return ms.toFixed(max>=100?1:2)+" ms"
+}
+function label(ratio){
+ if(!$("#saved").checked)return ratio.toFixed(2)+"×"
+ const saved=(1-1/ratio)*100
+ if(Math.abs(saved)<0.05)return "0.0%"
+ return (saved<0?"−":"")+Math.abs(saved).toFixed(1)+"%"
+}
+function draw(){
+ const group=groups[active]
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.key===active))
+ $("#about").textContent=group.sample+" · "+group.size.toLocaleString("en-US")+" rows · "+
+  group.files+" input file"+(group.files===1?"":"s")+" · "+group.clocks.job.rounds+" paired rounds"
+ const section=$("section")
+ section.replaceChildren()
+ for(const key of ["job","close","call"]){
+  const m=group.clocks[key]
+  const article=add(section,"article")
+  const heading=add(article,"div","heading")
+  add(heading,"h2","",titles[key])
+  add(heading,"span","detail",methods[key])
+  const candidates=key==="job"?["geodetic","close","both"]:[key==="close"?"close":"geodetic"]
+  const arms=["stock",...($("#repeat").checked?["repeat"]:[]),...candidates]
+  const max=Math.max(...arms.map(a=>m.times[a]))
+  for(const arm of arms){
+    const bar=add(article,"div","bar "+arm)
+    add(bar,"span","",armLabels[arm])
+    const track=add(bar,"div","track")
+    track.setAttribute("aria-hidden","true")
+    const fill=add(track,"div","fill")
+    fill.style.width=100*m.times[arm]/max+"%"
+    add(bar,"span","",display(m.times[arm],max))
+    const isStock=arm==="stock"||arm==="repeat"
+    const value=isStock?(arm==="stock"?"Base":"Check"):m.stable?label(m.scores[arm].paired[0]):"—"
+    const metric=add(bar,"strong",isStock||!m.stable?"muted":"",value)
+    if(!isStock)metric.setAttribute("aria-label",m.stable?
+      ($("#saved").checked?"Time saved ":"Speedup ")+value+" · "+m.scores[arm].decision:"Unstable baseline")
+  }
+  let status=""
+  if(!m.stable)status="The two Astropy runs varied too much to quote a speedup."
+  else if(key==="job"){
+    const both=m.scores.both,increment=m.scores.added
+    const lead=both.decision==="Faster"?"Using both saves "+(100*(1-1/both.paired[0])).toFixed(1)+"% of Astropy time.":
+       both.decision==="Slower"?"Both scopes were slower than Astropy.":"No clear overall gain from both scopes."
+    const extra=increment.decision==="Faster"?increment.paired[0].toFixed(2)+"× as fast as Geo alone.":
+       increment.decision==="Slower"?"Adding Close slowed the job.":"Adding Close gave no clear improvement."
+    status=lead+" "+(increment.decision==="Faster"?"The job runs ":"")+extra
+  }else{
+    const result=m.scores[candidates[0]].decision
+    if(result!=="Faster")status=result==="Slower"?"Slower than Astropy.":"No clear gain over Astropy."
+  }
+  if(key==="close"&&active==="medium"){
+    status="The Geo-only process also closed these files faster. The cause is unresolved."
+  }
+  if(status)add(article,"p","summary",status)
+  const details=add(article,"details")
+  add(details,"summary","","Compare code and 95% intervals")
+  add(details,"p","",captions[key])
+  add(details,"pre","",code[key])
+  add(details,"p","","Astropy / repeat "+interval(m.control))
+  if(m.stable){
+   for(const arm of candidates){
+     const s=m.scores[arm]
+     add(details,"p","","Astropy / "+armLabels[arm]+" "+interval(s.paired)+" · "+s.decision)
+   }
+   if(key==="job")add(details,"p","","Geo only / Both "+interval(m.scores.added.paired)+" · "+m.scores.added.decision)
+  }
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
+for(const id of ["saved","repeat"])$("#"+id).addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

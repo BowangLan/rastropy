@@ -45,13 +45,13 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 332
-    assert page.count('<strong data-saved="') == 332 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 340
+    assert page.count('<strong data-saved="') == 340 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
-        ("methods", 60),
-        ("files", 33),
+        ("methods", 64),
+        ("files", 37),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -67,13 +67,25 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 232
+    assert len(examples) == 240
+    assert page.count(f"{REPORTS}/development364/REPORT.md") == 8
+    retained = [unescape(e) for e in examples if "accelerate_fits_close()" in e]
+    assert len(retained) == 8
+    assert sum(e.count("next(opened).close()") == 2 for e in retained) == 4
+    assert (
+        sum(
+            e.count("track(paths, next(outputs))") == 2 and "accelerate_geodetic()" in e
+            for e in retained
+        )
+        == 4
+    )
+    assert page.count("columns.append(hdu.columns)") == 4
     assert page.count(f"{REPORTS}/development363/REPORT.md") == 12
     positions = [unescape(e) for e in examples if "accelerate_geodetic()" in e]
-    assert len(positions) == 12
+    assert len(positions) == 16
     assert sum(e.count("EarthLocation.from_geodetic(") == 2 for e in positions) == 6
     assert sum(e.count("SiteRegistry.from_json(records)") == 2 for e in positions) == 1
-    assert sum(e.count("track(paths, next(outputs))") == 2 for e in positions) == 4
+    assert sum(e.count("track(paths, next(outputs))") == 2 for e in positions) == 8
     assert sum(e.count("positions(source, next(outputs))") == 2 for e in positions) == 1
     assert page.count(f"{REPORTS}/development362/REPORT.md") == 12
     stacked = [unescape(e) for e in examples if "accelerate_hstack()" in e]
@@ -172,7 +184,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 332
+    assert len(reports) == 340
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

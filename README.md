@@ -162,10 +162,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 332 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 340 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 232 examples,
+Expand a row for its timing interval and source report. In 240 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -744,9 +744,9 @@ Reading the registry, assigning site names and writing ECSV took
   <img src="docs/benchmarks/development363/overview.svg" alt="Astropy versus Rastropy. For 113 sites, individual conversions ran 7.81× as fast and JSON to ECSV ran 2.50× as fast. For 4,076,144 Fermi positions, one conversion ran 1.90× as fast and FITS to FITS ran 1.06× as fast.">
 </picture>
 
-For **4,076,144 Fermi LAT positions** the method took 154 ms with
+With only the coordinate scope, **4,076,144 Fermi LAT positions** took 154 ms with
 Astropy and 81 ms with Rastropy. The full FITS job took 1.429 s and
-1.348 s respectively. Reading and writing account for most of the time.
+1.348 s respectively. The next comparison also speeds up FITS close.
 All output files matched byte for byte.
 
 ```python
@@ -772,6 +772,34 @@ from batching. Rust brought the same vector call down to **23 µs**
 [Parity and limitations](docs/benchmarks/development363/PROOF.md) ·
 [Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development363/compare.html)
 
+### Which change speeds up the Fermi job?
+
+With the same eight input files on one machine, the **full job ran
+1.42× as fast**, saving 29.8% of the time. The largest gain came from
+copying FITS columns when closing each file.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development364/overview-mobile.svg">
+  <img src="docs/benchmarks/development364/overview.svg" alt="4,076,144 Fermi LAT rows. Original Astropy vs. Rastropy. HDUList.close 595 ms vs 279 ms, 2.13×. EarthLocation.from_geodetic 132 ms vs 90 ms, 1.46×. Full FITS job 1.217 s vs 0.864 s, 1.42×.">
+</picture>
+
+The first two rows measure one scope at a time. The last uses both.
+At 17,061 rows the full job showed no clear gain. This follow-up timed
+all settings together on a different machine from the earlier trial.
+
+```python
+from examples.fermi_earth import track
+import rastropy as rt
+
+# Same ordered spacecraft files and two fresh output paths
+original = track(paths, "stock.fits")
+with rt.accelerate_geodetic(), rt.accelerate_fits_close():
+    fast = track(paths, "both.fits")
+```
+
+[Compare each scope at four sizes](docs/benchmarks/development364/README.md) ·
+[When the copies run](docs/fits-columns.md#keeping-columns-after-a-fits-file-closes) ·
+[Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development364/compare.html)
 
 ## How fast is collecting positions with units?
 

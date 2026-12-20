@@ -35,6 +35,8 @@ from docs.benchmarks.development362 import charts as stack_charts
 from docs.benchmarks.development362.analysis import for_chart as stack_pair
 from docs.benchmarks.development363 import charts as earth_charts
 from docs.benchmarks.development363.analysis import for_chart as earth_pair
+from docs.benchmarks.development364 import charts as ft2_charts
+from docs.benchmarks.development364.analysis import for_chart as ft2_pair
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -299,6 +301,49 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def ft2_rows(groups, method):
+    for dataset in groups.values():
+        key = "close" if method else "job"
+        row = dataset["clocks"][key]
+        m = ft2_pair(row, "close" if method else "both")
+        detail = f"Fermi {dataset['sample']} · {dataset['size']:,} rows"
+        _, low, high = row["control"]
+        extra = (
+            f"<p>{row['rounds']} paired rounds. "
+            f"Astropy repeat interval [{low:.3f}, {high:.3f}].</p>"
+        )
+        if method:
+            name = "HDUList.close"
+            m.update(scope="accelerate_fits_close", call="next(opened).close()")
+            extra += (
+                "<p>Close two independent copies of the same open file in turn. Both calls "
+                "return None. Compare the 31 retained arrays in columns. The chart sums only "
+                "the close calls over the input files.</p>"
+                "<pre>from astropy.io import fits\n"
+                "files = [fits.open(path, memmap=True) for _ in range(2)]\n"
+                "columns = []\n"
+                "for hdus in files:\n"
+                "    hdu = hdus['SC_DATA']\n"
+                "    _ = len(hdu.data)\n"
+                "    columns.append(hdu.columns)\n"
+                "opened = iter(files)</pre>"
+            )
+        else:
+            name = "FITS → FITS · both scopes"
+            m.update(
+                scope="accelerate_geodetic",
+                second_scope="accelerate_fits_close",
+                call="track(paths, next(outputs))",
+            )
+            extra += (
+                "<p>Read all intervals, copy the surviving FITS columns, convert to Earth-fixed "
+                "coordinates and write a new table. Use two fresh output paths.</p>"
+                "<pre>from examples.fermi_earth import track\n"
+                'outputs = iter(["stock.fits", "fast.fits"])</pre>'
+            )
+        yield item(name, detail, m, extra, 364, method=True)
 
 
 def earth_rows(groups, method):
@@ -1381,6 +1426,7 @@ def render():
     angle_groups = angle_charts.data()
     stack_groups = stack_charts.data()
     earth_groups = earth_charts.data()
+    ft2_groups = ft2_charts.data()
     panels = [
         panel(
             "methods",
@@ -1390,6 +1436,7 @@ def render():
                 *astropy_rows(True),
                 *stack_rows(stack_groups, True),
                 *earth_rows(earth_groups, True),
+                *ft2_rows(ft2_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1408,6 +1455,7 @@ def render():
                 *astropy_rows(False),
                 *stack_rows(stack_groups, False),
                 *earth_rows(earth_groups, False),
+                *ft2_rows(ft2_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

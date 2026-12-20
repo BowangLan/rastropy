@@ -138,5 +138,6 @@ Astropy's normal behavior. One `fits.HDUList.close` audit entry counts
 a binary table, so one file can contribute more than one entry.
 
 Use this separate opt-in scope for large, read-only, fixed-width tables.
-See [admission conditions and tests](benchmarks/development364/PROOF.md)
+See [Fermi close and full-job timings](benchmarks/development364/README.md),
+[admission conditions and tests](benchmarks/development364/PROOF.md)
 and [a complete Fermi example](scripts.md#observatory-and-spacecraft-positions).

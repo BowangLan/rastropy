@@ -72,7 +72,7 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
-| `hdus.close()` | [`accelerate_fits_close()`](fits-columns.md#keeping-columns-after-a-fits-file-closes) | Copy fixed fields into independent arrays when the record is released |
+| `hdus.close()` | [`accelerate_fits_close()`](benchmarks/development364/README.md) | Copy fixed fields into independent arrays when the record is released |
 | `EarthLocation.from_geodetic(lon, lat, height)` | [`accelerate_geodetic()`](benchmarks/development363/README.md) | Convert east longitude, geodetic latitude and height to Earth-fixed Cartesian coordinates |
 | `hstack(tables, join_type="exact")` | [`accelerate_hstack()`](benchmarks/development362/README.md) | Resolve shared column names and copy fields from row-matched tables |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](benchmarks/development361/README.md) | Collect two Python lists of decimal coordinates for Astropy |

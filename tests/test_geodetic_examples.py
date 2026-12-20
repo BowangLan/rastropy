@@ -147,3 +147,47 @@ def test_site_names_aliases_units_and_utf8(tmp_path):
     with pytest.raises(ValueError, match="alias"):
         positions(source, tmp_path / "ambiguous")
     assert not (tmp_path / "ambiguous").exists()
+
+
+def test_fermi_chart_examples(tmp_path, monkeypatch):
+    """Run the three copyable examples and check the owners they leave behind."""
+    import re
+    from pathlib import Path
+
+    from rastropy import _fits_detach
+
+    chart = Path(__file__).resolve().parents[1] / "docs/benchmarks/development364/compare.html"
+    code = dict(re.findall(r"(job|close|call):`([^`]+)`", chart.read_text()))
+    assert set(code) == {"job", "call", "close"}
+    monkeypatch.chdir(tmp_path)
+    small = file(tmp_path / "start.fits", rows=16384)
+    path = tmp_path / "input.fits"
+    with fits.open(small, memmap=False) as hdus:
+        cols = hdus[1].columns + fits.ColDefs(
+            [fits.Column(name=f"VECTOR{i}", format="3E") for i in range(3)]
+        )
+        fits.BinTableHDU.from_columns(cols, header=hdus[1].header).writeto(path)
+    original = path.read_bytes()
+    _, (_, _, lon, lat, height) = read_tracks([path])
+    for key, example in code.items():
+        context = dict(paths=[path], path=path, lon=lon, lat=lat, height=height)
+        with rt.capture_dispatch() as calls:
+            exec(compile(example, f"{chart.name}/{key}", "exec"), context)
+        expected = {}
+        if key != "close" and SUPPORTED:
+            expected[NATIVE] = 1
+        if key != "call" and _fits_detach._SUPPORTED:
+            expected[("fits.HDUList.close", "rust", "column copies")] = 1
+        assert calls == expected
+        a, b = context["original"], context["fast"]
+        if key == "job":
+            assert a.colnames == b.colnames and a.meta == b.meta
+            assert Path("stock.fits").read_bytes() == Path("both.fits").read_bytes()
+        elif key == "close":
+            assert len(a) == len(b) == 8
+            for x, y in zip(a, b, strict=True):
+                assert x.array.flags.owndata and y.array.flags.owndata
+                assert x.array.tobytes() == y.array.tobytes()
+        else:
+            assert a.unit == b.unit and a.value.tobytes() == b.value.tobytes()
+        assert path.read_bytes() == original
