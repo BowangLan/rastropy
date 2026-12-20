@@ -7,6 +7,49 @@ follow Astropy 7.2. Importing the module leaves Astropy methods and registries
 intact. The ECSV scope temporarily wraps methods on the original reader and
 data classes.
 
+## Copying columns from structured arrays
+
+If you already have a large structured array or FITS record, you can
+keep your original Astropy imports and constructor. Both calls below
+build an independent table. Use a fresh record each time because Astropy
+can cache scaled numbers and decoded strings on first access.
+
+```python
+from astropy.io import fits
+from astropy.table import Table
+import rastropy as rt
+
+original = Table(fits.getdata(path, 1, memmap=True))
+
+with rt.accelerate_table_records(), rt.accelerate_fits_text():
+    fast = Table(fits.getdata(path, 1, memmap=True))
+```
+
+Astropy asks for each field in order, then normally copies one column
+at a time. [Rastropy](../src/rastropy/table/_records.py) passes the
+resolved arrays to [Rust](../rust/src/hstack.rs#L128), which copies
+several fields from each block of rows. The optional
+[text scope](fits-text.md) decodes eligible fixed-width ASCII fields.
+Astropy still constructs each column, sets units, copies metadata and
+handles the remaining conversions. The same scopes work with `QTable`.
+With `from rastropy.table import Table, QTable` the local subclasses
+try the record path automatically and enable text conversion when
+resolving fields of an eligible FITS record.
+
+The fast path targets unmasked, copying constructors with no dtype
+conversion, 16,384 to 16,777,216 rows, 8 to 4,096 fields and 1 MiB to
+3 GiB of records. Budget for the input, all copies and any decoded text.
+The [contract and tests](benchmarks/development367/PROOF.md) give
+the exact version, field and ownership conditions.
+
+* To share storage, retain your existing `copy=False` call. It stays with
+  Astropy. To read FITS metadata and masks use [`Table.read`](#reading-fits-catalogs).
+  Constructing from the record alone does not recover header units.
+* To retain low-level FITS column definitions after a file closes, see
+  [`accelerate_fits_close()`](fits-columns.md#keeping-columns-after-a-fits-file-closes).
+* For tuples, dictionaries and lists of `Row` objects, see the separate
+  [row constructor](#constructing-tables-from-rows).
+
 ## Constructing tables from rows
 
 For [row-oriented input](https://docs.astropy.org/en/stable/table/construct_table.html#list-of-rows)

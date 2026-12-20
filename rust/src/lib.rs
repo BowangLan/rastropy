@@ -711,6 +711,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(space_motion::motion_components, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_names, module)?)?;
     module.add_function(wrap_pyfunction!(hstack::hstack_fields, module)?)?;
+    module.add_function(wrap_pyfunction!(hstack::record_fields, module)?)?;
     module.add_function(wrap_pyfunction!(lomb_scargle::lomb_grid, module)?)?;
     module.add_function(wrap_pyfunction!(lomb_scargle::lomb_systems, module)?)?;
     module.add_function(wrap_pyfunction!(robust::biweight_estimate, module)?)?;

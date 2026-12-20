@@ -22,8 +22,8 @@ from ._config import acceleration_enabled, record_dispatch
 _ACTIVE = ContextVar("rastropy_fits_detach", default=None)
 _CLOSE = base._BaseHDU._close
 _RELEASE = FITS_rec.__del__
-_COPY = getattr(_native, "hstack_fields", None)
-_MAX_BYTES = 512 << 20
+_COPY = getattr(_native, "record_fields", None)
+_MAX_BYTES = 3 << 30
 _MIN_ROWS = 16_384
 _MIN_BYTES = 1 << 20
 _OPERATION = "fits.HDUList.close"
@@ -64,7 +64,8 @@ _SUPPORTED = (
     and np.__version__ == "2.5.5"
     and type(_COPY) is BuiltinFunctionType
     and _COPY.__self__ is _native
-    and _COPY.__name__ == "hstack_fields"
+    and _COPY.__name__ == "record_fields"
+    and sys.maxsize > 2**32
     and type(_RELEASE) is FunctionType
     and _RELEASE.__qualname__ == "FITS_rec.__del__"
     and _RELEASE.__module__ == fitsrec.__name__
@@ -79,7 +80,7 @@ _SUPPORTED = (
 
 def _live():
     return (
-        getattr(_native, "hstack_fields", None) is _COPY
+        getattr(_native, "record_fields", None) is _COPY
         and all(getattr(cls, key, None) is fn for cls, key, fn in _METHODS)
         and threading.current_thread() is threading.main_thread()
         and acceleration_enabled()
@@ -149,7 +150,7 @@ def _gather(data, hdu):
         ):
             return None
         width = arr.itemsize * (arr.shape[1] if arr.ndim == 2 else 1)
-        if not 1 <= width <= min(data.itemsize, 256):
+        if not 1 <= width <= min(data.itemsize, 512):
             return None
         src.append(arr)
         total += arr.nbytes

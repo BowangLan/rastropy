@@ -632,9 +632,10 @@ def test_replaced_helper_and_composed_table_scopes(monkeypatch):
     assert operations._hstack is original
 
 
+@pytest.mark.parametrize("gather", [_native.hstack_fields, _native.record_fields])
 @pytest.mark.parametrize("w", [1, 2, 3, 4, 5, 8, 16, 17, 255, 256])
 @pytest.mark.parametrize("n", [2, 63, 64, 65, 129])
-def test_native_gather_respects_padding_and_repeated_reads(n, w):
+def test_native_gather_respects_padding_and_repeated_reads(n, w, gather):
     raw = np.arange(n * (w + 7), dtype=np.uint8).reshape(n, -1)
     src = raw[:, 3 : 3 + w]
     src.flags.writeable = False
@@ -643,7 +644,7 @@ def test_native_gather_respects_padding_and_repeated_reads(n, w):
     destination = np.full(n * w + 2, 71, dtype=np.uint8)
     other = [np.empty(n * w, dtype=np.uint8) for _ in range(2)]
     targets = [destination[1:-1], *other]
-    assert _native.hstack_fields([src, dense, src], targets) is None
+    assert gather([src, dense, src], targets) is None
     assert destination[0] == destination[-1] == 71
     assert all(x.tobytes() == src.tobytes() for x in targets)
     np.testing.assert_array_equal(raw, before)
@@ -673,7 +674,10 @@ def test_native_gather_respects_padding_and_repeated_reads(n, w):
         "large",
     ],
 )
-def test_malformed_native_call_never_writes_an_earlier_target(kind):
+@pytest.mark.parametrize(
+    "gather,max_width", [(_native.hstack_fields, 256), (_native.record_fields, 512)]
+)
+def test_malformed_native_call_never_writes_an_earlier_target(kind, gather, max_width):
     raw = np.arange(64, dtype="u1").reshape(8, 8)
     src = [raw, raw.copy()]
     dst = [np.full(64, 99, dtype="u1"), np.full(64, 11, dtype="u1")]
@@ -694,8 +698,8 @@ def test_malformed_native_call_never_writes_an_earlier_target(kind):
     elif kind == "short":
         dst[-1] = dst[-1][:63]
     elif kind == "width":
-        src[-1] = np.zeros((8, 257), dtype="u1")
-        dst[-1] = np.empty(8 * 257, dtype="u1")
+        src[-1] = np.zeros((8, max_width + 1), dtype="u1")
+        dst[-1] = np.empty(8 * (max_width + 1), dtype="u1")
     elif kind == "stride":
         src[-1] = np.zeros((8, 65537), dtype="u1")[:, :8]
     elif kind == "no_columns":
@@ -722,7 +726,7 @@ def test_malformed_native_call_never_writes_an_earlier_target(kind):
         dst = [dst[0]] * 4097
     before = [d.tobytes() for d in dst]
     with pytest.raises((TypeError, ValueError)):
-        _native.hstack_fields(src, dst)
+        gather(src, dst)
     assert [d.tobytes() for d in dst] == before
 
 

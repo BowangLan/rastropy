@@ -93,6 +93,7 @@ block. The links explain which inputs can use Rust.
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
 | `hstack([photometry, redshifts])` | [`accelerate_hstack()`](docs/benchmarks/development362/README.md) | [Resolve duplicate names and copy row-matched columns](rust/src/hstack.rs) |
+| `Table(records)`, `QTable(records)` | [`accelerate_table_records()`](docs/table.md#copying-columns-from-structured-arrays) | [Copy many fields at once](rust/src/hstack.rs#L128) from a structured NumPy array or FITS record |
 | `hdus.close()` | [`accelerate_fits_close()`](docs/fits-columns.md#keeping-columns-after-a-fits-file-closes) | [Copy retained binary fields](rust/src/hstack.rs) when Astropy releases a mapped record |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |

@@ -155,15 +155,15 @@ def test_field_count_and_size(tmp_path, fields, fmt):
     compare(path, expected=expected)
 
 
-@pytest.mark.parametrize("width", (17, 65, 256, 257))
+@pytest.mark.parametrize("width", (17, 65, 256, 257, 296, 511, 512, 513))
 def test_element_width(tmp_path, width):
     path = create(tmp_path / "large.fits", formats=("B", "D", "J", "K", "E", "I", "M", f"{width}B"))
     compare(
         path,
         expected=NATIVE
-        if width <= 256 and width + 43 >= 64
+        if width <= 512 and width + 43 >= 64
         else REFERENCE
-        if width > 256
+        if width > 512
         else None,
     )
 
@@ -319,7 +319,7 @@ def test_partial_private_copy_falls_back_before_publication(file, error, monkeyp
         raise error("injected before publication")
 
     monkeypatch.setattr(impl, "_COPY", fail)
-    monkeypatch.setattr(impl._native, "hstack_fields", fail)
+    monkeypatch.setattr(impl._native, "record_fields", fail)
     monkeypatch.setattr(sys, "unraisablehook", unraisable.append)
     result, calls = observe(file, SCOPE)
     assert failures == [len(FORMATS)] and not unraisable
@@ -358,7 +358,7 @@ def test_replacement_at_entry_and_exit(monkeypatch):
     finally:
         del BinTableHDU._close
     with monkeypatch.context() as mp:
-        mp.setattr(impl._native, "hstack_fields", None)
+        mp.setattr(impl._native, "record_fields", None)
         with SCOPE():
             assert BinTableHDU._close is original
 

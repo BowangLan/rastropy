@@ -114,7 +114,7 @@ A script can read a binary table, keep a reference to its column definitions
 and use a column after leaving the file context. When Astropy releases
 the memory-mapped record, it can have to copy every surviving field.
 `accelerate_fits_close()` lets [Rust](../rust/src/hstack.rs) gather those
-columns in 64-row blocks. Include the **exit** from the FITS context.
+columns in blocks of 64 to 256 rows. Include the **exit** from the FITS context.
 
 ```python
 from astropy.io import fits
@@ -138,6 +138,9 @@ Astropy's normal behavior. One `fits.HDUList.close` audit entry counts
 a binary table, so one file can contribute more than one entry.
 
 Use this separate opt-in scope for large, read-only, fixed-width tables.
-See [Fermi close and full-job timings](benchmarks/development364/README.md),
-[admission conditions and tests](benchmarks/development364/PROOF.md)
-and [a complete Fermi example](scripts.md#observatory-and-spacecraft-positions).
+It now handles up to 3 GiB with individual cells up to 512 bytes. The
+[wide-table checks](benchmarks/development367/PROOF.md) cover both the
+larger layouts and ordinary [`Table(records)` copies](table.md#copying-columns-from-structured-arrays).
+The earlier [Fermi measurements](benchmarks/development364/README.md)
+used a 512 MiB limit and 64-row blocks. See the [file lifetime rules](benchmarks/development364/PROOF.md)
+and [complete Fermi example](scripts.md#observatory-and-spacecraft-positions).

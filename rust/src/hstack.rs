@@ -11,6 +11,8 @@ const MAX_BYTES: usize = 2 << 30;
 const MAX_ROWS: usize = 1 << 24;
 const MAX_WIDTH: usize = 256;
 const MAX_STRIDE: usize = 65536;
+const MAX_RECORD_WIDTH: usize = 512;
+const MAX_RECORD_BYTES: usize = 3 << 30;
 
 /// Astropy's default "{col_name}_{table_name}" naming rule. None in a
 /// successful plan means re-use the caller's exact original string object.
@@ -68,7 +70,7 @@ struct Field {
 
 fn span(rows: usize, width: usize, stride: usize) -> Option<usize> {
     if !(2..=MAX_ROWS).contains(&rows)
-        || !(1..=MAX_WIDTH).contains(&width)
+        || !(1..=MAX_RECORD_WIDTH).contains(&width)
         || !(width..=MAX_STRIDE).contains(&stride)
     {
         return None;
@@ -117,6 +119,29 @@ pub fn hstack_fields<'py>(
     sources: Vec<Bound<'py, PyArray2<u8>>>,
     targets: Vec<Bound<'py, PyArray1<u8>>>,
 ) -> PyResult<()> {
+    gather(sources, targets, false)
+}
+
+/// A record can contain large vector fields (e.g. 74 SDSS plate numbers).
+/// Bound record extraction separately from the horizontal stack API.
+#[pyfunction]
+pub fn record_fields<'py>(
+    sources: Vec<Bound<'py, PyArray2<u8>>>,
+    targets: Vec<Bound<'py, PyArray1<u8>>>,
+) -> PyResult<()> {
+    gather(sources, targets, true)
+}
+
+fn gather<'py>(
+    sources: Vec<Bound<'py, PyArray2<u8>>>,
+    targets: Vec<Bound<'py, PyArray1<u8>>>,
+    records: bool,
+) -> PyResult<()> {
+    let (limit, max_cell) = if records {
+        (MAX_RECORD_BYTES, MAX_RECORD_WIDTH)
+    } else {
+        (MAX_BYTES, MAX_WIDTH)
+    };
     let invalid = || PyValueError::new_err("invalid horizontal field layout");
     if sources.len() != targets.len() || !(2..=MAX_FIELDS).contains(&sources.len()) {
         return Err(invalid());
@@ -140,12 +165,13 @@ pub fn hstack_fields<'py>(
         let bytes = n.checked_mul(width).ok_or_else(invalid)?;
         total = total.checked_add(bytes).ok_or_else(invalid)?;
         if input.shape()[0] != n
+            || width > max_cell
             || (width != 1 && input.strides()[1] != 1)
             || extent > isize::MAX as usize
             || output.shape()[0] != bytes
             || output.strides()[0] != 1
             || !output.is_c_contiguous()
-            || total > MAX_BYTES
+            || total > limit
         {
             return Err(invalid());
         }
@@ -170,6 +196,17 @@ pub fn hstack_fields<'py>(
     if !disjoint(&mut intervals) {
         return Err(invalid());
     }
+    // A FITS weak set supplies fields in arbitrary order. Sort the private
+    // plan by source address for locality, keeping each destination paired.
+    // Packed fields use a single copy. Larger tiles amortize switching
+    // between dozens of output streams for wide, interleaved records.
+    let tile = if records {
+        plan.sort_unstable_by_key(|f| f.src as usize);
+        let stride = plan.iter().map(|f| f.stride).max().unwrap();
+        (524_288 / stride).clamp(64, 256)
+    } else {
+        64
+    };
     // No user code, allocation or buffer lookup between validation and
     // publication. Copy packed fields in one pass, strided fields in tiles.
     plan.retain(|f| {
@@ -181,8 +218,8 @@ pub fn hstack_fields<'py>(
         false
     });
     if !plan.is_empty() {
-        for lo in (0..n).step_by(64) {
-            let hi = (lo + 64).min(n);
+        for lo in (0..n).step_by(tile) {
+            let hi = (lo + tile).min(n);
             for &f in &plan {
                 // SAFETY: the checked plan pins exactly n field values and
                 // n writable slots. The match fixes the copy width per field.
@@ -242,6 +279,9 @@ mod tests {
     #[test]
     fn bounds_and_overlap() {
         assert_eq!(span(5, 4, 449), Some(1800));
+        assert_eq!(span(1_440_615, 296, 1723), Some(2_482_178_218));
+        assert_eq!(span(2, MAX_RECORD_WIDTH, 65536), Some(66048));
+        assert!(span(2, MAX_RECORD_WIDTH + 1, 65536).is_none());
         for args in [
             (0, 4, 8),
             (9, 8, 4),
@@ -267,8 +307,8 @@ mod tests {
 
     #[test]
     fn tiles_leave_stride_padding_untouched() {
-        for (width, stride) in [(2, 55), (4, 449), (8, 15), (3, 9)] {
-            let n = 129;
+        for (width, stride) in [(2, 55), (4, 449), (8, 15), (3, 9), (296, 1723), (512, 2290)] {
+            let n = 513;
             let src: Vec<_> = (0..n * stride).map(|v| (v % 251) as u8).collect();
             let mut dst = vec![255u8; n * width + 4];
             let f = Field {

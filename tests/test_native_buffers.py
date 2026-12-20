@@ -307,6 +307,13 @@ def native_cases():
                 [np.empty(16, dtype="u1"), np.empty(8, dtype="u1")],
             ],
         ),
+        (
+            _native.record_fields,
+            [
+                [np.zeros((8, 296), dtype="u1"), np.zeros((8, 1), dtype="u1")],
+                [np.empty(2368, dtype="u1"), np.empty(8, dtype="u1")],
+            ],
+        ),
         (_native.table_row_columns, [[{"z": 1.1}, {"z": 2.5}], False]),
         (_native.spectral_convert, [x, x, "f_la_to_f_nu", (1.0, 1.0, 2.998e18, 1.0)]),
         (

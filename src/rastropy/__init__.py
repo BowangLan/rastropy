@@ -76,6 +76,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_sigma_clip",
     "accelerate_spectral",
     "accelerate_spectral_cube",
+    "accelerate_table_records",
     "accelerate_table_rows",
     "accelerate_table_sort",
     "accelerate_tables",
@@ -1020,6 +1021,17 @@ def __getattr__(name):
 
 def __dir__():
     return sorted(set(globals()) | set(dir(_astropy)))
+
+
+def accelerate_table_records():
+    """Gather independent columns from large structured arrays in Table and QTable.
+
+    Use on the main thread with stable inputs. Astropy still resolves FITS
+    fields and handles column types, units, names, metadata and non-copying views.
+    """
+    from .table._records import scope
+
+    return scope()
 
 
 def accelerate_table_rows():

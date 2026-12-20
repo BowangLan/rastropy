@@ -366,6 +366,15 @@ class Table(_REFERENCE_TABLE):
             return _rows.initialize(self, args, kwargs, (Table, QTable))
         return super().__init__(*args, **kwargs)
 
+    @_wraps(_REFERENCE_TABLE._init_from_ndarray)
+    def _init_from_ndarray(self, data, names, dtype, n_cols, copy):
+        if type(self) in (Table, QTable) and n_cols >= 8 and copy is True:
+            from . import _records
+
+            if _records.original_or_scoped():
+                return _records.initialize(self, data, names, dtype, n_cols, copy, local=True)
+        return super()._init_from_ndarray(data, names, dtype, n_cols, copy)
+
     def copy(self, copy_data=True):
         """Preserve Astropy construction order and accelerate large metadata trees."""
         if (
