@@ -28,6 +28,43 @@ def checked_copy(path):
 Use the unit appropriate to the detector. Here the inputs contain counts
 in ADU. Pass a new buffer or an explicit destination for each write.
 
+## Reading one keyword from each exposure
+
+Use the separate `accelerate_fits_getval()` context for repeated
+[keyword reads](https://docs.astropy.org/en/stable/io/fits/api/files.html#astropy.io.fits.getval).
+It wraps the module function for the block, so call it through `fits`.
+Previously imported aliases continue to use the original.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+# Local JWST rate files with an empty primary array
+original = [fits.getval(p, "GRATING") for p in paths]
+with rt.accelerate_fits_getval():
+    fast = [fits.getval(p, "GRATING") for p in paths]
+assert fast == original
+```
+
+Astropy normally opens each file, builds a Header and looks up the value.
+Here Rust checks the header bytes, locates the first matching card and
+returns simple text. Numbers and logical values use Astropy’s Card parser.
+The default rereads the file on every call, so a later call can see an edit.
+
+For a read-only archive, `rt.accelerate_fits_getval(assume_immutable=True)`
+keeps up to 64 validated primary headers until exit. Use this option only
+when names, contents and read access stay fixed for the entire block.
+For code you control, another option is one
+`fits.getheader(p, do_not_scale_image_data=True)` per file followed by
+several lookups on that header.
+
+The shortcut requires the qualified Linux CPython 3.12 stack, an ordinary
+local `.fits` file and a supported primary header of up to 16 FITS blocks.
+Named extensions, pixels in the primary HDU, long strings, wildcards,
+compressed files and other unqualified inputs stay with Astropy.
+See [assumptions and differential tests](benchmarks/development369/PROOF.md)
+and [the fixed-slit exposure example](../examples/jwst_exposure_groups.py).
+
 ## What changes
 
 The main-thread context temporarily installs wrappers on Astropy's

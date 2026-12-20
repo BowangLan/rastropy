@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_bits",
     "accelerate_fits_cards",
     "accelerate_fits_close",
+    "accelerate_fits_getval",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
     "accelerate_fits_header_edits",
@@ -333,6 +334,18 @@ def accelerate_fits_cards():
     from ._fits_fields import scope
 
     return scope()
+
+
+def accelerate_fits_getval(*, assume_immutable=False):
+    """Accelerate fits.getval on ordinary local FITS files with empty primary arrays.
+
+    The default rechecks header bytes on every call. Set assume_immutable=True
+    only when files, paths and read permissions remain fixed throughout the
+    block. This allows reuse of up to 64 validated primary headers.
+    """
+    from ._fits_getval import scope
+
+    return scope(assume_immutable=assume_immutable)
 
 
 def accelerate_fits_close():

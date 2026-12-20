@@ -692,6 +692,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "frame_info_copy",  # Dicts and class objects only. See the rejection test below.
         "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "fits_header_compact",  # Python cards, indices and owned positions. No array buffers.
+        "PrimaryHeader",  # Only bytes and strings. See rejection checks below.
         "region_copy",  # Python graph and a tuple of types. Only NumPy copies array data.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
@@ -702,6 +703,17 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+def test_primary_header_rejects_array_arguments():
+    reader = _native.PrimaryHeader()
+    array = unaligned(np.arange(16, dtype=np.float64))
+    with pytest.raises(TypeError, match="data"):
+        reader.lookup(array, "SIMPLE")
+    with pytest.raises(TypeError, match="keyword"):
+        reader.lookup(b"", array)
+    with pytest.raises(TypeError, match="keyword"):
+        reader.snapshot(array)
 
 
 @pytest.mark.parametrize(

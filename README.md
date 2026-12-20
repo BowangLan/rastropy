@@ -85,6 +85,7 @@ block. The links explain which inputs can use Rust.
 |---|---|---|
 | `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
 | `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
+| `fits.getval(path, "GRATING")` | [`accelerate_fits_getval()`](docs/fits-images.md#reading-one-keyword-from-each-exposure) | [Scan the primary header](rust/src/fits_getval.rs) and read a simple string directly |
 | `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `EarthLocation.from_geodetic(lon, lat, h)` | [`accelerate_geodetic()`](docs/coordinates.md#earth-fixed-positions) | [Convert geographic coordinates and heights to Earth-fixed x, y, z](rust/src/geodetic.rs) |
