@@ -53,13 +53,14 @@ from rastropy._config import acceleration_enabled, record_dispatch
 from . import _lookup, _order, _rows, _sort
 from ._ecsv import write as _write
 from ._fixed_width import read as _read
+from ._horizontal import hstack as hstack
 from ._stack import vstack as vstack
 from .grouped import NativeTableGroups as _NativeTableGroups
 
 _cache_loaded_aliases(_astropy)
 # wraps keeps the signature and original for introspection. Publish the
 # wrapper at its actual public import path for pickle and spawned workers.
-vstack.__module__ = __name__
+hstack.__module__ = vstack.__module__ = __name__
 __all__ = list(_astropy.__all__)
 _MIN_GROUP_ROWS = 4096
 _MIN_JOIN_ROWS = 8192
@@ -895,4 +896,4 @@ def join(
 
 
 _bind_exports(__name__, "table", ("Table", "QTable"))
-_bind_exports(__name__, "operations", ("join", "unique", "vstack"))
+_bind_exports(__name__, "operations", ("hstack", "join", "unique", "vstack"))

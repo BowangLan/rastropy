@@ -275,6 +275,20 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Check horizontal stacking against Astropy and Photutils
+        if: matrix.python == '3.12'
+        run: |
+          study=docs/benchmarks/development362
+          export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          uv run --locked --no-sync ruff check "$study"/*.py examples/legacy_photoz.py
+          uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          out=$(mktemp -d)
+          for suite in table psf; do
+            for arm in stock scope; do
+              uv run --locked --no-sync --with photutils==3.1.1 --with matplotlib==3.11.2 python -B "$study/upstream.py" "$suite" "$arm" "$out/$suite-$arm.json"
+            done
+            cmp "$out/$suite-stock.json" "$out/$suite-scope.json"
+          done
       - name: Verify ZTF coordinate lists, cone selections and scalar angle columns
         if: matrix.python == '3.12'
         run: |

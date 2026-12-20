@@ -51,6 +51,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_gaussian_integration",
     "accelerate_gaussians",
     "accelerate_geometry",
+    "accelerate_hstack",
     "accelerate_hubble_scales",
     "accelerate_image_limits",
     "accelerate_image_rendering",
@@ -978,6 +979,17 @@ def accelerate_table_rows():
     copies metadata and handles masks, mixed records and unsupported dtypes.
     """
     from .table._rows import scope
+
+    return scope()
+
+
+def accelerate_hstack():
+    """Combine equal-length tables of numeric or fixed-width text columns.
+
+    The reversible main-thread context covers existing Astropy hstack imports.
+    Astropy validates arguments, converts inputs and merges table metadata.
+    """
+    from .table._horizontal import scope
 
     return scope()
 

@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 45 G rows, 47 P rows and 11 R rows in this deliberately selected list.
+There are 46 G rows, 47 P rows and 10 R rows in this deliberately selected list.
+[`hstack`](benchmarks/development362/PROOF.md) moves row 47 to guarded
+native. It combines plain columns of matching length in input order.
 `QTable` in row 44 now counts as partial. Both [plain numeric rows](table.md#constructing-tables-from-rows)
 and [columns of scalar angles](coordinate-batches.md#lists-of-numbers-or-angles)
 can use Rust inside the constructor. The angle constructors share that same
@@ -251,7 +253,7 @@ population-coverage claim.
 | 44 | `table.QTable` | P | [Numeric rows](../tests/test_table_rows.py) and [lists of individual angles](../tests/test_angle_lists.py) can use Rust. Astropy builds columns, handles units and owns mixin state. |
 | 45 | `table.join` | G | Nonempty ordinary Tables, ≥8,192 combined rows, 1–8 named integer/bool keys with paired kind/width; shared names or keys_left/keys_right aliases. Unique tuples or version-gated linear duplicates; many-to-many, QTable, custom info and unsupported mixins delegate. See the table contract for exact order/state guards. |
 | 46 | `table.vstack` | G | [Numeric columns with mixed byte orders and two-part time columns](stacking.md), including Gammapy. Astropy handles schema fallback and table metadata. [Tests](../tests/test_vstack.py). |
-| 47 | `table.hstack` | R | Reference behavior; no native candidate or dedicated benchmark. |
+| 47 | `table.hstack` | G | [Combine equal-length tables](benchmarks/development362/PROOF.md) with Rust naming and byte copies, including strided FITS records. |
 | 48 | `Table.group_by` | G | Stable 1–8 distinct named boolean/signed/unsigned keys at ≥4,096 rows; integer widths 1/2/4/8, full uint64, first-name priority and stable ties. Original dtype/metadata/group construction; actual key masks, indices, custom/external keys and unsupported mixins delegate. |
 | 49 | `Table.groups.aggregate` | G | Guarded median/std/var/min/max and [MAD and robust scatter](grouped-statistics.md#robust-scatter) for ordinary 1D float64/float32 columns, ≥128 groups of 1–4096 rows. [Sigma-clipped mean, median and standard deviation](grouped-statistics.md#sigma-clipped-statistics) and [masked and NaN-aware callbacks](grouped-statistics.md#missing-visits) have separate guards. Quantity, custom columns and custom callbacks delegate. Ordinary sum/mean use Astropy's compiled path. |
 | 50 | `table.unique` | G | Same 1–8-key integer/boolean grouping domain, with first/last/none selection; keys=None qualifies only if all columns meet it. Reference argument-state effects and unsupported forms delegate. |

@@ -24,7 +24,7 @@ GROUPS = {
     "convolution": {"convolve": ["convolve", "convolve_fft", "interpolate_replace_nans"]},
     "time": {"core": ["Time"]},
     "coordinates": {"sky_coordinate": ["SkyCoord"]},
-    "table": {"table": ["Table", "QTable"], "operations": ["join", "unique", "vstack"]},
+    "table": {"table": ["Table", "QTable"], "operations": ["hstack", "join", "unique", "vstack"]},
     "wcs": {"wcs": ["WCS"]},
 }
 SCRIPT = r"""

@@ -1,7 +1,8 @@
-"""Canonical deep operation imports sharing public join/unique functions."""
+"""Canonical deep imports sharing the public table operations."""
 
 import astropy.table.operations as _reference_module
 
+from . import hstack as hstack
 from . import join as join
 from . import unique as unique
 from . import vstack as vstack

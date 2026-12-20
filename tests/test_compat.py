@@ -58,7 +58,7 @@ def test_forwarded_modules_preserve_identity(name):
         "nddata.blocks": {"block_reduce", "block_replicate"},
         "nddata.utils": {"overlap_slices"},
         "table.table": {"Table", "QTable"},
-        "table.operations": {"join", "unique", "vstack"},
+        "table.operations": {"hstack", "join", "unique", "vstack"},
         "time.core": {"Time"},
         "timeseries.downsample": {"aggregate_downsample"},
     }

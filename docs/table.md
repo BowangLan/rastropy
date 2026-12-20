@@ -423,6 +423,35 @@ Astropy. See the [contract](benchmarks/development245/PROOF.md) and
 
 ## Stacking tables
 
+`hstack` adds columns from one or more tables **in row order**.
+Check the IDs first. Two tables with the same number of rows can
+still describe different objects. For shuffled catalogs use a keyed join.
+
+```python
+import numpy as np
+from astropy.table import Table, hstack
+import rastropy as rt
+
+photo = Table({"id": [7, 12], "flux": [13.5, 9.7]})
+redshift = Table({"id": [7, 12], "z": [0.4, 0.7]})
+if not np.array_equal(photo["id"], redshift["id"]):
+    raise ValueError("different objects or row order")
+
+original = hstack([photo, redshift], join_type="exact")
+with rt.accelerate_hstack(), rt.capture_dispatch() as calls:
+    accelerated = hstack([photo, redshift], join_type="exact")
+assert accelerated.colnames == original.colnames == ["id_1", "flux", "id_2", "z"]
+print(calls)
+```
+
+You can also import `hstack` from `rastropy.table` or
+`rastropy.table.operations`. Rust resolves repeated names and copies
+compatible numeric, boolean and fixed-width text fields into independent
+NumPy arrays. Astropy constructs the table and merges metadata. Masking,
+unequal lengths, mixins and custom naming rules use Astropy.
+[Check the input limits and tests](benchmarks/development362/PROOF.md)
+or [try the DR9 example](scripts.md#stacking-matched-fits-catalogs).
+
 [`vstack`](stacking.md) combines homogeneous numeric columns and
 unmasked Time columns. The deep import from `rastropy.table.operations`
 uses the same implementation. With original imports, use

@@ -682,6 +682,37 @@ reuses. Pass `RXJ1131` or `PG1115` with the corresponding
 [observed file](benchmarks/development289/METHOD.md#real-two-distance-data)
 to use a larger posterior.
 
+## Stacking matched FITS catalogs
+
+[Legacy Surveys DR9](https://www.legacysurvey.org/dr9/files/) publishes
+photometric redshifts in the same order as its sweep catalogs.
+The [example](../examples/legacy_photoz.py) checks `RELEASE`, `BRICKID`
+and `OBJID` before calling `astropy.table.hstack`. It selects positive
+median photo-z and positive r-band flux with a photo-z standard
+deviation below 0.1. These example cuts exercise the code. Choose
+scientific cuts for your analysis.
+
+Download the matching northern [sweep](https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr9/north/sweep/9.0/sweep-180p045-190p050.fits)
+and [photo-z table](https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr9/north/sweep/9.1-photo-z/sweep-180p045-190p050-pz.fits).
+The pair is about 1 GB. Use a new directory for the outputs.
+
+```sh
+photo=sweep-180p045-190p050.fits
+z=sweep-180p045-190p050-pz.fits
+out=$(mktemp -d)
+uv run --locked --no-sync python examples/legacy_photoz.py "$photo" "$z" "$out/stock.fits"
+uv run --locked --no-sync python -m rastropy --scope hstack --audit examples/legacy_photoz.py "$photo" "$z" "$out/fast.fits"
+cmp "$out/stock.fits" "$out/fast.fits"
+```
+
+Both commands keep 264,833 of 2,014,996 rows. Astropy preserves the
+survey's nonstandard `nanomaggy` label and warns when writing those
+FITS columns. With the supported stack the audit reports one
+`table.hstack` call in Rust. To use less memory, add `--project` at
+the end of each command. This selects 19 fields before stacking
+instead of keeping all 129. Both versions save the same 16 fields.
+See [stacking limits](benchmarks/development362/PROOF.md).
+
 ## Variability in a FITS catalog
 
 The [visit example](../examples/visit_scatter.py) reads a single binary

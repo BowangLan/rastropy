@@ -184,7 +184,7 @@ def test_local_time_table_wcs_public_surface_and_reference_registries():
                          "rastropy.wcs": {"wcs", "utils"}}
         for actual, reference, replaced in [
             (rtime, atime, {"Time"}),
-            (rtable, atable, {"Table", "QTable", "join", "unique", "vstack"}),
+            (rtable, atable, {"Table", "QTable", "hstack", "join", "unique", "vstack"}),
             (rwcs, awcs, {"WCS"}),
         ]:
             exported = getattr(reference, "__all__",
@@ -215,6 +215,8 @@ def test_local_time_table_wcs_public_surface_and_reference_registries():
         assert importlib.import_module("rastropy.table.operations").unique is rtable.unique
         assert importlib.import_module("rastropy.table.operations").vstack is rtable.vstack
         assert rtable.vstack.__wrapped__ is atable.vstack
+        assert importlib.import_module("rastropy.table.operations").hstack is rtable.hstack
+        assert rtable.hstack.__wrapped__ is atable.hstack
         assert importlib.import_module("rastropy.wcs.wcs").WCS is rwcs.WCS
         assert rwcs.utils.__all__ == awcs.utils.__all__
         assert rwcs.utils.pixel_to_pixel is not awcs.utils.pixel_to_pixel

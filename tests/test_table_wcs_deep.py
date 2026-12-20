@@ -25,7 +25,7 @@ from rastropy_test_identity import (
     package_runtime_identity,  # noqa: F401
 )
 
-from rastropy.table.operations import join, unique, vstack
+from rastropy.table.operations import hstack, join, unique, vstack
 from rastropy.table.table import QTable as DeepQTable
 from rastropy.table.table import Table as DeepTable
 from rastropy.wcs.wcs import WCS as DeepWCS
@@ -71,7 +71,7 @@ def assert_table(actual, expected):
         (
             "rastropy.table.operations",
             "astropy.table.operations",
-            {"join": join, "unique": unique, "vstack": vstack},
+            {"hstack": hstack, "join": join, "unique": unique, "vstack": vstack},
         ),
         ("rastropy.wcs.wcs", "astropy.wcs.wcs", {"WCS": WCS}),
     ],
@@ -122,6 +122,8 @@ def test_class_and_function_identity_boundaries_are_explicit():
     assert unique is importlib.import_module("rastropy.table").unique
     assert vstack is importlib.import_module("rastropy.table").vstack
     assert vstack.__wrapped__ is reference_table.vstack
+    assert hstack is importlib.import_module("rastropy.table").hstack
+    assert hstack.__wrapped__ is reference_table.hstack
     assert Table is not reference_table.Table and issubclass(Table, reference_table.Table)
     assert QTable is not reference_table.QTable and issubclass(QTable, reference_table.QTable)
     assert WCS is not reference_wcs.WCS and issubclass(WCS, reference_wcs.WCS)
@@ -147,11 +149,11 @@ if order == "astropy_first":
     import astropy.table.operations as ao
     import astropy.wcs.wcs as aw
     snapshots = metadata([at, ao, aw])
-    originals = (at.Table, at.QTable, ao.join, ao.unique, ao.vstack, aw.WCS)
+    originals = (at.Table, at.QTable, ao.hstack, ao.join, ao.unique, ao.vstack, aw.WCS)
 if order == "deep_first":
     from rastropy.wcs.utils import pixel_to_pixel
     from rastropy.table.table import Table, QTable
-    from rastropy.table.operations import join, unique, vstack
+    from rastropy.table.operations import hstack, join, unique, vstack
     from rastropy.wcs.wcs import WCS
 elif order == "root_first":
     import rastropy.table, rastropy.wcs
@@ -178,11 +180,12 @@ assert pathlib.Path(rastropy.__file__).resolve().is_relative_to(pathlib.Path(PAC
 assert dt.Table is rt.Table and dt.QTable is rt.QTable
 assert do.join is rt.join and do.unique is rt.unique and dw.WCS is rw.WCS
 assert do.vstack is rt.vstack and do.vstack.__wrapped__ is ao.vstack
+assert do.hstack is rt.hstack and do.hstack.__wrapped__ is ao.hstack
 assert du is rw.utils and du.__spec__.name == "rastropy.wcs.utils"
 assert du.pixel_to_pixel.__wrapped__ is astropy.wcs.utils.pixel_to_pixel
 assert du.pixel_to_skycoord is astropy.wcs.utils.pixel_to_skycoord
 if originals is not None:
-    assert (at.Table, at.QTable, ao.join, ao.unique, ao.vstack, aw.WCS) == originals
+    assert (at.Table, at.QTable, ao.hstack, ao.join, ao.unique, ao.vstack, aw.WCS) == originals
     assert snapshots == metadata([at, ao, aw])
 for module, name in [(at, "astropy.table.table"),
                      (ao, "astropy.table.operations"), (aw, "astropy.wcs.wcs")]:

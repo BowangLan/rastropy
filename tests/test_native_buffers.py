@@ -291,6 +291,13 @@ def native_cases():
         (_native.quantity_row, [x * u.m, x[:2], u.Quantity, (type(u.m),)]),
         (_native.table_list_positions, [list(np.arange(256, dtype=np.intp)), 256]),
         (_native.table_row_indices, [[source[1], source[0]], Row, source, len(source)]),
+        (
+            _native.hstack_fields,
+            [
+                [np.zeros((8, 2), dtype="u1"), np.zeros((8, 1), dtype="u1")],
+                [np.empty(16, dtype="u1"), np.empty(8, dtype="u1")],
+            ],
+        ),
         (_native.table_row_columns, [[{"z": 1.1}, {"z": 2.5}], False]),
         (_native.spectral_convert, [x, x, "f_la_to_f_nu", (1.0, 1.0, 2.998e18, 1.0)]),
         (
@@ -658,6 +665,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "unit_candidates",  # Text and a list of lowercased names.
         "unit_expression",  # Text and a format flag.
         "unit_keys_match",  # Two tuples, compared by object identity.
+        "hstack_names",  # Column names and table labels, no array data.
         "skycoord_text_rows",  # Exact list or tuple of strings. See test_coordinate_text.
         "flat_model_terms",  # Two binary64 scalars and two dictionaries.
         "hubble_scales",  # One scalar.

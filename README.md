@@ -89,6 +89,7 @@ block. The links explain which inputs can use Rust.
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
+| `hstack([photometry, redshifts])` | [`accelerate_hstack()`](docs/table.md#stacking-tables) | [Resolve duplicate names and copy row-matched columns](rust/src/hstack.rs) |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
@@ -1854,7 +1855,7 @@ This measures static source occurrences. It cannot establish execution
 frequency, native dispatch, or the fraction of astronomers reached.
 The [public API comparisons](checks/public_api/README.md) now exercise
 all 260 recorded names against Astropy in both backend modes. Of the
-260 automatic comparisons, [five reached Rust](checks/public_api/dispatch.json)
+260 automatic comparisons, [six reached Rust](checks/public_api/dispatch.json)
 on these small inputs without a scope. Two were aliases of the same
 function. The other examples include calls handled entirely by Astropy.
 
