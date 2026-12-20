@@ -1,5 +1,10 @@
 # Find expensive Astropy calls in an existing script
 
+On Linux x86-64 you can [try the profiler without installing a
+compiler](linux-wheels.md#try-it-once), including in a temporary
+environment. In an existing project, install Rastropy alongside
+the dependencies your script uses.
+
 Run a trusted script **once**, in its normal working directory. Use the
 same arguments as with Python. This performs the script's usual file
 writes and other side effects. Leave the Astropy imports in place.

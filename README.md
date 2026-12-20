@@ -12,9 +12,9 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 | Same work on one CPU | Astropy | Rastropy | Paired speedup |
 |---|---:|---:|---:|
-| [Search 33 ZTF binaries](docs/benchmarks/keller_sample/README.md) · CPU | 239.9 min | 31.4 min | **7.65×** |
-| [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35×** |
-| [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03×** |
+| [Search 33 ZTF binaries](docs/benchmarks/keller_sample/README.md) · CPU | 239.9 min | 31.4 min | **7.65× faster** |
+| [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35× faster** |
+| [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03× faster** |
 
 Each row compares the same data and settings. Speedups use paired
 measurements, so dividing the displayed times can give a different
@@ -236,16 +236,33 @@ to change the number of visits, clock or signal strength.
 
 ## Install with uv
 
-For an existing project with Python 3.12, use the `timeseries` extra
-to select the versions tested for Bayesian Blocks and transit searches.
-Building from Git requires Rust and a C compiler.
+**Linux x86-64** with glibc 2.28 or newer and standard CPython
+3.11–3.13 can use the [preview wheels](https://github.com/BowangLan/rastropy/releases/tag/preview-20261220-282d7c7).
+They include the compiled Rust extension. In an empty directory, run
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261220-282d7c7/timeseries.txt
+.venv/bin/rastropy doctor
+```
+
+Run your script with `.venv/bin/python`, or profile it with
+`.venv/bin/rastropy profile analysis.py`. The profile runs the script,
+including any file writes. See [installation options](docs/linux-wheels.md)
+for `pip`, a one-off `uv run` or adding the wheels to a locked project.
+
+<details>
+<summary><strong>Build from Git or run the repository examples</strong></summary>
+
+Building from Git requires Rust and a C compiler. To follow the
+current branch in an existing project, run
 
 ```sh
 uv add --python 3.12 "rastropy[timeseries] @ git+https://github.com/BowangLan/rastropy.git"
 uv run rastropy doctor
 ```
 
-To try the examples from this repository, use a local checkout.
+To try the repository examples from a checkout, run
 
 ```sh
 git clone --depth 1 https://github.com/BowangLan/rastropy.git
@@ -254,13 +271,18 @@ uv sync --python 3.12 --locked --extra timeseries
 uv run --locked --no-sync rastropy doctor
 ```
 
-Keep the uv lockfile to reproduce the revision. The package supports
-Python 3.11–3.13 and Astropy 7.2 through 7.x. The `timeseries` extra
-selects **Astropy 7.2.4** and **NumPy 2.5.5** (2.4.6 on Python 3.11).
-Bayesian Blocks acceleration requires Linux x86-64 with standard
-floating-point settings. Some paths require particular CPU features.
-Astropy 8 is outside the current range. Add `--extra parquet` for
-the optional Parquet examples.
+Keep the uv lockfile to reproduce the revision. Use a full clone for
+historical benchmark checks that read earlier commits. Add
+`--extra parquet` for optional Parquet examples.
+
+</details>
+
+Rastropy supports Python 3.11–3.13 and Astropy 7.2 through 7.x.
+The preview requirements and `timeseries` extra select **Astropy
+7.2.4** and **NumPy 2.5.5** (2.4.6 on Python 3.11). Astropy 8 is
+outside the current range. Bayesian Blocks acceleration requires
+Linux x86-64 and standard floating-point settings. Some paths also
+require particular CPU features.
 
 ## Common Astropy calls
 

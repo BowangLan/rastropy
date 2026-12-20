@@ -1,0 +1,5 @@
+# Rastropy time-series preview for standard CPython 3.11, 3.12 or 3.13 on Linux x86-64.
+# Git revision 282d7c7ab518daa4b544e36a3b1893454c7a4a98
+rastropy[timeseries] @ https://github.com/BowangLan/rastropy/releases/download/preview-20261220-282d7c7/rastropy-0.13.0-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=f6bacb6dc9799fe62cae9d8d6e7e5fb39f2ff62798cc1a6316b0c02092d2169a ; python_version == "3.11"
+rastropy[timeseries] @ https://github.com/BowangLan/rastropy/releases/download/preview-20261220-282d7c7/rastropy-0.13.0-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=8599e64a681edaf2b5549c31f7d8dec02f6dd4b7e538abb3c178673054907153 ; python_version == "3.12"
+rastropy[timeseries] @ https://github.com/BowangLan/rastropy/releases/download/preview-20261220-282d7c7/rastropy-0.13.0-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=41a76776360bc0b470114810bb3087594a3a5d7b565660876fb14aacfb8b8835 ; python_version == "3.13"
