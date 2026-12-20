@@ -260,7 +260,7 @@ population-coverage claim.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 35 | `io.fits.open` | P | [Scoped header parsing and checksums](fits-images.md). Astropy opens and manages the file. |
+| 35 | `io.fits.open` | P | [Lazy image layout and header reads](fits-images.md#opening-an-image-once), plus [general header parsing and checksums](fits-images.md). Astropy opens and manages the file. |
 | 36 | `io.fits.getdata` | G | [Local unscaled images](benchmarks/development373/PROOF.md) use Rust for HDU selection and Astropy for mapping or copying the array. A separate scope can reuse private buffers for [pseudo-integer images](fits-images.md#private-fits-reads). |
 | 37 | `io.fits.getheader` | G | [Local primary and first-extension headers](benchmarks/development370/PROOF.md). Rust checks the span and scans the cards. Astropy owns the editable Header, lazy values and other layouts. |
 | 38 | `io.fits.writeto` | P | [Unsigned storage and checksums](fits-images.md) within Astropy serialization. |

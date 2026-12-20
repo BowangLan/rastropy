@@ -49,7 +49,35 @@ pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Sum
 struct Inspection<'a> {
     summary: Summary<'a>,
     header: usize,
-    unscaled: Option<i16>,
+    image: Option<Fields>,
+}
+
+// Only fields consumed while the Astropy image is still delayed.
+// The editable header, when requested, uses the original card images.
+struct Fields {
+    bitpix: i16,
+    unsigned: bool,
+    checksum: bool,
+    datasum: bool,
+}
+
+type DelayedImage = (usize, usize, i16, Vec<usize>, bool, bool, bool);
+
+/// Return FITS axis order (not array order), including an empty primary.
+/// A false control flag means the constructor uses its ordinary default.
+#[pyfunction]
+pub fn fits_delayed_image(data: &[u8], remaining: usize, primary: bool) -> Option<DelayedImage> {
+    let info = inspect::<true>(data, remaining, primary)?;
+    let image = info.image?;
+    Some((
+        info.summary.0,
+        info.header,
+        image.bitpix,
+        info.summary.5,
+        image.unsigned,
+        image.checksum,
+        image.datasum,
+    ))
 }
 
 type ImageLocation = (usize, usize, Option<(i16, Vec<usize>)>);
@@ -60,10 +88,13 @@ type ImageLocation = (usize, usize, Option<(i16, Vec<usize>)>);
 pub fn fits_image_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<ImageLocation> {
     let info = inspect::<true>(data, remaining, primary)?;
     let (span, _, _, _, _, mut dims, _) = info.summary;
-    let image = info.unscaled.map(|bitpix| {
-        dims.reverse();
-        (bitpix, dims)
-    });
+    let image = info
+        .image
+        .filter(|f| !f.unsigned && !dims.is_empty())
+        .map(|f| {
+            dims.reverse();
+            (f.bitpix, dims)
+        });
     Some((span, info.header, image))
 }
 
@@ -192,7 +223,7 @@ fn inspect<const IMAGE_DATA: bool>(
                 String::new(),
             ),
             header: hdu.used,
-            unscaled: None,
+            image: None,
         });
     }
     let (class, format) = if table {
@@ -217,7 +248,12 @@ fn inspect<const IMAGE_DATA: bool>(
     Some(Inspection {
         summary: (span, name, version, class, count, dims, format),
         header: hdu.used,
-        unscaled: (!table && !scale && rank > 0).then_some(bitpix),
+        image: (!table).then_some(Fields {
+            bitpix,
+            unsigned: scale,
+            checksum,
+            datasum,
+        }),
     })
 }
 
@@ -250,6 +286,72 @@ mod tests {
         "GCOUNT  =                    1",
         "TFIELDS =                    2",
     ];
+
+    #[test]
+    fn preserve_structural_state_in_fits_axis_order() {
+        let primary = header(&PRIMARY);
+        assert_eq!(
+            fits_delayed_image(&primary, BLOCK, true),
+            Some((BLOCK, BLOCK, 8, vec![], false, false, false))
+        );
+        for width in [8_i16, 16, 32, 64, -32, -64] {
+            let pixel = format!("BITPIX  = {width:20}");
+            let mut rows = vec![
+                "XTENSION= 'IMAGE   '",
+                pixel.as_str(),
+                "NAXIS   =                    2",
+                "NAXIS1  =                   15",
+                "NAXIS2  =                   24",
+                "PCOUNT  =                    0",
+                "GCOUNT  =                    1",
+                "CHECKSUM= 'hC6fiC3chC3chC3c'",
+            ];
+            assert_eq!(
+                fits_delayed_image(&header(&rows), 2 * BLOCK, false),
+                Some((2 * BLOCK, BLOCK, width, vec![15, 24], false, true, false))
+            );
+            rows.push("DATASUM = '4013982201'");
+            assert_eq!(
+                fits_delayed_image(&header(&rows), 2 * BLOCK, false),
+                Some((2 * BLOCK, BLOCK, width, vec![15, 24], false, true, true))
+            );
+            rows.extend([
+                "BSCALE  =                    1",
+                "BZERO   =           2147483648",
+            ]);
+            assert_eq!(
+                fits_delayed_image(&header(&rows), 2 * BLOCK, false),
+                (width == 32).then(|| (2 * BLOCK, BLOCK, 32, vec![15, 24], true, true, true))
+            );
+            assert!(fits_delayed_image(&header(&rows), BLOCK, false).is_none());
+        }
+    }
+
+    #[test]
+    fn skip_nonimage_hdus_and_keep_terminal_offsets_bounded() {
+        let table = header(&[
+            "XTENSION= 'BINTABLE'",
+            "BITPIX  =                    8",
+            "NAXIS   =                    2",
+            "NAXIS1  =                    8",
+            "NAXIS2  =                    1",
+            "PCOUNT  =                    0",
+            "GCOUNT  =                    1",
+            "TFIELDS =                    1",
+            "TFORM1  = 'D       '",
+        ]);
+        assert!(fits_delayed_image(&table, 2 * BLOCK, false).is_none());
+        assert!(fits_image_hdu(&table, 2 * BLOCK, false).is_some());
+        let primary = header(&PRIMARY);
+        for n in [0, BLOCK - 1, BLOCK + 1, LIMIT - 1] {
+            assert!(fits_delayed_image(&primary, n, true).is_none());
+        }
+        assert!(fits_delayed_image(&primary, BLOCK, false).is_none());
+        assert!(fits_delayed_image(&primary[..BLOCK - 1], BLOCK, true).is_none());
+        let mut too_long = primary;
+        too_long.resize(LIMIT + BLOCK, b' ');
+        assert!(fits_delayed_image(&too_long, too_long.len(), true).is_none());
+    }
 
     #[test]
     fn distinguish_empty_skippable_hdus_and_readable_images() {

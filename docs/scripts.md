@@ -169,6 +169,40 @@ The original Astropy calls stay in the script. See the [measurements](benchmarks
 for timings and the [domain](benchmarks/development357/PROOF.md) for what
 the edit scope can accelerate.
 
+## Read both detectors in one open file
+
+This [script](../examples/fits_open_images.py) reads both science images
+of a Hubble ACS/WFC exposure. Download the two ACS examples, select the
+WFC file and compare the shapes from the two call patterns.
+
+```bash
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+uv run --locked --no-sync python -m docs.benchmarks.development373.inputs "$out" --group hst
+script=examples/fits_open_images.py
+file=$out/jd0q14ctq_flc.fits
+uv run --locked --no-sync python "$script" shapes "$file" --ext 1 --ext 4 > "$out/one"
+uv run --locked --no-sync python -m rastropy --scope fits-open --audit \
+  "$script" shapes "$file" --ext 1 --ext 4 > "$out/lazy"
+uv run --locked --no-sync python -m rastropy --scope fits-getdata --audit \
+  "$script" shapes "$file" --ext 1 --ext 4 --getdata > "$out/separate"
+cmp "$out/one" "$out/lazy"
+cmp "$out/one" "$out/separate"
+cat "$out/one"
+```
+
+Both lines should end with `(2048, 4096) >f4`. The first two runs use
+one `fits.open` call. The third calls `fits.getdata` once per detector.
+On a [supported build](fits-images.md#opening-an-image-once), `fits-open`
+reports a primary and four image HDUs on the way to extension 4.
+`fits-getdata` reports two direct lookups. The script also accepts
+`flags` to count pixels with bit 256 set in extension 3 of each ACS exposure.
+
+```bash
+uv run --locked --no-sync python -m rastropy --scope fits-open --audit \
+  "$script" flags "$out"/j*.fits
+```
+
 ## Read a local FITS image
 
 Use the [image script](../examples/fits_image_reads.py) on the Horsehead

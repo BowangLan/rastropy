@@ -3,7 +3,8 @@
 Use one context around a batch. Include opening, accessing data and
 closing the files, since HDUs may defer parsing and pixel conversion.
 The general `accelerate_fits()` scope keeps the reader classes and public
-entry points. The separate `getdata`, `getval`, `getheader` and `info` scopes below replace
+entry points. The specialized `accelerate_fits_open()` scope also leaves
+`fits.open` in place. The separate `getdata`, `getval`, `getheader` and `info` scopes below replace
 module functions for the duration of the block. Importing Rastropy alone
 leaves the reader unchanged.
 
@@ -32,12 +33,55 @@ in ADU. Pass a new buffer or an explicit destination for each write.
 
 ## Supported builds for header and keyword reads
 
-The direct `fits.getdata`, `fits.getval`, `fits.getheader` and `fits.info` scopes
-use Astropy 7.2.4
+The `fits.open`, `fits.getdata`, `fits.getval`, `fits.getheader` and `fits.info`
+scopes described here use Astropy 7.2.4
 on little-endian Linux with standard CPython 3.11 and NumPy 2.4.6, or
 CPython 3.12 or 3.13 and NumPy 2.5.5. On other combinations they leave
 the functions untouched. The [three-version comparison](benchmarks/development371/README.md)
 describes the checks and exclusions. The published times use 3.12.
+
+## Opening an image once
+
+Use `fits.open` when you need several extensions, slices or repeated
+access to the same image. This example keeps the science and error
+arrays from one JWST exposure.
+
+```python
+from astropy.io.fits import open as open_fits
+import numpy as np
+import rastropy as rt
+
+
+def science_and_error(path):
+    with open_fits(path) as hdus:
+        return hdus[1].data, hdus[2].data
+
+
+original = science_and_error(path)
+with rt.accelerate_fits_open():
+    fast = science_and_error(path)
+
+for a, b in zip(original, fast, strict=True):
+    np.testing.assert_array_equal(a, b, strict=True)
+```
+
+Both calls return ordinary Astropy arrays that remain usable after
+the file closes. Keep the underlying files intact while using mapped
+data. Within one open file, repeated access to the same HDU gives the
+same cached array and header. Separate `fits.getdata` calls give fresh
+objects. This distinction matters when editing an array in place.
+
+The [new scope](../src/rastropy/_fits_open.py) lets Rust identify ordinary
+local image HDUs, then constructs Astropy's own `PrimaryHDU` or `ImageHDU`.
+It can also decode a header when first requested. Even aliases imported
+before entering the scope work. Astropy still decides when to read more
+HDUs and how to map, copy or scale data. A single file can use both
+readers. Tables, compressed images and most scaled images take the
+original construction path. For a series of scaled unsigned 16-bit
+frames, try the general `accelerate_fits()` scope separately.
+
+[Try the Hubble example](scripts.md#read-both-detectors-in-one-open-file)
+or review the [checked limits and outstanding gaps](benchmarks/development374/PROOF.md).
 
 ## Reading image arrays
 

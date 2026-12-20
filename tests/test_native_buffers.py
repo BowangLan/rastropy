@@ -693,6 +693,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "fits_header_copy",  # Only a list of cards and their type. No array buffers.
         "fits_header_compact",  # Python cards, indices and owned positions. No array buffers.
         "PrimaryHeader",  # Only bytes and strings. See rejection checks below.
+        "fits_delayed_image",  # Immutable bytes, remaining length, primary flag.
         "fits_image_hdu",  # Immutable bytes, remaining length, primary flag.
         "fits_info_hdu",  # Immutable bytes, remaining length, primary flag.
         "fits_local_header",  # A bytes object and two scalar sizes.
@@ -728,7 +729,7 @@ def test_local_header_reader_rejects_arrays(position):
 
 
 @pytest.mark.parametrize("position", range(3))
-@pytest.mark.parametrize("function", ["fits_info_hdu", "fits_image_hdu"])
+@pytest.mark.parametrize("function", ["fits_info_hdu", "fits_image_hdu", "fits_delayed_image"])
 def test_hdu_summary_rejects_arrays(position, function):
     args = [b" " * 2880, 2880, True]
     args[position] = unaligned(np.arange(16, dtype=np.float64))

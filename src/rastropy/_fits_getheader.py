@@ -77,7 +77,7 @@ _SUPPORTED = (
 )
 
 
-def _live():
+def _live(*, internal=None):
     if not (
         common._live()
         and fits.open is common._OPEN
@@ -85,7 +85,11 @@ def _live():
         and fits.Header is cards.Header is header.Header
         and getattr(_native, "fits_local_header", None) is _READER
         and cards._card_methods_live()
-        and all(vars(owner).get(k) is method for owner, k, method in _BINDINGS)
+        and all(
+            vars(owner).get(k)
+            is (internal if k == "_readfrom_internal" and internal is not None else method)
+            for owner, k, method in _BINDINGS
+        )
     ):
         return False
     section = dict.get(configuration._cfgobjs["astropy"], "io.fits")

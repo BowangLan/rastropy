@@ -45,6 +45,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_getheader",
     "accelerate_fits_getval",
     "accelerate_fits_info",
+    "accelerate_fits_open",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
     "accelerate_fits_header_edits",
@@ -368,6 +369,18 @@ def accelerate_fits_info():
     and writes the results. Unsupported files use the original reader.
     """
     from ._fits_info import scope
+
+    return scope()
+
+
+def accelerate_fits_open():
+    """Locate delayed images while Astropy opens and traverses local FITS files.
+
+    Include open, data and header access, and close inside the context.
+    Astropy retains the HDU classes, file objects, indexing and array reads.
+    Unsupported HDUs use the original reader.
+    """
+    from ._fits_open import scope
 
     return scope()
 
