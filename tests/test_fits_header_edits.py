@@ -8,6 +8,7 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from contextvars import copy_context
+from pathlib import Path
 
 import astropy
 import numpy as np
@@ -24,6 +25,26 @@ SUPPORTED = astropy.__version__ == "7.2.4" and sys.implementation.name == "cpyth
 STRIP = ("fits.Header.strip", "rust", "structural")
 DELETE = ("fits.Header.__delitem__", "rust")
 scope = rt.accelerate_fits_header_edits
+
+
+def test_readme_fits_example():
+    """Run the exact introductory example and check the two claimed native calls."""
+    readme = Path(__file__).resolve().parents[1] / "README.md"
+    example = readme.read_text().split("### What changes in my code?", 1)[1]
+    code = example.split("```python\n", 1)[1].split("```", 1)[0]
+    namespace = {}
+    with rt.capture_dispatch() as calls:
+        exec(compile(code, str(readme), "exec"), namespace)
+    original, fast = namespace["original"], namespace["fast"]
+    assert type(original) is type(fast) is fits.PrimaryHDU
+    assert original.header.tostring() == fast.header.tostring()
+    assert original.header is not fast.header
+    assert original.data is fast.data is namespace["image"]
+    assert namespace["table"].header["TFIELDS"] == 8
+    if SUPPORTED:
+        assert calls[STRIP] == 1
+        if sys.version_info[:2] == (3, 12):
+            assert calls[("fits.Header.copy", "rust", "shallow cards")] == 1
 
 
 def template(n=24):

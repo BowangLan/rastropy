@@ -2,39 +2,50 @@
 
 # Rastropy
 
-Keep your Astropy imports. Wrap a call in a Rastropy `with` block to
-run supported operations in Rust. Other inputs go to the installed Astropy.
+Rastropy speeds up selected **Astropy** calls with Rust. Keep your
+Astropy imports and put the call in a `with` block. Inputs outside the
+supported range still go through Astropy.
 
-[Install with uv](#install-with-uv) · [Time your script](docs/script-benchmark.md) · [Run a script](#run-an-existing-astropy-script) · [Find a method](docs/benchmarks.md#astropy-methods-and-rastropy-scopes) · [Compare ten projects](#how-fast-are-the-ten-projects)
+[Install with uv](#install-with-uv) · [Compare methods](#how-fast-is-each-astropy-call) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
 
-On a 750,414-row SDSS catalog, **building an image from a table header
-was 11.83× faster**. Reading the catalog, binning the rows and writing
-all 20 maps took **303 ms instead of 486 ms**. Both runs wrote
-byte-identical FITS files.
+For the 750,414-row SDSS DR16Q catalog, building an image from a
+table header was **11.83× faster**. The full job went from **486 ms to
+303 ms** and wrote 20 byte-identical FITS maps.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/benchmarks/development357/intro-mobile.svg">
   <img src="docs/benchmarks/development357/intro.svg" alt="DR16Q main median times for Astropy and Rastropy. Header.strip() 8.745 ms vs 0.187 ms, 47.15×. fits.PrimaryHDU(…) 10.047 ms vs 0.853 ms, 11.83×. Catalog → 20 FITS maps 486.474 ms vs 303.176 ms, 1.61×.">
 </picture>
 
-**Shorter is faster.** Compare blue and red within each row. The first
-row times just the header edit. The second includes it in a single image
-constructor. The last measures the whole job, including file I/O.
+**Shorter bars are faster.** Compare blue (Astropy) and red (Rastropy)
+within a row. The first row times a header edit. The second includes
+that edit in the image constructor. The last includes reading, binning
+and writing the files. Speedups are medians of paired runs.
 
 ### What changes in my code?
 
-Keep the same Astropy constructor. Use the same pixels and table header
-for both calls.
+Try both calls on a small example. The chart above uses the larger
+SDSS input.
 
 ```python
+import numpy as np
 from astropy.io import fits
 import rastropy as rt
 
-original = fits.PrimaryHDU(image, header=table.header)     # Astropy
+image = np.zeros((64, 128), dtype="i4")
+columns = [fits.Column(name=f"Z{i}", format="D") for i in range(8)]
+table = fits.BinTableHDU.from_columns(columns)
+
+# Original Astropy
+original = fits.PrimaryHDU(image, header=table.header)
+
+# Rastropy runs the header copy and edit in Rust.
 with rt.accelerate_fits_header_copies(), rt.accelerate_fits_header_edits():
-    fast = fits.PrimaryHDU(image, header=table.header)     # Rastropy
+    fast = fits.PrimaryHDU(image, header=table.header)
+
+assert fast.header.tostring() == original.header.tostring()
 ```
 
 [Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/io/fits/header.py#L1567-L1617)
@@ -47,28 +58,56 @@ Astropy builds the HDU and writes the file in both runs.
 [Compare three catalogs](docs/benchmarks/development357/README.md) ·
 [Inspect the timing intervals](docs/benchmarks/development357/REPORT.md)
 
-**Time your own script.** The [script benchmark](docs/script-benchmark.md)
-produces a chart and checks output bytes in fresh Python processes. Use a
-repeatable script, absolute input paths and relative output names. This
-example uses the [DR12Q superset](docs/script-benchmark.md#try-it-with-the-sdss-catalog).
-
-```sh
-uv run --locked --python 3.12 python -m rastropy.benchmark \
-  --scope fits-header-copies --scope fits-header-edits --out benchmark-results/my-maps \
-  examples/sdss_redshift_maps.py "$PWD/Superset_DR12Q.fits" maps
-```
-
-Open `benchmark-results/my-maps/compare.html` to see the timings.
-[Compare four complete script runs](docs/script-benchmark.md#results-with-a-fresh-python-process),
-including Python startup. With the DR12Q input, the maps took 253 ms
-with Astropy and 242 ms with Rastropy, below the 5% threshold for a clear
-gain. The 283,225-spectrum jackknife script took **24.04 s vs. 1.09 s**
-with the earlier build. [Compare the latest in-process results](#how-does-the-sdss-job-scale).
-
 **How often is it 100× faster?** [One of ten selected projects](#how-fast-are-the-ten-projects)
 cleared 100×. The share of all astronomers’ workflows is unknown.
 
 ### How fast is each Astropy call?
+
+The red line names the Rastropy block to use. The caption explains
+what Rust does. A dot marks the end of a very short bar.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
+  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 529.55×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
+</picture>
+
+A 10× speedup saves 90% of the original time. In the last two rows,
+ordered timestamps take a faster path and shuffled timestamps fall back
+to Astropy’s sort.
+
+<details>
+<summary>Find the Rastropy block and Rust implementation for each call</summary>
+
+Keep the original call inside the corresponding `with rastropy.…():`
+block. The links explain which inputs can use Rust.
+
+| Original call | Rastropy scope | Work done in Rust |
+|---|---|---|
+| `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
+| `fits.PrimaryHDU(image, header=h)` | [`accelerate_fits_header_copies()` and `accelerate_fits_header_edits()`](docs/benchmarks/development357/README.md) | [Copy and strip structural cards](rust/src/fits_header_copy.rs) |
+| `w.celestial`, `utils.proj_plane_pixel_scales(w)` | [`accelerate_wcs_axes()`](docs/benchmarks/development360/PROOF.md) | [Restore selected axis metadata or calculate column norms](rust/src/wcs_axes.rs) |
+| `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
+| `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
+| `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
+| `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
+| `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
+| `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](docs/benchmarks/development348/README.md) | Reuse the [Rust search result](rust/src/index_lookup.rs) for slicing |
+| `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development347/README.md) | [Gather packed records](rust/src/record_gather.rs) and [update the copied index](rust/src/index_dense.rs) |
+| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L475) |
+| `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
+| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L44) |
+| `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
+| `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](docs/benchmarks/development324/README.md#sdss-quasar-names) | Parse compact J-prefixed names |
+| `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
+
+To see which calls used Rust or fell back, add
+`rastropy.capture_dispatch() as calls` to the `with` statement and
+inspect `calls` afterward. See the [Kepler lookup example](docs/benchmarks.md#astropy-methods-and-rastropy-scopes).
+
+</details>
+
+<details>
+<summary>See the original and accelerated Kepler lookup and TESS header code</summary>
 
 For **2,088 Kepler events** in a prepared time index, the lookup took
 **2.62 s with Astropy and 10.64 ms with Rastropy**.
@@ -91,43 +130,6 @@ that reads 17 FITS files, builds the series, selects events and writes ECSV
 measured **19.73×**. Those runs used different CPUs, so compare each with
 its own Astropy baseline.
 
-Each pair runs **the same call on the same input**. Blue shows stock
-Astropy. Red shows the call inside the named Rastropy scope. Shorter
-bars mean less time. The caption explains which part ran in Rust.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/method-timings-mobile.svg">
-  <img src="assets/method-timings.svg" alt="Astropy call and Rastropy scope, with speedup over stock Astropy. TESS WCS with accelerate_wcs_headers 10.23×, Kepler series.loc with accelerate_index_lookup 245.96×, NANOGrav Time with accelerate_time_scales 116.74×, SDSS jackknife mean with accelerate_jackknife 529.55×, ordered TimeSeries with accelerate_time_order 5.45×. The same scope on shuffled times uses Astropy’s sort and gives 1.00×.">
-</picture>
-
-Compare bars within each row. A dot marks a bar under two pixels.
-A 10× speedup saves 90% of the original time. The last two rows show
-why the input matters. For shuffled timestamps, Rastropy delegates
-sorting to Astropy and the speedup disappears.
-
-[Compare 32 transit searches](#how-fast-is-a-transit-search) that took
-14.48 seconds with Astropy and 0.137 seconds with Rastropy.
-[See one SDSS job from FITS input to output](#how-fast-is-building-a-name-index).
-The charts separate index construction, row selection and total runtime.
-For a complete analysis, [compare the Crab spectrum tutorial](#where-did-gammapy-save-time)
-with stock Gammapy, prior Rastropy and Rust batching. For imaging,
-[see where an eight-image mosaic saves 8.31 seconds](#where-does-the-time-go-in-an-image-mosaic).
-For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
-with the time spent placing a legend.
-
-**Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 284 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
-and open the saved HTML in a browser. Both work offline. In the full
-[dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 190 examples,
-blue marks the original call and red marks the same call with Rastropy.
-
-Jump to [building a name index](#how-fast-is-building-a-name-index), [FITS reads and writes](#how-much-do-fits-reads-and-writes-cost), [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
-
-For [light curves with missing visits](#how-fast-is-a-variability-search),
-the grouped calculation reached 168.73× on 15.9 million ZTF visits.
-The full file job reached 16.89×.
-
 For the TESS header, `WCS(header)` took **8.286 ms with Astropy**
 and **0.807 ms with Rastropy**. Rust prepares the FITS cards and
 distortion coefficients. Astropy still constructs the sky projection.
@@ -142,50 +144,6 @@ with rastropy.accelerate_wcs_headers():
     accelerated = WCS(header)           # Same call with Rastropy
 ```
 
-**Chart 23 calls on your machine** from a clone with uv. The
-[local benchmark](examples/benchmark_methods.py) uses small synthetic
-inputs, checks selected outputs byte for byte and reports which
-operations used Rust during warm-up.
-
-```sh
-uv run --locked --python 3.12 python -m examples.benchmark_methods
-```
-
-Open `benchmark-results/methods/methods.svg`. Two rows compare stable sorting of the same
-65,536 names before and after shuffling. The catalog rows compare
-5,120 measurements by name and by integer ID in two byte orders.
-The last three rows show how reading a single missing value changes
-the FITS path and how long writing the table takes. A dash means two stock
-runs differed too much to report a reliable ratio.
-[How the local benchmark works](docs/benchmarks.md#make-a-local-comparison)
-
-<details>
-<summary>Which Rastropy scope runs each Astropy call in the chart?</summary>
-
-Keep the original call inside the corresponding `with rastropy.…():`
-block. The links explain which inputs can use Rust.
-
-| Original call | Rastropy scope | Work done in Rust |
-|---|---|---|
-| `ccd.multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](docs/benchmarks/development328/README.md) | Multiply both pixels and their independent errors |
-| `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
-| `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
-| `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
-| `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
-| `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
-| `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](docs/benchmarks/development348/README.md) | Reuse the [Rust search result](rust/src/index_lookup.rs) for slicing |
-| `table[positions]` | [`accelerate_indexed_slicing()`](docs/benchmarks/development347/README.md) | [Gather packed records](rust/src/record_gather.rs) and [update the copied index](rust/src/index_dense.rs) |
-| `series.loc[keys]` | [`accelerate_index_lookup()`](docs/benchmarks/development303/README.md) | [Look up times in a prebuilt index](rust/src/index_lookup.rs#L475) |
-| `Time(…).to_value(…)` | [`accelerate_time_scales()`](docs/time-scales.md#julian-dates-in-text-columns) | [Convert decimal MJD text to JD text](rust/src/time_text.rs#L290) |
-| `stats.jackknife_stats(x, np.mean)` | [`accelerate_jackknife()`](docs/statistics.md#delete-one-jackknife) | [Compute leave-one-out means](rust/src/jackknife.rs#L44) |
-| `SkyCoord(lines, unit="deg")` | [`accelerate_angle_parsing()`](docs/angle-parsing.md#combined-sky-positions) | Parse pairs of decimal coordinates |
-| `SkyCoord(names, unit=(u.hourangle, u.deg))` | [`accelerate_angle_parsing()`](docs/benchmarks/development324/README.md#sdss-quasar-names) | Parse compact J-prefixed names |
-| `TimeSeries(time=t)` | [`accelerate_time_order()`](docs/benchmarks/development303/ORDER.md) | Check whether times are already sorted |
-
-To see which calls used Rust or fell back, add
-`rastropy.capture_dispatch() as calls` to the `with` statement and
-inspect `calls` afterward. See the [Kepler lookup example](docs/benchmarks.md#astropy-methods-and-rastropy-scopes).
-
 </details>
 
 ### How much faster is the whole job?
@@ -198,6 +156,16 @@ separate runs on different hosts and can have different inputs.
   <source media="(max-width: 640px)" srcset="assets/survey-speedups-mobile.svg">
   <img src="assets/survey-speedups.svg" alt="Rastropy speedups over Astropy for the call alone and a related file job. TESS WCS with accelerate_wcs_headers 10.23× and 2.73×. Kepler series.loc with accelerate_index_lookup 245.96× and 19.73×. NANOGrav Time with accelerate_time_scales 116.74× and 55.00×. SDSS jackknife mean with accelerate_jackknife 529.55× and 58.55×.">
 </picture>
+
+**Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
+or [all 284 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+and open the saved HTML in your browser. Both work offline. Search the
+[full dashboard](docs/compare.html) by method, scope, survey or project.
+Expand a row for its timing interval and source report. In 190 examples,
+blue marks the original call and red marks the same call with Rastropy.
+
+<details>
+<summary>Compare the four jobs in seconds and milliseconds</summary>
 
 ### How long does each file job take?
 
@@ -216,6 +184,143 @@ Explore [three SDSS sample sizes](#how-does-the-sdss-job-scale),
 [smooth a radio cube](docs/benchmarks/development315/README.md) or
 [compare a complete image mosaic with its final pass](#where-does-the-time-go-in-an-image-mosaic).
 For detector data, see [how 24 FITS frames become color images](#how-fast-is-displaying-a-fits-image).
+
+</details>
+
+## Install with uv
+
+Rastropy supports Python 3.11–3.13. Use Python 3.12 for the main test
+profile, with a Rust toolchain, a C compiler and uv. Some native paths
+require the exact locked versions and CPU features.
+
+```sh
+git clone https://github.com/BowangLan/rastropy.git
+cd rastropy
+uv sync --python 3.12 --locked --extra parquet
+uv run --locked --no-sync python -m pytest -q
+```
+
+For an existing project that supports Python 3.12, select the interpreter
+explicitly when installing from Git. An unpinned project can pick a newer
+Python that the native extension cannot build against.
+
+```sh
+uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
+```
+
+The build compiles a local native extension. Keep the uv lockfile to
+reproduce a particular revision.
+
+## Run an existing Astropy script
+
+Keep the script's Astropy imports and select the operations to accelerate.
+For example, run a spectrum analysis with scoped polynomial fitting.
+
+```sh
+uv run python -m rastropy --scope polynomial-fits --audit analysis.py spectrum.fits
+uv run python -m rastropy --help
+```
+
+Pass script arguments after the filename. Omit `--audit` for the script's
+usual output. The [script guide](docs/scripts.md) includes a runnable
+[SDSS example](examples/sdss_trend.py), combined scopes and limitations.
+
+For existing scripts that create many `astropy.wcs.WCS` objects from
+celestial image headers, use `--scope wcs-headers`. The
+[TESS footprint example](examples/tess_footprints.py) writes sky
+corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
+describes supported TAN, TAN-SIP and SIN images.
+
+For sky axes and projected pixel sizes, use `--scope wcs-axes`.
+The [WCS guide](docs/benchmarks/development360/PROOF.md) shows which
+calculations still use WCSLIB, NumPy and Astropy.
+
+### Time your own script
+
+The [script benchmark](docs/script-benchmark.md)
+produces a chart and checks output bytes in fresh Python processes. Use a
+repeatable script, absolute input paths and relative output names. This
+example uses the [DR12Q superset](docs/script-benchmark.md#try-it-with-the-sdss-catalog).
+
+```sh
+uv run --locked --python 3.12 python -m rastropy.benchmark \
+  --scope fits-header-copies --scope fits-header-edits --out benchmark-results/my-maps \
+  examples/sdss_redshift_maps.py "$PWD/Superset_DR12Q.fits" maps
+```
+
+Open `benchmark-results/my-maps/compare.html` to see the timings.
+[Compare four complete script runs](docs/script-benchmark.md#results-with-a-fresh-python-process),
+including Python startup. With the DR12Q input, the maps took 253 ms
+with Astropy and 242 ms with Rastropy, below the 5% threshold for a clear
+gain. The 283,225-spectrum jackknife script took **24.04 s vs. 1.09 s**
+with the earlier build. [Compare the latest in-process results](#how-does-the-sdss-job-scale).
+
+<details>
+<summary>Run the 23-call local benchmark on generated data</summary>
+
+**Chart 23 calls on your machine** from a clone with uv. The
+[local benchmark](examples/benchmark_methods.py) uses small synthetic
+inputs, checks selected outputs byte for byte and reports which
+operations used Rust during warm-up.
+
+```sh
+uv run --locked --python 3.12 python -m examples.benchmark_methods
+```
+
+Open `benchmark-results/methods/methods.svg`. Two rows compare stable sorting of the same
+65,536 names before and after shuffling. The catalog rows compare
+5,120 measurements by name and by integer ID in two byte orders.
+The last three rows show how reading a single missing value changes
+the FITS path and how long writing the table takes. A dash means two stock
+runs differed too much to report a reliable ratio.
+[How the local benchmark works](docs/benchmarks.md#make-a-local-comparison)
+
+</details>
+
+## How fast are the ten projects?
+
+The three-lens notebook took **182.19 s with Astropy and 1.75 s with
+Rastropy**. It is the only one of the [ten selected projects](docs/workflow-mix.md)
+to clear 100×. The partial H I tutorial improved by 7%.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
+  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.53×, SunPy 1.58×, Specutils 1.16×, photutils 1.12×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
+</picture>
+
+The top bar shows the program using unmodified Astropy and the original
+astronomy package. The lower bar uses Rastropy to speed up selected
+calls in that same program. Compare bars within a row because hosts and
+versions vary. The [times, confidence intervals and reports](docs/workflow-timings.md)
+show what each run included.
+
+Rastropy is experimental. The projects have equal weight and actual
+usage frequencies are unknown. The 100× goal for 90% of workflows remains unproven.
+
+## What is covered
+
+| Area | Interfaces and limits |
+|---|---|
+| Catalogs | [Reads and joins](docs/table.md), [FITS bit fields](docs/fits-bits.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
+| Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md), [pixel sizes](docs/benchmarks/development360/PROOF.md) |
+| Spectra | [Polynomial continuum fits](docs/polynomial-fits.md), [spectral conversions](docs/spectral-units.md) |
+| Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
+| Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
+| Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
+
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 45 have
+a guarded native path, 46 can use native work for part of the operation,
+and 12 delegate entirely to Astropy. These counts describe available paths.
+They do not measure how often a workload uses them.
+
+## Benchmark gallery
+
+Expand a topic for the code, input sizes and comparisons. The
+[method index](docs/benchmarks.md#astropy-methods-and-rastropy-scopes)
+lists elapsed times and intervals for the overview charts.
+
+<details>
+<summary><strong>FITS input and output</strong> · reads, writes, metadata and Fermi event flags</summary>
 
 ### How much do FITS reads and writes cost?
 
@@ -251,6 +356,93 @@ with rastropy.accelerate_fits_tables():
 [Full code with selection](docs/benchmarks/development349/README.md) ·
 [Read and write timings](docs/benchmarks/development349/REPORT.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development349/compare.html)
+
+### How fast is writing a FITS table?
+
+This earlier study isolates the writer. It used the column-by-column
+gather on a different set of hosts.
+
+Writing **105,783 SDSS rows** took **13.145 ms with Astropy** and
+**7.328 ms with Rastropy**. The same call writes the same bytes.
+Rust packs numeric values and fixed-width byte strings into their
+on-disk order. Astropy builds the header and writes the file.
+
+```python
+import rastropy
+
+rows.write("original.fits")             # Astropy
+with rastropy.accelerate_fits_tables():
+    rows.write("accelerated.fits")      # Same table with Rastropy
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/write-mobile.svg">
+  <img src="docs/benchmarks/development346/write.svg" alt="Writing FITS files. For 10,000 rows 1.54×, 105,783 rows 1.81×, 528,915 rows 1.70× and 4,231,320 rows of repeated measurements 2.10× as fast as Astropy.">
+</picture>
+
+The last row repeats the five-band data eight times to test a
+317 MB file. These are repeated measurements of the same quasars.
+
+**How much does that save in the full job?** For 105,783 rows, reading
+FITS, building an index, selecting by name and writing the result took
+**1.801 s with Astropy**, **33.339 ms with Rust selection** and
+**27.640 ms with Rust selection and output**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/job-mobile.svg">
+  <img src="docs/benchmarks/development346/job.svg" alt="SDSS FITS input to output. For 10,000 rows 24.52×, 105,783 rows 69.23× and 528,915 rows 13.61× as fast as Astropy.">
+</picture>
+
+**Selection** uses the earlier Rust lookup and row gathering. **Rastropy**
+adds the new writer. On the same hosts that change gave another **1.24×**
+at 105,783 rows. The 69.23× speedup over Astropy is the median of 32
+paired ratios. It includes the lookup and slicing improvements.
+
+[Full example and limits](docs/benchmarks/development346/README.md) ·
+[Times and intervals](docs/benchmarks/development346/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development346/compare.html)
+
+### How much faster is FITS metadata handling?
+
+**Copying 14 Palomar headers took 0.983 ms with Astropy and 0.326 ms
+with Rastropy.** The improvement shrinks when Astropy also builds the
+HDU lists. The final row reads the files, writes to memory and verifies
+checksums and all 120,207,360 pixels.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development339/overview-mobile.svg">
+  <img src="docs/benchmarks/development339/overview.svg" alt="FITS methods with Astropy and Rastropy. Card unpacking noisy repeat, Table reading noisy repeat, Header copying 3.05×, CCD export 1.20×, Verified round trip 1.37×.">
+</picture>
+
+```python
+import rastropy
+
+original = header.copy()
+with rastropy.accelerate_fits_header_copies():
+    accelerated = header.copy()
+```
+
+For `tuple(card)` and `Table.read()`, Rastropy adds `accelerate_fits_cards()`
+to the FITS and unit parsing scopes. For `Header.copy()` and
+`CCDData.to_hdu()`, only header copying changes. The last row also
+uses `accelerate_fits()`, which accounts for the measured file-level gain.
+“Noisy repeat” means the two stock Astropy runs varied too much to
+report a speedup. Both Kepler table measurements above had this issue.
+
+[Compare Kepler and SDSS](docs/benchmarks/development339/README.md) ·
+[Compare three CCD sizes](docs/benchmarks/development340/README.md) ·
+[Download the interactive FITS charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development339/compare.html)
+
+For packed binary table flags such as Fermi LAT event classes, keep
+Astropy imports and run `uv run python -m rastropy --scope fits-bits --audit script.py`.
+The [Fermi example](examples/fermi_flags.py) reads the flags, selects
+events and writes a new FITS binary table. See the [file benchmarks](docs/benchmarks/development288/README.md)
+for read and export measurements and independent checks on the output bytes.
+
+</details>
+
+<details>
+<summary><strong>Catalogs and tables</strong> · index construction, name lookup, row selection and table creation</summary>
 
 ### How fast is building a name index?
 
@@ -363,233 +555,6 @@ Rastropy**. That’s **2.61×** as fast as the previous gather.
 [Timings and intervals](docs/benchmarks/development347/REPORT.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development347/compare.html)
 
-### How fast is writing a FITS table?
-
-This earlier study isolates the writer. It used the column-by-column
-gather on a different set of hosts.
-
-Writing **105,783 SDSS rows** took **13.145 ms with Astropy** and
-**7.328 ms with Rastropy**. The same call writes the same bytes.
-Rust packs numeric values and fixed-width byte strings into their
-on-disk order. Astropy builds the header and writes the file.
-
-```python
-import rastropy
-
-rows.write("original.fits")             # Astropy
-with rastropy.accelerate_fits_tables():
-    rows.write("accelerated.fits")      # Same table with Rastropy
-```
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/write-mobile.svg">
-  <img src="docs/benchmarks/development346/write.svg" alt="Writing FITS files. For 10,000 rows 1.54×, 105,783 rows 1.81×, 528,915 rows 1.70× and 4,231,320 rows of repeated measurements 2.10× as fast as Astropy.">
-</picture>
-
-The last row repeats the five-band data eight times to test a
-317 MB file. These are repeated measurements of the same quasars.
-
-**How much does that save in the full job?** For 105,783 rows, reading
-FITS, building an index, selecting by name and writing the result took
-**1.801 s with Astropy**, **33.339 ms with Rust selection** and
-**27.640 ms with Rust selection and output**.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development346/job-mobile.svg">
-  <img src="docs/benchmarks/development346/job.svg" alt="SDSS FITS input to output. For 10,000 rows 24.52×, 105,783 rows 69.23× and 528,915 rows 13.61× as fast as Astropy.">
-</picture>
-
-**Selection** uses the earlier Rust lookup and row gathering. **Rastropy**
-adds the new writer. On the same hosts that change gave another **1.24×**
-at 105,783 rows. The 69.23× speedup over Astropy is the median of 32
-paired ratios. It includes the lookup and slicing improvements.
-
-[Full example and limits](docs/benchmarks/development346/README.md) ·
-[Times and intervals](docs/benchmarks/development346/REPORT.md) ·
-[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development346/compare.html)
-
-### How much faster is FITS metadata handling?
-
-**Copying 14 Palomar headers took 0.983 ms with Astropy and 0.326 ms
-with Rastropy.** The improvement shrinks when Astropy also builds the
-HDU lists. The final row reads the files, writes to memory and verifies
-checksums and all 120,207,360 pixels.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development339/overview-mobile.svg">
-  <img src="docs/benchmarks/development339/overview.svg" alt="FITS methods with Astropy and Rastropy. Card unpacking noisy repeat, Table reading noisy repeat, Header copying 3.05×, CCD export 1.20×, Verified round trip 1.37×.">
-</picture>
-
-```python
-import rastropy
-
-original = header.copy()
-with rastropy.accelerate_fits_header_copies():
-    accelerated = header.copy()
-```
-
-For `tuple(card)` and `Table.read()`, Rastropy adds `accelerate_fits_cards()`
-to the FITS and unit parsing scopes. For `Header.copy()` and
-`CCDData.to_hdu()`, only header copying changes. The last row also
-uses `accelerate_fits()`, which accounts for the measured file-level gain.
-“Noisy repeat” means the two stock Astropy runs varied too much to
-report a speedup. Both Kepler table measurements above had this issue.
-
-[Compare Kepler and SDSS](docs/benchmarks/development339/README.md) ·
-[Compare three CCD sizes](docs/benchmarks/development340/README.md) ·
-[Download the interactive FITS charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development339/compare.html)
-
-### How fast are the ten projects?
-
-The three-lens notebook took **182.19 s with Astropy and 1.75 s with
-Rastropy**. It is the only one of the [ten selected projects](docs/workflow-mix.md)
-to clear 100×. The partial H I tutorial improved by 7%.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/workflow-timings-mobile.svg">
-  <img src="assets/workflow-timings.svg" alt="Original packages versus Rastropy. lenstronomy 104.28×, ccdproc 6.56×, Gammapy 10.21×, Lightkurve 2.30×, reproject 2.53×, SunPy 1.58×, Specutils 1.16×, photutils 1.12×, Astroplan 1.96×, spectral-cube 1.07×. The last two runs used a correction or only part of the tutorial.">
-</picture>
-
-The top bar shows the program using unmodified Astropy and the original
-astronomy package. The lower bar uses Rastropy to speed up selected
-calls in that same program. Compare bars within a row because hosts and
-versions vary. The [times, confidence intervals and reports](docs/workflow-timings.md)
-show what each run included.
-
-Rastropy is experimental. The projects have equal weight and actual
-usage frequencies are unknown. The 100× goal for 90% of workflows remains unproven.
-
-## Install with uv
-
-Rastropy supports Python 3.11–3.13. Use Python 3.12 for the main test
-profile, with a Rust toolchain, a C compiler and uv. Some native paths
-require the exact locked versions and CPU features.
-
-```sh
-git clone https://github.com/BowangLan/rastropy.git
-cd rastropy
-uv sync --python 3.12 --locked --extra parquet
-uv run --locked --no-sync python -m pytest -q
-```
-
-For an existing project that supports Python 3.12, select the interpreter
-explicitly when installing from Git. An unpinned project can pick a newer
-Python that the native extension cannot build against.
-
-```sh
-uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
-```
-
-The build compiles a local native extension. Keep the uv lockfile to
-reproduce a particular revision.
-
-## Run an existing Astropy script
-
-Keep the script's Astropy imports and select the operations to accelerate.
-For example, run a spectrum analysis with scoped polynomial fitting.
-
-```sh
-uv run python -m rastropy --scope polynomial-fits --audit analysis.py spectrum.fits
-uv run python -m rastropy --help
-```
-
-Pass script arguments after the filename. Omit `--audit` for the script's
-usual output. The [script guide](docs/scripts.md) includes a runnable
-[SDSS example](examples/sdss_trend.py), combined scopes and limitations.
-
-For existing scripts that create many `astropy.wcs.WCS` objects from
-celestial image headers, use `--scope wcs-headers`. The
-[TESS footprint example](examples/tess_footprints.py) writes sky
-corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
-describes supported TAN, TAN-SIP and SIN images.
-
-## How fast is collecting positions with units?
-
-**The full ZTF catalog ran 2.46× as fast.** Reading 899,259 positions,
-building individual degree pairs, collecting them in radians and
-transforming to Galactic coordinates took **4.987 s with Astropy**
-and **2.026 s with Rastropy**. If you can keep the numeric columns
-together, vectorized Astropy finished in **130 ms**.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/total-mobile.svg">
-  <img src="docs/benchmarks/development343/total.svg" alt="Full ZTF catalog for 16,384, 131,072 and 899,259 positions. Rastropy ran 2.63×, 3.13× and 2.46× as fast as Astropy. Array skips creating individual objects.">
-</picture>
-
-**What changed?** Prior Rastropy accelerated the constructor. The new
-scope also covers `list(degrees)`. Rust checks the current unit as each
-position is requested. NumPy builds a view that shares the original
-storage. On the full catalog this step alone ran **1.06×** as fast as
-Astropy. The full job's **1.048×** gain over prior Rastropy fell below
-the study's 1.05× threshold.
-
-```python
-from astropy import units as u
-import rastropy
-
-points = list(degrees)                  # Astropy, one Quantity per position
-original = u.Quantity(points, unit=u.rad)
-with rastropy.accelerate_quantities():
-    points = list(degrees)              # Rastropy accelerates both calls
-    result = u.Quantity(points, unit=u.rad)
-```
-
-<details>
-<summary>Compare the time spent building the list</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/iteration-mobile.svg">
-  <img src="docs/benchmarks/development343/iteration.svg" alt="Building the list of degree pairs ran 1.16×, 1.10× and 1.06× as fast as Astropy across the three catalog sizes.">
-</picture>
-
-</details>
-
-[Compare iteration and the full job](docs/benchmarks/development343/README.md) ·
-[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development343/compare.html) ·
-[Check iterator behavior](docs/benchmarks/development343/PROOF.md)
-
-### What if I already have a list?
-
-The earlier [constructor study](docs/benchmarks/development342/README.md)
-placed only the collection call inside the scope.
-For 899,259 ZTF positions already stored as individual Quantities,
-`u.Quantity(points, unit=u.rad)` took **3,020 ms with Astropy** and
-**45.66 ms with Rastropy**. The paired speedup was **69.15×**
-(95% interval 57.22–74.14×).
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development342/collect-mobile.svg">
-  <img src="docs/benchmarks/development342/collect.svg" alt="Collecting 16,384, 131,072 and 899,259 paired ZTF positions. Rastropy ran 40.21×, 62.47× and 69.15× as fast as Astropy.">
-</picture>
-
-**Astropy** checks the list in Python before stacking. **Prior**
-accelerates stacking. **Rastropy** now [checks and gathers the pairs in
-Rust](rust/src/quantity.rs) in the same pass. Astropy still converts
-degrees to radians.
-
-```python
-from astropy import units as u
-import rastropy
-
-original = u.Quantity(points, unit=u.rad)
-with rastropy.accelerate_quantities():
-    result = u.Quantity(points, unit=u.rad)
-```
-
-**Already have numeric columns?** Keep them together. The purple
-**Array** measurement uses `degrees.to(u.rad)` on a single Quantity.
-It took **0.660 ms** for the same conversion. Dots mark very short bars.
-
-Reading the catalog, creating the individual objects, collecting them
-and transforming to Galactic coordinates took **5.107 s with Astropy**
-and **2.134 s with Rastropy**. The full job ran **2.37×** as fast.
-The array path skipped the list and took **133.56 ms** in total.
-
-[Compare all three catalog sizes](docs/benchmarks/development342/README.md#from-parquet-to-galactic-coordinates) ·
-[Open the offline chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development342/compare.html) ·
-[Try the example](docs/benchmarks/development342/README.md#reproduce) ·
-[Check parity](docs/benchmarks/development342/PROOF.md)
-
 ## How fast is lookup by catalog name?
 
 This earlier study isolates the name search. It used Astropy for output
@@ -689,6 +654,98 @@ NumPy gathers each column. Astropy builds the table. You can also use
 [Try the example with uv](docs/table.md#constructing-tables-from-rows) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development334/compare.html)
 
+</details>
+
+<details>
+<summary><strong>Coordinates and units</strong> · collecting measurements and parsing SkyCoord text</summary>
+
+## How fast is collecting positions with units?
+
+**The full ZTF catalog ran 2.46× as fast.** Reading 899,259 positions,
+building individual degree pairs, collecting them in radians and
+transforming to Galactic coordinates took **4.987 s with Astropy**
+and **2.026 s with Rastropy**. If you can keep the numeric columns
+together, vectorized Astropy finished in **130 ms**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/total-mobile.svg">
+  <img src="docs/benchmarks/development343/total.svg" alt="Full ZTF catalog for 16,384, 131,072 and 899,259 positions. Rastropy ran 2.63×, 3.13× and 2.46× as fast as Astropy. Array skips creating individual objects.">
+</picture>
+
+**What changed?** Prior Rastropy accelerated the constructor. The new
+scope also covers `list(degrees)`. Rust checks the current unit as each
+position is requested. NumPy builds a view that shares the original
+storage. On the full catalog this step alone ran **1.06×** as fast as
+Astropy. The full job's **1.048×** gain over prior Rastropy fell below
+the study's 1.05× threshold.
+
+```python
+from astropy import units as u
+import rastropy
+
+points = list(degrees)                  # Astropy, one Quantity per position
+original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    points = list(degrees)              # Rastropy accelerates both calls
+    result = u.Quantity(points, unit=u.rad)
+```
+
+<details>
+<summary>Compare the time spent building the list</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development343/iteration-mobile.svg">
+  <img src="docs/benchmarks/development343/iteration.svg" alt="Building the list of degree pairs ran 1.16×, 1.10× and 1.06× as fast as Astropy across the three catalog sizes.">
+</picture>
+
+</details>
+
+[Compare iteration and the full job](docs/benchmarks/development343/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development343/compare.html) ·
+[Check iterator behavior](docs/benchmarks/development343/PROOF.md)
+
+### What if I already have a list?
+
+The earlier [constructor study](docs/benchmarks/development342/README.md)
+placed only the collection call inside the scope.
+For 899,259 ZTF positions already stored as individual Quantities,
+`u.Quantity(points, unit=u.rad)` took **3,020 ms with Astropy** and
+**45.66 ms with Rastropy**. The paired speedup was **69.15×**
+(95% interval 57.22–74.14×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development342/collect-mobile.svg">
+  <img src="docs/benchmarks/development342/collect.svg" alt="Collecting 16,384, 131,072 and 899,259 paired ZTF positions. Rastropy ran 40.21×, 62.47× and 69.15× as fast as Astropy.">
+</picture>
+
+**Astropy** checks the list in Python before stacking. **Prior**
+accelerates stacking. **Rastropy** now [checks and gathers the pairs in
+Rust](rust/src/quantity.rs) in the same pass. Astropy still converts
+degrees to radians.
+
+```python
+from astropy import units as u
+import rastropy
+
+original = u.Quantity(points, unit=u.rad)
+with rastropy.accelerate_quantities():
+    result = u.Quantity(points, unit=u.rad)
+```
+
+**Already have numeric columns?** Keep them together. The purple
+**Array** measurement uses `degrees.to(u.rad)` on a single Quantity.
+It took **0.660 ms** for the same conversion. Dots mark very short bars.
+
+Reading the catalog, creating the individual objects, collecting them
+and transforming to Galactic coordinates took **5.107 s with Astropy**
+and **2.134 s with Rastropy**. The full job ran **2.37×** as fast.
+The array path skipped the list and took **133.56 ms** in total.
+
+[Compare all three catalog sizes](docs/benchmarks/development342/README.md#from-parquet-to-galactic-coordinates) ·
+[Open the offline chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development342/compare.html) ·
+[Try the example](docs/benchmarks/development342/README.md#reproduce) ·
+[Check parity](docs/benchmarks/development342/PROOF.md)
+
 ## How fast is SkyCoord on text?
 
 For 262,144 ZTF positions, `SkyCoord` took **17.245 s with Astropy**
@@ -718,6 +775,45 @@ two numeric columns, NumPy and stock Astropy completed it in **0.402 s**.
 The SDSS job starts with quasar names in memory. Both versions selected
 the same 73,277 objects. Its interval of **98.66–101.17×** crosses 100×.
 See [all three ZTF sizes, the SDSS code and faster format-specific readers](docs/benchmarks/development324/README.md).
+
+</details>
+
+<details>
+<summary><strong>Sky projections</strong> · WCS headers, pixel sizes and coordinate copies</summary>
+
+### How fast is copying a sky projection?
+
+Each batch cycles through the sky projections of four H.E.S.S. observations.
+For **16,384 copies**, Astropy took **1.800 s**, the earlier Rastropy
+frame scope took **1.195 s** and the WCS scope took **0.887 s**.
+The median paired speedup over Astropy was **2.11×** (95% interval 1.97–2.26×).
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development341/copies-mobile.svg">
+  <img src="docs/benchmarks/development341/copies.svg" alt="Astropy, earlier frame copies and Rastropy WCS copies. 256 copies 2.04×, 2,048 copies 2.07×, 16,384 copies 2.11×.">
+</picture>
+
+**Astropy** builds a blank WCS and copies cached sky coordinates in
+Python. **Prior** uses `accelerate_frame_copies()`. **Rastropy** uses
+[Rust](rust/src/wcs_components.rs) to copy supported coordinate metadata
+and lets Astropy copy the projection. A change to the copy’s reference
+pixel leaves the original intact.
+
+```python
+import rastropy
+
+original = w.deepcopy()
+with rastropy.accelerate_wcs_copies():
+    accelerated = w.deepcopy()
+```
+
+[Try the example](docs/scripts.md#copying-a-sky-projection) ·
+[Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development341/compare.html) · [Review the copy checks](docs/benchmarks/development341/PROOF.md)
+
+</details>
+
+<details>
+<summary><strong>Images</strong> · CCD arithmetic and cosmic-ray removal</summary>
 
 ## How fast is CCD arithmetic?
 
@@ -796,6 +892,11 @@ The [project chart](#how-fast-are-the-ten-projects) uses the
 [Compare image sizes and Rust versions](docs/benchmarks/development331/README.md) ·
 [Timing intervals and memory](docs/benchmarks/development331/REPORT.md) ·
 [Supported settings](docs/ccdproc-spatial.md#tiled-detector)
+
+</details>
+
+<details>
+<summary><strong>Variable stars</strong> · ZTF light curves and grouped catalog calculations</summary>
 
 ## How fast is a variability search?
 
@@ -912,6 +1013,11 @@ If you plan to edit an indexed key after reordering, see the
 [copy and reindex example](docs/benchmarks/development259/CHECKS.md#editing-a-reordered-table).
 Astropy 7.2.4 can retain a reference to the earlier table's column.
 
+</details>
+
+<details>
+<summary><strong>Uncertainty estimates</strong> · jackknife and bootstrap on SDSS spectra</summary>
+
 ## Estimate uncertainty without a dense resampling table
 
 For a one-dimensional array of measurements, the
@@ -1015,48 +1121,132 @@ redshift bins and exporting ECSV took **10.75 s with Astropy and 3.38 s
 with Rastropy**. See the [full comparison](docs/benchmarks/development319/README.md)
 and [supported inputs](docs/statistics.md#bootstrap-resampling).
 
-## What is covered
+</details>
 
-| Area | Interfaces and limits |
-|---|---|
-| Catalogs | [Reads and joins](docs/table.md), [FITS bit fields](docs/fits-bits.md), [ECSV](docs/ecsv.md), [grouped statistics](docs/grouped-statistics.md), [stacking](docs/stacking.md) |
-| Images | [FITS](docs/fits-images.md), [Gaussian models and Photutils](docs/gaussians.md), [convolution](docs/convolution.md), [CCD reductions](docs/exposure-reductions.md), [cosmic rays](docs/ccdproc-spatial.md), [WCS](docs/wcs.md) |
-| Spectra | [Polynomial continuum fits](docs/polynomial-fits.md), [spectral conversions](docs/spectral-units.md) |
-| Positions | [Coordinates](docs/coordinates.md), [observing times](docs/coordinates.md#repeated-observation-times), [sky searches](docs/sky-search.md), [angle parsing](docs/angle-parsing.md) |
-| Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
-| Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
+<details>
+<summary><strong>Transit searches and planning</strong> · periods, exposure windows and predictions</summary>
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 45 have
-a guarded native path, 46 can use native work for part of the operation,
-and 12 delegate entirely to Astropy. These counts describe available paths.
-They do not measure how often a workload uses them.
-For example, [high-precision Julian
-dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
-text input and output while retaining Astropy's two-part storage.
-On 829,357 [NANOGrav timestamps](docs/benchmarks/development305/README.md)
-the warm conversion from MJD to JD text measured 116.74× in memory
-and 55.00× including local file I/O. The
-[WCS measurements](docs/benchmarks/development304/REPORT.md) illustrate
-the difference. Constructing a WCS from a TESS header was 10.23× faster.
-A complete TESS footprint export was 2.73× faster.
-The [public-code survey](docs/benchmarks/development229/SURVEY.md)
-uses ten astronomy packages. The [expanded comparison](docs/benchmarks/development254/CALLS.md)
-selected 128 names found at 2,659 of 2,848 recognized direct call sites.
-This measures static source occurrences. It cannot establish execution
-frequency, native dispatch, or the fraction of astronomers reached.
-The [public API comparisons](checks/public_api/README.md) now exercise
-all 260 recorded names against Astropy in both backend modes. Of the
-260 automatic comparisons, [five reached Rust](checks/public_api/dispatch.json)
-on these small inputs without a scope. Two were aliases of the same
-function. The other examples include calls handled entirely by Astropy.
+### Catalogs, exposure windows and transit predictions
 
-## Measurements and parity
+On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
+the same PyArrow loader and Astropy calls took 159.21 seconds with stock
+Astropy and 1.26 seconds inside `accelerate_tables(aggregate=True)`.
+The median speedup was **126.17×** with a paired 95% interval of
+119.38–133.14×. Switching to the [Rust reader](docs/table.md#keeping-rejected-visits-in-place)
+as well gave 225.13×. Both smaller sizes had inconclusive controls.
+This is one survey analysis on one machine. The broader workflow target
+remains open.
 
-For packed binary table flags such as Fermi LAT event classes, keep
-Astropy imports and run `uv run python -m rastropy --scope fits-bits --audit script.py`.
-The [Fermi example](examples/fermi_flags.py) reads the flags, selects
-events and writes a new FITS binary table. See the [file benchmarks](docs/benchmarks/development288/README.md)
-for read and export measurements and independent checks on the output bytes.
+For masked photometry, try the [FITS example](docs/scripts.md#variability-in-a-fits-catalog)
+with `uv run python -m rastropy --scope tables-aggregate --audit examples/visit_scatter.py visits.fits`.
+The [earlier ZTF DR24 study](docs/benchmarks/development273/README.md) compared
+grouped standard deviation, MAD, sigma clipping and source selection.
+All 90 runs matched within size. On 2,065,706 visits the observed median
+fell from 159.91 to 2.63 seconds including file preparation. Variation
+between independent Astropy controls made the speed comparison inconclusive.
+In a separate [full-tile FITS check](docs/benchmarks/development273/FITS.md),
+all five statistics matched stock Astropy for all 195,600 eligible objects.
+
+### How fast is a transit search?
+
+**Searching 32 ZTF light curves took 14.48 seconds with Astropy and
+0.137 seconds with Rastropy** on one CPU. The paired speedup was
+106.05× with a 95% interval of 104.93–106.37×. The same search ran
+85.88× as fast for one star and 93.99× as fast for eight.
+
+Blue shows Astropy, teal shows the prior Rust search and red shows
+the new version. Rust sorts the occupied phase bins by position and
+input order. It can then check four possible transit windows at once.
+On 32 stars the new search was 1.52× as fast as the previous one.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/ztf-mobile.svg">
+  <img src="docs/benchmarks/development355/ztf.svg" alt="Astropy, prior Rastropy and current Rastropy for ZTF field 558. 1 star 85.88×. 8 stars 93.99×. 32 stars 106.05×.">
+</picture>
+
+Both versions call Astropy's `BoxLeastSquares.power`. With an existing
+model, trial periods and durations, the only code change is the scope.
+
+```python
+import rastropy
+
+original = bls.power(periods, durations, method="fast")
+with rastropy.accelerate_transit_search(workers=1):
+    accelerated = bls.power(periods, durations, method="fast")
+```
+
+The chart includes converting magnitudes to flux, searching 2,048
+periods per star, selecting the strongest signal and computing a mask
+and fitted model. It starts with the selected light curves in memory.
+The [second sample](examples/short_transits.py) comes from four other
+ZTF fields and uses 512 periods and shorter transit durations.
+
+For 64 white dwarf candidates, runtime fell from 21.05 seconds to
+57 ms. The paired speedup was **368.92×** with a 95% interval of
+366.10–372.79×. Both surveys use one logical CPU per job.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/holdout-mobile.svg">
+  <img src="docs/benchmarks/development355/holdout.svg" alt="Astropy, prior Rastropy and current Rastropy for White dwarf candidates. 4 candidates 240.52×. 16 candidates 333.45×. 64 candidates 368.92×.">
+</picture>
+
+Use `uv run python -m rastropy --scope transit-search --audit search.py`
+to keep existing Astropy imports. See the [timings and paired intervals](docs/benchmarks/development355/REPORT.md),
+[parity checks](docs/benchmarks/development355/PROOF.md) and
+[interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development355/compare.html).
+These are targeted searches on sparsely sampled stars. The [complete
+Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
+also loads files and plots the results. Its measured gain remains 2.30×.
+
+### Exposure windows and transit predictions
+
+For time arithmetic, use [UTC exposure windows](docs/time-offsets.md).
+A column of photon times plus a row of offsets produces an array of
+start, midpoint and end times. The same Rust path supports single dates
+and paired durations. The UTC calculation advances in atomic time so
+a window can cross a leap second.
+The [Fermi exposure study](docs/benchmarks/development277/README.md)
+measured 5.38× to 8.27× over Astropy on a GitHub runner. For 3,776,789
+photons the complete calculation took 0.698 seconds and used 545 MiB
+peak RSS including verification. All three controls passed. The
+[synthetic edge check](docs/benchmarks/development277/BOUNDARIES.md)
+shows when UTC arithmetic in both libraries gives a different decision
+from comparing endpoints in mission seconds.
+
+For repeated transits, use the [Kepler example](docs/time-scales.md#predict-transit-windows).
+It keeps Astropy imports and uses Rust to scale and combine two-part
+dates. For all 8,054 DR25 signals, the calculation of 3,959,855 windows
+took 0.451 seconds with the scope and 1.918 seconds with stock Astropy.
+The [paired comparison](docs/benchmarks/development282/REPORT.md)
+measured 4.25× for this calculation. CSV loading and FITS output were
+outside the timer.
+
+For observing plans, `uv run python -m rastropy --scope observing plan.py`
+reuses exact dates across a full night and short exposure checks.
+The [Astroplan study](docs/benchmarks/development271/README.md) records
+the original tutorial failure, the corrected scheduler and visibility
+windows for up to 1,024 SDSS targets.
+
+For repeated observations, [`rastropy.coordinates.get_body`](docs/bodies.md)
+shares the Sun or Moon light-time calculation across identical instants.
+Existing Astropy and Astroplan scripts can use `--scope observing --scope time-scales`.
+The [lunar illumination study](docs/benchmarks/development270/README.md)
+checks the original Astroplan calculation, both accelerated paths
+and a NumPy alternative on up to 732,246 NEOWISE detections.
+
+For new image grids, import [`pixel_to_pixel`](docs/wcs-reuse.md#project-a-grid-once)
+from `rastropy.wcs.utils` or run an existing Astropy script with
+`--scope pixel-mappings`. Each call projects the input positions
+in blocks without saving coordinates. Use `--scope reproject-mappings`
+to reuse checked mappings and sample supported FITS image planes in Rust.
+Eligible grids with at least
+262,144 positions can use up to four workers by default.
+Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
+
+</details>
+
+<details>
+<summary><strong>Solar coordinates</strong> · SunPy projections and coordinate grids</summary>
 
 For solar images and coordinate cubes, keep your existing Astropy imports
 and run `uv run python -m rastropy --scope geometry --audit script.py`.
@@ -1131,34 +1321,30 @@ a Gammapy Crab analysis. Generated names, timestamps and related
 checksums differed. See the [copy contract](docs/metadata-copies.md)
 for the assumptions and the limits of the solver and graph tests.
 
-### How fast is copying a sky projection?
+### Drawing a second coordinate grid
 
-Each batch cycles through the sky projections of four H.E.S.S. observations.
-For **16,384 copies**, Astropy took **1.800 s**, the earlier Rastropy
-frame scope took **1.195 s** and the WCS scope took **0.887 s**.
-The median paired speedup over Astropy was **2.11×** (95% interval 1.97–2.26×).
+For WCSAxes, keep `ax.get_coords_overlay("fk5")` and the canvas draw
+inside `with rastropy.accelerate_wcs_overlays():`. The
+[radio example](examples/radio_overlay.py) uses the same plotting code
+in both runs. [Run it with uv](docs/benchmarks/development318/README.md#use-the-same-astropy-calls)
+and compare the two PNG files.
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development341/copies-mobile.svg">
-  <img src="docs/benchmarks/development341/copies.svg" alt="Astropy, earlier frame copies and Rastropy WCS copies. 256 copies 2.04×, 2,048 copies 2.07×, 16,384 copies 2.11×.">
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development318/batches-mobile.svg">
+  <img src="docs/benchmarks/development318/batches.svg" alt="Matching FK5 to Galactic batches with and without accelerate_wcs_overlays. 512 positions 24.00×, 48,000 positions 6.88×, 65,536 positions 2.99×, 1,048,576 positions 4.28× and 5,153,387 positions 4.12×.">
 </picture>
 
-**Astropy** builds a blank WCS and copies cached sky coordinates in
-Python. **Prior** uses `accelerate_frame_copies()`. **Rastropy** uses
-[Rust](rust/src/wcs_components.rs) to copy supported coordinate metadata
-and lets Astropy copy the projection. A change to the copy’s reference
-pixel leaves the original intact.
+These bars time **coordinate transforms only**. If you can combine
+small batches, [one stock call](docs/benchmarks/development318/README.md#what-if-i-only-need-the-coordinates)
+can be faster. For all 5,153,387 positions, one Astropy call took
+517 ms, Astropy in batches took 1,606 ms and Rastropy in batches
+took 390 ms. The [H I tutorial through the velocity plot](docs/benchmarks/development318/REPORT.md)
+went from 597 ms to 556 ms with rendering included.
 
-```python
-import rastropy
+</details>
 
-original = w.deepcopy()
-with rastropy.accelerate_wcs_copies():
-    accelerated = w.deepcopy()
-```
-
-[Try the example](docs/scripts.md#copying-a-sky-projection) ·
-[Switch baselines](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development341/compare.html) · [Review the copy checks](docs/benchmarks/development341/PROOF.md)
+<details>
+<summary><strong>Gamma-ray spectra</strong> · Gammapy fitting, covariance and region copies</summary>
 
 ### Where did Gammapy save time?
 
@@ -1327,122 +1513,10 @@ to the previous scopes improved the fit **3.67×** and the whole tutorial
 
 </details>
 
-### Catalogs, exposure windows and transit predictions
+</details>
 
-On a [ZTF DR24 catalog with 2,483,883 visits](docs/benchmarks/development274/README.md),
-the same PyArrow loader and Astropy calls took 159.21 seconds with stock
-Astropy and 1.26 seconds inside `accelerate_tables(aggregate=True)`.
-The median speedup was **126.17×** with a paired 95% interval of
-119.38–133.14×. Switching to the [Rust reader](docs/table.md#keeping-rejected-visits-in-place)
-as well gave 225.13×. Both smaller sizes had inconclusive controls.
-This is one survey analysis on one machine. The broader workflow target
-remains open.
-
-For masked photometry, try the [FITS example](docs/scripts.md#variability-in-a-fits-catalog)
-with `uv run python -m rastropy --scope tables-aggregate --audit examples/visit_scatter.py visits.fits`.
-The [earlier ZTF DR24 study](docs/benchmarks/development273/README.md) compared
-grouped standard deviation, MAD, sigma clipping and source selection.
-All 90 runs matched within size. On 2,065,706 visits the observed median
-fell from 159.91 to 2.63 seconds including file preparation. Variation
-between independent Astropy controls made the speed comparison inconclusive.
-In a separate [full-tile FITS check](docs/benchmarks/development273/FITS.md),
-all five statistics matched stock Astropy for all 195,600 eligible objects.
-
-### How fast is a transit search?
-
-**Searching 32 ZTF light curves took 14.48 seconds with Astropy and
-0.137 seconds with Rastropy** on one CPU. The paired speedup was
-106.05× with a 95% interval of 104.93–106.37×. The same search ran
-85.88× as fast for one star and 93.99× as fast for eight.
-
-Blue shows Astropy, teal shows the prior Rust search and red shows
-the new version. Rust sorts the occupied phase bins by position and
-input order. It can then check four possible transit windows at once.
-On 32 stars the new search was 1.52× as fast as the previous one.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/ztf-mobile.svg">
-  <img src="docs/benchmarks/development355/ztf.svg" alt="Astropy, prior Rastropy and current Rastropy for ZTF field 558. 1 star 85.88×. 8 stars 93.99×. 32 stars 106.05×.">
-</picture>
-
-Both versions call Astropy's `BoxLeastSquares.power`. With an existing
-model, trial periods and durations, the only code change is the scope.
-
-```python
-import rastropy
-
-original = bls.power(periods, durations, method="fast")
-with rastropy.accelerate_transit_search(workers=1):
-    accelerated = bls.power(periods, durations, method="fast")
-```
-
-The chart includes converting magnitudes to flux, searching 2,048
-periods per star, selecting the strongest signal and computing a mask
-and fitted model. It starts with the selected light curves in memory.
-The [second sample](examples/short_transits.py) comes from four other
-ZTF fields and uses 512 periods and shorter transit durations.
-
-For 64 white dwarf candidates, runtime fell from 21.05 seconds to
-57 ms. The paired speedup was **368.92×** with a 95% interval of
-366.10–372.79×. Both surveys use one logical CPU per job.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/holdout-mobile.svg">
-  <img src="docs/benchmarks/development355/holdout.svg" alt="Astropy, prior Rastropy and current Rastropy for White dwarf candidates. 4 candidates 240.52×. 16 candidates 333.45×. 64 candidates 368.92×.">
-</picture>
-
-Use `uv run python -m rastropy --scope transit-search --audit search.py`
-to keep existing Astropy imports. See the [timings and paired intervals](docs/benchmarks/development355/REPORT.md),
-[parity checks](docs/benchmarks/development355/PROOF.md) and
-[interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development355/compare.html).
-These are targeted searches on sparsely sampled stars. The [complete
-Kepler-69 notebook](#how-much-faster-are-sky-maps-and-light-curves)
-also loads files and plots the results. Its measured gain remains 2.30×.
-
-### Exposure windows and transit predictions
-
-For time arithmetic, use [UTC exposure windows](docs/time-offsets.md).
-A column of photon times plus a row of offsets produces an array of
-start, midpoint and end times. The same Rust path supports single dates
-and paired durations. The UTC calculation advances in atomic time so
-a window can cross a leap second.
-The [Fermi exposure study](docs/benchmarks/development277/README.md)
-measured 5.38× to 8.27× over Astropy on a GitHub runner. For 3,776,789
-photons the complete calculation took 0.698 seconds and used 545 MiB
-peak RSS including verification. All three controls passed. The
-[synthetic edge check](docs/benchmarks/development277/BOUNDARIES.md)
-shows when UTC arithmetic in both libraries gives a different decision
-from comparing endpoints in mission seconds.
-
-For repeated transits, use the [Kepler example](docs/time-scales.md#predict-transit-windows).
-It keeps Astropy imports and uses Rust to scale and combine two-part
-dates. For all 8,054 DR25 signals, the calculation of 3,959,855 windows
-took 0.451 seconds with the scope and 1.918 seconds with stock Astropy.
-The [paired comparison](docs/benchmarks/development282/REPORT.md)
-measured 4.25× for this calculation. CSV loading and FITS output were
-outside the timer.
-
-For observing plans, `uv run python -m rastropy --scope observing plan.py`
-reuses exact dates across a full night and short exposure checks.
-The [Astroplan study](docs/benchmarks/development271/README.md) records
-the original tutorial failure, the corrected scheduler and visibility
-windows for up to 1,024 SDSS targets.
-
-For repeated observations, [`rastropy.coordinates.get_body`](docs/bodies.md)
-shares the Sun or Moon light-time calculation across identical instants.
-Existing Astropy and Astroplan scripts can use `--scope observing --scope time-scales`.
-The [lunar illumination study](docs/benchmarks/development270/README.md)
-checks the original Astroplan calculation, both accelerated paths
-and a NumPy alternative on up to 732,246 NEOWISE detections.
-
-For new image grids, import [`pixel_to_pixel`](docs/wcs-reuse.md#project-a-grid-once)
-from `rastropy.wcs.utils` or run an existing Astropy script with
-`--scope pixel-mappings`. Each call projects the input positions
-in blocks without saving coordinates. Use `--scope reproject-mappings`
-to reuse checked mappings and sample supported FITS image planes in Rust.
-Eligible grids with at least
-262,144 positions can use up to four workers by default.
-Use `rastropy.accelerate_pixel_mappings(workers=1)` for a serial run.
+<details>
+<summary><strong>Plotting</strong> · FITS images, sky maps and light curves</summary>
 
 ### How fast is displaying a FITS image?
 
@@ -1550,6 +1624,11 @@ cell is one of the five scatter cells.
 [Download interactive charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development353/compare.html) ·
 [Timing intervals](docs/benchmarks/development353/REPORT.md) ·
 [Parity limits](docs/benchmarks/development353/PROOF.md)
+
+</details>
+
+<details>
+<summary><strong>Mosaics and radio cubes</strong> · Reproject mapping and HI4PI smoothing</summary>
 
 ### Where does the time go in an image mosaic?
 
@@ -1673,6 +1752,63 @@ directly sped up the final pass by 1.16×. Its effect on the full guide
 fell below the 5% threshold for a gain.
 
 </details>
+
+### Smoothing radio images
+
+For spatial smoothing, pass the callback from `reuse_fft_kernels()`
+to `spectral-cube`. The [HI4PI smoothing example](examples/hi4pi_smooth.py)
+uses Astropy's `convolve_fft` by default. Add `--reuse` for Rastropy.
+On the full cube, reading, smoothing and writing took **838 ms with
+Astropy and 388 ms with Rastropy**. A specialized NumPy callback took
+371 ms. Compare [all three sizes and both baselines](docs/benchmarks/development315/README.md).
+
+```python
+with rastropy.reuse_fft_kernels() as convolve_fft:
+    smoothed = cube.spatial_smooth(
+        kernel, convolve=convolve_fft, parallel=False, num_cores=1, use_memmap=False
+    )
+```
+
+</details>
+
+## Measurements and parity
+
+Timing and correctness are checked separately. The
+[benchmark guide](docs/benchmarks.md) explains the inputs and repeat
+controls. The [WCS example](docs/benchmarks/development360/PROOF.md)
+distinguishes arithmetic proofs, tests against Astropy and open questions.
+
+The [public-code survey](docs/benchmarks/development229/SURVEY.md)
+uses ten astronomy packages. The [expanded comparison](docs/benchmarks/development254/CALLS.md)
+selected 128 names found at 2,659 of 2,848 recognized direct call sites.
+This measures static source occurrences. It cannot establish execution
+frequency, native dispatch, or the fraction of astronomers reached.
+The [public API comparisons](checks/public_api/README.md) now exercise
+all 260 recorded names against Astropy in both backend modes. Of the
+260 automatic comparisons, [five reached Rust](checks/public_api/dispatch.json)
+on these small inputs without a scope. Two were aliases of the same
+function. The other examples include calls handled entirely by Astropy.
+
+<details>
+<summary>Reproduce the smoke, medium, large and super benchmarks</summary>
+
+```sh
+uv run --locked --no-sync python -m benchmarks.run --tier smoke --repeats 3 --output benchmark-results/smoke.json
+uv run --locked --no-sync python -m benchmarks.run --tier medium --repeats 7 --memory
+uv run --locked --no-sync python -m benchmarks.run --tier large --allow-expensive --timeout 3600 --memory
+uv run --locked --no-sync python -m benchmarks.run --tier super --allow-expensive --max-memory-mib 8192 --timeout 14400 --memory
+```
+
+The larger suites can require hours and substantial RAM. See the
+[benchmark guide](docs/benchmarks.md) for real-data options and limits.
+Public checkouts include source, tests, selected measurement records and
+study summaries. The [evidence guide](docs/public-evidence.md) explains
+which historical archives and external datasets are separate.
+
+</details>
+
+<details>
+<summary>Earlier measurements, controls and unresolved differences</summary>
 
 ### More benchmarks and parity checks
 
@@ -1839,42 +1975,6 @@ observation and making three maps measured 5.11× with automatic method
 selection. The [earlier rendered tutorial](docs/benchmarks/development300/REPORT.md)
 showed no clear gain from those scopes.
 
-### Drawing a second coordinate grid
-
-For WCSAxes, keep `ax.get_coords_overlay("fk5")` and the canvas draw
-inside `with rastropy.accelerate_wcs_overlays():`. The
-[radio example](examples/radio_overlay.py) uses the same plotting code
-in both runs. [Run it with uv](docs/benchmarks/development318/README.md#use-the-same-astropy-calls)
-and compare the two PNG files.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/development318/batches-mobile.svg">
-  <img src="docs/benchmarks/development318/batches.svg" alt="Matching FK5 to Galactic batches with and without accelerate_wcs_overlays. 512 positions 24.00×, 48,000 positions 6.88×, 65,536 positions 2.99×, 1,048,576 positions 4.28× and 5,153,387 positions 4.12×.">
-</picture>
-
-These bars time **coordinate transforms only**. If you can combine
-small batches, [one stock call](docs/benchmarks/development318/README.md#what-if-i-only-need-the-coordinates)
-can be faster. For all 5,153,387 positions, one Astropy call took
-517 ms, Astropy in batches took 1,606 ms and Rastropy in batches
-took 390 ms. The [H I tutorial through the velocity plot](docs/benchmarks/development318/REPORT.md)
-went from 597 ms to 556 ms with rendering included.
-
-### Smoothing radio images
-
-For spatial smoothing, pass the callback from `reuse_fft_kernels()`
-to `spectral-cube`. The [HI4PI smoothing example](examples/hi4pi_smooth.py)
-uses Astropy's `convolve_fft` by default. Add `--reuse` for Rastropy.
-On the full cube, reading, smoothing and writing took **838 ms with
-Astropy and 388 ms with Rastropy**. A specialized NumPy callback took
-371 ms. Compare [all three sizes and both baselines](docs/benchmarks/development315/README.md).
-
-```python
-with rastropy.reuse_fft_kernels() as convolve_fft:
-    smoothed = cube.spatial_smooth(
-        kernel, convolve=convolve_fft, parallel=False, num_cores=1, use_memmap=False
-    )
-```
-
 For compound unit strings or repeated FITS unit warnings, use
 [`rastropy.accelerate_unit_parsing()`](docs/unit-parsing.md) around
 the loop, or run `uv run python -m rastropy --scope unit-parsing --audit analysis.py`.
@@ -1970,18 +2070,7 @@ No comparison in that study qualified for a 100× claim.
 Read the [conditional proof and unresolved gaps](docs/benchmarks/development256/PROOF.md)
 and [stage timings](docs/benchmarks/development256/METRICS.md).
 
-```sh
-uv run --locked --no-sync python -m benchmarks.run --tier smoke --repeats 3 --output benchmark-results/smoke.json
-uv run --locked --no-sync python -m benchmarks.run --tier medium --repeats 7 --memory
-uv run --locked --no-sync python -m benchmarks.run --tier large --allow-expensive --timeout 3600 --memory
-uv run --locked --no-sync python -m benchmarks.run --tier super --allow-expensive --max-memory-mib 8192 --timeout 14400 --memory
-```
-
-The larger suites can require hours and substantial RAM. See the
-[benchmark guide](docs/benchmarks.md) for real-data options and limits.
-Public checkouts include source, tests, selected measurement records and
-study summaries. The [evidence guide](docs/public-evidence.md) explains
-which historical archives and external datasets are separate.
+</details>
 
 ## Contributing
 
