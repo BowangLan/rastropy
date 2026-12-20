@@ -268,6 +268,29 @@ This example does no sky alignment, photometry or calibration.
 [Compare 15 tasks](benchmarks/development373/README.md) or
 [repeat the complete timing protocol](benchmarks/development373/METHOD.md#reproduce).
 
+## Sum unsigned CCD images
+
+This example uses the five blue M13 exposures from the
+[Astropy FITS tutorial](https://learn.astropy.org/tutorials/FITS-images.html).
+It runs the same [Python script](../examples/fits_image_reads.py) twice.
+Only the second command enables Rust decoding. Both runs add the pixels
+in order into a 64-bit floating-point image and write it to a new FITS file.
+
+```bash
+uv sync --locked --python 3.12
+out=$(mktemp -d)
+uv run --locked --no-sync python -m docs.benchmarks.development373.inputs "$out" --group m13
+script=examples/fits_image_reads.py
+uv run --locked --no-sync python "$script" sum "$out"/M13_blue_*.fits --output "$out/stock.fits"
+uv run --locked --no-sync python -m rastropy --scope fits-getdata-unsigned --audit \
+  "$script" sum "$out"/M13_blue_*.fits --output "$out/rastropy.fits"
+cmp "$out/stock.fits" "$out/rastropy.fits"
+```
+
+On a [supported build](fits-images.md#reading-unsigned-images) the audit
+reports five `unsigned copy` calls. `cmp` is silent when every byte agrees.
+The sum assumes aligned images and does no calibration or registration.
+
 ## List the extensions in a directory
 
 The [file inventory](../examples/fits_file_inventory.py) prints a summary

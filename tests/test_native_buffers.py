@@ -696,6 +696,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "PrimaryHeader",  # Only bytes and strings. See rejection checks below.
         "fits_delayed_image",  # Immutable bytes, remaining length, primary flag.
         "fits_image_hdu",  # Immutable bytes, remaining length, primary flag.
+        "fits_unsigned_hdu",  # Immutable bytes, remaining length, primary flag.
         "fits_info_hdu",  # Immutable bytes, remaining length, primary flag.
         "fits_local_header",  # A bytes object and two scalar sizes.
         "region_copy",  # Python graph and a tuple of types. Only NumPy copies array data.
@@ -730,7 +731,9 @@ def test_local_header_reader_rejects_arrays(position):
 
 
 @pytest.mark.parametrize("position", range(3))
-@pytest.mark.parametrize("function", ["fits_info_hdu", "fits_image_hdu", "fits_delayed_image"])
+@pytest.mark.parametrize(
+    "function", ["fits_info_hdu", "fits_image_hdu", "fits_delayed_image", "fits_unsigned_hdu"]
+)
 def test_hdu_summary_rejects_arrays(position, function):
     args = [b" " * 2880, 2880, True]
     args[position] = unaligned(np.arange(16, dtype=np.float64))

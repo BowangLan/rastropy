@@ -340,15 +340,17 @@ def accelerate_fits_cards():
     return scope()
 
 
-def accelerate_fits_getdata():
-    """Read unscaled image arrays with fits.getdata on ordinary local paths.
+def accelerate_fits_getdata(*, unsigned=False):
+    """Read image arrays with fits.getdata on ordinary local paths.
 
     Rust locates the image. Astropy still maps or reads the pixels.
+    Pass unsigned=True to also decode eligible FITS pseudo-unsigned
+    integer arrays in Rust with the same native dtype and ownership.
     Unsupported calls and files use the original convenience function.
     """
     from ._fits_getdata import scope
 
-    return scope()
+    return scope(unsigned=unsigned)
 
 
 def accelerate_fits_getheader():

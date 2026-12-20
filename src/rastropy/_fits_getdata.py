@@ -1,8 +1,10 @@
-"""A scoped fits.getdata path for ordinary unscaled local image planes."""
+"""Read ordinary local images, with optional unsigned integer decoding."""
 
+import math
 import mmap
 import os
 import stat
+import sys
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -21,6 +23,11 @@ _ORIGINAL = convenience.getdata
 _ACTIVE = ContextVar("rastropy_fits_getdata", default=None)
 _FILE = file._File
 _READER = getattr(_native, "fits_image_hdu", None)
+_UNSIGNED = getattr(_native, "fits_unsigned_hdu", None)
+_DECODE = getattr(_native, "fits_decode_owned", None)
+_PIXELS = getattr(_native, "fits_pixels", None)
+_UNSIGNED_DTYPES = {16: "uint16", 32: "uint32", 64: "uint64"}
+_NUMPY = tuple((key, getattr(np, key)) for key in ("empty", "array", "dtype", "uint64", "uint8"))
 _CARDS = getattr(_native, "fits_cards", None)
 _IMAGE = image._ImageBaseHDU
 _ARRAY = np.ndarray
@@ -109,11 +116,30 @@ def _options(args, kwargs):
     return ext, mapping
 
 
-def _locate(source, size, ext, header):
+def _unsigned_live():
+    return (
+        sys.byteorder == "little"
+        and _UNSIGNED is not None
+        and _DECODE is not None
+        and _PIXELS is not None
+        and getattr(_native, "fits_unsigned_hdu", None) is _UNSIGNED
+        and getattr(_native, "fits_decode_owned", None) is _DECODE
+        and getattr(_native, "fits_pixels", None) is _PIXELS
+        and all(getattr(np, key, None) is value for key, value in _NUMPY)
+        and all(
+            cls._dtype_for_bitpix is headers.cards._DTYPE
+            and cls._update_header_scale_info is _IMAGE._update_header_scale_info
+            for cls in info._CLASSES[:2]
+        )
+    )
+
+
+def _locate(source, size, ext, header, *, unsigned=False):
     result = None
     end = 0
     full = False
-    for i, offset, window, (span, used, image_data) in info._walk(source, size, _READER):
+    reader = _UNSIGNED if unsigned else _READER
+    for i, offset, window, (span, used, image_data) in info._walk(source, size, reader):
         end = offset + span
         if ext is None:
             # With no explicit HDU and an empty primary, Astropy asks for
@@ -123,11 +149,17 @@ def _locate(source, size, ext, header):
         if i == ext:
             if image_data is None:
                 return None
-            bitpix, shape = image_data
+            if unsigned:
+                bitpix, shape, converted = image_data
+            else:
+                bitpix, shape = image_data
+                converted = False
+            if converted and math.prod(shape) * (bitpix // 8) > headers.cards._MAX:
+                return None
             result = (
                 offset + used,
                 tuple(shape),
-                info._DTYPES[bitpix],
+                (_UNSIGNED_DTYPES if converted else info._DTYPES)[bitpix],
                 window[:used] if header else None,
             )
             if not full:
@@ -135,7 +167,34 @@ def _locate(source, size, ext, header):
     return result if end == size else None
 
 
-def _load(path, options, want_header):
+def _unsigned_image(f, shape, dtype, offset):
+    # Binary readarray preserves the storage bytes. No dtype conversion
+    # occurs until the big-endian sign bit is flipped and the word reversed.
+    pixels = f.readarray(shape=shape, dtype=dtype, offset=offset)
+    owner = pixels.base
+    if (
+        f.memmap is False
+        and type(owner) is np.ndarray
+        and owner.flags.owndata
+        and owner.flags.writeable
+        and owner.shape == (pixels.size,)
+        and owner.dtype == pixels.dtype
+        and pixels.flags.c_contiguous
+        and sys.getrefcount(owner) == 3
+        and sys.getrefcount(pixels) == 2
+    ):
+        # Release the reshape view before changing the private owner's
+        # dimensions. Never decode in place into an mmap or borrowed array.
+        del pixels
+        owner.resize(shape)
+        _DECODE(headers.cards._bytes(owner), owner.itemsize)
+        return owner, "unsigned private read"
+    output = np.empty(shape, dtype=dtype)
+    _PIXELS(headers.cards._bytes(pixels), headers.cards._bytes(output), output.itemsize, True, True)
+    return output, "unsigned copy"
+
+
+def _load(path, options, want_header, *, unsigned=False):
     name = headers.common._local_path(path)
     if name is None:
         return None
@@ -151,13 +210,18 @@ def _load(path, options, want_header):
             st = os.fstat(stream.fileno())
             if not stat.S_ISREG(st.st_mode) or st.st_size < info._BLOCK or st.st_size % info._BLOCK:
                 return None
-            plan = _locate(stream, st.st_size, ext, want_header)
+            plan = _locate(stream, st.st_size, ext, want_header, unsigned=unsigned)
             if plan is None:
                 return None
             stream.seek(0)
         except (OSError, ValueError, OverflowError):
             return None
         offset, shape, dtype, raw = plan
+        convert = unsigned and dtype in _UNSIGNED_DTYPES.values()
+        if convert and mapping is True:
+            # Explicit mapping is strict. Let the installed Astropy reader
+            # raise its exact BZERO/BSCALE/BLANK error on the normal path.
+            return None
         if want_header:
             cards = _CARDS(raw)
             if cards is None:
@@ -170,17 +234,23 @@ def _load(path, options, want_header):
         # Keep Astropy's mapping fallback, native .base array and file close.
         f = _FILE(stream, mode="readonly", memmap=mapping)
         try:
-            pixels = f.readarray(shape=shape, dtype=dtype, offset=offset)
-            data = pixels.view(pixels.dtype.newbyteorder(">"))
+            if convert:
+                data, reason = _unsigned_image(f, shape, dtype, offset)
+            else:
+                pixels = f.readarray(shape=shape, dtype=dtype, offset=offset)
+                data = pixels.view(pixels.dtype.newbyteorder(">"))
+                reason = "image and header" if want_header else "image"
         finally:
             f.close()
-    record_dispatch("fits.getdata", "rust", "image and header" if want_header else "image")
+    record_dispatch("fits.getdata", "rust", reason)
     return (data, header) if want_header else data
 
 
 @contextmanager
-def scope():
+def scope(*, unsigned=False):
     """Patch module calls. Previously imported aliases keep their binding."""
+    if type(unsigned) is not bool:
+        raise TypeError("unsigned must be a bool")
     if (
         not _SUPPORTED
         or _ACTIVE.get() is not None
@@ -203,10 +273,11 @@ def scope():
             and _ACTIVE.get() is owner
             and fits.getdata is convenience.getdata is getdata
             and _live()
+            and (not unsigned or _unsigned_live())
         ):
             options = _options(args, kwargs)
             if options is not None:
-                result = _load(filename, options, header)
+                result = _load(filename, options, header, unsigned=unsigned)
                 if result is not None:
                     return result
         record_dispatch("fits.getdata", "astropy", "outside local image domain")

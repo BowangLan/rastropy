@@ -186,7 +186,7 @@ fn distortion(row: &[u8]) -> bool {
 // The summary and image paths can skip passive checksums, undefined
 // fields and known unsigned flags. The editable reader keeps its own
 // narrower syntax. Extra image options never expand the info() domain.
-fn layout<const SUMMARY: bool, const IMAGE_DATA: bool>(
+fn layout<const SUMMARY: bool, const IMAGE_DATA: bool, const UNSIGNED: bool>(
     data: &[u8],
     size: usize,
     primary: bool,
@@ -254,6 +254,19 @@ fn layout<const SUMMARY: bool, const IMAGE_DATA: bool>(
                 continue
             }
             b"DATASUM " if IMAGE_DATA => {}
+            // Some CCD controllers store a primed one-letter filter as
+            // 'i'      '. This non-structural field is left for Astropy
+            // to interpret from the unchanged card image, including quotes.
+            b"FILTER  "
+                if UNSIGNED
+                    && primary
+                    && &row[8..11] == b"= '"
+                    && row[11].is_ascii_alphabetic()
+                    && &row[12..20] == b"'      '"
+                    && tail(&row[20..]) =>
+            {
+                continue
+            }
             b"CHECKSUM" | b"BSCALE  " | b"BZERO   " if SUMMARY => {}
             b"SIMPLE  " | b"XTENSION" | b"BITPIX  " | b"EXTEND  " | b"PCOUNT  " | b"GCOUNT  "
             | b"BSCALE  " | b"BZERO   " | b"BLANK   " | b"TFIELDS " | b"THEAP   " | b"EXTLEVEL"
@@ -292,7 +305,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
     {
         return None;
     }
-    let first = layout::<false, false>(data, size, true)?;
+    let first = layout::<false, false, false>(data, size, true)?;
     if ext == 0 {
         return Some((first.kind, &data[..first.used]));
     }
@@ -300,7 +313,7 @@ fn select(data: &[u8], size: usize, ext: usize) -> Option<(Kind, &[u8])> {
         return None;
     }
     let after = &data[first.used..];
-    let next = layout::<false, false>(after, size - first.used, false)?;
+    let next = layout::<false, false, false>(after, size - first.used, false)?;
     Some((next.kind, &after[..next.used]))
 }
 

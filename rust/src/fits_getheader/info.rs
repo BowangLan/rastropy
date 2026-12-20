@@ -1,4 +1,4 @@
-//! Inspect HDU state for summaries and unscaled image reads.
+//! Inspect HDU state for summaries, delayed images and local image reads.
 use super::{layout, number, Kind, BLOCK, CARD, LIMIT};
 use pyo3::prelude::*;
 
@@ -43,7 +43,7 @@ fn column<'a>(key: &str, card: &'a [u8], formats: &mut [Option<&'a str>]) -> Opt
 /// Never retain a pointer into a mapping or read a data block via a calculated offset.
 #[pyfunction]
 pub fn fits_info_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Summary<'_>> {
-    Some(inspect::<false>(data, remaining, primary)?.summary)
+    Some(inspect::<false, false>(data, remaining, primary)?.summary)
 }
 
 struct Inspection<'a> {
@@ -67,7 +67,7 @@ type DelayedImage = (usize, usize, i16, Vec<usize>, bool, bool, bool);
 /// A false control flag means the constructor uses its ordinary default.
 #[pyfunction]
 pub fn fits_delayed_image(data: &[u8], remaining: usize, primary: bool) -> Option<DelayedImage> {
-    let info = inspect::<true>(data, remaining, primary)?;
+    let info = inspect::<true, false>(data, remaining, primary)?;
     let image = info.image?;
     Some((
         info.summary.0,
@@ -86,7 +86,7 @@ type ImageLocation = (usize, usize, Option<(i16, Vec<usize>)>);
 /// have a dtype and NumPy shape. Other validated HDUs may be skipped.
 #[pyfunction]
 pub fn fits_image_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<ImageLocation> {
-    let info = inspect::<true>(data, remaining, primary)?;
+    let info = inspect::<true, false>(data, remaining, primary)?;
     let (span, _, _, _, _, mut dims, _) = info.summary;
     let image = info
         .image
@@ -98,7 +98,41 @@ pub fn fits_image_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<Im
     Some((span, info.header, image))
 }
 
-fn inspect<const IMAGE_DATA: bool>(
+type PixelLocation = (usize, usize, Option<(i16, Vec<usize>, bool)>);
+
+/// Also admit unsigned physical pixels. Only the direct read path may
+/// use this wider contract. The default info and delayed readers never do.
+#[pyfunction]
+pub fn fits_unsigned_hdu(data: &[u8], remaining: usize, primary: bool) -> Option<PixelLocation> {
+    let info = inspect::<true, true>(data, remaining, primary)?;
+    let (span, _, _, _, _, mut dims, _) = info.summary;
+    let image = info.image.filter(|_| !dims.is_empty()).map(|f| {
+        dims.reverse();
+        (f.bitpix, dims, f.unsigned)
+    });
+    Some((span, info.header, image))
+}
+
+// Match the exact right-aligned integer or a decimal with only fractional
+// zeros and optionally a zero exponent. Do not round nearby values to 1 or
+// 2^(BITPIX-1). The caller already checked the keyword and "= " separator.
+fn exact_scale(card: &[u8], digits: &[u8]) -> bool {
+    if !super::tail(&card[30..]) {
+        return false;
+    }
+    let aligned = &card[10..30];
+    let leading = aligned.iter().take_while(|&&c| c == b' ').count();
+    let field = &aligned[leading..];
+    let field = field.strip_suffix(b"E+00").unwrap_or(field);
+    field.strip_prefix(digits).is_some_and(|rest| {
+        rest.is_empty()
+            || rest
+                .strip_prefix(b".")
+                .is_some_and(|tail| tail.iter().all(|&b| b == b'0'))
+    })
+}
+
+fn inspect<const IMAGE_DATA: bool, const UNSIGNED: bool>(
     data: &[u8],
     remaining: usize,
     primary: bool,
@@ -110,7 +144,7 @@ fn inspect<const IMAGE_DATA: bool>(
     {
         return None;
     }
-    let hdu = layout::<true, IMAGE_DATA>(data, remaining, primary)?;
+    let hdu = layout::<true, IMAGE_DATA, UNSIGNED>(data, remaining, primary)?;
     let span = hdu.used.checked_add(hdu.payload)?;
     let header = &data[..hdu.used];
     let pixel = std::str::from_utf8(&header[CARD + 10..CARD + 30]).ok()?;
@@ -162,13 +196,29 @@ fn inspect<const IMAGE_DATA: bool>(
                 }
             }
             b"BZERO   " => {
-                if offset || number(card, b"BZERO   ")? != 2147483648 {
+                let valid = if UNSIGNED {
+                    let expected: &[u8] = match bitpix {
+                        16 => b"32768",
+                        32 => b"2147483648",
+                        64 => b"9223372036854775808",
+                        _ => return None,
+                    };
+                    exact_scale(card, expected)
+                } else {
+                    number(card, b"BZERO   ")? == 2147483648
+                };
+                if offset || !valid {
                     return None;
                 }
                 offset = true;
             }
             b"BSCALE  " => {
-                if scale || number(card, b"BSCALE  ")? != 1 {
+                let valid = if UNSIGNED {
+                    exact_scale(card, b"1")
+                } else {
+                    number(card, b"BSCALE  ")? == 1
+                };
+                if scale || !valid {
                     return None;
                 }
                 scale = true;
@@ -203,7 +253,7 @@ fn inspect<const IMAGE_DATA: bool>(
         }
         count += 1;
     }
-    if scale != offset || (scale && (table || bitpix != 32 || rank == 0)) {
+    if scale != offset || (scale && (table || (!UNSIGNED && bitpix != 32) || rank == 0)) {
         return None;
     }
     // The default reader visits all HDUs when the primary is empty.
@@ -235,9 +285,11 @@ fn inspect<const IMAGE_DATA: bool>(
         let dtype = match bitpix {
             _ if rank == 0 => "",
             8 => "uint8",
+            16 if scale => "int16 (rescales to uint16)",
             16 => "int16",
             32 if scale => "int32 (rescales to uint32)",
             32 => "int32",
+            64 if scale => "int64 (rescales to uint64)",
             64 => "int64",
             -32 => "float32",
             -64 => "float64",
@@ -286,6 +338,101 @@ mod tests {
         "GCOUNT  =                    1",
         "TFIELDS =                    2",
     ];
+
+    fn unsigned(width: i16, scale: &str, zero: &str, tail: &str) -> Vec<u8> {
+        header(&[
+            PRIMARY[0],
+            &format!("BITPIX  = {width:>20}"),
+            "NAXIS   =                    2",
+            "NAXIS1  =                    7",
+            "NAXIS2  =                   12",
+            "EXTEND  =                    T",
+            &format!("BSCALE  = {scale:>20} / scale"),
+            &format!("BZERO   = {zero:>20} / offset"),
+            tail,
+        ])
+    }
+
+    #[test]
+    fn unsigned_locations_keep_the_exact_word_width() {
+        for (width, offset) in [
+            (16, "32768"),
+            (32, "2147483648"),
+            (64, "9223372036854775808"),
+        ] {
+            for scale in ["1", "1.", "1.0000000E+00", "1.0000000000000000"] {
+                for suffix in ["", "."] {
+                    let h = unsigned(width, scale, &format!("{offset}{suffix}"), "HISTORY pixels");
+                    assert_eq!(
+                        fits_unsigned_hdu(&h, 2 * BLOCK, true),
+                        Some((2 * BLOCK, BLOCK, Some((width, vec![12, 7], true))))
+                    );
+                    assert!(fits_unsigned_hdu(&h, BLOCK, true).is_none());
+                    assert!(fits_unsigned_hdu(&h, 2 * BLOCK + 1, true).is_none());
+                    if width != 32 || scale != "1" || !suffix.is_empty() {
+                        assert!(fits_delayed_image(&h, 2 * BLOCK, true).is_none());
+                        assert!(fits_image_hdu(&h, 2 * BLOCK, true).is_none());
+                        assert!(fits_info_hdu(&h, 2 * BLOCK, true).is_none());
+                    }
+                }
+            }
+        }
+        let filter = "FILTER  = 'i'      '            / Filter description";
+        let p = unsigned(16, "1.0000000E+00", "32768.", filter);
+        assert_eq!(
+            fits_unsigned_hdu(&p, 2 * BLOCK, true),
+            Some((2 * BLOCK, BLOCK, Some((16, vec![12, 7], true))))
+        );
+    }
+
+    #[test]
+    fn reject_nearby_scale_words_blank_and_ambiguous_primed_filters() {
+        for scale in [
+            "",
+            "0",
+            "-1",
+            "+1",
+            "01",
+            "1.1",
+            "1.0000000000000001",
+            "1E+01",
+            "1.E-00",
+            "1D+00",
+            "1E+00E+00",
+            "'1'",
+            "1/",
+            "1 0",
+            "1.0 ",
+            "1..",
+        ] {
+            let h = unsigned(16, scale, "32768", "COMMENT invalid");
+            assert!(fits_unsigned_hdu(&h, 2 * BLOCK, true).is_none(), "{scale}");
+        }
+        for (width, offset) in [
+            (16, "32767"),
+            (16, "32768.00000000001"),
+            (16, "32768.0E+01"),
+            (16, "2147483648"),
+            (32, "32768"),
+            (64, "9223372036854775807"),
+            (-32, "2147483648"),
+            (8, "-128"),
+        ] {
+            let h = unsigned(width, "1", offset, "COMMENT offset");
+            assert!(fits_unsigned_hdu(&h, 2 * BLOCK, true).is_none());
+        }
+        for tail in [
+            "BSCALE  =                    1",
+            "BZERO   =                32768",
+            "BLANK   =                    0",
+            "FILTER  = 'g'      'X",
+            "FILTER  = 'g'      ' &",
+            "FILTER  = '&'      '",
+        ] {
+            let h = unsigned(16, "1", "32768", tail);
+            assert!(fits_unsigned_hdu(&h, 2 * BLOCK, true).is_none(), "{tail}");
+        }
+    }
 
     #[test]
     fn preserve_structural_state_in_fits_axis_order() {

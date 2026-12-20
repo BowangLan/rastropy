@@ -799,6 +799,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     module.add_function(wrap_pyfunction!(
+        fits_getheader::info::fits_unsigned_hdu,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(
         fits_getheader::info::fits_delayed_image,
         module
     )?)?;

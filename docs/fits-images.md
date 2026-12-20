@@ -125,15 +125,48 @@ import getdata` keeps its original binding. The shortcut handles ordinary
 local uncompressed `.fits` files with one to four unscaled image axes,
 optionally selected by a nonnegative integer HDU number. Tables as targets,
 named extensions, compressed or scaled images and explicit checksum
-verification stay with Astropy. For unsigned CCD frames stored with
-`BZERO`, see the separate [private image buffer path](#private-fits-reads).
+verification stay with Astropy by default. For unsigned CCD frames stored
+with `BZERO`, see [below](#reading-unsigned-images) or the separate
+[private image buffer path](#private-fits-reads).
 See [exact limits and checks](benchmarks/development373/PROOF.md) and
 [try the same script both ways](scripts.md#read-a-local-fits-image).
 
 [Compare the two scopes on 33 real files](benchmarks/development373/README.md).
 On ten TESS frames the image scope ran **6.88×** as fast for the mapped
 arrays and **1.16×** for full copies. Writing a cutout cube ran **3.20×**
-as fast. The general scope was faster on five unsigned M13 images.
+as fast. The general scope was faster on five unsigned M13 images in this
+earlier comparison with `unsigned=False`.
+
+## Reading unsigned images
+
+Many CCD frames store each pixel as a signed 16-bit number with a header
+offset of 32,768. JWST quality planes often use the 32-bit version.
+Both calls below return the physical unsigned values.
+
+```python
+import numpy as np
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.getdata(path)
+with rt.accelerate_fits_getdata(unsigned=True):
+    pixels = fits.getdata(path)
+np.testing.assert_array_equal(original, pixels, strict=True)
+```
+
+Rust checks the scale and offset, then changes the sign bit and byte order
+in one pass. For default reads it copies from the raw pixels into a new
+array. With `memmap=False` it can reuse a private read buffer. Either way
+you get a writable, native-endian array that owns its pixels. No changes
+reach the file. A request for `memmap=True` on a scaled plane still raises
+Astropy’s error. For a JWST quality plane use `fits.getdata(path, ext=3)`
+after checking the HDU list.
+
+The option adds ordinary 16-, 32- and 64-bit images up to 1 GiB with
+`BSCALE=1` and `BZERO=2**(BITPIX-1)`. General scaling, blank sentinels
+and ambiguous headers go through Astropy. The same scope handles unscaled
+images as above. [Check the conditions and evidence](benchmarks/development376/PROOF.md)
+or [sum five M13 exposures](scripts.md#sum-unsigned-ccd-images).
 
 ## Printing FITS summaries
 
