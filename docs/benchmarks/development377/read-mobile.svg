@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="988" viewBox="0 0 360 988" role="img" font-family="Arial, sans-serif">
+<title>Table.read on FITS catalogs · Astropy vs. Rastropy with masks=True</title>
+<desc>Shorter time wins. Compare the two bars on each row. The multiplier is the median of paired ratios. A dash means one or both repeat checks failed.</desc>
+<style>
+text{fill:#152e47;font-variant-numeric:tabular-nums}
+.bg{fill:#f8fafd}.sub{fill:#485e76}.rule{stroke:#d2dfe9}.track{fill:#e3ebf4}
+.stock{fill:#365f96}.current{fill:#ae1c49}.prior{fill:#71469a}
+@media(prefers-color-scheme:dark){
+text{fill:#f2f6ff}.bg{fill:#121f2f}.sub{fill:#bbcee4}.rule{stroke:#3a516c}.track{fill:#293c54}
+.stock{fill:#a1c6fe}.current{fill:#ff98b8}.prior{fill:#d9baff}}
+</style>
+<rect class="bg" width="360" height="988" rx="14"/>
+<text x="13" y="30" font-size="20" class="" font-weight="700" text-anchor="start">Table.read on FITS catalogs</text>
+<text x="13" y="55" font-size="13" class="sub" font-weight="500" text-anchor="start">Astropy vs. Rastropy with masks=True</text>
+<g id="fermi">
+<title>Fermi · LAT events · 1.659 s vs. 1.462 s · 1.14×</title>
+<path d="M13 77H347" class="rule"/>
+<text x="13" y="100" font-size="14" class="" font-weight="700" text-anchor="start">Fermi · LAT events</text>
+<text x="13" y="119" font-size="12" class="sub" font-weight="500" text-anchor="start">3,776,789 rows · 23 columns</text>
+<text x="301" y="102" font-size="18" class="" font-weight="700" text-anchor="middle">1.14×</text>
+<text x="301" y="121" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="144" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="133" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="133" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="144" font-size="13" class="stock" font-weight="600" text-anchor="end">1.659 s</text>
+<text x="13" y="168" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="157" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="157" width="146.214197" height="12" rx="2" class="current"/>
+<text x="347" y="168" font-size="13" class="current" font-weight="600" text-anchor="end">1.462 s</text>
+</g>
+<g id="legacy">
+<title>Legacy · DR9 sweep · 1.385 s vs. 696.08 ms · 1.99×</title>
+<path d="M13 184H347" class="rule"/>
+<text x="13" y="207" font-size="14" class="" font-weight="700" text-anchor="start">Legacy · DR9 sweep</text>
+<text x="13" y="226" font-size="12" class="sub" font-weight="500" text-anchor="start">2,014,996 rows · 115 columns</text>
+<text x="301" y="209" font-size="18" class="" font-weight="700" text-anchor="middle">1.99×</text>
+<text x="301" y="228" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="251" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="240" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="240" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="251" font-size="13" class="stock" font-weight="600" text-anchor="end">1.385 s</text>
+<text x="13" y="275" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="264" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="264" width="83.413100" height="12" rx="2" class="current"/>
+<text x="347" y="275" font-size="13" class="current" font-weight="600" text-anchor="end">696.08 ms</text>
+</g>
+<g id="super">
+<title>SDSS · DR16 superset · 1.314 s vs. 1.073 s · 1.23×</title>
+<path d="M13 291H347" class="rule"/>
+<text x="13" y="314" font-size="14" class="" font-weight="700" text-anchor="start">SDSS · DR16 superset</text>
+<text x="13" y="333" font-size="12" class="sub" font-weight="500" text-anchor="start">1,440,615 rows · 97 columns</text>
+<text x="301" y="316" font-size="18" class="" font-weight="700" text-anchor="middle">1.23×</text>
+<text x="301" y="335" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="358" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="347" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="347" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="358" font-size="13" class="stock" font-weight="600" text-anchor="end">1.314 s</text>
+<text x="13" y="382" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="371" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="371" width="135.642143" height="12" rx="2" class="current"/>
+<text x="347" y="382" font-size="13" class="current" font-weight="600" text-anchor="end">1.073 s</text>
+</g>
+<g id="large">
+<title>SDSS · DR16Q · 1.337 s vs. 935.24 ms · 1.43×</title>
+<path d="M13 398H347" class="rule"/>
+<text x="13" y="421" font-size="14" class="" font-weight="700" text-anchor="start">SDSS · DR16Q</text>
+<text x="13" y="440" font-size="12" class="sub" font-weight="500" text-anchor="start">750,414 rows · 183 columns</text>
+<text x="301" y="423" font-size="18" class="" font-weight="700" text-anchor="middle">1.43×</text>
+<text x="301" y="442" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="465" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="454" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="454" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="465" font-size="13" class="stock" font-weight="600" text-anchor="end">1.337 s</text>
+<text x="13" y="489" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="478" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="478" width="116.104908" height="12" rx="2" class="current"/>
+<text x="347" y="489" font-size="13" class="current" font-weight="600" text-anchor="end">935.24 ms</text>
+</g>
+<g id="medium">
+<title>SDSS · DR12 superset · 78.68 ms vs. 56.93 ms · 1.39×</title>
+<path d="M13 505H347" class="rule"/>
+<text x="13" y="528" font-size="14" class="" font-weight="700" text-anchor="start">SDSS · DR12 superset</text>
+<text x="13" y="547" font-size="12" class="sub" font-weight="500" text-anchor="start">546,856 rows · 23 columns</text>
+<text x="301" y="530" font-size="18" class="" font-weight="700" text-anchor="middle">1.39×</text>
+<text x="301" y="549" font-size="11" class="sub" font-weight="500" text-anchor="middle">Faster</text>
+<text x="13" y="572" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="561" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="561" width="166.000000" height="12" rx="2" class="stock"/>
+<text x="347" y="572" font-size="13" class="stock" font-weight="600" text-anchor="end">78.68 ms</text>
+<text x="13" y="596" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="585" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="585" width="120.112794" height="12" rx="2" class="current"/>
+<text x="347" y="596" font-size="13" class="current" font-weight="600" text-anchor="end">56.93 ms</text>
+</g>
+<g id="standard">
+<title>SDSS · DR12 sample · 13.89 ms vs. 14.32 ms · 0.97×</title>
+<path d="M13 612H347" class="rule"/>
+<text x="13" y="635" font-size="14" class="" font-weight="700" text-anchor="start">SDSS · DR12 sample</text>
+<text x="13" y="654" font-size="12" class="sub" font-weight="500" text-anchor="start">16,384 rows · 23 columns</text>
+<text x="301" y="637" font-size="18" class="" font-weight="700" text-anchor="middle">0.97×</text>
+<text x="301" y="656" font-size="11" class="sub" font-weight="500" text-anchor="middle">Uncertain</text>
+<text x="13" y="679" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="668" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="668" width="160.976710" height="12" rx="2" class="stock"/>
+<text x="347" y="679" font-size="13" class="stock" font-weight="600" text-anchor="end">13.89 ms</text>
+<text x="13" y="703" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="692" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="692" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="703" font-size="13" class="current" font-weight="600" text-anchor="end">14.32 ms</text>
+</g>
+<g id="exposures">
+<title>DESI · exposures · 12.13 ms vs. 12.47 ms · 0.97×</title>
+<path d="M13 719H347" class="rule"/>
+<text x="13" y="742" font-size="14" class="" font-weight="700" text-anchor="start">DESI · exposures</text>
+<text x="13" y="761" font-size="12" class="sub" font-weight="500" text-anchor="start">9,594 rows · 26 columns</text>
+<text x="301" y="744" font-size="18" class="" font-weight="700" text-anchor="middle">0.97×</text>
+<text x="301" y="763" font-size="11" class="sub" font-weight="500" text-anchor="middle">Uncertain</text>
+<text x="13" y="786" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="775" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="775" width="161.457530" height="12" rx="2" class="stock"/>
+<text x="347" y="786" font-size="13" class="stock" font-weight="600" text-anchor="end">12.13 ms</text>
+<text x="13" y="810" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="799" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="799" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="810" font-size="13" class="current" font-weight="600" text-anchor="end">12.47 ms</text>
+</g>
+<g id="fibers">
+<title>DESI · fiber map · 24.83 ms vs. 25.18 ms · 0.98×</title>
+<path d="M13 826H347" class="rule"/>
+<text x="13" y="849" font-size="14" class="" font-weight="700" text-anchor="start">DESI · fiber map</text>
+<text x="13" y="868" font-size="12" class="sub" font-weight="500" text-anchor="start">3,466 rows · 70 columns</text>
+<text x="301" y="851" font-size="18" class="" font-weight="700" text-anchor="middle">0.98×</text>
+<text x="301" y="870" font-size="11" class="sub" font-weight="500" text-anchor="middle">Uncertain</text>
+<text x="13" y="893" font-size="13" class="stock" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="88" y="882" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="882" width="163.727011" height="12" rx="2" class="stock"/>
+<text x="347" y="893" font-size="13" class="stock" font-weight="600" text-anchor="end">24.83 ms</text>
+<text x="13" y="917" font-size="13" class="current" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="88" y="906" width="166" height="12" rx="2" class="track"/>
+<rect x="88" y="906" width="166.000000" height="12" rx="2" class="current"/>
+<text x="347" y="917" font-size="13" class="current" font-weight="600" text-anchor="end">25.18 ms</text>
+</g>
+<path d="M13 933H347" class="rule"/>
+<text x="13" y="953" font-size="12" class="sub" font-weight="500" text-anchor="start">Shorter is faster · one scale per row</text>
+<text x="13" y="973" font-size="12" class="sub" font-weight="500" text-anchor="start">A dash means a repeat check failed.</text>
+</svg>

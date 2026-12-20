@@ -175,6 +175,30 @@ uv run --locked --with matplotlib==3.11.2 python -m rastropy --scope plot-legend
 cmp stock.png scoped.png
 ```
 
+## Make a sky map from a FITS table
+
+Run the same [catalog script](../examples/catalog_counts.py) from the
+repository root. Use the [DR12Q superset](https://data.sdss.org/sas/dr12/boss/qso/DR12Q/Superset_DR12Q.fits)
+and new output paths. The two maps should be byte identical.
+
+```sh
+uv run --locked --python 3.12 python examples/catalog_counts.py \
+  Superset_DR12Q.fits original.fits
+uv run --locked --python 3.12 python -m rastropy --audit \
+  --scope fits-tables-masks examples/catalog_counts.py \
+  Superset_DR12Q.fits accelerated.fits
+cmp original.fits accelerated.fits
+```
+
+The audit should show `fits.table_read`, `rust` and `numeric masks`
+on a [qualified runtime](benchmarks/development377/PROOF.md#preconditions).
+Expect the same Astropy unit warnings on both runs for the DR12 file.
+For a DESI Redrock file, pass `--hdu EXP_FIBERMAP --ra FIBER_RA --dec FIBER_DEC`
+after the output path. Each row with valid coordinates contributes
+one count. See [the charts](benchmarks/development377/README.md)
+for times that include the table read and writing the map but exclude
+process launch and imports.
+
 ## Build images from a table header
 
 Use the two header scopes with a local SDSS DR12Q superset or DR16Q catalog.

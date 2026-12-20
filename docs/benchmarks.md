@@ -30,6 +30,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between the 11 common calls and an extra `Quantity` case,
 other methods, file-based jobs, ten projects,
+[eight FITS tables and their sky maps](benchmarks/development377/README.md),
 [unsigned CCD and quality images](benchmarks/development376/README.md),
 [ZScale limits and FITS previews](benchmarks/development375/README.md),
 [one FITS open vs. separate image reads](benchmarks/development374/README.md),

@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Astropy vs. Rastropy on eight FITS tables</title>
+<style>
+:root{
+ --fg:var(--foreground,light-dark(#162d44,#edf6ff));
+ --muted:var(--muted-foreground,light-dark(#46607b,#b4c9df));
+ --line:var(--border,light-dark(#d3dfec,#344a61));
+ --well:var(--secondary,light-dark(#eaf0f6,#26394e));
+ --card:var(--background,light-dark(#fff,#172538));
+ --blue:var(--chart-1,light-dark(#355e97,#a7cbff));
+ --red:var(--chart-5,light-dark(#ae1c49,#ff9dbc));
+ --purple:var(--chart-4,light-dark(#694198,#d4b7ff));
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.45 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:965px;margin:auto;padding:13px 14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px;line-height:1.2}
+h2{font-size:16px;line-height:1.33;letter-spacing:-.23px}
+h3{font-size:13px}
+header,.line,.tools,.tabs,.filters,.caption,.subject,.checks,.result{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+header,.line,.tools,.caption,.subject{justify-content:space-between}
+header{align-items:baseline}
+header span,.tools,.caption,footer,.context,.note,.checks,.quiet,details{font-size:12px;color:var(--muted)}
+#intro{font-size:14px;margin:7px 0 12px}
+.tabs{border-radius:9px;padding:3px;background:var(--well);gap:1px}
+button,input,label,summary,select{cursor:pointer}
+button,select{font:inherit;color:var(--muted);font-weight:600;min-height:32px;padding:6px 10px;border:0;background:none;border-radius:6px}
+button[aria-pressed="true"],select{background:var(--card);color:var(--fg)}
+button[aria-pressed="true"]{box-shadow:0 1px 3px #152f491e}
+a{color:var(--blue);text-underline-offset:2px}
+button:hover,summary:hover{text-decoration:underline}
+:is(button,input,a,summary,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{border:1px solid var(--line);max-width:100%;padding:4px 6px}
+label{display:inline-flex;align-items:center;gap:5px}
+input{margin:0;accent-color:var(--blue);width:15px;height:15px}
+.filters{gap:5px 14px}
+.caption{margin:10px 0 6px}
+.caption strong{color:var(--fg)}
+article,footer{padding:12px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(210px,31%) 1fr 90px;gap:5px 17px}
+.subject{display:block;min-width:0}
+.context{margin-top:3px;overflow-wrap:anywhere}
+.chart{min-width:0}
+.bar{display:grid;align-items:center;grid-template-columns:85px 1fr 82px;gap:8px;font-size:13px;font-weight:600;min-height:25px}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.bar.repeat{font-size:12px;min-height:21px}.bar.repeat span{color:var(--muted)}
+.bar.repeat .fill{opacity:.63}
+.stock{color:var(--blue)}
+.current{color:var(--red)}
+.prior{color:var(--purple)}
+.track{height:12px;border-radius:3px;background:var(--well);position:relative}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.dot::after{content:"";display:block;position:relative;width:6px;height:6px;border-radius:50%;background:currentColor;top:3px}
+.result{display:block;text-align:center;white-space:nowrap}
+.result strong{font-size:20px;letter-spacing:-.55px}
+.result span{display:block;font-size:12px;color:var(--muted)}
+.note{margin:7px 0 1px;color:var(--fg)}
+.note code{color:var(--red);font-weight:620}
+details{margin-top:4px}
+summary{font-weight:600;width:fit-content;color:var(--blue)}
+pre,code{font:12px/1.48 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:5px 0;color:var(--fg)}
+.sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.sample>div{background:var(--well);border-radius:9px;padding:10px 12px}
+.sample pre{margin-bottom:0}
+details p{margin-top:8px}
+.setup{padding-top:3px}
+.checks{gap:4px 15px;margin-top:8px}
+.checks span{display:block}
+footer{line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ main{padding:11px 9px}
+ h1{font-size:20px}h2{font-size:15px}
+ .line{grid-template-columns:minmax(0,1fr) 84px;gap:7px 9px}
+ .result{grid-area:1/2}.result strong{font-size:18px}
+ .chart{grid-area:2/1/3/3}
+ .tabs{width:100%}.tabs button{flex:1 auto;padding:5px 4px}
+ .filters{gap:7px 12px}
+ .tools{gap:9px 15px}
+ .caption{gap:3px 8px;margin-top:10px}
+ .bar{grid-template-columns:81px minmax(0,1fr) 84px;gap:9px}
+}
+@media(max-width:680px){
+ .sample{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(max-width:390px){
+ main{padding:9px 7px}
+ h1{font-size:19px}h2{font-size:14px;overflow-wrap:anywhere}
+ .filters{font-size:11.5px}
+ .bar{grid-template-columns:73px minmax(0,1fr) 76px;gap:7px;font-size:12px}
+ article,footer{padding:10px 0}
+ .line{grid-template-columns:minmax(0,1fr) 76px;gap:5px}
+ .result strong{font-size:17px}
+ .result span{font-size:11px}
+ .sample pre,code{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Astropy vs. Rastropy on eight FITS tables</h1><span>Astropy 7.2.4 · Rastropy 0.13.0</span></header>
+<p id="intro">All three methods keep missing values masked. Choose Astropy or the default Rastropy scope as a baseline. Rust scan means masks=True, which checks numeric fields on seven tables. Run one example at a time to limit memory use.</p>
+<div class="tools">
+ <nav aria-label="Chart views" class="tabs"><button data-view="read">Table.read</button>
+<button data-view="map">Read, bin and save</button></nav>
+ <div class="filters">
+<label>Pair <select id="pair"><option value="main">Astropy vs. Rust scan</option><option value="prior">Astropy vs. default</option><option value="change">Default vs. Rust scan</option></select></label>
+  <label><input type="checkbox" id="saved">Time saved</label>
+  <label><input type="checkbox" id="repeats">Show repeats</label>
+  <label>Sort <select id="order">
+    <option value="selected">Row count</option>
+    <option value="speed">Speedup</option>
+    <option value="cost">Original time</option>
+  </select></label>
+ </div>
+</div>
+<div class="caption"><strong id="counts" aria-live="polite"></strong><span>Shorter bars are faster within each pair.</span></div>
+<section aria-label="Paired benchmark times"></section>
+<footer>
+ Paired medians · warm files · one logical CPU. Repeat workers have lighter bars.
+ A dash means at least one repeat interval missed the 0.95–1.05 range.
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md">Times and intervals</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/METHOD.md">Method</a> ·
+ <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/README.md">Guide</a>
+</footer>
+<noscript>Use the times and intervals link for a full text table.</noscript>
+</main>
+<script id="timings" type="application/json">
+{
+  "names": {
+    "stock": "Astropy",
+    "prior": "Default",
+    "current": "Rust scan"
+  },
+  "pairs": [
+    {
+      "id": "main",
+      "label": "Astropy vs. Rust scan",
+      "methods": [
+        "stock",
+        "current"
+      ]
+    },
+    {
+      "id": "prior",
+      "label": "Astropy vs. default",
+      "methods": [
+        "stock",
+        "prior"
+      ]
+    },
+    {
+      "id": "change",
+      "label": "Default vs. Rust scan",
+      "methods": [
+        "prior",
+        "current"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "read",
+      "label": "Table.read",
+      "clock": "read",
+      "keys": [
+        "fermi",
+        "legacy",
+        "super",
+        "large",
+        "medium",
+        "standard",
+        "exposures",
+        "fibers"
+      ],
+      "intro": "All three methods keep missing values masked. Choose Astropy or the default Rastropy scope as a baseline. Rust scan means masks=True, which checks numeric fields on seven tables. Run one example at a time to limit memory use."
+    },
+    {
+      "id": "map",
+      "label": "Read, bin and save",
+      "clock": "map",
+      "keys": [
+        "fermi",
+        "legacy",
+        "super",
+        "large",
+        "medium",
+        "standard",
+        "exposures",
+        "fibers"
+      ],
+      "intro": "Each job includes the read, binning positions into a 360 × 180 count map and writing one FITS file. Rust scan means masks=True. Only the read changes. Use fresh output paths."
+    }
+  ],
+  "rows": {
+    "fermi": {
+      "key": "fermi",
+      "call": "Fermi · LAT events",
+      "context": "3,776,789 rows · 23 columns",
+      "rounds": 24,
+      "explain": "The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path, hdu=1)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu=1)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu=1)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path, hdu=1)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu=1)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu=1)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 1659.3028855,
+            "stock2": 1666.491201,
+            "prior": 1653.964603,
+            "prior2": 1660.3317775,
+            "current": 1461.527949,
+            "current2": 1470.891104
+          },
+          "cpu": {
+            "stock": 1659.1825225,
+            "stock2": 1666.36974,
+            "prior": 1653.852396,
+            "prior2": 1660.214372,
+            "current": 1461.4096185,
+            "current2": 1470.8051465
+          },
+          "checks": {
+            "stock": [
+              0.9962037763654353,
+              0.9893452325772188,
+              1.0037955554520213
+            ],
+            "prior": [
+              0.9955772692990409,
+              0.9850163492086456,
+              1.0070464415038378
+            ],
+            "current": [
+              0.9959618056053504,
+              0.9902881768878179,
+              1.005209848347862
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9987689250006795,
+                0.9924620276635163,
+                1.0078486498511838
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.1424357250360473,
+                1.127582963158574,
+                1.1466964313595267
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.1377708611310684,
+                1.1254911911754553,
+                1.1522253706830397
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 1790.384701,
+            "stock2": 1796.809643,
+            "prior": 1784.5419835,
+            "prior2": 1791.199081,
+            "current": 1589.7388075,
+            "current2": 1600.2218185
+          },
+          "cpu": {
+            "stock": 1790.257254,
+            "stock2": 1796.6699455,
+            "prior": 1784.412958,
+            "prior2": 1790.4285425,
+            "current": 1589.6367665,
+            "current2": 1600.1045215
+          },
+          "checks": {
+            "stock": [
+              0.995475618292889,
+              0.9875283725398573,
+              1.0062997145875183
+            ],
+            "prior": [
+              0.9949723951890175,
+              0.9856260125675992,
+              1.0074280794285204
+            ],
+            "current": [
+              0.9976554208203805,
+              0.9909113702539042,
+              1.0069671102255855
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9983088338728692,
+                0.9926949996750358,
+                1.0074339370251721
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.130434704444219,
+                1.1185381682192252,
+                1.1369199171655118
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.1258683759416042,
+                1.115011703080631,
+                1.1411997808479455
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "legacy": {
+      "key": "legacy",
+      "call": "Legacy · DR9 sweep",
+      "context": "2,014,996 rows · 115 columns",
+      "rounds": 24,
+      "explain": "The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 1385.2695595,
+            "stock2": 1404.455753,
+            "prior": 1397.9691,
+            "prior2": 1399.9325915,
+            "current": 696.082097,
+            "current2": 698.8439735
+          },
+          "cpu": {
+            "stock": 1385.152624,
+            "stock2": 1403.4883155,
+            "prior": 1397.880711,
+            "prior2": 1399.8553905,
+            "current": 696.0409885,
+            "current2": 698.6470225
+          },
+          "checks": {
+            "stock": [
+              0.9939455082607049,
+              0.9786229181837673,
+              1.0074493078112023
+            ],
+            "prior": [
+              1.0011285277855357,
+              0.9898256979848896,
+              1.0118010814430538
+            ],
+            "current": [
+              0.9960213850890001,
+              0.9894358366819741,
+              1.0035714524730477
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9894913003898816,
+                0.9799394786548725,
+                0.9979498781247299
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.992457374555282,
+                1.9705203770305606,
+                2.020441142918706
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                2.01961297099291,
+                1.992566885226167,
+                2.0317771524582935
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 1485.110031,
+            "stock2": 1503.388732,
+            "prior": 1498.1983995,
+            "prior2": 1497.677421,
+            "current": 794.8667085,
+            "current2": 799.0583595
+          },
+          "cpu": {
+            "stock": 1484.9924175,
+            "stock2": 1501.780505,
+            "prior": 1498.0796895,
+            "prior2": 1497.59165,
+            "current": 794.807979,
+            "current2": 799.0122705
+          },
+          "checks": {
+            "stock": [
+              0.9946922954638193,
+              0.9787974022459981,
+              1.0065012479800968
+            ],
+            "prior": [
+              1.0003865398472944,
+              0.9915921697820756,
+              1.011815306325698
+            ],
+            "current": [
+              0.9960154269277576,
+              0.9895645631334575,
+              1.003297037315514
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.988802894186543,
+                0.9806663158465024,
+                0.998698864129306
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.8712051121873239,
+                1.8444796927526097,
+                1.8961929784632456
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.8876542442703588,
+                1.8710277507332729,
+                1.9047966445559388
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "super": {
+      "key": "super",
+      "call": "SDSS · DR16 superset",
+      "context": "1,440,615 rows · 97 columns",
+      "rounds": 18,
+      "explain": "The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 1313.524903,
+            "stock2": 1312.08048,
+            "prior": 1307.724837,
+            "prior2": 1316.1030815,
+            "current": 1073.3092325,
+            "current2": 1067.377345
+          },
+          "cpu": {
+            "stock": 1313.4178455,
+            "stock2": 1311.959091,
+            "prior": 1307.621786,
+            "prior2": 1316.0063995,
+            "current": 1073.24678,
+            "current2": 1067.3222485
+          },
+          "checks": {
+            "stock": [
+              1.0060830058577415,
+              0.9743823104610401,
+              1.0181742561464393
+            ],
+            "prior": [
+              0.9998998018558802,
+              0.9867849797997238,
+              1.007386869955144
+            ],
+            "current": [
+              1.0030555948491344,
+              0.9917824894743611,
+              1.012122318270103
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.0026235586630974,
+                0.9924468766112653,
+                1.0170831650606882
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.2289131696642375,
+                1.209082125884299,
+                1.2451651030286253
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.2225021003874326,
+                1.211967324634119,
+                1.227001760219997
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 1385.5030475,
+            "stock2": 1381.986719,
+            "prior": 1377.5510015,
+            "prior2": 1386.0071535,
+            "current": 1143.787739,
+            "current2": 1140.4810135
+          },
+          "cpu": {
+            "stock": 1385.388511,
+            "stock2": 1381.863606,
+            "prior": 1377.4425955,
+            "prior2": 1385.903336,
+            "current": 1143.717813,
+            "current2": 1140.4127645
+          },
+          "checks": {
+            "stock": [
+              1.0022750640490805,
+              0.9753879239644074,
+              1.018165095826367
+            ],
+            "prior": [
+              0.9991348807847389,
+              0.9896356992305677,
+              1.0092734697225167
+            ],
+            "current": [
+              1.004839060342002,
+              0.9912971445471596,
+              1.0133627799005631
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.0024216763687774,
+                0.9944718708227481,
+                1.018216296576869
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.2163654971766809,
+                1.1961591797273898,
+                1.2284496466849024
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.2061365525963288,
+                1.1969060945616714,
+                1.2125180786807006
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "large": {
+      "key": "large",
+      "call": "SDSS · DR16Q",
+      "context": "750,414 rows · 183 columns",
+      "rounds": 18,
+      "explain": "The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 1337.1489115,
+            "stock2": 1346.2850415,
+            "prior": 1335.3257745,
+            "prior2": 1340.0842885,
+            "current": 935.2382645,
+            "current2": 928.9917455
+          },
+          "cpu": {
+            "stock": 1337.041058,
+            "stock2": 1346.1793805,
+            "prior": 1335.1989145,
+            "prior2": 1339.946287,
+            "current": 935.1428565,
+            "current2": 928.888014
+          },
+          "checks": {
+            "stock": [
+              0.9886922102965934,
+              0.9797873091212197,
+              1.0037189141001317
+            ],
+            "prior": [
+              1.0104139617516918,
+              0.9912739753893376,
+              1.0205679412172266
+            ],
+            "current": [
+              1.0038585755162437,
+              0.9951650947777655,
+              1.0126484217262641
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9990649136056936,
+                0.9745531760598167,
+                1.0264095344206368
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.430406584357741,
+                1.3964250455497693,
+                1.4458264257917914
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.433887185592987,
+                1.4024516094424138,
+                1.460235238882714
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 1374.462804,
+            "stock2": 1383.177977,
+            "prior": 1374.194116,
+            "prior2": 1377.0567675,
+            "current": 972.5877885,
+            "current2": 966.2525345
+          },
+          "cpu": {
+            "stock": 1374.384485,
+            "stock2": 1383.0677735,
+            "prior": 1374.0874235,
+            "prior2": 1376.9443525,
+            "current": 972.4860685,
+            "current2": 966.17747
+          },
+          "checks": {
+            "stock": [
+              0.9899425269909853,
+              0.9793091324937742,
+              1.0029715113696405
+            ],
+            "prior": [
+              1.0114915615468956,
+              0.9921291699557518,
+              1.018724772199454
+            ],
+            "current": [
+              1.0037625321312358,
+              0.9961730085009015,
+              1.0115848055790808
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.0003402854240602,
+                0.9741116343179752,
+                1.0257701932654577
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.4168113140651846,
+                1.383273271317483,
+                1.4309182609234221
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.415325883113328,
+                1.3894137778266136,
+                1.4457817727480653
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "medium": {
+      "key": "medium",
+      "call": "SDSS · DR12 superset",
+      "context": "546,856 rows · 23 columns",
+      "rounds": 30,
+      "explain": "The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 78.6837075,
+            "stock2": 78.9133915,
+            "prior": 60.6545805,
+            "prior2": 61.0648255,
+            "current": 56.9332525,
+            "current2": 56.8909215
+          },
+          "cpu": {
+            "stock": 78.6835885,
+            "stock2": 78.9058075,
+            "prior": 60.659057,
+            "prior2": 60.970077,
+            "current": 56.938349,
+            "current2": 56.891171
+          },
+          "checks": {
+            "stock": [
+              1.0025369876282588,
+              0.991148579825666,
+              1.0140684028949538
+            ],
+            "prior": [
+              0.9966244758174192,
+              0.9878276563992996,
+              0.9995601019118715
+            ],
+            "current": [
+              0.9975261490718794,
+              0.9919224481354394,
+              1.0124415466065573
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.2960637684675227,
+                1.2872077859019586,
+                1.3152028906623916
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.3854504913952352,
+                1.370612369681127,
+                1.4025397594402804
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.0610859806105701,
+                1.0517282073328238,
+                1.0735576515515222
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 102.5625085,
+            "stock2": 103.144171,
+            "prior": 84.9200835,
+            "prior2": 85.4176915,
+            "current": 81.0755565,
+            "current2": 80.8538455
+          },
+          "cpu": {
+            "stock": 102.563071,
+            "stock2": 103.1291865,
+            "prior": 84.9182575,
+            "prior2": 85.422774,
+            "current": 81.024242,
+            "current2": 80.8523655
+          },
+          "checks": {
+            "stock": [
+              1.002694015286297,
+              0.9886712117044304,
+              1.011361046279021
+            ],
+            "prior": [
+              0.9956845573577415,
+              0.9855425753302159,
+              1.0041212870156428
+            ],
+            "current": [
+              1.004488516059723,
+              0.991034943992494,
+              1.0145835722452976
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.2038664754964188,
+                1.1902489929705506,
+                1.236001135213192
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                1.2633721199628103,
+                1.2527981997685318,
+                1.2748641853448026
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                1.0504873653029252,
+                1.0390710738072135,
+                1.0592784626976348
+              ],
+              "decision": "Faster",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "standard": {
+      "key": "standard",
+      "call": "SDSS · DR12 sample",
+      "context": "16,384 rows · 23 columns",
+      "rounds": 48,
+      "explain": "The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path)",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path)\ncount = write_map(original, 'original.fits')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path)\ncount = write_map(default, 'default.fits')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path)\ncount = write_map(accelerated, 'accelerated.fits')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 13.8910915,
+            "stock2": 14.0740125,
+            "prior": 13.880207,
+            "prior2": 13.9560585,
+            "current": 14.324564,
+            "current2": 14.288455
+          },
+          "cpu": {
+            "stock": 13.8905015,
+            "stock2": 14.077931,
+            "prior": 13.883909,
+            "prior2": 13.959916,
+            "current": 14.3285135,
+            "current2": 14.2918955
+          },
+          "checks": {
+            "stock": [
+              0.9874703694590576,
+              0.9818962351170397,
+              0.9927279563973938
+            ],
+            "prior": [
+              0.993834385208971,
+              0.9915564069414188,
+              0.9969870750634835
+            ],
+            "current": [
+              1.0073992571941928,
+              1.0039318281328973,
+              1.0110794751043404
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.0028869946488164,
+                0.9968318298254643,
+                1.0094410417671074
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9655958650718812,
+                0.9621142761181714,
+                0.9756481736866991
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9647699057241721,
+                0.9589000980737847,
+                0.9754375318292914
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 16.331768,
+            "stock2": 16.548732,
+            "prior": 16.3564655,
+            "prior2": 16.4054325,
+            "current": 16.807684,
+            "current2": 16.7984695
+          },
+          "cpu": {
+            "stock": 16.334643,
+            "stock2": 16.5517025,
+            "prior": 16.3595385,
+            "prior2": 16.4084905,
+            "current": 16.810686,
+            "current2": 16.801614
+          },
+          "checks": {
+            "stock": [
+              0.9886796279738177,
+              0.9830423334455748,
+              0.9937474882766159
+            ],
+            "prior": [
+              0.9960150704090356,
+              0.9902230473742445,
+              1.000054279909307
+            ],
+            "current": [
+              1.006020028921382,
+              1.0014689529866083,
+              1.0111279856900433
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                1.0022861516111319,
+                0.9953910394202753,
+                1.0076098942365275
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9701604963872026,
+                0.963717561196555,
+                0.9785511349078216
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9743751549137303,
+                0.9676804009862386,
+                0.9785902501918713
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "exposures": {
+      "key": "exposures",
+      "call": "DESI · exposures",
+      "context": "9,594 rows · 26 columns",
+      "rounds": 48,
+      "explain": "The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path, hdu='EXP_FIBERMAP')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu='EXP_FIBERMAP')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu='EXP_FIBERMAP')"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path, hdu='EXP_FIBERMAP')\ncount = write_map(original, 'original.fits', 'FIBER_RA', 'FIBER_DEC')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu='EXP_FIBERMAP')\ncount = write_map(default, 'default.fits', 'FIBER_RA', 'FIBER_DEC')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu='EXP_FIBERMAP')\ncount = write_map(accelerated, 'accelerated.fits', 'FIBER_RA', 'FIBER_DEC')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 12.125355,
+            "stock2": 12.329171,
+            "prior": 12.304311,
+            "prior2": 12.3220515,
+            "current": 12.4664915,
+            "current2": 12.600824
+          },
+          "cpu": {
+            "stock": 12.1285685,
+            "stock2": 12.332324,
+            "prior": 12.3081435,
+            "prior2": 12.3256215,
+            "current": 12.470161,
+            "current2": 12.604441
+          },
+          "checks": {
+            "stock": [
+              0.9869127352722863,
+              0.9823513424203258,
+              0.9906572413568239
+            ],
+            "prior": [
+              1.0008404740490944,
+              0.9934880051363288,
+              1.0091669373540144
+            ],
+            "current": [
+              0.9910507888847537,
+              0.9842666887301593,
+              0.994191429533756
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9866805064301275,
+                0.9840758275906857,
+                0.9897578559856108
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9736773064966292,
+                0.9689552045228687,
+                0.9833542547123804
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9885846793460212,
+                0.9826820256647101,
+                0.997231679730272
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 14.4979295,
+            "stock2": 14.7110645,
+            "prior": 14.7054865,
+            "prior2": 14.740811,
+            "current": 14.8704225,
+            "current2": 15.0024055
+          },
+          "cpu": {
+            "stock": 14.500775,
+            "stock2": 14.7138325,
+            "prior": 14.708478,
+            "prior2": 14.7437685,
+            "current": 14.8732605,
+            "current2": 15.000548
+          },
+          "checks": {
+            "stock": [
+              0.9868697459211881,
+              0.983451251526335,
+              0.9899436163621813
+            ],
+            "prior": [
+              1.003055814042908,
+              0.9950264727998812,
+              1.0104061003108098
+            ],
+            "current": [
+              0.9929785323876,
+              0.9867529561593297,
+              0.9988341551701599
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9881936275047365,
+                0.9819823295625305,
+                0.9907804313385152
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9764857213967546,
+                0.971758802661097,
+                0.9859344807502476
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.992274361532258,
+                0.9842391091868917,
+                0.9997385394858259
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    },
+    "fibers": {
+      "key": "fibers",
+      "call": "DESI · fiber map",
+      "context": "3,466 rows · 70 columns",
+      "rounds": 48,
+      "explain": "Both scopes delegate this table of fewer than 4,096 rows.",
+      "source": "https://github.com/BowangLan/rastropy/blob/4ecf505c02f5e4b5da9e339d76dd686f79f07dd4/examples/catalog_counts.py#L14-L61",
+      "scopes": {
+        "main": "rastropy.accelerate_fits_tables(masks=True)",
+        "prior": "rastropy.accelerate_fits_tables()",
+        "change": "rastropy.accelerate_fits_tables(masks=True)"
+      },
+      "examples": {
+        "read": {
+          "setup": "from astropy.table import Table\nimport rastropy",
+          "stock": "original = Table.read(path, hdu='FIBERMAP')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu='FIBERMAP')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu='FIBERMAP')"
+        },
+        "map": {
+          "setup": "from astropy.table import Table\nimport rastropy\nfrom examples.catalog_counts import write_map",
+          "stock": "original = Table.read(path, hdu='FIBERMAP')\ncount = write_map(original, 'original.fits', 'TARGET_RA', 'TARGET_DEC')",
+          "prior": "with rastropy.accelerate_fits_tables():\n    default = Table.read(path, hdu='FIBERMAP')\ncount = write_map(default, 'default.fits', 'TARGET_RA', 'TARGET_DEC')",
+          "current": "with rastropy.accelerate_fits_tables(masks=True):\n    accelerated = Table.read(path, hdu='FIBERMAP')\ncount = write_map(accelerated, 'accelerated.fits', 'TARGET_RA', 'TARGET_DEC')"
+        }
+      },
+      "clocks": {
+        "read": {
+          "times": {
+            "stock": 24.8306165,
+            "stock2": 24.976559,
+            "prior": 25.24475,
+            "prior2": 25.0258715,
+            "current": 25.175335,
+            "current2": 25.4649675
+          },
+          "cpu": {
+            "stock": 24.834269,
+            "stock2": 24.975432,
+            "prior": 25.244344,
+            "prior2": 25.029188,
+            "current": 25.1795985,
+            "current2": 25.462722
+          },
+          "checks": {
+            "stock": [
+              0.994629224257958,
+              0.9879573248796147,
+              1.0004992433845201
+            ],
+            "prior": [
+              1.0071107550488183,
+              1.0026385313586883,
+              1.0162290823144846
+            ],
+            "current": [
+              0.9935967554487204,
+              0.9833337845713361,
+              1.003086239292766
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9836083717045421,
+                0.9792139265993398,
+                0.9883588704904396
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.984963147378128,
+                0.9811135309181972,
+                0.9878888276478794
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9993339108732453,
+                0.9951890899948804,
+                1.003649450118762
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        },
+        "map": {
+          "times": {
+            "stock": 27.065815,
+            "stock2": 27.294496,
+            "prior": 27.471103,
+            "prior2": 27.238299,
+            "current": 27.4350855,
+            "current2": 27.6683565
+          },
+          "cpu": {
+            "stock": 27.069069,
+            "stock2": 27.2768225,
+            "prior": 27.4738545,
+            "prior2": 27.241185,
+            "current": 27.4380675,
+            "current2": 27.651837
+          },
+          "checks": {
+            "stock": [
+              0.99569922863271,
+              0.9868022945806771,
+              0.9998382826589269
+            ],
+            "prior": [
+              1.009942409547219,
+              1.0021516111862272,
+              1.0139786916321554
+            ],
+            "current": [
+              0.992538301833209,
+              0.9823757546769503,
+              1.0059091366065156
+            ]
+          },
+          "scores": {
+            "stock-prior": {
+              "paired": [
+                0.9849824834051001,
+                0.9813514856130577,
+                0.9904347425637638
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "stock-current": {
+              "paired": [
+                0.9858074333281175,
+                0.9834866862761427,
+                0.990414579569812
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            },
+            "prior-current": {
+              "paired": [
+                0.9985887332658869,
+                0.9954126958721561,
+                1.0039788524838467
+              ],
+              "decision": "Inconclusive",
+              "stable": true,
+              "hundred": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict"
+const $=selector=>document.querySelector(selector)
+const model=JSON.parse($("#timings").textContent)
+const buttons=Array.from(document.querySelectorAll("[data-view]"))
+const expanded=new Set([model.views[0].keys[0]])
+let active=model.views[0]
+const add=(parent,tag,cls,text)=>{
+  const node=document.createElement(tag)
+  if(cls)node.className=cls
+  if(text!==undefined)node.textContent=text
+  parent.append(node)
+  return node
+}
+const elapsed=ms=>ms>=1000?(ms/1000).toFixed(3)+" s":ms.toFixed(ms<10?3:2)+" ms"
+const interval=([r,lo,hi])=>r.toFixed(3)+"× ["+lo.toFixed(3)+", "+hi.toFixed(3)+"]"
+const safe=([,lo,hi])=>lo>=.95&&hi<=1.05
+function metric(s){
+ if(!s.stable)return "—"
+ const r=s.paired[0]
+ if(!$("#saved").checked)return r.toFixed(2)+"×"
+ const change=100*(1-1/r)
+ return (change<=-.05?"−":"")+Math.abs(change).toFixed(1)+"%"
+}
+function summary(base,other,s){
+ if(!s.stable)return "Speedup withheld. At least one method failed the repeat check."
+ const r=s.paired[0]
+ if(s.decision==="Inconclusive")return "The measured difference is inconclusive."
+ const pct=(100*Math.abs(1-1/r)).toFixed(1)
+ return other+" took "+pct+(r>=1?"% less":"% more")+" time than "+base+"."
+}
+function codePanel(article,row,clock,methods,q,s){
+ const detail=add(article,"details")
+ detail.open=expanded.has(row.key)
+ detail.addEventListener("toggle",()=>{
+  if(detail.isConnected){
+    if(detail.open)expanded.add(row.key)
+    else expanded.delete(row.key)
+  }
+ })
+ add(detail,"summary","","Compare code and check the timing")
+ const ex=row.examples[clock]
+ if(ex.setup)add(detail,"pre","setup",ex.setup)
+ const cols=add(detail,"div","sample")
+ for(const key of methods){
+   const col=add(cols,"div")
+   add(col,"h3",key,model.names[key])
+   add(col,"pre","",ex[key])
+ }
+ add(detail,"p","",row.explain)
+ const f=add(detail,"p")
+ const source=add(f,"a","","Measured code")
+ source.href=row.source
+ const [a,b]=methods.map(k=>model.names[k])
+ add(f,"span",""," · "+row.rounds+" paired rounds · "+a+" / "+b+" · "+(s.stable?interval(s.paired):"withheld"))
+ const checks=add(detail,"div","checks")
+ for(const k of methods){
+   const c=q.checks[k]
+   add(checks,"span","",model.names[k]+" / repeat · "+interval(c)+" · "+(safe(c)?"Pass":"Failed"))
+ }
+}
+function draw(){
+ for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.view===active.id))
+ const pair=$("#pair")?.value||model.pairs[0].id
+ const methods=model.pairs.find(p=>p.id===pair).methods
+ const order=$("#order").value
+ const clock=active.clock
+ const rows=active.keys.map(key=>{
+   const row=model.rows[key]
+   const q=row.clocks[clock]
+   return {row,q,s:q.scores[methods.join("-")]}
+ })
+ const speed=s=>s.stable?s.paired[0]:-1
+ if(order==="speed")rows.sort((a,b)=>speed(b.s)-speed(a.s))
+ if(order==="cost")rows.sort((a,b)=>b.q.times[methods[0]]-a.q.times[methods[0]])
+ const count=decision=>rows.filter(({s})=>s.decision===decision).length
+ const messages=[count("Faster")+" of "+rows.length+" faster"]
+ for(const [decision,name] of [["Slower","slower"],["Inconclusive","inconclusive"],["Unstable","withheld"]]){
+   if(count(decision))messages.push(count(decision)+" "+name)
+ }
+ $("#counts").textContent=messages.join(" · ")
+ $("#intro").textContent=active.intro+($("#saved").checked?" Negative savings mean more time.":"")
+ const list=$("section")
+ list.replaceChildren()
+ const labels=methods.map(k=>model.names[k])
+ for(const {row,q,s} of rows){
+   const card=add(list,"article")
+   card.setAttribute("data-key",row.key)
+   const top=add(card,"div","line")
+   const desc=add(top,"div","subject")
+   add(desc,"h2","",row.call)
+   add(desc,"p","context",row.context)
+   const chart=add(top,"div","chart")
+   const arms=methods.flatMap(k=>$("#repeats").checked?[k,k+"2"]:[k])
+   const max=Math.max(...arms.map(k=>q.times[k]))
+   for(const arm of arms){
+     const replicate=arm.endsWith("2")
+     const k=replicate?arm.slice(0,-1):arm
+     const bar=add(chart,"div","bar "+k+(replicate?" repeat":""))
+     add(bar,"span","",replicate?"↳ Repeat":model.names[k])
+     if(replicate)bar.setAttribute("aria-label","Repeat of "+model.names[k])
+     const track=add(bar,"div","track")
+     track.setAttribute("aria-hidden","true")
+     const width=100*q.times[arm]/max
+     const rect=add(track,"div",width<1?"fill dot":"fill")
+     rect.style.width=width+"%"
+     add(bar,"span","",elapsed(q.times[arm]))
+   }
+   const result=add(top,"div","result")
+   add(result,"strong",!s.stable?"quiet":"",metric(s))
+   add(result,"span","",{Unstable:"Noisy repeat",Inconclusive:"Uncertain"}[s.decision]||s.decision)
+   const note=add(card,"p","note")
+   if(row.scopes[pair])add(note,"code","",row.scopes[pair])
+   add(note,"span","",(row.scopes[pair]?" · ":"")+summary(...labels,s))
+   codePanel(card,row,clock,methods,q,s)
+ }
+}
+for(const b of buttons)b.addEventListener("click",()=>{
+ active=model.views.find(v=>v.id===b.dataset.view)
+ if(!active.keys.some(k=>expanded.has(k)))expanded.add(active.keys[0])
+ draw()
+})
+for(const key of ["saved","repeats","order","pair"])$("#"+key)?.addEventListener("change",draw)
+draw()
+</script>
+</body>
+</html>

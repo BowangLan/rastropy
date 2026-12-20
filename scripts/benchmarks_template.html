@@ -172,9 +172,9 @@ function wrapCall(node, text) {
 for (const scope of main.querySelectorAll(".label .scope")) wrapCall(scope, scope.textContent);
 // Keep one copyable Python example. The labels use the colors of the bars.
 for (const code of main.querySelectorAll("pre code")) {
-  const [original, ...rest] = code.textContent.split("\n");
-  if (!original.startsWith("original = ") || !rest[0]?.startsWith("with rastropy.")) continue;
-  const parts = [original, rest.join("\n")].map((text, index) => {
+  const at = code.textContent.indexOf("\nwith rastropy.");
+  if (at < 0 || !code.textContent.startsWith("original = ")) continue;
+  const parts = [code.textContent.slice(0, at), code.textContent.slice(at + 1)].map((text, index) => {
     const block = document.createElement("span");
     block.dataset.label = index ? "Same call with Rastropy" : "Original call";
     wrapCall(block, text);

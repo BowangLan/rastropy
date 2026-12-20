@@ -8,15 +8,21 @@ import numpy as np
 import pytest
 from astropy import units as u
 from astropy.io import fits
+from astropy.table import MaskedColumn, Table
 
 import rastropy as rt
 from docs.benchmarks.development275.schedule import ROOT
+from docs.benchmarks.development377.tasks import CATALOGS
+from docs.benchmarks.development377.tasks import HERE as TABLES
 from docs.benchmarks.development378.tasks import HERE, PRIMARY, TASKS
-from rastropy import _fits_getval
+from rastropy import _fits_getval, _fits_masks
 
 
-def first_example(folder):
-    return (folder / "README.md").read_text().split("```python\n", 1)[1].split("```", 1)[0]
+def first_example(folder, after=""):
+    markdown = (folder / "README.md").read_text()
+    if after:
+        markdown = markdown.split(after, 1)[1]
+    return markdown.split("```python\n", 1)[1].split("```", 1)[0]
 
 
 @pytest.mark.parametrize("extend", [True, False])
@@ -144,3 +150,55 @@ def test_common_bar_lengths_and_labels(size):
         ("overview", "images", "sky", "units"), timings(HERE)["views"], strict=True
     ):
         check_bars(HERE, name + size, "call", view["keys"])
+
+
+@pytest.mark.parametrize("n", [4095, 4096, 4097])
+def test_mask_examples_on_both_sides_of_row_limit(tmp_path, n):
+    path = tmp_path / "sweep.fits"
+    flux = np.arange(n, dtype="f4")
+    flux[[0, 255, -1]] = np.nan
+    Table({"flux": flux, "index": np.arange(n)}).write(path)
+    raw = path.read_bytes()
+    original = Table.read(path)
+    for code in (
+        first_example(ROOT, "### How fast is reading a catalog with missing values?"),
+        first_example(TABLES),
+    ):
+        ns = {"path": path}
+        with rt.capture_dispatch() as calls:
+            exec(code, ns)
+        table = ns["fast"]
+        assert "original" not in ns
+        assert type(table) is type(original) is Table
+        assert type(table["flux"]) is type(original["flux"]) is MaskedColumn
+        np.testing.assert_array_equal(table["flux"].mask, np.isnan(flux))
+        np.testing.assert_array_equal(table["flux"].data.data, original["flux"].data.data)
+        np.testing.assert_array_equal(table["index"], original["index"])
+        assert path.read_bytes() == raw
+        if n < 4096 or not _fits_masks.supported():
+            assert not calls
+        else:
+            assert calls == {("fits.table_read", "rust", "numeric masks"): 1}
+
+
+def test_both_catalog_clocks_and_all_three_pairs():
+    page = timings(TABLES)
+    assert list(page["rows"]) == sorted(CATALOGS, key=lambda k: -CATALOGS[k].rows)
+    assert [view["clock"] for view in page["views"]] == ["read", "map"]
+    for view in page["views"]:
+        assert view["keys"] == list(page["rows"])
+    counts = check_intervals(TABLES, page, 3772026)
+    assert sum(counts.values()) == 48
+    for clock in ("read", "map"):
+        assert counts[clock, "main", "Faster"] == 5
+        assert counts[clock, "main", "Inconclusive"] == 3
+        assert counts[clock, "prior", "Faster"] == 1
+        assert counts[clock, "change", "Faster"] == 5
+
+
+@pytest.mark.parametrize("size", ["", "-mobile"])
+def test_catalog_bar_lengths_and_labels(size):
+    keys = timings(TABLES)["rows"]
+    for clock in ("read", "map"):
+        check_bars(TABLES, clock + size, clock, keys)
+    check_bars(TABLES, "change" + size, "read", keys, methods=("prior", "current"))

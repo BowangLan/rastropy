@@ -552,6 +552,37 @@ record. Use `rastropy.capture_dispatch()` to check for
 See [timings](benchmarks/development349/README.md) and
 [limits and equivalence arguments](benchmarks/development349/PROOF.md).
 
+### Numeric masks on FITS reads
+
+For tables that contain NaNs, keep the original class and opt into
+the numeric scan. The code below reads a local SDSS catalog.
+
+```python
+from astropy.table import Table
+import rastropy as rt
+
+with rt.accelerate_fits_tables(masks=True):
+    catalog = Table.read("DR16Q_v4.fits")
+```
+
+On 750,414 DR16Q rows, Astropy took 1.337 s. This option took
+935 ms, including the creation of 19 masked columns. The same option
+accepts selected binary tables such as
+`Table.read(path, hdu="EXP_FIBERMAP")`. Use the default missing-value
+policy. `memmap=True` changes that policy and skips this optimization.
+
+Rust prepares the NaN tests for eligible float and complex fields
+in packed rows. Astropy handles strings, integer nulls, fill values,
+units, column construction and file access. The writer is unchanged.
+Supported tables have 4,096 or more rows, at most 256 columns and
+at most 3 GiB of records. Smaller, scaled or variable-length tables
+use Astropy. The scope also accepts `QTable.read`. Use
+`rt.capture_dispatch()` to look for `fits.table_read` with reason
+`numeric masks`. The [eight-catalog comparison](benchmarks/development377/README.md)
+covers the original reader and both Rastropy settings. See
+[assumptions and parity limits](benchmarks/development377/PROOF.md)
+and [the script example](scripts.md#make-a-sky-map-from-a-fits-table).
+
 ## Reading fixed-width catalogs
 
 ```python

@@ -1,0 +1,19 @@
+{
+  "job": 156262083058,
+  "records": {
+    "exposures": "e644c9abe9dc3a493e7c87df7aa07988156118e24747314aab6842bb0d9fc5af",
+    "fermi": "ebb31ea58e46433976a40bebfee055b3ac28c61100aa2456810bd6f5a63e9ce5",
+    "fibers": "8066dcd0027c7a1cac2eaf9b2c91d72962ef0ccecd78815607abdd6bf1c38e4d",
+    "large": "533e93613a72567016b3034f97c925c4864e48eab5d3630e7a17f9b18754ea07",
+    "legacy": "267657d3465b9d3cf19c3a29d3b6b7c620d69fd72a5e539b1c87cf1185f9667d",
+    "medium": "3e0c5bdf42a0ad9c6cd890207bcc6b8543052563a7b219f8a73b5207c73cfd45",
+    "standard": "938d972ae5635aaf6b84258a8d95809fa1d49d9f40c51e3d10501271eee551cc",
+    "super": "a91030e64d6c3cd89ce1f3dd5b072d651259a0645650fce34b8c659416e7f7d7"
+  },
+  "revision": "4ecf505c02f5e4b5da9e339d76dd686f79f07dd4",
+  "run": 50640061415,
+  "wheel": {
+    "native": "3e253458a202698a56a9796f57dcbbae27a1ca084f99f6e9dec2adf7e7725a86",
+    "wheel": "18a15b4d4559cc52e84f5cc27c93172a6dd62c9aca055b7e86c6cbaccb5cf392"
+  }
+}

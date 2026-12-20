@@ -159,6 +159,7 @@ block. The links explain which inputs can use Rust.
 | `Table(records)`, `QTable(records)` | [`accelerate_table_records()`](docs/table.md#copying-columns-from-structured-arrays) | [Copy many fields at once](rust/src/hstack.rs#L128) from a structured NumPy array or FITS record |
 | `hdus.close()` | [`accelerate_fits_close()`](docs/fits-columns.md#keeping-columns-after-a-fits-file-closes) | [Copy retained binary fields](rust/src/hstack.rs) when Astropy releases a mapped record |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
+| `Table.read(path, hdu=…)` or `Table.read(path)` | [`accelerate_fits_tables(masks=True)`](docs/benchmarks/development377/README.md) | [Build numeric masks](rust/src/fits_masks.rs) even when a field contains NaNs |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
 | `table.loc[names]`, `table.loc[ids]` | [`accelerate_index_lookup()` and `accelerate_indexed_slicing()`](docs/benchmarks/development348/README.md) | Reuse the [Rust search result](rust/src/index_lookup.rs) for slicing |
@@ -228,10 +229,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 498 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 514 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 398 examples,
+Expand a row for its timing interval and source report. In 414 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -732,6 +733,35 @@ with rastropy.accelerate_fits_tables():
 [Full code with selection](docs/benchmarks/development349/README.md) ·
 [Read and write timings](docs/benchmarks/development349/REPORT.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development349/compare.html)
+
+### How fast is reading a catalog with missing values?
+
+`Table.read(path)` took **1.385 s with Astropy** and **696 ms with
+Rastropy** on a Legacy Surveys file with 2,014,996 rows. Both versions
+returned the same seven masked columns. The new option uses Rust to
+find missing numbers and leaves text and integer masks to Astropy.
+
+```python
+from astropy.table import Table
+import rastropy as rt
+
+original = Table.read(path)
+# Use the table, then free it before the next large read.
+del original
+
+with rt.accelerate_fits_tables(masks=True):
+    fast = Table.read(path)
+```
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development377/read-mobile.svg">
+  <img src="docs/benchmarks/development377/read.svg" alt="FITS reads with masks=True. Fermi 1.14×, Legacy 1.99×, DR16 superset 1.23×, DR16Q 1.43× and DR12 superset 1.39×. The three smallest tables took slightly longer, all within 5%.">
+</picture>
+
+Including binning and writing a FITS sky map, the Legacy job took
+**1.485 s vs. 795 ms**. The files matched byte for byte. See
+[the whole jobs](docs/benchmarks/development377/README.md#reading-binning-and-writing-a-sky-map)
+or [compare both Rastropy settings](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development377/compare.html).
 
 ### How fast is writing a FITS table?
 

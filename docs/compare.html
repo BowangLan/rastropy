@@ -1925,6 +1925,238 @@ with rastropy.accelerate_fits_close():
 </details>
 <details>
 <summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>Fermi · LAT events · 3,776,789 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.08084%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,659.303 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,461.528 ms</span>
+</span>
+<span class="gain"><strong data-saved="12.5%">1.14×</strong><small><span data-saved="11.3% to 12.8%">1.13–1.15×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;events.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=1)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=1)</code></pre>
+<small>Paired speedup 1.142× · 95% interval [1.128, 1.147] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>Legacy · DR9 sweep · 2,014,996 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:50.24886%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,385.270 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>696.082 ms</span>
+</span>
+<span class="gain"><strong data-saved="49.8%">1.99×</strong><small><span data-saved="49.3% to 50.5%">1.97–2.02×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;sweep-180p045-190p050.fits&#x27;</pre><pre><code>original = Table.read(path)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.992× · 95% interval [1.971, 2.020] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR16 superset · 1,440,615 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:81.71213%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,313.525 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,073.309 ms</span>
+</span>
+<span class="gain"><strong data-saved="18.6%">1.23×</strong><small><span data-saved="17.3% to 19.7%">1.21–1.25×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;DR16Q_Superset_v3.fits&#x27;</pre><pre><code>original = Table.read(path)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.229× · 95% interval [1.209, 1.245] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR16Q · 750,414 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:69.94272%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,337.149 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>935.238 ms</span>
+</span>
+<span class="gain"><strong data-saved="30.1%">1.43×</strong><small><span data-saved="28.4% to 30.8%">1.40–1.45×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;DR16Q_v4.fits&#x27;</pre><pre><code>original = Table.read(path)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.430× · 95% interval [1.396, 1.446] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR12 superset · 546,856 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:72.35710%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>78.684 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>56.933 ms</span>
+</span>
+<span class="gain"><strong data-saved="27.8%">1.39×</strong><small><span data-saved="27.0% to 28.7%">1.37–1.40×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;Superset_DR12Q.fits&#x27;</pre><pre><code>original = Table.read(path)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 1.385× · 95% interval [1.371, 1.403] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR12 sample · 16,384 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:96.97392%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>13.891 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>14.325 ms</span>
+</span>
+<span class="gain"><strong data-saved="-3.6%">0.97×</strong><small><span data-saved="-3.9% to -2.5%">0.96–0.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;prefix.fits&#x27;</pre><pre><code>original = Table.read(path)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)</code></pre>
+<small>Paired speedup 0.966× · 95% interval [0.962, 0.976] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>DESI · exposures · 9,594 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:97.26357%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>12.125 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>12.466 ms</span>
+</span>
+<span class="gain"><strong data-saved="-2.7%">0.97×</strong><small><span data-saved="-3.2% to -1.7%">0.97–0.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;redrock-sv3-dark-26065.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=&#x27;EXP_FIBERMAP&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=&#x27;EXP_FIBERMAP&#x27;)</code></pre>
+<small>Paired speedup 0.974× · 95% interval [0.969, 0.983] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>Table.read · FITS masks</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>DESI · fiber map · 3,466 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:98.63073%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>24.831 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>25.175 ms</span>
+</span>
+<span class="gain"><strong data-saved="-1.5%">0.98×</strong><small><span data-saved="-1.9% to -1.2%">0.98–0.99×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both scopes delegate this table of fewer than 4,096 rows. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;redrock-sv3-dark-26065.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=&#x27;FIBERMAP&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=&#x27;FIBERMAP&#x27;)</code></pre>
+<small>Paired speedup 0.985× · 95% interval [0.981, 0.988] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>fits.getval(path, &#x27;DETECTOR&#x27;)</b><small class="scope">accelerate_fits_getval()</small><small>JWST NIRSpec · 15 files · 15 lookups</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -5092,6 +5324,262 @@ with rastropy.accelerate_fits_close():
     accelerated = keep(path)</code></pre>
 <small>Paired speedup 2.176× · 95% interval [2.149, 2.203] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development367/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>Fermi · LAT events · 3,776,789 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:88.79314%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,790.385 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,589.739 ms</span>
+</span>
+<span class="gain"><strong data-saved="11.5%">1.13×</strong><small><span data-saved="10.6% to 12.0%">1.12–1.14×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;events.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=1)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=1)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 1.130× · 95% interval [1.119, 1.137] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>Legacy · DR9 sweep · 2,014,996 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:53.52241%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,485.110 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>794.867 ms</span>
+</span>
+<span class="gain"><strong data-saved="46.6%">1.87×</strong><small><span data-saved="45.8% to 47.3%">1.84–1.90×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;sweep-180p045-190p050.fits&#x27;</pre><pre><code>original = Table.read(path)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 1.871× · 95% interval [1.844, 1.896] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR16 superset · 1,440,615 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:82.55397%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,385.503 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>1,143.788 ms</span>
+</span>
+<span class="gain"><strong data-saved="17.8%">1.22×</strong><small><span data-saved="16.4% to 18.6%">1.20–1.23×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;DR16Q_Superset_v3.fits&#x27;</pre><pre><code>original = Table.read(path)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 1.216× · 95% interval [1.196, 1.228] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR16Q · 750,414 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:70.76130%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,374.463 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>972.588 ms</span>
+</span>
+<span class="gain"><strong data-saved="29.4%">1.42×</strong><small><span data-saved="27.7% to 30.1%">1.38–1.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. Rust detects NaNs in numeric fields with masks=True. Astropy still creates the missing-value columns and checks text. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;DR16Q_v4.fits&#x27;</pre><pre><code>original = Table.read(path)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 1.417× · 95% interval [1.383, 1.431] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR12 superset · 546,856 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:79.04990%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>102.563 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>81.076 ms</span>
+</span>
+<span class="gain"><strong data-saved="20.8%">1.26×</strong><small><span data-saved="20.2% to 21.6%">1.25–1.27×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;Superset_DR12Q.fits&#x27;</pre><pre><code>original = Table.read(path)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 1.263× · 95% interval [1.253, 1.275] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>SDSS · DR12 sample · 16,384 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:97.16846%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>16.332 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>16.808 ms</span>
+</span>
+<span class="gain"><strong data-saved="-3.1%">0.97×</strong><small><span data-saved="-3.8% to -2.2%">0.96–0.98×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope checks for a complete table. The masks option supplies numeric masks even when all values are present. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;prefix.fits&#x27;</pre><pre><code>original = Table.read(path)
+count = write_map(original, &#x27;original.fits&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;)</code></pre>
+<small>Paired speedup 0.970× · 95% interval [0.964, 0.979] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>DESI · exposures · 9,594 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:97.49507%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>14.498 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>14.870 ms</span>
+</span>
+<span class="gain"><strong data-saved="-2.4%">0.98×</strong><small><span data-saved="-2.9% to -1.4%">0.97–0.99×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>The default scope delegates. With masks=True, Rust supplies the numeric masks. Astropy still processes other field types. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;redrock-sv3-dark-26065.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=&#x27;EXP_FIBERMAP&#x27;)
+count = write_map(original, &#x27;original.fits&#x27;, &#x27;FIBER_RA&#x27;, &#x27;FIBER_DEC&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=&#x27;EXP_FIBERMAP&#x27;)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;, &#x27;FIBER_RA&#x27;, &#x27;FIBER_DEC&#x27;)</code></pre>
+<small>Paired speedup 0.976× · 95% interval [0.972, 0.986] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS table → sky map</b><small class="scope">accelerate_fits_tables(masks=True)</small><small>DESI · fiber map · 3,466 rows</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:98.65402%"></span></span>
+<span class="line fast"><span style="width:100.00000%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>27.066 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>27.435 ms</span>
+</span>
+<span class="gain"><strong data-saved="-1.4%">0.99×</strong><small><span data-saved="-1.7% to -1.0%">0.98–0.99×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both scopes delegate this table of fewer than 4,096 rows. Use fresh output paths. Set CATALOG_INPUTS to the directory of FITS files. Free the first table before the second read.</p><pre>from astropy.table import Table
+import rastropy
+from examples.catalog_counts import write_map
+from pathlib import Path
+import os
+
+path = Path(os.environ[&#x27;CATALOG_INPUTS&#x27;]) / &#x27;redrock-sv3-dark-26065.fits&#x27;</pre><pre><code>original = Table.read(path, hdu=&#x27;FIBERMAP&#x27;)
+count = write_map(original, &#x27;original.fits&#x27;, &#x27;TARGET_RA&#x27;, &#x27;TARGET_DEC&#x27;)
+# Use the result, then free the table.
+del original
+
+with rastropy.accelerate_fits_tables(masks=True):
+    accelerated = Table.read(path, hdu=&#x27;FIBERMAP&#x27;)
+count = write_map(accelerated, &#x27;accelerated.fits&#x27;, &#x27;TARGET_RA&#x27;, &#x27;TARGET_DEC&#x27;)</code></pre>
+<small>Paired speedup 0.986× · 95% interval [0.983, 0.990] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development377/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>
@@ -10916,9 +11404,9 @@ function wrapCall(node, text) {
 for (const scope of main.querySelectorAll(".label .scope")) wrapCall(scope, scope.textContent);
 // Keep one copyable Python example. The labels use the colors of the bars.
 for (const code of main.querySelectorAll("pre code")) {
-  const [original, ...rest] = code.textContent.split("\n");
-  if (!original.startsWith("original = ") || !rest[0]?.startsWith("with rastropy.")) continue;
-  const parts = [original, rest.join("\n")].map((text, index) => {
+  const at = code.textContent.indexOf("\nwith rastropy.");
+  if (at < 0 || !code.textContent.startsWith("original = ")) continue;
+  const parts = [code.textContent.slice(0, at), code.textContent.slice(at + 1)].map((text, index) => {
     const block = document.createElement("span");
     block.dataset.label = index ? "Same call with Rastropy" : "Original call";
     wrapCall(block, text);

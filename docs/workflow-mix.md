@@ -19,6 +19,15 @@ remain unknown. For the selected inputs, ten cases improved and one
 slowed down. None cleared 100×. See the [selection rules](benchmarks/development378/METHOD.md)
 and the [complete timings](benchmarks/development378/REPORT.md).
 
+Of 162 `Table.read` calls in 62 public notebooks, 71 passed just
+one positional argument. Another 27 passed one argument and `hdu`.
+The [eight FITS table cases](benchmarks/development377/METHOD.md)
+use both forms. With `masks=True` the five larger reads and their
+[count maps](benchmarks/development377/README.md) improved. All
+three smaller reads and maps took slightly longer, within 5%.
+These are paired views of the same invocations. Catalogs overlap
+and no case counts as an additional project.
+
 The [SDSS sky maps](benchmarks/development357/README.md) use a method
 observed at [29 sites in six packages](benchmarks/development229/SURVEY.md).
 The example is a new application of that method on public data. It adds

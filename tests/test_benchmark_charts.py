@@ -45,14 +45,14 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 498
-    assert page.count('<strong data-saved="') == 498 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 514
+    assert page.count('<strong data-saved="') == 514 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 13
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("common", 12),
-        ("methods", 170),
-        ("files", 77),
+        ("methods", 178),
+        ("files", 85),
         ("projects", 10),
         ("fits", 45),
         ("catalogs", 81),
@@ -68,7 +68,7 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     all_examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(all_examples) == 398
+    assert len(all_examples) == 414
     common = [unescape(e) for e in all_examples if "(*next(inputs))" in e]
     assert len(common) == page.count(f"{REPORTS}/development378/REPORT.md") == 12
     from docs.benchmarks.development378.snippets import scopes
@@ -79,7 +79,21 @@ def test_portable_comparisons():
         call = case.function + "(*next(inputs))"
         context = ", ".join("rastropy." + s for s in scopes(key))
         assert snippet == f"original = {call}\nwith {context}:\n    accelerated = {call}"
-    examples = [e for e in all_examples if "(*next(inputs))" not in e]
+    from docs.benchmarks.development377.charts import ORDER
+    from docs.benchmarks.development377.snippets import example as mask_example
+    from docs.benchmarks.development377.snippets import setup
+
+    mask_scope = "accelerate_fits_tables(masks=True)"
+    masked = [unescape(e) for e in all_examples if mask_scope in e]
+    assert len(masked) == page.count(f"{REPORTS}/development377/REPORT.md") == 16
+    for j, clock in enumerate(("read", "map")):
+        for key, snippet in zip(ORDER, masked[j * 8 : j * 8 + 8], strict=True):
+            compile(snippet, "<masked read>", "exec")
+            assert f"{setup(clock)}\n\n{snippet}" == mask_example(key, clock)
+            assert snippet.count("Table.read(") == 2
+            assert snippet.count("\ncount = write_map(") == 2 * (clock == "map")
+            assert "del original\n\nwith rastropy." in snippet
+    examples = [e for e in all_examples if "(*next(inputs))" not in e and mask_scope not in e]
     assert len(examples) == 386
     assert page.count(f"{REPORTS}/development376/REPORT.md") == 16
     unsigned = [unescape(e) for e in examples if "accelerate_fits_getdata(unsigned=True)" in e]
@@ -308,7 +322,7 @@ def test_portable_comparisons():
     assert reports.count(f"{REPORTS}/development358/REPORT.md") == 4
     assert page.count("SDSS · Python launch to exit") == 4
     assert page.count('<pre class="fast">python -m rastropy --scope ') == 4
-    assert len(reports) == 498
+    assert len(reports) == page.count("<details>")
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

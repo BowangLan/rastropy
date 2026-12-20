@@ -51,6 +51,9 @@ from docs.benchmarks.development375 import analysis as zscale_stats
 from docs.benchmarks.development375 import snippets as zscale_code
 from docs.benchmarks.development376 import analysis as unsigned_stats
 from docs.benchmarks.development376 import snippets as unsigned_code
+from docs.benchmarks.development377 import analysis as mask_stats
+from docs.benchmarks.development377 import snippets as mask_code
+from docs.benchmarks.development377.charts import ORDER as MASK_ORDER
 from docs.benchmarks.development378 import analysis as common_stats
 from docs.benchmarks.development378.charts import INFO as COMMON_INFO
 from docs.benchmarks.development378.snippets import scopes as common_scopes
@@ -361,6 +364,42 @@ def common_rows():
         if key == "collect":
             unit = "Additional case · " + unit
         yield item(row["usage"]["expr"], unit, m, extra, 378, method=True)
+
+
+def mask_rows(groups, clock):
+    """Keep the map write outside the read scope and release the first large table."""
+    for key in MASK_ORDER:
+        row = groups[key]
+        q = row["clocks"][clock]
+        score = q["scores"]["stock-current"]
+        ratio, lo, hi = score["paired"]
+        read = clock == "read"
+        title = "Table.read · FITS masks" if read else "FITS table → sky map"
+        detail = f"{row['title']} · {row['rows']:,} rows"
+        m = dict(
+            stock=q["times"]["stock"],
+            scoped=q["times"]["current"],
+            stable=score["stable"],
+            ratio=ratio if score["stable"] else None,
+            low=lo,
+            high=hi,
+            scope="accelerate_fits_tables",
+            arguments="masks=True",
+            unstable_reason="Speedup withheld because a repeat check failed",
+        )
+        instruction = "Use fresh output paths. " if not read else ""
+        setup = mask_code.setup(clock)
+        setup += "\nfrom pathlib import Path\nimport os\n\n"
+        filename = mask_stats.CATALOGS[key].filename
+        setup += f"path = Path(os.environ['CATALOG_INPUTS']) / {filename!r}"
+        code = mask_code.example(key, clock).removeprefix(mask_code.setup(clock) + "\n\n")
+        extra = (
+            f"<p>{escape(mask_code.detail(key))} {instruction}"
+            "Set CATALOG_INPUTS to the directory of FITS files. "
+            "Free the first table before the second read.</p>"
+            f"<pre>{escape(setup)}</pre><pre><code>{escape(code)}</code></pre>"
+        )
+        yield item(title, detail, m, extra, 377)
 
 
 def unsigned_rows(groups, method):
@@ -1975,6 +2014,7 @@ def render():
     open_groups = open_stats.data()
     zscale_groups = zscale_stats.data()
     unsigned_groups = unsigned_stats.data()
+    mask_groups = mask_stats.data()
     panels = [
         panel(
             "common",
@@ -1995,6 +2035,7 @@ def render():
                 *motion_rows(motion_groups, True),
                 *distance_rows(cosmology_groups, True),
                 *record_rows(record_groups, True),
+                *mask_rows(mask_groups, "read"),
                 *keyword_rows(keyword_groups, True),
                 *metadata_rows(metadata_groups, True),
                 *summary_rows(summary_groups, True),
@@ -2024,6 +2065,7 @@ def render():
                 *motion_rows(motion_groups, False),
                 *distance_rows(cosmology_groups, False),
                 *record_rows(record_groups, False),
+                *mask_rows(mask_groups, "map"),
                 *keyword_rows(keyword_groups, False),
                 *metadata_rows(metadata_groups, False),
                 *summary_rows(summary_groups, False),
