@@ -19,7 +19,8 @@ frequency or runtime.
 The [unsigned FITS comparison](benchmarks/development376/README.md)
 revisits two cases that earlier `fits.getdata` shortcuts delegated.
 It adds a 24-frame detector sample, checks flag counts and both saved
-products, and reports repeat checks for each method on two machines.
+products, and reports repeat checks on a shared development machine
+and [two separate hosted runs](benchmarks/development376/CONFIRMATION.md).
 These are 16 tasks based on one public function. They count as no
 additional projects.
 

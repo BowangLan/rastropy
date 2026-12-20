@@ -7,8 +7,8 @@ and **3.64 ms with Rastropy**. Counting the bad pixels as well took
 including pixels with other flags set.
 
 [Download the interactive charts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development376/compare.html)
-and open the saved HTML locally. Switch between tasks, compare all
-four methods, show the repeat workers or see the time saved. Open
+and open the saved HTML locally. Switch between tasks and runs, compare
+all four methods, show the repeat workers or see the time saved. Open
 each example to see the code for both sides.
 
 <picture>
@@ -18,8 +18,9 @@ each example to see the code for both sides.
 
 Compare bar lengths **within a row**. Shorter means less elapsed time.
 Each row uses its own scale. A dash means the repeat check failed.
-The static charts show the [hosted run](REPORT.md). See the
-[second machine](SECOND.md) for an independent run on a shared system.
+These time charts show the [original hosted run](REPORT.md).
+[Check the same tasks on a fresh runner](CONFIRMATION.md) or inspect
+the [shared development machine](SECOND.md) separately.
 
 ## What changes in Python?
 
@@ -123,17 +124,30 @@ directly. Enabling the option then reduces **31.30 ms to 8.81 ms**.
 
 ## How reliable are these comparisons?
 
-On the hosted CPU **15 of 16** tasks improved over Astropy, one
-failed the repeat check and none reached 100×. These are related
-operations on 44 files. They contribute no additional projects to
-the [ten-project comparison](../../workflow-timings.md).
+**15 of 16 tasks** ran faster than Astropy on both hosted runners.
+The first runner used AMD EPYC, the [repeat](REPEAT.md) used Intel
+Xeon. On JWST quality arrays, the speedup was 6.17× and 6.34×.
+For six Palomar biases it was 1.40× and 1.73×. The same code and
+input can give different savings across machines.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="confirmation-mobile.svg">
+  <img src="confirmation.svg" alt="Time saved on two hosted runs. Fifteen gains repeated including 11.21× and 11.78× for five JWST planes. The M13 export was unavailable on the first run.">
+</picture>
+
+Here **longer bars mean more time saved**. The upper bar shows the
+original run and the lower bar the repeat. The M13 export ran 1.19×
+as fast on Intel. We left its original speedup blank after a failed
+timing check, so it remains unavailable in the [joint comparison](CONFIRMATION.md).
+None cleared 100×. These are related operations on 44 files. They
+contribute no additional projects to the [ten-project comparison](../../workflow-timings.md).
 
 On the [shared development machine](SECOND.md) **one of 16** comparisons
 passed both repeat checks. With mapping off, reading five M13 images
 took 21.85 ms with Astropy and 12.19 ms with Rastropy (1.79×).
 We show the times for the other 15 and withhold the ratios. The files
-and outputs matched on both machines. We registered a [separate hosted
-repeat](REPLICATION.md) to check how sensitive the results are to the host.
+and outputs matched across all three runs. The [repeat plan](REPLICATION.md)
+specified the two hosted measurements for the joint comparison.
 
 Each task uses 48 balanced rounds with two separate processes per
 method. Ratios are medians of paired elapsed times. They can differ
@@ -142,6 +156,7 @@ against [the byte-level reference](reference.json) outside the
 timer. A timing check and an output check answer different questions.
 
 [Hosted times, intervals and memory](REPORT.md) ·
+[Hosted repeat](REPEAT.md) · [Which gains repeated?](CONFIRMATION.md) ·
 [Second machine](SECOND.md) · [Measurements and sources](METHOD.md) ·
 [Proof and remaining gaps](PROOF.md) ·
 [Run the detector examples](../../../examples/unsigned_fits.py)
@@ -156,6 +171,8 @@ export PYTHONPATH="$PWD/src:$PWD"
 uv run --locked --no-sync python -B "$study/verify.py" --git
 uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
 uv run --locked --no-sync python -B "$study/analysis.py" --second | cmp - "$study/SECOND.md"
+uv run --locked --no-sync python -B "$study/analysis.py" --repeat | cmp - "$study/REPEAT.md"
+uv run --locked --no-sync python -B "$study/confirmation.py" --check
 uv run --locked --no-sync python -B "$study/charts.py" --check
 node "$study/check_chart.mjs"
 ```

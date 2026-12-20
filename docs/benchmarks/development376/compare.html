@@ -25,7 +25,9 @@ header,.row,.head{justify-content:space-between}
 header{margin-bottom:10px;align-items:baseline}
 header span{color:var(--dim);font-size:12px;font-weight:600}
 .tabs{background:var(--track);border-radius:9px;gap:1px;padding:3px}
-button,label,input,summary{cursor:pointer}
+button,label,input,summary,select{cursor:pointer}
+select{font:inherit;color:var(--fg);background:var(--base);border:1px solid var(--rule);border-radius:6px;padding:5px 7px;min-height:30px}
+select:focus-visible{outline:2px solid var(--original);outline-offset:1px}
 button{color:var(--dim);border:none;border-radius:6px;background:none;font:inherit;font-weight:560;font-size:12px;padding:6px 9px;min-height:30px}
 button[aria-pressed="true"]{color:var(--fg);background:var(--base);font-weight:700;box-shadow:0 1px 2px #172b441a}
 button:hover,summary:hover{text-decoration:underline}
@@ -97,7 +99,11 @@ pre{background:var(--code-background,var(--track));color:var(--fg);border-radius
  <div class="switch">
   <label><input type="checkbox" id="saved">Time saved</label>
   <label><input type="checkbox" id="repeat">Show repeats</label>
-  <label><input type="checkbox" id="second">Second machine</label>
+  <label>Run <select id="run">
+    <option value="primary">Hosted · original</option>
+    <option value="replica">Hosted · repeat</option>
+    <option value="second">Shared machine</option>
+  </select></label>
  </div>
 </div>
 <div class="row">
@@ -114,6 +120,8 @@ pre{background:var(--code-background,var(--track));color:var(--fg);border-radius
 48 paired rounds · one CPU · warm local files. Shorter bars are faster within each task.
 The multiplier is the median of paired ratios. A dash marks a failed repeat check.
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPORT.md">Hosted intervals</a>
+· <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/REPEAT.md">Hosted repeat</a>
+· <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/CONFIRMATION.md">Which gains repeated?</a>
 · <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/SECOND.md">Second machine</a>
 · <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development376/METHOD.md">Method</a>
 </footer>
@@ -346,6 +354,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 11.53264325,
+        "stock2": 11.465758,
+        "prior": 7.788457,
+        "prior2": 7.71689875,
+        "plain": 12.45267925,
+        "plain2": 12.39987975,
+        "current": 4.92192475,
+        "current2": 4.90475875
+      },
+      "checks": {
+        "stock": [
+          1.003669000545555,
+          0.9985217197524371,
+          1.0095271522052525
+        ],
+        "prior": [
+          1.0061062697324705,
+          0.9990452273078431,
+          1.0155823220977327
+        ],
+        "plain": [
+          1.0019681836167103,
+          0.9936358232867047,
+          1.0098227275330776
+        ],
+        "current": [
+          0.9956810942686969,
+          0.9877706190514767,
+          1.0050242572373922
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.4854815270457054,
+            1.477630649087185,
+            1.4959524945058487
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9297115885227842,
+            0.9235219829566574,
+            0.9359882376681921
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            2.3457592982513225,
+            2.3193478328822508,
+            2.363913018912303
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6251518799841789,
+            0.623150117364184,
+            0.6296421713167895
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.5825628541457175,
+            1.5746683919443807,
+            1.590418124129328
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            2.528287240546393,
+            2.5191757153391263,
+            2.5402595582003147
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "m13_copy": {
@@ -567,6 +671,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
             1.8162807411945217,
             1.783709653158982,
             1.8683205417280953
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 12.253554,
+        "stock2": 12.3021195,
+        "prior": 8.8516595,
+        "prior2": 8.80704925,
+        "plain": 13.07789025,
+        "plain2": 12.92980025,
+        "current": 6.18986475,
+        "current2": 6.13860025
+      },
+      "checks": {
+        "stock": [
+          0.9962846214970491,
+          0.9904109338810907,
+          1.0025107942802571
+        ],
+        "prior": [
+          1.0071266849463916,
+          1.0009964660877155,
+          1.017160832949536
+        ],
+        "plain": [
+          1.0151223973908157,
+          1.0097080294525385,
+          1.021790600288807
+        ],
+        "current": [
+          1.0026472766050643,
+          0.9882393867294913,
+          1.0142096354345476
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.3874557098789844,
+            1.3795744732370978,
+            1.3927359860453061
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9378683573783697,
+            0.9331816768447221,
+            0.9433422360937571
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.9857231229326986,
+            1.966195977888367,
+            2.008591978057286
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6736822690678552,
+            0.6712662221808099,
+            0.6803294091539426
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.4331878820265245,
+            1.416891204457535,
+            1.4443907781303529
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            2.1309917587984053,
+            2.111933511603278,
+            2.1433943958962045
           ],
           "decision": "Faster",
           "stable": true,
@@ -800,6 +1000,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 11.85508625,
+        "stock2": 11.5647345,
+        "prior": 7.78392375,
+        "prior2": 7.8138625,
+        "plain": 12.26712925,
+        "plain2": 12.24648525,
+        "current": 5.21535525,
+        "current2": 5.24498
+      },
+      "checks": {
+        "stock": [
+          1.0275647250353062,
+          1.0215533352245145,
+          1.0333039204365835
+        ],
+        "prior": [
+          0.9961342750696629,
+          0.9870262944347107,
+          1.0031824914234186
+        ],
+        "plain": [
+          1.0022839761120834,
+          0.9952639805310233,
+          1.0094992616751033
+        ],
+        "current": [
+          0.9966526756269152,
+          0.9920423107931569,
+          1.0033696785458566
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.507891789422613,
+            1.4988769064523475,
+            1.520044422105043
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.964592718303272,
+            0.9594506904185476,
+            0.9703560499520504
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            2.257523362704348,
+            2.2306234695298714,
+            2.281735446182982
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6367767838806433,
+            0.632656514753355,
+            0.6421783777618988
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.4977365642408675,
+            1.4858095409714025,
+            1.504866295929698
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            2.338755429180134,
+            2.318916170304674,
+            2.3589156684171453
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "stack": {
@@ -1024,6 +1320,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 29.398043,
+        "stock2": 29.319113,
+        "prior": 27.655734,
+        "prior2": 26.3849285,
+        "plain": 31.681582,
+        "plain2": 31.8347875,
+        "current": 24.7526385,
+        "current2": 24.7854275
+      },
+      "checks": {
+        "stock": [
+          0.9987200073967859,
+          0.9921141678641819,
+          1.0105837059780847
+        ],
+        "prior": [
+          1.0518330686826194,
+          1.044258887229466,
+          1.0575081697648105
+        ],
+        "plain": [
+          1.0007319282767846,
+          0.993787848501162,
+          1.0049564742373818
+        ],
+        "current": [
+          1.0009410866142163,
+          0.9949185195556354,
+          1.0076238621765312
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.061308867151447,
+            1.0551049218126924,
+            1.0733593063737912
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9253993387060068,
+            0.9216709947179127,
+            0.9309797287637287
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.1868650568954466,
+            1.1787280865891803,
+            1.1929065148767424
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.8706372654038448,
+            0.866775623714952,
+            0.8763256592566014
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.1170969326322393,
+            1.1111453800259954,
+            1.122345444324756
+          ],
+          "decision": "Unstable",
+          "stable": false,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.2821196150600236,
+            1.2731226503295632,
+            1.2909418674717568
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -1254,6 +1646,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 29.983849,
+        "stock2": 30.2031575,
+        "prior": 25.639923,
+        "prior2": 25.656079,
+        "plain": 33.7203005,
+        "plain2": 33.857232,
+        "current": 4.7386755,
+        "current2": 4.7372085
+      },
+      "checks": {
+        "stock": [
+          0.9910039404788097,
+          0.9876092284959592,
+          0.9956568342026041
+        ],
+        "prior": [
+          0.9986166779406712,
+          0.9954449387327395,
+          1.0027466580894056
+        ],
+        "plain": [
+          0.9937720008291253,
+          0.9900392553723781,
+          0.9985987658895099
+        ],
+        "current": [
+          0.9928600605234599,
+          0.9870235226123698,
+          1.0035261558830777
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1692579383439388,
+            1.16594880951627,
+            1.175000483043076
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.8887965277955814,
+            0.885264926986504,
+            0.8908558727215593
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            6.343520728186823,
+            6.312085493937017,
+            6.367979992296522
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.759550016179219,
+            0.7565805054008369,
+            0.7620196860793672
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            5.4194932748096205,
+            5.388577167528608,
+            5.44447891193991
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            7.135682723272549,
+            7.0933464669939825,
+            7.16197170238761
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "jwst_copy": {
@@ -1478,6 +1966,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 30.463891,
+        "stock2": 29.99737,
+        "prior": 25.7767565,
+        "prior2": 25.883524,
+        "plain": 33.900755,
+        "plain2": 33.41576,
+        "current": 5.1246295,
+        "current2": 5.150021
+      },
+      "checks": {
+        "stock": [
+          1.010454995707659,
+          1.0068989535957935,
+          1.01286803521339
+        ],
+        "prior": [
+          0.9985762119469641,
+          0.9948391694074367,
+          1.001048111298409
+        ],
+        "plain": [
+          1.016414621284734,
+          1.012963596801639,
+          1.019719183574434
+        ],
+        "current": [
+          0.9966412933774993,
+          0.9913089450304744,
+          1.0071158219882763
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1788886785022736,
+            1.1736039335952075,
+            1.183244405888121
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.8974431212688103,
+            0.8933696287177498,
+            0.9020369823579253
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            5.923856323367266,
+            5.904014983042961,
+            5.949504727787955
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7603123906395889,
+            0.7582331788196932,
+            0.7645804697562723
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            5.038689133737824,
+            5.018767431560352,
+            5.057048615490229
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            6.610176088555017,
+            6.580890967717898,
+            6.636315923560878
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -1708,6 +2292,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 31.0742985,
+        "stock2": 31.052252,
+        "prior": 26.6330895,
+        "prior2": 26.8385535,
+        "plain": 34.3456395,
+        "plain2": 34.721412,
+        "current": 5.084646,
+        "current2": 5.142614
+      },
+      "checks": {
+        "stock": [
+          1.0000655363463054,
+          0.9949265579663353,
+          1.0056760350810197
+        ],
+        "prior": [
+          0.9914444892913328,
+          0.9863168039638381,
+          1.0005227474174399
+        ],
+        "plain": [
+          0.9869203473488031,
+          0.9836347033516283,
+          0.9916129668713348
+        ],
+        "current": [
+          0.9952861417841679,
+          0.9847357183065784,
+          1.0004598327805703
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1658519654261932,
+            1.1616980861254638,
+            1.1726138764763008
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9061773838343617,
+            0.9020812737344973,
+            0.9097005607898203
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            6.0975085105614975,
+            6.0656087703228305,
+            6.138061956363129
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.775900312226953,
+            0.7735184670531569,
+            0.7792664856332994
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            5.221013713956955,
+            5.204058882924931,
+            5.238310343128454
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            6.73826858054054,
+            6.6976551094986405,
+            6.764775037423726
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "flags": {
@@ -1932,6 +2612,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 30.868735,
+        "stock2": 31.248027,
+        "prior": 27.379589,
+        "prior2": 27.3227975,
+        "plain": 34.098763,
+        "plain2": 34.710487,
+        "current": 5.8651935,
+        "current2": 5.897923
+      },
+      "checks": {
+        "stock": [
+          0.9881614394017756,
+          0.9828811012515234,
+          0.9956355974684201
+        ],
+        "prior": [
+          1.0003319856831194,
+          0.9949772275209626,
+          1.0067634614909702
+        ],
+        "plain": [
+          0.9818993713992402,
+          0.9803924716167489,
+          0.9863609585783931
+        ],
+        "current": [
+          0.99801280850636,
+          0.9885160055971707,
+          1.003217797206044
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.128638701597393,
+            1.1227556771806761,
+            1.1374031382514833
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9062705247038041,
+            0.9022159727936032,
+            0.9100122666643964
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            5.266082749057235,
+            5.235765724184281,
+            5.294095907990643
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7989606232395927,
+            0.7973237346601401,
+            0.8049836125841894
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            4.666291559634201,
+            4.615407012572703,
+            4.706348788486312
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            5.78831694412392,
+            5.768363177532061,
+            5.868965699087729
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -2162,6 +2938,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 125.418841,
+        "stock2": 124.664212,
+        "prior": 109.3350905,
+        "prior2": 108.526713,
+        "plain": 41.5498195,
+        "plain2": 41.767125,
+        "current": 10.6617315,
+        "current2": 10.747868
+      },
+      "checks": {
+        "stock": [
+          1.0048609076957997,
+          1.0009586216408484,
+          1.006825705088556
+        ],
+        "prior": [
+          1.0090629151061843,
+          1.0054972354332945,
+          1.0122406066219642
+        ],
+        "plain": [
+          0.9947128591184301,
+          0.9926227363662118,
+          0.9979363338310511
+        ],
+        "current": [
+          0.9913137835959893,
+          0.9854633933900662,
+          0.9984875519587473
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.1483627228730424,
+            1.143566577254263,
+            1.1514484905480407
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            3.01285373055992,
+            3.0024322199330777,
+            3.0208841878256427
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            11.784855089024514,
+            11.710840295745957,
+            11.807617277546177
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            2.6249382419896357,
+            2.621105426823365,
+            2.6329320662125366
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            10.240268347504944,
+            10.215121032509455,
+            10.29207336089543
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            3.902486999624375,
+            3.8883824445162856,
+            3.9169297061820108
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "vv124": {
@@ -2386,6 +3258,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 9.616108,
+        "stock2": 9.62770475,
+        "prior": 5.02923675,
+        "prior2": 5.01783375,
+        "plain": 10.176995,
+        "plain2": 10.19400175,
+        "current": 4.20627275,
+        "current2": 4.21542875
+      },
+      "checks": {
+        "stock": [
+          1.0006101172598463,
+          0.9959335563837468,
+          1.0073056163679908
+        ],
+        "prior": [
+          1.0017308357307086,
+          0.9953870151686348,
+          1.0079220294076738
+        ],
+        "plain": [
+          0.9971271060944149,
+          0.9932960815078736,
+          1.000383273750434
+        ],
+        "current": [
+          0.9978260732930615,
+          0.9903884626282465,
+          1.001855797145349
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.9119315621769726,
+            1.9047857361201472,
+            1.9262542272996896
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.947102690599904,
+            0.9418515753026214,
+            0.9548832237016271
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            2.291204171018907,
+            2.273929232081375,
+            2.3026887134354075
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.49476006088970115,
+            0.49298529241763134,
+            0.4976128413658876
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.196410336257073,
+            1.1904960372944946,
+            1.2038605205893964
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            2.41703438467711,
+            2.41041335309984,
+            2.4386649580894653
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -2616,6 +3584,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 66.6482845,
+        "stock2": 66.6364625,
+        "prior": 42.7864905,
+        "prior2": 42.653894,
+        "plain": 69.3136075,
+        "plain2": 69.325586,
+        "current": 38.6629045,
+        "current2": 38.745408
+      },
+      "checks": {
+        "stock": [
+          1.0005606885881266,
+          0.9961306050181076,
+          1.004568083705153
+        ],
+        "prior": [
+          1.0027873985673383,
+          0.9991579701614224,
+          1.0063264374332859
+        ],
+        "plain": [
+          0.9981162301326959,
+          0.9944727096853146,
+          1.0016208033218308
+        ],
+        "current": [
+          0.9986439962040274,
+          0.9929878893582753,
+          1.0023197687111527
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.5591263735832737,
+            1.5557259212689984,
+            1.5670160205209176
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9658168903347062,
+            0.9622750808207433,
+            0.9674510999261725
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.7258505123851657,
+            1.7182525197321954,
+            1.7328668414764135
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6180824229746424,
+            0.6148565429561587,
+            0.6203282090116767
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.1051860107127875,
+            1.1009236619708076,
+            1.1082260676122702
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.7869475331851676,
+            1.7801567327164363,
+            1.795537351158595
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "bias6_copy": {
@@ -2840,6 +3904,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 82.5667925,
+        "stock2": 81.4326885,
+        "prior": 51.7565485,
+        "prior2": 51.5544925,
+        "plain": 82.0962705,
+        "plain2": 82.591089,
+        "current": 47.670653,
+        "current2": 47.5280715
+      },
+      "checks": {
+        "stock": [
+          1.0190956958799808,
+          1.0149887945564882,
+          1.0250465935724675
+        ],
+        "prior": [
+          1.0027633237883509,
+          0.9976519251842628,
+          1.0072640734145482
+        ],
+        "plain": [
+          1.001903007863051,
+          0.9936377390161447,
+          1.0112023251873028
+        ],
+        "current": [
+          0.9979929714654447,
+          0.9929729530491305,
+          1.0012375314041695
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.6042701849543715,
+            1.5836126628291742,
+            1.6159622360848744
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            1.0055856822633769,
+            0.9971285711314735,
+            1.016787316510955
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.7413182488656354,
+            1.7261460662513721,
+            1.7573795791462958
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6288035923338107,
+            0.6230436223009398,
+            0.6341018961647475
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0842422425792395,
+            1.0810856457340194,
+            1.0893988085293287
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.7268700901969212,
+            1.704995580183945,
+            1.7429664672366467
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -3070,6 +4230,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 159.7027745,
+        "stock2": 159.883197,
+        "prior": 130.659487,
+        "prior2": 131.261533,
+        "plain": 164.57361,
+        "plain2": 164.016622,
+        "current": 128.190819,
+        "current2": 127.088214
+      },
+      "checks": {
+        "stock": [
+          1.0005390978662136,
+          0.9971823848270381,
+          1.0048587915335248
+        ],
+        "prior": [
+          0.993489390667863,
+          0.9819082323527584,
+          1.0019587659046612
+        ],
+        "plain": [
+          1.0027197470774358,
+          0.9931585150488729,
+          1.0066147572442699
+        ],
+        "current": [
+          1.0079246757197677,
+          1.00288817998433,
+          1.0153751203865702
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.2273758970236501,
+            1.2178217993320704,
+            1.2383964510521779
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9752019207241153,
+            0.9694164009059579,
+            0.982317191757715
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.250661681615627,
+            1.2404639065372236,
+            1.2559132654113085
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.7968919218791493,
+            0.7920921189122423,
+            0.8001794977740174
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0166929860878542,
+            1.0088786873326456,
+            1.0223292933656956
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.2781113231637629,
+            1.2697303750721907,
+            1.2887419516447416
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "all24": {
@@ -3294,6 +4550,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           ],
           "decision": "Unstable",
           "stable": false,
+          "hundred": false
+        }
+      }
+    },
+    "replica": {
+      "times": {
+        "stock": 266.741576,
+        "stock2": 265.5806455,
+        "prior": 169.1485345,
+        "prior2": 168.987816,
+        "plain": 274.250564,
+        "plain2": 276.5118005,
+        "current": 153.8563255,
+        "current2": 152.9688185
+      },
+      "checks": {
+        "stock": [
+          1.0001026618763755,
+          0.9961130641250552,
+          1.0030085624728047
+        ],
+        "prior": [
+          1.0004847697945842,
+          0.9959538808204083,
+          1.0045010308483349
+        ],
+        "plain": [
+          0.993371378251123,
+          0.9894835512943272,
+          0.9973841218862671
+        ],
+        "current": [
+          1.0034959339926908,
+          1.0009830229458452,
+          1.0091567076860177
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.5729176954894522,
+            1.5660467722188764,
+            1.5797646694825016
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.967754431227277,
+            0.9645166105800859,
+            0.9711079364518093
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.7250526894948195,
+            1.714717444294374,
+            1.73492418389617
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6143847330048191,
+            0.6128119653454774,
+            0.6178833267186431
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.096995666258858,
+            1.0941703091916568,
+            1.0993378255936925
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.7829408062474634,
+            1.7777651507562622,
+            1.7915290498879544
+          ],
+          "decision": "Faster",
+          "stable": true,
           "hundred": false
         }
       }
@@ -3524,6 +4876,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 330.972151,
+        "stock2": 322.627289,
+        "prior": 206.224926,
+        "prior2": 207.2728105,
+        "plain": 330.194849,
+        "plain2": 329.2564455,
+        "current": 190.575614,
+        "current2": 190.7831605
+      },
+      "checks": {
+        "stock": [
+          1.0205619515583382,
+          1.0120623861294042,
+          1.0303275455499203
+        ],
+        "prior": [
+          0.9995419120706504,
+          0.9925391311178433,
+          1.0045493377078032
+        ],
+        "plain": [
+          1.0021608575492584,
+          0.9932981456941251,
+          1.0121552693842522
+        ],
+        "current": [
+          0.9990095115390614,
+          0.9938445793383966,
+          1.0009135079031133
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.5948842629882662,
+            1.5807911730264717,
+            1.6018382094074215
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9973148900675419,
+            0.9916696815733097,
+            1.006136468340511
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.7272590701631914,
+            1.719064714926528,
+            1.7429054898869496
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6247095427636508,
+            0.6204159849059054,
+            0.6310061998166756
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0834475131883456,
+            1.080052806135659,
+            1.0892062299792602
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.7269043559900457,
+            1.7099467482210406,
+            1.7436045188949632
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   },
   "qc24": {
@@ -3751,6 +5199,102 @@ The multiplier is the median of paired ratios. A dash marks a failed repeat chec
           "hundred": false
         }
       }
+    },
+    "replica": {
+      "times": {
+        "stock": 359.3524465,
+        "stock2": 361.814626,
+        "prior": 251.5819075,
+        "prior2": 248.3879495,
+        "plain": 371.53073,
+        "plain2": 372.8115785,
+        "current": 233.3785195,
+        "current2": 232.028232
+      },
+      "checks": {
+        "stock": [
+          0.9923135423894156,
+          0.9874361132541696,
+          0.9961314800541075
+        ],
+        "prior": [
+          1.0048835705886066,
+          0.9953676697332918,
+          1.0163445612132753
+        ],
+        "plain": [
+          0.9957866006400139,
+          0.987472838762872,
+          1.0016905857642355
+        ],
+        "current": [
+          0.9993215433819542,
+          0.9952747285400265,
+          1.0052115523177576
+        ]
+      },
+      "scores": {
+        "stock-prior": {
+          "paired": [
+            1.4330103194531911,
+            1.419710984524189,
+            1.4433632926723852
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-plain": {
+          "paired": [
+            0.9673374514211935,
+            0.9649843753586528,
+            0.977370706212886
+          ],
+          "decision": "Inconclusive",
+          "stable": true,
+          "hundred": false
+        },
+        "stock-current": {
+          "paired": [
+            1.5424731185775726,
+            1.5309835395083842,
+            1.5517287135906148
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-plain": {
+          "paired": [
+            0.6752964645651981,
+            0.6726317758732127,
+            0.6826748606542354
+          ],
+          "decision": "Slower",
+          "stable": true,
+          "hundred": false
+        },
+        "prior-current": {
+          "paired": [
+            1.0739534588799542,
+            1.0693263390389616,
+            1.0812205820535052
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        },
+        "plain-current": {
+          "paired": [
+            1.5980287378809808,
+            1.5808566271511886,
+            1.6068684713255414
+          ],
+          "decision": "Faster",
+          "stable": true,
+          "hundred": false
+        }
+      }
     }
   }
 }
@@ -3857,15 +5401,16 @@ function draw(){
  const list=$("section")
  list.replaceChildren()
  const repeat=$("#repeat").checked, saved=$("#saved").checked
- const second=$("#second").checked
- $("#about").textContent=(second?"Second machine · Shared CPU. Most repeat checks failed. ":"Hosted run · ")+notes[active]+(saved?" Savings use the paired speedup. Negative values mean more time.":"")
+ const run=$("#run").value
+ const intro={primary:"Hosted run · ",replica:"Hosted repeat · Same files, fresh runner. ",second:"Second machine · Shared CPU. Most repeat checks failed. "}
+ $("#about").textContent=intro[run]+notes[active]+(saved?" Savings use the paired speedup. Negative values mean more time.":"")
  const pair=comparisons[active]
  const rows=pair.flatMap(arm=>{
    const item={arm,base:pair[0]}
    return repeat?[item,{arm:arm+"2",check:true}]:[item]
  })
  for(const key of views[section]){
-   const m=second?{...groups[key],...groups[key].second}:groups[key]
+   const m=run==="primary"?groups[key]:{...groups[key],...groups[key][run]}
    const article=add(list,"article"),head=add(article,"div","head")
    add(head,"h2","",m.title)
    add(head,"span","",m.count+" "+m.unit+" · "+(m.pixels/1e6).toFixed(2)+" MP")
@@ -3904,7 +5449,7 @@ function draw(){
 }
 for(const b of buttons)b.addEventListener("click",()=>{active=b.dataset.key;draw()})
 for(const b of tabs)b.addEventListener("click",()=>{section=b.dataset.section;draw()})
-for(const id of ["saved","repeat","second"])$("#"+id).addEventListener("change",draw)
+for(const id of ["saved","repeat","run"])$("#"+id).addEventListener("change",draw)
 draw()
 </script>
 </body>

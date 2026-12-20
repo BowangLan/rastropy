@@ -9,7 +9,7 @@ from docs.benchmarks.development363.analysis import PROJECT
 from docs.benchmarks.development375.analysis import interval, summarize
 from docs.benchmarks.development376.study import ARMS, MODES, SEED
 from docs.benchmarks.development376.tasks import BATCH, CALLS, FILES, JOBS, JWST, M13, TASKS
-from docs.benchmarks.development376.verify import REVISION, RUN, check_samples, read
+from docs.benchmarks.development376.verify import REVISION, RUNS, check_samples, read
 
 ACTIONS = dict(
     jwst_five="Five planes", stack="Write sum", flags="Count", qc24="Inspect", mean6="Write mean"
@@ -59,18 +59,19 @@ def results(doc):
     )
 
 
-def data(second=False):
-    return {t: results(read(t, second)) for t in TASKS}
+def data(run="primary"):
+    return {t: results(read(t, run)) for t in TASKS}
 
 
-def report(second=False):
-    host = read("m13", second)["host"]
-    run = "Second machine" if second else "Hosted run"
-    path = "second/" if second else ""
+def report(name="primary"):
+    host = read("m13", name)["host"]
+    run = {"primary": "Hosted run", "second": "Second machine", "repeat": "Hosted repeat"}[name]
+    path = "" if name == "primary" else name + "/"
+    run_id, job_id = RUNS[name]
     provenance = (
         "[Hosted comparison](REPORT.md)"
-        if second
-        else f"[Hosted run]({PROJECT}/actions/runs/{RUN})"
+        if not job_id
+        else (f"[{run}]({PROJECT}/actions/runs/{run_id}/job/{job_id})")
     )
     context = (
         """
@@ -83,9 +84,14 @@ export from warm-up with the same wheel and schedule. We excluded the
 ran after the export. Each result below uses one complete 48-round run.
 We keep the two machines separate.
 """
-        if second
+        if name == "second"
         else ""
     )
+    if name == "repeat":
+        context = """
+This is the one additional hosted run requested in the [repeat plan](REPLICATION.md).
+See the [comparison](CONFIRMATION.md) for the classification on each runner.
+"""
     print(f"""# Reading unsigned pixels with fits.getdata · {run}
 
 [Charts](README.md) · [Protocol](METHOD.md) · [Parity](PROOF.md)
@@ -111,7 +117,7 @@ A slowdown needs a median below 0.95 and an upper endpoint below 1.
 A 100× result requires a lower endpoint of at least 100. Peak memory
 in MiB includes imports, preparation and checks in each worker.
 """)
-    for tier, g in data(second).items():
+    for tier, g in data(name).items():
         print(
             f"## {g['action']} · {g['title']} · {g['count']:,} {g['unit']} · "
             f"{g['calls']} {'plane' if g['calls'] == 1 else 'planes'}\n"
@@ -151,5 +157,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--second", action="store_true")
-    report(parser.parse_args().second)
+    jobs = parser.add_mutually_exclusive_group()
+    for key in ("second", "repeat"):
+        jobs.add_argument("--" + key, action="store_const", const=key, dest="name")
+    report(parser.parse_args().name or "primary")

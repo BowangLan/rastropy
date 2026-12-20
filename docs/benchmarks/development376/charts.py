@@ -188,8 +188,8 @@ text{fill:#eef5ff}.bg{fill:#151f2d}.sub{fill:#bdcfe5}.rule{stroke:#3a526d}.track
     return value
 
 
-def build(stats, other):
-    require(tuple(stats) == tuple(other) == tuple(TASKS), "tasks")
+def build(stats, other, replica):
+    require(tuple(stats) == tuple(other) == tuple(replica) == tuple(TASKS), "tasks")
     for which in CHARTS:
         for small in (False, True):
             yield HERE / (which + ("-mobile" if small else "") + ".svg"), svg(stats, which, small)
@@ -199,6 +199,7 @@ def build(stats, other):
             examples={choice: example(k, choice) for choice in PAIRS},
             detail=description(k),
             second={field: other[k][field] for field in ("times", "checks", "scores")},
+            replica={field: replica[k][field] for field in ("times", "checks", "scores")},
         )
         for k, v in stats.items()
     }
@@ -220,7 +221,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for path, content in build(data(), data(True)):
+    for path, content in build(data(), data("second"), data("repeat")):
         if args.check:
             require(path.read_text() == content, f"stale {path}")
         else:

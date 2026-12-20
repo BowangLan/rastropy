@@ -459,13 +459,18 @@ order in one pass. Both return writable unsigned arrays.
 
 The extra work matters. Counting flagged JWST pixels ran **5.54×** as
 fast. Reading and averaging six Palomar biases and saving the mean
-ran **1.17×** as fast. The hosted run showed 15 gains in 16 tasks.
-The M13 export matched every byte but failed the timing repeat check.
+ran **1.17×** as fast.
+
+**15 of 16 tasks were faster on both hosted runners.** Reading the five
+JWST planes per file ran **11.21×** as fast on AMD and **11.78×** on
+Intel. The M13 export matched every byte but failed the first timing
+repeat check, so we can’t count it as a replicated gain.
 On a [shared development machine](docs/benchmarks/development376/SECOND.md),
 only the nonmapped M13 read passed the repeat check for both methods.
 
 [Try the same script both ways](docs/scripts.md#sum-unsigned-ccd-images) ·
-[All 16 tasks on two machines](docs/benchmarks/development376/README.md) ·
+[Compare the two hosted runs](docs/benchmarks/development376/CONFIRMATION.md) ·
+[All 16 tasks](docs/benchmarks/development376/README.md) ·
 [Times and intervals](docs/benchmarks/development376/REPORT.md) ·
 [Download interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development376/compare.html)
 

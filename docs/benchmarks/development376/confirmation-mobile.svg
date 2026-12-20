@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="1092" viewBox="0 0 360 1092" role="img" font-family="Arial, sans-serif">
+<title>Did the FITS speedups repeat on another hosted runner?</title>
+<desc>Paired Astropy time divided by Rastropy time. Bars show percent of time saved against Astropy on each machine.</desc>
+<style>text{fill:#142d42;font-variant-numeric:tabular-nums}.bg{fill:#fff}.first{fill:#117468}.next{fill:#7142a1}.quiet{fill:#475c70}.line{stroke:#dae4eb}.track{fill:#e8edf2}@media(prefers-color-scheme:dark){.bg{fill:#101d29}text{fill:#ecf2f7}.quiet{fill:#b0c2d4}.first{fill:#6ae0c3}.next{fill:#dbb4ff}.track{fill:#263a50}.line{stroke:#344b5e}}</style>
+<rect class="bg" width="360" height="1092" rx="13"/>
+<text class="" font-size="22" x="12" y="29" font-weight="700" text-anchor="start">Did the speedups repeat?</text>
+<text class="quiet" font-size="14" x="12" y="52" font-weight="500" text-anchor="start">Rastropy vs. Astropy · two hosted runs</text>
+<text class="quiet" font-size="13" x="12" y="85" font-weight="600" text-anchor="start">Time saved · 0 to 100%</text>
+<text class="first" font-size="13" x="265" y="85" font-weight="700" text-anchor="end">Original</text>
+<text class="next" font-size="13" x="348" y="85" font-weight="700" text-anchor="end">Repeat</text>
+<path class="line" d="M12 95H348"/>
+<text class="" font-size="14" x="12" y="117" font-weight="700" text-anchor="start">JWST</text>
+<g id="jwst"><title>Read quality flags · 6.17× and 6.34×</title>
+<text class="" font-size="13" x="12" y="141" font-weight="500" text-anchor="start">Read quality flags</text>
+<text class="first" font-size="14" x="265" y="141" font-weight="700" text-anchor="end">6.17×</text>
+<rect x="12" y="149" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="149" width="281.580757" height="8" rx="2" class="first"><title>83.8% saved</title></rect>
+<text class="next" font-size="14" x="348" y="141" font-weight="700" text-anchor="end">6.34×</text>
+<rect x="12" y="160" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="160" width="283.032568" height="8" rx="2" class="next"><title>84.2% saved</title></rect>
+</g>
+<g id="jwst_copy"><title>Mapping off · 6.29× and 5.92×</title>
+<text class="" font-size="13" x="12" y="192" font-weight="500" text-anchor="start">Mapping off</text>
+<text class="first" font-size="14" x="265" y="192" font-weight="700" text-anchor="end">6.29×</text>
+<rect x="12" y="200" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="200" width="282.611133" height="8" rx="2" class="first"><title>84.1% saved</title></rect>
+<text class="next" font-size="14" x="348" y="192" font-weight="700" text-anchor="end">5.92×</text>
+<rect x="12" y="211" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="211" width="279.280191" height="8" rx="2" class="next"><title>83.1% saved</title></rect>
+</g>
+<g id="jwst_headers"><title>With headers · 5.79× and 6.10×</title>
+<text class="" font-size="13" x="12" y="243" font-weight="500" text-anchor="start">With headers</text>
+<text class="first" font-size="14" x="265" y="243" font-weight="700" text-anchor="end">5.79×</text>
+<rect x="12" y="251" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="251" width="277.983819" height="8" rx="2" class="first"><title>82.7% saved</title></rect>
+<text class="next" font-size="14" x="348" y="243" font-weight="700" text-anchor="end">6.10×</text>
+<rect x="12" y="262" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="262" width="280.895526" height="8" rx="2" class="next"><title>83.6% saved</title></rect>
+</g>
+<g id="flags"><title>Count bad pixels · 5.54× and 5.27×</title>
+<text class="" font-size="13" x="12" y="294" font-weight="500" text-anchor="start">Count bad pixels</text>
+<text class="first" font-size="14" x="265" y="294" font-weight="700" text-anchor="end">5.54×</text>
+<rect x="12" y="302" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="302" width="275.389379" height="8" rx="2" class="first"><title>82.0% saved</title></rect>
+<text class="next" font-size="14" x="348" y="294" font-weight="700" text-anchor="end">5.27×</text>
+<rect x="12" y="313" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="313" width="272.195458" height="8" rx="2" class="next"><title>81.0% saved</title></rect>
+</g>
+<g id="jwst_five"><title>All five planes · 11.21× and 11.78×</title>
+<text class="" font-size="13" x="12" y="345" font-weight="500" text-anchor="start">All five planes</text>
+<text class="first" font-size="14" x="265" y="345" font-weight="700" text-anchor="end">11.21×</text>
+<rect x="12" y="353" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="353" width="306.020395" height="8" rx="2" class="first"><title>91.1% saved</title></rect>
+<text class="next" font-size="14" x="348" y="345" font-weight="700" text-anchor="end">11.78×</text>
+<rect x="12" y="364" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="364" width="307.488831" height="8" rx="2" class="next"><title>91.5% saved</title></rect>
+</g>
+<path class="line" d="M12 382H348"/>
+<text class="" font-size="14" x="12" y="404" font-weight="700" text-anchor="start">M13</text>
+<g id="m13"><title>Five images · 1.61× and 2.35×</title>
+<text class="" font-size="13" x="12" y="428" font-weight="500" text-anchor="start">Five images</text>
+<text class="first" font-size="14" x="265" y="428" font-weight="700" text-anchor="end">1.61×</text>
+<rect x="12" y="436" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="436" width="126.817023" height="8" rx="2" class="first"><title>37.7% saved</title></rect>
+<text class="next" font-size="14" x="348" y="428" font-weight="700" text-anchor="end">2.35×</text>
+<rect x="12" y="447" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="447" width="192.762797" height="8" rx="2" class="next"><title>57.4% saved</title></rect>
+</g>
+<g id="m13_copy"><title>Mapping off · 1.56× and 1.99×</title>
+<text class="" font-size="13" x="12" y="479" font-weight="500" text-anchor="start">Mapping off</text>
+<text class="first" font-size="14" x="265" y="479" font-weight="700" text-anchor="end">1.56×</text>
+<rect x="12" y="487" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="487" width="120.253734" height="8" rx="2" class="first"><title>35.8% saved</title></rect>
+<text class="next" font-size="14" x="348" y="479" font-weight="700" text-anchor="end">1.99×</text>
+<rect x="12" y="498" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="498" width="166.792120" height="8" rx="2" class="next"><title>49.6% saved</title></rect>
+</g>
+<g id="m13_headers"><title>With headers · 1.56× and 2.26×</title>
+<text class="" font-size="13" x="12" y="530" font-weight="500" text-anchor="start">With headers</text>
+<text class="first" font-size="14" x="265" y="530" font-weight="700" text-anchor="end">1.56×</text>
+<rect x="12" y="538" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="538" width="120.801450" height="8" rx="2" class="first"><title>36.0% saved</title></rect>
+<text class="next" font-size="14" x="348" y="530" font-weight="700" text-anchor="end">2.26×</text>
+<rect x="12" y="549" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="549" width="187.164331" height="8" rx="2" class="next"><title>55.7% saved</title></rect>
+</g>
+<g id="stack"><title>Sum and save · — and 1.19×</title>
+<text class="" font-size="13" x="12" y="581" font-weight="500" text-anchor="start">Sum and save</text>
+<text class="first" font-size="14" x="265" y="581" font-weight="700" text-anchor="end">—</text>
+<text class="next" font-size="14" x="348" y="581" font-weight="700" text-anchor="end">1.19×</text>
+<rect x="12" y="600" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="600" width="52.901262" height="8" rx="2" class="next"><title>15.7% saved</title></rect>
+</g>
+<path class="line" d="M12 618H348"/>
+<text class="" font-size="14" x="12" y="640" font-weight="700" text-anchor="start">Palomar</text>
+<g id="vv124"><title>One science frame · 1.50× and 2.29×</title>
+<text class="" font-size="13" x="12" y="664" font-weight="500" text-anchor="start">One science frame</text>
+<text class="first" font-size="14" x="265" y="664" font-weight="700" text-anchor="end">1.50×</text>
+<rect x="12" y="672" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="672" width="112.242356" height="8" rx="2" class="first"><title>33.4% saved</title></rect>
+<text class="next" font-size="14" x="348" y="664" font-weight="700" text-anchor="end">2.29×</text>
+<rect x="12" y="683" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="683" width="189.352222" height="8" rx="2" class="next"><title>56.4% saved</title></rect>
+</g>
+<g id="bias6"><title>Read six biases · 1.40× and 1.73×</title>
+<text class="" font-size="13" x="12" y="715" font-weight="500" text-anchor="start">Read six biases</text>
+<text class="first" font-size="14" x="265" y="715" font-weight="700" text-anchor="end">1.40×</text>
+<rect x="12" y="723" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="723" width="96.747317" height="8" rx="2" class="first"><title>28.8% saved</title></rect>
+<text class="next" font-size="14" x="348" y="715" font-weight="700" text-anchor="end">1.73×</text>
+<rect x="12" y="734" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="734" width="141.313382" height="8" rx="2" class="next"><title>42.1% saved</title></rect>
+</g>
+<g id="bias6_copy"><title>Mapping off · 1.41× and 1.74×</title>
+<text class="" font-size="13" x="12" y="766" font-weight="500" text-anchor="start">Mapping off</text>
+<text class="first" font-size="14" x="265" y="766" font-weight="700" text-anchor="end">1.41×</text>
+<rect x="12" y="774" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="774" width="97.992276" height="8" rx="2" class="first"><title>29.2% saved</title></rect>
+<text class="next" font-size="14" x="348" y="766" font-weight="700" text-anchor="end">1.74×</text>
+<rect x="12" y="785" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="785" width="143.042739" height="8" rx="2" class="next"><title>42.6% saved</title></rect>
+</g>
+<g id="mean6"><title>Mean and save · 1.17× and 1.25×</title>
+<text class="" font-size="13" x="12" y="817" font-weight="500" text-anchor="start">Mean and save</text>
+<text class="first" font-size="14" x="265" y="817" font-weight="700" text-anchor="end">1.17×</text>
+<rect x="12" y="825" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="825" width="49.869645" height="8" rx="2" class="first"><title>14.8% saved</title></rect>
+<text class="next" font-size="14" x="348" y="817" font-weight="700" text-anchor="end">1.25×</text>
+<rect x="12" y="836" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="836" width="67.342213" height="8" rx="2" class="next"><title>20.0% saved</title></rect>
+</g>
+<path class="line" d="M12 854H348"/>
+<text class="" font-size="14" x="12" y="876" font-weight="700" text-anchor="start">Palomar · 24 frames</text>
+<g id="all24"><title>Read 24 frames · 1.43× and 1.73×</title>
+<text class="" font-size="13" x="12" y="900" font-weight="500" text-anchor="start">Read 24 frames</text>
+<text class="first" font-size="14" x="265" y="900" font-weight="700" text-anchor="end">1.43×</text>
+<rect x="12" y="908" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="908" width="101.058563" height="8" rx="2" class="first"><title>30.1% saved</title></rect>
+<text class="next" font-size="14" x="348" y="900" font-weight="700" text-anchor="end">1.73×</text>
+<rect x="12" y="919" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="919" width="141.223341" height="8" rx="2" class="next"><title>42.0% saved</title></rect>
+</g>
+<g id="all24_copy"><title>Mapping off · 1.42× and 1.73×</title>
+<text class="" font-size="13" x="12" y="951" font-weight="500" text-anchor="start">Mapping off</text>
+<text class="first" font-size="14" x="265" y="951" font-weight="700" text-anchor="end">1.42×</text>
+<rect x="12" y="959" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="959" width="100.036565" height="8" rx="2" class="first"><title>29.8% saved</title></rect>
+<text class="next" font-size="14" x="348" y="951" font-weight="700" text-anchor="end">1.73×</text>
+<rect x="12" y="970" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="970" width="141.472146" height="8" rx="2" class="next"><title>42.1% saved</title></rect>
+</g>
+<g id="qc24"><title>Min, max and mean · 1.26× and 1.54×</title>
+<text class="" font-size="13" x="12" y="1002" font-weight="500" text-anchor="start">Min, max and mean</text>
+<text class="first" font-size="14" x="265" y="1002" font-weight="700" text-anchor="end">1.26×</text>
+<rect x="12" y="1010" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="1010" width="68.652616" height="8" rx="2" class="first"><title>20.4% saved</title></rect>
+<text class="next" font-size="14" x="348" y="1002" font-weight="700" text-anchor="end">1.54×</text>
+<rect x="12" y="1021" width="336" height="8" rx="2" class="track"/>
+<rect x="12" y="1021" width="118.168003" height="8" rx="2" class="next"><title>35.2% saved</title></rect>
+</g>
+<path class="line" d="M12 1039H348"/>
+<text class="quiet" font-size="12" x="12" y="1060" font-weight="500" text-anchor="start">Longer bars save more time. 2× saves 50%.</text>
+<text class="quiet" font-size="12" x="12" y="1079" font-weight="500" text-anchor="start">A dash means the repeat check failed.</text>
+</svg>

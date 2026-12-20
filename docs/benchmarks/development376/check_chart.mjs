@@ -24,7 +24,8 @@ const tabs=Array.from(html.matchAll(/<button data-section="(\w+)"/g),
   ([,section])=>Object.assign(element(),{dataset:{section}}))
 assert.deepEqual(tabs.map(t=>t.dataset.section),["overview","jwst","m13","bias","night"])
 const nodes={
-  "#timings":{textContent:payload},"#about":{},"#saved":element(),"#repeat":element(),"#second":element(),
+  "#timings":{textContent:payload},"#about":{},"#saved":element(),"#repeat":element(),
+  "#run":Object.assign(element(),{value:"primary"}),
   section:element(),
 }
 const document={
@@ -49,8 +50,11 @@ const raw={}
 for(const key of keys){
  const x=JSON.parse(read(key+".json"))
  const r=records[key]
- raw[key]=x.samples
- raw[key+"2"]=JSON.parse(read("second/"+key+".json")).samples
+ raw[key]={
+   primary:x.samples,
+   second:JSON.parse(read("second/"+key+".json")).samples,
+   replica:JSON.parse(read("repeat/"+key+".json")).samples
+ }
  assert.equal(r.rounds,48)
  assert.equal(r.rounds,x.samples.length)
  assert.equal(r.count,Object.keys(x.workers.stock.inputs).length)
@@ -67,10 +71,14 @@ const percent=r=>{
  return (d<=-.05?"−":"")+Math.abs(d).toFixed(1)+"%"
 }
 let charts=0,bars=0
-for(const t of tabs)for(const b of buttons)for(let mask=0;mask<8;mask++){
+const runs=Array.from(html.matchAll(/<option value="(\w+)"/g),m=>m[1])
+assert.deepEqual(runs,["primary","replica","second"])
+for(const t of tabs)for(const b of buttons)for(const run of runs)for(let mask=0;mask<4;mask++){
  t.click()
  b.click()
- for(const [key,bit] of [["saved",1],["repeat",2],["second",4]]){
+ nodes["#run"].value=run
+ nodes["#run"].change()
+ for(const [key,bit] of [["saved",1],["repeat",2]]){
   const item=nodes["#"+key]
   item.checked=Boolean(mask&bit)
   item.change()
@@ -82,12 +90,13 @@ for(const t of tabs)for(const b of buttons)for(let mask=0;mask<8;mask++){
  assert.equal(nodes.section.children.length,tasks.length)
  for(const [index,key] of tasks.entries()){
   const article=nodes.section.children[index]
-  const group=mask&4?{...records[key],...records[key].second}:records[key]
-  assert(nodes["#about"].textContent.startsWith(mask&4?"Second machine":"Hosted run"))
+  const group=run==="primary"?records[key]:{...records[key],...records[key][run]}
+  const caption={primary:"Hosted run",replica:"Hosted repeat",second:"Second machine"}
+  assert(nodes["#about"].textContent.startsWith(caption[run]))
   const ref=pairs[b.dataset.key]
   const methods=ref.flatMap(a=>mask&2?[a,a+"2"]:[a])
   const base=ref[0]
-  const arm=name=>raw[mask&4?key+"2":key].map(r=>r.arms[name].wall/r.arms[name].batch)
+  const arm=name=>raw[key][run].map(r=>r.arms[name].wall/r.arms[name].batch)
   const ratio=(a,d)=>{const v=arm(d);return mid(arm(a).map((x,j)=>x/v[j]))}
   const max=Math.max(...methods.map(a=>mid(arm(a))))/1e6
   const lines=article.children.filter(e=>e.className?.startsWith("bar "))
@@ -136,5 +145,6 @@ for(const t of tabs)for(const b of buttons)for(let mask=0;mask<8;mask++){
   charts++
  }
 }
-assert.equal(charts,608)
-console.log("Unsigned FITS · 160 settings,",charts,"comparisons,",bars,"bar lengths and time labels")
+assert.equal(charts,912)
+assert.equal(bars,3420)
+console.log("Unsigned FITS · 240 settings,",charts,"comparisons,",bars,"bar lengths and time labels")

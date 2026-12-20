@@ -26,12 +26,19 @@ from docs.benchmarks.development376.tasks import BATCH, CALLS, FILES, HERE, TASK
 REVISION = "a339ff9b4547a8161d901b353965a726bde5d6d6"
 RUN = 50634414429
 JOB = 156240324681
+REPEAT_JOB = 156264100279
+RUNS = {"primary": (RUN, JOB), "second": (None, None), "repeat": (RUN, REPEAT_JOB)}
 REFERENCE = "fa1a88d18dc8fe34ebcb753ea2840f8116bec2052edb930e6351a2ae98d5b657"
 
 
-def read(tier, second=False):
+def directory(run):
+    require(run in RUNS, "unknown measurement")
+    return HERE if run == "primary" else HERE / run
+
+
+def read(tier, run="primary"):
     require(tier in TASKS, "unknown sample")
-    folder = HERE / "second" if second else HERE
+    folder = directory(run)
     return json.loads((folder / f"{tier}.json").read_bytes())
 
 
@@ -235,7 +242,7 @@ def exercise(doc, checker):
 def verify(git):
     protocol()
     first = read("m13")
-    require(first["host"]["model"] != read("m13", True)["host"]["model"], "different hosts")
+    require(first["host"]["model"] != read("m13", "second")["host"]["model"], "different hosts")
     sources = first["sources"]
     require(set(sources) == set(SOURCES), "source list")
     for path, wanted in sources.items():
@@ -244,22 +251,26 @@ def verify(git):
         if git:
             raw = subprocess.check_output(["git", "show", f"{REVISION}:{path}"], cwd=ROOT)
             require(digest(raw) == wanted, path)
-    for second in (False, True):
-        verify_run(second, sources)
+    for run in RUNS:
+        verify_run(run, sources)
+    for tier in TASKS:
+        docs = [read(tier, run) for run in RUNS]
+        require(len({d["gate"] for d in docs}) == 1, "changed outputs")
+        require(len({digest(canonical(d["samples"])) for d in docs}) == len(RUNS), "copied run")
 
 
-def verify_run(second, sources):
-    folder = HERE / "second" if second else HERE
+def verify_run(run, sources):
+    folder = directory(run)
     pins = json.loads((folder / "pins.json").read_bytes())
     require(set(pins) == {"job", "run", "revision", "records", "wheel"}, "record identities")
-    expected_job = (None, None) if second else (RUN, JOB)
+    expected_job = RUNS[run]
     require((pins["run"], pins["job"]) == expected_job and pins["revision"] == REVISION, "identity")
     require(set(pins["records"]) == set(TASKS), "record set")
-    first = read("m13", second)
+    first = read("m13", run)
     total = invocations = planes = failures = 0
     for tier in TASKS:
         path = folder / f"{tier}.json"
-        doc = read(tier, second)
+        doc = read(tier, run)
         require(doc["host"] == first["host"], "one machine")
         require(sha(path) == pins["records"][tier], "raw job")
         require(path.read_bytes() == canonical(doc) + b"\n", "encoding")
