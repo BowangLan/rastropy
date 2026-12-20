@@ -42,6 +42,31 @@ def _digest(value):
     return isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value)
 
 
+def _validate_profile(info, versions):
+    _require(
+        info["schema"] == 1
+        and info["outcome"] == "completed"
+        and _integer(info["elapsed_ns"])
+        and info["elapsed_ns"] > 0
+        and info["runtime"]["versions"] == versions
+        and info["scopes"] == info["dispatch"] == [],
+        "invalid stock profile",
+    )
+    _require(isinstance(info["operations"], list), "profile operations")
+    for row in info["operations"]:
+        _require(
+            isinstance(row["operation"], str)
+            and row["operation"]
+            and _integer(row["calls"])
+            and row["calls"] > 0
+            and _integer(row["inclusive_ns"])
+            and _integer(row["self_ns"])
+            and row["self_ns"] <= row["inclusive_ns"]
+            and (row["scope"] is None or re.fullmatch("[a-z][a-z0-9-]*", row["scope"])),
+            "invalid profiled operation",
+        )
+
+
 def _validate(report):
     _require(report["schema"] == 1, "unknown report format")
     n = report["rounds"]
@@ -85,6 +110,9 @@ def _validate(report):
         "output metadata",
     )
     expected = fingerprint(result)
+    if "profile" in report or "profile_output" in report:
+        _require(report["profile_output"] == expected, "profile output mismatch")
+        _validate_profile(report["profile"], versions)
     blocks = report["visits"]
     _require(len(blocks) == n + 1, "missing round")
     for i, (order, block) in enumerate(zip((ARMS, *schedule(n)), blocks, strict=True)):
@@ -192,6 +220,54 @@ def _svg(report, summary):
 """
 
 
+_PROFILE_STYLE = """
+main{max-width:880px;padding:clamp(12px,3vw,26px);margin:0 auto}
+h2,th{color:light-dark(#485e76,#b5c3d7);font-size:13px}
+h2{font-weight:600;margin:0 0 6px}h1{margin:0 0 18px;font-size:clamp(20px,4vw,26px)}
+section{padding:5px 0}summary{padding:6px 0}td,th{padding-block:9px}
+code{display:block;border-left:3px solid var(--line);padding:6px 10px;font-size:13px}
+details{margin:20px 0}table{font-size:13px}td:last-child{font-weight:600}
+th:first-child{width:33%}th:nth-child(2){width:16%}
+.functions th:first-child{width:48%}.functions th:nth-child(2){width:20%}
+.functions td:nth-child(3),.functions th:nth-child(3){text-align:right;padding-right:14px}
+@media(max-width:620px){
+  .bar{grid-template-columns:96px minmax(0,1fr) 79px;font-size:12px}
+  table,tbody{display:block}
+  thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+  tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;
+     padding:10px 0;border-top:1px solid var(--line)}
+  td,td:last-child,.functions td:nth-child(3){width:auto;border:0;padding:0}
+  td:first-child{grid-column:1/-1;font-weight:600}td:last-child{white-space:nowrap}
+  td:nth-child(3){grid-column:1/-1;grid-row:3}td:last-child{grid-column:3}
+  td:nth-child(2){color:light-dark(#485e76,#b5c3d7)}
+  .functions td:nth-child(3){grid-column:2;grid-row:2}
+  .functions td:nth-child(3)::before,td:nth-child(4)::before{content:"Calls "}
+  .functions td:nth-child(4)::before{content:""}
+  .functions td:nth-child(4)::after{content:" ms"}
+}
+"""
+
+
+def _profile_html(info):
+    if info is None:
+        return ""
+    rows = "".join(
+        f"<tr><td>{_text(r['operation']).replace('.', '.<wbr>')}</td>"
+        f"<td>{_text(r['scope'] or '—')}</td>"
+        f"<td>{r['calls']:,}</td><td>{r['inclusive_ns'] / 1e6:,.3f}</td></tr>"
+        for r in info["operations"]
+    )
+    if not rows:
+        rows = '<tr><td colspan="4">No Astropy Python calls identified</td></tr>'
+    return f"""
+<details open><summary>Where did the original script spend time?</summary>
+<p>One unscoped profile, excluded from the benchmark. Times include subcalls and
+profiler overhead. A suggested scope still needs to accept the inputs.</p>
+<table class="functions"><thead><tr><th>Astropy function</th><th>Scope to try</th>
+<th>Calls</th><th>Total ms</th></tr></thead><tbody>{rows}</tbody></table></details>
+"""
+
+
 def _html(report, summary):
     def interval(values):
         mid, a, b = values
@@ -213,6 +289,7 @@ def _html(report, summary):
     observed = report["observed"]
     versions = " · ".join(f"{_text(k)} {_text(v)}" for k, v in sorted(report["versions"].items()))
     scopes = " ".join("--scope " + s for s in report["scopes"])
+    unit = "file" if "profile" in report and observed["files"] == 1 else "files"
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Astropy vs. Rastropy · {_text(report["script"])}</title>
@@ -238,19 +315,19 @@ td,th{{padding:5px 5px 5px 0;border-bottom:1px solid var(--line);text-align:left
 td:last-child,th:last-child{{width:14%;text-align:right}}
 @media(max-width:530px){{.bar{{grid-template-columns:88px minmax(0,1fr) 90px;
 gap:4px;font-size:12px}}table{{font-size:12px}}}}
-</style><main>
+{_PROFILE_STYLE if "profile" in report else ""}</style><main>
 <h2>{_text(report["script"])} · {report["rounds"]} paired rounds</h2>
 <h1>{_text(summary["verdict"])}</h1>
 <section>{chart}</section>
 <p>Median elapsed time from Python launch to exit. Shorter is faster.
 The stock repeat runs the original script a second time.</p>
-<p><b>All checked outputs matched.</b> Each run wrote {observed["files"]:,} files
+<p><b>All checked outputs matched.</b> Each run wrote {observed["files"]:,} {unit}
 ({observed["bytes"]:,} bytes), {observed["stdout_bytes"]:,} bytes to stdout
 and {observed["stderr_bytes"]:,} bytes to stderr.</p>
 <p><code>python -m rastropy {scopes}</code></p>
 <details open><summary>What ran during warmup?</summary>
 <table><thead><tr><th>Operation</th><th>Backend</th><th>Reason</th><th>Calls</th></tr></thead>
-<tbody>{trace}</tbody></table></details>
+<tbody>{trace}</tbody></table></details>{_profile_html(report.get("profile"))}
 <details><summary>Paired ratios and 95% bootstrap intervals</summary>
 <p>Stock / Rastropy {interval(summary["stock_over_rastropy"])}<br>
 Stock / repeat {interval(summary["stock_over_repeat"])}</p>

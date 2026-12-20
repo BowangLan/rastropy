@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="692" height="226"
+ viewBox="0 0 692 226"
+ font-family="Arial,sans-serif" font-size="17" role="img">
+<title>Astropy and Rastropy · Speedup withheld · stock repeats varied</title>
+<desc>Median elapsed time from process launch to exit. Shorter is faster.</desc>
+<style>
+.bg{fill:#f6f8fb}.ink{fill:#172337}.stock{fill:#385582}
+.rastropy{fill:#b51b4d}.repeat{fill:#516179}
+@media(prefers-color-scheme:dark){
+.bg{fill:#161e2b}.ink{fill:#eef3fc}.stock{fill:#a4caff}
+.rastropy{fill:#ff91b6}.repeat{fill:#b5c3d7}}
+</style>
+<rect class="bg" width="100%" height="100%" rx="10"/>
+<text class="ink" x="18" y="31" font-size="22" font-weight="bold">Speedup withheld · stock repeats varied</text>
+<text class="ink" x="18" y="58" font-size="15">Median elapsed time · shorter is faster</text>
+<g class="stock">
+<text x="18" y="95">Astropy</text>
+<rect x="151" y="81" width="357.0" height="15" rx="2"/>
+<text x="674" y="95" text-anchor="end">4.129 s</text>
+</g>
+<g class="rastropy">
+<text x="18" y="133">Rastropy</text>
+<rect x="151" y="119" width="73.959" height="15" rx="2"/>
+<text x="674" y="133" text-anchor="end">0.855 s</text>
+</g>
+<g class="repeat">
+<text x="18" y="171">Stock repeat</text>
+<rect x="151" y="157" width="352.772" height="15" rx="2"/>
+<text x="674" y="171" text-anchor="end">4.080 s</text>
+</g>
+<text class="ink" x="18" y="207" font-size="14">
+12 paired rounds · includes startup and shutdown · output checks passed</text>
+</svg>

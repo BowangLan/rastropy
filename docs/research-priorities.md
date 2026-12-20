@@ -89,6 +89,13 @@ For each population, report all of the following.
 
 ## 3. Make acceleration observable
 
+[Profile an existing script](profile.md) to find expensive Astropy
+calls and compare a candidate using verified outputs. On the
+33-binary ZTF sample, two of 84 star and filter pairs have only
+one observation. The [example](../examples/ztf_blocks.py) reports
+82 Rust fits and those two fallbacks. An inactive scope has its own
+[diagnostic](scripts.md#why-did-astropy-handle-this-call).
+
 A researcher should be able to install a pinned build, try the
 [direct function](../README.md#try-bayesian-blocks), run a
 [script with the original imports](scripts.md), and see which calls

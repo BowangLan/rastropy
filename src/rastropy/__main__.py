@@ -53,7 +53,13 @@ def _arguments(argv):
         "script [args ...]",
         description=__doc__,
         allow_abbrev=False,
-        epilog="Scopes available\n" + textwrap.fill(", ".join(sorted(SCOPES))),
+        epilog=(
+            "Other commands\n"
+            "  rastropy doctor                 Check the time-series runtime\n"
+            "  rastropy profile analysis.py    Run once and find expensive Astropy calls\n"
+            "  rastropy profile --help         Compare repeatable scripts and verify results\n"
+            "\nScopes available\n" + textwrap.fill(", ".join(sorted(SCOPES)))
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
@@ -117,6 +123,10 @@ def _script(argv):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("profile", "doctor"):
+        from . import _profile
+
+        return _profile.main(sys.argv[1], sys.argv[2:])
     opts = _arguments(sys.argv[1:])
     # Reserve the file before the script can have side effects or change directories.
     stream = (
@@ -141,11 +151,15 @@ def _calls(counts):
     ]
 
 
-def _run(opts, audit):
+def _script_path(script):
     # Match Python's script search path before scopes inspect available packages.
     # The covariance guard must see any local ray module and a stable import path.
     if not sys.flags.safe_path:
-        sys.path[0] = os.path.dirname(os.path.realpath(opts.script[0]))
+        sys.path[0] = os.path.dirname(os.path.realpath(script))
+
+
+def _run(opts, audit):
+    _script_path(opts.script[0])
     counts = None
     try:
         with ExitStack() as stack:

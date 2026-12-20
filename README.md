@@ -6,7 +6,7 @@ Rastropy accelerates selected **Astropy** calculations in Rust. You can
 import a function directly or keep existing Astropy imports and enable
 a `with` block. Astropy handles inputs outside the supported range.
 
-[Install with uv](#install-with-uv) · [Try Bayesian Blocks](#try-bayesian-blocks) · [Compare common calls](#common-astropy-calls) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
+[Install with uv](#install-with-uv) · [Profile your script](#run-an-existing-astropy-script) · [Try Bayesian Blocks](#try-bayesian-blocks) · [Compare common calls](#common-astropy-calls) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
 
@@ -134,29 +134,31 @@ For photon arrivals it still needs at least 32 distinct times.
 
 ## Install with uv
 
-Rastropy supports Python 3.11–3.13 with Astropy 7.x from 7.2 onward.
-Use a Rust toolchain, a C compiler and uv for this source build. The
-time-series comparisons use **Linux x86-64, Python 3.12, Astropy 7.2.4
-and NumPy 2.5.5**. Some native paths require specific CPU features.
-The package does not yet support Astropy 8.
+For an existing project with Python 3.12, use the `timeseries` extra
+to select the versions tested for Bayesian Blocks and transit searches.
+Building from Git requires Rust and a C compiler.
+
+```sh
+uv add --python 3.12 "rastropy[timeseries] @ git+https://github.com/BowangLan/rastropy.git"
+uv run rastropy doctor
+```
+
+To try the examples from this repository, use a local checkout.
 
 ```sh
 git clone --depth 1 https://github.com/BowangLan/rastropy.git
 cd rastropy
-uv sync --python 3.12 --locked --extra parquet
-uv run --locked --no-sync python -m rastropy --help
+uv sync --python 3.12 --locked --extra timeseries
+uv run --locked --no-sync rastropy doctor
 ```
 
-For an existing project that supports Python 3.12, select the interpreter
-explicitly when installing from Git. An unpinned project can pick a newer
-Python that the native extension cannot build against.
-
-```sh
-uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
-```
-
-The build compiles a local native extension. Keep the uv lockfile to
-reproduce a particular revision.
+Keep the uv lockfile to reproduce the revision. The package supports
+Python 3.11–3.13 and Astropy 7.2 through 7.x. The `timeseries` extra
+selects **Astropy 7.2.4** and **NumPy 2.5.5** (2.4.6 on Python 3.11).
+Bayesian Blocks acceleration requires Linux x86-64 with standard
+floating-point settings. Some paths require particular CPU features.
+Astropy 8 is outside the current range. Add `--extra parquet` for
+the optional Parquet examples.
 
 ## Common Astropy calls
 
@@ -448,12 +450,26 @@ write identical FITS bytes.
 
 ## Run an existing Astropy script
 
-Keep the script's Astropy imports and select the operations to accelerate.
-For example, run a spectrum analysis with scoped polynomial fitting.
+Keep your Astropy imports. Run the script **once** to see which calls
+take time and which scopes may help. The profiler writes its report
+to standard error. Your script still writes its usual outputs.
 
 ```sh
-uv run python -m rastropy --scope polynomial-fits --audit analysis.py spectrum.fits
-uv run python -m rastropy --help
+uv run rastropy profile analysis.py
+```
+
+For example, the [ZTF walkthrough](docs/profile.md#try-it-on-public-ztf-observations)
+fits 84 light curves from 33 published binaries. Profiling
+[the original script](examples/ztf_blocks.py) suggests `bayesian-blocks`.
+With that scope, 82 fits ran in Rust. Astropy handled the two curves
+with just one observation. Both saved identical CSV files. The
+[timing chart and checks](docs/benchmarks/adoption/README.md) show
+why the benchmark withheld a speedup claim for this run.
+
+```sh
+uv run rastropy --scope bayesian-blocks --explain analysis.py
+uv run rastropy --scope polynomial-fits --audit analysis.py spectrum.fits
+uv run rastropy --help
 ```
 
 Pass script arguments after the filename. Omit `--audit` for the script's
@@ -471,6 +487,19 @@ The [WCS guide](docs/benchmarks/development360/PROOF.md) shows which
 calculations still use WCSLIB, NumPy and Astropy.
 
 ### Time your own script
+
+For a **repeatable** script, the following command tries the most
+expensive matching scope automatically. It executes the script up to
+22 times in fresh processes. Use absolute input paths, relative
+output names and no external side effects.
+
+```sh
+uv run rastropy profile --compare my-comparison analysis.py
+```
+
+Open `my-comparison/compare.html` for the timings, decisions and
+output checks. [What the profiler sees](docs/profile.md) explains
+how to select a different scope and when a speedup is withheld.
 
 The [script benchmark](docs/script-benchmark.md)
 produces a chart and checks output bytes in fresh Python processes. Use a

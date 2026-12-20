@@ -1,5 +1,9 @@
 # Run existing Astropy scripts
 
+[Profile a script](profile.md) to find out which Astropy calls take
+time, which scopes could help and why a particular call ran in Astropy.
+Use `uv run rastropy doctor` to check the time-series runtime.
+
 [Benchmark an unchanged script](script-benchmark.md) to compare fresh Python
 processes and verify their output files. For a single launch use
 `--audit-file calls.json` to write the dispatch counts to a new file while

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Astropy vs. Rastropy · ztf_blocks.py</title>
+<style>
+:root{color-scheme:light dark;--line:var(--border,light-dark(#dae1eb,#3c4758))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);
+color:var(--foreground,light-dark(#172337,#eef3fc));font-variant-numeric:tabular-nums}
+main{max-width:800px;margin:auto;overflow-wrap:anywhere}
+h1{font-size:22px;line-height:1.2}h2{font-size:16px}
+.bar{display:grid;grid-template-columns:108px minmax(0,1fr) 110px;
+gap:8px;margin:12px 0;align-items:center}
+.bar b:last-child{text-align:right}
+i{background:var(--line)}i,span{display:block;height:13px;border-radius:2px}
+span{background:currentColor}
+.stock{color:var(--chart-2,light-dark(#385582,#a4caff))}
+.rastropy{color:var(--chart-1,light-dark(#b51b4d,#ff91b6))}
+.repeat,small{color:var(--muted-foreground,light-dark(#516179,#b5c3d7))}
+section{border-block:1px solid var(--line)}details{margin:14px 0}
+summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+td,th{padding:5px 5px 5px 0;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{width:14%;text-align:right}
+@media(max-width:530px){.bar{grid-template-columns:88px minmax(0,1fr) 90px;
+gap:4px;font-size:12px}table{font-size:12px}}
+
+main{max-width:880px;padding:clamp(12px,3vw,26px);margin:0 auto}
+h2,th{color:light-dark(#485e76,#b5c3d7);font-size:13px}
+h2{font-weight:600;margin:0 0 6px}h1{margin:0 0 18px;font-size:clamp(20px,4vw,26px)}
+section{padding:5px 0}summary{padding:6px 0}td,th{padding-block:9px}
+code{display:block;border-left:3px solid var(--line);padding:6px 10px;font-size:13px}
+details{margin:20px 0}table{font-size:13px}td:last-child{font-weight:600}
+th:first-child{width:33%}th:nth-child(2){width:16%}
+.functions th:first-child{width:48%}.functions th:nth-child(2){width:20%}
+.functions td:nth-child(3),.functions th:nth-child(3){text-align:right;padding-right:14px}
+@media(max-width:620px){
+  .bar{grid-template-columns:96px minmax(0,1fr) 79px;font-size:12px}
+  table,tbody{display:block}
+  thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+  tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;
+     padding:10px 0;border-top:1px solid var(--line)}
+  td,td:last-child,.functions td:nth-child(3){width:auto;border:0;padding:0}
+  td:first-child{grid-column:1/-1;font-weight:600}td:last-child{white-space:nowrap}
+  td:nth-child(3){grid-column:1/-1;grid-row:3}td:last-child{grid-column:3}
+  td:nth-child(2){color:light-dark(#485e76,#b5c3d7)}
+  .functions td:nth-child(3){grid-column:2;grid-row:2}
+  .functions td:nth-child(3)::before,td:nth-child(4)::before{content:"Calls "}
+  .functions td:nth-child(4)::before{content:""}
+  .functions td:nth-child(4)::after{content:" ms"}
+}
+</style><main>
+<h2>ztf_blocks.py · 12 paired rounds</h2>
+<h1>Speedup withheld · stock repeats varied</h1>
+<section><div class="stock bar"><b>Astropy</b><i><span style="width:100.00000%"></span></i><b>4.129 s</b></div><div class="rastropy bar"><b>Rastropy</b><i><span style="width:20.71674%"></span></i><b>0.855 s</b></div><div class="repeat bar"><b>Stock repeat</b><i><span style="width:98.81564%"></span></i><b>4.080 s</b></div></section>
+<p>Median elapsed time from Python launch to exit. Shorter is faster.
+The stock repeat runs the original script a second time.</p>
+<p><b>All checked outputs matched.</b> Each run wrote 1 file
+(105,063 bytes), 57 bytes to stdout
+and 0 bytes to stderr.</p>
+<p><code>python -m rastropy --scope bayesian-blocks</code></p>
+<details open><summary>What ran during warmup?</summary>
+<table><thead><tr><th>Operation</th><th>Backend</th><th>Reason</th><th>Calls</th></tr></thead>
+<tbody><tr><td>stats.bayesian_blocks</td><td>astropy</td><td>measurement fitness requires 2 to 2,000,000 samples</td><td>2</td></tr><tr><td>stats.bayesian_blocks</td><td>rust</td><td>measures</td><td>82</td></tr></tbody></table></details>
+<details open><summary>Where did the original script spend time?</summary>
+<p>One unscoped profile, excluded from the benchmark. Times include subcalls and
+profiler overhead. A suggested scope still needs to accept the inputs.</p>
+<table class="functions"><thead><tr><th>Astropy function</th><th>Scope to try</th>
+<th>Calls</th><th>Total ms</th></tr></thead><tbody><tr><td>stats.<wbr>bayesian_blocks</td><td>bayesian-blocks</td><td>84</td><td>8,192.799</td></tr><tr><td>stats.<wbr>FitnessFunc.<wbr>fit</td><td>bayesian-blocks</td><td>84</td><td>8,191.009</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>FitnessFunc.<wbr>_fitness_args</td><td>—</td><td>104,647</td><td>6,575.488</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>PointMeasures.<wbr>fitness</td><td>—</td><td>20,879</td><td>233.703</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>PointMeasures.<wbr>validate_input</td><td>—</td><td>84</td><td>14.309</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>FitnessFunc.<wbr>validate_input</td><td>—</td><td>84</td><td>14.026</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>FitnessFunc.<wbr>compute_ncp_prior</td><td>—</td><td>84</td><td>1.357</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>FitnessFunc.<wbr>p0_prior</td><td>—</td><td>84</td><td>1.018</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>PointMeasures.<wbr>__init__</td><td>—</td><td>84</td><td>0.515</td></tr><tr><td>stats.<wbr>bayesian_blocks.<wbr>FitnessFunc.<wbr>__init__</td><td>—</td><td>84</td><td>0.039</td></tr></tbody></table></details>
+
+<details><summary>Paired ratios and 95% bootstrap intervals</summary>
+<p>Stock / Rastropy 4.870× [4.523, 5.241]<br>
+Stock / repeat 1.005× [0.919, 1.071]</p>
+<p>Ratios are medians of within-round ratios. 10,000 resamples of whole rounds.
+We withhold speed claims if the repeat interval extends outside 0.95–1.05 or warmup
+recorded no Rust dispatch. A gain requires a ratio above 1.05 and lower bound above 1.
+A loss requires a ratio below 1/1.05 and upper bound below 1.</p></details>
+<small>astropy 7.2.4 · numpy 2.5.5 · python 3.12.16 · rastropy 0.13.0</small></main></html>

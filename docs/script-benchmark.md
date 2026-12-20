@@ -1,5 +1,10 @@
 # Compare an existing Astropy script
 
+If you do not yet know which scope to use,
+[profile one run](profile.md) or try `rastropy profile --compare` on a
+repeatable script. That command adds one untimed launch to the comparison
+and checks its outputs against the original script.
+
 Use `python -m rastropy.benchmark` to measure the time you wait at the
 terminal, including Python startup, imports, entering and leaving the scopes
 and closing files. It runs the same script in three new processes per round.

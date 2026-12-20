@@ -67,6 +67,11 @@ def _arguments(argv):
     if not opts.scope:
         parser.error("give at least one --scope")
     _validate_script(parser, opts)
+    _validate_measurement(parser, opts)
+    return opts
+
+
+def _validate_measurement(parser, opts):
     if opts.rounds not in range(6, 121, 6):
         parser.error("--rounds must be a multiple of 6 from 6 to 120")
     if min(opts.threads, opts.timeout) <= 0:
@@ -74,7 +79,6 @@ def _arguments(argv):
     if os.path.lexists(opts.out):
         parser.error("--out must name a new directory")
     opts.script[0] = os.path.abspath(opts.script[0])
-    return opts
 
 
 def _digest(file):
@@ -147,13 +151,15 @@ def _observe(work):
 
 def _visit(opts, folder, arm, audit, env):
     command = [sys.executable]
-    path = folder / "dispatch.json"
-    if arm == "rastropy":
+    path = folder / ("profile.json" if arm == "profile" else "dispatch.json")
+    if arm == "profile":
+        command += ["-m", "rastropy", "profile", "--json", str(path), "--"]
+    elif arm == "rastropy":
         command += ["-m", "rastropy"]
         for name in opts.scope:
             command += ["--scope", name]
         if audit:
-            command += ["--audit-file", str(path)]
+            command += ["--explain", "--audit-file", str(path)]
     command.extend(opts.script)
     work = folder / "work"
     work.mkdir()
@@ -183,12 +189,14 @@ def _visit(opts, folder, arm, audit, env):
             detail = source.read().decode("utf-8", errors="replace")
         raise ValueError(f"{arm} failed with exit {result.returncode}\n{detail}")
     observed = _observe(work)
-    calls = json.loads(path.read_bytes())["rastropy_dispatch"] if audit else []
     shutil.rmtree(work)
+    if arm == "profile":
+        return json.loads(path.read_bytes()), observed
+    calls = json.loads(path.read_bytes())["rastropy_dispatch"] if audit else []
     return dict(arm=arm, wall_ns=wall, output=fingerprint(observed), dispatch=calls), observed
 
 
-def _measure(opts):
+def _measure(opts, *, discover=None):
     script = Path(opts.script[0])
     before = _digest(script)
     inputs = _inputs(opts.script)
@@ -203,6 +211,13 @@ def _measure(opts):
     reference = None
     visits = []
     with tempfile.TemporaryDirectory(prefix="rastropy-bench-") as tmp:
+        if discover:
+            # An unscoped discovery run has its own directory and profiler.
+            # Its outputs must agree too. It never enters the timed ratios.
+            baseline, reference = _visit(opts, Path(tmp), "profile", False, env)
+            opts.scope = discover(baseline, opts.scope)
+            if before != _digest(script) or inputs != _inputs(opts.script):
+                raise ValueError("script or absolute input changed during profiling")
         for i, order in enumerate((ARMS, *schedule(opts.rounds))):
             block = []
             for arm in order:
@@ -211,6 +226,8 @@ def _measure(opts):
                     reference = result
                 if result != reference:
                     changed = ", ".join(k for k in result if reference[k] != result[k])
+                    if discover and i == 0 and arm == "stock":
+                        raise ValueError(f"profiling changed the observed output ({changed})")
                     raise ValueError(f"{arm} differs from stock in round {i} ({changed})")
                 block.append(row)
             visits.append(block)
@@ -223,7 +240,7 @@ def _measure(opts):
         raise ValueError("script changed during the benchmark")
     if inputs != _inputs(opts.script):
         raise ValueError("an absolute file argument changed during the benchmark")
-    return dict(
+    report = dict(
         schema=1,
         script=script.name,
         script_sha256=before,
@@ -241,22 +258,38 @@ def _measure(opts):
         observed=reference,
         visits=visits,
     )
+    if discover:
+        report["profile"] = baseline
+        report["profile_output"] = fingerprint(reference)
+    return report
 
 
 def main(argv=None):
-    opts = _arguments(argv)
+    _execute(_arguments(argv))
+
+
+def _execute(opts, *, discover=None):
     try:
-        if opts.check is not None:
+        if not discover and opts.check is not None:
             verify(opts.check)
             print("Verified the paired measurements and charts.")
             return
-        report = _measure(opts)
+        report = _measure(opts, discover=discover)
         pages = files(report)
         opts.out.mkdir(parents=True)
         for name, content in pages.items():
             with (opts.out / name).open("xb") as file:
                 file.write(content)
-        print(summarize(report)["verdict"])
+        summary = summarize(report)
+        if discover:
+            times = summary["median_ns"]
+            print(
+                f"Launch to exit · Astropy {times['stock'] / 1e9:.3f} s · "
+                f"Rastropy {times['rastropy'] / 1e9:.3f} s · "
+                f"Astropy repeat {times['repeat'] / 1e9:.3f} s"
+            )
+            print(f"All checked outputs matched · {summary['rust_calls']:,} Rust calls in warmup")
+        print(summary["verdict"])
         print(f"Open {opts.out / 'compare.html'}")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise SystemExit(f"Benchmark failed. {exc}") from None

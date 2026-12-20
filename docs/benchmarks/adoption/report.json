@@ -1,0 +1,434 @@
+{
+  "measurements": {
+    "arguments_sha256": "b5b57b04f94fded9acc741efbfe5f0f62a350732537730252b3fdf3eed600783",
+    "input_files": [
+      {
+        "bytes": 1827697,
+        "position": 1,
+        "sha256": "3b4e7f768d45b3c8fa66121d233309a266e78191d2504502cac74b32892e839e"
+      }
+    ],
+    "observed": {
+      "bytes": 105063,
+      "files": 1,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 0,
+      "stdout": "7c0692d24858d6a8f986823e66f0b188fdabd283cb3fa3838d1bc4c72f714bd7",
+      "stdout_bytes": 57,
+      "tree": "b7f9f919bc432940375da93b0abf5ee1ea8bb4155e1e62c4f5d7f37e3e3ea468"
+    },
+    "profile": {
+      "dispatch": [],
+      "elapsed_ns": 8888665623,
+      "operations": [
+        {
+          "calls": 84,
+          "inclusive_ns": 8192799332,
+          "operation": "stats.bayesian_blocks",
+          "scope": "bayesian-blocks",
+          "self_ns": 1205339
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 8191009171,
+          "operation": "stats.FitnessFunc.fit",
+          "scope": "bayesian-blocks",
+          "self_ns": 739377931
+        },
+        {
+          "calls": 104647,
+          "inclusive_ns": 6575488280,
+          "operation": "stats.bayesian_blocks.FitnessFunc._fitness_args",
+          "scope": null,
+          "self_ns": 169866341
+        },
+        {
+          "calls": 20879,
+          "inclusive_ns": 233703002,
+          "operation": "stats.bayesian_blocks.PointMeasures.fitness",
+          "scope": null,
+          "self_ns": 233703002
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 14309044,
+          "operation": "stats.bayesian_blocks.PointMeasures.validate_input",
+          "scope": null,
+          "self_ns": 283523
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 14025521,
+          "operation": "stats.bayesian_blocks.FitnessFunc.validate_input",
+          "scope": null,
+          "self_ns": 2049992
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 1357235,
+          "operation": "stats.bayesian_blocks.FitnessFunc.compute_ncp_prior",
+          "scope": null,
+          "self_ns": 339334
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 1017901,
+          "operation": "stats.bayesian_blocks.FitnessFunc.p0_prior",
+          "scope": null,
+          "self_ns": 1017901
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 514552,
+          "operation": "stats.bayesian_blocks.PointMeasures.__init__",
+          "scope": null,
+          "self_ns": 475325
+        },
+        {
+          "calls": 84,
+          "inclusive_ns": 39227,
+          "operation": "stats.bayesian_blocks.FitnessFunc.__init__",
+          "scope": null,
+          "self_ns": 39227
+        }
+      ],
+      "outcome": "completed",
+      "runtime": {
+        "issues": {
+          "bayesian-blocks": null,
+          "transit-search": null
+        },
+        "platform": "Linux x86_64",
+        "versions": {
+          "astropy": "7.2.4",
+          "numpy": "2.5.5",
+          "python": "3.12.16",
+          "rastropy": "0.13.0"
+        }
+      },
+      "schema": 1,
+      "scopes": []
+    },
+    "profile_output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+    "rounds": 12,
+    "schema": 1,
+    "scopes": [
+      "bayesian-blocks"
+    ],
+    "script": "ztf_blocks.py",
+    "script_sha256": "0a2ff25e5b01f32555ade17d9edb9f415392dd69fe09ddfbe0b16edb86b53639",
+    "system": {
+      "cpus": [
+        1
+      ],
+      "machine": "x86_64",
+      "model": "AMD EPYC Processor (with IBPB)",
+      "native_sha256": "81432a1aed9ba6b2aaf4d7d926c04a5e70c7db6cb81b721cfc38c009a0992f01",
+      "os": "Linux",
+      "threads": 1
+    },
+    "versions": {
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "python": "3.12.16",
+      "rastropy": "0.13.0"
+    },
+    "visits": [
+      [
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4387283052
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3864894054
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [
+            {
+              "backend": "astropy",
+              "calls": 2,
+              "operation": "stats.bayesian_blocks",
+              "reason": "measurement fitness requires 2 to 2,000,000 samples"
+            },
+            {
+              "backend": "rust",
+              "calls": 82,
+              "operation": "stats.bayesian_blocks",
+              "reason": "measures"
+            }
+          ],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 848953382
+        }
+      ],
+      [
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4227749699
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 1180423433
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 6104688467
+        }
+      ],
+      [
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 5010275123
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4097661334
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 817669486
+        }
+      ],
+      [
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4221430903
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 909949189
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4030380170
+        }
+      ],
+      [
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 797034864
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4044661559
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3930793810
+        }
+      ],
+      [
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4118976370
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4339355661
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 771968669
+        }
+      ],
+      [
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 978501860
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4312757619
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4019265383
+        }
+      ],
+      [
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3857885982
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4336132925
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 974993582
+        }
+      ],
+      [
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 5486888275
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 1192690232
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4648843134
+        }
+      ],
+      [
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 849877141
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4063992277
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3985300395
+        }
+      ],
+      [
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4379995136
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 804027627
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4097004840
+        }
+      ],
+      [
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3853426471
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4139835146
+        },
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 861079497
+        }
+      ],
+      [
+        {
+          "arm": "rastropy",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 773593009
+        },
+        {
+          "arm": "stock",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 4107477421
+        },
+        {
+          "arm": "repeat",
+          "dispatch": [],
+          "output": "1cbb8d8d77c7e94f54d495f9adda5c5a62d8e2007682d405a7c7dff3eab0dd3e",
+          "wall_ns": 3993023668
+        }
+      ]
+    ]
+  },
+  "sha256": "90130fb82947ea6823b64734839a75d918bca3602f4f398670f6a61f960ffa55",
+  "summary": {
+    "bootstrap_samples": 10000,
+    "median_ns": {
+      "rastropy": 855478319.0,
+      "repeat": 4080498558.5,
+      "stock": 4129405758.0
+    },
+    "rust_calls": 82,
+    "seed": 20261220,
+    "stock_over_rastropy": [
+      4.8697492389653885,
+      4.523352499502304,
+      5.240609665255536
+    ],
+    "stock_over_repeat": [
+      1.004650116456343,
+      0.9194601992564175,
+      1.071046922792854
+    ],
+    "verdict": "Speedup withheld \u00b7 stock repeats varied"
+  }
+}

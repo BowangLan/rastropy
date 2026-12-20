@@ -11,7 +11,15 @@ requires-python = ">=3.11,<3.14"
 license = "BSD-3-Clause"
 dependencies = ["astropy>=7.2,<8", "numpy>=2.0,<3", "scipy>=1.14,<2"]
 
+[project.scripts]
+rastropy = "rastropy.__main__:main"
+
 [project.optional-dependencies]
+timeseries = [
+    "astropy==7.2.4",
+    "numpy==2.4.6; python_version < '3.12'",
+    "numpy==2.5.5; python_version >= '3.12'",
+]
 benchmark-data = [
     "pyarrow==23.0.0",
 ]
