@@ -1,0 +1,59 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "rastropy"
+version = "0.13.0"
+description = "Measured, compatibility-first accelerators for common Astropy workflows"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "BSD-3-Clause"
+dependencies = ["astropy>=7.2,<8", "numpy>=2.0,<3", "scipy>=1.14,<2"]
+
+[project.optional-dependencies]
+benchmark-data = [
+    "pyarrow==23.0.0",
+]
+parquet = ["pyarrow==23.0.0", "pandas>=2.3,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6", "psutil>=6", "ruff>=0.9", "maturin>=1.8,<2"]
+
+[tool.maturin]
+python-source = "src"
+module-name = "rastropy._native"
+features = ["pyo3/extension-module"]
+exclude = [
+    "dist/**", "target/**", "benchmark-results/**",
+    "docs/benchmarks/**", "docs/compatibility/**", "docs/data-discovery/**",
+    "docs/parity-audits/**", "docs/profiles/**", "docs/prototypes/**",
+    "docs/releases/**", "docs/workflow-evidence/**", "docs/workflow-replay/**",
+    ".venv/**", ".git/**", "**/__pycache__/**", ".pytest_cache/**",
+    ".hypothesis/**", ".ruff_cache/**",
+]
+
+[tool.uv]
+# Native source edits must invalidate the editable wheel, not leave a stale .so.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "build.rs" },
+    { file = "rust/**/*.rs" },
+    { file = "src/rastropy/**/*.py" },
+    { file = "README.md" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+# These are byte-preserved historical experiment sources, not active implementation.
+extend-exclude = ["docs/benchmarks/sigmaclip-bounds-only08"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

@@ -50,6 +50,7 @@ def common(record):
         "0d744027ad259754af6e5754aba3495a7a150755",
     ):
         expected["Cargo.lock"] = sha(HERE.parent / "builds/5efe330/Cargo.lock.txt")
+        expected["uv.lock"] = sha(HERE.parent / "builds/5efe330/uv.lock.txt")
     require(record["sources"] == expected and record["kernels"] == KERNELS, "sources")
     for field in ("native", "wheels"):
         values = record[field]

@@ -7,6 +7,7 @@ on:
       - .github/workflows/preview-wheels.yml
       - scripts/build_linux_wheel.sh
       - scripts/verify_wheel.py
+      - scripts/check_timeseries_wheel.py
 permissions:
   contents: read
 jobs:

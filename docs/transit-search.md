@@ -87,6 +87,24 @@ the **prepared** arrays passed by Astropy after its public input handling.
 - If no valid transit window exists for any trial, the whole request returns
   to Astropy. In this case some fields of its C result may be unspecified.
 
+### Trials without a valid fit
+
+With daily sampling and a one-day period, every observation can land
+at the same phase. If no eligible box has points both inside and
+outside it, Astropy 7.2.4's fast method leaves the power at `-inf`.
+Rastropy delegates the **whole grid** in this case. Use
+`np.isfinite(result.power)` before interpreting fitted quantities.
+If no trial passes that check, there is no winning fit.
+
+The [Astropy wrapper](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/_impl.pyx)
+allocates uninitialized arrays. Its [fast kernel](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/bls.c)
+writes the six fitted fields only when it finds a better box. At a
+trial with no fit, those fields have no defined values even across
+two unmodified calls. The [wheel check](../scripts/check_timeseries_wheel.py)
+compares every period and power, checks the layout and compares every
+defined fit byte for byte. It also requires the expected delegation
+and restoration of the original binding.
+
 ## Correctness argument and limits
 
 The [reference C algorithm](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/bls.c)

@@ -49,6 +49,7 @@ input="$root/docs/benchmarks/keller_sample/epochs.csv"
 "$bin/python" -IB "$script" "$input" original.csv
 "$bin/rastropy" profile --scope bayesian-blocks --json profile.json "$script" "$input" fast.csv
 cmp original.csv fast.csv
+"$bin/python" -IB "$root/scripts/check_timeseries_wheel.py"
 "$bin/python" -IB -m rastropy.benchmark --check "$root/docs/benchmarks/adoption"
 uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0 hypothesis==6.170.29 psutil
 "$bin/python" -IB -m pytest --rootdir="$root" -q --tb=short --portable \

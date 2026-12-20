@@ -81,6 +81,7 @@ def mutations(data):
     sample = (*k, "samples", "current")
     for path, value in [
         (("ztf", "complete"), False),
+        (("ztf", "sources", "uv.lock"), "0" * 64),
         (("ztf", "plan", "source"), "a" * 40),
         (("ztf", "plan", "stars", 30, 1), 0),
         (("ztf", "series", "large"), []),

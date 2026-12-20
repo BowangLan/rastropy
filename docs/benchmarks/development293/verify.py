@@ -105,6 +105,8 @@ def verify():
     builds = HERE.parent / "builds"
     frozen = {
         "Cargo.lock": builds / "5efe330/Cargo.lock.txt",
+        "uv.lock": builds / "5efe330/uv.lock.txt",
+        "src/rastropy/_config.py": builds / "5efe330/_config.py.txt",
         "rust/src/lib.rs": builds / f"kepler/lib-{REVISION[:8]}.rs.txt",
         "rust/src/measure_blocks.rs": builds / "kepler/measure_blocks.rs.txt",
         "src/rastropy/stats/_events.py": builds / "kepler/_events.py.txt",
