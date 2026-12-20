@@ -275,6 +275,9 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Compare FITS headers and keywords on the other supported Python versions
+        if: matrix.python != '3.12'
+        run: bash docs/benchmarks/development371/check.sh
       - name: Check editable primary and first-extension FITS headers
         if: matrix.python == '3.12'
         run: |

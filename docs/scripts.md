@@ -197,8 +197,8 @@ All three print the same eight lines. The first line is
 `LDIF01010 LDIF01TYQ 0.0 1280 1`. On the qualified stack the audit
 reports 24 primary and 8 binary-table header reads in Rust. The two
 `Table.read` calls stay with Astropy. Use `--scope fits-getheader` for
-the direct reader alone. The separate `--scope fits` replaces an internal
-parser, which makes the direct path ineligible. [Compare these approaches](benchmarks/development370/README.md)
+the direct reader alone. When the separate `--scope fits` replaces an
+internal parser on Python 3.12, the direct path is ineligible. [Compare these approaches](benchmarks/development370/README.md)
 or read the [input and version limits](fits-images.md#reading-editable-headers).
 
 ## FITS cards and header copies

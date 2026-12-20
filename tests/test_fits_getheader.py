@@ -5,6 +5,7 @@ import inspect
 import io
 import os
 import sys
+import sysconfig
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
@@ -497,9 +498,14 @@ from astropy.io import fits
 import rastropy as rt
 from rastropy import _native
 orig=fits.getheader,fits.getval
+original_parser=vars(fits.Header)["fromstring"]
 with rt.accelerate_fits(),rt.accelerate_fits_getheader(),rt.accelerate_fits_getval():
-    assert (fits.getheader,fits.getval)==orig
-from rastropy import _fits_getheader as mod
+    from rastropy import _fits_getheader as mod
+    # The general image context changes the parser only on its qualified stack.
+    can_read=mod._SUPPORTED and vars(fits.Header)["fromstring"] is original_parser
+    assert all((a is not b)==can_read for a,b in zip((fits.getheader,fits.getval),orig))
+assert vars(fits.Header)["fromstring"] is original_parser
+assert (fits.getheader,fits.getval)==orig
 with rt.accelerate_fits_getheader(),rt.accelerate_fits_getval():
     assert all((a is not b)==mod._SUPPORTED for a,b in zip((fits.getheader,fits.getval),orig))
 assert (fits.getheader,fits.getval)==orig
@@ -511,10 +517,11 @@ def test_qualified_runtime_and_direct_reader_bounds():
     if (
         sys.platform == "linux"
         and sys.implementation.name == "cpython"
-        and sys.version_info[:2] == (3, 12)
+        and sys.version_info[:2] in ((3, 11), (3, 12), (3, 13))
+        and not sysconfig.get_config_var("Py_GIL_DISABLED")
         and sys.byteorder == "little"
         and astropy.__version__ == "7.2.4"
-        and np.__version__ == "2.5.5"
+        and np.__version__ == ("2.4.6" if sys.version_info[:2] == (3, 11) else "2.5.5")
     ):
         assert impl._SUPPORTED
     image = data("table")
@@ -549,3 +556,64 @@ def test_generated_card_state(kind, value):
         expected = observe(ORIGINAL, p, idx, inspect_result=True)
         with SCOPE():
             assert observe(fits.getheader, p, idx, inspect_result=True) == expected
+
+
+@pytest.mark.parametrize("change", ["numpy", "astropy", "free_threaded", "changed_source"])
+def test_unqualified_installation_keeps_both_module_bindings(change):
+    # Make a fresh import for each negative control. Changing version strings
+    # here only exercises the guards, never the native path on another stack.
+    import subprocess
+
+    code = """
+import sys
+import sysconfig
+import astropy
+import numpy as np
+from astropy.io import fits
+from astropy.io.fits import convenience
+import rastropy as rt
+
+before=(fits.getval, fits.getheader, convenience.getval, convenience.getheader)
+change=sys.argv[1]
+if change=="numpy":
+    np.__version__="2.4.6" if sys.version_info[:2] != (3,11) else "2.5.5"
+elif change=="astropy":
+    astropy.__version__="7.2.3"
+elif change=="free_threaded":
+    get=sysconfig.get_config_var
+    sysconfig.get_config_var=lambda k: 1 if k=="Py_GIL_DISABLED" else get(k)
+elif change=="changed_source":
+    convenience.__file__=None
+assert "rastropy._fits_getval" not in sys.modules
+with rt.accelerate_fits_getheader(),rt.accelerate_fits_getval():
+    from rastropy import _fits_getheader as h
+    assert not h._SUPPORTED and not h.common._SUPPORTED
+    assert before==(fits.getval, fits.getheader, convenience.getval, convenience.getheader)
+assert before==(fits.getval, fits.getheader, convenience.getval, convenience.getheader)
+"""
+    subprocess.run([sys.executable, "-B", "-c", code, change], check=True)
+
+
+@ACTIVE
+def test_modified_parser_blocks_both_readers(monkeypatch, tmp_path):
+    image = tmp_path / "observed.fits"
+    image.write_bytes(data("image"))
+    parser = vars(fits.Header)["fromstring"]
+    bindings = fits.getheader, fits.getval
+    calls = []
+
+    def wrapped(cls, *a, **kw):
+        calls.append(cls)
+        return parser.__func__(cls, *a, **kw)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(fits.Header, "fromstring", classmethod(wrapped))
+        with SCOPE(), rt.accelerate_fits_getval(), rt.capture_dispatch() as dispatch:
+            assert bindings == (fits.getheader, fits.getval)
+            assert fits.getheader(image, 1)["TELESCOP"] == "COS"
+            assert fits.getval(image, "SIMPLE") is True
+        assert not dispatch and calls
+    with SCOPE(), rt.accelerate_fits_getval(), rt.capture_dispatch() as dispatch:
+        assert fits.getheader(image, 1)["TELESCOP"] == "COS"
+        assert fits.getval(image, "SIMPLE") is True
+    assert dispatch == {route("image"): 1, ("fits.getval", "rust", "card"): 1}

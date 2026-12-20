@@ -5,6 +5,7 @@ import inspect
 import io
 import os
 import sys
+import sysconfig
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -424,12 +425,17 @@ def test_scalar_values(value):
 def test_qualified_runtime_selects_fresh_reader(image):
     if (
         sys.platform == "linux"
+        and sys.byteorder == "little"
         and sys.implementation.name == "cpython"
-        and sys.version_info[:2] == (3, 12)
+        and sys.version_info[:2] in ((3, 11), (3, 12), (3, 13))
+        and not sysconfig.get_config_var("Py_GIL_DISABLED")
     ):
         import astropy
 
-        if np.__version__ == "2.5.5" and astropy.__version__ == "7.2.4":
+        if (
+            np.__version__ == ("2.4.6" if sys.version_info[:2] == (3, 11) else "2.5.5")
+            and astropy.__version__ == "7.2.4"
+        ):
             assert impl._SUPPORTED
     reader = _native.PrimaryHeader()
     assert reader.snapshot("FOO") is None

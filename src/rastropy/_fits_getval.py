@@ -5,6 +5,7 @@ import io
 import os
 import stat
 import sys
+import sysconfig
 import threading
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -62,11 +63,19 @@ def _pinned():
 
 _SUPPORTED = (
     sys.implementation.name == "cpython"
-    and sys.version_info[:2] == (3, 12)
+    # Both direct readers use only Python bytes and Astropy Card parsing.
+    # NumPy is still relevant to Astropy scalar decoding. Keep the wheel
+    # combinations checked in the reference suites, including the GIL.
+    and (sys.version_info[:2], np.__version__)
+    in {
+        ((3, 11), "2.4.6"),
+        ((3, 12), "2.5.5"),
+        ((3, 13), "2.5.5"),
+    }
+    and not sysconfig.get_config_var("Py_GIL_DISABLED")
     and sys.platform == "linux"
     and sys.byteorder == "little"
     and astropy.__version__ == "7.2.4"
-    and np.__version__ == "2.5.5"
     and _READER is not None
     and _OPEN is fits.open
     and _GETHEADER is fits.getheader

@@ -30,6 +30,14 @@ def checked_copy(path):
 Use the unit appropriate to the detector. Here the inputs contain counts
 in ADU. Pass a new buffer or an explicit destination for each write.
 
+## Supported builds for header and keyword reads
+
+The direct `fits.getval` and `fits.getheader` scopes use Astropy 7.2.4
+on little-endian Linux with standard CPython 3.11 and NumPy 2.4.6, or
+CPython 3.12 or 3.13 and NumPy 2.5.5. On other combinations they leave
+the functions untouched. The [three-version comparison](benchmarks/development371/README.md)
+describes the checks and exclusions. The published times use 3.12.
+
 ## Reading one keyword from each exposure
 
 Use the separate `accelerate_fits_getval()` context for repeated
@@ -65,7 +73,7 @@ on 15 public JWST exposures. With one detector lookup per file the
 default reader was faster than the fixed mode. With 1,305 lookups the
 fixed mode had the lowest elapsed time.
 
-The shortcut requires the qualified Linux CPython 3.12 stack, an ordinary
+The shortcut requires a [supported build](#supported-builds-for-header-and-keyword-reads), an ordinary
 local `.fits` file and a supported primary header of up to 16 FITS blocks.
 Named extensions, pixels in the primary HDU, long strings, wildcards,
 compressed files and other unqualified inputs stay with Astropy.
@@ -97,8 +105,8 @@ at most 46,080 bytes for the primary header or 92,160 bytes when looking
 for the first extension. The file must stay unchanged during that call.
 When several lookups need the same header, keep it and index it directly.
 
-Use module lookups on the qualified little-endian Linux CPython 3.12,
-Astropy 7.2.4 and NumPy 2.5.5 stack. The direct path supports an
+Use module lookups on a [supported build](#supported-builds-for-header-and-keyword-reads).
+The direct path supports an
 unscaled primary with zero to four axes or an ordinary image or binary
 table at position 1 after an empty primary. Each header must end in
 at most 16 blocks. Named or later extensions, checksums, scaled storage,
@@ -108,8 +116,8 @@ to calls that go through `astropy.io.fits.convenience.getheader`.
 
 [Compare `getheader`, `fits.open` and the two Rust paths](benchmarks/development370/README.md)
 or [reproduce the Hubble exposure list](scripts.md#read-an-exposure-list-from-fits-headers).
-Use this scope separately from `accelerate_fits()`, which changes the
-card parser and therefore disables the direct reader.
+When `accelerate_fits()` changes the card parser on Python 3.12, it
+disables the direct reader. Use the separate scope on its own.
 
 See the [Hubble and catalog examples](../examples/fits_exposure_inventory.py)
 and [assumptions, tests and proof limits](benchmarks/development370/PROOF.md).
