@@ -89,7 +89,7 @@ block. The links explain which inputs can use Rust.
 | `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](docs/benchmarks/development361/README.md) | [Collect two Python lists](rust/src/angle_lists.rs) before Astropy builds the frame |
 | `WCS(header)` | [`accelerate_wcs_headers()`](docs/benchmarks/development304/README.md) | [Prepare the image header](rust/src/wcs_header.rs#L256) |
 | `table.add_index("name")` | [`accelerate_column_sort()`](docs/benchmarks/development350/README.md) | [Order nearly sorted byte strings](rust/src/index_order.rs) |
-| `hstack([photometry, redshifts])` | [`accelerate_hstack()`](docs/table.md#stacking-tables) | [Resolve duplicate names and copy row-matched columns](rust/src/hstack.rs) |
+| `hstack([photometry, redshifts])` | [`accelerate_hstack()`](docs/benchmarks/development362/README.md) | [Resolve duplicate names and copy row-matched columns](rust/src/hstack.rs) |
 | `Table.read(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development349/README.md) | [Check packed fields for missing values](rust/src/fits_valid.rs) |
 | `rows.write(path)` | [`accelerate_fits_tables()`](docs/benchmarks/development346/README.md) | [Pack numeric and byte string columns into FITS records](rust/src/fits_pack.rs) |
 | `table.loc_indices[names]` | [`accelerate_index_lookup()`](docs/benchmarks/development345/README.md) | [Find matching rows for ASCII catalog names](rust/src/index_lookup.rs#L267) |
@@ -160,10 +160,10 @@ separate runs on different hosts and can have different inputs.
 </picture>
 
 **Try the interactive charts.** Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 308 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 320 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in your browser. Both work offline. Search the
 [full dashboard](docs/compare.html) by method, scope, survey or project.
-Expand a row for its timing interval and source report. In 208 examples,
+Expand a row for its timing interval and source report. In 220 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 <details>
@@ -310,9 +310,9 @@ usage frequencies are unknown. The 100× goal for 90% of workflows remains unpro
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 45 have
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 46 have
 a guarded native path, 47 can use native work for part of the operation,
-and 11 delegate entirely to Astropy. These counts describe available paths.
+and 10 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 
 ## Benchmark gallery
@@ -444,7 +444,43 @@ for read and export measurements and independent checks on the output bytes.
 </details>
 
 <details>
-<summary><strong>Catalogs and tables</strong> · index construction, name lookup, row selection and table creation</summary>
+<summary><strong>Catalogs and tables</strong> · hstack, name lookup, row selection and table creation</summary>
+
+### How fast is combining matched catalogs?
+
+For **2,014,996 Legacy Surveys DR9 objects**, `hstack` combined 129
+columns in **1.552 s with Astropy** and **0.521 s with Rastropy**.
+The full FITS job took **1.897 s** and **0.867 s** respectively,
+including ID checks, a quality cut and saving 264,833 objects.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development362/overview-mobile.svg">
+  <img src="docs/benchmarks/development362/overview.svg" alt="Rastropy compared with Astropy on 2,014,996 DR9 objects. hstack ran 2.99× as fast with 129 columns and 2.05× with 19. The complete FITS job ran 2.19× and 1.22× as fast respectively.">
+</picture>
+
+`hstack` aligns rows by position. The [example](examples/legacy_photoz.py)
+checks every `RELEASE`, `BRICKID` and `OBJID` first. Rust resolves duplicate
+names and copies the data. Astropy merges the metadata.
+
+```python
+from astropy.table import hstack
+from examples.legacy_photoz import prepare
+import rastropy
+
+# photo and redshift are the two DR9 tables.
+tables = prepare(photo, redshift, project=False)
+original = hstack(tables, join_type="exact", table_names=["photo", "z"])
+with rastropy.accelerate_hstack():
+    fast = hstack(tables, join_type="exact", table_names=["photo", "z"])
+```
+
+**Only need a subset?** Setting `project=True` selects 19 columns before
+stacking. That alone cut the stock job to **532 ms**. With Rastropy it
+took **440 ms**. All four versions wrote identical FITS bytes.
+
+[Compare three sizes](docs/benchmarks/development362/README.md) ·
+[Open the interactive chart locally](docs/benchmarks/development362/compare.html) ·
+[Run both versions with uv](docs/scripts.md#stacking-matched-fits-catalogs)
 
 ### How fast is building a name index?
 

@@ -23,6 +23,7 @@ and inputs. Time saved is one minus the reciprocal of the paired speedup.
 
 Open [`docs/compare.html`](compare.html) from a local checkout to switch
 between methods, file-based jobs, ten projects,
+[stacking Legacy Surveys DR9 catalogs](benchmarks/development362/README.md),
 [ZTF cone searches and scalar angles](benchmarks/development361/README.md),
 [sky projections and detector sizes](benchmarks/development360/README.md),
 [SDSS name lookup](benchmarks/development345/README.md) and [table construction](benchmarks/development334/README.md),
@@ -71,6 +72,8 @@ local import does not bypass the replacement.
 
 | Original Astropy call | Scope to use with `rt` | What Rust does for supported inputs |
 |---|---|---|
+| `hstack(tables, join_type="exact")` | [`accelerate_hstack()`](benchmarks/development362/README.md) | Resolve shared column names and copy fields from row-matched tables |
+| `SkyCoord(ra, dec, unit="deg")` | [`accelerate_angle_lists()`](benchmarks/development361/README.md) | Collect two Python lists of decimal coordinates for Astropy |
 | `grouped.groups.aggregate(np.nanmin)` or `np.nanmax` | [`accelerate_tables(aggregate=True)`](benchmarks/development329/README.md) | Select the brightest or faintest magnitude per source, skipping rejected visits |
 | `ccd.subtract(sky).multiply(gain)` | [`accelerate_uncertainties(ccd_arithmetic=True)`](benchmarks/development328/README.md) | Compute pixels and propagate independent standard deviations |
 | `list(degrees)` | [`accelerate_quantities()`](benchmarks/development343/README.md) | Check the live unit and yield each position on demand |

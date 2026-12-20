@@ -449,7 +449,8 @@ You can also import `hstack` from `rastropy.table` or
 compatible numeric, boolean and fixed-width text fields into independent
 NumPy arrays. Astropy constructs the table and merges metadata. Masking,
 unequal lengths, mixins and custom naming rules use Astropy.
-[Check the input limits and tests](benchmarks/development362/PROOF.md)
+[Compare the DR9 timings](benchmarks/development362/README.md),
+[check the input limits and tests](benchmarks/development362/PROOF.md)
 or [try the DR9 example](scripts.md#stacking-matched-fits-catalogs).
 
 [`vstack`](stacking.md) combines homogeneous numeric columns and

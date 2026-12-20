@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Surveys DR9 · Astropy vs. Rastropy</title>
+<style>
+:root{color-scheme:light dark;
+  --fg:var(--foreground,light-dark(#152637,#edf4fa));
+  --muted:var(--muted-foreground,light-dark(#506178,#becadb));
+  --stock:light-dark(#3f6294,#a1c5f9);--current:light-dark(#b91c46,#ff88a4);
+  --project:light-dark(#007267,#7edccd);--line:light-dark(#d7dfeb,#425166);
+  --surface:light-dark(#edf2f8,#233145);--active:light-dark(#dbe6f5,#33465d);
+  --track:light-dark(#e7edf6,#2a394d)
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--fg);font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:880px;padding:14px 16px}
+header,nav,.toolbar,.row-title,.toggles,.summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:680;letter-spacing:-.55px}
+h2{font-size:16px;font-weight:640;letter-spacing:-.18px}
+header span{display:block;letter-spacing:.08em;font-size:10px;font-weight:700;color:var(--muted)}
+nav{padding:3px;gap:1px;background:var(--surface);border-radius:8px}
+button{background:none;border:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 11px;border-radius:6px;font-weight:600}
+button:hover{color:var(--fg)}
+button[aria-pressed=true]{background:var(--active);color:var(--fg)}
+#about{font-size:13px;margin:9px 0;color:var(--muted)}
+.toolbar{font-size:12px;color:var(--muted);padding:0 0 9px}
+.toggles{gap:6px 12px}label{display:flex;align-items:center;gap:4px;font-weight:560;color:var(--fg)}
+input{margin:0;accent-color:var(--project)}
+button,input,label,summary{cursor:pointer}
+#hint{color:var(--project);font-size:12px;padding:0 0 8px}
+article,footer{border-top:1px solid var(--line);padding:10px 0}
+.row-title{margin-bottom:5px;align-items:baseline;gap:4px 12px}
+h2 small{margin-left:7px;font-weight:470;letter-spacing:0}
+.summary{justify-content:flex-end;gap:6px}
+strong{letter-spacing:-.4px;font-weight:680;font-size:19px;line-height:1}
+small,footer,summary,details p{font-size:12px;color:var(--muted)}
+.stock{color:var(--stock)}.current{color:var(--current)}.project{color:var(--project)}.repeat{color:var(--muted)}
+.bar{margin-top:3px;display:grid;align-items:center;gap:10px;grid-template-columns:100px minmax(0,1fr) 102px;font-size:13px;font-weight:590;white-space:nowrap}
+.bar span:last-child{text-align:right}
+.track{height:11px;background:var(--track);border-radius:3px}
+.fill{position:relative;height:100%;border-radius:3px;background:currentColor}
+.mark:after{content:"";position:absolute;right:-3px;top:2px;width:7px;height:7px;background:currentColor;border-radius:50%}
+details{margin-top:6px}summary{width:fit-content;font-weight:560;overflow-wrap:anywhere}
+details p{margin:6px 0}
+pre{font:12px/1.5 var(--font-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);padding:9px 12px;border-radius:7px;margin:6px 0}
+a{color:var(--stock)}
+@media(max-width:580px){
+  main{padding:10px}header div,nav{width:100%}nav button{flex:1;padding:5px 2px;font-size:12px;white-space:nowrap}
+  h1{font-size:17px}h2{font-size:14px}h2 small,.summary small{display:block;margin:0}
+  strong{font-size:17px}.row-title{align-items:flex-start;flex-wrap:nowrap}
+  .summary{display:block;text-align:right}
+  small{font-size:11px}
+  .bar{grid-template-columns:80px minmax(0,1fr) 81px;font-size:12px;gap:6px}
+  .toolbar{font-size:11px}#about{font-size:12px}.toggles{width:100%;justify-content:flex-start}
+}
+[hidden]{display:none!important}
+@media(max-width:360px){nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>LEGACY SURVEYS · DR9</span><h1>Astropy vs. Rastropy</h1></div>
+<nav aria-label="Choose a measurement">
+<button data-key="stack" aria-pressed="true">hstack</button>
+<button data-key="job" aria-pressed="false">FITS job</button>
+<button data-key="select" aria-pressed="false">Select early</button>
+</nav></header>
+<p id="about"></p>
+<div class="toolbar">
+<span>Median time · shorter is faster</span>
+<div class="toggles">
+<label><input type="checkbox" id="project">Use just 19 columns</label>
+<label><input type="checkbox" id="repeat">Stock repeat</label>
+</div></div>
+<p id="hint" hidden>Both bars use original Astropy. This gain comes from selecting columns before hstack.</p>
+<section aria-live="polite" aria-label="Paired measurements"></section>
+<footer>
+Times use one CPU with warm files. Compare bars within a row. Speedups are median paired ratios.
+The FITS job includes one stack. Each version wrote the same 16 columns in the same order.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" rel="noopener" target="_blank">Measurements</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/examples/legacy_photoz.py" rel="noopener" target="_blank">Run the example</a>
+</footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "wide-stack": [
+    {
+      "times": {
+        "stock": 11.030621,
+        "repeat": 11.0035755,
+        "current": 4.3646675
+      },
+      "paired": [
+        2.5302006861800455,
+        2.5066684492461135,
+        2.541645180586209
+      ],
+      "control": [
+        1.00145230912633,
+        0.9957907025846818,
+        1.0079800390029594
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "medium",
+      "layout": "wide",
+      "clock": "stack",
+      "name": "hstack · 129 columns",
+      "detail": "16,384 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 2210,
+      "rounds": 30,
+      "projection": null
+    },
+    {
+      "times": {
+        "stock": 72.196585,
+        "repeat": 71.985874,
+        "current": 47.2817355
+      },
+      "paired": [
+        1.527335748096972,
+        1.5190535582972673,
+        1.5321465649066155
+      ],
+      "control": [
+        0.9991624543569602,
+        0.9952989559826155,
+        1.006081240450277
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "large",
+      "layout": "wide",
+      "clock": "stack",
+      "name": "hstack · 129 columns",
+      "detail": "131,072 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 17231,
+      "rounds": 24,
+      "projection": null
+    },
+    {
+      "times": {
+        "stock": 1551.7551905,
+        "repeat": 1521.1299935,
+        "current": 520.813957
+      },
+      "paired": [
+        2.9929876601441934,
+        2.904142791953494,
+        3.0291257590770893
+      ],
+      "control": [
+        1.0248241714335524,
+        1.0028986828227209,
+        1.0389444437341313
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "layout": "wide",
+      "clock": "stack",
+      "name": "hstack · 129 columns",
+      "detail": "2,014,996 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 264833,
+      "rounds": 18,
+      "projection": null
+    }
+  ],
+  "projected-stack": [
+    {
+      "times": {
+        "stock": 1.121211,
+        "repeat": 1.122874,
+        "current": 0.791099
+      },
+      "paired": [
+        1.4197751219907004,
+        1.399736498918013,
+        1.4349073228840512
+      ],
+      "control": [
+        0.9943508167567153,
+        0.9845695941668874,
+        1.0021712267365293
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "medium",
+      "layout": "projected",
+      "clock": "stack",
+      "name": "hstack · 19 columns",
+      "detail": "16,384 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 2210,
+      "rounds": 30,
+      "projection": null
+    },
+    {
+      "times": {
+        "stock": 9.272421,
+        "repeat": 9.0366255,
+        "current": 7.5426715
+      },
+      "paired": [
+        1.2559841364210378,
+        1.22981544516418,
+        1.267998188227476
+      ],
+      "control": [
+        1.0175414154060178,
+        1.0140821664892015,
+        1.0241429842396754
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "large",
+      "layout": "projected",
+      "clock": "stack",
+      "name": "hstack · 19 columns",
+      "detail": "131,072 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 17231,
+      "rounds": 24,
+      "projection": null
+    },
+    {
+      "times": {
+        "stock": 182.655351,
+        "repeat": 182.899111,
+        "current": 90.4039275
+      },
+      "paired": [
+        2.053595655365483,
+        1.9993149232409015,
+        2.088852228391649
+      ],
+      "control": [
+        1.0076920683768256,
+        0.9931681879097636,
+        1.0357192316756985
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "layout": "projected",
+      "clock": "stack",
+      "name": "hstack · 19 columns",
+      "detail": "2,014,996 objects",
+      "call": "hstack(tables, join_type=\"exact\", table_names=[\"photo\", \"z\"])",
+      "info": "Rust copies the fields into independent columns. Astropy handles names, units and table metadata.",
+      "selected": 264833,
+      "rounds": 18,
+      "projection": null
+    }
+  ],
+  "wide-job": [
+    {
+      "times": {
+        "stock": 53.7930955,
+        "repeat": 53.7018785,
+        "current": 47.1508585
+      },
+      "paired": [
+        1.1420142024438653,
+        1.137825708753455,
+        1.1444568147938563
+      ],
+      "control": [
+        1.0027951295237765,
+        0.9997209377581514,
+        1.0066093997634056
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "medium",
+      "layout": "wide",
+      "clock": "job",
+      "name": "FITS job · 129 columns",
+      "detail": "16,384 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=False)",
+      "info": "Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 2210,
+      "rounds": 30,
+      "projection": {
+        "paired": [
+          1.2222511401268905,
+          1.2189567252794107,
+          1.22754025724293
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    },
+    {
+      "times": {
+        "stock": 128.595575,
+        "repeat": 128.366867,
+        "current": 103.8426535
+      },
+      "paired": [
+        1.2392799302120259,
+        1.234633908734255,
+        1.245396214184561
+      ],
+      "control": [
+        0.9983209646733779,
+        0.9931768916885094,
+        1.0030100854749424
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "large",
+      "layout": "wide",
+      "clock": "job",
+      "name": "FITS job · 129 columns",
+      "detail": "131,072 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=False)",
+      "info": "Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 17231,
+      "rounds": 24,
+      "projection": {
+        "paired": [
+          1.9459822276489742,
+          1.927625015428572,
+          1.9571491978870892
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    },
+    {
+      "times": {
+        "stock": 1897.0499385,
+        "repeat": 1865.341383,
+        "current": 867.001452
+      },
+      "paired": [
+        2.1930547378470266,
+        2.14936983271992,
+        2.2378908767517913
+      ],
+      "control": [
+        1.0201723099092608,
+        1.0036942451423037,
+        1.032156524175171
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "layout": "wide",
+      "clock": "job",
+      "name": "FITS job · 129 columns",
+      "detail": "2,014,996 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=False)",
+      "info": "Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 264833,
+      "rounds": 18,
+      "projection": {
+        "paired": [
+          3.552247912924596,
+          3.5148410085199266,
+          3.6123401256356917
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    }
+  ],
+  "projected-job": [
+    {
+      "times": {
+        "stock": 44.0201905,
+        "repeat": 43.956435,
+        "current": 43.5443245
+      },
+      "paired": [
+        1.01190860918533,
+        1.0083133781315095,
+        1.0139108377706587
+      ],
+      "control": [
+        1.0030260096897203,
+        0.9978255515407632,
+        1.004399280617806
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "task": "medium",
+      "layout": "projected",
+      "clock": "job",
+      "name": "FITS job · 19 columns",
+      "detail": "16,384 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=True)",
+      "info": "Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 2210,
+      "rounds": 30,
+      "projection": {
+        "paired": [
+          1.2222511401268905,
+          1.2189567252794107,
+          1.22754025724293
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    },
+    {
+      "times": {
+        "stock": 66.12634,
+        "repeat": 65.69852,
+        "current": 63.829258
+      },
+      "paired": [
+        1.0370442383396519,
+        1.03256849933937,
+        1.0434032272267764
+      ],
+      "control": [
+        1.0035099864579278,
+        0.9968728639467564,
+        1.0108400758813882
+      ],
+      "stable": true,
+      "decision": "Inconclusive",
+      "task": "large",
+      "layout": "projected",
+      "clock": "job",
+      "name": "FITS job · 19 columns",
+      "detail": "131,072 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=True)",
+      "info": "Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 17231,
+      "rounds": 24,
+      "projection": {
+        "paired": [
+          1.9459822276489742,
+          1.927625015428572,
+          1.9571491978870892
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    },
+    {
+      "times": {
+        "stock": 532.1147245,
+        "repeat": 534.341028,
+        "current": 439.529143
+      },
+      "paired": [
+        1.2182504678191202,
+        1.2035611473255399,
+        1.2353207341144743
+      ],
+      "control": [
+        1.0001206435168393,
+        0.9860455470888208,
+        1.0144370392955402
+      ],
+      "stable": true,
+      "decision": "Faster",
+      "task": "super",
+      "layout": "projected",
+      "clock": "job",
+      "name": "FITS job · 19 columns",
+      "detail": "2,014,996 objects",
+      "call": "catalog(photo_path, redshift_path, destination, project=True)",
+      "info": "Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns.",
+      "selected": 264833,
+      "rounds": 18,
+      "projection": {
+        "paired": [
+          3.552247912924596,
+          3.5148410085199266,
+          3.6123401256356917
+        ],
+        "stable": true,
+        "decision": "Faster"
+      }
+    }
+  ]
+}
+</script>
+<script>
+const one = key => document.querySelector(key)
+const records = JSON.parse(one("#timings").textContent)
+const buttons = Array.from(document.querySelectorAll("button"))
+const groupName = {medium:"Medium",large:"Large",super:"Full sweep"}
+const number = n => n.toLocaleString("en-US")
+const time = (n,max) => max>=1000 ? (n/1000).toFixed(3)+" s" : n.toFixed(3)+" ms"
+const bounds = ([ratio,low,high]) => low.toFixed(3)+"–"+high.toFixed(3)+"×"
+let active = "stack"
+function code(row,select) {
+  const intro = row.clock==="stack" ?
+    "from astropy.table import hstack\n# tables contains two catalogs already checked for matching row IDs." :
+    "from examples.legacy_photoz import catalog"
+  if(select){
+    return `${intro}\n\n# Original Astropy for both calls\nall_columns = ${row.call.replace("destination",'"all.fits"')}\nneeded = ${row.call.replace("destination",'"subset.fits"').replace("False","True")}`
+  }
+  return `import rastropy\n${intro}\n\n# Original Astropy\noriginal = ${row.call.replace("destination",'"original.fits"')}\n\n# Rastropy with the same inputs\nwith rastropy.accelerate_hstack():\n    fast = ${row.call.replace("destination",'"fast.fits"')}`
+}
+function display(){
+  const output = one("section")
+  const select = active==="select"
+  const project = one("#project").checked
+  const count = project ? 19 : 129
+  const clock = active==="stack" ? "stack" : "job"
+  const layout = project && !select ? "projected" : "wide"
+  const labels = select ? {stock:"129 columns",project:"19 columns"} :
+    {stock:"Astropy",current:"Rastropy",repeat:"Repeat"}
+  one(".toggles").hidden = select
+  one("#hint").hidden = !select
+  one("#about").textContent = {
+    stack:`Combine ${count} columns from matched photometry and redshift tables. Rust copies the data. Astropy manages metadata.`,
+    job:`Read two FITS files, check IDs, combine ${count} columns, filter and write a new FITS table.`,
+    select:"How much time does the whole FITS job save by stacking only the columns it uses?"
+  }[active]
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(active===b.dataset.key)))
+  output.replaceChildren()
+  for(const [i,row] of records[layout+"-"+clock].entries()){
+    const article=document.createElement("article")
+    const alt=records["projected-job"][i]
+    const score=select ? row.projection : row
+    const speed = score.stable ? score.paired[0].toFixed(2)+"×" : "Withheld"
+    const benefit = score.decision==="Faster" ? (100*(1-1/score.paired[0])).toFixed(1)+"% less time" :
+      ({Slower:"Slower",Unstable:"Noisy repeat",Inconclusive:"No clear gain"})[score.decision]
+    const sub = clock==="job" ? number(row.selected)+" saved" : groupName[row.task]
+    const kind = select ? "project" : "current"
+    article.innerHTML=`<div class="row-title"><h2>${row.detail}<small>${sub}</small></h2><div class="summary"><strong class="${kind}">${speed}</strong><small>${benefit}</small></div></div>`
+    const arms=["stock",kind]
+    if(!select && one("#repeat").checked) arms.push("repeat")
+    const times={...row.times,project:alt.times.stock}
+    const longest=Math.max(...arms.map(k=>times[k]))
+    for(const k of arms){
+      const bar=document.createElement("div")
+      bar.className="bar "+k
+      const stamp=time(times[k],longest)
+      const pct=100*times[k]/longest
+      bar.setAttribute("aria-label",labels[k]+" "+stamp)
+      bar.innerHTML=`<span>${labels[k]}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span>${stamp}</span>`
+      article.append(bar)
+    }
+    const details=document.createElement("details")
+    const ci = score.stable ? "95% speedup interval "+bounds(score.paired) : "Speedup withheld due to an unstable stock repeat"
+    const notes = select ? "Both jobs include ID checks, selection and writing the same FITS file." : row.info
+    const control = select ? "Stock repeat intervals for 129 and 19 columns "+bounds(row.control)+" and "+bounds(alt.control) : "Stock repeat interval "+bounds(row.control)
+    details.innerHTML=`<summary>Code and measurements · ${row.rounds} rounds</summary><p>${notes} ${ci}. ${control}.</p>`
+    const pre=document.createElement("pre")
+    pre.textContent=code(row,select)
+    details.append(pre)
+    article.append(details)
+    output.append(article)
+  }
+}
+buttons.forEach(b=>b.addEventListener("click",()=>{active=b.dataset.key;display()}))
+for(const id of ["#project","#repeat"]) one(id).addEventListener("change",display)
+display()
+</script>
+</body>
+</html>

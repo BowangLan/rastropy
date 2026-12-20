@@ -285,6 +285,132 @@ with rastropy.accelerate_time_order():
 </details>
 <details>
 <summary>
+<span class="label"><b>hstack · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 16,384 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:39.56865%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>11.031 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>4.365 ms</span>
+</span>
+<span class="gain"><strong data-saved="60.5%">2.53×</strong><small><span data-saved="60.1% to 60.7%">2.51–2.54×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 30 paired rounds. Stock repeat interval [0.996, 1.008].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 2.530× · 95% interval [2.507, 2.542] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>hstack · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 131,072 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:65.49027%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>72.197 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>47.282 ms</span>
+</span>
+<span class="gain"><strong data-saved="34.5%">1.53×</strong><small><span data-saved="34.2% to 34.7%">1.52–1.53×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 24 paired rounds. Stock repeat interval [0.995, 1.006].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 1.527× · 95% interval [1.519, 1.532] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>hstack · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 2,014,996 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:33.56289%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,551.755 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>520.814 ms</span>
+</span>
+<span class="gain"><strong data-saved="66.6%">2.99×</strong><small><span data-saved="65.6% to 67.0%">2.90–3.03×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 18 paired rounds. Stock repeat interval [1.003, 1.039].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 2.993× · 95% interval [2.904, 3.029] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>hstack · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 16,384 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:70.55755%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1.121 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.791 ms</span>
+</span>
+<span class="gain"><strong data-saved="29.6%">1.42×</strong><small><span data-saved="28.6% to 30.3%">1.40–1.43×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 30 paired rounds. Stock repeat interval [0.985, 1.002].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 1.420× · 95% interval [1.400, 1.435] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>hstack · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 131,072 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:81.34522%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>9.272 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>7.543 ms</span>
+</span>
+<span class="gain"><strong data-saved="20.4%">1.26×</strong><small><span data-saved="18.7% to 21.1%">1.23–1.27×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 24 paired rounds. Stock repeat interval [1.014, 1.024].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 1.256× · 95% interval [1.230, 1.268] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>hstack · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 2,014,996 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:49.49427%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>182.655 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>90.404 ms</span>
+</span>
+<span class="gain"><strong data-saved="51.3%">2.05×</strong><small><span data-saved="50.0% to 52.1%">2.00–2.09×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Rust copies the fields into independent columns. Astropy handles names, units and table metadata. The example checks the row IDs before stacking. 18 paired rounds. Stock repeat interval [0.993, 1.036].</p><pre><code>original = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])
+with rastropy.accelerate_hstack():
+    accelerated = hstack(tables, join_type=&quot;exact&quot;, table_names=[&quot;photo&quot;, &quot;z&quot;])</code></pre>
+<small>Paired speedup 2.054× · 95% interval [1.999, 2.089] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>SkyCoord(ra, dec, unit=&quot;deg&quot;, frame=&quot;icrs&quot;)</b><small class="scope">accelerate_angle_lists()</small><small>ZTF DR24 · 16,384 positions</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>
@@ -1224,6 +1350,132 @@ with rastropy.accelerate_quantities():
 <section><p>Read the SDSS catalog, estimate three statistics per redshift bin and write ECSV.</p>
 <small>Paired speedup 58.553× · 95% interval [58.140, 58.701] ·
 <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development359/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 16,384 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:87.65225%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>53.793 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>47.151 ms</span>
+</span>
+<span class="gain"><strong data-saved="12.4%">1.14×</strong><small><span data-saved="12.1% to 12.6%">1.14–1.14×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 30 paired rounds. Stock repeat interval [1.000, 1.007].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=False)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=False)</code></pre>
+<small>Paired speedup 1.142× · 95% interval [1.138, 1.144] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 131,072 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:80.75134%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>128.596 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>103.843 ms</span>
+</span>
+<span class="gain"><strong data-saved="19.3%">1.24×</strong><small><span data-saved="19.0% to 19.7%">1.23–1.25×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 24 paired rounds. Stock repeat interval [0.993, 1.003].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=False)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=False)</code></pre>
+<small>Paired speedup 1.239× · 95% interval [1.235, 1.245] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 129 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 2,014,996 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:45.70262%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>1,897.050 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>867.001 ms</span>
+</span>
+<span class="gain"><strong data-saved="54.4%">2.19×</strong><small><span data-saved="53.5% to 55.3%">2.15–2.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Keep all 129 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 18 paired rounds. Stock repeat interval [1.004, 1.032].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=False)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=False)</code></pre>
+<small>Paired speedup 2.193× · 95% interval [2.149, 2.238] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 16,384 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:98.91898%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>44.020 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>43.544 ms</span>
+</span>
+<span class="gain"><strong data-saved="1.2%">1.01×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 30 paired rounds. Stock repeat interval [0.998, 1.004].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=True)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=True)</code></pre>
+<small>Paired speedup 1.012× · 95% interval [1.008, 1.014] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 131,072 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:96.52622%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>66.126 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>63.829 ms</span>
+</span>
+<span class="gain"><strong data-saved="3.6%">1.04×</strong><small>No clear gain</small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 24 paired rounds. Stock repeat interval [0.997, 1.011].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=True)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=True)</code></pre>
+<small>Paired speedup 1.037× · 95% interval [1.033, 1.043] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>FITS job · 19 columns</b><small class="scope">accelerate_hstack()</small><small>Legacy Surveys DR9 · 2,014,996 objects</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:82.60045%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>532.115 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>439.529 ms</span>
+</span>
+<span class="gain"><strong data-saved="17.9%">1.22×</strong><small><span data-saved="16.9% to 19.0%">1.20–1.24×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read two tables and check three ID columns. Select 19 columns, call hstack, filter rows and write 16 columns. The example checks the row IDs before stacking. 18 paired rounds. Stock repeat interval [0.986, 1.014].</p><p>Import catalog from examples/legacy_photoz.py. Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p><pre><code>original = catalog(photo_path, redshift_path, next(outputs), project=True)
+with rastropy.accelerate_hstack():
+    accelerated = catalog(photo_path, redshift_path, next(outputs), project=True)</code></pre>
+<small>Paired speedup 1.218× · 95% interval [1.204, 1.235] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development362/REPORT.md" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>
 <details>

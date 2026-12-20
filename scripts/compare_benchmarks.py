@@ -31,6 +31,8 @@ from docs.benchmarks.development360 import charts as pixel_charts
 from docs.benchmarks.development360.analysis import for_chart as pixel_pair
 from docs.benchmarks.development361 import charts as angle_charts
 from docs.benchmarks.development361.analysis import for_chart as angle_pair
+from docs.benchmarks.development362 import charts as stack_charts
+from docs.benchmarks.development362.analysis import for_chart as stack_pair
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -295,6 +297,28 @@ def item(name, detail, m, extra, study, *, method=False):
 <a href="{report_url}" target="_blank" rel="noopener">Report</a></small>
 </section>
 </details>"""
+
+
+def stack_rows(groups, method):
+    for records in groups.values():
+        for r in records:
+            if (r["clock"] == "stack") != method:
+                continue
+            m = stack_pair(r)
+            m.update(call=r["call"], scope="accelerate_hstack")
+            _, low, high = r["control"]
+            detail = f"Legacy Surveys DR9 · {r['detail']}"
+            extra = (
+                f"<p>{r['info']} The example checks the row IDs before stacking. "
+                f"{r['rounds']} paired rounds. Stock repeat interval [{low:.3f}, {high:.3f}].</p>"
+            )
+            if not method:
+                m["call"] = r["call"].replace("destination", "next(outputs)")
+                extra += (
+                    "<p>Import catalog from examples/legacy_photoz.py. "
+                    'Set outputs = iter(["original.fits", "fast.fits"]) with two new paths.</p>'
+                )
+            yield item(r["name"], detail, m, extra, 362, method=True)
 
 
 def angle_rows(groups, method):
@@ -1325,6 +1349,7 @@ def panel(key, heading, hint, rows):
 def render():
     pixel_groups = pixel_charts.data()
     angle_groups = angle_charts.data()
+    stack_groups = stack_charts.data()
     panels = [
         panel(
             "methods",
@@ -1332,6 +1357,7 @@ def render():
             "Open a row to see the original call and all active Rastropy scopes.",
             [
                 *astropy_rows(True),
+                *stack_rows(stack_groups, True),
                 *angle_rows(angle_groups, True),
                 *jackknife_rows(True),
                 *pixel_rows(pixel_groups, True),
@@ -1348,6 +1374,7 @@ def render():
             "These jobs include local file input and output. Open a row for the measured steps.",
             [
                 *astropy_rows(False),
+                *stack_rows(stack_groups, False),
                 *angle_rows(angle_groups, False),
                 *jackknife_rows(False),
                 *pixel_rows(pixel_groups, False),

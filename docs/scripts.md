@@ -711,7 +711,8 @@ FITS columns. With the supported stack the audit reports one
 `table.hstack` call in Rust. To use less memory, add `--project` at
 the end of each command. This selects 19 fields before stacking
 instead of keeping all 129. Both versions save the same 16 fields.
-See [stacking limits](benchmarks/development362/PROOF.md).
+See [stacking limits](benchmarks/development362/PROOF.md) and
+[timings for both column choices](benchmarks/development362/README.md).
 
 ## Variability in a FITS catalog
 
