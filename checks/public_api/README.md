@@ -37,9 +37,12 @@ A changed input digest stops the check.
 | [Remaining names](test_remaining.py) | 132 | [Fitting, time series and units](science.py), [frames and plots](frames.py), [FITS, tables and state](catalogs.py) |
 
 The optional `--report` file lists each comparison's dispatch events as
-`[operation, backend, reason, count]`. The [wheel run](dispatch.json) on
+`[operation, backend, reason, count]`. The [recorded run](dispatch.json) on
 CPython 3.12.16, Astropy 7.2.4 and NumPy 2.5.5 recorded Rust events in
-three automatic examples, `block_reduce`, `block_replicate` and `mad_std`.
+five automatic examples covering four operations. These were
+`block_reduce`, `block_replicate`, the two aliases for `overlap_slices` and
+`WCS` construction. This run used the release extension without enabling
+optional acceleration blocks.
 A Rust event may come from a nested call. An empty list means no events
 were recorded. Shared functions can run with no instrumentation. The
 runner rejects Rust events in forced-reference comparisons. This small

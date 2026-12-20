@@ -710,7 +710,14 @@
     "astropy": []
   },
   "astropy.nddata.overlap_slices": {
-    "auto": [],
+    "auto": [
+      [
+        "nddata.overlap_slices",
+        "rust",
+        "intervals",
+        1
+      ]
+    ],
     "astropy": []
   },
   "astropy.nddata.reshape_as_blocks": {
@@ -718,7 +725,14 @@
     "astropy": []
   },
   "astropy.nddata.utils.overlap_slices": {
-    "auto": [],
+    "auto": [
+      [
+        "nddata.overlap_slices",
+        "rust",
+        "intervals",
+        1
+      ]
+    ],
     "astropy": []
   },
   "astropy.stats.SigmaClip": {
@@ -803,13 +817,7 @@
         "stats.mad_std",
         "astropy",
         "unsupported domain or disabled",
-        2
-      ],
-      [
-        "stats.mad_std",
-        "rust",
-        "",
-        1
+        3
       ]
     ],
     "astropy": [
@@ -1256,6 +1264,12 @@
         "wcs.WCS.all_pix2world",
         "astropy",
         "outside fast domain",
+        1
+      ],
+      [
+        "wcs.init",
+        "rust",
+        "image",
         1
       ]
     ],

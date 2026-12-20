@@ -1026,9 +1026,9 @@ and [supported inputs](docs/statistics.md#bootstrap-resampling).
 | Time series | [Time](docs/time.md), [scale changes](docs/time-scales.md), [binning](docs/downsampling.md), [period searches](docs/lomb-scargle.md) |
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
-Of the 103 entries in the [API inventory](docs/api-inventory.md), 44 have
-a guarded native path, 45 can use native work for part of the operation,
-and 14 delegate entirely to Astropy. These counts describe available paths.
+Of the 103 entries in the [API inventory](docs/api-inventory.md), 45 have
+a guarded native path, 46 can use native work for part of the operation,
+and 12 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for
@@ -1046,8 +1046,9 @@ This measures static source occurrences. It cannot establish execution
 frequency, native dispatch, or the fraction of astronomers reached.
 The [public API comparisons](checks/public_api/README.md) now exercise
 all 260 recorded names against Astropy in both backend modes. Of the
-260 automatic comparisons, three recorded Rust dispatches on these
-small inputs. Passing an example does not imply native execution.
+260 automatic comparisons, [five reached Rust](checks/public_api/dispatch.json)
+on these small inputs without a scope. Two were aliases of the same
+function. The other examples include calls handled entirely by Astropy.
 
 ## Measurements and parity
 

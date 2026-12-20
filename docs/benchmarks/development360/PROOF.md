@@ -38,9 +38,10 @@ Resolve the function on the module inside the block. A function bound
 earlier with `from astropy.wcs.utils import proj_plane_pixel_scales`
 continues calling the old code. The property is looked up at use time.
 Use `python -m rastropy --scope wcs-axes --audit script.py` to see actual
-routes. The local imports `rastropy.wcs.WCS` and
-`rastropy.wcs.utils.proj_plane_pixel_scales` also expose the two paths.
-The local WCS is a subclass and retains its own class on copying. Prefer
+routes. The local subclass `rastropy.wcs.WCS` also exposes the celestial
+property directly and retains its own class on copying. The utility in
+`rastropy.wcs.utils` shares the Astropy function object. Both names
+resolve to the accelerated wrapper in an active block. Prefer
 the scope when the exact Astropy class matters. There is no retained
 matrix, result or shared WCS between calls.
 

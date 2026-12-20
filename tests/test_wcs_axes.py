@@ -109,7 +109,7 @@ def test_selected_axes_order_flags_and_mutation(axes, shape, cls):
         measured = (utils if cls is WCS else local).proj_plane_pixel_scales(wcs=source)
     reference = _SCALES(original)
     assert count(calls, _SKY) == 2 * int(_axes._SUPPORTED)
-    assert count(calls, _NORM) == int(_NATIVE)
+    assert count(calls, _NORM) == int(_NATIVE and cls is WCS)
     assert type(result) is type(again) is cls
     assert bits(measured) == bits(reference)
     assert measured.base is reference.base is None
@@ -613,3 +613,18 @@ def test_foreign_fk5_state_stays_on_stock_copy(kind, monkeypatch):
         assert events == ["time"]
     if kind == "missing":
         assert "_equinox" not in vars(result)
+
+
+def test_reference_aliases_and_scoped_local_wcs():
+    from rastropy.wcs.utils import proj_plane_pixel_scales as saved
+
+    assert saved is _SCALES
+    w = make(cls=Local)
+    with rt.accelerate_wcs_axes(), rt.capture_dispatch() as calls:
+        assert local.proj_plane_pixel_scales is utils.proj_plane_pixel_scales
+        assert saved is _SCALES
+        assert bits(local.proj_plane_pixel_scales(w)) == bits(saved(w))
+        assert type(w.celestial) is Local
+    assert count(calls, _NORM) == int(_NATIVE)
+    assert count(calls, _SKY) == int(_axes._SUPPORTED)
+    assert local.proj_plane_pixel_scales is utils.proj_plane_pixel_scales is saved

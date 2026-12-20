@@ -208,14 +208,6 @@ def _scales(w):
     return _SCALES(w)
 
 
-@wraps(_SCALES, assigned=("__name__", "__qualname__", "__doc__", "__annotations__"))
-def proj_plane_pixel_scales(wcs):
-    current = _utils.proj_plane_pixel_scales
-    if current is _SCALES:
-        return _scales(wcs)
-    return current(wcs)
-
-
 @contextmanager
 def scope():
     """Install two reversible bindings in the main thread's owning context."""
@@ -243,7 +235,7 @@ def scope():
     @wraps(_CELESTIAL.fget)
     def celestial(self):
         if active():
-            return _celestial(self, WCS)
+            return _celestial(self, _Local if type(self) is _Local else WCS)
         return _CELESTIAL.fget(self)
 
     @wraps(_SCALES)
