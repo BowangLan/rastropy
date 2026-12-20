@@ -9,10 +9,51 @@ run supported operations in Rust. Other inputs go to the installed Astropy.
 
 ## Astropy vs. Rastropy
 
+On a 750,414-row SDSS catalog, **building an image from a table header
+was 11.83× faster**. Reading the catalog, binning the rows and writing
+all 20 maps took **303 ms instead of 486 ms**. Both runs wrote
+byte-identical FITS files.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/development357/intro-mobile.svg">
+  <img src="docs/benchmarks/development357/intro.svg" alt="DR16Q main median times for Astropy and Rastropy. Header.strip() 8.745 ms vs 0.187 ms, 47.15×. fits.PrimaryHDU(…) 10.047 ms vs 0.853 ms, 11.83×. Catalog → 20 FITS maps 486.474 ms vs 303.176 ms, 1.61×.">
+</picture>
+
+**Shorter is faster.** Compare blue and red within each row. The first
+row times just the header edit. The second includes it in a single image
+constructor. The last measures the whole job, including file I/O.
+
 ### What changes in my code?
 
-Both lookups select the same 2,088 Kepler events from a prepared
-index. **The call stays the same.** The context changes how the lookup runs.
+Keep the same Astropy constructor. Use the same pixels and table header
+for both calls.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.PrimaryHDU(image, header=table.header)     # Astropy
+with rt.accelerate_fits_header_copies(), rt.accelerate_fits_header_edits():
+    fast = fits.PrimaryHDU(image, header=table.header)     # Rastropy
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/io/fits/header.py#L1567-L1617)
+removes structural cards one at a time and updates their positions after
+each removal. [Rastropy](src/rastropy/_fits_header_copy.py) copies the
+cards and [updates positions](src/rastropy/_fits_header_edits.py) in [one Rust pass](rust/src/fits_header_copy.rs).
+Astropy builds the HDU and writes the file in both runs.
+
+[Run the same script](docs/scripts.md#build-images-from-a-table-header) ·
+[Compare three catalogs](docs/benchmarks/development357/README.md) ·
+[Inspect the timing intervals](docs/benchmarks/development357/REPORT.md)
+
+**How often is it 100× faster?** [One of ten selected projects](#how-fast-are-the-ten-projects)
+cleared 100×. The share of all astronomers’ workflows is unknown.
+
+### How fast is each Astropy call?
+
+For **2,088 Kepler events** in a prepared time index, the lookup took
+**2.62 s with Astropy and 10.64 ms with Rastropy**.
 
 ```python
 import rastropy
@@ -27,16 +68,10 @@ searches for each time in a Python loop. [Rastropy](src/rastropy/table/_time_loo
 sends all the times to [one Rust call](rust/src/index_lookup.rs#L475).
 Astropy builds the result in both cases.
 
-| What was timed | Speedup over stock |
-|---|---:|
-| [Kepler index lookup alone](#how-fast-is-each-astropy-call) | **245.96×** |
-| [Read 17 FITS files, build the series, look up events and write ECSV](#how-long-does-each-file-job-take) | **19.73×** |
-| [Build an eight-image sky mosaic and save three plots](#where-does-the-time-go-in-an-image-mosaic) | **2.53×** |
-
-[One of ten selected projects](#how-fast-are-the-ten-projects) cleared
-100×. The share of all astronomers’ workflows is unknown.
-
-### How fast is each Astropy call?
+That lookup was **245.96×** faster. A [separate file benchmark](#how-long-does-each-file-job-take)
+that reads 17 FITS files, builds the series, selects events and writes ECSV
+measured **19.73×**. Those runs used different CPUs, so compare each with
+its own Astropy baseline.
 
 Each pair runs **the same call on the same input**. Blue shows stock
 Astropy. Red shows the call inside the named Rastropy scope. Shorter
@@ -63,10 +98,10 @@ For plots, compare [the full ZTF map and Kepler-69 notebook](#how-much-faster-ar
 with the time spent placing a legend.
 
 **Interactive charts** · Download [four surveys](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/quick-compare.html)
-or [all 261 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
+or [all 270 comparisons](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/compare.html)
 and open the saved HTML in a browser. Both work offline. In the full
 [dashboard](docs/compare.html), search by method, scope, survey or project.
-Expand a result for timings and a link to the study. In 173 examples,
+Expand a result for timings and a link to the study. In 182 examples,
 blue marks the original call and red marks the same call with Rastropy.
 
 Jump to [building a name index](#how-fast-is-building-a-name-index), [FITS reads and writes](#how-much-do-fits-reads-and-writes-cost), [direct selection](#how-fast-is-tableloc), [indexed rows](#how-fast-is-selecting-rows-from-a-fits-table), [positions with units](#how-fast-is-collecting-positions-with-units), [FITS output](#how-fast-is-writing-a-fits-table), [FITS metadata](#how-much-faster-is-fits-metadata-handling), [lookup by name](#how-fast-is-lookup-by-catalog-name), [catalog rows](#how-fast-is-table-construction-from-rows), [WCS copies](#how-fast-is-copying-a-sky-projection), [gamma-ray spectra](#where-did-gammapy-save-time), [solar coordinates](#how-fast-are-solar-coordinate-methods), [CCD arithmetic](#how-fast-is-ccd-arithmetic), [cosmic-ray removal](#how-fast-is-cosmic-ray-removal), [sky positions](#how-fast-is-skycoord-on-text) or [bootstrap resampling](#how-fast-is-bootstrap-resampling).
@@ -963,8 +998,8 @@ and [supported inputs](docs/statistics.md#bootstrap-resampling).
 | Numerical methods | [Cosmology](docs/cosmology.md), [units](docs/spectral-units.md), [robust estimators](docs/robust-statistics.md) |
 
 Of the 103 entries in the [API inventory](docs/api-inventory.md), 44 have
-a guarded native path, 44 can use native work for part of the operation,
-and 15 delegate entirely to Astropy. These counts describe available paths.
+a guarded native path, 45 can use native work for part of the operation,
+and 14 delegate entirely to Astropy. These counts describe available paths.
 They do not measure how often a workload uses them.
 For example, [high-precision Julian
 dates](docs/time-scales.md#julian-dates-in-text-columns) can use Rust for

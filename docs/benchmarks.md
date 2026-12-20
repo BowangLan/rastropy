@@ -431,6 +431,8 @@ Astropy repeat, and each host's peak memory use.
 | --- | --- | --- |
 | `tuple(card)` | `accelerate_fits_cards()` | [4,527 Kepler cards](benchmarks/development339/README.md) |
 | `Table.read(path, hdu=1)` | Add the card scope to `accelerate_fits()` and `accelerate_unit_parsing()` | [Kepler files and SDSS DR12Q](benchmarks/development339/REPORT.md) |
+| `header.strip()` | `accelerate_fits_header_edits()` | [Compact structural cards in SDSS headers](benchmarks/development357/README.md) |
+| `fits.PrimaryHDU(image, header=template)` | Combine header copies and edits | [Image constructor and 20 written redshift maps](benchmarks/development357/REPORT.md) |
 | `header.copy()` | `accelerate_fits_header_copies()` | [One, six and fourteen headers](benchmarks/development340/README.md) |
 | `ccd.to_hdu()` | `accelerate_fits_header_copies()` | [Prepare Palomar images in memory](benchmarks/development340/REPORT.md) |
 | Read, write and verify checksums | Add the copy scope to `accelerate_fits()` | [Up to 120,207,360 pixels](benchmarks/development340/README.md#read-write-to-memory-and-verify) |

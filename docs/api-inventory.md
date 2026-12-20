@@ -38,7 +38,9 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 44 G rows, 44 P rows and 15 R rows in this deliberately selected list.
+There are 44 G rows, 45 P rows and 14 R rows in this deliberately selected list.
+The [SDSS map comparison](benchmarks/development357/README.md) moves row 39
+to partial. A supplied table header can use Rust to copy and strip cards.
 The [continuum study](benchmarks/development316/README.md) moves row 91
 to partial. The scope builds the basis and leaves the numerical solve to Astropy.
 The [HI4PI study](benchmarks/development315/README.md) moves row 71
@@ -234,7 +236,7 @@ population-coverage claim.
 | 36 | `io.fits.getdata` | P | [Pseudo-integer images](fits-images.md#private-fits-reads) can reuse private read buffers. Astropy manages the file and handles memmap failures. |
 | 37 | `io.fits.getheader` | P | [FITS card scanning](fits-images.md) with lazy values and record-valued keywords handled by Astropy. |
 | 38 | `io.fits.writeto` | P | [Unsigned storage and checksums](fits-images.md) within Astropy serialization. |
-| 39 | `io.fits.PrimaryHDU` | R | Image/header roundtrip and overwrite behavior. |
+| 39 | `io.fits.PrimaryHDU` | P | [Copy and strip a template header](benchmarks/development357/PROOF.md). Astropy owns HDU construction, verification and file output. |
 | 40 | `BinTableHDU.from_columns` | P | [Bit packing and expansion](fits-bits.md) within the Astropy constructor. Variable-length, masked and scaled fields retain Astropy handling. |
 | 41 | `HDUList.writeto` | P | Scoped writeback of eligible [Unicode](fits-text.md) and [bit](fits-bits.md) columns uses Rust. Astropy handles HDU composition and verification. |
 | 42 | `Table.read` | G | [Fixed-width text, CDS and MRT](table.md#reading-fixed-width-catalogs), [scalar ECSV](ecsv.md), [selected FITS fields](fits-text.md) and [numeric Parquet vectors](table.md#parquet-catalogs) can use Rust. Parquet reads support [automatic format detection](benchmarks/development249/REPORT.md) and explicit selection. The separate packed light-curve API adds no Astropy entry. |

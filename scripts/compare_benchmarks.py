@@ -24,6 +24,7 @@ from docs.benchmarks.development353 import analysis as legends
 from docs.benchmarks.development354 import analysis as rendering
 from docs.benchmarks.development355 import analysis as transits
 from docs.benchmarks.development356 import method as mosaic_colors
+from docs.benchmarks.development357 import analysis as sdss_maps
 from scripts import solar_charts as solar
 from scripts.benchmark_charts import (
     FILE_SCOPES,
@@ -558,6 +559,53 @@ def bootstrap_rows():
 
 def fits_rows():
     """Compare the same operations as the standalone FITS figures."""
+    calls = {
+        "strip": (
+            "next(headers).strip()",
+            "Start with two identical fresh headers. "
+            "Both calls mutate one header in place and return None.",
+        ),
+        "primary": (
+            "fits.PrimaryHDU(image, header=template)",
+            "Both return a primary image HDU. Rust copies cards and removes "
+            "table structure in one compaction.",
+        ),
+        "maps": (
+            "write_maps(path, next(outputs))",
+            "Read the catalog and write 20 sky maps. Pass two unused output directories. "
+            "The job includes entering and exiting both scopes.",
+        ),
+    }
+    for tier, clocks in sdss_maps.results().items():
+        _, _, _, rows, cols, cards, _ = sdss_maps.INPUTS[tier]
+        for key, r in clocks.items():
+            name, note = calls[key]
+            ratio, lo, hi = r["stock"]
+            stable = r["decision"] != "Unstable"
+            times = r["times"]
+            m = dict(
+                stock=1000 * times["stock"],
+                scoped=1000 * times["current"],
+                low=lo,
+                high=hi,
+                stable=stable,
+                ratio=ratio if stable else None,
+                scope="accelerate_fits_header_copies",
+                second_scope="accelerate_fits_header_edits",
+                note={
+                    "Unstable": "Noisy repeat",
+                    "Inconclusive": "No clear gain",
+                    "Slower": "Slower",
+                }.get(r["decision"], ""),
+            )
+            detail = f"SDSS {sdss_maps.NAMES[tier]} · {rows:,} rows · {cols} fields · {cards} cards"
+            left, right = r["control"][1:]
+            extra = (
+                f"<p>{note} With header copies alone the time was "
+                f"{1000 * times['previous']:,.3f} ms. Stock repeat interval "
+                f"[{left:.3f}, {right:.3f}].</p>"
+            )
+            yield item(name, detail, m, extra, 357, method=True)
     groups = table_io.panels(table_io.report.load(), table_io.survey_report.load())
     for key, panel in groups.items():
         for m in panel["rows"]:

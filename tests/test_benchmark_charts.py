@@ -39,15 +39,15 @@ def test_portable_comparisons():
     page = render()
     assert page == OUTPUT.read_text()
     assert "<script src=" not in page and "<link " not in page
-    assert page.count("<details>") == 261
-    assert page.count('<strong data-saved="') == 261 - page.count("<strong>—</strong>")
+    assert page.count("<details>") == 270
+    assert page.count('<strong data-saved="') == 270 - page.count("<strong>—</strong>")
     assert page.count('data-saved="Time saved"') == 12
     assert '<label for="query">Search all benchmarks</label>' in page
     for pane, count in (
         ("methods", 21),
         ("files", 10),
         ("projects", 10),
-        ("fits", 36),
+        ("fits", 45),
         ("catalogs", 81),
         ("bootstrap", 12),
         ("scatter", 25),
@@ -61,7 +61,7 @@ def test_portable_comparisons():
         panel = page.split(f'<div id="{pane}">', 1)[1].split("<footer>", 1)[0]
         assert panel.count("<summary>") == count
     examples = re.findall(r"<code>(.*?)</code>", page, re.S)
-    assert len(examples) == 173
+    assert len(examples) == 182
     assert page.count(f"{REPORTS}/development355/REPORT.md") == 6
     assert sum("accelerate_transit_search(workers=1)" in e for e in examples) == 6
     assert sum(e.count("search(curves)") == 2 for e in examples) == 6
@@ -123,8 +123,17 @@ def test_portable_comparisons():
         assert original.partition(" = ")[2] == accelerated.partition(" = ")[2]
     reports = re.findall(r'href="([^"]+)"', page)
     assert sum("accelerate_fits_cards()" in call for call in examples) == 5
-    assert sum("accelerate_fits_header_copies()" in call for call in examples) == 9
-    assert len(reports) == 261
+    assert sum("accelerate_fits_header_copies()" in call for call in examples) == 18
+    edited = [x for x in examples if "accelerate_fits_header_edits()" in x]
+    assert len(edited) == 9
+    assert reports.count(f"{REPORTS}/development357/REPORT.md") == 9
+    for expr in (
+        "next(headers).strip()",
+        "fits.PrimaryHDU(image, header=template)",
+        "write_maps(path, next(outputs))",
+    ):
+        assert sum(e.count(expr) == 2 for e in edited) == 3
+    assert len(reports) == 270
     assert reports.count(f"{REPORTS}/development350/REPORT.md") == 12
     assert page.count("SDSS DR7 · name index ·") == 12
     assert sum("next(tables).add_index(" in e for e in examples) == 4

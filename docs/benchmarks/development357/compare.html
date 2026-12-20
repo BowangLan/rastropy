@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDSS · FITS maps · Rastropy</title>
+<style>
+:root {color-scheme:light dark;--blue:var(--chart-2,light-dark(#365f98,#a4caff));--red:var(--chart-1,light-dark(#bd234c,#ff94b3));--teal:var(--chart-3,light-dark(#08756b,#78d3c6));--rule:var(--border,light-dark(#d3dbe6,#3e4d64));--sub:var(--muted-foreground,light-dark(#516179,#b5c5d7))}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,light-dark(#172942,#eaf2ff));font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:860px;padding:8px 0;--base:var(--blue)}
+main.prior{--base:var(--teal)}
+nav,header,.key,.title{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header,.title{justify-content:space-between}header b{font-size:16px}
+nav{gap:4px}nav[hidden]{display:none}
+button{font:inherit;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font-size:12px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--rule)}
+button[aria-pressed="true"]{border-color:var(--rule);color:inherit;background:var(--secondary,light-dark(#ebf1fa,#26364e));font-weight:650}
+p{margin:8px 0;color:var(--sub);font-size:13px}
+.key{gap:6px 17px;font-size:12px;font-weight:650;margin:10px 0}
+.key span:before{display:inline-block;width:10px;height:10px;border-radius:2px;content:"";background:currentColor;margin-right:6px}
+.base{color:var(--base)}.now{color:var(--red)}
+small,footer{font-size:12px;color:var(--sub)}small{display:block}
+article,footer{border-top:1px solid var(--rule);padding:10px 0}
+.title{margin-bottom:6px;flex-wrap:nowrap}.title div:last-child{text-align:right}
+strong{font-size:20px;letter-spacing:-0.4px}.save{font-size:12px;color:var(--sub)}
+.bar{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 96px;white-space:nowrap;text-align:right;line-height:20px;font-size:13px;font-weight:650}
+.track{height:10px;background:color-mix(in srgb,var(--rule) 40%, transparent);border-radius:3px}
+.fill{height:10px;border-radius:3px;background:currentColor;min-width:1px}
+summary{cursor:pointer;font-size:13px;font-weight:650}
+pre{font:12px/1.45 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:10px;border-left:3px solid var(--rule)}
+details{margin:4px 0 10px}
+@media(max-width:550px){.title b{font-size:13px}.title div:last-child{min-width:96px}.save{display:block}strong{font-size:17px}small{font-size:11px}nav{gap:2px}button{padding:5px 6px}}
+</style>
+<body>
+<main>
+<header><b>SDSS · FITS maps</b>
+<nav aria-label="Catalog">
+<button data-key="large" aria-pressed="true">DR16Q main</button><button data-key="medium">DR12Q superset</button><button data-key="super">DR16Q superset</button>
+</nav></header>
+<p id="about"></p>
+<nav aria-label="Baseline"><small>Compare with</small><button>Astropy</button><button>Copy only</button></nav>
+<div class="key"><span class="base"></span><span class="now">Rastropy</span></div>
+<section aria-live="polite"></section>
+<details><summary>Compare the calls</summary><pre></pre><p id="scope"></p></details>
+<footer></footer>
+</main>
+<script id="timings" type="application/json">
+{
+  "medium": [
+    {
+      "name": "Header.strip()",
+      "detail": "104 cards → 27",
+      "times": {
+        "stock": 0.0004964069375,
+        "repeat": 0.000494412125,
+        "previous": 0.00049495225,
+        "current": 5.3645625e-05
+      },
+      "stock": [
+        9.254976855823166,
+        9.114370335587594,
+        9.305907849182327
+      ],
+      "extra": [
+        9.221455555756348,
+        9.096960966942305,
+        9.287462175950257
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "fits.PrimaryHDU(…)",
+      "detail": "Header from 23 columns",
+      "times": {
+        "stock": 0.0008988218749999999,
+        "repeat": 0.0008912968749999999,
+        "previous": 0.0007819370625,
+        "current": 0.000338469625
+      },
+      "stock": [
+        2.669676411065947,
+        2.6380941890501304,
+        2.6923872550326977
+      ],
+      "extra": [
+        2.315056127541367,
+        2.283698181022137,
+        2.3465817685593144
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Catalog → 20 FITS maps",
+      "detail": "546,856 catalog rows",
+      "times": {
+        "stock": 0.081771252,
+        "repeat": 0.081993178,
+        "previous": 0.0794169065,
+        "current": 0.07093267850000001
+      },
+      "stock": [
+        1.1538800043968709,
+        1.1436991479524639,
+        1.1598402698767658
+      ],
+      "extra": [
+        1.1207323823708708,
+        1.112855416480703,
+        1.1263463453935512
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "large": [
+    {
+      "name": "Header.strip()",
+      "detail": "375 cards → 1",
+      "times": {
+        "stock": 0.0087446803125,
+        "repeat": 0.008752369874999999,
+        "previous": 0.0088682915625,
+        "current": 0.0001865108125
+      },
+      "stock": [
+        47.15249017144864,
+        41.776864139094755,
+        52.948973547923934
+      ],
+      "extra": [
+        47.24590548894061,
+        42.40634392639238,
+        54.58170438371732
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "fits.PrimaryHDU(…)",
+      "detail": "Header from 183 columns",
+      "times": {
+        "stock": 0.0100474681875,
+        "repeat": 0.0102454336875,
+        "previous": 0.009610832,
+        "current": 0.0008530319374999999
+      },
+      "stock": [
+        11.833712732150161,
+        11.724598163783725,
+        11.919926163248382
+      ],
+      "extra": [
+        11.197369703567038,
+        11.01692785418079,
+        11.373906208940593
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Catalog → 20 FITS maps",
+      "detail": "750,414 catalog rows",
+      "times": {
+        "stock": 0.48647395699999996,
+        "repeat": 0.491305777,
+        "previous": 0.4791121935,
+        "current": 0.303175989
+      },
+      "stock": [
+        1.609725683568129,
+        1.5965371900083585,
+        1.6251118036584975
+      ],
+      "extra": [
+        1.5913980070563247,
+        1.5702496875529277,
+        1.6001023434710837
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ],
+  "super": [
+    {
+      "name": "Header.strip()",
+      "detail": "203 cards → 1",
+      "times": {
+        "stock": 0.002044766875,
+        "repeat": 0.0020388024375,
+        "previous": 0.0020199445625,
+        "current": 0.000125206875
+      },
+      "stock": [
+        16.284178747507735,
+        14.683823994606122,
+        16.749120171389258
+      ],
+      "extra": [
+        16.056442065206593,
+        14.857192149113901,
+        16.973278789876865
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "fits.PrimaryHDU(…)",
+      "detail": "Header from 97 columns",
+      "times": {
+        "stock": 0.0026390788125,
+        "repeat": 0.0026412446874999997,
+        "previous": 0.0023848556875,
+        "current": 0.0004693705625
+      },
+      "stock": [
+        5.731756629058492,
+        5.550697586268985,
+        5.811551826241699
+      ],
+      "extra": [
+        5.129914440490119,
+        5.0642392663995635,
+        5.221174968887173
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    },
+    {
+      "name": "Catalog → 20 FITS maps",
+      "detail": "1,440,615 catalog rows",
+      "times": {
+        "stock": 0.2058571015,
+        "repeat": 0.203662034,
+        "previous": 0.1991237625,
+        "current": 0.157775147
+      },
+      "stock": [
+        1.296346784091379,
+        1.2863026831309474,
+        1.314854323284452
+      ],
+      "extra": [
+        1.2576209333534627,
+        1.2516053836646677,
+        1.2672278318108858
+      ],
+      "decision": "Faster",
+      "incremental": "Faster"
+    }
+  ]
+}
+</script>
+<script>
+const records=JSON.parse(document.querySelector("#timings").textContent);
+const one=selector=>document.querySelector(selector);
+const [jobs,bases]=document.querySelectorAll("nav");
+let key="large", prior=false;
+const fmt=x=>x>=1?x.toFixed(3)+" s":(x*1000).toFixed(2)+" ms";
+function show(){
+  jobs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.key===key)));
+  bases.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed", String(i===Number(prior))));
+  one("main").classList.toggle("prior",prior);
+  const label=prior?"Rastropy · copy only":"Astropy";
+  one(".base").textContent=label;
+  one(".now").textContent="Rastropy · copy + strip";
+  one("#about").textContent="Start with a table header. Remove structural cards, create an image, or run the full job from catalog to 20 sky maps. Each row is a separate timing.";
+  const output=one("section");
+  output.replaceChildren();
+  records[key].forEach(v=>{
+    const [gain,lo,hi]=prior?v.extra:v.stock;
+    const status=prior?v.incremental:v.decision;
+    const speed=status==="Unstable"?"Withheld":gain.toFixed(2)+"×";
+    const interval=status==="Unstable"?"Noisy repeat":lo.toFixed(2)+"–"+hi.toFixed(2)+"×";
+    const note=status==="Faster"?(100*(1-1/gain)).toFixed(1)+"% less time":
+      status==="Inconclusive"?"No clear gain":status==="Slower"?"Slower":"";
+    const row=document.createElement("article");
+    row.innerHTML=`<div class="title"><div><b>${v.name}</b><small>${v.detail}</small></div>
+    <div><strong>${speed}</strong> <span class="save">${note}</span><small>${interval}</small></div></div>`;
+    const times=[prior?v.times.previous:v.times.stock,v.times.current];
+    times.forEach((x,j)=>{
+      const bar=document.createElement("div");
+      bar.className="bar "+(j?"now":"base");
+      bar.setAttribute("role","img");
+      bar.setAttribute("aria-label",(j?"Rastropy":label)+", "+fmt(x));
+      bar.innerHTML=`<div class="track"><div class="fill" style="width:${100*x/Math.max(...times)}%"></div></div><span>${fmt(x)}</span>`;
+      row.append(bar);
+    });
+    output.append(row);
+  });
+  const left=prior?"with rt.accelerate_fits_header_copies():\n    ":"";
+  const call="fits.PrimaryHDU(image, header=table.header)";
+  one("pre").textContent="from astropy.io import fits\nimport rastropy as rt\n\n# "+label+"\n"+
+    left+"original = "+call+"\n\n# Rastropy · copy + strip\nwith (\n    rt.accelerate_fits_header_copies(),\n    rt.accelerate_fits_header_edits(),\n):\n    accelerated = "+call;
+  one("#scope").textContent="Both image constructors use the same pixels and table header. Rust copies cards and compacts their positions once. Astropy builds the image HDU. For strip alone, call header.strip() on a fresh copy each time.";
+  one("footer").textContent="Shorter bars are faster. Compare within a row. Speedups use 20 paired rounds on one CPU with 95% bootstrap intervals. The file job includes opening and closing the scopes.";
+}
+jobs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{key=b.dataset.key;show()}));
+bases.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{prior=i===1;show()}));
+show();
+</script></body></html>

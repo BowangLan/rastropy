@@ -146,6 +146,24 @@ uv run --locked --with matplotlib==3.11.2 python -m rastropy --scope plot-legend
 cmp stock.png scoped.png
 ```
 
+## Build images from a table header
+
+Use the two header scopes with a local SDSS DR12Q superset or DR16Q catalog.
+Supply an unused directory name for each run.
+
+```sh
+uv run --locked --python 3.12 python examples/sdss_redshift_maps.py DR16Q_v4.fits stock
+uv run --locked --python 3.12 python -m rastropy --audit \
+  --scope fits-header-copies --scope fits-header-edits \
+  examples/sdss_redshift_maps.py DR16Q_v4.fits accelerated
+diff -qr stock accelerated
+```
+
+The [example](../examples/sdss_redshift_maps.py) writes 20 count images.
+The original Astropy calls stay in the script. See the [measurements](benchmarks/development357/README.md)
+for timings and the [domain](benchmarks/development357/PROOF.md) for what
+the edit scope can accelerate.
+
 ## FITS cards and header copies
 
 This [small script](../examples/fits_metadata.py) needs no data downloads.

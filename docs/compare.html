@@ -1004,6 +1004,195 @@ with rastropy.accelerate_wcs_headers(), rastropy.accelerate_pixel_mappings(repro
 <span data-saved="Time saved">Speedup</span></div>
 <details>
 <summary>
+<span class="label"><b>next(headers).strip()</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR12Q superset · 546,856 rows · 23 fields · 104 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:10.80678%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.496 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.054 ms</span>
+</span>
+<span class="gain"><strong data-saved="89.2%">9.25×</strong><small><span data-saved="89.0% to 89.3%">9.11–9.31×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with two identical fresh headers. Both calls mutate one header in place and return None. With header copies alone the time was 0.495 ms. Stock repeat interval [0.996, 1.014].</p><pre><code>original = next(headers).strip()
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = next(headers).strip()</code></pre>
+<small>Paired speedup 9.255× · 95% interval [9.114, 9.306] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.PrimaryHDU(image, header=template)</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR12Q superset · 546,856 rows · 23 fields · 104 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:37.65703%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>0.899 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.338 ms</span>
+</span>
+<span class="gain"><strong data-saved="62.5%">2.67×</strong><small><span data-saved="62.1% to 62.9%">2.64–2.69×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both return a primary image HDU. Rust copies cards and removes table structure in one compaction. With header copies alone the time was 0.782 ms. Stock repeat interval [0.999, 1.015].</p><pre><code>original = fits.PrimaryHDU(image, header=template)
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = fits.PrimaryHDU(image, header=template)</code></pre>
+<small>Paired speedup 2.670× · 95% interval [2.638, 2.692] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>write_maps(path, next(outputs))</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR12Q superset · 546,856 rows · 23 fields · 104 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:86.74525%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>81.771 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>70.933 ms</span>
+</span>
+<span class="gain"><strong data-saved="13.3%">1.15×</strong><small><span data-saved="12.6% to 13.8%">1.14–1.16×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog and write 20 sky maps. Pass two unused output directories. The job includes entering and exiting both scopes. With header copies alone the time was 79.417 ms. Stock repeat interval [0.993, 1.004].</p><pre><code>original = write_maps(path, next(outputs))
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = write_maps(path, next(outputs))</code></pre>
+<small>Paired speedup 1.154× · 95% interval [1.144, 1.160] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>next(headers).strip()</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q main · 750,414 rows · 183 fields · 375 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:2.13285%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>8.745 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.187 ms</span>
+</span>
+<span class="gain"><strong data-saved="97.9%">47.15×</strong><small><span data-saved="97.6% to 98.1%">41.78–52.95×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with two identical fresh headers. Both calls mutate one header in place and return None. With header copies alone the time was 8.868 ms. Stock repeat interval [0.995, 1.006].</p><pre><code>original = next(headers).strip()
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = next(headers).strip()</code></pre>
+<small>Paired speedup 47.152× · 95% interval [41.777, 52.949] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.PrimaryHDU(image, header=template)</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q main · 750,414 rows · 183 fields · 375 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:8.49002%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>10.047 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.853 ms</span>
+</span>
+<span class="gain"><strong data-saved="91.5%">11.83×</strong><small><span data-saved="91.5% to 91.6%">11.72–11.92×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both return a primary image HDU. Rust copies cards and removes table structure in one compaction. With header copies alone the time was 9.611 ms. Stock repeat interval [0.980, 0.994].</p><pre><code>original = fits.PrimaryHDU(image, header=template)
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = fits.PrimaryHDU(image, header=template)</code></pre>
+<small>Paired speedup 11.834× · 95% interval [11.725, 11.920] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>write_maps(path, next(outputs))</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q main · 750,414 rows · 183 fields · 375 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:62.32111%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>486.474 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>303.176 ms</span>
+</span>
+<span class="gain"><strong data-saved="37.9%">1.61×</strong><small><span data-saved="37.4% to 38.5%">1.60–1.63×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog and write 20 sky maps. Pass two unused output directories. The job includes entering and exiting both scopes. With header copies alone the time was 479.112 ms. Stock repeat interval [0.983, 0.996].</p><pre><code>original = write_maps(path, next(outputs))
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = write_maps(path, next(outputs))</code></pre>
+<small>Paired speedup 1.610× · 95% interval [1.597, 1.625] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>next(headers).strip()</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q superset · 1,440,615 rows · 97 fields · 203 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:6.12328%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.045 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.125 ms</span>
+</span>
+<span class="gain"><strong data-saved="93.9%">16.28×</strong><small><span data-saved="93.2% to 94.0%">14.68–16.75×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Start with two identical fresh headers. Both calls mutate one header in place and return None. With header copies alone the time was 2.020 ms. Stock repeat interval [0.985, 1.018].</p><pre><code>original = next(headers).strip()
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = next(headers).strip()</code></pre>
+<small>Paired speedup 16.284× · 95% interval [14.684, 16.749] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>fits.PrimaryHDU(image, header=template)</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q superset · 1,440,615 rows · 97 fields · 203 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:17.78539%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>2.639 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>0.469 ms</span>
+</span>
+<span class="gain"><strong data-saved="82.6%">5.73×</strong><small><span data-saved="82.0% to 82.8%">5.55–5.81×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Both return a primary image HDU. Rust copies cards and removes table structure in one compaction. With header copies alone the time was 2.385 ms. Stock repeat interval [0.987, 1.014].</p><pre><code>original = fits.PrimaryHDU(image, header=template)
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = fits.PrimaryHDU(image, header=template)</code></pre>
+<small>Paired speedup 5.732× · 95% interval [5.551, 5.812] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
+<span class="label"><b>write_maps(path, next(outputs))</b><small class="scope">accelerate_fits_header_copies()</small><small class="scope">accelerate_fits_header_edits()</small><small>SDSS DR16Q superset · 1,440,615 rows · 97 fields · 203 cards</small></span>
+<span class="plot" aria-hidden="true">
+<span class="line stock"><span style="width:100.00000%"></span></span>
+<span class="line fast"><span style="width:76.64304%"></span></span>
+</span>
+<span class="times">
+<span class="stock"><span class="sr">Original </span>205.857 ms</span>
+<span class="fast"><span class="sr">Rastropy </span>157.775 ms</span>
+</span>
+<span class="gain"><strong data-saved="22.9%">1.30×</strong><small><span data-saved="22.3% to 23.9%">1.29–1.31×</span></small></span>
+<span class="expand" aria-hidden="true"></span>
+</summary>
+<section><p>Read the catalog and write 20 sky maps. Pass two unused output directories. The job includes entering and exiting both scopes. With header copies alone the time was 199.124 ms. Stock repeat interval [0.991, 1.008].</p><pre><code>original = write_maps(path, next(outputs))
+with rastropy.accelerate_fits_header_copies(), rastropy.accelerate_fits_header_edits():
+    accelerated = write_maps(path, next(outputs))</code></pre>
+<small>Paired speedup 1.296× · 95% interval [1.286, 1.315] ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development357/REPORT.md" target="_blank" rel="noopener">Report</a></small>
+</section>
+</details>
+<details>
+<summary>
 <span class="label"><b>FITS to FITS</b><small class="scope">accelerate_fits_tables()</small><small class="scope">accelerate_index_lookup()</small><small class="scope">accelerate_indexed_slicing()</small><small>SDSS DR7 · table I/O · 10,000 rows · 10,000 quasars · g band</small></span>
 <span class="plot" aria-hidden="true">
 <span class="line stock"><span style="width:100.00000%"></span></span>

@@ -3,6 +3,12 @@
 See the [ten project timings](workflow-timings.md) for the selected runs,
 their confidence intervals and links to the measurements.
 
+The [SDSS sky maps](benchmarks/development357/README.md) use a method
+observed at [29 sites in six packages](benchmarks/development229/SURVEY.md).
+The example is a new application of that method on public data. It adds
+no project vote. The counts describe source sites, without weighting by
+frequency or runtime.
+
 The working mix is derived from official documentation, published software and
 science papers, and actual public projects that depend on Astropy. It is not
 selected from the kernels Rastropy happens to accelerate. Research was checked
