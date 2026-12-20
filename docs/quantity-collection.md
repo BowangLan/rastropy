@@ -26,6 +26,54 @@ Constructing a scalar object per element is expensive. For example
 The [benchmarks](benchmarks/development219/REPORT.md) compare these input
 representations separately.
 
+## Creating individual measurements
+
+If the next step needs a separate object for each measurement, the
+`scalars=True` option also handles the numbers themselves. For example,
+compare the same list of sky positions before and inside the scope.
+
+```python
+from astropy import units as u
+import rastropy as rt
+
+values = [12.8, 23.75, -0.0]
+original = [u.Quantity(v, u.deg) for v in values]
+
+with rt.accelerate_quantities(scalars=True):
+    points = [u.Quantity(v, u.deg) for v in values]
+
+for expected, actual in zip(original, points, strict=True):
+    assert actual.unit is expected.unit
+    assert actual.dtype == expected.dtype
+    assert actual.value.tobytes() == expected.value.tobytes()
+```
+
+Use one block around the loop. Each result is an Astropy `Quantity`
+over its own writable, zero-dimensional array. The default scope
+continues to use the Astropy scalar constructor. If you want one array
+instead, pass all the values to `u.Quantity(values, u.deg)` at once.
+
+The new [Rust constructor](../rust/src/quantity_scalar.rs) accepts a
+positional number and an optional unit, including `unit=`. Leave all
+other options at their defaults. It handles exact Python floats, NumPy
+float32, float64, complex64 and complex128, and Python or NumPy integers
+in the closed interval from −2⁵³ to 2⁵³. Astropy promotes those integers
+to float64. Booleans, arrays, subclasses, custom units with special
+behavior and other signatures use the original implementation or the
+existing collection path. Checking for an eligible call adds overhead.
+
+Ordinary unit objects can take the fast path once Astropy has populated
+their physical type. A short alphanumeric ASCII name such as `"deg"`
+must match an enabled unit in the live registry. Unknown, compound and
+special spellings go through Astropy. The two scalar audit reasons are
+`scalar` and `scalar unit name`.
+
+The scalar path checks for Linux, little-endian CPython with the GIL,
+Astropy 7.2.4 and the pinned Python/NumPy pairs 3.11/2.4.6, 3.12/2.5.5
+or 3.13/2.5.5. See the [guards](../src/rastropy/_quantity_scalar.py),
+[differential tests](../tests/test_quantity_scalars.py) and
+[proofs and limits](benchmarks/development379/PROOF.md).
+
 ## Collecting pairs of sky coordinates
 
 The [observed ZTF comparison](benchmarks/development342/README.md) includes
@@ -77,7 +125,7 @@ even on an exception, unless a third party replaced one. In that case exit
 preserves the foreign replacement, restores the other owned descriptors and
 raises an error. Avoid concurrent modification of inputs, classes or units.
 
-* The optimized constructor takes a built-in list or tuple of 2 to 2,000,000
+* The collection path takes a built-in list or tuple of 2 to 2,000,000
   plain quantities. You can give the output unit as a positional argument
   or with `unit=`, including strings such as `"rad"`. The constructor
   also accepts the `value=` form, copy, order, ndmin, subok false and
@@ -100,7 +148,7 @@ raises an error. Avoid concurrent modification of inputs, classes or units.
   Unsupported unit conversions, equivalencies, mixed dtypes, masked arrays,
   subclasses, unusual layouts and potentially exceptional scaling use the
   reference code.
-* The guarded implementation targets Astropy 7.2.4 and NumPy 2.5.5.
+* The collection and iteration paths target Astropy 7.2.4 and NumPy 2.5.5.
   Use `rastropy.capture_dispatch()` to observe the `Quantity.stack` and
   related events. The scope also counts accepted and declined attempts.
   One public call can trigger several NumPy operations. To force the

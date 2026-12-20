@@ -275,6 +275,20 @@ jobs:
           uv run --locked --no-sync python -B "$study/analysis.py" | cmp - "$study/REPORT.md"
           uv run --locked --no-sync python -B "$study/charts.py" --check
           node "$study/check_chart.mjs"
+      - name: Compare Quantity constructors and the installed Astropy unit tests
+        run: |
+          study=docs/benchmarks/development379
+          export PYTHONPATH="$PWD/src:$PWD" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          uv run --locked --no-sync ruff check "$study"/*.py
+          if [[ "${{ matrix.python }}" == "3.12" ]]; then
+            uv run --no-project --python 3.12 --with z3-solver==4.15.4.0 python -B "$study/prove.py"
+          fi
+          out=$(mktemp -d)
+          for arm in stock prior current; do
+            uv run --locked --no-sync python -Bs "$study/upstream.py" "$arm" "$out/$arm.json"
+          done
+          cmp "$out/stock.json" "$out/prior.json"
+          cmp "$out/stock.json" "$out/current.json"
       - name: Rebuild paired charts and check the common Astropy call examples
         if: matrix.python == '3.12'
         run: |

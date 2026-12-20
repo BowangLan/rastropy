@@ -66,6 +66,7 @@ raise SystemExit(19)
         (["--scope", "tables"], "missing Python file"),
         (["--scope", "astropy.io", "stars.py"], "unknown scope"),
         (["--scope", "tables", "--scope", "tables-aggregate", "stars.py"], "repeated scope"),
+        (["--scope", "quantities", "--scope", "quantities-scalars", "x.py"], "repeated scope"),
         (["--scope", "quantities", "."], "regular file"),
         (["--scope", "tables", "absent.py"], "regular file"),
     ],
@@ -261,6 +262,32 @@ def test_chain_script_readback_and_dispatch(tmp_path, scales):
             for op in operations
             for backend, count in (("astropy", 1), ("rust", 2))
         }
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_quantities_scalars_script(tmp_path, disabled):
+    from rastropy import _quantity_scalar
+
+    script = tmp_path / "separation.py"
+    script.write_text(
+        "from astropy import units as u\n"
+        "print([u.Quantity(v, u.deg).to_value(u.arcmin) for v in (0.5, 2.5)])\n"
+        "print(u.Quantity(8.5, 'kpc'))\n"
+    )
+    baseline = python(tmp_path, script)
+    actual = python(
+        tmp_path, *CLI, "--scope", "quantities-scalars", "--audit", script, disable=disabled
+    )
+    assert baseline.returncode == actual.returncode == 0, actual.stderr
+    assert baseline.stdout == actual.stdout and baseline.stderr == b""
+    events = json.loads(actual.stderr)["rastropy_dispatch"]
+    expected = []
+    if not disabled and _quantity_scalar._SUPPORTED:
+        expected = [
+            dict(operation="Quantity.__new__", backend="rust", reason=reason, calls=n)
+            for reason, n in (("scalar", 2), ("scalar unit name", 1))
+        ]
+    assert events == expected
 
 
 def test_metadata_copy_script_keeps_original_classes_and_restores(tmp_path):

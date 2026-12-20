@@ -123,7 +123,7 @@ not independently test every equivalency, constant, dtype or registry mutation.
 
 | # | Entry point | Route | Evidence and outstanding work |
 | --- | --- | --- | --- |
-| 1 | `units.Quantity` | G | [Scoped collection of float32/64 measurements](quantity-collection.md) on the shared class. Other construction stays with Astropy. |
+| 1 | `units.Quantity` | G | [Collect and iterate over measurements](quantity-collection.md) on the shared class. Add `scalars=True` for [individual numbers](quantity-collection.md#creating-individual-measurements). |
 | 2 | `Quantity.to` | P | [Spectral conversions](spectral-units.md) can reach Rust through the shared unit converter. Quantity view creation, metadata and ordinary unit changes stay with Astropy. |
 | 3 | `Quantity.to_value` | P | The same numerical path after reference equivalency resolution. Same-unit views and other equivalencies stay with Astropy. |
 | 4 | `units.Unit` | P | [Scoped parsing](unit-parsing.md) recognizes bounded expressions and prunes spelling suggestions. Astropy retains construction, registry lookup, arithmetic and errors. |

@@ -343,7 +343,10 @@ def _iteration(scope, supported):
 class QuantityScope:
     """Install reversible construction, iteration and NumPy hooks."""
 
-    def __init__(self):
+    def __init__(self, *, scalars=False):
+        if type(scalars) is not bool:
+            raise TypeError("scalars must be a bool")
+        self.scalars = scalars
         self.used = self.restored = False
         self.accepted = self.declined = 0
 
@@ -417,6 +420,10 @@ class QuantityScope:
                         return value
             return _NEW(*args, **kwargs)
 
+        if self.scalars:
+            from ._quantity_scalar import wrap
+
+            build = wrap(self, build)
         self._builder = staticmethod(build)
         self._wrapper = dispatch
         self._iterator = _iteration(self, supported)

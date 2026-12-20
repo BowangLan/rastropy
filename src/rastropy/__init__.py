@@ -521,18 +521,20 @@ def accelerate_lomb_scargle():
     return scope()
 
 
-def accelerate_quantities():
+def accelerate_quantities(*, scalars=False):
     """Batch lists and tuples of ordinary measurements on the original Quantity.
 
     A main-thread context temporarily wraps Quantity.__new__,
     Quantity.__iter__ and Quantity.__array_function__. Iteration yields
     ordinary Quantity views or independent scalars, one at a time.
     Quantity construction, np.stack and supported concatenations can use
-    Rust to collect same-shape floating measurements. Other calls delegate.
+    Rust to collect same-shape floating measurements. With scalars=True
+    the constructor also handles individual numbers in ordinary units.
+    Other calls delegate.
     """
     from ._quantity_scope import QuantityScope
 
-    return QuantityScope()
+    return QuantityScope(scalars=scalars)
 
 
 def accelerate_sigma_clip():

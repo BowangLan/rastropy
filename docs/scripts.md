@@ -597,6 +597,12 @@ The example prints the same three hashes for each route. Look for
 `collection options` in the audit. The [timing charts](benchmarks/development342/README.md)
 separate the constructor and complete catalog.
 
+If a script constructs individual measurements in a loop, use
+`uv run --locked python -m rastropy --scope quantities-scalars --audit script.py`.
+This includes the collection scope. An audit entry for `Quantity.__new__`
+with reason `scalar` or `scalar unit name` counts the individual numbers
+handled by Rust. See [supported inputs](quantity-collection.md#creating-individual-measurements).
+
 ## Measuring projected pixel sizes
 
 The [BASS example](../examples/legacy_pixel_scales.py) uses only NumPy

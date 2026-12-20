@@ -679,6 +679,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
     assert covered == exported - {
         "build_info",
         "day_scalar",  # Three floats and an operation code.
+        "quantity_scalar",  # Exact numbers only. Arrays take the Astropy path, tested below.
         "stamp_intervals",  # Three scalar pairs and two integer codes.
         "LensWorkers",  # Only the worker count.
         "UnitNamespace",  # Only accepts dicts, as checked below.
@@ -710,6 +711,27 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "EpochIndex",
         "Pnm06aCache",
     }
+
+
+@pytest.mark.parametrize("shape", [(), (1,), (7,), (3, 2)])
+@pytest.mark.parametrize("readonly", [True, False])
+def test_quantity_constructor_delegates_unaligned_array_values(shape, readonly):
+    from rastropy import accelerate_quantities
+
+    array = unaligned(np.full(shape, -0.0))
+    array.flags.writeable = not readonly
+    reference = u.Quantity(array, u.deg)
+    with accelerate_quantities(scalars=True), capture_dispatch() as trace:
+        value = u.Quantity(array, u.deg)
+    assert not trace
+    assert value.shape == shape and value.dtype == reference.dtype
+    assert value.flags.num == reference.flags.num
+    assert type(value.base) is type(reference.base) is np.ndarray
+    assert value.unit is reference.unit and not np.shares_memory(value, array)
+    assert (
+        value.view(np.ndarray).tobytes() == reference.view(np.ndarray).tobytes() == array.tobytes()
+    )
+    assert array.flags.writeable is not readonly
 
 
 def test_primary_header_rejects_array_arguments():
