@@ -38,6 +38,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits",
     "accelerate_fits_bits",
     "accelerate_fits_cards",
+    "accelerate_fits_close",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
     "accelerate_fits_header_edits",
@@ -315,6 +316,17 @@ def accelerate_fits():
 def accelerate_fits_cards():
     """Accelerate scalar Card indexing and unpacking in Astropy FITS tables."""
     from ._fits_fields import scope
+
+    return scope()
+
+
+def accelerate_fits_close():
+    """Gather retained binary table columns in Rust during FITS close.
+
+    Use with ordinary read-only memory-mapped FITS files. Include the
+    close in this scope. Astropy decides when data views are released.
+    """
+    from ._fits_detach import scope
 
     return scope()
 

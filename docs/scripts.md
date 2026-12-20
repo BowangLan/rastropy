@@ -291,6 +291,19 @@ example treats longitude and latitude as geodetic degrees and altitude
 as WGS84 height in metres at the start of each interval. Its output is
 Earth-fixed. The inertial `SC_POSITION` column uses a different frame.
 
+For the same spacecraft script you can also speed up
+[copying retained FITS columns](fits-columns.md#keeping-columns-after-a-fits-file-closes).
+This scope has to cover file close. Use the paths above and a fresh destination.
+
+```sh
+uv run --locked python -m rastropy --scope geodetic --scope fits-close --audit examples/fermi_earth.py "$out/w510.fits" -o "$out/both.fits"
+cmp "$out/stock.fits" "$out/both.fits"
+```
+
+On the qualified build the audit shows a geodetic conversion and a
+Rust copy for the binary table. The earlier invocation enables only the
+geodetic scope.
+
 ## Collecting ZTF coordinates
 
 For two lists of numbers, use `--scope angle-lists`. The

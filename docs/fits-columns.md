@@ -107,3 +107,36 @@ locations, tracing hooks, object addresses, allocation failures and
 changes to private descriptors are outside the comparison. Runtime
 depends on field count and schema. Reading and decompressing large
 payloads can dominate even when every eligible definition uses Rust.
+
+## Keeping columns after a FITS file closes
+
+A script can read a binary table, keep a reference to its column definitions
+and use a column after leaving the file context. When Astropy releases
+the memory-mapped record, it can have to copy every surviving field.
+`accelerate_fits_close()` lets [Rust](../rust/src/hstack.rs) gather those
+columns in 64-row blocks. Include the **exit** from the FITS context.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+with rt.accelerate_fits_close(), rt.capture_dispatch() as calls:
+    with fits.open(path, memmap=True) as hdus:
+        hdu = hdus[1]
+        rows = len(hdu.data)
+        columns = hdu.columns
+    print(rows, columns[0].array.shape)
+print(calls)
+```
+
+This example retains the column definitions after reading the data.
+If you retain `hdu.data` itself, Astropy can defer the copies until
+later. Keep the references your analysis needs. The scope does not
+force early cleanup or close a mapping still used by another view.
+Accessing files for update, non-mapped reads and small tables keep
+Astropy's normal behavior. One `fits.HDUList.close` audit entry counts
+a binary table, so one file can contribute more than one entry.
+
+Use this separate opt-in scope for large, read-only, fixed-width tables.
+See [admission conditions and tests](benchmarks/development364/PROOF.md)
+and [a complete Fermi example](scripts.md#observatory-and-spacecraft-positions).

@@ -193,6 +193,11 @@ datetime64 scope temporarily wraps original format methods.
 
 ## FITS and tables — 16 entries
 
+[`HDUList.close`](fits-columns.md#keeping-columns-after-a-fits-file-closes) can
+gather retained binary columns when a mapped table dies during close.
+This related call sits outside the 103 listed entry points. File opening
+and the decision to release a mapping stay with Astropy.
+
 [FITS/Table state checks](../tests/test_compat.py) cover image update, metadata,
 checksum/memmap reads, overwrite failure and ECSV roundtrips. Coordinate mixin
 interoperability also has [adversarial checks](../tests/test_coordinates_extra.py).
