@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 980 442" width="980" height="442" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How often did the search locate the peak?</title>
+<desc id="summary">Within 90 days of the catalog, 16 of 234 hosts matched with 2–8 visits, 29 of 174 with 9–15, and 180 of 397 with at least 16. 18 could not be fit. All 823 remain in the total.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="980" height="442" rx="15" class="bg"/>
+<text x="30" y="49" class="ink" font-size="29" font-weight="730" text-anchor="start">How often did the search locate the peak?</text>
+<text x="30" y="83" class="ink" font-size="18" font-weight="450" text-anchor="start">A match falls within 90 days of the catalog date. Group hosts by usable visits.</text>
+<rect x="30" y="108" width="20" height="9" rx="2" class="hit"/>
+<text x="58" y="118" class="hit" font-size="17" font-weight="610" text-anchor="start">Observed</text>
+<rect x="204" y="108" width="20" height="9" rx="2" class="change"/>
+<text x="232" y="118" class="change" font-size="17" font-weight="610" text-anchor="start">Shuffled mean</text>
+<text x="197" y="157" class="muted" font-size="15" font-weight="520" text-anchor="start">0%</text>
+<line x1="197" x2="197" y1="167" y2="352" class="line"/>
+<text x="305" y="157" class="muted" font-size="15" font-weight="520" text-anchor="middle">10%</text>
+<line x1="305" x2="305" y1="167" y2="352" class="line"/>
+<text x="413" y="157" class="muted" font-size="15" font-weight="520" text-anchor="middle">20%</text>
+<line x1="413" x2="413" y1="167" y2="352" class="line"/>
+<text x="521" y="157" class="muted" font-size="15" font-weight="520" text-anchor="middle">30%</text>
+<line x1="521" x2="521" y1="167" y2="352" class="line"/>
+<text x="629" y="157" class="muted" font-size="15" font-weight="520" text-anchor="middle">40%</text>
+<line x1="629" x2="629" y1="167" y2="352" class="line"/>
+<text x="737" y="157" class="muted" font-size="15" font-weight="520" text-anchor="end">50%</text>
+<line x1="737" x2="737" y1="167" y2="352" class="line"/>
+<text x="30" y="157" class="muted" font-size="15" font-weight="650" text-anchor="start">Visits</text>
+<text x="950" y="157" class="muted" font-size="15" font-weight="650" text-anchor="end">Date matches</text>
+<text x="30" y="194" class="ink" font-size="18" font-weight="680" text-anchor="start">0–1</text>
+<text x="950" y="194" class="ink" font-size="17" font-weight="630" text-anchor="end">18 too short</text>
+<rect x="197" y="178" width="540" height="11" rx="2" class="track"/>
+<text x="30" y="241" class="ink" font-size="18" font-weight="680" text-anchor="start">2–8</text>
+<text x="950" y="241" class="ink" font-size="17" font-weight="630" text-anchor="end">16 of 234  ·  6.8%</text>
+<rect x="197" y="225" width="540" height="11" rx="2" class="track"/>
+<rect x="197" y="225" width="73.8462" height="11" rx="2" class="hit"/>
+<rect x="197" y="239" width="11.5846" height="5" rx="1" class="change"/>
+<text x="30" y="288" class="ink" font-size="18" font-weight="680" text-anchor="start">9–15</text>
+<text x="950" y="288" class="ink" font-size="17" font-weight="630" text-anchor="end">29 of 174  ·  16.7%</text>
+<rect x="197" y="272" width="540" height="11" rx="2" class="track"/>
+<rect x="197" y="272" width="180" height="11" rx="2" class="hit"/>
+<rect x="197" y="286" width="10.9862" height="5" rx="1" class="change"/>
+<text x="30" y="335" class="ink" font-size="18" font-weight="680" text-anchor="start">16+</text>
+<text x="950" y="335" class="ink" font-size="17" font-weight="630" text-anchor="end">180 of 397  ·  45.3%</text>
+<rect x="197" y="319" width="540" height="11" rx="2" class="track"/>
+<rect x="197" y="319" width="489.673" height="11" rx="2" class="hit"/>
+<rect x="197" y="333" width="17.6282" height="5" rx="1" class="change"/>
+<line x1="30" x2="950" y1="359" y2="359" class="line"/>
+<text x="30" y="393" class="ink" font-size="18" font-weight="670" text-anchor="start">225 observed matches. Shuffling the same visits 100 times gave a median of 10.</text>
+<text x="30" y="421" class="muted" font-size="16" font-weight="500" text-anchor="start">All hosts have known flares. Visit counts alone cannot explain these differences.</text>
+</svg>

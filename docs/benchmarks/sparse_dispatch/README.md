@@ -97,7 +97,9 @@ Both split 172,735 of 500,000 noise-only curves but flagged just 1,537
 of them. The simulation places signals at observed visits. Events that
 fall between visits, correlated errors and unknown baselines could
 change these outcomes. See the [observed flare comparison](../gaussian_pruning/README.md)
-and the [two-band WISE protocol](../infrared_survey/METHOD.md).
+and the [two-band WISE results](../infrared_survey/README.md). Including
+the measured exposure preparation, detection and output gave a 4.42×
+gain on 823 known hosts.
 
 ## Verify the results
 

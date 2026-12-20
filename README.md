@@ -13,6 +13,7 @@ a `with` block. Astropy handles inputs outside the supported range.
 | Same work on one CPU | Astropy | Rastropy | Paired speedup |
 |---|---:|---:|---:|
 | [Search 33 ZTF binaries](docs/benchmarks/keller_sample/README.md) · CPU | 239.9 min | 31.4 min | **7.65× faster** |
+| [Search 823 infrared flare hosts from FITS to CSV](#how-fast-is-the-whole-infrared-search) · elapsed | 920 ms | 208 ms | **4.42× faster** |
 | [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35× faster** |
 | [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03× faster** |
 
@@ -219,6 +220,28 @@ found the start exactly and placed the end eight observations late.
 [Compare the two Rust solvers and Astropy](docs/benchmarks/gaussian_pruning/README.md) ·
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/gaussian_pruning/compare.html) ·
 [See the original sparse simulation](docs/benchmarks/variability/README.md)
+
+### How fast is the whole infrared search?
+
+Changing one import in a search of **317,755 real WISE exposures**
+made the Bayesian Blocks fits **80.48× faster**. Reading the FITS file,
+preparing visits, finding flares and writing the CSV brought the
+whole-job gain to **4.42×**. Keeping the original import and putting
+the loop inside `rt.accelerate_bayesian_blocks()` also gave 4.42×.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_survey/speed-mobile.svg">
+  <img src="docs/benchmarks/infrared_survey/speed.svg" alt="Astropy vs. Rastropy on 823 known infrared flare hosts. Complete job from FITS to CSV fell from 920 to 208 milliseconds. Fitting both bands went from 722 to 8.95 milliseconds.">
+</picture>
+
+Both wrote identical candidate files. **225 of 823 hosts** matched
+a published peak within 90 days. Shuffling the same visits gave
+a median of 10 matches. These were known flare hosts, so the
+experiment cannot measure a survey false alarm rate.
+
+[Compare the code, data and recovery by visit count](docs/benchmarks/infrared_survey/README.md) ·
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_survey/compare.html) ·
+[Check why another CPU can change the CSV](docs/benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
 
 ### What about millions of short light curves?
 

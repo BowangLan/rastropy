@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 410 553" width="410" height="553" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How often did the search locate the peak?</title>
+<desc id="summary">Within 90 days of the catalog, 16 of 234 hosts matched with 2–8 visits, 29 of 174 with 9–15, and 180 of 397 with at least 16. 18 could not be fit. All 823 remain in the total.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="410" height="553" rx="15" class="bg"/>
+<text x="18" y="37" class="ink" font-size="23" font-weight="730" text-anchor="start">How often did the search</text>
+<text x="18" y="66" class="ink" font-size="23" font-weight="730" text-anchor="start">locate the peak?</text>
+<text x="18" y="97" class="ink" font-size="15" font-weight="450" text-anchor="start">Count a match within 90 days of the catalog.</text>
+<rect x="18" y="118" width="20" height="9" rx="2" class="hit"/>
+<text x="46" y="128" class="hit" font-size="15" font-weight="610" text-anchor="start">Observed</text>
+<rect x="160" y="118" width="20" height="9" rx="2" class="change"/>
+<text x="188" y="128" class="change" font-size="15" font-weight="610" text-anchor="start">Shuffled mean</text>
+<text x="18" y="164" class="muted" font-size="13" font-weight="520" text-anchor="start">0%</text>
+<text x="92.8" y="164" class="muted" font-size="13" font-weight="520" text-anchor="middle">10%</text>
+<text x="167.6" y="164" class="muted" font-size="13" font-weight="520" text-anchor="middle">20%</text>
+<text x="242.4" y="164" class="muted" font-size="13" font-weight="520" text-anchor="middle">30%</text>
+<text x="317.2" y="164" class="muted" font-size="13" font-weight="520" text-anchor="middle">40%</text>
+<text x="392" y="164" class="muted" font-size="13" font-weight="520" text-anchor="end">50%</text>
+<text x="18" y="198" class="ink" font-size="15" font-weight="680" text-anchor="start">0–1 visits</text>
+<text x="392" y="198" class="ink" font-size="15" font-weight="630" text-anchor="end">18 too short</text>
+<rect x="18" y="207" width="374" height="11" rx="2" class="track"/>
+<text x="18" y="264" class="ink" font-size="15" font-weight="680" text-anchor="start">2–8 visits</text>
+<text x="392" y="264" class="ink" font-size="15" font-weight="630" text-anchor="end">16 of 234  ·  6.8%</text>
+<rect x="18" y="273" width="374" height="11" rx="2" class="track"/>
+<rect x="18" y="273" width="51.1453" height="11" rx="2" class="hit"/>
+<rect x="18" y="287" width="8.02342" height="5" rx="1" class="change"/>
+<text x="18" y="330" class="ink" font-size="15" font-weight="680" text-anchor="start">9–15 visits</text>
+<text x="392" y="330" class="ink" font-size="15" font-weight="630" text-anchor="end">29 of 174  ·  16.7%</text>
+<rect x="18" y="339" width="374" height="11" rx="2" class="track"/>
+<rect x="18" y="339" width="124.667" height="11" rx="2" class="hit"/>
+<rect x="18" y="353" width="7.60897" height="5" rx="1" class="change"/>
+<text x="18" y="396" class="ink" font-size="15" font-weight="680" text-anchor="start">16+ visits</text>
+<text x="392" y="396" class="ink" font-size="15" font-weight="630" text-anchor="end">180 of 397  ·  45.3%</text>
+<rect x="18" y="405" width="374" height="11" rx="2" class="track"/>
+<rect x="18" y="405" width="339.144" height="11" rx="2" class="hit"/>
+<rect x="18" y="419" width="12.2092" height="5" rx="1" class="change"/>
+<line x1="18" x2="392" y1="431" y2="431" class="line"/>
+<text x="18" y="462" class="ink" font-size="17" font-weight="710" text-anchor="start">225 matches in the observed data.</text>
+<text x="18" y="490" class="ink" font-size="15" font-weight="450" text-anchor="start">The median across 100 shuffles was 10.</text>
+<text x="18" y="524" class="muted" font-size="14" font-weight="500" text-anchor="start">These hosts were selected for known flares.</text>
+</svg>

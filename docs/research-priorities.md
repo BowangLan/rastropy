@@ -100,11 +100,18 @@ baselines before applying these rates to a real survey.
 Keep exposure and visit times separate. Include the work that prepares
 the observations in end-to-end comparisons.
 
-The [infrared flare experiment](benchmarks/infrared_survey/METHOD.md)
-asks whether a two-band search can locate published peaks for all
-823 Flaires hosts. Compare real and shuffled visit sequences. Time
-everything from opening local exposures to closing the candidate file.
-These known hosts cannot establish a background rate for the survey.
+In the [infrared flare experiment](benchmarks/infrared_survey/README.md)
+both solvers located **225 of 823** catalog peaks within 90 days.
+Shuffling the same observations gave a median of 10 matches across
+100 draws. Most matches came from the 397 hosts with at least 16 visits.
+The 80.48× fitting gain became **4.42×** from opening a local FITS file
+to closing the candidate CSV. The fastest solver now spends most of
+the job reading and preparing visits. Keep the exposure selection and
+the [magnitude conversion](benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
+fixed when comparing the numerical results. A separate control sample
+with comparable cadence, brightness and uncertainty would help estimate
+the background rate. The published flare hosts alone cannot establish it.
+
 For each population, report all of the following.
 
 - Number of objects, observation counts, cadence, gaps, uncertainty

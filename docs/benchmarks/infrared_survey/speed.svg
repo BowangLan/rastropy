@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 980 455" width="980" height="455" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Finding flares in two infrared bands</title>
+<desc id="summary">From local FITS to CSV, Astropy took 920 ms. Rastropy took 208 ms. The fits took 722 ms and 8.95 ms. The same 225 of 823 hosts matched a catalog peak date.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="980" height="455" rx="15" class="bg"/>
+<text x="30" y="35" class="muted" font-size="15" font-weight="720" text-anchor="start">WISE   /   823 PUBLISHED FLARE HOSTS</text>
+<text x="30" y="75" class="ink" font-size="31" font-weight="740" text-anchor="start">Finding flares in two infrared bands</text>
+<text x="950" y="73" class="muted" font-size="17" font-weight="500" text-anchor="end">Median time · 1 CPU</text>
+<text x="30" y="125" class="ink" font-size="20" font-weight="710" text-anchor="start">FITS to candidate CSV  ·  317,755 exposures</text>
+<text x="950" y="125" class="rust" font-size="22" font-weight="740" text-anchor="end">4.42× faster</text>
+<text x="30" y="161" class="stock" font-size="18" font-weight="640" text-anchor="start">Astropy</text>
+<rect x="152" y="146" width="691" height="18" rx="2" class="track"/>
+<rect x="152" y="146" width="691" height="18" rx="2" class="stock"/>
+<text x="950" y="161" class="ink" font-size="18" font-weight="650" text-anchor="end">920 ms</text>
+<text x="30" y="199" class="rust" font-size="18" font-weight="640" text-anchor="start">Rastropy</text>
+<rect x="152" y="184" width="691" height="18" rx="2" class="track"/>
+<rect x="152" y="184" width="156.071" height="18" rx="2" class="rust"/>
+<text x="950" y="199" class="ink" font-size="18" font-weight="650" text-anchor="end">208 ms</text>
+<line x1="30" x2="950" y1="227" y2="227" class="line"/>
+<text x="30" y="261" class="ink" font-size="20" font-weight="710" text-anchor="start">Bayesian Blocks fits only  ·  1,610 light curves</text>
+<text x="950" y="261" class="rust" font-size="22" font-weight="740" text-anchor="end">80.48× faster</text>
+<text x="30" y="297" class="stock" font-size="18" font-weight="640" text-anchor="start">Astropy</text>
+<rect x="152" y="282" width="691" height="18" rx="2" class="track"/>
+<rect x="152" y="282" width="541.808" height="18" rx="2" class="stock"/>
+<text x="950" y="297" class="ink" font-size="18" font-weight="650" text-anchor="end">722 ms</text>
+<text x="30" y="335" class="rust" font-size="18" font-weight="640" text-anchor="start">Rastropy</text>
+<rect x="152" y="320" width="691" height="18" rx="2" class="track"/>
+<rect x="152" y="320" width="6.71652" height="18" rx="2" class="rust"/>
+<text x="950" y="335" class="ink" font-size="18" font-weight="650" text-anchor="end">8.95 ms</text>
+<line x1="30" x2="950" y1="363" y2="363" class="line"/>
+<text x="30" y="403" class="ink" font-size="19" font-weight="660" text-anchor="start">Both found 238 candidates. 225 matched a catalog date within 90 days.</text>
+<text x="30" y="431" class="muted" font-size="16" font-weight="500" text-anchor="start">36 matched rounds on one CPU. All bars start at zero and use the same time scale.</text>
+</svg>

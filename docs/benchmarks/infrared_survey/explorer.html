@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Astropy vs. Rastropy · A search for infrared flares</title>
+<style>
+:root{
+  --paper:#f4f7fa;--panel:#fff;--line:#d3dfe8;--ink:#142e43;--sub:#476276;
+  --stock:#195f9d;--rust:#b71e4b;--hit:#047363;--hint:#e3f2ee;--other:#964a11;
+  --focus:#7256bc;--light:#edf2f6;--band:#dbe7f2;--window:#d7ede9;
+  font:16px/1.48 system-ui,"DejaVu Sans",sans-serif;font-variant-numeric:tabular-nums
+}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#0c1b2a;--panel:#12293d;--ink:#f1f7ff;--line:#334b62;--sub:#b4cce1;
+ --stock:#91cbff;--rust:#ffa0b8;--hit:#69dcc2;--hint:#143d40;--other:#ffbb83;
+ --focus:#d1bbff;--light:#1d394f;--band:#283f60;--window:#1b474a}
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper)}
+main{width:min(962px,100%);margin:auto;padding:clamp(10px,2.2vw,22px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,4.8vw,42px);font-weight:740;letter-spacing:-.035em;line-height:1.12;margin:10px 0}
+h2{font-size:clamp(20px,3vw,25px);line-height:1.23;letter-spacing:-.02em}
+h3{font-size:17px;margin:15px 0 6px}
+p{font-size:15px}
+small,.note,.kicker,footer,summary{font-size:13px;color:var(--sub)}
+.kicker{letter-spacing:.105em;font-weight:730}
+header{padding:11px 2px 2px}
+header p{max-width:82ch;color:var(--sub)}
+.card{margin:16px 0;background:var(--panel);border-radius:18px;border:1px solid var(--line);padding:clamp(14px,2.6vw,24px)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+label{display:grid;gap:5px;color:var(--sub);font-size:13px;font-weight:640;min-width:0}
+button,select,input{font:inherit;color:var(--ink);font-size:14px;min-width:0;width:100%;border:1px solid var(--line);background:var(--panel);padding:7px 10px;border-radius:8px;min-height:39px}
+button,select{cursor:pointer;font-weight:620}
+button:hover,select:hover{border-color:var(--hit)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.result{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:1em 0 .7em}
+#factor{font-size:clamp(24px,4vw,35px);letter-spacing:-.03em;color:var(--rust);line-height:1.2}
+.badge{padding:6px 10px;background:var(--hint);color:var(--hit);font-size:13px;font-weight:680;border-radius:8px;display:inline-block}
+.row{display:grid;grid-template-columns:94px minmax(0,1fr) 97px;gap:12px;align-items:center;margin:9px 0;font-size:16px}
+.track{height:21px;background:var(--light);border-radius:4px}
+.bar{height:100%;border-radius:3px;background:currentColor}
+.stock{color:var(--stock)}
+.rust{color:var(--rust)}
+.hit{color:var(--hit)}
+.other{color:var(--other)}
+.end{text-align:right;font-weight:680}
+.accent{margin:14px 0 0;color:var(--sub)}
+details{border-top:1px solid var(--line);padding-top:13px;margin-top:15px}
+summary{cursor:pointer;color:var(--stock);font-weight:680}
+.note{margin-top:10px;line-height:1.55}
+.fine{font-size:14px}
+pre{font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--light);border-radius:8px;padding:11px;margin:8px 0}
+.table{width:100%;border-collapse:collapse;font-size:14px;margin:9px 0 14px}
+td,th{font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+th:first-child,td:first-child{text-align:left;padding-right:8px}
+.stack{display:flex;gap:3px;margin:18px 0 14px;height:19px;border-radius:4px;overflow:hidden}
+.stack span{height:100%;background:currentColor}
+.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.split b{display:block;font-size:24px;line-height:1.14}
+.split div{font-size:14px;font-weight:600}
+#context{margin:18px 0 0}
+#next{margin-top:13px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:end;margin:0 0 16px}
+.find button{min-width:47px}
+#position{margin-top:-6px}
+#name{overflow-wrap:anywhere;font-size:20px;line-height:1.2}
+#status{font-size:14px}
+#headline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#details{margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:13px;font-size:13px;color:var(--sub)}
+.key{height:10px;width:10px;border-radius:50%;background:currentColor;display:inline-block;margin-right:5px}
+.dash{display:inline-block;width:15px;border-top:2px dashed var(--other);vertical-align:middle;margin-right:6px}
+.area{display:inline-block;width:14px;height:12px;background:var(--window);border:1px solid var(--hit);vertical-align:middle;margin-right:6px}
+#curve{display:block;width:100%;touch-action:pan-y}
+#picks{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center}
+#cursor{width:100%;accent-color:var(--hit);padding:0;min-height:24px;margin:0}
+output{font-size:14px}
+#readout{display:block;padding:10px 12px;border-radius:8px;background:var(--light);margin-top:8px}
+#empty,#short{margin:15px 0 0}
+footer{padding:1px 3px 6px}
+a{color:var(--stock)}
+[hidden]{display:none!important}
+@media(max-width:690px){
+  .controls{gap:9px;grid-template-columns:1fr 1fr}
+  .controls label:first-child{grid-column:1/-1}
+  .split{grid-template-columns:1fr 1fr}
+  .row{gap:7px;grid-template-columns:82px minmax(0,1fr) 81px;font-size:15px}
+  .track{height:16px}
+  .table{font-size:13px}
+}
+@media(max-width:490px){
+  .controls{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr auto;gap:4px}
+  .track{grid-column:1/-1;grid-row:2}
+  .find{grid-template-columns:1fr 1fr}
+  .find label{grid-column:1/-1}
+  button,select,input{font-size:14px}
+  .table{font-size:12px}
+  .table th:first-child{max-width:100px}
+}
+</style>
+</head><body><main>
+<header>
+<div class="kicker">RASTROPY &nbsp; / &nbsp; WISE + NEOWISE</div>
+<h1>How much faster is a flare search?</h1>
+<p>Astropy and Rastropy searched 317,755 infrared exposures for flares in 823 known hosts. Only the Bayesian Blocks calculation changed.</p>
+</header>
+<noscript>This offline explorer needs JavaScript. Read REPORT.md for the full comparisons and recovery.csv for every host.</noscript>
+<section class="card" aria-labelledby="timing">
+<h2 id="timing">Astropy vs. Rastropy</h2>
+<div class="controls">
+<label>What to measure<select id="stage"><option value="">FITS to CSV</option><option value="fit_">Fits only</option></select></label>
+<label>Rastropy call<select id="api"><option value="direct">Direct Rust call</option><option value="scope">Scoped Astropy call</option></select></label>
+<label>Clock<select id="clock"><option value="wall">Elapsed time</option><option value="cpu">CPU time</option></select></label>
+</div>
+<div aria-live="polite">
+<div class="result"><strong id="factor"></strong><span id="ci" class="note"></span></div>
+<div class="row"><strong class="stock">Astropy</strong><div class="track stock"><div class="bar" id="a-bar"></div></div><span id="a-time" class="end"></span></div>
+<div class="row"><strong class="rust">Rastropy</strong><div class="track rust"><div class="bar" id="r-bar"></div></div><span id="r-time" class="end"></span></div>
+<p id="saving" class="accent"></p>
+</div>
+<details id="code"><summary>See the Python difference</summary>
+<p class="note">Both versions receive the same visits prepared by <code>examples.infrared_search</code>. This is the fitting step in the measured job.</p>
+<h3 class="stock">Original Astropy</h3>
+<pre>from examples import infrared_search as survey
+from astropy.stats import bayesian_blocks
+
+fitted = survey.fit(visits, bayesian_blocks)</pre>
+<h3 id="code-label" class="rust">Rastropy</h3>
+<pre id="code-text"></pre>
+<p class="note" id="code-note"></p>
+</details>
+<details id="benchdetail"><summary>Stage times, saved time and repeat checks</summary>
+<table class="table"><thead><tr><th>Stage</th><th class="stock">Astropy</th><th class="rust">Rastropy</th></tr></thead><tbody id="stages"></tbody></table>
+<p class="note" id="repeat"></p>
+<p class="note">One logical CPU. The bars show medians from 36 matched rounds. The factor is the median of 36 ratios. Its interval resamples whole rounds 10,000 times. Component medians need not sum to the median total. Peak process RSS reached 211.1 MiB for all six workers, including checks.</p>
+</details>
+</section>
+<section class="card" aria-labelledby="recover">
+<h2 id="recover">Did the peaks match the catalog?</h2>
+<p class="note">Both implementations returned the same 13,349 boundary values and identical candidate files. A match falls within 90 days of the published date.</p>
+<div id="stack" class="stack" aria-hidden="true"></div>
+<div class="split" id="totals"></div>
+<p id="context"></p>
+<details id="strata"><summary>Compare sparse and frequent visits</summary>
+<table class="table"><thead><tr><th>Visits</th><th>Hosts</th><th>Matches</th><th>Shuffled mean</th></tr></thead><tbody id="binrows"></tbody></table>
+<p class="note">A visit includes at least three good exposures. These groups also differ in brightness, coverage and uncertainty. Their rates do not isolate the effect of visit count. Shuffling moves both bands and errors together within each host, leaving dates fixed. It tests temporal structure. All 823 hosts were selected for known flares.</p>
+</details>
+</section>
+<section class="card" aria-labelledby="raw">
+<h2 id="raw">Inspect a light curve</h2>
+<div class="controls">
+<label>Outcome<select id="filter"><option value="all">All hosts</option><option value="match">Within 90 days</option><option value="outside">Outside 90 days</option><option value="none">No candidate</option><option value="short">Too few visits</option></select></label>
+<label>Visits<select id="group"><option value="all">Any visit count</option><option>0–1</option><option>2–8</option><option>9–15</option><option>16+</option></select></label>
+<label>Search by name or ID<input type="search" id="query" placeholder="e.g. 1184" autocomplete="off"></label>
+</div>
+<div class="find">
+<label>Catalog host<select id="source"></select></label>
+<button id="previous" aria-label="Previous host">←</button><button id="forward" aria-label="Next host">→</button>
+</div>
+<div id="empty" hidden><p>No host matches these filters.</p><button type="button" id="clear">Clear all filters</button></div>
+<div id="host">
+<p id="position" class="note"></p>
+<div id="headline"><h3 id="name"></h3><span class="badge" id="status"></span></div>
+<p id="details"></p>
+<div id="plot">
+<div class="legend"><span><i class="key stock"></i>Visit flux ± uncertainty</span><span><i class="key rust"></i>Excess in this band</span><span><i class="dash"></i>Catalog date</span><span><i class="area"></i>Selected interval</span></div>
+<svg id="curve" role="img" aria-labelledby="chart-title chart-desc"></svg>
+<div id="picks"><label for="cursor" id="pickText">Inspect a visit</label><output id="step" for="cursor"></output></div>
+<input type="range" min="0" max="0" id="cursor" value="0" aria-labelledby="pickText">
+<output id="readout" for="cursor"></output>
+</div>
+<p id="short" class="note"></p>
+<p class="note" id="caveat"></p>
+</div>
+</section>
+<footer>
+<p class="fine">The detector uses both bands. A candidate requires excess in at least two consecutive visits. Its date is the mean of the two brightest visit dates within the chosen interval. Dates use Modified Julian Days (MJD). Fluxes are relative to magnitude 12 in each band.</p>
+<p class="note">Public AllWISE and NEOWISE exposures from NASA/IPAC IRSA. Flare hosts and reference dates from the corrected Necker et al. catalog via CDS VizieR. The detector differs from the published pipeline. Date matches cannot establish purity or survey completeness.</p>
+<p class="note"><a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/infrared_survey">Data, methodology and checks</a> · <a href="https://doi.org/10.26093/cds/vizier.36950228">Catalog</a> · All charts work offline.</p>
+</footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("records").textContent);
+const $=id=>document.getElementById(id);
+const text=(id,x)=>{$(id).textContent=x};
+const time=x=>(x*1000).toFixed(x<0.01?2:1)+" ms";
+const fixed=(x,n=2)=>Number(x).toFixed(n);
+const interval=(x,n)=>fixed(x[1],n)+"–"+fixed(x[2],n);
+function addRow(id,labels){
+  const tr=document.createElement("tr");
+  labels.forEach((v,i)=>{const e=document.createElement(i?"td":"th");if(!i)e.scope="row";e.textContent=v;tr.append(e)});
+  $(id).append(tr)
+}
+function updateTime(){
+ const clock=$("clock").value, api=$("api").value, part=$("stage").value;
+ const arm=api==="direct"?"rust":"scope", info=data.stats.stats[api][part+clock];
+ const [a,b]=[info.median.stock,info.median[arm]],max=Math.max(a,b);
+ const direct=api==="direct";
+ text("code-label",direct?"Rastropy direct call":"Rastropy scope");
+ text("code-text","from examples import infrared_search as survey\n"+(direct?
+   "from rastropy.stats import bayesian_blocks\n\nfitted = survey.fit(visits, bayesian_blocks)":
+   "from astropy.stats import bayesian_blocks\nimport rastropy as rt\n\nwith rt.accelerate_bayesian_blocks():\n    fitted = survey.fit(visits, bayesian_blocks)"));
+ text("code-note",direct?"Only the import changes. The Rust path handled every fit.":"The original call stays in place. One scope surrounds the loop over both bands and restores the Astropy bindings on exit. Its cost is included.");
+ text("factor",info.decision==="Faster"?fixed(info.ratio[0])+"× faster":info.decision);
+ text("ci","95% interval   "+interval(info.ratio,3)+"×");
+ text("a-time",time(a));text("r-time",time(b));
+ $("a-bar").style.width=100*a/max+"%";$("r-bar").style.width=100*b/max+"%";
+ const main=part?"1,610 fits":"the complete job";
+ text("saving",time(info.saving[0])+" saved per run for "+main+". "+
+   (part?"This excludes preparing the visits and writing the candidates.":"Reading, selecting and stacking the data takes longer than the accelerated fits."));
+ $("stages").replaceChildren();
+ for(const [prefix,name] of [["prepare_","Open FITS and prepare"],["fit_","Fit both bands"],["finish_","Select and write"],["","Complete job"]]){
+  const values=["stock",arm].map(k=>time(data.stats.phases[k][prefix+clock]/1000));
+  addRow("stages",[name,...values])
+ }
+ const checks=info.checks;
+ text("repeat","95% intervals for the repeated timings were "+interval(checks.stock,3)+" for Astropy and "+interval(checks[arm],3)+" for Rastropy. Both lie inside 0.95–1.05. The 95% interval for time saved is "+time(info.saving[1])+" to "+time(info.saving[2])+".")
+}
+for(const id of ["stage","api","clock"])$(id).addEventListener("change",updateTime);
+updateTime();
+const {rows,science}=data;
+const groups=[
+ ["match","Within 90 days","hit"],["outside","Outside 90 days","other"],
+ ["none","No candidate","stock"],["short","Too few visits","muted"]
+];
+for(const [key,name,kind] of groups){
+ const n=rows.filter(r=>r.status===key).length;
+ const bar=document.createElement("span");
+ bar.style.flex=String(n);
+ bar.className=kind;if(kind==="muted")bar.style.color="var(--sub)";
+ $("stack").append(bar);
+ const box=document.createElement("div");box.className=kind;
+ if(kind==="muted")box.style.color="var(--sub)";
+ const number=document.createElement("b");number.textContent=n;
+ box.append(number,name);$("totals").append(box);
+}
+const q=science.controls.matched,n=science.observed.n,observed=science.observed.matched;
+text("context",observed+" of "+n+" hosts matched ("+fixed(100*observed/n,1)+"%). The same hosts gave a median of "+q.median+" matches after shuffling visits. Across 100 shuffles the count ranged from "+q.extrema[0]+" to "+q.extrema[1]+".");
+for(const key of ["0–1","2–8","9–15","16+"]){
+ const b=science.strata[key];addRow("binrows",[key,b.n,b.matched,fixed(b.shuffled.matched)]);
+}
+const svg=$("curve"), ns="http://www.w3.org/2000/svg";
+const scales={};
+function add(tag,attrs,value){
+ const e=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+ if(value!==undefined)e.textContent=value;
+ svg.appendChild(e);
+ return e;
+}
+const line=(x1,y1,x2,y2,stroke,more={})=>add("line",{x1,y1,x2,y2,stroke,...more});
+const label=(x,y,txt,anchor="start",size=12)=>add("text",{x,y,"font-size":size,"text-anchor":anchor,fill:"var(--sub)"},txt);
+const sig=x=>Number(x.toPrecision(4)).toString();
+function value(y){
+ if(y===0)return "0";
+ return Math.abs(y)<0.001||Math.abs(y)>=10000?y.toExponential(1):String(+y.toPrecision(3));
+}
+let ids=[],source;
+function draw(){
+ if(!source || !source.n || !ids.length)return;
+ const r=source;
+ const w=svg.getBoundingClientRect().width;
+ if(w<50)return;
+ const compact=w<450, left=compact?60:72, right=w-10, h=compact?354:378;
+ svg.setAttribute("viewBox","0 0 "+w+" "+h);
+ svg.setAttribute("height",h);
+ svg.replaceChildren();
+ add("title",{id:"chart-title"},r.name+" in the two WISE bands");
+ add("desc",{id:"chart-desc"},r.n+" times. Flux points with uncertainty, candidate interval and catalog date. Select a visit with the slider below.");
+ const lo=Math.min(r.times[0],r.reference), hi=Math.max(r.times[r.n-1],r.reference);
+ const pad=Math.max(42,(hi-lo)*.035), a=lo-pad,b=hi+pad;
+ const x=t=>left+(right-left)*(t-a)/(b-a);
+ scales.x=r.times.map(x);
+ for(const [i,band] of r.band.entries()){
+  const top=32+i*(compact?148:159), bottom=top+(compact?105:115);
+  const ymin=Math.min(...band.flux.map((f,k)=>f-band.error[k]));
+  const ymax=Math.max(...band.flux.map((f,k)=>f+band.error[k]));
+  const span=Math.max(ymax-ymin,1e-12), low=ymin-.07*span, high=ymax+.07*span;
+  const y=f=>top+(high-f)*(bottom-top)/(high-low);
+  label(3,top-10,"W"+(i+1),"start",14).setAttribute("font-weight",720);
+  label(left,top-10,"Relative flux","start",12);
+  for(const v of [ymin,(ymin+ymax)/2,ymax]){
+   label(left-8,y(v)+4,value(v),"end",compact?11:12);
+   line(left,y(v),right,y(v),"var(--line)");
+  }
+  if(r.candidate){
+   const u=x(r.candidate[0]),v=x(r.candidate[1]);
+   add("rect",{x:u,y:top,width:v-u,height:bottom-top,fill:"var(--window)","fill-opacity":.86});
+   for(const p of [u,v])line(p,top,p,bottom,"var(--hit)",{"stroke-opacity":.6});
+  }
+  line(x(r.reference),top,x(r.reference),bottom,"var(--other)",{"stroke-dasharray":"5 3","stroke-width":2});
+  line(left,bottom,right,bottom,"var(--line)");
+  const idx=+$("cursor").value;
+  line(scales.x[idx],top,scales.x[idx],bottom,"var(--sub)",{"stroke-opacity":.6});
+  for(const [j,f] of band.flux.entries()){
+   const u=scales.x[j],v=y(f),err=band.error[j];
+   const color=band.above.includes(j)?"var(--rust)":"var(--stock)";
+   const first=y(f-err),last=y(f+err);
+   line(u,first,u,last,color,{"stroke-width":1.3});
+   for(const p of [first,last])line(u-2,p,u+2,p,color);
+   add("circle",{cx:u,cy:v,r:3.4,fill:color,stroke:"var(--panel)","stroke-width":.8});
+  }
+  add("circle",{cx:scales.x[idx],cy:y(band.flux[idx]),r:6.3,stroke:"var(--ink)",fill:"none","stroke-width":1.5});
+ }
+ const steps=Math.min(5,Math.max(1,Math.floor((right-left)/85)));
+ for(let i=0;i<=steps;i++){
+  const t=a+(b-a)*i/steps;
+  label(x(t),h-40,Math.round(t),i===0?"start":i===steps?"end":"middle",compact?11:12)
+ }
+ label((left+right)/2,h-14,"Time (MJD)","middle",13)
+}
+function inspect(){
+ if(!source || !source.n || !ids.length)return;
+ const i=+$("cursor").value,t=source.times[i];
+ text("step", (i+1)+" of "+source.n);
+ const v=source.band.map((b,k)=>"W"+(k+1)+"   "+sig(b.flux[i])+" ± "+sig(b.error[i])+(b.above.includes(i)?" (excess)":""));
+ text("readout","MJD "+fixed(t,3)+" · "+source.exposures[i]+" exposures · "+v.join(" · "));
+ $("cursor").setAttribute("aria-valuetext",$("readout").textContent);
+ draw()
+}
+const names={match:"Date matched",outside:"Outside 90 days",none:"No joint run",short:"Too few visits"};
+function choose(){
+ const idx=+$("source").value;
+ const pos=ids.indexOf(idx);
+ const empty=ids.length===0;
+ $("host").hidden=empty;$("empty").hidden=!empty;
+ $("previous").disabled=empty||pos<=0;
+ $("forward").disabled=empty||pos===ids.length-1;
+ $("source").disabled=empty;
+ if(empty){source=null;svg.replaceChildren();return}
+ const r=source=rows[idx];
+ text("position","Host "+(pos+1)+" of "+ids.length+" · ID "+r.id);
+ text("name",r.name);text("status",names[r.status]);
+ $("status").className="badge "+(r.status==="match"?"hit":"other");
+ if(r.status!=="match")$("status").style.background="var(--light)";else $("status").style.background="";
+ const event=r.candidate, date=event?(event[2]+event[3])/2:null;
+ const offset=r.offset===0?"exact match":r.offset!==null?fixed(Math.abs(r.offset),3)+" days "+(r.offset<0?"early":"late"):"";
+ const visits=r.n+" usable visit"+(r.n===1?"":"s");
+ text("details",visits+". Catalog peak at MJD "+fixed(r.reference,3)+". "+(event?"The candidate peaked at MJD "+fixed(date,3)+", "+offset+".":""));
+ let k=0;
+ const center=date??r.reference;
+ for(let i=1;i<r.n;i++)if(Math.abs(r.times[i]-center)<Math.abs(r.times[k]-center))k=i;
+ $("plot").hidden=r.n===0;
+ $("cursor").max=Math.max(0,r.n-1);$("cursor").value=k;$("cursor").disabled=r.n<2;
+ const explain=r.status==="short"?"No fit. The detector needs two visits in each band.":r.status==="none"?"There were no two consecutive visits with excess in both bands.":
+  "W1 peaked at MJD "+fixed(event[2],2)+" and W2 at MJD "+fixed(event[3],2)+".";
+ text("short",explain);
+ text("caveat",r.n>=2?"The variability screen would "+(r.passes?"keep":"reject")+" this host. The primary search kept all hosts. "+r.shuffled+" of 100 shuffles matched this date.": "This host remains in the denominator of 823.");
+ if(!r.n)svg.replaceChildren();else inspect();
+}
+function filter(){
+ const old=+$("source").value,q=$("query").value.toLowerCase().trim();
+ const kind=$("filter").value,group=$("group").value;
+ ids=[];$("source").replaceChildren();
+ const list=document.createDocumentFragment();
+ rows.forEach((r,i)=>{
+  if(kind!=="all"&&r.status!==kind)return;
+  if(group!=="all"&&r.group!==group)return;
+  if(!r.name.toLowerCase().includes(q)&&!String(r.id).includes(q))return;
+  ids.push(i);list.append(new Option(r.name,i))
+ });
+ $("source").append(list);
+ if(ids.length)$("source").value=ids.includes(old)?old:ids[0];
+ choose()
+}
+for(const key of ["group","filter"])$(key).addEventListener("change",filter);
+$("query").addEventListener("input",filter);
+$("clear").addEventListener("click",()=>{
+ $("filter").value="all";$("group").value="all";$("query").value="";filter();$("source").focus()
+});
+$("source").addEventListener("change",choose);
+for(const [key,step] of [["previous",-1],["forward",1]])$(key).addEventListener("click",()=>{
+ const i=ids.indexOf(+$("source").value)+step;
+ if(i>=0&&i<ids.length){$("source").value=ids[i];choose()}
+});
+$("cursor").addEventListener("input",inspect);
+svg.addEventListener("pointerdown",event=>{
+ if(!source||!source.n)return;
+ const pos=event.clientX-svg.getBoundingClientRect().left;
+ let pick=0;
+ for(let i=1;i<scales.x.length;i++)if(Math.abs(scales.x[i]-pos)<Math.abs(scales.x[pick]-pos))pick=i;
+ $("cursor").value=pick;inspect()
+});
+window.addEventListener("resize",draw);
+filter();
+</script></body></html>
