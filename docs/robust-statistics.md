@@ -117,6 +117,10 @@ while running. Other threads and unrelated contexts delegate. The main
 validated profile uses Astropy 7.2.4, NumPy 2.4.6 or 2.5.5, Linux x86-64
 and standard floating-point controls.
 
+Use [`capture_dispatch(details=True)`](scripts.md#why-did-astropy-handle-this-call)
+outside the scope to identify inactive hooks and explain individual
+fallbacks. The direct Rastropy import supports the same capture.
+
 The public signature is unchanged. Native acceleration supports `fitness='events'`
 with a plain 1D numeric ndarray containing 32–2,000,000 finite original times,
 bounded by magnitude 1e100, and at least 32 unique representable float64 times.
@@ -191,10 +195,6 @@ The [two-million-curve simulation](benchmarks/variability/README.md)
 measures fitting, detection and false alarms with 8–22 visits. The
 [stellar comparison](benchmarks/populations/README.md) includes
 the cost of reading and preparing actual photometry and photon arrivals.
-
-For observed light curves and controlled nulls, see the
-[population comparison](benchmarks/populations/README.md).
-It measures the fitting calls separately from input and output.
 
 The [argument and limits](benchmarks/development293/PROOF.md) explain
 when a candidate start can be discarded, how rounding is bounded and

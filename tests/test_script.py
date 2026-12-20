@@ -432,3 +432,32 @@ def test_audit_file_preserves_stderr_and_reserves_destination(tmp_path):
     assert json.loads(file.read_text()) == {"rastropy_dispatch": []}
     result = python(tmp_path, *CLI, "--audit", *command[2:])
     assert result.returncode == 2 and b"not allowed" in result.stderr
+
+
+@pytest.mark.parametrize("disable", [False, True])
+@pytest.mark.parametrize("file", [False, True])
+def test_explain_audits_scope_entry_and_preserves_exit(tmp_path, disable, file):
+    (tmp_path / "run.py").write_text(
+        "from astropy.stats import bayesian_blocks\n"
+        "import numpy as np\n"
+        "print(bayesian_blocks(np.arange(10.0)).tolist())\n"
+        "raise SystemExit(17)\n"
+    )
+    args = ["--scope", "bayesian-blocks", "--explain"]
+    if file:
+        args.extend(["--audit-file", "calls.json"])
+    result = python(tmp_path, *CLI, *args, "run.py", disable=disable)
+    assert result.returncode == 17 and result.stdout == b"[0.0, 9.0]\n"
+    if file:
+        assert result.stderr == b""
+    data = (tmp_path / "calls.json").read_bytes() if file else result.stderr
+    (call,) = json.loads(data)["rastropy_dispatch"]
+    assert call["calls"] == 1
+    if disable:
+        assert call["operation"] == "accelerate_bayesian_blocks"
+        assert call["backend"] == "inactive"
+        assert call["reason"].startswith("acceleration disabled")
+    else:
+        assert call["operation"] == "stats.bayesian_blocks"
+        assert call["backend"] == "astropy"
+        assert call["reason"].startswith("event fitness requires")

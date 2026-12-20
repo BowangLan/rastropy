@@ -7,6 +7,7 @@ from contextvars import ContextVar
 
 _backend = ContextVar("rastropy_backend", default="auto")
 _dispatch = ContextVar("rastropy_dispatch", default=None)
+_details = ContextVar("rastropy_dispatch_details", default=False)
 
 
 def acceleration_enabled():
@@ -39,12 +40,26 @@ def record_dispatch(operation, backend, reason=""):
         counts[(operation, backend, reason)] += 1
 
 
+def detailed_dispatch():
+    """Whether a caller explicitly requested extended fallback diagnostics."""
+    return _details.get()
+
+
 @contextmanager
-def capture_dispatch():
-    """Yield a Counter keyed by (operation, backend, reason)."""
+def capture_dispatch(*, details=False):
+    """Yield a Counter keyed by (operation, backend, reason).
+
+    With `details=True`, include reasons for time-series fallbacks and
+    separate inactive scopes from calls. Place the capture outside a scope
+    to see its admission decision. No argument values are retained.
+    """
+    if type(details) is not bool:
+        raise TypeError("details must be a bool")
     counts = Counter()
     token = _dispatch.set(counts)
+    detail_token = _details.set(details)
     try:
         yield counts
     finally:
+        _details.reset(detail_token)
         _dispatch.reset(token)

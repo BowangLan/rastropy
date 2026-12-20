@@ -85,6 +85,73 @@ It writes a new file and prints the limits for each input.
 uv run --with matplotlib --with pillow python -m rastropy --scope fits --scope image-limits --audit examples/ccd_previews.py sheet.png science1.fits science2.fits
 ```
 
+## Why did Astropy handle this call?
+
+Use `--explain` for a single run. It reports which backend handled
+each instrumented operation and explains common time-series fallbacks.
+For example, run one of the following commands on a script that
+already imports Astropy.
+
+```sh
+uv run python -m rastropy --scope bayesian-blocks --explain light_curve.py
+uv run python -m rastropy --scope transit-search --explain --audit-file calls.json search.py
+```
+
+The first command writes JSON to standard error. The second writes
+to a **new** file. Put the capture outside the scope for the same
+information in a notebook.
+
+```python
+import numpy as np
+from astropy.stats import bayesian_blocks
+import rastropy as rt
+
+with rt.capture_dispatch(details=True) as calls, rt.accelerate_bayesian_blocks():
+    time = np.arange(12.0)
+    bayesian_blocks(time)
+    bayesian_blocks(time, np.cos(time), 0.1, fitness="measures")
+
+for (operation, backend, reason), n in calls.items():
+    print(n, operation, backend, reason)
+```
+
+With the measured versions and standard floating-point controls,
+the first call handles 12 arrival times in Astropy. The second fits
+12 brightness measurements in Rust.
+
+| Count | Operation | Backend | Reason |
+| ---: | --- | --- | --- |
+| 1 | `stats.bayesian_blocks` | `astropy` | event fitness requires 32 to 2,000,000 samples |
+| 1 | `stats.bayesian_blocks` | `rust` | measures |
+
+Choose the fitness that matches your observations. Changing the
+likelihood, prior, grid or sample selection can change the inference.
+The [Bayesian Blocks](robust-statistics.md#bayesian-blocks-contract)
+and [transit search](transit-search.md#numerical-domain) guides give
+the supported ranges. A reason describes the first failed check.
+Some native checks share one reason, including numerical ambiguity
+and grid limits. We keep the original warnings and exceptions.
+
+* **`inactive`** counts a scope that could not install a hook, for
+  example on an unsupported NumPy version. It counts scope entries,
+  regardless of the number of later calls.
+* **`astropy`** records a fallback or a rejection during input
+  validation at an instrumented call. A grid that declines partway
+  through counts once. The entire grid runs again under Astropy.
+* **`rust`** identifies the accelerated operation. Astropy may still
+  handle input preparation, units and result construction.
+* **No entry** means no decision was recorded. For instance, the slow
+  BLS method bypasses the fast kernel. Other examples include an
+  earlier bound method or an exception before the hook.
+
+The capture counts operation names, routes and reasons. The time-series
+checks record no arrays or parameter values. A nested capture has its own
+counts. The [differential tests](../tests/test_timeseries_diagnostics.py)
+check rejected inputs, data mutations, warnings, exceptions, nested
+contexts and restoration. These checks cover selected cases. They
+cannot establish equivalence for every custom model or modified runtime.
+Plain `--audit` and `capture_dispatch()` retain their original reporting.
+
 ## ZScale contact sheets
 
 Build the release extension with uv and pass an output path followed by

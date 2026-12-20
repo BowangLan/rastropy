@@ -48,6 +48,11 @@ including the slow method and most public validation failures, leave
 these counters unchanged. `scope.restored` confirms normal restoration
 of the private binding.
 
+To see why a call declined, use `capture_dispatch(details=True)`
+or [run with `--explain`](scripts.md#why-did-astropy-handle-this-call).
+The report checks the arrays after Astropy has prepared them. A
+numeric or grid decline can occur in any block.
+
 ## Large period grids
 
 One call to `power` can search millions of trial periods. Rastropy takes

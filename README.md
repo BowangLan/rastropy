@@ -107,13 +107,19 @@ flux = np.repeat([1.0, 0.98, 1.0], 40)
 original = bayesian_blocks(time, flux, 0.003, fitness="measures")
 
 # Rastropy, with the same inputs and uncertainty
-with rt.capture_dispatch() as calls:
+with rt.capture_dispatch(details=True) as calls:
     fast = fast_blocks(time, flux, 0.003, fitness="measures")
 
 np.testing.assert_array_equal(fast, original)
 print(fast.tolist())  # [0.0, 39.5, 79.5, 119.0]
-print(calls)  # See whether Rust or Astropy handled the call.
+for (operation, backend, reason), count in calls.items():
+    print(operation, backend, reason, count)
 ```
+
+On the measured setup this prints `stats.bayesian_blocks rust measures 1`.
+If you see `astropy`, the next field explains why. An existing script can
+use `--scope bayesian-blocks --explain` to
+[check the same decisions](docs/scripts.md#why-did-astropy-handle-this-call).
 
 [Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/stats/bayesian_blocks.py)
 evaluates every possible start for the next interval.

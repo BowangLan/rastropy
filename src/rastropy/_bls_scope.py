@@ -6,12 +6,12 @@ import threading
 from contextvars import ContextVar
 from types import BuiltinFunctionType
 
-import astropy
 import numpy as np
 from astropy.timeseries.periodograms.bls import _impl, methods
 
 from . import _native
-from ._config import acceleration_enabled, record_dispatch
+from ._config import detailed_dispatch, record_dispatch
+from ._timeseries_checks import runtime_issue
 
 _CONTEXT = ContextVar("rastropy_bls", default=None)
 _ACTIVE = None
@@ -20,28 +20,32 @@ _KERNEL = getattr(_native, "bls_likelihood", None)
 _CHUNK = 100_000  # Maximum number of periods in one Rust search.
 
 
-def _admitted(args):
+def _input_issue(args):
     if len(args) != 7 or type(args[6]) is not bool or type(args[5]) is not int:
-        return False
+        return "unsupported call to the internal Astropy BLS kernel"
     if not 1 <= args[5] <= 64:
-        return False
-    for a in args[:5]:
+        return "oversample must be between 1 and 64"
+    fields = ("times", "values", "inverse variances", "periods", "durations")
+    for name, a in zip(fields, args[:5], strict=True):
         if (
             type(a) is not np.ndarray
             or a.ndim != 1
             or a.dtype != np.dtype("float64")
             or a.dtype.metadata is not None
-            or not a.flags.c_contiguous
-            or not a.flags.aligned
         ):
-            return False
+            return f"prepared {name} must be a plain one-dimensional float64 array"
+        if not a.flags.c_contiguous or not a.flags.aligned:
+            return f"prepared {name} must be contiguous and aligned"
     t, y, weights, periods, durations = args[:5]
-    return (
-        32 <= len(t) <= 2_000_000
-        and len(t) == len(y) == len(weights)
-        and 8 <= len(periods) <= np.iinfo(np.intc).max
-        and 1 <= len(durations) <= 32
-    )
+    if not 32 <= len(t) <= 2_000_000:
+        return "BLS requires 32 to 2,000,000 observations"
+    if not len(t) == len(y) == len(weights):
+        return "observations and inverse variances must match the times"
+    if not 8 <= len(periods) <= np.iinfo(np.intc).max:
+        return "BLS requires at least 8 periods and a count that fits a C int"
+    if not 1 <= len(durations) <= 32:
+        return "BLS requires 1 to 32 durations"
+    return None
 
 
 def _search(kernel, args, limit):
@@ -116,19 +120,19 @@ class _TransitSearch:
                 or threading.current_thread() is not threading.main_thread()
             ):
                 return original(*args, **kwargs)
-            if (
-                not kwargs
-                and acceleration_enabled()
-                and astropy.__version__ == "7.2.4"
-                and np.__version__ in ("2.4.6", "2.5.5")
-                and type(kernel) is BuiltinFunctionType
+            reason = "unexpected keywords for internal BLS" if kwargs else runtime_issue()
+            if reason is None and not (
+                type(kernel) is BuiltinFunctionType
                 and kernel.__self__ is _native
                 and kernel.__name__ == "bls_likelihood"
                 and getattr(_native, "bls_likelihood", None) is kernel
                 and _impl.bls_impl is original
                 and methods.bls_impl is wrapper
-                and _admitted(args)
             ):
+                reason = "BLS kernel or Astropy bindings changed"
+            if reason is None:
+                reason = _input_issue(args)
+            if reason is None:
                 answer = _search(kernel, args, limit)
                 if answer is not None:
                     result, used = answer
@@ -137,9 +141,12 @@ class _TransitSearch:
                     reason = "fast likelihood grid" if args[6] else "fast snr grid"
                     record_dispatch("BoxLeastSquares.power", "rust", reason)
                     return result
+                reason = "BLS numeric, floating-point or phase-grid limit"
             self.last_workers = 0
             self.declined += 1
-            record_dispatch("BoxLeastSquares.power", "astropy", "reference BLS")
+            if not detailed_dispatch():
+                reason = "reference BLS"
+            record_dispatch("BoxLeastSquares.power", "astropy", reason)
             return original(*args, **kwargs)
 
         self._wrapper = wrapper

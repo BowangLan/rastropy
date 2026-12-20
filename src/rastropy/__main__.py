@@ -49,7 +49,7 @@ SCOPES.update(
 def _arguments(argv):
     parser = argparse.ArgumentParser(
         prog="python -m rastropy",
-        usage="%(prog)s --scope NAME [--scope NAME ...] [--audit | --audit-file FILE] "
+        usage="%(prog)s --scope NAME [--scope NAME ...] [--explain] [--audit | --audit-file FILE] "
         "script [args ...]",
         description=__doc__,
         allow_abbrev=False,
@@ -69,6 +69,11 @@ def _arguments(argv):
     )
     audit.add_argument(
         "--audit-file", metavar="FILE", help="write the audit to a new file, preserving stderr"
+    )
+    parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="audit with time-series fallback reasons and inactive scopes (stderr by default)",
     )
     # Two positional arguments would consume a literal -- after the filename.
     parser.add_argument("script", nargs=argparse.REMAINDER, help="Python file and its arguments")
@@ -123,6 +128,19 @@ def main():
         _run(opts, audit)
 
 
+def _enter_scopes(stack, scopes):
+    for name in scopes:
+        factory, options = SCOPES[name]
+        stack.enter_context(getattr(rastropy, factory)(**options))
+
+
+def _calls(counts):
+    return [
+        dict(operation=op, backend=backend, reason=reason, calls=count)
+        for (op, backend, reason), count in sorted(counts.items())
+    ]
+
+
 def _run(opts, audit):
     # Match Python's script search path before scopes inspect available packages.
     # The covariance guard must see any local ray module and a stable import path.
@@ -131,19 +149,15 @@ def _run(opts, audit):
     counts = None
     try:
         with ExitStack() as stack:
-            for name in opts.scope:
-                factory, options = SCOPES[name]
-                stack.enter_context(getattr(rastropy, factory)(**options))
-            if opts.audit or opts.audit_file is not None:
+            if opts.explain:
+                counts = stack.enter_context(rastropy.capture_dispatch(details=True))
+            _enter_scopes(stack, opts.scope)
+            if not opts.explain and (opts.audit or opts.audit_file is not None):
                 counts = stack.enter_context(rastropy.capture_dispatch())
             _script(opts.script)
     finally:
         if counts is not None:
-            calls = [
-                dict(operation=op, backend=backend, reason=reason, calls=count)
-                for (op, backend, reason), count in sorted(counts.items())
-            ]
-            print(json.dumps({"rastropy_dispatch": calls}), file=audit)
+            print(json.dumps({"rastropy_dispatch": _calls(counts)}), file=audit)
 
 
 if __name__ == "__main__":
