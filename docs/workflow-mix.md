@@ -1,5 +1,12 @@
 # Evidence-derived workflow mix
 
+The [research priorities](research-priorities.md) distinguish observed
+time savings and detection outcomes from the original engineering
+target. The [light-curve chart](science/README.md) compares four
+selected tasks. Only the full Lightkurve notebook contributes a project
+vote. The [million-period eclipse experiment](benchmarks/keller-bls/README.md)
+tests recovery separately from speed.
+
 See the [ten project timings](workflow-timings.md) for the selected runs,
 their confidence intervals and links to the measurements.
 

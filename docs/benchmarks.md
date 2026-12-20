@@ -1,5 +1,7 @@
 # Reliable workflow benchmarks
 
+Start with [time saved in four Kepler and ZTF jobs](science/README.md)
+and the [million-period eclipse test](benchmarks/keller-bls/README.md).
 Compare [ten astronomy projects](workflow-timings.md) or jump to
 [Astropy methods and Rastropy scopes](#astropy-methods-and-rastropy-scopes).
 
@@ -14,7 +16,7 @@ puts the two code samples next to each other and shows both timings,
 the repeat checks and the cost of one complete batch. The [source
 survey](benchmarks/development378/SOURCES.md) explains the ordering.
 
-The [README comparison](../README.md#astropy-vs-rastropy) shows the
+The [common-call comparison](../README.md#common-astropy-calls) shows the
 Astropy method, the corresponding Rastropy scope and the work Rust
 performed. Each pair of time bars uses its own linear scale.
 The [survey chart](../README.md#how-much-faster-is-the-whole-job)

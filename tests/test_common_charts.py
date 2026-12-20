@@ -40,7 +40,7 @@ def test_readme_detector_example(tmp_path, extend):
     ns = {"paths": paths}
     before = fits.getval
     with rt.capture_dispatch() as trace:
-        exec(first_example(ROOT), ns)
+        exec(first_example(ROOT, "## Common Astropy calls"), ns)
     assert ns["original"] == ns["fast"] == names
     assert fits.getval is before
     if _fits_getval._SUPPORTED and _fits_getval._live():

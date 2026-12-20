@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Light curves · Astropy vs. Rastropy</title>
+<style>
+:root{--paper:#f7fafc;--ink:#112943;--mute:#415d74;--line:#d0deeb;--panel:#fff;--stock:#315b96;--current:#ac1846;--good:#006c54;--tint:#ecf5fa;--focus:#0b649c;--shadow:#0c3d5f0b}
+@media(prefers-color-scheme:dark){:root{--paper:#101924;--ink:#eff6ff;--mute:#b5c8de;--line:#334960;--panel:#152436;--stock:#9cc6ff;--current:#ff94b5;--good:#7ce1c1;--tint:#20394f;--focus:#b8e0ff;--shadow:transparent}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1090px;margin:auto;padding:24px clamp(12px,3.4vw,36px) 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:5px 16px;flex-wrap:wrap}
+.brand,small,.eyebrow{font-weight:750;letter-spacing:.095em;text-transform:uppercase;font-size:.72rem}
+.brand{color:var(--current)}a{color:var(--stock);text-underline-offset:.18em}
+p{margin:0;color:var(--mute)}
+h1{font-size:clamp(1.65rem,4vw,2.55rem);line-height:1.15;letter-spacing:-.04em;margin:16px 0 9px}
+h2{font-size:1.32rem;margin:0;line-height:1.24;letter-spacing:-.024em}
+h3{font-size:.92rem;margin:0 0 4px}
+header a{font-size:.82rem}
+.controls,.group,.key,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls,.between{justify-content:space-between}
+.controls{margin:20px 0 12px}
+button,select{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.88rem;cursor:pointer;min-height:37px;padding:6px 11px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.group{gap:0}
+.group button{border-radius:0 7px 7px 0}
+.group button:first-child{border-radius:7px 0 0 7px}
+.group [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+label,.key{color:var(--mute);font-size:.84rem}
+label select{margin-left:6px}
+.key{gap:6px 16px;margin-bottom:11px}
+.key b{display:flex;align-items:center;gap:6px}
+.key b::before{content:"";width:16px;height:8px;background:currentColor;border-radius:1px}
+.stock{color:var(--stock)}.current{color:var(--current)}.saved{color:var(--good)}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 6px 18px var(--shadow);overflow:hidden}
+.row{width:100%;border:none;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:29% minmax(0,1fr) 86px 90px 89px;column-gap:12px;align-items:center;text-align:left;padding:14px 18px;font-size:.94rem;position:relative}
+.row[aria-pressed=true],.row:hover{background:var(--tint)}
+.row[aria-pressed=true]::before{content:"";position:absolute;top:0;bottom:0;left:0;width:4px;background:var(--stock)}
+.row:focus-visible{outline-offset:-4px}
+.row b,.row em,.row strong{display:block;font-style:normal}
+.row em{font-size:.78rem;color:var(--mute);margin-top:2px}
+.head{border:none;font-size:.78rem;color:var(--mute);padding-top:10px;padding-bottom:10px}
+.axis{position:relative;display:block;height:18px}
+.axis span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
+.pair{height:46px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right;font-size:.9rem;font-weight:650;white-space:nowrap}
+.plot{position:relative;height:46px;display:flex;flex-direction:column;justify-content:space-around}
+.grid{position:absolute;inset:0 auto 0 0;width:1px;background:var(--line)}
+.bar{background:currentColor;display:block;height:11px;position:relative}
+.bar::after,.dot{position:absolute;content:"";width:6px;height:6px;top:50%;right:0;transform:translate(50%,-50%);background:currentColor;border-radius:50%}
+.whisker{display:block;position:absolute;border-block:0;border-inline:2px solid currentColor;height:18px;top:14px}
+.whisker:before{position:absolute;content:"";height:2px;background:currentColor;top:8px;left:0;right:0}
+.dot{width:12px;height:12px}
+.metric{text-align:right;font-weight:720;font-size:1rem;white-space:nowrap}
+.mobile{display:none}
+.note{font-size:.82rem;margin:10px 0 20px}
+#detail{padding:18px}
+#detail header{margin-bottom:14px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:15px 26px;font-size:.89rem}
+.stats{margin:16px 0;display:flex;gap:14px 24px;flex-wrap:wrap;font-size:.84rem;color:var(--mute)}
+.stats b{display:block;font-size:1rem;color:var(--ink)}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;font-size:.86rem;margin:12px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0 0}
+summary{cursor:pointer;color:var(--stock);font-size:.9rem;font-weight:650}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:.82rem}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+details p,footer{font-size:.82rem;color:var(--mute)}
+details p{margin:9px 0}
+footer{margin-top:16px}footer strong{color:var(--ink)}
+@media(max-width:900px){.row{grid-template-columns:30% minmax(0,1fr) 74px 74px 78px;gap:8px;padding:11px 13px;font-size:.86rem}.row em{font-size:.75rem}.metric{font-size:.9rem}.head{font-size:.74rem}.pair{font-size:.81rem}.axis span:nth-child(2n){display:none}}
+@media(max-width:720px){
+main{padding-top:14px}.controls{margin-top:14px}.row{grid-template-columns:minmax(0,1fr) 83px;padding:12px 14px;gap:9px 10px}
+.name{grid-column:1/-1}.metric{font-size:.85rem}.metric.saved{text-align:left}.head{min-height:30px;height:30px;padding-block:6px}
+.head .metric,.head .name{display:none}.bar{height:9px}.axis span:nth-child(2n){display:block}.mobile{display:inline}.info{grid-template-columns:1fr}.row b{font-size:.95rem}.row em{font-size:.8rem}.pair{font-size:.84rem}
+#detail{padding:14px}td,th{font-size:.77rem;padding:6px 2px}.key{gap:5px 12px}.key span{width:100%}.group button{font-size:.84rem}
+}
+@media(max-width:385px){.axis span:nth-child(2n){display:none}#detail{padding:12px}td,th{font-size:.7rem}.row em{font-size:.76rem}.row{padding-inline:12px}.metric{font-size:.79rem}td,th{font-size:.64rem;letter-spacing:-.02em;padding-inline:1px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Rastropy &nbsp;/&nbsp; Light curves</span><a href="https://github.com/BowangLan/rastropy/tree/main/docs/science">Methods and data ↗</a></header>
+<h1>How much time did Rust save?</h1>
+<p>Four analyses of Kepler and ZTF observations. Select a row to see the method, paired runs and scientific checks.</p>
+<div class="controls">
+<div class="group" role="group" aria-label="Chart metric">
+<button id="elapsed" aria-pressed="true">Elapsed time</button><button id="savings" aria-pressed="false">Time saved</button>
+</div>
+<label>Sort by<select id="order"><option value="stock">Original time</option><option value="saved">Time saved</option><option value="speed">Speedup</option></select></label>
+</div>
+<div class="key"><b class="stock">Astropy</b><b class="current">Rastropy</b><span id="hint">Shorter bars are faster. Every row starts at zero.</span></div>
+<div class="panel" id="chart" aria-label="Light-curve timing comparisons"></div>
+<p class="note">Elapsed times are medians. Each pair gives a difference in seconds and a speedup ratio. The chart reports the median of each. Astropy includes the original packages. Hosts vary by study.</p>
+<section class="panel" id="detail" aria-live="polite"></section>
+<footer><strong>Different searches.</strong> These ZTF runs start with selected measurements in memory. The 512-period grid spans 1–40 days. <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a> used 0.004–0.1 days. Their survey time and detection rate cannot be inferred here. <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/keller-bls/README.md">See the separate million-period tests ↗</a></footer>
+</main>
+<script type="application/json" id="records">[{"id":"notebook","title":"Kepler-69 transit notebook","subtitle":"Lightkurve · 17 cells and 9 plots","method":"Lightkurve with Astropy and Matplotlib","clock":"Start a fresh process, read the local files, search twice, draw the plots and shut down.","changed":"Rastropy accelerates period searches, clipping, binning, unit parsing, FITS access and automatic plot legend placement.","evidence":"The recorded numeric outputs and 9 plots matched. The checks cover selected observations in 17 cells. Full Python state remains unverified.","limit":"Imports, plotting and other work remain. The two searches form only part of this job.","source":"docs/benchmarks/development353/METHOD.md","link":"docs/benchmarks/development353/README.md","archive":"docs/benchmarks/development353/kepler.json","rounds":8,"seed":2782026,"host":"AMD EPYC 9V74 80-Core Processor","run":"50396106925","stock":32.497776725,"repeat":32.5328054755,"current":14.163802644,"control":[0.998903471277147,0.9940350623682936,1.0017736262171126],"speed":[2.2959951905170075,2.2816712085711797,2.3058385235249843],"saved":[18.3479776555,18.183993321,18.370670127],"times":[[32.411553879,32.959400677,14.24100474],[32.371714165,32.45150177,14.187720844],[32.484998879,32.679932639,14.116896318],[32.510554571,32.619741473,14.139884444],[32.567499419,32.486108905,14.241235808],[32.550974716,32.542330993,14.197158091],[32.5809641,32.523279958,14.080268401],[32.388391998,32.351445649,14.046253312]]},{"id":"candidates","title":"ZTF white dwarf candidates","subtitle":"64 objects · 512 periods · 1–40 days","method":"BoxLeastSquares.power","clock":"Start with selected ZTF measurements in memory. Build the grid, convert magnitudes to flux, search and return the best periods, masks and fitted models.","changed":"Rust checks occupied phase bins in order. Each candidate has 512 trial periods and five durations from 2 to 32 minutes.","evidence":"All recorded search fields, peak indices, masks, models, input checks and warnings agreed across the four configurations.","limit":"Keller et al. searched 0.004–0.1 days. These grids do not overlap. Neither survey completeness nor a speedup for that search follows from these timings.","source":"examples/short_transits.py","link":"docs/benchmarks/development355/PROOF.md","archive":"docs/benchmarks/development355/holdout.json","rounds":8,"seed":3552026,"host":"INTEL(R) XEON(R) PLATINUM 8573C","run":"50406119266","stock":21.052764773,"repeat":20.933075048,"current":0.0570092405,"control":[1.0049194739629677,1.0026284296666221,1.0087456583972745],"speed":[368.92003417524944,366.10377551214276,372.790419145242],"saved":[20.9954139145,20.812047391,21.134294118],"times":[[21.191958832,21.128839289,0.057664714],[21.205561482,21.030903717,0.057234798],[20.869050492,20.688119268,0.057003101],[21.18913566,21.133532892,0.056839271],[20.99062427,20.935596527,0.057686337],[21.114905276,20.930553569,0.05701538],[20.879094234,20.737012859,0.056882246],[20.835675996,20.901182379,0.053392712]]},{"id":"blocks","title":"Kepler-69 brightness changes","subtitle":"58,938 points · FITS to ECSV","method":"bayesian_blocks with Gaussian errors","clock":"Read 17 local FITS files, normalize the quarters, fit one light curve and write the changing intervals to ECSV.","changed":"Rust skips candidate intervals that cannot win the fit. The combined measurement also accelerates access to FITS columns.","evidence":"Every visit matched the normalized input arrays, 328 edge values and complete ECSV file bytes. The same job with accelerated fitting and stock file access took 109 ms.","limit":"The same star supplied all 17 quarters. A quiet or short series can require very different work. Interpret changes across data gaps with care.","source":"examples/kepler_blocks.py","link":"docs/benchmarks/development294/README.md","archive":"docs/benchmarks/development294/super.json","rounds":12,"seed":2942026,"host":"AMD EPYC 9V74 80-Core Processor","run":"49945915578","stock":17.8461002695,"repeat":17.8605575545,"current":0.0704594645,"control":[0.9989440516300501,0.997113966939259,1.001446148425385],"speed":[253.08154234564765,244.46572807838834,255.41422563640953],"saved":[17.776397408,17.749235709,17.822282983999997],"times":[[17.81514396,17.86431795,0.074432292],[17.994441788,17.913232354,0.075711171],[17.927981006,17.920023975,0.096525301],[17.884412505,17.840733631,0.071302242],[17.830486772,17.856797159,0.071440687],[17.874194597,17.943790541,0.069310983],[17.855223836,17.8491413,0.068845803],[17.812133058,17.866078408,0.070247634],[17.769245667,17.782888992,0.069705036],[17.826945003,17.850948822,0.070359009],[17.937437168,17.81479566,0.070093329],[17.836976703,17.906846781,0.07055992]]},{"id":"field","title":"ZTF field 558 transit search","subtitle":"32 stars · 2,048 periods · 1–10 days","method":"BoxLeastSquares.power","clock":"Start with selected ZTF measurements in memory. Build the grid, convert magnitudes to flux, search and return the best periods, masks and fitted models.","changed":"Rust checks occupied phase bins in order. Each star has 2,048 trial periods and five durations from 5 to 80 minutes.","evidence":"All recorded search fields, peak indices, masks, models, input checks and warnings agreed across the four configurations.","limit":"Reading and selecting the light curves is outside the clock. No independent label was used to score eclipse recovery here.","source":"benchmarks/transit_survey.py","link":"docs/benchmarks/development355/PROOF.md","archive":"docs/benchmarks/development355/ztf.json","rounds":8,"seed":3552026,"host":"AMD EPYC 7763 64-Core Processor","run":"50406119266","stock":14.4826709655,"repeat":14.468008405,"current":0.136660497,"control":[1.0013213225970887,1.0007089425988345,1.0017894199768973],"speed":[106.05463078294602,104.9309902205141,106.3708057841833],"saved":[14.346274816000001,14.333086933,14.364183887],"times":[[14.500636957,14.474735576,0.13645307],[14.448962936,14.49891034,0.137699672],[14.513312746,14.462730917,0.136617923],[14.495451795,14.472641331,0.140349162],[14.469112152,14.453696765,0.136025219],[14.476036249,14.450478908,0.13553732],[14.473629182,14.463375479,0.136703071],[14.489305682,14.47648381,0.137254979]]}]</script>
+<script>
+"use strict";
+const records = JSON.parse(document.getElementById("records").textContent);
+const $ = id => document.getElementById(id);
+const show = n => n>=1 ? n.toFixed(2)+" s" : (n*1000).toFixed(n<.1?1:0)+" ms";
+const base = "https://github.com/BowangLan/rastropy/";
+let selected="blocks", savings=false;
+function info(row){
+ const band=([v,l,h],unit)=>`<b>${v.toFixed(2)}${unit}</b>95% interval ${l.toFixed(2)}–${h.toFixed(2)}${unit}`;
+ $("detail").innerHTML=`<header><h2>${row.title}</h2><span class="eyebrow">${row.rounds} paired rounds</span></header>
+ <div class="info">
+ <div><h3>${row.method}</h3><p>${row.clock}</p></div>
+ <div><h3>What changed in Rastropy?</h3><p>${row.changed}</p></div>
+ <div><h3>What matched?</h3><p>${row.evidence}</p></div>
+ <div><h3>What remains uncertain?</h3><p>${row.limit}</p></div>
+ </div>
+ <div class="stats"><div>${band(row.saved," s")}</div><div>${band(row.speed,"×")}</div><div><b>${show(row.repeat)}</b>Repeated Astropy median</div></div>
+ <details><summary>Inspect all ${row.rounds} matched runs</summary>
+ <p>${row.host} · one logical CPU. Times in seconds. The repeat runs the same original code.</p>
+ <table><thead><tr><th>Pair</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Saved</th><th>Speed</th></tr></thead>
+ <tbody>${row.times.map(([a,b,c],i)=>`<tr><td>${i+1}</td><td>${a.toFixed(3)}</td><td>${b.toFixed(3)}</td><td>${c.toFixed(3)}</td><td>${(a-c).toFixed(3)}</td><td>${(a/c).toFixed(2)}×</td></tr>`).join("")}</tbody></table>
+ <p>Intervals resample complete rounds 10,000 times, with seed ${row.seed}. They describe this run. Different inputs and machines can change the outcome.</p></details>
+ <div class="links"><a href="${base}blob/main/${row.source}">Original task ↗</a><a href="${base}blob/main/${row.link}">Rastropy checks ↗</a><a href="${base}blob/main/${row.archive}">Raw data ↗</a><a href="${base}actions/runs/${row.run}">Public run ↗</a></div>`;
+}
+function draw(){
+ const order=$("order").value,max=savings?24:35,ticks=savings?[0,6,12,18,24]:[0,10,20,30];
+ const pct=v=>v*100/max+"%";
+ const lines=ticks.map(t=>`<span class="grid" style="left:${pct(t)}"></span>`).join("");
+ const axis=ticks.map(t=>`<span style="left:${pct(t)}">${t} s</span>`).join("");
+ const header=`<div class="row head" aria-hidden="true"><span class="name">Task</span><span class="axis">${axis}</span><span style="text-align:right">Elapsed</span><span class="metric">Saved</span><span class="metric">Speedup</span></div>`;
+ const metric=r=>order==="stock"?r.stock:r[order][0];
+ const list=[...records].sort((a,b)=>metric(b)-metric(a));
+ $("elapsed").setAttribute("aria-pressed",String(!savings));
+ $("savings").setAttribute("aria-pressed",String(savings));
+ $("hint").textContent=savings?"Dots show seconds saved. Lines show 95% intervals. Farther right saves more.":"Shorter bars are faster. Every row starts at zero.";
+ $("chart").innerHTML=header+list.map(r=>{
+  const [s,l,h]=r.saved;
+  const points=`<span class="saved whisker" style="left:${pct(l)};width:${pct(h-l)}"></span><span class="saved dot" style="left:${pct(s)}"></span>`;
+  const bars=`<span class="bar stock" style="width:${pct(r.stock)}"></span><span class="bar current" style="width:${pct(r.current)}"></span>`;
+  return `<button class="row" data-id="${r.id}" aria-controls="detail" aria-pressed="${selected===r.id}" aria-label="${r.title}. Astropy ${show(r.stock)}, Rastropy ${show(r.current)}. ${s.toFixed(2)} seconds saved, ${r.speed[0].toFixed(2)} times as fast.">
+  <span class="name"><b>${r.title}</b><em>${r.subtitle}</em></span>
+  <span class="plot" aria-hidden="true">${lines}${savings?points:bars}</span>
+  <span class="pair"><span class="stock">${show(r.stock)}</span><span class="current">${show(r.current)}</span></span>
+  <span class="metric saved">${s.toFixed(2)} s<span class="mobile"> saved</span></span>
+  <span class="metric">${r.speed[0].toFixed(2)}×</span></button>`;
+ }).join("");
+}
+$("chart").addEventListener("click",e=>{
+ const item=e.target.closest("[data-id]");
+ if(!item)return;
+ selected=item.dataset.id;
+ document.querySelectorAll("[data-id]").forEach(b=>b.setAttribute("aria-pressed",String(b===item)));
+ info(records.find(r=>r.id===selected));
+});
+$("order").addEventListener("change",draw);
+$("elapsed").addEventListener("click",()=>{savings=false;draw()});
+$("savings").addEventListener("click",()=>{savings=true;draw()});
+draw();
+info(records.find(r=>r.id===selected));
+</script>
+</body>
+</html>

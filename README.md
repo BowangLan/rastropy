@@ -2,17 +2,115 @@
 
 # Rastropy
 
-Rastropy speeds up selected **Astropy** calls with Rust. Keep your
-Astropy imports and put the call in a `with` block. Inputs outside the
-supported range still go through Astropy.
+Rastropy accelerates selected **Astropy** calculations in Rust. You can
+import a function directly or keep existing Astropy imports and enable
+a `with` block. Astropy handles inputs outside the supported range.
 
-[Install with uv](#install-with-uv) · [Compare common calls](#astropy-vs-rastropy) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
+[Install with uv](#install-with-uv) · [Try Bayesian Blocks](#try-bayesian-blocks) · [Compare common calls](#common-astropy-calls) · [Time your script](#time-your-own-script) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
 
+Finding changes in the brightness of Kepler-69 and saving the intervals took
+**17.85 seconds with Astropy and 70.5 milliseconds with Rastropy**.
+Both produced the same 328 boundary values and byte-identical ECSV files.
+That result covers one star. The complete Lightkurve transit notebook
+saved a similar amount of time at a much smaller speedup.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/science/light-curves-mobile.svg">
+  <img src="docs/science/light-curves.svg" alt="Astropy vs. Rastropy. Kepler transit notebook 32.50 s to 14.16 s, 2.30×. ZTF 64 white dwarf candidates 21.05 s to 57.0 ms, 368.92×. Kepler Bayesian Blocks 17.85 s to 70.5 ms, 253.08×. ZTF 32 stars 14.48 s to 137 ms, 106.05×.">
+</picture>
+
+Blue shows the original packages, including Astropy. Red shows the same
+job with Rastropy. The ZTF clocks start with selected data in memory.
+Both Kepler jobs read local files. Each pair uses one logical CPU.
+[Inspect the times and 95% intervals](docs/science/README.md) or
+[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/science/compare.html)
+to sort by seconds saved and inspect every paired run.
+
+### Can it recover a published eclipse?
+
+The **368.92×** result above used 512 periods from 1 to 40 days.
+[Keller et al.](https://arxiv.org/abs/2105.14028) searched much shorter
+periods, from 0.004 to 0.1 days. Their search took about a week on 32
+cores after filtering to 16,916 sources.
+
+In a [separate test of 6,535,967 periods](docs/benchmarks/keller-bls/README.md)
+for **ZTF J1637+4917**, Astropy and Rastropy agreed on every result
+array and the winning mask. The first maximum was 1.22 frequency steps
+from the published period, outside the one-step recovery rule. A tied
+maximum was 0.22 steps away and selected the same 15 observations.
+Both synthetic injections passed. Single runs cannot establish a survey speedup or
+detection rate. See [research priorities](docs/research-priorities.md).
+
+### Try Bayesian Blocks
+
+This small example finds the start and end of a dip. The direct
+Rastropy import works without changing any Astropy bindings.
+
+```python
+import numpy as np
+from astropy.stats import bayesian_blocks
+from rastropy.stats import bayesian_blocks as fast_blocks
+import rastropy as rt
+
+time = np.arange(120, dtype=float)
+flux = np.repeat([1.0, 0.98, 1.0], 40)
+
+# Original Astropy
+original = bayesian_blocks(time, flux, 0.003, fitness="measures")
+
+# Rastropy, with the same inputs and uncertainty
+with rt.capture_dispatch() as calls:
+    fast = fast_blocks(time, flux, 0.003, fitness="measures")
+
+np.testing.assert_array_equal(fast, original)
+print(fast.tolist())  # [0.0, 39.5, 79.5, 119.0]
+print(calls)  # See whether Rust or Astropy handled the call.
+```
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/stats/bayesian_blocks.py)
+evaluates every possible start for the next interval.
+[Rastropy](rust/src/measure_blocks.rs) skips starts that cannot improve
+the fit, allowing for rounding. The [Kepler benchmark](docs/benchmarks/development294/README.md)
+also accelerates FITS column access. To keep your original import, use
+`with rt.accelerate_bayesian_blocks():` around the Astropy call.
+[Conditions and fallbacks](docs/robust-statistics.md#flux-measurements-with-uncertainties) ·
+[Kepler script](examples/kepler_blocks.py)
+
+## Install with uv
+
+Rastropy supports Python 3.11–3.13 with Astropy 7.x from 7.2 onward.
+Use a Rust toolchain, a C compiler and uv for this source build. The
+time-series comparisons use **Linux x86-64, Python 3.12, Astropy 7.2.4
+and NumPy 2.5.5**. Some native paths require specific CPU features.
+The package does not yet support Astropy 8.
+
+```sh
+git clone --depth 1 https://github.com/BowangLan/rastropy.git
+cd rastropy
+uv sync --python 3.12 --locked --extra parquet
+uv run --locked --no-sync python -m rastropy --help
+```
+
+For an existing project that supports Python 3.12, select the interpreter
+explicitly when installing from Git. An unpinned project can pick a newer
+Python that the native extension cannot build against.
+
+```sh
+uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
+```
+
+The build compiles a local native extension. Keep the uv lockfile to
+reproduce a particular revision.
+
+## Common Astropy calls
+
 **10 of 11 common calls were faster on the inputs below.** The
 speedups ranged from **1.27×** for `Table.read` to **27.84×** for
-`fits.info`. The scalar `Quantity` loop took **15% more time**.
+`fits.info`. The scalar `Quantity` loop took **15% more time** with
+the default collection scope. That comparison predates the
+[opt-in scalar constructor](docs/quantity-collection.md#creating-individual-measurements).
 None of these 11 cases reached 100×. Among
 [ten project workflows](#how-fast-are-the-ten-projects), one did.
 
@@ -293,30 +391,6 @@ write identical FITS bytes.
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development366/compare.html) ·
 [See the measured calls](examples/sdss_cosmic_time.py)
 
-## Install with uv
-
-Rastropy supports Python 3.11–3.13. Use Python 3.12 for the main test
-profile, with a Rust toolchain, a C compiler and uv. Some native paths
-require the exact locked versions and CPU features.
-
-```sh
-git clone https://github.com/BowangLan/rastropy.git
-cd rastropy
-uv sync --python 3.12 --locked --extra parquet
-uv run --locked --no-sync python -m pytest -q
-```
-
-For an existing project that supports Python 3.12, select the interpreter
-explicitly when installing from Git. An unpinned project can pick a newer
-Python that the native extension cannot build against.
-
-```sh
-uv add --python 3.12 "rastropy @ git+https://github.com/BowangLan/rastropy.git"
-```
-
-The build compiles a local native extension. Keep the uv lockfile to
-reproduce a particular revision.
-
 ## Run an existing Astropy script
 
 Keep the script's Astropy imports and select the operations to accelerate.
@@ -401,7 +475,9 @@ versions vary. The [times, confidence intervals and reports](docs/workflow-timin
 show what each run included.
 
 Rastropy is experimental. The projects have equal weight and actual
-usage frequencies are unknown. The 100× goal for 90% of workflows remains unproven.
+usage frequencies are unknown. The original target of 100× for 90% of
+workflows remains unmet. We track it separately from
+[time saved and signal recovery](docs/research-priorities.md).
 
 ## What is covered
 
@@ -1833,7 +1909,9 @@ ZTF fields and uses 512 periods and shorter transit durations.
 
 For 64 white dwarf candidates, runtime fell from 21.05 seconds to
 57 ms. The paired speedup was **368.92×** with a 95% interval of
-366.10–372.79×. Both surveys use one logical CPU per job.
+366.10–372.79×. Both tests used one logical CPU per job. The 512
+trial periods cover 1–40 days. The [published eclipse search](docs/benchmarks/keller-bls/README.md)
+uses much shorter periods and millions of trials.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/benchmarks/development355/holdout-mobile.svg">

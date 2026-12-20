@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="666" viewBox="0 0 360 666" role="img" font-family="Arial, sans-serif">
+<title>Time per light-curve analysis in seconds</title>
+<desc>From zero to 35 seconds on every row. Shorter bars are faster. Elapsed times are medians. Time saved and speedup use paired runs. Kepler-69 transit notebook. Astropy 32.50 s, Rastropy 14.16 s. ZTF white dwarf candidates. Astropy 21.05 s, Rastropy 57.0 ms. Kepler-69 brightness changes. Astropy 17.85 s, Rastropy 70.5 ms. ZTF field 558 transit search. Astropy 14.48 s, Rastropy 137 ms.</desc>
+<style>
+text{fill:#132b40;font-variant-numeric:tabular-nums}.muted{fill:#415e75}.bg{fill:#f7fafd}
+.stock{fill:#315b96}.current{fill:#ac1846}.time{fill:#046653}
+.guide{stroke:#d1dfea;stroke-width:1}.zero{stroke:#99afc2;stroke-width:1}
+@media(prefers-color-scheme:dark){
+text{fill:#f6f8fc}.muted{fill:#bfd1e4}.bg{fill:#101d2b}
+.stock{fill:#97c2ff}.current{fill:#ff99b7}.time{fill:#72e0c5}
+.guide{stroke:#35495d}.zero{stroke:#74889c}}
+</style>
+<rect class="bg" width="360" height="666" rx="14"/>
+<text x="14" y="29" font-size="20" class="" text-anchor="start" font-weight="700">Time per light-curve analysis</text>
+<text x="14" y="51" font-size="13" class="muted" text-anchor="start" font-weight="400">Same scale for every job. Shorter bars are faster.</text>
+<text x="85.0" y="72" font-size="11" class="muted" text-anchor="middle" font-weight="400">0 s</text>
+<text x="132.42857142857144" y="72" font-size="11" class="muted" text-anchor="middle" font-weight="400">10 s</text>
+<text x="179.85714285714286" y="72" font-size="11" class="muted" text-anchor="middle" font-weight="400">20 s</text>
+<text x="227.28571428571428" y="72" font-size="11" class="muted" text-anchor="middle" font-weight="400">30 s</text>
+<g id="notebook"><title>Kepler-69 transit notebook. 18.35 seconds saved per job.</title>
+<path class="guide" d="M14 84H346"/>
+<text x="14" y="106" font-size="15" class="" text-anchor="start" font-weight="700">Kepler-69 transit notebook</text>
+<text x="14" y="125" font-size="13" class="muted" text-anchor="start" font-weight="400">Lightkurve · 17 cells and 9 plots</text>
+<path class="zero" d="M85.000 131v44"/>
+<path class="guide" d="M132.429 131v44"/>
+<path class="guide" d="M179.857 131v44"/>
+<path class="guide" d="M227.286 131v44"/>
+<text x="14" y="146" font-size="13" class="stock" text-anchor="start" font-weight="600">Astropy</text>
+<rect class="stock" x="85" y="137" width="154.1323125" height="10"/>
+<circle class="stock" cx="239.1323125" cy="142" r="3"/>
+<text x="346" y="146" font-size="14" class="stock" text-anchor="end" font-weight="700">32.50 s</text>
+<text x="14" y="169" font-size="13" class="current" text-anchor="start" font-weight="600">Rastropy</text>
+<rect class="current" x="85" y="160" width="67.1768925" height="10"/>
+<circle class="current" cx="152.1768925" cy="165" r="3"/>
+<text x="346" y="169" font-size="14" class="current" text-anchor="end" font-weight="700">14.16 s</text>
+<text x="14" y="197" font-size="12" class="muted" text-anchor="start" font-weight="400">Files, searches and plots</text>
+<text x="346" y="197" font-size="13" class="time" text-anchor="end" font-weight="700">18.35 s saved · 2.30×</text>
+</g>
+<g id="candidates"><title>ZTF white dwarf candidates. 21.00 seconds saved per job.</title>
+<path class="guide" d="M14 215H346"/>
+<text x="14" y="237" font-size="15" class="" text-anchor="start" font-weight="700">ZTF white dwarf candidates</text>
+<text x="14" y="256" font-size="13" class="muted" text-anchor="start" font-weight="400">64 objects · 512 periods · 1–40 days</text>
+<path class="zero" d="M85.000 262v44"/>
+<path class="guide" d="M132.429 262v44"/>
+<path class="guide" d="M179.857 262v44"/>
+<path class="guide" d="M227.286 262v44"/>
+<text x="14" y="277" font-size="13" class="stock" text-anchor="start" font-weight="600">Astropy</text>
+<rect class="stock" x="85" y="268" width="99.8502558" height="10"/>
+<circle class="stock" cx="184.8502558" cy="273" r="3"/>
+<text x="346" y="277" font-size="14" class="stock" text-anchor="end" font-weight="700">21.05 s</text>
+<text x="14" y="300" font-size="13" class="current" text-anchor="start" font-weight="600">Rastropy</text>
+<rect class="current" x="85" y="291" width="0.2703867" height="10"/>
+<circle class="current" cx="85.2703867" cy="296" r="3"/>
+<text x="346" y="300" font-size="14" class="current" text-anchor="end" font-weight="700">57.0 ms</text>
+<text x="14" y="328" font-size="12" class="muted" text-anchor="start" font-weight="400">Search from memory</text>
+<text x="346" y="328" font-size="13" class="time" text-anchor="end" font-weight="700">21.00 s saved · 368.92×</text>
+</g>
+<g id="blocks"><title>Kepler-69 brightness changes. 17.78 seconds saved per job.</title>
+<path class="guide" d="M14 346H346"/>
+<text x="14" y="368" font-size="15" class="" text-anchor="start" font-weight="700">Kepler-69 brightness changes</text>
+<text x="14" y="387" font-size="13" class="muted" text-anchor="start" font-weight="400">58,938 points · FITS to ECSV</text>
+<path class="zero" d="M85.000 393v44"/>
+<path class="guide" d="M132.429 393v44"/>
+<path class="guide" d="M179.857 393v44"/>
+<path class="guide" d="M227.286 393v44"/>
+<text x="14" y="408" font-size="13" class="stock" text-anchor="start" font-weight="600">Astropy</text>
+<rect class="stock" x="85" y="399" width="84.6415041" height="10"/>
+<circle class="stock" cx="169.6415041" cy="404" r="3"/>
+<text x="346" y="408" font-size="14" class="stock" text-anchor="end" font-weight="700">17.85 s</text>
+<text x="14" y="431" font-size="13" class="current" text-anchor="start" font-weight="600">Rastropy</text>
+<rect class="current" x="85" y="422" width="0.3341792" height="10"/>
+<circle class="current" cx="85.3341792" cy="427" r="3"/>
+<text x="346" y="431" font-size="14" class="current" text-anchor="end" font-weight="700">70.5 ms</text>
+<text x="14" y="459" font-size="12" class="muted" text-anchor="start" font-weight="400">File input, fit and export</text>
+<text x="346" y="459" font-size="13" class="time" text-anchor="end" font-weight="700">17.78 s saved · 253.08×</text>
+</g>
+<g id="field"><title>ZTF field 558 transit search. 14.35 seconds saved per job.</title>
+<path class="guide" d="M14 477H346"/>
+<text x="14" y="499" font-size="15" class="" text-anchor="start" font-weight="700">ZTF field 558 transit search</text>
+<text x="14" y="518" font-size="13" class="muted" text-anchor="start" font-weight="400">32 stars · 2,048 periods · 1–10 days</text>
+<path class="zero" d="M85.000 524v44"/>
+<path class="guide" d="M132.429 524v44"/>
+<path class="guide" d="M179.857 524v44"/>
+<path class="guide" d="M227.286 524v44"/>
+<text x="14" y="539" font-size="13" class="stock" text-anchor="start" font-weight="600">Astropy</text>
+<rect class="stock" x="85" y="530" width="68.6892394" height="10"/>
+<circle class="stock" cx="153.6892394" cy="535" r="3"/>
+<text x="346" y="539" font-size="14" class="stock" text-anchor="end" font-weight="700">14.48 s</text>
+<text x="14" y="562" font-size="13" class="current" text-anchor="start" font-weight="600">Rastropy</text>
+<rect class="current" x="85" y="553" width="0.6481612" height="10"/>
+<circle class="current" cx="85.6481612" cy="558" r="3"/>
+<text x="346" y="562" font-size="14" class="current" text-anchor="end" font-weight="700">137 ms</text>
+<text x="14" y="590" font-size="12" class="muted" text-anchor="start" font-weight="400">Search from memory</text>
+<text x="346" y="590" font-size="13" class="time" text-anchor="end" font-weight="700">14.35 s saved · 106.05×</text>
+</g>
+<path class="guide" d="M14 608H346"/>
+<text x="14" y="630" font-size="12" class="muted" text-anchor="start" font-weight="400">Elapsed times are medians across 8 or 12 rounds.</text>
+<text x="14" y="648" font-size="12" class="muted" text-anchor="start" font-weight="400">Savings and speedups use matched runs.</text>
+</svg>

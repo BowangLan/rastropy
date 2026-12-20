@@ -1,0 +1,88 @@
+# What would faster time-series analysis let us measure?
+
+The first question is whether a search can include more sources without
+missing signals or increasing false positives. Track elapsed time,
+peak memory, agreement with Astropy and recovery against independent
+labels on the same inputs. [Four measured examples](science/README.md)
+show how different speedups can save similar amounts of time.
+
+## 1. Search for eclipses at the published frequency spacing
+
+[Keller et al. (2022), `3.1](https://arxiv.org/abs/2105.14028) had
+232,956 white dwarf candidates with at least 100 measurements. Variability,
+skewness and faint-epoch cuts reduced that number to 16,916 before
+running Astropy’s [box least squares search](https://docs.astropy.org/en/stable/timeseries/bls.html).
+The authors report approximately one week on 32 cores. Their selection
+also controlled false positives. There is no evidence that removing
+all cuts would produce a useful sample.
+
+| Experiment | Periods per source | What it establishes |
+|---|---:|---|
+| [64 ZTF candidates](benchmarks/development355/METHOD.md) | 512 over 1–40 days | Repeatable time for this small grid on prepared data |
+| [Two injected eclipses](benchmarks/keller-bls/README.md) | 1,095,001 and 6,570,001 | Correct recovery of two strong signals on the short and long grids |
+| [ZTF J1637+4917](benchmarks/keller-bls/README.md#what-the-search-found) | 6,535,967 over 0.01–0.1 days | Same maximum, seven result arrays and eclipse mask in Astropy and Rastropy. First maximum outside the one-step tolerance |
+
+The two equal maxima for J1637 select the same 15 observations. The
+published period lies closer to the second one. Keep the first-maximum
+score as defined and report ties separately. This distinction matters
+when a search agrees perfectly with Astropy but misses an external label.
+
+To estimate affordable sample size, repeat the full grids on one CPU,
+record memory and competing load, and time input, screening and output
+separately. Extend recovery checks to a held-out sample with period,
+depth, duty cycle, observation count and noise varied independently.
+Keep null light curves and report aliases, ties, failed fits and
+rejected sources. A CPU/GPU comparison needs equivalent grids, a stated
+precision and transfer costs. There is no GPU comparison here.
+
+## 2. Test variability detection across populations
+
+[Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
+partitions measurements or event times into intervals. The number of
+candidate boundaries that [Rust can rule out](benchmarks/development293/PROOF.md)
+depends on the data. The [17-quarter Kepler-69 job](benchmarks/development294/README.md)
+cannot predict performance on a quiet star. In the
+[Flaires survey](https://www.aanda.org/articles/aa/pdf/2025/03/aa51340-24.pdf#page=4),
+the authors used visit-level WISE measurements and an explicit prior.
+Exposure counts alone do not say how many points reached the fitter.
+
+Compare quiet stars, injected flares and eclipses, variable galactic
+nuclei, short visit series and photon arrivals. Keep the exposure and
+visit time axes separate. Include the work that prepares the observations.
+For each population, report all of the following.
+
+- Number of objects, observation counts, cadence, gaps, uncertainty
+  model, quality cuts, fitness and prior.
+- Wall time, CPU time, peak resident memory and the number of fits that
+  ran in Rust, delegated to Astropy or failed.
+- Exact boundary agreement, including ties and low-count inputs.
+- Signal recovery, false positives and uncertainty where labels exist.
+  Clearly mark synthetic signals and unlabeled data.
+
+## 3. Make acceleration observable
+
+A researcher should be able to install a pinned build, try the
+[direct function](../README.md#try-bayesian-blocks), run a
+[script with the original imports](scripts.md), and see which calls
+reached Rust. Unsupported environments and scientific inputs need
+specific explanations. A successful import alone does not establish
+that a native kernel ran. Keep the reference path and the ability to
+disable acceleration for an independent check.
+
+## How the original goal is tracked
+
+The original engineering target remains **100× for 90% of workflows**.
+One of the [ten project examples](workflow-timings.md) met the timing
+criterion. Two are adapted or partial and cannot qualify. Neither this
+sample nor the [source survey](benchmarks/development368/README.md)
+establishes a population frequency. Keep the denominator fixed and
+report negative results. New method names or several timings from the
+same workflow cannot turn one success into several.
+
+For prioritization, first compare against a reasonable Astropy
+implementation. Reading a JWST header once [reduced a 128.2× advantage
+to 2.59×](../README.md#how-fast-is-reading-fits-keywords).
+Even an infinitely fast implementation of a stage that accounts for
+95% of a job leaves 5% of the original time and caps the whole-job gain
+at 20×. Concentrate on end-to-end savings, scientific agreement and
+recovery before adding more APIs.
