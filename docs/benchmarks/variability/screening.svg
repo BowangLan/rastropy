@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="948" height="475" viewBox="0 0 948 475" role="img" font-family="Arial, sans-serif">
+<title>Screening 2,000,000 simulated light curves</title><desc>Astropy 1,522.64 s. Rastropy 18.67 s. Paired speedup 81.60×. 1,537 of 500,000 quiet curves flagged. Recovery at amplitudes 2, 3, 4, 6 and 10 times the median visit error. One-visit flash 2.4%, 14.6%, 41.2%, 76.2%, 95.2%. Three-visit plateau 24.2%, 65.1%, 83.1%, 96.3%, 99.5%. Two-visit dip 11.7%, 47.4%, 74.1%, 90.7%, 99.9%. </desc>
+<style>
+text{fill:#112b43;font-variant-numeric:tabular-nums}
+.paper{fill:#f6f9fc}.track{fill:#dfe8f1}.muted{fill:#425d76}.line{stroke:#c8d6e5}
+.stock{fill:#315b96}.rust{fill:#ac1846}.hit{fill:#007460}
+@media(prefers-color-scheme:dark){
+text{fill:#f2f8fe}.paper{fill:#101d2b}.track{fill:#31465e}.muted{fill:#b5cbe1}.line{stroke:#3d5770}
+.stock{fill:#97c2ff}.rust{fill:#ff99b7}.hit{fill:#72e0c5}}
+</style>
+<rect class="paper" width="948" height="475" rx="15"/>
+<text x="28" y="42" font-size="28" class="" font-weight="700" text-anchor="start">Screening 2,000,000 simulated light curves</text>
+<text x="28" y="72" font-size="17" class="muted" font-weight="500" text-anchor="start">8–22 visits per source   ·   fit and flag every curve on one CPU   ·   shorter bars are faster</text>
+<text x="28" y="113" font-size="20" class="stock" font-weight="700" text-anchor="start">Astropy</text>
+<rect x="148" y="100" width="473.0000000" height="14" class="track"/>
+<rect x="148" y="100" width="473.0000000" height="14" class="stock"/>
+<text x="742" y="113" font-size="19" class="" font-weight="700" text-anchor="end">1,522.64 s</text>
+<text x="28" y="147" font-size="20" class="rust" font-weight="700" text-anchor="start">Rastropy</text>
+<rect x="148" y="134" width="473.0000000" height="14" class="track"/>
+<rect x="148" y="134" width="5.7984711" height="14" class="rust"/>
+<text x="742" y="147" font-size="19" class="" font-weight="700" text-anchor="end">18.67 s</text>
+<text x="843" y="122" font-size="31" class="hit" font-weight="700" text-anchor="middle">81.60×</text>
+<text x="843" y="147" font-size="16" class="muted" font-weight="500" text-anchor="middle">paired speedup</text>
+<path d="M28 174H920" class="line"/>
+<text x="28" y="210" font-size="22" class="" font-weight="700" text-anchor="start">What fraction of signals did both recover?</text>
+<text x="28" y="236" font-size="16" class="muted" font-weight="500" text-anchor="start">Signal strength in units of the median visit error</text>
+<text x="300.8" y="266" font-size="17" class="muted" font-weight="700" text-anchor="middle">2×</text>
+<text x="438.4" y="266" font-size="17" class="muted" font-weight="700" text-anchor="middle">3×</text>
+<text x="576.0" y="266" font-size="17" class="muted" font-weight="700" text-anchor="middle">4×</text>
+<text x="713.5999999999999" y="266" font-size="17" class="muted" font-weight="700" text-anchor="middle">6×</text>
+<text x="851.1999999999999" y="266" font-size="17" class="muted" font-weight="700" text-anchor="middle">10×</text>
+<text x="28" y="301" font-size="17" class="" font-weight="700" text-anchor="start">One-visit flash</text>
+<text x="300.8" y="297" font-size="18" class="" font-weight="700" text-anchor="middle">2.4%</text>
+<rect x="244.0" y="303" width="113.6000000" height="7" class="track"/>
+<rect x="244.0" y="303" width="2.6957280" height="7" class="hit"/>
+<text x="438.4" y="297" font-size="18" class="" font-weight="700" text-anchor="middle">14.6%</text>
+<rect x="381.6" y="303" width="113.6000000" height="7" class="track"/>
+<rect x="381.6" y="303" width="16.6162720" height="7" class="hit"/>
+<text x="576.0" y="297" font-size="18" class="" font-weight="700" text-anchor="middle">41.2%</text>
+<rect x="519.2" y="303" width="113.6000000" height="7" class="track"/>
+<rect x="519.2" y="303" width="46.8338720" height="7" class="hit"/>
+<text x="713.5999999999999" y="297" font-size="18" class="" font-weight="700" text-anchor="middle">76.2%</text>
+<rect x="656.8" y="303" width="113.6000000" height="7" class="track"/>
+<rect x="656.8" y="303" width="86.5291200" height="7" class="hit"/>
+<text x="851.1999999999999" y="297" font-size="18" class="" font-weight="700" text-anchor="middle">95.2%</text>
+<rect x="794.4" y="303" width="113.6000000" height="7" class="track"/>
+<rect x="794.4" y="303" width="108.1256160" height="7" class="hit"/>
+<text x="28" y="349" font-size="17" class="" font-weight="700" text-anchor="start">Three-visit plateau</text>
+<text x="300.8" y="345" font-size="18" class="" font-weight="700" text-anchor="middle">24.2%</text>
+<rect x="244.0" y="351" width="113.6000000" height="7" class="track"/>
+<rect x="244.0" y="351" width="27.5184640" height="7" class="hit"/>
+<text x="438.4" y="345" font-size="18" class="" font-weight="700" text-anchor="middle">65.1%</text>
+<rect x="381.6" y="351" width="113.6000000" height="7" class="track"/>
+<rect x="381.6" y="351" width="73.9479200" height="7" class="hit"/>
+<text x="576.0" y="345" font-size="18" class="" font-weight="700" text-anchor="middle">83.1%</text>
+<rect x="519.2" y="351" width="113.6000000" height="7" class="track"/>
+<rect x="519.2" y="351" width="94.3970560" height="7" class="hit"/>
+<text x="713.5999999999999" y="345" font-size="18" class="" font-weight="700" text-anchor="middle">96.3%</text>
+<rect x="656.8" y="351" width="113.6000000" height="7" class="track"/>
+<rect x="656.8" y="351" width="109.3422720" height="7" class="hit"/>
+<text x="851.1999999999999" y="345" font-size="18" class="" font-weight="700" text-anchor="middle">99.5%</text>
+<rect x="794.4" y="351" width="113.6000000" height="7" class="track"/>
+<rect x="794.4" y="351" width="112.9979200" height="7" class="hit"/>
+<text x="28" y="397" font-size="17" class="" font-weight="700" text-anchor="start">Two-visit dip</text>
+<text x="300.8" y="393" font-size="18" class="" font-weight="700" text-anchor="middle">11.7%</text>
+<rect x="244.0" y="399" width="113.6000000" height="7" class="track"/>
+<rect x="244.0" y="399" width="13.2855200" height="7" class="hit"/>
+<text x="438.4" y="393" font-size="18" class="" font-weight="700" text-anchor="middle">47.4%</text>
+<rect x="381.6" y="399" width="113.6000000" height="7" class="track"/>
+<rect x="381.6" y="399" width="53.8657120" height="7" class="hit"/>
+<text x="576.0" y="393" font-size="18" class="" font-weight="700" text-anchor="middle">74.1%</text>
+<rect x="519.2" y="399" width="113.6000000" height="7" class="track"/>
+<rect x="519.2" y="399" width="84.1298880" height="7" class="hit"/>
+<text x="713.5999999999999" y="393" font-size="18" class="" font-weight="700" text-anchor="middle">90.7%</text>
+<rect x="656.8" y="399" width="113.6000000" height="7" class="track"/>
+<rect x="656.8" y="399" width="103.0056640" height="7" class="hit"/>
+<text x="851.1999999999999" y="393" font-size="18" class="" font-weight="700" text-anchor="middle">99.9%</text>
+<rect x="794.4" y="399" width="113.6000000" height="7" class="track"/>
+<rect x="794.4" y="399" width="113.5238880" height="7" class="hit"/>
+<path d="M28 426H920" class="line"/>
+<text x="28" y="455" font-size="17" class="hit" font-weight="700" text-anchor="start">1,537 of 500,000 quiet curves flagged (0.31%)</text>
+<text x="920" y="455" font-size="16" class="muted" font-weight="500" text-anchor="end">Every boundary and detection matched</text>
+</svg>

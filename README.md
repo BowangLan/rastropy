@@ -44,6 +44,25 @@ frequent changes. [Compare ten workloads](docs/benchmarks/populations/README.md)
 or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
 to separate fitting time from reading, preparation and output.
 
+### What about millions of short light curves?
+
+Fitting and screening **two million simulated sources** took **25 min
+23 s with Astropy and 18.67 s with Rastropy** (81.60×). Each had
+8–22 visits based on the cadence and uncertainties of one NEOWISE
+galaxy. Both methods returned the same 7,338,268 boundaries and
+flagged the same 1,537 of 500,000 quiet curves.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/variability/screening-mobile.svg">
+  <img src="docs/benchmarks/variability/screening.svg" alt="Screening two million simulated light curves took 1,522.64 s with Astropy and 18.67 s with Rastropy. At four times the median uncertainty, both recovered 41.2% of single-visit flashes, 83.1% of three-visit plateaus and 74.1% of two-visit dips.">
+</picture>
+
+At the same amplitude, three bright visits were easier to recover
+than one. The clocks cover fitting and detection on prepared data.
+[Read the survey simulation](docs/benchmarks/variability/README.md) or
+[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/variability/compare.html)
+to vary the number of visits and compare recovery with false alarms.
+
 ### Can it recover a published eclipse?
 
 The **368.92×** result above used 512 periods from 1 to 40 days.

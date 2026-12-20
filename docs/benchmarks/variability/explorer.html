@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Short light curves · Astropy vs. Rastropy</title>
+<style>
+:root{--paper:#f1f6fb;--panel:#fff;--ink:#102a43;--mute:#445f77;--stock:#315b96;--rust:#ac1846;--hit:#006c59;--soft:#e3f3ee;--line:#d7e2ed;--track:#e5edf5;--focus:#1456aa}
+@media(prefers-color-scheme:dark){:root{--paper:#101a29;--panel:#152538;--ink:#f3f8ff;--mute:#b5c9dd;--stock:#9dc6ff;--rust:#ff99b7;--hit:#7ce1c1;--soft:#163f3e;--line:#334e67;--track:#31475f;--focus:#97c2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:18px clamp(10px,3vw,30px)}
+header,.between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header{margin-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,4vw,30px);letter-spacing:-.7px;line-height:1.14;margin-bottom:7px}
+h2{font-size:18px;line-height:1.25}
+small,p,footer,details{font-size:13px;color:var(--mute)}
+label{font-weight:600;font-size:13px;color:var(--mute)}
+select,button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+select{padding:7px 9px;max-width:100%;min-width:0}
+button:hover,select:hover{border-color:var(--hit)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.controls{display:grid;grid-template-columns:1.1fr 1fr 1.4fr;gap:12px;margin-bottom:12px}
+label select{margin-top:4px;display:block;width:100%;font-size:14px}
+section{padding:clamp(12px,2vw,19px);background:var(--panel);border-radius:15px;border:1px solid var(--line);margin-bottom:12px}
+.badge{font-weight:650;padding:4px 10px;border-radius:8px;background:var(--soft);color:var(--hit);font-size:13px}
+#ratio{font-size:22px;letter-spacing:-.4px;color:var(--hit);font-weight:750}
+#runs{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;margin:14px 0 10px}
+.stock{color:var(--stock)}.rust{color:var(--rust)}
+b.number{text-align:right}
+.track{display:block;background:var(--track);height:13px}
+.fill{display:block;background:currentColor;height:100%}
+table{border-collapse:separate;border-spacing:6px 4px;table-layout:fixed;font-size:14px;margin:5px -6px 6px;width:calc(100% + 12px)}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+th:first-child{width:20%;text-align:left}
+th em{font-style:normal;font-weight:400;display:block;font-size:12px}
+td{padding:0}
+td button{display:block;text-align:center;width:100%;padding:8px;font-weight:650;min-height:47px}
+td button span{height:6px;background:var(--track);display:block;margin-top:5px}
+td button span i{display:block;height:100%;background:var(--hit)}
+td button[aria-pressed=true]{border-color:var(--hit);background:var(--soft);color:var(--hit);box-shadow:inset 0 0 0 1px currentColor}
+.info{padding:11px 14px;background:var(--paper);border-radius:9px;margin-top:10px;display:grid;gap:4px;font-size:14px}
+.info b{color:var(--hit)}
+#quiet{margin-top:12px;color:var(--ink);font-size:14px}
+#quiet strong{color:var(--hit)}
+summary,a{cursor:pointer;color:var(--stock);font-weight:600}
+details{margin-top:9px}details p{margin-top:5px}
+footer{margin-top:10px}
+@media(max-width:595px){
+.controls{grid-template-columns:1.18fr 1fr;gap:6px 9px}
+.controls label:last-child{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+select{padding:6px}
+label select{font-size:13px}
+.badge,small,p,footer,details{font-size:12px}
+h2{font-size:16px}
+#ratio{font-size:19px}
+#runs{font-size:13px;gap:7px}
+.track{height:10px}
+table{border-spacing:4px;margin:5px -4px;width:calc(100% + 8px)}
+th{font-size:12px}
+th:first-child{width:21%}
+th em{font-size:11px}
+td button{padding:5px 2px;font-size:12px}
+#quiet,.info{font-size:13px}
+.info{padding:9px}
+}
+@media(max-width:365px){td button{font-size:11px;letter-spacing:-.2px;padding:5px 0}.controls label:not(:last-child){font-size:12px}th:first-child{font-size:11px}#runs{font-size:12px}}
+</style></head>
+<body><main>
+<header>
+<div><h1>How fast is a variability search?</h1>
+<p>Simulated light curves with the cadence and errors of one NEOWISE galaxy.</p></div>
+<span class="badge">All boundaries and flags match</span>
+</header>
+<div class="controls">
+<label>Simulation size<select id="tier"></select></label>
+<label>Visits per curve<select id="visits"></select></label>
+<label>Time<select id="clock">
+<option value="wall">Screening · elapsed</option>
+<option value="fit_wall">Fit only · elapsed</option>
+<option value="cpu">Screening · CPU</option>
+<option value="fit_cpu">Fit only · CPU</option>
+</select></label>
+</div>
+<section aria-labelledby="size">
+<div class="between"><h2 id="size"></h2><span id="ratio"></span></div>
+<p id="scope"></p>
+<div id="runs">
+<b class="stock">Astropy</b><span class="track stock"><i class="fill" id="stockBar"></i></span><b class="number" id="stock"></b>
+<b class="rust">Rastropy</b><span class="track rust"><i class="fill" id="rustBar"></i></span><b class="number" id="rust"></b>
+</div>
+<p id="interval" aria-live="polite"></p>
+<details><summary>Repeat checks and memory</summary><p id="checks"></p><p id="resources"></p></details>
+</section>
+<section>
+<div class="between">
+<h2>What did both methods find?</h2>
+<select id="outcome" aria-label="Detection measure">
+<option value="hit">Recovered signal</option>
+<option value="flag">Any event flagged</option>
+<option value="split">Multiple blocks</option></select>
+</div>
+<p style="margin-top:6px">Select a percentage. Columns show amplitude in units of the median visit uncertainty.</p>
+<table aria-label="Detection rate by signal shape and amplitude">
+<thead><tr><th scope="col">Signal</th><th scope="col">2×</th><th scope="col">3×</th><th scope="col">4×</th><th scope="col">6×</th><th scope="col">10×</th></tr></thead>
+<tbody id="grid"></tbody></table>
+<div class="info" aria-live="polite"><div id="cell"></div><p id="definition"></p></div>
+<p id="quiet"></p>
+</section>
+<footer>One CPU · Astropy 7.2.4 vs. Rastropy 0.13.0 · Gaussian noise and a known baseline. Estimates apply to these simulations only. Smaller runs use separate batches and hosts.
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/variability/METHOD.md">Method</a> · <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/variability/REPORT.md">All counts and times</a></footer>
+<noscript>Enable JavaScript to explore the results or open the linked table.</noscript>
+<script id="records" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("records").textContent);
+const fmt=(x,k=0)=>x.toLocaleString("en-US",{minimumFractionDigits:k,maximumFractionDigits:k});
+const secs=x=>x<1?fmt(x*1000,2)+" ms":fmt(x,2)+" s";
+const pct=(x,k=2)=>{
+  const n=Number((100*x).toFixed(k)),d=10**(-k);
+  if(n===100&&x<1)return ">"+fmt(100-d,k)+"%";
+  if(!n&&x>0)return "<"+fmt(d,k)+"%";
+  return fmt(n,k)+"%";
+};
+const range=(s,k=2)=>fmt(s[1],k)+"–"+fmt(s[2],k);
+const ci=s=>fmt(s[1]*100,2)+"–"+fmt(s[2]*100,2)+"%";
+const shapes=["Flash","Plateau","Dip"],strength=[2,3,4,6,10];
+const info={
+  hit:["recovered","The sign must match and the detected block must overlap at least half the union of sampled visits."],
+  flag:["flagged","Any proper block at least four standard errors from zero counts, including flags away from the injection."],
+  split:["split","A fit with at least one change counts, even if no block triggers a flag."]
+};
+let chosen=3;
+for(const key of Object.keys(data))$("tier").add(new Option(fmt(data[key].all.size)+" curves",key));
+for(const key of ["all",8,12,16,20,22])$("visits").add(new Option(key==="all"?"All lengths":key+" visits",key));
+for(let i=0;i<3;i++){
+  const tr=document.createElement("tr");
+  const title=document.createElement("th");
+  title.scope="row";title.textContent=shapes[i];
+  const sub=document.createElement("em");sub.textContent=["1 visit","3 visits","2 visits"][i];title.append(sub);tr.append(title);
+  for(let j=0;j<5;j++){
+    const index=i*5+j+1;
+    const cell=document.createElement("td"), button=document.createElement("button");
+    button.id="point"+index; button.addEventListener("click",()=>{chosen=index;draw();});
+    button.innerHTML="<b></b><span><i></i></span>";cell.append(button);tr.append(cell);
+  }
+  $("grid").append(tr);
+}
+const narrow=matchMedia("(max-width: 460px)");
+narrow.addEventListener("change",draw);
+function draw(){
+  const k=$("tier").value,n=$("visits").value,stage=$("clock").value,metric=$("outcome").value;
+  const r=data[k][n],stageLabel=stage.startsWith("fit")?"Fitting":"Screening";
+  const s=r.clocks[stage],t=r.seconds,c=r.counts,a=t.stock[stage],b=t.rust[stage];
+  $("size").textContent=stageLabel+" "+fmt(r.size)+" curves";
+  $("scope").textContent="Total "+(stage.endsWith("cpu")?"CPU":"elapsed")+" time across "+r.rounds+" rounds. "+(stage.startsWith("fit")?"Fitting only.":"Includes fitting and detection.");
+  $("ratio").textContent=s.decision==="Withheld"?"Noisy repeats":fmt(s.ratio[0],2)+"× "+({Faster:"faster",Slower:"ratio",Inconclusive:"uncertain"})[s.decision];
+  for(const arm of ["stock","rust"]){
+    $(arm).textContent=secs(t[arm][stage]);$(arm+"Bar").style.width=(100*t[arm][stage]/Math.max(a,b))+"%";
+  }
+  $("interval").textContent=(s.decision==="Withheld"?"Speedup withheld. ":"Paired median. ")+
+    "95% interval "+range(s.ratio)+"×. "+secs(Math.abs(a-b))+(a>=b?" saved":" extra")+" in total.";
+  $("checks").textContent="95% intervals for first run ÷ repeat. Astropy "+range(s.checks.stock,3)+", Rastropy "+range(s.checks.rust,3)+". Both must fit inside 0.95–1.05. Ratio and interval use matched rounds.";
+  $("resources").textContent="Peak MiB over the entire run including setup and checks. Astropy "+fmt(r.mib.stock,2)+", repeat "+fmt(r.mib.control,2)+". Rastropy "+fmt(r.mib.rust,2)+", repeat "+fmt(r.mib.repeat,2)+".";
+  const name=i=>shapes[Math.floor((i-1)/5)]+" at "+strength[(i-1)%5]+"×";
+  for(let i=1;i<=15;i++){
+    const el=$("point"+i),p=r.ci[metric][i][0];
+    el.firstElementChild.textContent=pct(p,narrow.matches?0:1);
+    el.querySelector("i").style.width=(100*p)+"%";
+    el.setAttribute("aria-pressed",String(i===chosen));
+    el.setAttribute("aria-label",name(i)+", "+pct(p)+" "+info[metric][0]);
+  }
+  const stat=document.createElement("b");stat.textContent=name(chosen)+" · "+pct(r.ci[metric][chosen][0])+" "+info[metric][0];
+  $("cell").replaceChildren(stat," · "+fmt(c[metric][chosen])+" of "+fmt(c.n[chosen])+" · 95% Wilson interval "+ci(r.ci[metric][chosen]));
+  $("definition").textContent=info[metric][1];
+  const quiet=document.createElement("strong");quiet.textContent=fmt(c.flag[0])+" of "+fmt(c.n[0])+" quiet curves flagged ("+pct(c.flag[0]/c.n[0])+")";
+  $("quiet").replaceChildren(quiet," · 95% interval "+ci(r.ci.flag[0])+". "+pct(c.split[0]/c.n[0])+" split into multiple blocks.");
+}
+for(const el of document.querySelectorAll("select"))el.addEventListener("change",draw);
+draw();
+</script></main></body></html>

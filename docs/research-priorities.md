@@ -63,12 +63,16 @@ addresses inferred radii and luminosities. The visit prior used here
 comes from equation 3 of the original paper.
 
 The [short-series implementation](benchmarks/variability/PROOF.md)
-now accepts Gaussian measurements from two visits onward. Validate
-the time saved per source and the total time to process a survey.
+accepts Gaussian measurements from two visits onward. Screening
+[two million simulated light curves](benchmarks/variability/README.md)
+took 1,522.64 s with Astropy and 18.67 s with Rastropy, with identical
+detections. Among 500,000 quiet curves, 34.55% split into several
+blocks and 0.307% triggered a flag. A boundary alone gives weak evidence
+for an event. Test additional cadences, correlated errors and unknown
+baselines before applying these rates to a real survey.
 
-Compare quiet stars, injected flares and eclipses, variable galactic
-nuclei, short visit series and photon arrivals. Keep the exposure and
-visit time axes separate. Include the work that prepares the observations.
+Keep exposure and visit times separate. Include the work that prepares
+the observations in end-to-end comparisons.
 For each population, report all of the following.
 
 - Number of objects, observation counts, cadence, gaps, uncertainty
