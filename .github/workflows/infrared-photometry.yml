@@ -1,0 +1,49 @@
+name: Identify the NumPy magnitude conversion in the infrared search
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/infrared-photometry.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Compare two NumPy dispatch settings on one host, without Rastropy
+        run: |
+          unset PYTHONPATH PYTHONOPTIMIZE NPY_DISABLE_CPU_FEATURES
+          uv sync --locked --python 3.12.16 --no-install-project
+          export PYTHONPATH="$PWD" PYTHONHASHSEED=0 TZ=UTC
+          export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+          cpu=$(.venv/bin/python -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" .venv/bin/python -BPs -m docs.benchmarks.infrared_survey.photometry --output "$RUNNER_TEMP/power.json"
+      - name: Record SHA-256 and compressed power tables
+        run: |
+          python3 -IS - "$RUNNER_TEMP/power.json" <<'PY'
+          import base64, gzip, hashlib, json, sys
+          from pathlib import Path
+          data = Path(sys.argv[1]).read_bytes()
+          print("WISE_POWER_SHA256", hashlib.sha256(data).hexdigest())
+          packed = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+          for i in range(0, len(packed), 900):
+              print("WISE_POWER_RECORDS", i // 900, packed[i:i + 900])
+          sample = json.loads(Path("docs/benchmarks/infrared_survey/full.json").read_bytes())
+          tables = json.loads(data)
+          for key in ("default", "restricted"):
+              print(key, tables[key]["visits"], tables[key]["visits"] == sample["inputs"]["visits"])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: infrared-photometry
+          path: ${{ runner.temp }}/power.json
