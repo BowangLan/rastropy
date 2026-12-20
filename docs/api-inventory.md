@@ -38,7 +38,11 @@ Route labels describe the current tree:
   retain Astropy's constructor while overriding selected methods. Forwarded
   exports and constructors are not new independent implementations.
 
-There are 47 G rows, 49 P rows and 7 R rows in this deliberately selected list.
+There are 48 G rows, 48 P rows and 7 R rows in this deliberately selected list.
+[`fits.getheader`](fits-images.md#reading-editable-headers) in row 37
+can read local header spans directly in the new scope. The separate
+[`fits.getval` shortcut](fits-images.md#reading-one-keyword-from-each-exposure)
+is outside this fixed list.
 [`LambdaCDM`](cosmology.md#curved-lambdacdm-distances) in row 86 can
 use three scoped Rust integrals. Astropy still constructs the model.
 [`SkyCoord.apply_space_motion`](coordinates.md#stellar-proper-motion) in row 21
@@ -255,7 +259,7 @@ population-coverage claim.
 | --- | --- | --- | --- |
 | 35 | `io.fits.open` | P | [Scoped header parsing and checksums](fits-images.md). Astropy opens and manages the file. |
 | 36 | `io.fits.getdata` | P | [Pseudo-integer images](fits-images.md#private-fits-reads) can reuse private read buffers. Astropy manages the file and handles memmap failures. |
-| 37 | `io.fits.getheader` | P | [FITS card scanning](fits-images.md) with lazy values and record-valued keywords handled by Astropy. |
+| 37 | `io.fits.getheader` | G | [Local primary and first-extension headers](benchmarks/development370/PROOF.md). Rust checks the span and scans the cards. Astropy owns the editable Header, lazy values and other layouts. |
 | 38 | `io.fits.writeto` | P | [Unsigned storage and checksums](fits-images.md) within Astropy serialization. |
 | 39 | `io.fits.PrimaryHDU` | P | [Copy and strip a template header](benchmarks/development357/PROOF.md). Astropy owns HDU construction, verification and file output. |
 | 40 | `BinTableHDU.from_columns` | P | [Bit packing and expansion](fits-bits.md) within the Astropy constructor. Variable-length, masked and scaled fields retain Astropy handling. |

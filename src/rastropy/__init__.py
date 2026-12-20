@@ -41,6 +41,7 @@ __all__ = list(_astropy.__all__) + [
     "accelerate_fits_bits",
     "accelerate_fits_cards",
     "accelerate_fits_close",
+    "accelerate_fits_getheader",
     "accelerate_fits_getval",
     "accelerate_fits_columns",
     "accelerate_fits_header_copies",
@@ -332,6 +333,17 @@ def accelerate_fits():
 def accelerate_fits_cards():
     """Accelerate scalar Card indexing and unpacking in Astropy FITS tables."""
     from ._fits_fields import scope
+
+    return scope()
+
+
+def accelerate_fits_getheader():
+    """Read independent, editable primary and first-extension Astropy FITS headers.
+
+    Call fits.getheader through the module in this context. Supported local
+    files are reread on each call. Unsupported inputs use the original reader.
+    """
+    from ._fits_getheader import scope
 
     return scope()
 

@@ -25,13 +25,18 @@ from ._config import acceleration_enabled, record_dispatch
 _ACTIVE = ContextVar("rastropy_fits_getval", default=None)
 _GETVAL = convenience.getval
 _GETHEADER = convenience.getheader
+_HEADER_SCOPE = ContextVar("rastropy_fits_local_header", default=_GETHEADER)
 _GETEXT = convenience._getext
 _OPEN = convenience.fitsopen
 _READER = getattr(_native, "PrimaryHeader", None)
 _GETITEM = header.Header.__getitem__
 _CARD = vars(card.Card)["fromstring"]
 _VALUE = card.Card.value
-_FROM = vars(header.Header)["fromstring"]
+# The first lookup can be inside accelerate_fits(), which temporarily
+# replaces this classmethod. Remember the original even in that case.
+_FROM = getattr(
+    sys.modules.get(__package__ + "._fits_image"), "_FROM", vars(header.Header)["fromstring"]
+)
 _LIMIT = 2880 * 16
 _PREFIX = 2880 * 8
 _MAX_HEADERS = 64
@@ -102,7 +107,10 @@ def _live():
         threading.current_thread() is threading.main_thread()
         and acceleration_enabled()
         and builtins.open is io.open
-        and convenience.getheader is _GETHEADER
+        and (
+            convenience.getheader is _GETHEADER
+            or convenience.getheader is _HEADER_SCOPE.get() is fits.getheader
+        )
         and convenience._getext is _GETEXT
         and convenience.fitsopen is _OPEN
         and header.Header.__getitem__ is _GETITEM
@@ -128,7 +136,7 @@ def _primary(args, kwargs):
     return False
 
 
-def _lookup(reader, filename, keyword, cache=None):
+def _local_path(filename):
     if type(filename) is PosixPath:
         filename = str(filename)
     if (
@@ -137,6 +145,15 @@ def _lookup(reader, filename, keyword, cache=None):
         or filename.startswith("~")
         or ":" in filename
         or "\0" in filename
+    ):
+        return None
+    return filename
+
+
+def _lookup(reader, filename, keyword, cache=None):
+    filename = _local_path(filename)
+    if (
+        filename is None
         or type(keyword) is not str
         or not 1 <= len(keyword) <= 8
         or not keyword.isascii()

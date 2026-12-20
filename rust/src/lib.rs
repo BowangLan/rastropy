@@ -53,6 +53,7 @@ mod exposure;
 mod fits_bits;
 mod fits_columns;
 mod fits_fields;
+mod fits_getheader;
 mod fits_getval;
 mod fits_header_copy;
 mod fits_image;
@@ -787,6 +788,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(ecsv::ecsv_rows, module)?)?;
     module.add_function(wrap_pyfunction!(ecsv_read::ecsv_columns, module)?)?;
     module.add_function(wrap_pyfunction!(angle_format::render_angles, module)?)?;
+    module.add_function(wrap_pyfunction!(fits_getheader::fits_local_header, module)?)?;
     module.add_class::<fits_getval::PrimaryHeader>()?;
     module.add_function(wrap_pyfunction!(fits_image::fits_cards, module)?)?;
     module.add_function(wrap_pyfunction!(fits_pack::fits_pack, module)?)?;

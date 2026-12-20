@@ -218,9 +218,9 @@ pub(super) fn standard(image: &str) -> Option<&str> {
     Some(name)
 }
 
-type Cards<'a> = Vec<(&'a str, Option<&'a str>)>;
+pub(super) type Cards<'a> = Vec<(&'a str, Option<&'a str>)>;
 
-fn scan(src: &[u8]) -> Option<Cards<'_>> {
+pub(super) fn scan(src: &[u8]) -> Option<Cards<'_>> {
     if src.is_empty()
         || src.len() % 80 != 0
         || src.len() > 80 * 262144

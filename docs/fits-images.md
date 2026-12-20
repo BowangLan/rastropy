@@ -70,6 +70,43 @@ compressed files and other unqualified inputs stay with Astropy.
 See [assumptions and differential tests](benchmarks/development369/PROOF.md)
 and [the fixed-slit exposure example](../examples/jwst_exposure_groups.py).
 
+## Reading editable headers
+
+For local primary headers and first extensions, use the separate
+`accelerate_fits_getheader()` scope. With a Hubble COS event file, for
+example, the first extension describes the event table.
+
+```python
+from astropy.io import fits
+import rastropy as rt
+
+original = fits.getheader(path, ext=1)
+with rt.accelerate_fits_getheader():
+    fast = fits.getheader(path, ext=1)
+
+assert fast.tostring() == original.tostring()
+fast["REVIEWED"] = True  # Edit this Header in memory
+```
+
+Rust checks the declared size, axes, header termination and padding. It
+passes only the requested cards to the Python builder. Each call opens
+the file again and returns fresh, ordinary Astropy objects. It reads
+at most 46,080 bytes for the primary header or 92,160 bytes when looking
+for the first extension. The file must stay unchanged during that call.
+When several lookups need the same header, keep it and index it directly.
+
+Use module lookups on the qualified little-endian Linux CPython 3.12,
+Astropy 7.2.4 and NumPy 2.5.5 stack. The direct path supports an
+unscaled primary with zero to four axes or an ordinary image or binary
+table at position 1 after an empty primary. Each header must end in
+at most 16 blocks. Named or later extensions, checksums, scaled storage,
+compressed files, unusual layouts and user-provided streams use Astropy.
+A separately imported alias keeps its binding. The scope also applies
+to calls that go through `astropy.io.fits.convenience.getheader`.
+
+See the [Hubble and catalog examples](../examples/fits_exposure_inventory.py)
+and [assumptions, tests and proof limits](benchmarks/development370/PROOF.md).
+
 ## What changes
 
 The main-thread context temporarily installs wrappers on Astropy's

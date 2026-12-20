@@ -141,19 +141,30 @@ def _private_read(hdu, offset, shape):
     )
 
 
+def _card_methods_live():
+    return (
+        Card.length == 80
+        and Card._special_keywords == _SPECIAL
+        and all(vars(c).get(k) is method for c, k, method in _CARD_METHODS)
+    )
+
+
 def _header(data):
     if (
         type(data) not in (str, bytes)
         or not 1280 <= len(data) <= 80 * 262144
         or not data.isascii()
-        or Card.length != 80
-        or Card._special_keywords != _SPECIAL
-        or any(vars(c).get(k) is not method for c, k, method in _CARD_METHODS)
+        or not _card_methods_live()
     ):
         return None
     cards = _CARDS(data if type(data) is bytes else data.encode("ascii"))
     if cards is None:
         return None
+    return _from_scanned(cards)
+
+
+def _from_scanned(cards):
+    """Construct independent Astropy cards for each call, preserving lazy state."""
     header = Header()
     for idx, (text, keyword) in enumerate(cards):
         # The scanner only returns whole 80-character images. Keep lazy
