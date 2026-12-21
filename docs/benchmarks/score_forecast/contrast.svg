@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 962 646" width="962" height="646" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Do the predicted dips stand out?</title>
+<desc id="summary">Depth signal-to-noise versus likelihood, equal weights. Mean change +0.059. 8 contrasts rose, 4 fell and 21 were unchanged. J0935+1619 +0.662, J1905+3134 +0.661, J1513+7037 +0.637, J2029+1534 +0.276, J0538+1953 +0.222, J1539+5027 +0.063, J0113+2257 +0.044, J2055+4651 +0.042, J1749+0924 −0.104, J2131+4654 −0.145, J1946+3203 −0.167, J1901+5309 −0.233.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="962" height="646" rx="15" class="bg"/>
+<text x="30" y="43" class="ink" font-size="29" font-weight="740" text-anchor="start">Do the predicted dips stand out?</text>
+<text x="30" y="76" class="muted" font-size="18" font-weight="540" text-anchor="start">Change in dimming contrast, depth SNR minus likelihood  ·  Equal weights</text>
+<text x="30" y="118" class="hit" font-size="19" font-weight="720" text-anchor="start">8 higher</text>
+<text x="201" y="118" class="change" font-size="19" font-weight="720" text-anchor="start">4 lower</text>
+<text x="350" y="118" class="muted" font-size="19" font-weight="720" text-anchor="start">21 unchanged</text>
+<text x="932" y="118" class="ink" font-size="19" font-weight="690" text-anchor="end">Mean change  +0.059</text>
+<text x="30" y="154" class="muted" font-size="14" font-weight="620" text-anchor="start">Binary</text>
+<text x="932" y="154" class="muted" font-size="14" font-weight="620" text-anchor="end">Change</text>
+<line x1="191" x2="191" y1="165" y2="549" class="line"/>
+<text x="191" y="154" class="muted" font-size="14" font-weight="560" text-anchor="middle">−1</text>
+<line x1="354" x2="354" y1="165" y2="549" class="line"/>
+<text x="354" y="154" class="muted" font-size="14" font-weight="560" text-anchor="middle">−0.5</text>
+<line x1="517" x2="517" y1="165" y2="549" class="stem"/>
+<text x="517" y="154" class="muted" font-size="14" font-weight="560" text-anchor="middle">0</text>
+<line x1="680" x2="680" y1="165" y2="549" class="line"/>
+<text x="680" y="154" class="muted" font-size="14" font-weight="560" text-anchor="middle">+0.5</text>
+<line x1="843" x2="843" y1="165" y2="549" class="line"/>
+<text x="843" y="154" class="muted" font-size="14" font-weight="560" text-anchor="middle">+1</text>
+<text x="30" y="187" class="ink" font-size="17" font-weight="620" text-anchor="start">J0935+1619</text>
+<rect x="517" y="175" width="215.694" height="14" rx="2" class="hit"/>
+<text x="932" y="187" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.662</text>
+<text x="30" y="219" class="ink" font-size="17" font-weight="620" text-anchor="start">J1905+3134</text>
+<rect x="517" y="207" width="215.404" height="14" rx="2" class="hit"/>
+<text x="932" y="219" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.661</text>
+<text x="30" y="251" class="ink" font-size="17" font-weight="620" text-anchor="start">J1513+7037</text>
+<rect x="517" y="239" width="207.607" height="14" rx="2" class="hit"/>
+<text x="932" y="251" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.637</text>
+<text x="30" y="283" class="ink" font-size="17" font-weight="620" text-anchor="start">J2029+1534</text>
+<rect x="517" y="271" width="90.1146" height="14" rx="2" class="hit"/>
+<text x="932" y="283" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.276</text>
+<text x="30" y="315" class="ink" font-size="17" font-weight="620" text-anchor="start">J0538+1953</text>
+<rect x="517" y="303" width="72.5175" height="14" rx="2" class="hit"/>
+<text x="932" y="315" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.222</text>
+<text x="30" y="347" class="ink" font-size="17" font-weight="620" text-anchor="start">J1539+5027</text>
+<rect x="517" y="335" width="20.572" height="14" rx="2" class="hit"/>
+<text x="932" y="347" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.063</text>
+<text x="30" y="379" class="ink" font-size="17" font-weight="620" text-anchor="start">J0113+2257</text>
+<rect x="517" y="367" width="14.2295" height="14" rx="2" class="hit"/>
+<text x="932" y="379" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.044</text>
+<text x="30" y="411" class="ink" font-size="17" font-weight="620" text-anchor="start">J2055+4651</text>
+<rect x="517" y="399" width="13.7446" height="14" rx="2" class="hit"/>
+<text x="932" y="411" class="hit" font-size="17" font-weight="680" text-anchor="end">+0.042</text>
+<text x="30" y="443" class="ink" font-size="17" font-weight="620" text-anchor="start">J1749+0924</text>
+<rect x="483.096" y="431" width="33.9039" height="14" rx="2" class="change"/>
+<text x="932" y="443" class="change" font-size="17" font-weight="680" text-anchor="end">−0.104</text>
+<text x="30" y="475" class="ink" font-size="17" font-weight="620" text-anchor="start">J2131+4654</text>
+<rect x="469.645" y="463" width="47.3553" height="14" rx="2" class="change"/>
+<text x="932" y="475" class="change" font-size="17" font-weight="680" text-anchor="end">−0.145</text>
+<text x="30" y="507" class="ink" font-size="17" font-weight="620" text-anchor="start">J1946+3203</text>
+<rect x="462.451" y="495" width="54.5494" height="14" rx="2" class="change"/>
+<text x="932" y="507" class="change" font-size="17" font-weight="680" text-anchor="end">−0.167</text>
+<text x="30" y="539" class="ink" font-size="17" font-weight="620" text-anchor="start">J1901+5309</text>
+<rect x="441.13" y="527" width="75.8696" height="14" rx="2" class="change"/>
+<text x="932" y="539" class="change" font-size="17" font-weight="680" text-anchor="end">−0.233</text>
+<line x1="30" x2="932" y1="563" y2="563" class="line"/>
+<text x="30" y="593" class="muted" font-size="17" font-weight="510" text-anchor="start">Each bar compares two fixed predictions on the same later measurements.</text>
+<text x="30" y="621" class="muted" font-size="17" font-weight="510" text-anchor="start">45,673 ZTF observations from 2020–25. Only the stars with a change are shown.</text>
+</svg>

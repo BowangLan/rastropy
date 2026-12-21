@@ -28,8 +28,9 @@ mean and median magnitude. The measured difference divided by the
 standard deviation was −0.0071. Applying both the initial screen and
 the post-search cuts leaves **four matches with either score**.
 These known binaries cannot tell us which score will find more
-new systems. The [later-date comparison](../score_forecast/METHOD.md)
-will test the fixed predictions on 45,673 further measurements.
+new systems. On [45,673 later measurements](../score_forecast/README.md),
+the SNR solution for this star selected 41 observations with a dimming
+contrast of +0.655. The rotation test could not pass on these dates.
 
 ## How fast is the same SNR search?
 
@@ -48,7 +49,8 @@ Linux x86-64 hosts. Times include reading the data and building the grids.
 We tested [this source revision](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
 against Astropy 7.2.4 and the [earlier Rust implementation](https://github.com/BowangLan/rastropy/tree/bbc9e4f602ef00c17d73f287f457ffd6c625b9e0).
 These timings apply to the SNR objective with unit weights. The
-previously published wheels predate this optimization. The
+[December 21 previews](../doctor_check/README.md) include the
+optimization. Earlier wheels predate it. The
 [likelihood measurements](../bls_screen/README.md) ran separately.
 Dividing times across the two studies would mix changes in processor,
 code and objective.

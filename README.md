@@ -204,6 +204,12 @@ The initial variability screen would have excluded the extra match.
 The SNR objective refits every phase and duration. Sorting a likelihood
 result by `depth_snr` can miss the best SNR window.
 
+On [45,673 later observations](docs/benchmarks/score_forecast/README.md),
+the SNR window selected fainter points more consistently for eight
+stars, less consistently for four and equally often for 21. For
+J1513+7037 the predicted dip stood out more clearly, but the observing
+dates made a pass on the separate phase test impossible.
+
 </details>
 
 [Try both scores and check the build](docs/benchmarks/bls_objective/README.md) ·
