@@ -348,8 +348,9 @@ Some paths also require particular CPU features.
 All [nine public downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
 passed installation and time-series checks. On Python 3.12 each
 platform also matched its installed Astropy on 6,535,967 periods
-for J1637+4917. The transit-time array differed between ARM64 and
-x86-64. Both selected the same 15 observations. The linked wheels
+for J1637+4917. Transit times differed by at most
+[1.2 picoseconds on this grid](docs/benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
+between ARM64 and x86-64. Both selected the same 15 observations. The linked wheels
 include the [ARM64 correction](docs/benchmarks/arm_timeseries/README.md).
 The timings above used Linux x86-64.
 

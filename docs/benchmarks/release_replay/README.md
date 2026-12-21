@@ -50,9 +50,59 @@ published period by the one-step rule. The other passed. See the
 The two ARM hosts agreed with each other. On x86-64 all recorded
 scientific fields agreed with the earlier comparison. **Only the
 `transit_time` array digest differed across architectures**, including
-in the unmodified Astropy results. This records a difference in the
-array. Digests alone cannot give its size or locate individual changed
-entries. These checks do not compare speed across hosts.
+in the unmodified Astropy results. These checks do not compare speed
+across hosts.
+
+### How big was the ARM difference?
+
+In the [reconstruction](rounding.json), **1,224,994 of 6,535,967**
+transit times differed. The largest absolute difference was
+2⁻⁵⁶ days, about **1.2 picoseconds**. Neither tied maximum changed.
+Applying the same Astropy window formula on Linux x86-64 to the two
+arrays changed **zero** of 1,025,319,978 membership decisions across
+all affected periods and all 837 measurements. This last calculation
+holds the mask arithmetic fixed. Only the winning masks were also
+compared directly across native hosts. The result does not bound how
+large differences can be on other inputs or near strict inequalities.
+
+1. [Regenerate the Linux arrays](clock_arrays.py) with the installed
+   CPython 3.12 preview and require the full result to match the
+   original x86-64 Astropy record.
+2. [Reconstruct each center](rounding.py) from the start bin `i`,
+   bin spacing `s`, duration `d` and period `p`. With a zero time
+   origin the center is `(i × s + d/2) mod p`. The allowed bins
+   satisfy `0 ≤ i ≤ ceil(p/s) + 10 − d/s` with the width in whole
+   bins. All centers before the remainder are less than `2p`.
+   Try both the reported time and that time plus the period.
+   Require a legal integer bin that reproduces the original time
+   byte for byte. Inferring wrap solely from `time < d/2` failed on
+   9,998 trials because the final padded window can start beyond
+   the nominal wrap point.
+3. Instead of rounding the product and then the sum, evaluate the
+   exact rational sum of products of the binary64 inputs and round
+   once before taking the remainder. The reconstructed SHA-256
+   equals **both** recorded ARM digests. A [second reconstruction](round_scalar.py)
+   using CPython 3.13 `math.fma` per trial gives the same result.
+   Thus this change in rounding suffices to account for these
+   observations. It does not prove which instructions ran.
+4. Recompute the [strict transit masks](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/core.py#L629-L630)
+   for each changed time. The [tests](../../../tests/test_transit_time_rounding.py)
+   include an example where shifting the center really does change a
+   membership decision and a wrapped time from this search.
+
+From the checkout, substitute the absolute paths to two environments
+installed with the [public requirements](../../wheels.md). Use an
+empty temporary directory. This creates about 150 MiB of arrays.
+
+```sh
+work=$(mktemp -d)
+export PYTHONPATH="$PWD"
+module=docs.benchmarks.release_replay
+"$PY312" -BPs -m "$module.clock_arrays" "$work/arrays"
+"$PY312" -BPs -m "$module.rounding" "$work/arrays" "$work/rounding.json"
+cmp "$work/rounding.json" docs/benchmarks/release_replay/rounding.json
+"$PY313" -BPs -m "$module.round_scalar" "$work/arrays"
+```
 
 ## Public install on each platform
 

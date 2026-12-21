@@ -12,9 +12,10 @@ All [nine public downloads](benchmarks/release_replay/README.md#results-from-the
 passed installation checks. On each system the Python 3.12 build
 also matched the installed Astropy on a 6,535,967-period ZTF search.
 Moving the calculation from x86-64 to ARM64 changed the transit-time
-array for **both** libraries. The power and winning mask agreed.
-For reproducibility, record your platform and CPU as well as the
-wheel and Python versions.
+array for **both** libraries. The [largest difference was about
+1.2 picoseconds](benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
+on this grid. The power and winning mask agreed. For reproducibility,
+record your platform and CPU as well as the wheel and Python versions.
 
 ## Try it once
 
