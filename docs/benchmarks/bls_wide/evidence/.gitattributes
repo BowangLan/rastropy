@@ -1,0 +1,3 @@
+# Preserve the hosted files byte for byte, including Cargo's final blank line.
+* -text
+host*/native.txt whitespace=-blank-at-eof

@@ -1,0 +1,44 @@
+[
+  {
+    "archive": "732cd92cae47b1c16ae947a6f9a844f0e4cc9c4db9b299a31af9ebc9e7c67641",
+    "artifact": 17440195563,
+    "files": {
+      "cases00.json.xz": "cecbd1572bdcaa89ffc278e695215a2662aa72cdbbaa8e2b95ec3ceb8a915528",
+      "hardware.json": "aa260d93691fea423c2c8db8523fb1ea41c8dd3ee51f98912f548f7cba6084c2",
+      "journal.jsonl": "20e9dadc9746cdca24739c5e4d36afe1db68680496a3e5a9186c0a59ca5e8a28",
+      "native.txt": "0489ca2e05e30891a5e8492943869843f879a884659d541bcad8cdfedcf547fe"
+    },
+    "job": 156764789376,
+    "name": "wide-0",
+    "revision": "41f473ae8e91ceed06f06e6c86aaf0e9ec6d117a",
+    "run": 50798040691
+  },
+  {
+    "archive": "5a9dd077fedd52d413b512fb84b96de41d8d89b1b039e9c996b9a11dfb7a347c",
+    "artifact": 17439040116,
+    "files": {
+      "cases00.json.xz": "cecbd1572bdcaa89ffc278e695215a2662aa72cdbbaa8e2b95ec3ceb8a915528",
+      "hardware.json": "2852169f059416bdcd27c820f2c61112f0ab407e9df8aad50e77481c33e4aee6",
+      "journal.jsonl": "54fd0a3eb3463c47a2929603812ce04771bf874920d6f3b554d951fc703c80a2",
+      "native.txt": "5976e561d80a8417bcaed63ff52754c0b52d54b0a65ba0df9625bf84958b7625"
+    },
+    "job": 156764788940,
+    "name": "wide-1",
+    "revision": "41f473ae8e91ceed06f06e6c86aaf0e9ec6d117a",
+    "run": 50798040691
+  },
+  {
+    "archive": "ebeabb0853560636c5cbf78a9e79e81f67f52806382699a01aa61f065a45e294",
+    "artifact": 17440125172,
+    "files": {
+      "cases00.json.xz": "cecbd1572bdcaa89ffc278e695215a2662aa72cdbbaa8e2b95ec3ceb8a915528",
+      "hardware.json": "2852169f059416bdcd27c820f2c61112f0ab407e9df8aad50e77481c33e4aee6",
+      "journal.jsonl": "3e270bae4a94b6f00a05cf19bab2d137566c7517390a511173dbae64f700b225",
+      "native.txt": "c2266a362ff25ee1ff828a8d1b3c282caabdef2760bdecea87595b928e4dd505"
+    },
+    "job": 156764789407,
+    "name": "wide-2",
+    "revision": "41f473ae8e91ceed06f06e6c86aaf0e9ec6d117a",
+    "run": 50798040691
+  }
+]

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wider eclipse searches · Rastropy</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #15344a;
+        --muted: #425f73;
+        --bg: #f4f7f8;
+        --card: #fff;
+        --line: #d5e0e8;
+        --old: #426a99;
+        --new: #b42d4e;
+        --green: #05675c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #edf7fc;
+          --muted: #aec6d5;
+          --bg: #0d1b29;
+          --card: #132637;
+          --line: #354c5d;
+          --old: #91c4ed;
+          --new: #ff92a7;
+          --green: #68d8b9;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        margin: auto;
+        max-width: 850px;
+        padding: 28px 22px;
+      }
+      p {
+        margin: 0.6em 0;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 6vw, 2.55rem);
+      }
+      h2 {
+        font-size: 1.16rem;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--green);
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0 16px;
+      }
+      label {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: block;
+        padding: 9px 12px;
+        max-width: 100%;
+        margin-top: 4px;
+      }
+      section {
+        margin: 14px auto;
+        padding: 20px 22px;
+        border-radius: 13px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      b {
+        color: var(--green);
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      .row {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 74px 1fr 83px;
+        column-gap: 12px;
+        margin: 5px 0;
+      }
+      i {
+        display: block;
+        height: 17px;
+        background: var(--old);
+        border-radius: 2px;
+      }
+      i.trial {
+        background: var(--new);
+      }
+      .num {
+        text-align: right;
+        font-weight: 650;
+      }
+      footer,
+      details {
+        font-size: 14px;
+        padding-top: 0.5em;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 0.6em 0;
+      }
+      th,
+      td {
+        text-align: right;
+        font-weight: 500;
+        padding: 4px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      thead th {
+        font-weight: 750;
+      }
+      @media (max-width: 500px) {
+        main {
+          padding: 16px 10px;
+        }
+        section {
+          padding: 13px 10px;
+        }
+        .row {
+          font-size: 14px;
+          grid-template-columns: 58px 1fr 60px;
+          gap: 5px;
+        }
+        details {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 5px 1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Rastropy · ZTF · 33 eclipsing binaries</p>
+      <h1>Can wider vectors save time?</h1>
+      <p>
+        Compare two Rust builds on the same periods. All three machines matched the eight
+        Astropy arrays, peak positions and eclipse masks.
+      </p>
+      <nav>
+        <label
+          >Weighting and score<select id="key">
+            %%KEYS%%
+          </select></label
+        >
+        <label
+          >Time<select id="clock">
+            <option value="cpu">CPU</option>
+            <option value="wall">Elapsed</option>
+          </select></label
+        >
+      </nav>
+      <p class="muted" id="hint"></p>
+      <div id="cards" aria-live="polite"></div>
+      <footer>
+        <p>
+          <strong>Read across each pair.</strong> Shorter bars mean less time. All bars
+          start at zero and share a scale. The comparison uses one CPU per process. A and B
+          are separate allocations of the same Intel model.
+        </p>
+        <p>
+          “Equal” gives each observation the same weight. “Errors” uses inverse variance.
+          The trial widens phase folding and the initial screening step. Each build still
+          scores possible winners in double precision.
+        </p>
+        <p>
+          Each time is the median over eight rounds. Each interval uses 10,000 resamples of
+          whole rounds. A faster label requires a median paired ratio above 1.05, a lower
+          bound above 1 and both repeat intervals inside 0.95–1.05. See each round for the
+          two independent repeats.
+        </p>
+        <p>
+          We sampled 8,192 periods per band. The complete grid and a comparison with stock
+          Astropy require separate measurements.
+        </p>
+      </footer>
+    </main>
+    <script type="application/json" id="records">
+      %%DATA%%
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        all = JSON.parse($("records").textContent);
+      function render() {
+        const key = $("key").value,
+          clock = $("clock").value;
+        const maxTime = Math.max(
+          ...all.flatMap((m) => ["avx2", "wide"].map((k) => m.stats[key][clock].median[k])),
+        );
+        $("hint").textContent =
+          (key === "all" ? "2,162,688" : "540,672") +
+          " trial periods per pass · median seconds";
+        $("cards").innerHTML = all
+          .map((m, i) => {
+            const q = m.stats[key][clock],
+              v = m.visits[key][clock];
+            const [m0, l, h] = q.ratio;
+            const label = q.decision === "Faster" ? m0.toFixed(3) + "× faster" : q.decision;
+            const outcome =
+              q.decision === "Withheld"
+                ? "Noisy repeats"
+                : "Paired ratio " +
+                  m0.toFixed(3) +
+                  "× · 95% interval " +
+                  l.toFixed(3) +
+                  "–" +
+                  h.toFixed(3) +
+                  "×";
+            const rows = ["avx2", "wide"]
+              .map(
+                (k, j) =>
+                  '<div class="row"><span>' +
+                  (j ? "AVX-512" : "AVX2") +
+                  '</span><div><i class="' +
+                  (j ? "trial" : "") +
+                  '" style="width:' +
+                  (q.median[k] / maxTime) * 100 +
+                  '%"></i></div><span class="num">' +
+                  q.median[k].toFixed(3) +
+                  " s</span></div>",
+              )
+              .join("");
+            const rounds = v.avx2
+              .map(
+                (_, j) =>
+                  '<tr><th scope="row">' +
+                  (j + 1) +
+                  "</th>" +
+                  ["avx2", "control", "wide", "repeat"]
+                    .map((k) => "<td>" + (v[k][j] / 1e9).toFixed(3) + "</td>")
+                    .join("") +
+                  "</tr>",
+              )
+              .join("");
+            return (
+              "<section><header><h2>" +
+              m.name +
+              '</h2><b class="' +
+              (q.decision === "Faster" ? "" : "muted") +
+              '">' +
+              label +
+              "</b></header>" +
+              rows +
+              "<p><small>" +
+              outcome +
+              "</small></p><details><summary>See all rounds in seconds</summary><table><thead><tr><th>Round</th><th>AVX2</th><th>Repeat</th><th>AVX-512</th><th>Repeat</th></tr></thead><tbody>" +
+              rounds +
+              "</tbody></table></details></section>"
+            );
+          })
+          .join("");
+      }
+      for (const key of ["clock", "key"]) $(key).addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>
