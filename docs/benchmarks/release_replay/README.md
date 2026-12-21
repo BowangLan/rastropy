@@ -25,6 +25,35 @@ equal peaks on its 6,535,967-period grid and their identical 15-epoch
 masks. That comparison uses the earlier Astropy fingerprints.
 The separate checks below also run Astropy on the installation host.
 
+## Results from the public downloads
+
+The [fresh install comparison](https://github.com/BowangLan/rastropy/actions/runs/50708239263)
+passed all nine combinations. We installed from the public URLs on
+each runner, checked the 175 files per wheel and verified all 3,346
+boundaries from 84 ZTF series. The two single-epoch series went back
+to Astropy as expected. Each platform then ran the entire first-year
+J1637+4917 grid twice on Python 3.12, first with Astropy alone and
+then with the scoped search.
+
+| Host and job | Python versions tested | All 6,535,967 trials vs. local Astropy | Record |
+|---|---|---|---|
+| [Linux x86-64](https://github.com/BowangLan/rastropy/actions/runs/50708239263/job/156472609030) | 3.11.18, 3.12.3, 3.13.18 | Match | [JSON](x86.json) |
+| [Linux ARM64](https://github.com/BowangLan/rastropy/actions/runs/50708239263/job/156472609246) | 3.11.18, 3.12.3, 3.13.18 | Match | [JSON](arm.json) |
+| [Apple Silicon](https://github.com/BowangLan/rastropy/actions/runs/50708239263/job/156472609268) | 3.11.9, 3.12.10, 3.13.17 | Match | [JSON](apple.json) |
+
+Every scoped search took the native route once on one CPU and
+restored the original bindings. Both equal maxima (indices 974,220 and
+974,221) selected the same 15 detections. The first peak missed the
+published period by the one-step rule. The other passed. See the
+[period offsets](../eclipse_grid/README.md).
+
+The two ARM hosts agreed with each other. On x86-64 all recorded
+scientific fields agreed with the earlier comparison. **Only the
+`transit_time` array digest differed across architectures**, including
+in the unmodified Astropy results. This records a difference in the
+array. Digests alone cannot give its size or locate individual changed
+entries. These checks do not compare speed across hosts.
+
 ## Public install on each platform
 
 The [workflow](../../../.github/workflows/public-wheels.yml) runs on

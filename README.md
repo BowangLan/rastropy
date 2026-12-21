@@ -345,11 +345,13 @@ The preview requirements and `timeseries` extra select **Astropy
 outside the current range. Use standard floating-point settings.
 Some paths also require particular CPU features.
 
-The [time-series checks](docs/benchmarks/arm_timeseries/README.md)
-cover Bayesian Blocks and box least squares on **Apple Silicon
-and Linux ARM64**. Earlier source builds on ARM64 could change fitted
-values. The linked wheels include the correction. The timings above
-used Linux x86-64.
+All [nine public downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
+passed installation and time-series checks. On Python 3.12 each
+platform also matched its installed Astropy on 6,535,967 periods
+for J1637+4917. The transit-time array differed between ARM64 and
+x86-64. Both selected the same 15 observations. The linked wheels
+include the [ARM64 correction](docs/benchmarks/arm_timeseries/README.md).
+The timings above used Linux x86-64.
 
 ## Common Astropy calls
 

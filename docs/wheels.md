@@ -8,6 +8,14 @@ pins the wheel URL and SHA-256, Astropy 7.2.4 and NumPy 2.4.6 on
 CPython 3.11 or 2.5.5 on CPython 3.12 and 3.13. Other dependencies
 can vary. Record a lockfile to reproduce a particular environment.
 
+All [nine public downloads](benchmarks/release_replay/README.md#results-from-the-public-downloads)
+passed installation checks. On each system the Python 3.12 build
+also matched the installed Astropy on a 6,535,967-period ZTF search.
+Moving the calculation from x86-64 to ARM64 changed the transit-time
+array for **both** libraries. The power and winning mask agreed.
+For reproducibility, record your platform and CPU as well as the
+wheel and Python versions.
+
 ## Try it once
 
 This uses uv in a temporary environment. Your current project is
