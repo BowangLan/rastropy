@@ -22,6 +22,39 @@ peak memory and scientific results.
 [All measurements](REPORT.md) · [Comparison plan](METHOD.md) ·
 [Algorithm and rounding assumptions](PROOF.md) · [Source light curves](../populations/METHOD.md)
 
+## Does the same solver work on one million observations?
+
+For this particular noisy time series, **all four returned boundaries
+matched**, including the exact binary64 edge times. We added a dip to
+180 observations. Both solvers excluded the first and last injected
+observations in the million-point case. Their agreement with each other
+is stronger than their agreement with the injected boundaries.
+
+| Simulated curve | Injected indices | Astropy and Rastropy | Dip samples retained |
+|---|---|---|---:|
+| [100,000 measurements](pilot.json) | [47000, 47180) | [47010, 47180) | 170 / 180 |
+| [1,000,000 measurements](million.json) | [470000, 470180) | [470001, 470179) | 178 / 180 |
+
+Indices start at zero and exclude the end of the interval. These are
+two separate draws. Each produced exactly three blocks. Neither curve
+estimates the population recovery rate. The [replay](challenge.py)
+compares input hashes, array shape, ownership, layout, exact edges
+and indices. It also reconstructs the cell boundaries independently.
+The public Linux x86-64 wheels used Rust and matched both CPython 3.12
+Astropy records on Python 3.11, 3.12 and 3.13.
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.gaussian_pruning.challenge
+```
+
+The [original stock script](million.py) ran without importing Rastropy.
+An interrupted attempt at one million exited with status 143 after
+about 37 minutes and produced no record. A fresh invocation of the
+same program completed in 18,253 elapsed seconds (17,662 CPU seconds)
+with a peak of 182 MiB on the development machine. The single completed
+stock run is a correctness check. The [separate timing plan](../long_curve/METHOD.md)
+uses new processes and a public wheel.
+
 ## What did we gain?
 
 In the [original experiment](../populations/README.md) pure noise was

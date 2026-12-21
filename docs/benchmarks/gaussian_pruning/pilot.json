@@ -1,0 +1,88 @@
+{
+  "astropy": "7.2.4",
+  "cpu_ns": 213242534290,
+  "cpus": [
+    1
+  ],
+  "files": {
+    "_multiarray_umath.cpython-312-x86_64-linux-gnu.so": "1650f5b6a42b0022f9821b475725469237dbc77595f1d5c7ae7bbc0288002095",
+    "bayesian_blocks.py": "9d922d69ab0836413480f421614d86750eb9bca2012c8542a03bf9df57b8b950"
+  },
+  "numpy": "2.5.5",
+  "peak_kib": 64688,
+  "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "python": "3.12.16",
+  "result": {
+    "boundaries": [
+      0,
+      47010,
+      47180,
+      100000
+    ],
+    "edges": {
+      "dtype": "<f8",
+      "flags": 1287,
+      "owns": true,
+      "sha256": "c0d287674b49a9ec0390ad532e98f381b90a1571aba33f613a3736654fe80235",
+      "shape": [
+        4
+      ],
+      "strides": [
+        8
+      ]
+    },
+    "injected": [
+      47000,
+      47180
+    ],
+    "inputs": [
+      {
+        "dtype": "<f8",
+        "flags": 1287,
+        "owns": true,
+        "sha256": "557c2ecdcc884a3823df97fd642a24c1d6cee2ed71af0ddb31717e34dd8ded2b",
+        "shape": [
+          100000
+        ],
+        "strides": [
+          8
+        ]
+      },
+      {
+        "dtype": "<f8",
+        "flags": 1287,
+        "owns": true,
+        "sha256": "c69a22a1c5fab1ba6511e0d617f92f57f679c28ee02a07b87ec53689c313c24c",
+        "shape": [
+          100000
+        ],
+        "strides": [
+          8
+        ]
+      },
+      {
+        "dtype": "<f8",
+        "flags": 1287,
+        "owns": true,
+        "sha256": "e8e56a4d05eea4b3f5d9f831fa2e6a6e270568e7122e471c7c1c4585fef67b00",
+        "shape": [
+          100000
+        ],
+        "strides": [
+          8
+        ]
+      }
+    ],
+    "observations": 100000,
+    "p0": 0.05,
+    "seed": 3862026,
+    "values": [
+      0.0006944444444444445,
+      36.24270833333333,
+      36.37291666666667,
+      77.13819444444445
+    ]
+  },
+  "source_sha256": "bd06b4ff614fe637cdd56018ea737926dc89dfc75a47d6e4b01ddbdfe2c7fd48",
+  "wall_ns": 226086278206
+}
