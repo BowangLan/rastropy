@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 406" width="974" height="406" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Searching 33 ZTF binaries</title>
+<desc id="summary">Reported errors  ·  Depth SNR. Total CPU minutes. Astropy 376.50, Earlier Rust 39.74, Rastropy 23.20.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="406" rx="15" class="bg"/>
+<text x="30" y="44" class="ink" font-size="29" font-weight="730" text-anchor="start">Searching 33 ZTF binaries</text>
+<text x="30" y="75" class="muted" font-size="18" font-weight="490" text-anchor="start">Reported errors  ·  Depth SNR</text>
+<text x="944" y="43" class="muted" font-size="18" font-weight="660" text-anchor="end">428,950,215 trial periods</text>
+<line x1="30" x2="944" y1="97" y2="97" class="line"/>
+<text x="30" y="143" class="stock" font-size="19" font-weight="680" text-anchor="start">Astropy</text>
+<text x="944" y="143" class="ink" font-size="19" font-weight="700" text-anchor="end">376.50 min</text>
+<rect x="210" y="124" width="561" height="21" rx="4" class="track"/>
+<rect x="210" y="124" width="561" height="21" rx="4" class="stock"/>
+<text x="30" y="198" class="fill" font-size="19" font-weight="680" text-anchor="start">Earlier Rust</text>
+<text x="944" y="198" class="ink" font-size="19" font-weight="700" text-anchor="end">39.74 min</text>
+<rect x="210" y="179" width="561" height="21" rx="4" class="track"/>
+<rect x="210" y="179" width="59.2077" height="21" rx="4" class="fill"/>
+<text x="30" y="253" class="rust" font-size="19" font-weight="680" text-anchor="start">Rastropy</text>
+<text x="944" y="253" class="ink" font-size="19" font-weight="700" text-anchor="end">23.20 min</text>
+<rect x="210" y="234" width="561" height="21" rx="4" class="track"/>
+<rect x="210" y="234" width="34.5725" height="21" rx="4" class="rust"/>
+<line x1="30" x2="944" y1="287" y2="287" class="line"/>
+<text x="30" y="327" class="ink" font-size="17" font-weight="560" text-anchor="start">Rastropy vs. Astropy</text>
+<text x="462" y="327" class="rust" font-size="19" font-weight="710" text-anchor="end">16.23× faster</text>
+<text x="495" y="327" class="ink" font-size="17" font-weight="560" text-anchor="start">Rastropy vs. earlier Rust</text>
+<text x="927" y="327" class="rust" font-size="19" font-weight="710" text-anchor="end">1.71× faster</text>
+<text x="30" y="376" class="muted" font-size="17" font-weight="490" text-anchor="start">Total CPU minutes for both bands, including reading the data and preparing the grids.</text>
+</svg>

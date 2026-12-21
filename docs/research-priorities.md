@@ -79,6 +79,15 @@ both scores kept four matches. Changing the implementation alone
 preserved every SNR answer and reduced the 33-star search from
 355.55 to 19.04 CPU minutes.
 
+Using [each measurement's quoted error](benchmarks/weighted_bls/README.md)
+reduced first-peak matches from five to one with likelihood and six
+to three with depth SNR. All four settings agreed across libraries.
+For four of the five affected stars, the winning box exceeded half a
+cycle for at least one score. Measure whether enforcing the existing
+duration limit during the search can recover shorter eclipses. Count
+the extra candidates on the same shuffled controls and keep the
+original rejection rule as the baseline.
+
 In 62 of 64 unmodified Gaia light curves the highest likelihood
 favored a box longer than half a cycle. Compare SNR on those same
 observations and count recovered injections alongside the extra

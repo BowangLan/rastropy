@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 974 829" width="974" height="829" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which periods still match?</title>
+<desc id="summary">First-peak matches among 15 known binaries. Likelihood falls from 5 to 1 with reported errors. Depth SNR falls from 6 to 3. Later ties do not count.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="974" height="829" rx="15" class="bg"/>
+<text x="30" y="46" class="ink" font-size="29" font-weight="730" text-anchor="start">Which periods still match?</text>
+<text x="30" y="77" class="muted" font-size="18" font-weight="460" text-anchor="start">First maximum within one frequency step of the published value, before any cuts</text>
+<text x="390" y="120" class="ink" font-size="20" font-weight="690" text-anchor="middle">Likelihood</text>
+<line x1="222" x2="558" y1="130" y2="130" class="line"/>
+<text x="777" y="120" class="ink" font-size="20" font-weight="690" text-anchor="middle">Depth SNR</text>
+<line x1="609" x2="945" y1="130" y2="130" class="line"/>
+<text x="30" y="160" class="muted" font-size="17" font-weight="600" text-anchor="start">Binary</text>
+<text x="303" y="160" class="muted" font-size="17" font-weight="570" text-anchor="middle">Equal weights</text>
+<text x="477" y="160" class="muted" font-size="17" font-weight="570" text-anchor="middle">Reported errors</text>
+<text x="690" y="160" class="muted" font-size="17" font-weight="570" text-anchor="middle">Equal weights</text>
+<text x="864" y="160" class="muted" font-size="17" font-weight="570" text-anchor="middle">Reported errors</text>
+<line x1="30" x2="944" y1="172" y2="172" class="line"/>
+<text x="30" y="199" class="ink" font-size="17" font-weight="570" text-anchor="start">J1637+4917</text>
+<rect x="222" y="179" width="162" height="29" rx="5" class="hit"/>
+<text x="303" y="199" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="477" y="199" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="179" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="199" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="864" y="199" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="233" class="ink" font-size="17" font-weight="570" text-anchor="start">J0219+4623</text>
+<rect x="222" y="213" width="162" height="29" rx="5" class="change"/>
+<text x="303" y="233" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="477" y="233" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="213" width="162" height="29" rx="5" class="change"/>
+<text x="690" y="233" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="783" y="213" width="162" height="29" rx="5" class="change"/>
+<text x="864" y="233" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="30" y="267" class="ink" font-size="17" font-weight="570" text-anchor="start">J2212+5347</text>
+<text x="303" y="267" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="267" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="690" y="267" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="864" y="267" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="301" class="ink" font-size="17" font-weight="570" text-anchor="start">J1356+5705</text>
+<text x="303" y="301" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="301" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="690" y="301" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="864" y="301" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="335" class="ink" font-size="17" font-weight="570" text-anchor="start">J1747+5529</text>
+<rect x="222" y="315" width="162" height="29" rx="5" class="hit"/>
+<text x="303" y="335" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="477" y="335" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="315" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="335" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="864" y="335" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="369" class="ink" font-size="17" font-weight="570" text-anchor="start">J2048+1930</text>
+<text x="303" y="369" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="369" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="690" y="369" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="864" y="369" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="403" class="ink" font-size="17" font-weight="570" text-anchor="start">J1758+7642</text>
+<rect x="222" y="383" width="162" height="29" rx="5" class="hit"/>
+<text x="303" y="403" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<rect x="396" y="383" width="162" height="29" rx="5" class="hit"/>
+<text x="477" y="403" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<rect x="609" y="383" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="403" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<rect x="783" y="383" width="162" height="29" rx="5" class="hit"/>
+<text x="864" y="403" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="30" y="437" class="ink" font-size="17" font-weight="570" text-anchor="start">J0609+3652</text>
+<rect x="222" y="417" width="162" height="29" rx="5" class="change"/>
+<text x="303" y="437" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="477" y="437" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="417" width="162" height="29" rx="5" class="change"/>
+<text x="690" y="437" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="864" y="437" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="471" class="ink" font-size="17" font-weight="570" text-anchor="start">J1100+5210</text>
+<rect x="222" y="451" width="162" height="29" rx="5" class="change"/>
+<text x="303" y="471" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="396" y="451" width="162" height="29" rx="5" class="change"/>
+<text x="477" y="471" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="609" y="451" width="162" height="29" rx="5" class="change"/>
+<text x="690" y="471" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="783" y="451" width="162" height="29" rx="5" class="change"/>
+<text x="864" y="471" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="30" y="505" class="ink" font-size="17" font-weight="570" text-anchor="start">J1513+7037</text>
+<text x="303" y="505" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="505" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="485" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="505" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="864" y="505" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="539" class="ink" font-size="17" font-weight="570" text-anchor="start">J1844+4857</text>
+<text x="303" y="539" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="539" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="690" y="539" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="864" y="539" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="573" class="ink" font-size="17" font-weight="570" text-anchor="start">J1644+2434</text>
+<rect x="222" y="553" width="162" height="29" rx="5" class="change"/>
+<text x="303" y="573" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="396" y="553" width="162" height="29" rx="5" class="change"/>
+<text x="477" y="573" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="609" y="553" width="162" height="29" rx="5" class="change"/>
+<text x="690" y="573" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<rect x="783" y="553" width="162" height="29" rx="5" class="change"/>
+<text x="864" y="573" class="light" font-size="16" font-weight="650" text-anchor="middle">Tie</text>
+<text x="30" y="607" class="ink" font-size="17" font-weight="570" text-anchor="start">J2036+5506</text>
+<text x="303" y="607" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="477" y="607" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="690" y="607" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="864" y="607" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<text x="30" y="641" class="ink" font-size="17" font-weight="570" text-anchor="start">J2219+5628</text>
+<rect x="222" y="621" width="162" height="29" rx="5" class="hit"/>
+<text x="303" y="641" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="477" y="641" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="621" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="641" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<rect x="783" y="621" width="162" height="29" rx="5" class="hit"/>
+<text x="864" y="641" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="30" y="675" class="ink" font-size="17" font-weight="570" text-anchor="start">J1724+6044</text>
+<rect x="222" y="655" width="162" height="29" rx="5" class="hit"/>
+<text x="303" y="675" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<text x="477" y="675" class="muted" font-size="16" font-weight="460" text-anchor="middle">Miss</text>
+<rect x="609" y="655" width="162" height="29" rx="5" class="hit"/>
+<text x="690" y="675" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<rect x="783" y="655" width="162" height="29" rx="5" class="hit"/>
+<text x="864" y="675" class="light" font-size="16" font-weight="650" text-anchor="middle">Match</text>
+<line x1="30" x2="944" y1="695" y2="695" class="line"/>
+<text x="30" y="719" class="ink" font-size="19" font-weight="690" text-anchor="start">Matches</text>
+<text x="303" y="719" class="hit" font-size="19" font-weight="730" text-anchor="middle">5/15</text>
+<text x="477" y="719" class="hit" font-size="19" font-weight="730" text-anchor="middle">1/15</text>
+<text x="690" y="719" class="hit" font-size="19" font-weight="730" text-anchor="middle">6/15</text>
+<text x="864" y="719" class="hit" font-size="19" font-weight="730" text-anchor="middle">3/15</text>
+<text x="30" y="770" class="muted" font-size="17" font-weight="500" text-anchor="start">Reported errors give more weight to measurements with smaller quoted uncertainties.</text>
+<text x="30" y="800" class="muted" font-size="17" font-weight="500" text-anchor="start">Tie means a later peak with the same power matched. Only the first maximum counts.</text>
+</svg>

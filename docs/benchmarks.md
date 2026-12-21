@@ -2,6 +2,9 @@
 
 Start with [time saved in four Kepler and ZTF jobs](science/README.md)
 and the [million-period eclipse test](benchmarks/keller-bls/README.md).
+See [Astropy and Rastropy side by side](benchmarks/method_overview/README.md)
+or [compare weighted eclipse searches](benchmarks/weighted_bls/README.md)
+across 33 ZTF binaries.
 Compare [ten astronomy projects](workflow-timings.md) or jump to
 [Astropy methods and Rastropy scopes](#astropy-methods-and-rastropy-scopes).
 

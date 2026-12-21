@@ -226,6 +226,11 @@ with accelerate_transit_search(workers=1):
 
 Astropy computes `1 / dy**2`. Changing `dy` can change which eclipse
 wins. To compare speeds, keep the uncertainties and objective fixed.
+On [33 ZTF binaries with reported errors](benchmarks/weighted_bls/README.md),
+the same weighted likelihood calculation took 210.71 CPU minutes with
+Astropy and 23.40 with Rastropy. The weighted SNR comparison took
+376.50 and 23.20 CPU minutes. Both libraries selected the same periods.
+
 The current source build can screen dense windows with nonuniform
 weights on Linux x86-64 with AVX2 and FMA, and on supported ARM64
 builds with NEON. The filter requires at least four durations, at

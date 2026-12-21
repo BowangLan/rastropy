@@ -837,6 +837,39 @@ dates made a pass on the separate phase test impossible.
 [Try both scores and check the build](docs/benchmarks/bls_objective/README.md) ·
 [Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
 
+### What if each measurement has an error bar?
+
+Pass `dy=error` to Astropy's `BoxLeastSquares` and keep the same
+`power` call. On 33 ZTF binaries, the two implementations agreed
+on every periodogram, tie and mask. Each row sums CPU time for
+428,950,215 trial periods, including reading and preparation.
+
+| Same weighted calculation | Astropy | Rastropy | Speedup vs. Astropy |
+|---|---:|---:|---:|
+| [Likelihood](docs/benchmarks/weighted_bls/LIKELIHOOD.md) | 210.71 min | 23.40 min | **9.00×** |
+| [Depth SNR](docs/benchmarks/weighted_bls/SNR.md) | 376.50 min | 23.20 min | **16.23×** |
+
+Giving more weight to precise measurements changed which periods
+won. Among 15 known systems in range, likelihood matches fell from
+**five to one** and depth SNR matches from **six to three**.
+
+<details>
+<summary>See which published periods still matched</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/weighted_bls/recovery-mobile.svg">
+  <img src="docs/benchmarks/weighted_bls/recovery.svg" alt="Only J1758+7642 matches under all four settings. The chart separates a match on the first maximum from a match at a later equal peak.">
+</picture>
+
+For J1637+4917 the winning peak moved four frequency steps. For four
+other systems, at least one score switched to a box longer than 70%
+of the orbit. These results describe selected binaries.
+
+</details>
+
+[Compare the times, code and refits](docs/benchmarks/weighted_bls/README.md) ·
+[Explore both weights on your computer](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/weighted_bls/compare.html)
+
 ### What would searching more stars buy you?
 
 In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
