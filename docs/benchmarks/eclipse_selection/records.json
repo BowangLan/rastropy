@@ -2,6 +2,10 @@
   "revision": "057cbbbfa929a635291c3f5e36ee74b3af823906",
   "run": 50666811563,
   "cohorts": {
+    "10": {
+      "job": 156341694552,
+      "sha": "4b0196cb9138f9ed463ba8e8685a71a865eb5c7340931d86b0d2eb29228ba0a7"
+    },
     "00": {
       "job": 156341694652,
       "sha": "86c749127a32df08f19be0743167ba8a4ae5f4ce963ca8b2987b74d7d4cacf36"
@@ -22,9 +26,21 @@
       "job": 156341694663,
       "sha": "b4fb461bf9b7fafcb58b40d10ffac65ebd49a6a738daf115196c8c4a60862e94"
     },
+    "06": {
+      "job": 156341694633,
+      "sha": "a04b9eec0ee6d76e8fd83ea66d1864b2196d38c1343a0540aad43b2f279fd80a"
+    },
     "07": {
       "job": 156341694497,
       "sha": "9fa0ea8b33b60c74a66fa72e10322600dce95a78730362837740b239207271a5"
+    },
+    "08": {
+      "job": 156341694539,
+      "sha": "f1202f60f00f37af9e7c919038cd35f1e80b2b5d76260841d79d5ccb99a3e909"
+    },
+    "09": {
+      "job": 156341694602,
+      "sha": "66786ab95c0966de950f36d247d3a72e7f4b214de94a5f046fcdfcbc2a00708d"
     }
   },
   "supplement": {

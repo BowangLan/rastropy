@@ -44,6 +44,13 @@ uv run --locked --no-sync python -m examples.ztf_eclipses "$input" "$out/rust.cs
 cmp "$out/original.csv" "$out/rust.csv"
 ```
 
+For this example both implementations wrote the same bytes on the
+tested Linux system. The strongest period was 0.0100401593 days and
+144 of 168 exposures fell in the fitted window. Both rejected it.
+The fitted duration of 0.0079 days exceeds half the period. This
+illustrates why matching Astropy and finding a plausible eclipse
+are separate checks.
+
 ## Use another light curve
 
 Provide CSV or XZ-compressed CSV with these fields. Apply your own

@@ -14,7 +14,7 @@ from docs.benchmarks.period_checks import check_window
 from docs.benchmarks.record_checks import git_sources
 
 RUN = 50666811563
-REGISTER = "2f420d67d9c384de2c2cf4530c6bd7a0c7f55bc49b04ff97ac1133198549bd1b"
+REGISTER = "f842683b589cac04464314649a8dd3a003334f9ee230f5b5f90072403d5a6fff"
 INTERRUPTED = "8feee95f9c462c5a3b6aa4aed54ce2bce09528a4ad87ca6c082ece33600e59be"
 ABORTED = "9e0455fd431d9a61c18b3a7ce7b4a31cc705178b829fc5ffac2d878ff04af123"
 STACK = "0a3facdb48fd488e5f7eb3a666278ec3438d7774c2915e86e760ed52cf83dbcd"

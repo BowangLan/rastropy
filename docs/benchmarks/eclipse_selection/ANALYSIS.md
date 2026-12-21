@@ -10,9 +10,9 @@ failure separately.
 
 ## Interim record audit
 
-The [job index](records.json) currently includes six completed groups,
+The [job index](records.json) currently includes ten completed groups,
 18 preserved pairs from [group 4](completion/cohort04.jsonl) and the
-[six missing pairs for source 19](finish19.json). These are 168 of
+[six missing pairs for source 19](finish19.json). These are 264 of
 384 comparisons. The [original run](https://github.com/BowangLan/rastropy/actions/runs/50666811563)
 is still in progress. The summary code rejects incomplete panels.
 
@@ -42,7 +42,7 @@ reconstructing complete grids.
 
 ```sh
 uv run --locked --no-sync python -m docs.benchmarks.eclipse_selection.verify --partial --git --grids --refit
-uv run --locked --no-sync pytest -q tests/test_eclipse_outcomes.py
+uv run --locked --no-sync pytest -q tests/test_eclipse_outcomes.py tests/test_eclipse_folds.py
 ```
 
 ## Which searches pay off?
@@ -91,6 +91,18 @@ percentage-point increment from the count of extra hits divided by
 No interval for a stable speedup is supported by these single visits.
 
 ## Reading the checks
+
+The [plot data](folds.py) are for display. Phase uses signed units
+of 1/65,534 of a cycle and relative magnitude uses millimagnitudes.
+Each seven-byte point contains three little-endian signed 16-bit
+integers for phase at the fitted peak, phase at the injected period
+(zero on controls) and magnitude relative to the window median.
+The last byte stores the filter in bits 0–1 (g, r, i as 0, 1, 2),
+fitted membership in bit 2, injected mid-exposure membership in
+bit 3, any and partial overlap in bits 4 and 5, and the presence
+of quality flags in bit 6. The flag tests and phase statistics use
+the unrounded measurements. A point drawn just on a window edge
+can still be inside it.
 
 The original measurement required native execution in both bands.
 The [supplementary comparisons](completion/README.md) are separate
