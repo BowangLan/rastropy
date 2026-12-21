@@ -16,7 +16,7 @@ import numpy as np
 import rastropy
 
 from .__main__ import _calls, _enter_scopes, _script, _script_path, _validate_script
-from ._timeseries_checks import runtime_issue
+from ._timeseries_checks import ARM64, arm_bls_issue, blocks_fp_issue, runtime_issue
 
 # (relative Python source, qualified code name). Never infer a route from an
 # import, a script filename, a method name alone, or a string in user input.
@@ -81,6 +81,10 @@ def _environment():
         if not common:
             if not hasattr(_native, "bls_likelihood"):
                 bls = "BLS kernel unavailable"
+            elif ARM64:
+                from astropy.timeseries.periodograms.bls import _impl
+
+                bls = arm_bls_issue(_native, _impl)
             if not all(
                 hasattr(_native, name)
                 for name in (
@@ -91,8 +95,8 @@ def _environment():
                 )
             ):
                 blocks = "Bayesian Blocks kernel unavailable"
-            elif not _native.short_stack_fp_supported():
-                blocks = "requires a compatible Linux x86-64 floating-point environment"
+            elif (reason := blocks_fp_issue(_native)) is not None:
+                blocks = reason
                 if sys.platform == "linux" and platform.machine() == "x86_64":
                     bls = blocks
             elif np.geterr() != {

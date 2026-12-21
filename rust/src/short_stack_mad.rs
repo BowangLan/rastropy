@@ -37,6 +37,7 @@ pub fn short_stack_fp_supported() -> bool {
     }
 }
 
+#[cfg(any(test, all(target_os = "linux", target_arch = "x86_64")))]
 fn fp_controls_supported(rounding: i32, mxcsr: u32, control: u16) -> bool {
     rounding == 0 && mxcsr & 0xe040 == 0 && mxcsr & 0x1f80 == 0x1f80 && control & 0x003f == 0x003f
 }

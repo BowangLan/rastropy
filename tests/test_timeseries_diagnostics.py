@@ -13,7 +13,7 @@ from astropy.timeseries import BoxLeastSquares
 from astropy.timeseries.periodograms.bls import methods
 
 import rastropy as r
-from rastropy import _bls_scope, _native
+from rastropy import _bls_scope, _native, _timeseries_checks
 from rastropy.stats import bayesian_blocks as fast
 
 OP = "stats.bayesian_blocks"
@@ -169,8 +169,12 @@ def test_inactive_reports_a_scope_not_an_untouched_astropy_call(what, monkeypatc
         monkeypatch.setattr(np, "__version__", "0.0")
         reason = "requires NumPy"
     elif what == "fp":
-        monkeypatch.setattr(_native, "short_stack_fp_supported", lambda: False)
-        reason = "requires a compatible Linux"
+        if _timeseries_checks.ARM64:
+            monkeypatch.setattr(_native, "arm_timeseries_fp_supported", lambda: False)
+            reason = "requires default ARM64"
+        else:
+            monkeypatch.setattr(_native, "short_stack_fp_supported", lambda: False)
+            reason = "requires a compatible Linux"
     elif what == "bounds":
         # Use a forwarding replacement so the reference implementation still runs.
         original = np.argmax

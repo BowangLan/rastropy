@@ -295,7 +295,7 @@ mod tests {
             total_weight: points.iter().map(|p| p.weight).sum(),
         };
         let mut sparse = Sparse::new(n, pad, 0);
-        sparse.build(&ids, &points, wrap, pad).unwrap();
+        sparse.build::<false>(&ids, &points, wrap, pad).unwrap();
         let widths = [1, 1, 2, 4, 16, 32, 64, 80];
         let mut expected = Peak::default();
         for width in widths {

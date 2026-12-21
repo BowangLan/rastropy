@@ -87,7 +87,7 @@ pub fn bayesian_visits<'py>(
     let n = times.len();
     if !(2..=256).contains(&n)
         || !(0.0..=1000.0).contains(&prior)
-        || !crate::short_stack_mad::short_stack_fp_supported()
+        || !crate::timeseries_fp::supported()
     {
         return Ok(None);
     }
@@ -163,7 +163,7 @@ pub fn bayesian_measures<'py>(
         || a.len() > MAX
         || a.len() != b.len()
         || !(0.0..=1000.0).contains(&prior)
-        || !crate::short_stack_mad::short_stack_fp_supported()
+        || !crate::timeseries_fp::supported()
         || a.iter().any(|v| !(1e-30..=1e30).contains(v))
         || b.iter().any(|v| !(0.0..=1e40).contains(&v.abs()))
     {

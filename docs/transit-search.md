@@ -29,6 +29,14 @@ the binding on normal return or exceptions and refuses to overwrite a foreign
 replacement. Reflection can observe the temporary wrapper. Use
 `rastropy.use_backend("astropy")` to select the original implementation.
 
+**ARM64 users** should check the [same-host comparisons](benchmarks/arm_timeseries/README.md)
+before running a survey. The original implementation could return
+different results from Astropy on Linux and macOS ARM64. The new
+scalar path matches the four fused arithmetic operations in the
+identified Astropy wheels. Unknown ARM64 binaries and unsupported
+floating-point settings delegate. The published one-CPU timings
+come from Linux x86-64.
+
 ## Workers and state
 
 Omit `objective` for Astropy's likelihood default, or select `"likelihood"`

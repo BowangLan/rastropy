@@ -706,6 +706,7 @@ def test_native_buffer_inventory_covers_all_exported_array_bindings():
         "region_copy",  # Python graph and a tuple of types. Only NumPy copies array data.
         "metadata_copy",  # Two dictionaries and the copy module.
         "short_stack_fp_supported",
+        "arm_timeseries_fp_supported",  # Reads FPCR without accepting any input.
         "ephemeris_rounding_nearest",
         "ephemeris_cache_info",
         "EphemerisCache",

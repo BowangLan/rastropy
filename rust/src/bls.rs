@@ -28,6 +28,27 @@ struct Bin {
 }
 
 impl Bin {
+    // x86-64 uses a rounded product. The supported ARM64 bls.c wheels
+    // contract the product with each addition, so keep the original flux
+    // until it meets its accumulator. Prefixes always use ordinary add.
+    #[inline]
+    fn sample<const FUSED: bool>(flux: f64, weight: f64) -> Self {
+        Self {
+            flux: if FUSED { flux } else { flux * weight },
+            weight,
+        }
+    }
+
+    #[inline]
+    fn add_sample<const FUSED: bool>(&mut self, sample: &Bin) {
+        if FUSED {
+            self.flux = sample.flux.mul_add(sample.weight, self.flux);
+            self.weight += sample.weight;
+        } else {
+            self.add(sample);
+        }
+    }
+
     #[inline]
     fn add(&mut self, point: &Bin) {
         #[cfg(target_arch = "x86_64")]
@@ -84,7 +105,7 @@ impl Occupied {
         }
     }
 
-    fn collect(
+    fn collect<const FUSED: bool>(
         &mut self,
         ids: &[i32],
         weighted: &[Bin],
@@ -101,7 +122,7 @@ impl Occupied {
                 break;
             };
             if pos < wrap || pos == last {
-                self.bins[pos].add(point);
+                self.bins[pos].add_sample::<FUSED>(point);
                 self.words[pos >> 6] |= 1u64 << (pos & 63);
                 self.pages[pos >> 12] |= 1u64 << ((pos >> 6) & 63);
             }
@@ -144,7 +165,13 @@ impl Sparse {
         }
     }
 
-    fn sort(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, last: usize) -> Option<()> {
+    fn sort<const FUSED: bool>(
+        &mut self,
+        ids: &[i32],
+        weighted: &[Bin],
+        wrap: usize,
+        last: usize,
+    ) -> Option<()> {
         self.keys.clear();
         for (row, &id) in ids.iter().enumerate() {
             let position = (id as u32 as usize).checked_add(1)?;
@@ -168,12 +195,21 @@ impl Sparse {
                     bin: Bin::default(),
                 });
             }
-            changes.last_mut()?.bin.add(&weighted[key as u32 as usize]);
+            changes
+                .last_mut()?
+                .bin
+                .add_sample::<FUSED>(&weighted[key as u32 as usize]);
         }
         Some(())
     }
 
-    fn build(&mut self, ids: &[i32], weighted: &[Bin], wrap: usize, pad: usize) -> Option<()> {
+    fn build<const FUSED: bool>(
+        &mut self,
+        ids: &[i32],
+        weighted: &[Bin],
+        wrap: usize,
+        pad: usize,
+    ) -> Option<()> {
         debug_assert!(wrap > pad);
         let last = wrap + pad;
         self.changes.clear();
@@ -183,9 +219,9 @@ impl Sparse {
         });
         if last < self.occupied.bins.len() {
             self.occupied
-                .collect(ids, weighted, wrap, last, &mut self.changes)?;
+                .collect::<FUSED>(ids, weighted, wrap, last, &mut self.changes)?;
         } else {
-            self.sort(ids, weighted, wrap, last)?;
+            self.sort::<FUSED>(ids, weighted, wrap, last)?;
         }
         let changes = &mut self.changes;
         let tail = if changes.last()?.position == last {
@@ -507,7 +543,7 @@ unsafe fn fold(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
         _mm_storeu_si128(ids.as_mut_ptr().cast(), bin);
     }
     let end = t.len() / 4 * 4;
-    fold_scalar(&t[end..], period, step, &mut indices[end..]);
+    fold_scalar::<false>(&t[end..], period, step, &mut indices[end..]);
 }
 
 // Dense grids consume indices once. Fold two groups of four and
@@ -531,17 +567,33 @@ unsafe fn accumulate(
         }
     }
     let tail = t.len() / LANES * LANES;
-    fold_scalar(&t[tail..], period, step, &mut indices);
+    fold_scalar::<false>(&t[tail..], period, step, &mut indices);
     for (id, v) in indices.into_iter().zip(&weighted[tail..]) {
         bins.get_mut(id as u32 as usize + 1)?.add(v);
     }
     Some(())
 }
 
-fn fold_scalar(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
+fn fold_scalar<const FUSED: bool>(t: &[f64], period: f64, step: f64, indices: &mut [i32]) {
     for (id, &x) in indices.iter_mut().zip(t) {
-        *id = ((x - period * (x / period).floor()) / step) as i32;
+        let cycles = (x / period).floor();
+        let offset = if FUSED {
+            (-period).mul_add(cycles, x)
+        } else {
+            x - period * cycles
+        };
+        *id = (offset / step) as i32;
     }
+}
+
+#[inline]
+fn phase<const FUSED: bool>(start: usize, step: f64, duration: f64, period: f64) -> f64 {
+    let center = if FUSED {
+        (start as f64).mul_add(step, 0.5 * duration)
+    } else {
+        start as f64 * step + 0.5 * duration
+    };
+    center % period
 }
 
 // No parallel reduction. Each worker gets an interleaved set of complete
@@ -556,7 +608,7 @@ fn worker_count(requested: usize, samples: usize, trials: usize, scratch: usize)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn search<const LIKELIHOOD: bool>(
+fn search<const LIKELIHOOD: bool, const FUSED: bool>(
     t: &[f64],
     y: &[f64],
     ivar: &[f64],
@@ -566,6 +618,12 @@ fn search<const LIKELIHOOD: bool>(
     simd: bool,
     workers: usize,
 ) -> Option<([Vec<f64>; 7], usize)> {
+    // The SIMD paths implement the non-contracting reference only.
+    let simd = simd && !FUSED;
+    #[cfg(target_arch = "aarch64")]
+    if !crate::timeseries_fp::supported() {
+        return None;
+    }
     if t.len() != y.len()
         || t.len() != ivar.len()
         || !(2..=2_000_000).contains(&t.len())
@@ -628,12 +686,15 @@ fn search<const LIKELIHOOD: bool>(
     let weighted: Vec<_> = y
         .iter()
         .zip(ivar)
-        .map(|(&y, &w)| Bin {
-            flux: y * w,
-            weight: w,
-        })
+        .map(|(&y, &w)| Bin::sample::<FUSED>(y, w))
         .collect();
-    let total_flux = weighted.iter().fold(0., |a, v| a + v.flux);
+    let total_flux = weighted.iter().fold(0., |a, v| {
+        if FUSED {
+            v.flux.mul_add(v.weight, a)
+        } else {
+            a + v.flux
+        }
+    });
     let total_weight = ivar.iter().fold(0., |a, v| a + v);
     let zero_flux = weighted.iter().all(|x| x.flux == 0.0);
     let workers = worker_count(workers, t.len(), periods.len(), scratch);
@@ -643,8 +704,11 @@ fn search<const LIKELIHOOD: bool>(
         .collect();
     let ordered = widths.len() > 1 && widths.windows(2).all(|w| w[0] <= w[1]);
     let run = |start: usize| -> Option<Vec<[f64; 7]>> {
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        if !crate::short_stack_mad::short_stack_fp_supported() {
+        #[cfg(any(
+            all(target_os = "linux", target_arch = "x86_64"),
+            target_arch = "aarch64"
+        ))]
+        if !crate::timeseries_fp::supported() {
             return None;
         }
         #[cfg(target_arch = "x86_64")]
@@ -674,7 +738,7 @@ fn search<const LIKELIHOOD: bool>(
             let count = wrap + oversample + 1;
             let mut peak = Peak::default();
             if !vector {
-                fold_scalar(t, p, step, &mut ids);
+                fold_scalar::<FUSED>(t, p, step, &mut ids);
             }
             if sparse(wrap) {
                 #[cfg(target_arch = "x86_64")]
@@ -702,7 +766,7 @@ fn search<const LIKELIHOOD: bool>(
                 let selected = if batch.is_some() {
                     batch
                 } else {
-                    events.build(&ids, &weighted, wrap, oversample)?;
+                    events.build::<FUSED>(&ids, &weighted, wrap, oversample)?;
                     if ordered_pairs {
                         events.pairs::<LIKELIHOOD>(&grid, &widths)
                     } else {
@@ -730,7 +794,8 @@ fn search<const LIKELIHOOD: bool>(
                     }
                 } else {
                     for (&id, v) in ids.iter().zip(&weighted) {
-                        bins.get_mut((id as u32 as usize).checked_add(1)?)?.add(v);
+                        bins.get_mut((id as u32 as usize).checked_add(1)?)?
+                            .add_sample::<FUSED>(v);
                     }
                 }
                 // The reference starts at ceil(p/step), overwriting that bin.
@@ -789,7 +854,7 @@ fn search<const LIKELIHOOD: bool>(
                 return None;
             }
             let duration = peak.width as f64 * step;
-            let phase = (peak.start as f64 * step + 0.5 * duration) % p;
+            let phase = phase::<FUSED>(peak.start, step, duration, p);
             let fields = [
                 peak.score,
                 peak.depth,
@@ -856,11 +921,12 @@ pub(crate) fn bls_likelihood<'py>(
     let w = crate::owned_f64(&ivar)?;
     let p = crate::owned_f64(&periods)?;
     let d = crate::owned_f64(&durations)?;
+    const CONTRACT: bool = cfg!(target_arch = "aarch64");
     let result = py.detach(move || {
         if likelihood {
-            search::<true>(&t, &y, &w, &p, &d, oversample, true, workers)
+            search::<true, CONTRACT>(&t, &y, &w, &p, &d, oversample, true, workers)
         } else {
-            search::<false>(&t, &y, &w, &p, &d, oversample, true, workers)
+            search::<false, CONTRACT>(&t, &y, &w, &p, &d, oversample, true, workers)
         }
     });
     result
@@ -878,6 +944,76 @@ pub(crate) fn bls_likelihood<'py>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contraction_changes_bin_and_returned_phase() {
+        // Rounding the product first moves the residual across a bin edge.
+        let mut bin = [0];
+        fold_scalar::<false>(&[0.501], 0.1, 0.001, &mut bin);
+        assert_eq!(bin[0], 1);
+        fold_scalar::<true>(&[0.501], 0.1, 0.001, &mut bin);
+        assert_eq!(bin[0], 0);
+        let data = (0.00005, 13. * 0.00005, 0.1);
+        let center = |f: fn(usize, f64, f64, f64) -> f64| f(5, data.0, data.1, data.2).to_bits();
+        assert_eq!(center(phase::<false>), 0x3f42_d773_18fc_5048);
+        assert_eq!(center(phase::<true>), 0x3f42_d773_18fc_5049);
+    }
+
+    #[test]
+    fn contracted_observations_are_weighted_once_before_prefix_sums() {
+        let e = f64::EPSILON;
+        let values = [
+            Bin::sample::<true>(-1., 1.),
+            Bin::sample::<true>(1. + e, 1. - e),
+            Bin::sample::<true>(-2., 3.),
+        ];
+        for capacity in [0, 521] {
+            let mut bins = Sparse::new(3, 8, capacity);
+            bins.build::<true>(&[0, 0, 1], &values, 512, 8).unwrap();
+            let first = bins.changes[1].bin;
+            assert_eq!(first.flux, -e * e);
+            assert_eq!(first.weight, 2. - e);
+            assert_eq!(bins.changes[2].bin.flux, -6.);
+            assert_eq!(bins.changes[2].bin.weight, 5.);
+        }
+    }
+
+    #[test]
+    fn contraction_can_change_the_best_period() {
+        // Same prepared inputs and settings. Both arithmetic orders must
+        // remain testable, including on hosts without ARM64 hardware.
+        let mut t: Vec<_> = (0..32).map(|i| i as f64 / 32.).collect();
+        t[29] = 0.501;
+        let y = [
+            10., 7., 7., 9., -1., 1., -1., -4., 3., 5., 11., -2., 11., 7., 3., 1., 7., 3., 0., 11.,
+            -1., 8., -3., 9., -2., 4., 4., 11., 10., -4., 10., 10.,
+        ];
+        let p = [
+            0.07,
+            0.08,
+            0.09000000000000001,
+            0.1,
+            0.11000000000000001,
+            0.12000000000000001,
+            0.13,
+            0.14,
+        ];
+        let argmax = |(values, _): ([Vec<f64>; 7], usize)| {
+            values[0]
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1.total_cmp(b.1))
+                .unwrap()
+                .0
+        };
+        let widths = [0.003, 0.001];
+        let ordinary = search::<true, false>(&t, &y, &[1.; 32], &p, &widths, 1, false, 1).unwrap();
+        let fused = search::<true, true>(&t, &y, &[1.; 32], &p, &widths, 1, true, 1).unwrap();
+        assert_eq!(ordinary.0[0][1], 64.);
+        assert_eq!(fused.0[0][1], 48.071111111111115);
+        assert_eq!(argmax(ordinary), 1);
+        assert_eq!(argmax(fused), 4);
+    }
 
     #[test]
     fn grid_selection_and_workspace() {
@@ -930,7 +1066,7 @@ mod tests {
                     })
                     .collect();
                 let snapshot = |s: &mut Sparse| {
-                    s.build(&ids, &points, wrap, pad).unwrap();
+                    s.build::<false>(&ids, &points, wrap, pad).unwrap();
                     s.changes
                         .iter()
                         .map(|c| (c.position, c.bin.flux.to_bits(), c.bin.weight.to_bits()))
@@ -982,7 +1118,7 @@ mod tests {
                 let times = &t[start..];
                 let mut scalar = vec![0; times.len()];
                 let mut simd = vec![0; times.len()];
-                fold_scalar(times, period, step, &mut scalar);
+                fold_scalar::<false>(times, period, step, &mut scalar);
                 // SAFETY: AVX2 checked above, equal input and output lengths.
                 unsafe { fold(times, period, step, &mut simd) };
                 assert_eq!(scalar, simd);
@@ -996,7 +1132,8 @@ mod tests {
         let y = [-9e-178, 1.9e-177, 0., 0., -1e-177, 0., 0., 0.].repeat(4);
         for simd in [false, true] {
             let (out, _) =
-                search::<false>(&t, &y, &[9e29; 32], &[1.; 8], &[0.125], 1, simd, 1).unwrap();
+                search::<false, false>(&t, &y, &[9e29; 32], &[1.; 8], &[0.125], 1, simd, 1)
+                    .unwrap();
             assert_eq!(out[4], [0.5625; 8]);
             assert!((out[0][0] * out[0][0]).is_subnormal());
         }
@@ -1014,7 +1151,7 @@ mod tests {
         for y in [vec![0.; 259], (0..259).map(|i| (i as f64).sin()).collect()] {
             for oversample in 1..=12 {
                 let run = |v| {
-                    search::<LIKELIHOOD>(
+                    search::<LIKELIHOOD, false>(
                         &t,
                         &y,
                         &w,
@@ -1056,7 +1193,7 @@ mod tests {
             bins[i].add(&previous);
         }
         let mut events = Sparse::new(ids.len(), pad, count);
-        events.build(ids, weighted, wrap, pad).unwrap();
+        events.build::<false>(ids, weighted, wrap, pad).unwrap();
         for (i, bin) in bins.iter().enumerate() {
             let prefix = events
                 .changes
@@ -1121,7 +1258,7 @@ mod tests {
             flux: 1.0,
             weight: 1.0,
         }; 100];
-        events.build(&ids, &samples, 10000, 2).unwrap();
+        events.build::<false>(&ids, &samples, 10000, 2).unwrap();
         let grid = Grid {
             bins: vec![],
             total_flux: 100.,
@@ -1173,8 +1310,12 @@ mod tests {
             weight: 2.0,
         }; 3];
         for id in [-1, 101, i32::MAX] {
-            assert!(events.build(&[0, 1, id], &weighted, 100, 1).is_none());
-            events.build(&[99, 99, 99], &weighted, 100, 1).unwrap();
+            assert!(events
+                .build::<false>(&[0, 1, id], &weighted, 100, 1)
+                .is_none());
+            events
+                .build::<false>(&[99, 99, 99], &weighted, 100, 1)
+                .unwrap();
             assert_eq!(events.changes.len(), 2);
         }
     }

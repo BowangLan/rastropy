@@ -116,6 +116,7 @@ mod time_objects;
 mod time_scale;
 mod time_text;
 mod timefmt;
+mod timeseries_fp;
 mod uncertainty;
 mod unit_system;
 mod unit_text;
@@ -690,6 +691,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_function(wrap_pyfunction!(
         short_stack_mad::short_stack_fp_supported,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(
+        timeseries_fp::arm_timeseries_fp_supported,
         module
     )?)?;
     module.add_function(wrap_pyfunction!(grouped::segmented_reduce, module)?)?;

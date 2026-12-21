@@ -111,6 +111,10 @@ pub fn bayesian_events<'py>(
 ) -> PyResult<Option<Bound<'py, PyArray1<i64>>>> {
     let lengths = crate::owned_f64(&block_length)?;
     let counts = crate::owned_f64(&counts)?;
+    #[cfg(target_arch = "aarch64")]
+    if !crate::timeseries_fp::supported() {
+        return Ok(None);
+    }
     if counts.is_empty()
         || counts.len() > 2_000_000
         || lengths.len() != counts.len() + 1

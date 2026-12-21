@@ -27,4 +27,23 @@ uv pip install --only-binary :all: --python "$bin/python" "${wheel[0]}[timeserie
 uv pip check --python "$bin/python"
 cd "$out"
 "$bin/python" -IB "$root/docs/benchmarks/arm_timeseries/probe.py" probe.json
-git -C "$root" diff --exit-code HEAD
+"$bin/python" -IB "$root/docs/benchmarks/arm_timeseries/accepted.py"
+"$bin/rastropy" doctor --json
+epochs="$root/docs/benchmarks/keller_sample/epochs.csv"
+example="$root/examples/ztf_blocks.py"
+"$bin/python" -IB "$example" "$epochs" original.csv
+"$bin/rastropy" profile --scope bayesian-blocks --json profile.json "$example" "$epochs" fast.csv
+"$bin/python" -IB "$root/scripts/check_timeseries_wheel.py"
+
+# Run from the installed wheel. These suites use no checkout imports.
+uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0
+tests=(timeseries_arm timeseries_diagnostics block_bindings event_blocks measure_blocks transit_extremes transit_finite transit_sparse short_transit_windows)
+files=()
+for suite in "${tests[@]}"; do files+=("$root/tests/test_$suite.py"); done
+"$bin/python" -IB -m pytest -q --tb=short -p no:cacheprovider "${files[@]}"
+
+# Exercise directed rounding and FTZ on this processor in addition to Python.
+cd "$root"
+export PYO3_PYTHON="$bin/python"
+cargo test --lib --locked -- timeseries_fp::tests bls::tests::contract
+git diff --exit-code HEAD

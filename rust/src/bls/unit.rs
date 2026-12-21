@@ -306,7 +306,7 @@ mod tests {
                         ];
                         let d = [0.25, 0.1, 0.125, 0.125, 0.24999];
                         let run = |simd| {
-                            search::<true>(&t, &y, &w, &p, &d, pad, simd, 1).map(|(a, _)| {
+                            search::<true, false>(&t, &y, &w, &p, &d, pad, simd, 1).map(|(a, _)| {
                                 a.map(|v| v.into_iter().map(f64::to_bits).collect::<Vec<_>>())
                             })
                         };
