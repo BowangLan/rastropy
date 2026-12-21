@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>ZTF J1637+4917 · Which measurements fall in the eclipse?</title>
+<style>
+:root{color-scheme:light dark;--page:#f4f7fa;--panel:#fff;--text:#152f44;--muted:#476078;--line:#d5dfe7;--track:#eaf0f6;--x86:#235c9b;--arm:#006f64;--only:#ab4613;--active:#204b77;--back:#e6f2ff}
+@media(prefers-color-scheme:dark){:root{--page:#0c1925;--panel:#112538;--text:#e9f4ff;--muted:#b4cbdd;--line:#34536c;--track:#243c51;--x86:#89c5ff;--arm:#6ce3c7;--only:#ffb17c;--active:#d3eaff;--back:#194373}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:clamp(13px,3vw,32px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.025em;margin:6px 0 10px}
+h2{font-size:19px;line-height:1.35}
+.eyebrow{color:var(--arm);font-size:12px;font-weight:750;letter-spacing:.085em;text-transform:uppercase}
+.lead,.note,small,footer,th{color:var(--muted)}
+header,.controls,.frame,details{margin-bottom:16px}
+select,button{font:inherit;font-size:14px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:5px 9px;cursor:pointer}
+button{font-weight:650}
+button:hover,button:focus-visible,select:hover{background:var(--back);color:var(--active)}
+:focus-visible{outline:3px solid var(--x86);outline-offset:2px}
+.controls,.twocol{display:grid;gap:10px;align-items:end}
+.controls{grid-template-columns:1fr 1.5fr auto auto}
+label{display:block;font-size:13px;font-weight:630}
+select{display:block;width:100%;margin-top:3px;font-weight:500}
+.frame,details{background:var(--panel);border-radius:14px;border:1px solid var(--line);padding:clamp(13px,2.6vw,23px)}
+.top,.legend,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 12px}
+.actions{justify-content:flex-start}
+.actions button{padding:1px 7px;min-height:34px;font-size:13px}
+.legend{font-size:14px}
+#headline{font-size:clamp(17px,3vw,22px);font-weight:720;margin:8px 0 3px;letter-spacing:-.015em}
+#headline strong,.only{color:var(--only)}
+#tracks{margin:14px 0 5px}
+.lane{margin:22px 0 0}
+.lane .legend{color:var(--tone);font-weight:660}
+.track{height:44px;position:relative;margin:8px 3px 0}
+.track:before,.window{position:absolute;height:12px;top:15px;border-radius:2px}
+.track:before{content:"";width:100%;background:var(--track)}
+.window{background:var(--tone)}
+.mark{position:absolute;width:1.5px;top:9px;height:24px;background:var(--text);transform:translateX(-50%)}
+.mark.different{background:var(--only);height:31px;top:5px;width:2px}
+.different:before,.dot{content:"";display:inline-block;border-radius:50%;height:9px;width:9px;background:var(--only)}
+.different:before{position:absolute;left:-3.5px;top:-2px}
+.different.under:before{top:auto;bottom:-2px}
+@media(max-width:530px){.different:before{width:6px;height:6px;left:-2px}}
+.guide{position:absolute;border-left:1px solid var(--line);height:100%;top:0}
+.axis{position:relative;height:21px;margin:0 3px}
+.axis span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--muted)}
+small{display:block;font-size:13px}
+#counts{text-align:center}
+.caption{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;display:flex;gap:8px;font-size:14px}
+.dot{flex:none;margin-top:6px}
+summary{font-weight:680;cursor:pointer}
+.twocol{grid-template-columns:1fr 1fr}
+.info{padding-top:12px}
+.info p{margin:7px 0}
+.numbers{border-top:1px solid var(--line);padding-top:9px;margin-top:5px}
+.numbers b,.numbers small{display:block}
+table{table-layout:fixed;width:100%;text-align:left;border-collapse:collapse;margin:10px 0}
+th,td{font-size:14px;padding:6px 2px;border-block-end:1px solid var(--line);overflow-wrap:anywhere}
+th{font-size:13px;font-weight:600}
+th:first-child{width:29%}
+td:nth-child(2),th:nth-child(2){text-align:right;padding-right:10px}
+td:last-child,th:last-child{text-align:right}
+td small{font-size:12px}
+.pill{font-weight:630}
+a{color:var(--x86)}
+footer{font-size:13px}
+@media(max-width:610px){.controls{grid-template-columns:1fr auto auto}.controls label:first-child{grid-column:1/-1}header{font-size:14px}.lane .legend{font-size:13px}.controls>*,.twocol>*{min-width:0}}
+@media(max-width:480px){.controls{gap:6px;grid-template-columns:1fr 1fr}.controls label{grid-column:1/-1}.controls button{min-height:36px}.lane{margin-top:13px}.lane .legend{display:grid;gap:0}.twocol{grid-template-columns:auto}.frame,details{padding:12px}th,td{font-size:12px}.legend,.caption,#report{font-size:13px}td small{font-size:11px}#recordsView th:first-child{width:30%}#recordsView th:nth-child(2){width:23%}td:nth-child(2),th:nth-child(2){padding-right:5px}}
+</style>
+<main>
+<header>
+<div class="eyebrow">ZTF J1637+4917 · 897 observations</div>
+<h1>Which measurements fall in the eclipse?</h1>
+<p class="lead">Astropy and Rastropy agreed on each CPU. Across CPUs, both found the same 16 measurements at the winning period. Explore 460 other trials where the fitted window moved, out of 12,740,073 tested.</p>
+</header>
+<noscript>Open the accompanying PHASE.md report for the numbers without JavaScript.</noscript>
+<div class="controls">
+<label>Show trials<select id="group">
+<option value="all">Both grids · 460</option><option value="short">Short grid · 322</option><option value="long">Long grid · 138</option><option value="changed">Mask changed · 449</option><option value="unchanged">Same mask · 11</option>
+</select></label>
+<label>Grid and trial number<select id="trial"></select></label>
+<button id="prev" aria-label="Previous trial">← Previous</button>
+<button id="next" aria-label="Next trial">Next →</button>
+</div>
+<section class="frame">
+<div class="top"><small id="position"></small><div class="actions"><button id="largest">Largest shift</button><button id="most">Most changes</button><button id="reset">Reset</button></div></div>
+<div aria-live="polite">
+<p id="headline"></p>
+<p id="report"></p>
+</div>
+<div id="tracks" role="img"></div>
+<small id="counts">Folded time in seconds relative to the first observation</small>
+<div class="caption"><i class="dot"></i><span id="legend"></span></div>
+</section>
+<details id="details">
+<summary id="inspect">Inspect the measurements</summary>
+<div class="info">
+<label>Choose a set<select id="set">
+<option value="difference">In just one time window</option>
+<option value="common">In both time windows</option>
+<option value="fit">Used in both binned fits</option>
+<option value="all">Used in a fit or a window</option>
+</select></label>
+<p class="note" id="num"></p>
+<table id="recordsView"><thead><tr><th>Exposure</th><th>Phase (s)</th><th>Fit</th><th>Window</th></tr></thead><tbody id="body"></tbody></table>
+<small>Match each exposure ID to the date in the source file. The index starts at zero within this star. Seconds are rounded for display. Membership uses the saved full-precision calculation.</small>
+</div>
+</details>
+<details id="calc">
+<summary>How can the same fit use two different windows?</summary>
+<div class="info">
+<p>The search groups measurements into bins 4.32 seconds wide and repeats bins across the phase boundary. Two runs of bins can contain the same observations. The last digits of their scores can depend on how the CPU rounds each multiplication and addition.</p>
+<div class="twocol">
+<div class="numbers" id="xStats"></div><div class="numbers" id="aStats"></div>
+</div>
+<p>Each system picked the first maximum of the depth signal-to-noise ratio (SNR) for this period. It then used the chosen center to apply a strict window of 43.2 seconds to the original times. A measurement close to an edge can cross it even if the binned memberships match.</p>
+<p>Dots alternate above and below each window for readability. Close marks can overlap. The counts include every exposure in the selected set. All 460 cases were checked against the direct Astropy mask.</p>
+</div>
+</details>
+<footer>Observed data · Reported errors · Python 3.12 · Full grids ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/doctor_check/PHASE.md">Methods and checks</a> ·
+<a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/keller_sample/epochs.csv">Source measurements</a>
+</footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id)
+const {trials,observations}=JSON.parse(byId("records").textContent)
+const gridName=t=>t.band==="short"?"Short":"Long"
+const number=n=>n.toLocaleString("en-US")
+const phase=s=>(s.toFixed(3)).replace("-","−")
+const shift=t=>Math.abs(t.x86.center-t.arm.center)
+const state=b=>["Neither","x86-64","ARM64","Both"][(b&6)/2]
+const only=b=>(b&6)===2||(b&6)===4
+const fmt=s=>(100*(12+s)/64)+"%"
+const list=byId("trial"),group=byId("group"),set=byId("set")
+const ticks=[-10,0,10,20,30,40,50]
+let choices,active
+function item(parent,tag,txt,cls){
+  const el=document.createElement(tag)
+  if(cls) el.className=cls
+  if(txt!==null) el.textContent=txt
+  parent.append(el)
+  return el
+}
+function lane(id,label,bit){
+  const t=active,h=t[id]
+  const part=item(byId("tracks"),"div",null,"lane")
+  part.style.setProperty("--tone","var(--"+id+")")
+  const title=item(part,"div",null,"legend")
+  item(title,"span",label+"  ·  "+h.count+" inside")
+  item(title,"span",phase(h.center-21.6)+" to "+phase(h.center+21.6)+" s")
+  const wrap=item(part,"div",null,"track")
+  for(const s of ticks)item(wrap,"span",null,"guide").style.left=fmt(s)
+  Object.assign(item(wrap,"span",null,"window").style,{left:fmt(h.center-21.6),width:100*43.2/64+"%"})
+  let unique=0
+  for(const [index,s,b] of [...t.points].sort((a,b)=>a[1]-b[1])){
+    if(!(b&bit))continue
+    const el=item(wrap,"span",null,only(b)?"mark different":"mark")
+    if(only(b)&&unique++%2)el.classList.add("under")
+    el.style.left=fmt(s)
+    el.title="Exposure "+observations[index][0]+" · "+phase(s)+" s · "+state(b)
+  }
+}
+function showPoints(){
+  const body=byId("body")
+  body.replaceChildren()
+  const show=({difference:only,common:b=>(b&6)===6,fit:b=>b&1,all:()=>true})[set.value]
+  const subset=active.points.filter(([i,s,b])=>show(b)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])
+  byId("num").textContent=subset.length?subset.length+(subset.length===1?" measurement":" measurements")+", ordered by phase.":"The two windows contain exactly the same measurements."
+  for(const [i,s,b] of subset){
+    const [exp,filter,date]=observations[i]
+    const tr=item(body,"tr")
+    const cell=item(tr,"td",exp)
+    item(cell,"small",filter+" · #"+i)
+    cell.title="HJD "+date
+    item(tr,"td",phase(s))
+    item(tr,"td",(b&1)?"Yes":"No")
+    item(tr,"td",state(b),only(b)?"only pill":"pill")
+  }
+}
+function annotate(id,h,name){
+  const box=byId(id)
+  box.replaceChildren()
+  item(box,"b",name+" · Start bin "+h.start)
+  item(box,"span","Center "+h.center.toFixed(6)+" s")
+  item(box,"small","SNR "+h.snr)
+}
+function update(){
+  const t=active=choices[list.selectedIndex]
+  const common=t.points.filter(p=>(p[2]&6)===6).length
+  const n=t.changed
+  byId("position").textContent=number(list.selectedIndex+1)+" of "+number(choices.length)+" · "+t.period.toFixed(9)+" days"
+  const title=byId("headline")
+  title.replaceChildren()
+  item(title,"strong",shift(t).toFixed(3)+" s apart")
+  item(title,"span"," · "+(n===0?"Same observations":n+" "+(n===1?"observation differs":"observations differ")))
+  byId("report").textContent="Both binned fits used the same "+t.fitted+" measurements. The time windows share "+common+"."
+  const tracks=byId("tracks")
+  tracks.replaceChildren()
+  lane("x86","Linux x86-64",2)
+  lane("arm","ARM64",4)
+  const axis=item(tracks,"div",null,"axis")
+  for(const s of ticks)item(axis,"span",String(s).replace("-","−")).style.left=fmt(s)
+  tracks.setAttribute("aria-label","Two windows of 43.2 seconds. Linux x86-64 contains "+t.x86.count+" measurements. ARM64 contains "+t.arm.count+". They share "+common+".")
+  byId("legend").textContent=n?"Dots mark observations in just one window. "+(t.x86.count-common)+" on x86-64 alone and "+(t.arm.count-common)+" on ARM64 alone.":"No dots in this trial. Both time windows contain the same exposures."
+  byId("inspect").textContent="Inspect the measurements · "+n+" in just one window"
+  annotate("xStats",t.x86,"x86-64")
+  annotate("aStats",t.arm,"ARM64")
+  showPoints()
+}
+function filter(){
+  choices=trials.filter(t=>group.value==="all"||group.value===t.band||
+    (group.value==="changed"&&t.changed)||(group.value==="unchanged"&&!t.changed))
+  list.replaceChildren()
+  choices.forEach((t,i)=>list.add(new Option(gridName(t)+" · "+number(t.trial),i)))
+  list.selectedIndex=0
+  update()
+}
+function move(by){
+  list.selectedIndex=(list.selectedIndex+by+choices.length)%choices.length
+  update()
+}
+function best(metric){
+  const values=choices.map(metric)
+  list.selectedIndex=values.indexOf(Math.max(...values))
+  update()
+}
+group.onchange=filter
+list.onchange=update
+set.onchange=showPoints
+byId("prev").onclick=()=>move(-1)
+byId("next").onclick=()=>move(1)
+byId("largest").onclick=()=>best(shift)
+byId("most").onclick=()=>best(t=>t.changed)
+byId("reset").onclick=()=>{group.value="all";set.value="difference";filter()}
+filter()
+</script>
+</html>

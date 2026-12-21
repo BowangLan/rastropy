@@ -636,6 +636,24 @@ to quote a speedup.
 
 </details>
 
+<details>
+<summary>Would moving the same search to another CPU change which observations fall inside an eclipse?</summary>
+
+In a separate weighted search of **897 observations**, the same 16
+fell inside the winning eclipse on all three platforms. Astropy and
+Rastropy matched on every trial on each host. Comparing x86 and ARM,
+**449 of 12,740,073 trials** changed which observations fell inside.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/doctor_check/windows-mobile.svg">
+  <img src="docs/benchmarks/doctor_check/windows.svg" alt="At one trial, 43 measurements fall in both windows, four appear only on x86 and three only on ARM. Both fits used the same 48 observations.">
+</picture>
+
+[What changed and why](docs/benchmarks/doctor_check/PHASE.md) ·
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/doctor_check/compare.html)
+
+</details>
+
 ## Common Astropy calls
 
 **10 of 11 common calls were faster on the inputs below.** The

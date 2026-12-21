@@ -104,6 +104,13 @@ estimate how often real periods change.
 
 ## Scope of the evidence
 
+A [full weighted search on J1637+4917](../doctor_check/PHASE.md)
+compared the published previews with stock Astropy on all three
+platforms. The 12,740,073 trials had identical results within each
+installation. Changing CPU changed the time window's membership
+at 449 trials and preserved both winning masks. The comparison
+identifies which of the four operations moved the fitted window.
+
 Under binary64 round-to-nearest with gradual underflow, an explicit
 fused product and addition has the same single rounding as the
 corresponding contracted instruction. That fact only establishes

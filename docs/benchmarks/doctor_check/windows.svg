@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 950 391" width="950" height="391" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">A shift of 2.98 seconds moves 7 points across the edges</title>
+<desc id="summary">Both fits used 48 observations. The two windows each span 43.2 seconds and share 43 observations. 4 more fell in the x86 window alone and 3 in the ARM window alone. This period did not win the search.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="950" height="391" rx="15" class="bg"/>
+<text x="30" y="45" class="ink" font-size="26" font-weight="730" text-anchor="start">A shift of 2.98 seconds moves 7 points across the edges</text>
+<text x="30" y="80" class="muted" font-size="18" font-weight="510" text-anchor="start">ZTF J1637+4917  ·  Short grid, trial 8,002  ·  Both fits used the same 48 measurements</text>
+<line x1="59.6875" x2="59.6875" y1="135" y2="172" class="line"/>
+<line x1="59.6875" x2="59.6875" y1="229" y2="265" class="line"/>
+<text x="59.6875" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">−10</text>
+<line x1="198.125" x2="198.125" y1="135" y2="172" class="line"/>
+<line x1="198.125" x2="198.125" y1="229" y2="265" class="line"/>
+<text x="198.125" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">0</text>
+<line x1="336.562" x2="336.562" y1="135" y2="172" class="line"/>
+<line x1="336.562" x2="336.562" y1="229" y2="265" class="line"/>
+<text x="336.562" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">10</text>
+<line x1="475" x2="475" y1="135" y2="172" class="line"/>
+<line x1="475" x2="475" y1="229" y2="265" class="line"/>
+<text x="475" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">20</text>
+<line x1="613.438" x2="613.438" y1="135" y2="172" class="line"/>
+<line x1="613.438" x2="613.438" y1="229" y2="265" class="line"/>
+<text x="613.438" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">30</text>
+<line x1="751.875" x2="751.875" y1="135" y2="172" class="line"/>
+<line x1="751.875" x2="751.875" y1="229" y2="265" class="line"/>
+<text x="751.875" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">40</text>
+<line x1="890.312" x2="890.312" y1="135" y2="172" class="line"/>
+<line x1="890.312" x2="890.312" y1="229" y2="265" class="line"/>
+<text x="890.312" y="290" class="muted" font-size="17" font-weight="550" text-anchor="middle">50</text>
+<text x="30" y="117" class="stock" font-size="20" font-weight="700" text-anchor="start">x86-64  ·  47 inside</text>
+<text x="920" y="117" class="change" font-size="18" font-weight="670" text-anchor="end">4 only here</text>
+<rect x="32" y="141" width="886" height="10" rx="1" class="track"/>
+<rect x="198.125" y="141" width="598.05" height="10" rx="1" class="stock"/>
+<rect x="230.976" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="702.845" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="400.791" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="588.146" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="711.206" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="728.097" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="404.282" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="329.306" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="297.996" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="721.209" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="674.62" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="200.979" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="287.939" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="469.503" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="323.295" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="383.977" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="546.382" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="216.064" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="282.61" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="412.926" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="645.712" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="688.316" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="714.819" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="732.788" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="248.523" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="417.249" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="589.259" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="525.944" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="457.769" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="214.411" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="212.392" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="285.52" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="729.197" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="205.218" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="628.444" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="719.343" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="660.962" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="542.395" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="460.885" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="273.075" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="285.373" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="715.814" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="727.624" y="136" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="764.035" y="133" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="764.835" cy="132" r="5" class="change"/>
+<rect x="767.625" y="133" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="768.425" cy="160" r="5" class="change"/>
+<rect x="782.206" y="133" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="783.006" cy="132" r="5" class="change"/>
+<rect x="790.179" y="133" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="790.979" cy="160" r="5" class="change"/>
+<text x="30" y="212" class="hit" font-size="20" font-weight="700" text-anchor="start">ARM64  ·  46 inside</text>
+<text x="920" y="212" class="change" font-size="18" font-weight="670" text-anchor="end">3 only here</text>
+<rect x="32" y="236" width="886" height="10" rx="1" class="track"/>
+<rect x="156.881" y="236" width="598.05" height="10" rx="1" class="hit"/>
+<rect x="230.976" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="702.845" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="400.791" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="588.146" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="711.206" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="728.097" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="404.282" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="329.306" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="297.996" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="721.209" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="674.62" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="200.979" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="287.939" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="469.503" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="323.295" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="383.977" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="546.382" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="216.064" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="282.61" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="412.926" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="645.712" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="688.316" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="714.819" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="732.788" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="248.523" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="417.249" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="589.259" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="525.944" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="457.769" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="214.411" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="212.392" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="285.52" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="729.197" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="205.218" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="628.444" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="719.343" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="660.962" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="542.395" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="460.885" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="273.075" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="285.373" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="715.814" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="727.624" y="231" width="1.6" height="20" rx="0" class="ink"/>
+<rect x="172.564" y="228" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="173.364" cy="227" r="5" class="change"/>
+<rect x="183.371" y="228" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="184.171" cy="255" r="5" class="change"/>
+<rect x="197.325" y="228" width="1.6" height="26" rx="0" class="change"/>
+<circle cx="198.125" cy="227" r="5" class="change"/>
+<text x="475" y="317" class="muted" font-size="17" font-weight="560" text-anchor="middle">Folded time in seconds</text>
+<line x1="30" x2="920" y1="335" y2="335" class="line"/>
+<text x="30" y="366" class="ink" font-size="17" font-weight="550" text-anchor="start">43 exposures fall in both. Dots mark the 7 inside only one. This trial did not win.</text>
+</svg>

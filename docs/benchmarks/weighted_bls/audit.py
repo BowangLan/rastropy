@@ -1,7 +1,8 @@
 """Independently reconstruct one winning box in scalar binary64 on the study platform.
 
-For post-fit diagnostics only. Recreate the mathematical steps in Astropy 7.2.4's
-fast BLS on Linux x86-64. This code does not call either periodogram engine.
+For post-fit diagnostics only. By default recreate the steps in Astropy 7.2.4's
+fast BLS on Linux x86-64. With fused=True, use the four ARM multiply-adds.
+This code does not call either periodogram engine.
 """
 
 import math
@@ -13,7 +14,7 @@ from docs.benchmarks.development275.schedule import require
 from docs.benchmarks.eclipse_grid.study import digest
 
 
-def accumulate(t, x, errors, period, step, padding):
+def accumulate(t, x, errors, period, step, padding, *, fused=False):
     """Use ordered additions and retain observation IDs, including overwrites during padding."""
     weights = np.ones(len(t)) if errors is None else 1.0 / np.asarray(errors, dtype=float) ** 2
     flux = np.asarray(x) - np.median(x)
@@ -25,13 +26,14 @@ def accumulate(t, x, errors, period, step, padding):
         time, wi = float(time), float(wi)
         val = float(y) * wi
         total += wi
-        baseline += val
-        phase = time - period * math.floor(time / period)
+        baseline = math.fma(float(y), wi, baseline) if fused else baseline + val
+        cycles = math.floor(time / period)
+        phase = math.fma(-period, cycles, time) if fused else time - period * cycles
         index = 1 + int(phase / step)
         require(1 <= index <= n, "phase bin")
         ids[index].append(i)
         mass[index] += wi
-        values[index] += val
+        values[index] = math.fma(float(y), wi, values[index]) if fused else values[index] + val
     overwritten = sum(len(row) for row in ids[wrap : wrap + padding])
     for offset in range(padding):
         head, tail = offset + 1, wrap + offset
@@ -43,14 +45,15 @@ def accumulate(t, x, errors, period, step, padding):
     return mass, values, total, baseline, weights, ids, overwritten
 
 
-def replay(t, x, errors, period, widths, objective, oversample=10):
+def replay(t, x, errors, period, widths, objective, oversample=10, *, fused=False):
     """Select the first maximum across all durations and starts at this one trial."""
     require(objective in ("likelihood", "snr"), "objective")
+    require(not fused or hasattr(math, "fma"), "fused scalar replay requires Python 3.13+")
     require(t[0] == min(t) == 0.0, "relative times")
     step = float(min(widths)) / oversample
     period = float(period)
     mass, flux, total, baseline, weights, ids, overwritten = accumulate(
-        t, x, errors, period, step, oversample
+        t, x, errors, period, step, oversample, fused=fused
     )
     best = None
     for width in widths:
@@ -72,7 +75,8 @@ def replay(t, x, errors, period, widths, objective, oversample=10):
             score = likelihood if objective == "likelihood" else snr
             if best is None or score > best["power"]:
                 duration = count * step
-                center = math.fmod(i * step + duration * 0.5, period)
+                mid = math.fma(i, step, duration * 0.5) if fused else i * step + duration * 0.5
+                center = math.fmod(mid, period)
                 best = dict(
                     days=period,
                     power=score,

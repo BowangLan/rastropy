@@ -70,6 +70,9 @@ depth uncertainty, depth SNR, log likelihood and center time each
 differed somewhere in both grids. The winning short center differed
 by 1.7e-18
 days. The long winner and the first-maximum decisions were identical.
+The [trial-by-trial comparison](PHASE.md) traces 449 other changed
+masks to the choice of phase bin. Inspect the individual exposures
+in the [interactive diagram](compare.html).
 
 ## Reproduce or audit
 
