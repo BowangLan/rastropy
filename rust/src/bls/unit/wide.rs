@@ -1,16 +1,15 @@
-//! AVX-512F candidate for the existing dense, guarded BLS path.
+//! AVX-512F implementation for the guarded, weighted dense BLS path.
 //! The fold and the scoring arithmetic use binary64. The rejection step
 //! uses the signed-square bound shared with the ARM64 implementation.
 use super::{coefficient, weighted, Grid, Peak, Screen};
 use crate::bls::{fold_scalar, Bin};
 use std::arch::x86_64::*;
 
-// Exercise the candidate in native tests and an isolated qualification
-// build. Ordinary library builds keep the existing AVX2 path.
+// Plan::allocate admits only the weighted screen. The folding function
+// also needs AVX2, and the screen retains the existing FMA precondition.
+// The measurement build adds a counter without changing this decision.
 pub(super) fn available() -> bool {
-    cfg!(any(test, rastropy_bls_wide_trial))
-        && super::available()
-        && is_x86_feature_detected!("avx512f")
+    super::available() && is_x86_feature_detected!("avx512f")
 }
 
 impl Screen {

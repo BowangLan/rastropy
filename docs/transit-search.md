@@ -183,8 +183,11 @@ After an [initial sample](benchmarks/bls_wide/README.md), we tested
 AVX-512F against AVX2 on the [complete period grids](benchmarks/bls_complete/README.md)
 for 33 binaries. With reported errors, CPU time fell from 23.17 to 21.17
 minutes for likelihood and 23.46 to 21.77 for depth SNR. The equal-weight
-settings stayed below the 5% threshold. The preview wheels keep the AVX2
-path on these machines.
+settings stayed below the 5% threshold. The
+[source build](benchmarks/bls_dispatch/README.md) uses AVX-512F for
+eligible weighted searches on Linux x86-64 with Rust 1.89 or newer,
+AVX2, FMA and AVX-512F available. The published `730d964` preview
+wheels keep the AVX2 path on these machines.
 
 For dense searches with unit weights and at least four durations,
 a second filter can skip windows that cannot tie or beat the current

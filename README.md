@@ -893,6 +893,9 @@ searches](docs/benchmarks/bls_complete/README.md), moving from AVX2
 to AVX-512 saved **120 CPU seconds** for weighted likelihood and
 **102 seconds** for weighted depth SNR. Neither equal-weight result
 cleared the 5% threshold. This comparison uses two Rust builds.
+The [source build](docs/benchmarks/bls_dispatch/README.md) now makes
+that switch for eligible weighted fits on supported Linux x86-64 CPUs.
+The `730d964` preview wheels use AVX2 on those machines.
 
 We also checked [all four predictions on later dates](docs/benchmarks/score_forecast/README.md).
 Depth SNR picked out fainter points on average under both weighting
