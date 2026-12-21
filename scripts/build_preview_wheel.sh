@@ -39,7 +39,8 @@ tar -xzf "$out"/sdist/*.tar.gz -C "$out/source"
     # Use the system C compiler for libdeflate. Link against the specified glibc baseline.
     if [[ "$arch" = aarch64 ]]; then
       export CC_aarch64_unknown_linux_gnu=gcc AR_aarch64_unknown_linux_gnu=ar
-      export CFLAGS_aarch64_unknown_linux_gnu='-std=c11 -march=armv8-a'
+      # libdeflate opens /proc/self/auxv with O_CLOEXEC on ARM Linux.
+      export CFLAGS_aarch64_unknown_linux_gnu='-std=c11 -D_POSIX_C_SOURCE=200809L -march=armv8-a'
     else
       export CC_x86_64_unknown_linux_gnu=gcc AR_x86_64_unknown_linux_gnu=ar
       export CFLAGS_x86_64_unknown_linux_gnu='-std=c11 -march=x86-64'
