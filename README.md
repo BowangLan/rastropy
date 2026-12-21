@@ -482,6 +482,29 @@ and open it locally. These are artificial signals on measured dates.
 
 </details>
 
+**What if only one visit caught the flare?** A separate
+[review list](docs/benchmarks/infrared_alerts/README.md) kept the
+original candidates and recovered **9.57%** of all 90-day starts,
+up from zero. Astropy and Rastropy agreed on all 57,154 fits.
+
+<details>
+<summary>Compare both rules and inspect 16 additional alerts on real hosts</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/recovery-mobile.svg">
+  <img src="docs/benchmarks/infrared_alerts/recovery.svg" alt="With a 50 percent brightening in both bands, reviewing single visits raised recovery for simulated 180-day events from 0.71% to 18.38%.">
+</picture>
+
+For a 90-day flare only 12.79% of starts had a visit inside and another
+outside. The extra review found 74.81% of those. On unmodified data,
+15 of the 16 additional host alerts fell within 90 days of the catalog
+date. These dates come from related observations.
+
+[Explore the dates and one-band controls](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_alerts/compare.html)
+or [run the example on 317,755 exposures](docs/benchmarks/infrared_alerts/README.md#compare-the-methods-on-your-machine).
+
+</details>
+
 ### What about millions of short light curves?
 
 Screening **two million simulated sources** took **17 min 56 s with

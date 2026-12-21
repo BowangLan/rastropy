@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>One bright WISE visit · Astropy and Rastropy</title>
+<style>
+:root{--bg:#f5f8fc;--paper:white;--ink:#142e43;--muted:#435f76;--line:#d2dfeb;--track:#e4ebf1;--stock:#2461a3;--rust:#b61d49;--hit:#007365;--miss:#ad490d;--soft:#dfefeb;--active:#1d425c;--reverse:white}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1b2a;--paper:#12293c;--ink:#eff6ff;--muted:#b5cbe0;--line:#355269;--track:#324c60;--stock:#93c9ff;--rust:#ff96b4;--hit:#63dec6;--miss:#ffbc87;--soft:#1b403f;--active:#cae8fe;--reverse:#102538}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.44 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:954px;margin:auto;padding:19px}header b{font-size:12px;letter-spacing:.12em;color:var(--muted)}
+h1{font-size:clamp(24px,4vw,32px);margin:5px 0 8px;line-height:1.18}h2{font-size:20px;margin:0}p{margin:7px 0}
+section,details{margin:14px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.flex,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.flex{justify-content:space-between}.tabs{gap:6px}
+select,button{color:var(--ink);background:var(--paper);font:600 14px/1.36 system-ui;border:1px solid var(--line);border-radius:8px;cursor:pointer;max-width:100%;padding:8px 10px}
+select{display:block;width:100%;margin-top:4px}button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--reverse)}
+button:hover,summary:hover{text-decoration:underline}:focus-visible{outline:3px solid var(--stock);outline-offset:2px}
+label,small,footer,.note,.sub{font-size:14px;color:var(--muted)}label,summary{font-weight:650}
+summary{cursor:pointer}.off,[hidden]{display:none!important}.note{margin:8px 0 0}.sub{margin:2px 0 10px}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.stat{background:var(--bg);padding:12px;border-radius:8px}.stat b{display:block;font-size:clamp(21px,3.7vw,28px);line-height:1.2}.stat.show{background:var(--soft)}
+.stat span{display:block;font-size:15px;font-weight:650;margin:5px 0 2px}
+.meter{width:100%;border-radius:4px;height:18px;overflow:hidden;display:flex;background:var(--track)}
+.meter i{display:block;height:100%;background:currentColor;flex:none}
+.stock,a{color:var(--stock)}.rust{color:var(--rust)}.hit{color:var(--hit)}.miss{color:var(--miss)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin:10px 0}td,th{padding:6px 3px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}tr.current{background:var(--soft)}
+footer{margin:15px 0}
+@media(max-width:630px){main{padding:12px}section,details{padding:12px}.stats{grid-template-columns:1fr}.stat{padding:9px 11px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px}.stat b{grid-area:1/2}.stat span{grid-area:1/1}.stat small{grid-column:span 2}
+body{font-size:15px}small,.note,footer,label,.sub{font-size:13px}.flex{gap:6px}h2{font-size:18px}button,select{font-size:13px;padding:8px 7px}table{font-size:12px}td,th{padding:6px 2px}}
+@media(max-width:390px){main{padding:9px}section,details{padding:10px}th{font-size:11px}}
+.config{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin:12px 0}
+.rule{font-size:14px;line-height:1.4;padding:10px 0 0;margin:10px 0 0;border-top:1px solid var(--line)}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font:600 14px system-ui;margin:13px 0 10px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:currentColor;border-radius:2px}
+#compare{--space:10px}
+.channel{display:grid;grid-template-columns:52px minmax(0,1fr) 85px;gap:var(--space);align-items:center;text-align:right}
+.channel .meter{height:17px}.channel .meter .split{box-shadow:inset 1px 0 var(--paper)}
+button.channel{width:100%;padding:6px 9px;font-size:15px;border-color:transparent}
+button.channel[aria-pressed=true]{background:var(--soft);color:var(--ink);border:1px solid var(--hit)}
+button.channel:hover{text-decoration:none;border-color:var(--hit)}
+button.channel:hover span:first-child{text-decoration:underline}
+.axis{margin:0 10px;color:var(--muted);font-size:13px}
+.ticks{display:grid;grid-template-columns:0 1fr 1fr 1fr 1fr}
+.ticks span{justify-self:end;transform:translateX(50%)}.ticks span:first-child,.ticks span:last-child{transform:none}.ticks span:first-child{justify-self:start}
+.channel>span:first-child{text-align:left}
+.hostpick{margin:11px 0;display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.hostpick label{flex:1 1 220px;min-width:0}
+.tag{font-size:15px;background:var(--bg);padding:9px 12px;border-radius:7px;line-height:1.6}
+svg{display:block;width:100%;color:var(--ink);font:12px system-ui}
+.band{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-top:15px;font-size:15px}
+#value{font-weight:650}
+.fig{margin:12px 0}#before,#after{padding:7px}
+#miss{color:var(--miss)}.scroll{overflow:auto;width:100%}.scroll table{min-width:450px}
+@media(max-width:550px){
+ #compare{--space:7px}.channel{grid-template-columns:38px 1fr 73px}button.channel{padding:6px 4px;font-size:14px}
+ .axis{margin:0 5px;font-size:12px}.legend{font-size:13px;gap:8px}
+ .config{grid-template-columns:1fr}.config,.hostpick{gap:7px}
+ .band,.rule,.tag{font-size:13px}.tag{padding:8px}
+}
+</style>
+<main>
+<header><b>WISE / NEOWISE  ·  BAYESIAN BLOCKS</b>
+<h1>What does one bright visit add?</h1>
+<p>Astropy and Rastropy found the same bright visits. We kept every candidate with two or more and checked what we would gain by reviewing isolated visits.</p></header>
+<section>
+<h2>Which simulated flares would we catch?</h2>
+<p class="sub">582 nearby field sources · Real observation dates · Uniform start times</p>
+<div class="config">
+<label>Flare length<select id="days"></select></label>
+<label>Brightening<select id="level"></select></label>
+</div>
+<div class="stats" aria-live="polite">
+<div class="stat"><b id="coverage"></b><span>One visit inside</span><small>And at least one outside</small></div>
+<div class="stat show"><b class="hit" id="added"></b><span>Extra recoveries</span><small>Of all possible start dates</small></div>
+<div class="stat"><b id="given"></b><span>Of eligible dates</span><small>Extra divided by eligible</small></div>
+</div>
+<div class="legend"><span class="stock" id="prior">Two or more visits</span><span class="hit" id="extra">One visit added</span></div>
+<div id="compare">
+<div class="channel axis"><span>Days</span><div class="ticks"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div><span id="total">Total</span></div>
+<div id="bars" role="group" aria-label="Select flare duration"></div>
+</div>
+<p id="finding" aria-live="polite"></p>
+<p class="note" id="assumption"></p>
+<details id="breakdown">
+<summary>Why can a bright visit be missed?</summary>
+<p id="parts"></p>
+<p class="note">Credit requires a new alert at the injected visit and another visit outside the pulse. A run of two or more always takes priority. The earlier experiment separately counted recoveries with two or more injected visits. We add these disjoint fractions only for changes in both bands.</p>
+</details>
+</section>
+<section>
+<h2>Which real hosts would get another look?</h2>
+<p class="sub" id="counts"></p>
+<div class="hostpick">
+<label>Additional host<select id="target"></select></label>
+<div class="tabs"><button id="next">Next host</button><button id="miss">See the miss</button></div>
+</div>
+<div class="tag" id="detail" aria-live="polite"></div>
+<div class="fig" id="curves"></div>
+<p class="note">Each point shows a visit and its reported error, relative to the fitted baseline in that band. A ring marks the alert. The shaded region is within 90 days of the published reference date. The dashed line marks that date. The bands have separate vertical scales.</p>
+<details><summary>Visit data and scores</summary><div id="visits" class="scroll" tabindex="0" role="region" aria-label="Visit table"></div></details>
+<p class="rule">The catalog and this search use related WISE observations. Date matches do not establish new discoveries. The field sources may vary too.</p>
+</section>
+<section id="counter">
+<h2>Can a change in one band trigger an alert?</h2>
+<p id="counterText"></p>
+<div class="flex">
+<label>Visit in the control experiment<select id="case"></select></label>
+<div class="tabs" role="group" aria-label="W1 control"><button id="before" aria-pressed="false">Observed</button><button id="after" aria-pressed="true">W1 +50%</button></div>
+</div>
+<p class="tag" id="controlVerdict" aria-live="polite"></p>
+<div class="fig" id="controlCurves"></div>
+<p class="note">The ring marks the modified visit. Only W1 changes. W2 has the same measurements in both plots. A real two-band artifact can mimic a flare.</p>
+</section>
+<footer><a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/infrared_alerts">Report, methods and data credits</a> · Both solvers used identical inputs.</footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id), data=JSON.parse($("records").textContent)
+const pct=(x,n=2)=>x===null?"—":(100*x).toFixed(n)+"%"
+const date=x=>new Date((x-40587)*86400000).toISOString().slice(0,10)
+function options(id,labels,index){
+  $(id).replaceChildren(...labels.map((label,i)=>new Option(label,String(i))))
+  $(id).value=String(index)
+}
+const [dj,lk]=data.primary
+options("days",data.days.map(x=>x+" days"),dj)
+options("level",data.levels.map((x,i)=>i<3?x+" flux in both bands":i<5?x+" in both bands":"+50% flux in "+x),lk)
+function draw(){
+  const j=+$("days").value,k=+$("level").value, r=data.grid[j][k], both=r.two_visit!==null
+  const rate=x=>pct(x,k<5?2:4)
+  $("coverage").textContent=pct(r.eligible)
+  $("added").textContent=rate(r.added)
+  $("given").textContent=rate(r.given_eligible)
+  $("prior").hidden=!both
+  $("extra").textContent=both?"One visit added":"New two-band alerts after a one-band change"
+  $("total").textContent=both?"Total":"New"
+  data.grid.forEach((row,i)=>{
+    const entry=row[k],old=entry.two_visit||0
+    const content=document.createElement("button")
+    content.className="channel"
+    content.setAttribute("aria-pressed",String(i===j))
+    content.setAttribute("aria-label",`${entry.days} days, ${both?pct(old)+" from two visits and ":""}${rate(entry.added)} added`)
+    content.innerHTML=`<span>${entry.days}</span><span class="meter"><i class="stock" style="width:${250*old}%"></i><i class="hit${old?" split":""}" style="width:${250*entry.added}%"></i></span><b>${rate(entry.combined??entry.added)}</b>`
+    content.onclick=()=>{$("days").value=String(i);draw();$("bars").children[i].focus({preventScroll:true})}
+    if(!i)$("bars").replaceChildren()
+    $("bars").append(content)
+  })
+  $("finding").textContent=both?
+    `At ${r.days} days the two-visit rule recovered ${pct(r.two_visit)} of all starts. Including single visits brought this to ${pct(r.combined)}.`:
+    `Only one band changed. ${r.added_sources} of ${r.source_count} sources produced a new coincident alert for any start date. The two-visit study did not run this control.`
+  $("assumption").textContent=(k===lk&&j===dj?`95% interval for extra recoveries · ${data.interval.map(x=>pct(x)).join(" to ")}. `:"")+
+    `Each bar spans 0–40%. ${r.eligible_sources} of ${r.source_count} sources could have one visit during the pulse and another outside. `+
+    (k<3?"The increase uses each band’s median flux.":k<5?"The increase uses each band’s median reported visit error.":"The increase uses the changed band’s median flux. Tiny values may be less than one screen pixel.")
+  $("parts").textContent=`Among all start dates, ${pct(r.eligible,4)} had one visit in the pulse and another outside. The search found no alert on ${pct(r.none,4)}, a priority run on ${pct(r.run,4)}, a different visit on ${pct(r.elsewhere,4)}, an existing alert on ${pct(r.existing,4)} and a new one on ${pct(r.added,4)}. Totals can differ by rounding.`
+}
+$("days").onchange=$("level").onchange=draw
+draw()
+const [low,last]=data.limits
+const fixed=x=>x.toFixed(2)
+const rise=x=>(x>=0?"+":"−")+fixed(Math.abs(x))+"%"
+const dateAxis=[2011,2014,2017,2020,2022]
+function curves(holder,d,other=null){
+  const el=$(holder),w=Math.max(200, Math.floor(el.getBoundingClientRect().width)), small=w<512
+  const x0=58,x1=w-12,base=129,h=158,x=t=>x0+(x1-x0)*(t-low)/(last-low)
+  const c=d.selected
+  el.replaceChildren()
+  for(let b=0;b<2;b++){
+    const norm=q=>q.y[b].map((v,i)=>[100*(v/q.mean[b]-1),100*q.e[b][i]/q.mean[b]])
+    const values=norm(d), bounds=other?values.concat(norm(other)):values
+    const hi=Math.ceil(Math.max(0,...bounds.map(([m,e])=>m+e)))+1
+    const lo=Math.floor(Math.min(0,...bounds.map(([m,e])=>m-e)))-1
+    const y=z=>base-12-(base-24)*(z-lo)/(hi-lo)
+    const tick=z=>(z>0?"+":"")+z+"%"
+    const [delta,err]=values[c],label="W"+(b+1)
+    const row=document.createElement("div")
+    row.className="band"
+    const line=`${rise(delta)} ± ${fixed(err)} pp`
+    row.innerHTML=`<strong>${label} · ${d.bright[b][c]?"High":"Baseline"}</strong><span>${line}</span>`
+    const svg=[]
+    const mark=d.ref_mjd
+    if(mark){
+      const a=x(Math.max(low,mark-90)), z=x(Math.min(last,mark+90))
+      svg.push(`<rect x="${a}" width="${z-a}" y="0" height="${base}" fill="var(--miss)" opacity=".14"/><path d="M${x(mark)} 0v${base}" stroke="var(--miss)" stroke-width="1.6" stroke-dasharray="5 4"/>`)
+    }
+    for(const z of [hi,0,lo]){
+      if(z&&Math.abs(y(z)-y(0))<16)continue
+      svg.push(`<text x="${x0-9}" y="${y(z)+4}" text-anchor="end" fill="var(--muted)">${tick(z)}</text><path d="M${x0} ${y(z)}H${x1}" stroke="${z?"var(--line)":"var(--muted)"}"/>`)
+    }
+    for(const yr of small?[2011,2016,2021]:dateAxis){
+      const u=x(Date.UTC(yr,0,1)/86400000+40587)
+      svg.push(`<text x="${u}" y="${h-7}" text-anchor="middle" fill="var(--muted)">${yr}</text>`)
+    }
+    values.forEach(([v,e],i)=>{
+      const a=x(d.t[i]),m=y(v),bright=d.bright[b][i],color=bright?"var(--hit)":"var(--stock)"
+      const caption=`${date(d.t[i])} · MJD ${fixed(d.t[i])} · ${d.counts[i]} exposures · ${rise(v)} ± ${fixed(e)} pp`
+      svg.push(`<g><title>${caption}</title><path d="M${a} ${y(v+e)}V${y(v-e)}" stroke="${color}" stroke-width="1.6"/><circle cx="${a}" cy="${m}" r="${small?3.1:4.1}" fill="${color}"/>`)
+      if(i===c)svg.push(`<circle cx="${a}" cy="${m}" r="${small?6:8}" stroke="var(--ink)" stroke-width="2" fill="none"/>`)
+      svg.push("</g>")
+    })
+    const caption=`${label} visit flux relative to baseline, in percent. The highlighted visit on ${date(d.t[c])} has ${line} relative to the baseline.`
+    el.append(row)
+    el.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${caption}">${svg.join("")}</svg>`)
+  }
+}
+const h=data.host,f=data.field
+$("counts").textContent=`The original rule selected ${h.original} of ${h.n} hosts. It kept them all and added ${h.new} for review. Of these, ${h.new_near} were within 90 days of the published date. No new alerts in ${f.n} field sources.`
+options("target",data.hosts.map((q,i)=>`${i+1} · ${q.name}`),0)
+function host(){
+  const d=data.hosts[+$("target").value],offset=d.offset_days
+  $("detail").innerHTML=`<b class="${d.within_90_days?"hit":"miss"}">${d.within_90_days?"Match":"Outside 90 days"} · ${Math.abs(offset).toFixed(3)} days ${offset<0?"early":"late"}</b><br>Alert MJD ${fixed(d.alert_mjd)} · Published MJD ${fixed(d.ref_mjd)} · ${d.visits} visits`
+  curves("curves",d)
+  const rows=d.t.map((t,i)=>`<tr class="${i===d.selected?"current":""}"><th scope="row">${fixed(t)}${i===d.selected?" •":""}</th><td>${d.counts[i]}</td>${[0,1].map(b=>`<td>${d.y[b][i].toPrecision(5)} ± ${d.e[b][i].toPrecision(3)}${d.bright[b][i]?" ↑":""}</td>`).join("")}</tr>`)
+  $("visits").innerHTML=`<p>Parent ${d.parent} · Score ${fixed(d.score)} · Relative flux in each band equals one at magnitude 12. Arrows indicate bright blocks and a dot marks the alert.</p>
+  <table><thead><tr><th scope="col">MJD</th><th scope="col">Exposures</th><th scope="col">W1</th><th scope="col">W2</th></tr></thead><tbody>${rows.join("")}</tbody></table>`
+}
+$("next").onclick=()=>{$("target").value=String((+$("target").value+1)%data.hosts.length);host()}
+$("miss").onclick=()=>{$("target").value=String(data.hosts.findIndex(q=>!q.within_90_days));host()}
+$("target").onchange=host
+host()
+const controls=data.controls
+$("counterText").textContent=`Yes. W2 was already high in ${controls.length} visits to ${controls[0].name}. Increasing only W1 at any of those visits triggered a new alert. No other field source responded. No W2-only change triggered one.`
+options("case",controls.map(c=>`${date(c.original.t[c.original.selected])} · visit ${c.original.selected+1}`),0)
+let changed=true
+function control(){
+  const p=controls[+$("case").value],d=changed?p.after:p.original
+  const hit=d.bright.every(b=>b[d.selected])
+  $("controlVerdict").innerHTML=`<b class="${hit?"miss":"stock"}">${hit?"Both bands high · Review":"Only W2 high · No alert"}</b><br>Durations that can cover this visit alone (days) · ${p.days.join(", ")}`
+  $("before").setAttribute("aria-pressed",String(!changed))
+  $("after").setAttribute("aria-pressed",String(changed))
+  curves("controlCurves",d,changed?p.original:p.after)
+}
+$("before").onclick=()=>{changed=false;control()}
+$("after").onclick=()=>{changed=true;control()}
+$("case").onchange=control
+control()
+window.addEventListener("resize",()=>{host();control()})
+</script>
+</html>

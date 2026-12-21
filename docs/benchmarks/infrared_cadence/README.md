@@ -6,6 +6,10 @@ flux lasting a year, the search recovered **17.34% of possible
 start dates**. With the same increase lasting 180 days, it recovered
 **0.71%**.
 
+A short event may appear in only one visit. The
+[single-visit review comparison](../infrared_alerts/README.md)
+asks which recoveries that adds and how many extra alerts result.
+
 <picture>
   <source media="(max-width: 640px)" srcset="calendar-mobile.svg">
   <img src="calendar.svg" alt="At plus 50 percent flux, recovery was zero for 30 and 90 days, 0.71 percent for 180, 8.45 for 270, 17.34 for 365, 20.04 for 540 and 22.06 for 730 days.">

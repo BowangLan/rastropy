@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 964 510" width="964" height="510" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">What does one bright visit add?</title>
+<desc id="summary">Share of all flare start dates at +50% flux in both bands. 30 days, 0.00% with two visits and 3.21% including single-visit reviews. 90 days, 0.00% with two visits and 9.57% including single-visit reviews. 180 days, 0.71% with two visits and 18.38% including single-visit reviews. 270 days, 8.45% with two visits and 20.79% including single-visit reviews. 365 days, 17.34% with two visits and 22.46% including single-visit reviews. 540 days, 20.04% with two visits and 24.19% including single-visit reviews. 730 days, 22.06% with two visits and 25.88% including single-visit reviews.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="964" height="510" rx="15" class="bg"/>
+<text x="29" y="46" class="ink" font-size="29" font-weight="720" text-anchor="start">What does one bright visit add?</text>
+<text x="29" y="81" class="muted" font-size="17" font-weight="510" text-anchor="start">582 field sources  ·  +50% flux in W1 and W2  ·  Share of all possible start dates</text>
+<text x="29" y="126" class="muted" font-size="15" font-weight="640" text-anchor="start">Days</text>
+<text x="721" y="126" class="stock" font-size="15" font-weight="690" text-anchor="end">Two visits</text>
+<text x="830" y="126" class="hit" font-size="15" font-weight="690" text-anchor="end">Added</text>
+<text x="935" y="126" class="ink" font-size="15" font-weight="690" text-anchor="end">Total</text>
+<text x="140" y="126" class="muted" font-size="14" font-weight="540" text-anchor="middle">0%</text>
+<line x1="140" x2="140" y1="136" y2="419" class="line"/>
+<text x="288.333" y="126" class="muted" font-size="14" font-weight="540" text-anchor="middle">10%</text>
+<line x1="288.333" x2="288.333" y1="136" y2="419" class="line"/>
+<text x="436.667" y="126" class="muted" font-size="14" font-weight="540" text-anchor="middle">20%</text>
+<line x1="436.667" x2="436.667" y1="136" y2="419" class="line"/>
+<text x="585" y="126" class="muted" font-size="14" font-weight="540" text-anchor="middle">30%</text>
+<line x1="585" x2="585" y1="136" y2="419" class="line"/>
+<text x="29" y="163" class="ink" font-size="17" font-weight="540" text-anchor="start">30</text>
+<rect x="140" y="149" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="149" width="47.6225" height="16" rx="0" class="hit"/>
+<text x="721" y="163" class="stock" font-size="17" font-weight="570" text-anchor="end">0.00%</text>
+<text x="830" y="163" class="hit" font-size="17" font-weight="570" text-anchor="end">3.21%</text>
+<text x="935" y="163" class="ink" font-size="17" font-weight="720" text-anchor="end">3.21%</text>
+<text x="29" y="204" class="ink" font-size="17" font-weight="740" text-anchor="start">90</text>
+<rect x="140" y="190" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="190" width="141.901" height="16" rx="0" class="hit"/>
+<text x="721" y="204" class="stock" font-size="17" font-weight="720" text-anchor="end">0.00%</text>
+<text x="830" y="204" class="hit" font-size="17" font-weight="720" text-anchor="end">9.57%</text>
+<text x="935" y="204" class="ink" font-size="17" font-weight="720" text-anchor="end">9.57%</text>
+<text x="29" y="245" class="ink" font-size="17" font-weight="540" text-anchor="start">180</text>
+<rect x="140" y="231" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="231" width="10.5711" height="16" rx="0" class="stock"/>
+<rect x="150.571" y="231" width="262.053" height="16" rx="0" class="hit"/>
+<rect x="149.771" y="231" width="1.6" height="16" rx="0" class="light"/>
+<text x="721" y="245" class="stock" font-size="17" font-weight="570" text-anchor="end">0.71%</text>
+<text x="830" y="245" class="hit" font-size="17" font-weight="570" text-anchor="end">17.67%</text>
+<text x="935" y="245" class="ink" font-size="17" font-weight="720" text-anchor="end">18.38%</text>
+<text x="29" y="286" class="ink" font-size="17" font-weight="540" text-anchor="start">270</text>
+<rect x="140" y="272" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="272" width="125.284" height="16" rx="0" class="stock"/>
+<rect x="265.284" y="272" width="183.119" height="16" rx="0" class="hit"/>
+<rect x="264.484" y="272" width="1.6" height="16" rx="0" class="light"/>
+<text x="721" y="286" class="stock" font-size="17" font-weight="570" text-anchor="end">8.45%</text>
+<text x="830" y="286" class="hit" font-size="17" font-weight="570" text-anchor="end">12.35%</text>
+<text x="935" y="286" class="ink" font-size="17" font-weight="720" text-anchor="end">20.79%</text>
+<text x="29" y="327" class="ink" font-size="17" font-weight="540" text-anchor="start">365</text>
+<rect x="140" y="313" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="313" width="257.155" height="16" rx="0" class="stock"/>
+<rect x="397.155" y="313" width="76.0287" height="16" rx="0" class="hit"/>
+<rect x="396.355" y="313" width="1.6" height="16" rx="0" class="light"/>
+<text x="721" y="327" class="stock" font-size="17" font-weight="570" text-anchor="end">17.34%</text>
+<text x="830" y="327" class="hit" font-size="17" font-weight="570" text-anchor="end">5.13%</text>
+<text x="935" y="327" class="ink" font-size="17" font-weight="720" text-anchor="end">22.46%</text>
+<text x="29" y="368" class="ink" font-size="17" font-weight="540" text-anchor="start">540</text>
+<rect x="140" y="354" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="354" width="297.28" height="16" rx="0" class="stock"/>
+<rect x="437.28" y="354" width="61.6092" height="16" rx="0" class="hit"/>
+<rect x="436.48" y="354" width="1.6" height="16" rx="0" class="light"/>
+<text x="721" y="368" class="stock" font-size="17" font-weight="570" text-anchor="end">20.04%</text>
+<text x="830" y="368" class="hit" font-size="17" font-weight="570" text-anchor="end">4.15%</text>
+<text x="935" y="368" class="ink" font-size="17" font-weight="720" text-anchor="end">24.19%</text>
+<text x="29" y="409" class="ink" font-size="17" font-weight="540" text-anchor="start">730</text>
+<rect x="140" y="395" width="445" height="16" rx="2" class="track"/>
+<rect x="140" y="395" width="327.177" height="16" rx="0" class="stock"/>
+<rect x="467.177" y="395" width="56.6649" height="16" rx="0" class="hit"/>
+<rect x="466.377" y="395" width="1.6" height="16" rx="0" class="light"/>
+<text x="721" y="409" class="stock" font-size="17" font-weight="570" text-anchor="end">22.06%</text>
+<text x="830" y="409" class="hit" font-size="17" font-weight="570" text-anchor="end">3.82%</text>
+<text x="935" y="409" class="ink" font-size="17" font-weight="720" text-anchor="end">25.88%</text>
+<line x1="29" x2="935" y1="429" y2="429" class="line"/>
+<text x="29" y="459" class="ink" font-size="16" font-weight="530" text-anchor="start">Blue requires two bright visits. Green adds a single bright visit with another visit outside.</text>
+<text x="29" y="486" class="muted" font-size="15" font-weight="520" text-anchor="start">Signals were simulated on observed dates. The two methods agreed on every fit.</text>
+</svg>

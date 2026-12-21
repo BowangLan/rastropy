@@ -193,8 +193,14 @@ different reported errors. Typical visit counts differ by nine.
 Changing the solver reduced 95,490 fits from 86.48 CPU seconds
 to 733 milliseconds. Generating the signals and selecting the
 bright runs now account for most of the remaining 6.12 seconds.
-Test how changing flare shape or the requirement for two bright
-visits affects both recovery and alerts on unaltered observations.
+
+A [separate single-visit list](benchmarks/infrared_alerts/README.md)
+recovered 9.57% of simulated 90-day starts and brought recovery for
+180 days from 0.71% to 18.38%. It added 16 alerts among 582 known
+hosts and none among 582 nearby sources. Brightening W1 alone also
+triggered alerts on one source where W2 was already high. Check the
+individual exposures behind each alert and test sensitivity to flare
+shape. Real-time searches need a baseline estimated from past data.
 
 For each population, report all of the following.
 
