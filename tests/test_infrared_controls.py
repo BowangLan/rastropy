@@ -1,94 +1,186 @@
-"""Catalog matching must be independent of photometry and downstream flags."""
+"""Verify control construction, label scoring and timing checks independently."""
 
+from collections import Counter
+from itertools import pairwise, permutations
+
+import numpy as np
 import pytest
 
-from docs.benchmarks.infrared_controls import catalog as c
+import rastropy as rt
+from docs.benchmarks.development309.run import canonical, digest
+from docs.benchmarks.infrared_survey import check, convert, signals, study, worker
+from examples import infrared_search as job
+from rastropy.stats import bayesian_blocks as accelerated
 
 
-def source(i=0, *, arcsec=0.0, **kw):
-    name = f"J0000{i:02d}.00+000000.0"
-    return c.Source(name, str(i), arcsec / 3600, 0.0, 12800, 20, 12600, 30, 90000)._replace(**kw)
-
-
-def host(i, star):
-    return c.Host(i, star.name, star.ra, star.dec)
+def label(name=25):
+    return dict(
+        ParentSamp=str(name),
+        RefTime="58000",
+        startW1="57750",
+        endW1="57900",
+        startW2="58100",
+        endW2="58400",
+    )
 
 
 @pytest.mark.parametrize(
-    "changes,ok",
+    ("date", "matches"),
     [
-        (dict(w1=13300, w2=12900), True),
-        (dict(w1=13301, w2=12901), False),
-        (dict(w1=13001), False),
-        (dict(w2=12400), True),
-        (dict(e1=30, e2=20), True),
-        (dict(e2=19), False),
-        (dict(e1=31), False),
-        (dict(e1=0), False),
-        (dict(probability=89999), False),
+        (57910.0, True),
+        (58090.0, True),
+        (58000.0, True),
+        (np.nextafter(57910.0, 0.0), False),
+        (np.nextafter(58090.0, 59000.0), False),
     ],
 )
-def test_exact_match_limits(changes, ok):
-    a, b = source(), source(1, **changes)
-    assert (c.cost(a, b) is not None) == ok
-    assert c.cost(a, b) == c.cost(b, a)
+def test_inclusive_peak_tolerance_and_interval_overlap(date, matches):
+    # The endpoints, not the date, determine the secondary metric.
+    mean = float(date)
+    for start, end, overlap in [
+        (57900.0, 58100.0, True),
+        (57901.0, 58100.0, False),
+        (57900.0, 58099.0, False),
+    ]:
+        peak = job.Peak(start, end, mean, mean, 7.0)
+        decision = signals.classification(job.Prediction(25, 9, False, peak), label())
+        assert decision["matched"] is matches
+        assert decision["overlap"] is overlap
+        assert decision["both"] is (overlap and matches)
+        assert decision["passing_candidate"] is False and decision["passing_match"] is False
 
 
-def test_integer_metric_and_precision():
-    assert c.fixed("14.009") == 14009
-    assert c.fixed("0.90000", 100_000) == 90000
+def test_no_label_used_for_another_host():
+    with pytest.raises(ValueError, match="wrong reference"):
+        signals.classification(job.Prediction(24, 9, True, None), label())
+    with pytest.raises(ValueError, match="minimum"):
+        signals.classification(job.Prediction(25, 1, True, None), label())
+    with pytest.raises(ValueError, match="peak dates"):
+        signals.classification(
+            job.Prediction(25, 7, True, job.Peak(0.0, 1.0, 2.0, 3.0, 1.0)), label()
+        )
+
+
+def test_keep_all_rows_and_score_gate_separately():
+    records = [(i, n, n > 8, None) for i, n in enumerate((0, 1, 2, 8, 9, 15, 16, 17))]
+    labels = [label(i) for i in range(8)]
+    for i in (3, 6):
+        records[i] = (*records[i][:3], [57800.0, 58200.0, 57850.0, 58150.0, 6.0])
+    no_match = [(p, n, c, None) for p, n, c, _ in records]
+    result = signals.scores(records, [no_match, records], labels)
+    assert result["observed"] == dict(
+        n=8,
+        candidates=2,
+        matched=2,
+        overlap=2,
+        both=2,
+        passing=4,
+        passing_candidate=1,
+        passing_match=1,
+    )
+    assert [v["n"] for v in result["visits"].values()] == [2] * 4
+    assert [v["matched"] for v in result["by_host"]] == [0, 0, 0, 1, 0, 0, 1, 0]
+    assert [v["matched"] for v in result["trials"]] == [0, 2]
+
+
+def test_keep_times_and_move_both_bands_with_errors():
+    z = np.arange(30.0, dtype=float)
+    v = job.Visits(
+        np.array([34, 55, 98, 101]),
+        np.array([0, 0, 1, 11, 30]),
+        z * 180,
+        np.stack([z + 1, z + 2]),
+        np.stack([z + 3, z + 4]),
+        np.ones(30, dtype=int) * 3,
+    )
+    before = check.arrays(*v)
+    order = set()
+    for rep in range(1, 101):
+        w = signals.shuffle(v, rep)
+        assert check.arrays(*w) == check.arrays(*signals.shuffle(v, rep))
+        assert w.times is v.times and w.offsets is v.offsets
+        assert w.flux[0, 0] == 1.0
+        for a, b in [(1, 11), (11, 30)]:
+            np.testing.assert_array_equal(np.sort(w.flux[0, a:b]), z[a:b] + 1)
+        for k, series in enumerate([*w.flux, *w.errors]):
+            np.testing.assert_array_equal(series, w.flux[0] + k)
+        order.add(check.arrays(*w))
+    assert len(order) == 100 and check.arrays(*v) == before
+    with pytest.raises(ValueError, match="replicate"):
+        signals.shuffle(v, 0)
+
+
+def test_counterbalance_independent_of_warmup():
+    first, *rows = study.schedule()
+    methods = list(study.ARM)
+    assert first == methods and len(rows) == 36
+    assert rows == study.schedule()[1:]
+    assert all(sorted(order) == sorted(methods) for order in rows)
+    for column in zip(*rows, strict=True):
+        assert Counter(column) == Counter(methods * 6)
+    neighbors = Counter(p for row in rows for p in pairwise(row))
+    assert neighbors == Counter({pair: 6 for pair in permutations(methods, 2)})
+
+
+@pytest.mark.parametrize(
+    "failure", ["timings", "rust", "digest", "kib", "order", "warmup", "missing"]
+)
+def test_disallow_corrupt_round(failure):
+    result = dict(fits=18)
+    keys = study.schedule()[2]
+    row = dict(order=keys, index=2, warmup=False, values={})
+    for arm, mode in study.ARM.items():
+        row["values"][arm] = dict(
+            timings={c: 3 if "_" not in c else 1 for c in study.TIMINGS},
+            rust=0 if mode == "stock" else 18,
+            kib=1000,
+            digest=digest(canonical(result)),
+        )
+    high = dict.fromkeys(keys, 0)
+    study.check_round(row, 2, keys, high, result)
+    if failure in ("kib", "rust", "digest"):
+        row["values"]["scope"][failure] = 0
+    elif failure == "timings":
+        row["values"]["stock"]["timings"]["prepare_cpu"] = 2
+    elif failure == "order":
+        row["order"] = keys[::-1]
+    elif failure == "warmup":
+        row["warmup"] = True
+    else:
+        del row["values"]["repeat"]
     with pytest.raises(ValueError):
-        c.fixed("0.0005")
-    assert c.cost(source(), source(1, w1=12801, w2=12602, e1=21)) == 1 + 4 + 4 + 25
+        study.check_round(row, 2, keys, high, result)
 
 
-def test_distances_include_wrap_and_pole():
-    x = source(1, arcsec=359.999 * 3600)
-    y = source(2, arcsec=3.6)
-    assert c.distance(x, y) == 7_200_000
-    assert c.distance(x._replace(dec=90), y._replace(ra=180, dec=90)) == 0
-
-
-def test_two_hosts_share_one_option_and_priority_is_fixed():
-    a, b, good, next_best = source(1), source(2), source(3, arcsec=30), source(4, arcsec=600)
-    published = [host(1, a), host(2, b)]
-    fields = {1: [a, good, next_best, b], 2: [b, next_best, a, good]}
-    counts, options, ranked = c.choose(published, fields)
-    assert [x["status"] for x in counts] == ["paired", "paired"]
-    assert [x["available"] for x in counts] == [2, 2]
-    assert [x["unused"] for x in counts] == [2, 1]
-    assert [r["name"] for r in ranked] == [good.name, next_best.name]
-    assert ranked[1]["distance_uas"] == 600_000_000
-    assert len(options) == 6
-    fields[2].remove(next_best)
-    assert c.choose(published, fields)[0][1]["status"] == "reserved"
-    with pytest.raises(ValueError):
-        c.choose(published[::-1], fields)
-
-
-def test_no_ambiguous_or_nearby_counterparts():
-    x, other = source(1), source(2, arcsec=100)
-    published = [host(1, x), host(2, other._replace(name="WISEA " + other.name))]
-    candidates = [
-        x,
-        other,
-        source(3, arcsec=29.999999),
-        source(4, arcsec=600.000001),
-        source(5, arcsec=110),
-        source(6, arcsec=70),
-        source(6, arcsec=80),
-    ]
-    assert c.choose(published, {1: candidates})[0][0]["status"] == "no-neighbor"
-    assert c.choose(published, {1: candidates + [x]})[0][0]["status"] == "identity"
-    candidates.append(source(7, arcsec=110.000001))
-    matches = c.choose(published, {1: candidates})[2]
-    assert len(matches) == 1 and matches[0]["name"] == source(7).name
-
-
-def test_all_catalog_rows_are_accounted_for():
-    objects = c.hosts()
-    chunks = list(c.batches(objects))
-    assert len(objects) == 823
-    assert sum(len(g) for _, g in chunks) == 676
-    assert len(set(key for key, _ in chunks)) == len(chunks)
-    assert all(len(g) <= 20 for _, g in chunks)
+def test_end_to_end_visit_all_routes_and_shuffled_inputs(tmp_path):
+    rows = []
+    for k in range(10):
+        for j in range(4):
+            y = 10.0 if 3 <= k < 6 else 12.0
+            rows.append(
+                (25, 55000.0 + k * 180 + j / 8, 0.1, 0, b"00", b"AA", 10, 1.0, y, 0.03, y, 0.04)
+            )
+    source = tmp_path / "exposures.fits"
+    dest = tmp_path / "predictions.csv"
+    convert.build(source, np.array([20, 25]), np.array(rows, dtype=job.FIELDS))
+    initial = check.initial(source)
+    assert initial["sizes"] == [40, 40, 40, 40, 40, 40, 10] and initial["fits"] == 2
+    for replicate in (0, 1):
+        result = None
+        for api, blocks, scoped in (
+            (None, job.bayesian_blocks, False),
+            (rt, accelerated, False),
+            (rt, job.bayesian_blocks, True),
+        ):
+            outcome, choices, meta = worker.visit(
+                source, dest, initial, api, blocks, scoped, replicate
+            )
+            if result is None:
+                result = outcome
+            assert outcome == result
+            assert meta["rust"] == (2 if api else 0)
+            assert not dest.exists()
+            if not replicate:
+                assert choices[1].peak.date == 55540.1875
+                assert outcome["samples"] == initial["visits"]
+    assert initial == check.initial(source)
