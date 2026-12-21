@@ -21,6 +21,10 @@ from rastropy._demo_observations import DURATIONS, OBSERVATIONS
 METHODS = ("blocks", "eclipse")
 ARMS = ("astropy", "stock_repeat", "rastropy", "rust_repeat")
 COPIES = {"blocks": 2, "eclipse": 1}
+FORMAT = 2
+# A cyclic de Bruijn sequence of order two. Each possible previous/current
+# pair occurs once, including the transition from the last entry to the first.
+_CYCLE = (0, 0, 1, 0, 2, 0, 3, 1, 1, 2, 1, 3, 2, 2, 3, 3)
 FIELDS = {
     "period",
     "power",
@@ -62,13 +66,23 @@ def inputs():
     return t, x, s, periods, durations
 
 
-def schedule():
-    """Two four-row Williams squares. No worker reordering or retries."""
+def schedule(method="eclipse", version=FORMAT):
+    """Balance visit positions, plus all preceding arms within each short-call round."""
+    require(method in METHODS and type(version) is int and version in (1, FORMAT), "schedule")
     rng = np.random.default_rng(SEED)
     for _ in range(2):
         order = rng.permutation(len(ARMS))
+        if method == "blocks" and version == 2:
+            # One rotation per group of four rounds. Shifting every label by
+            # 0, 1, 2 and 3 gives each arm each of the 16 positions once.
+            offset = int(rng.integers(len(_CYCLE)))
+            pattern = _CYCLE[offset:] + _CYCLE[:offset]
+        else:
+            # Preserve the original Williams design for the long call and
+            # all format-1 records, including the seeded random draws.
+            pattern = (0, 1, 3, 2)
         for start in rng.permutation(len(ARMS)):
-            yield [ARMS[order[(start + k) % 4]] for k in (0, 1, 3, 2)]
+            yield [ARMS[order[(start + k) % 4]] for k in pattern]
 
 
 def describe(a, dtype, size):
@@ -193,14 +207,21 @@ def measure(case):
     got, route, _ = case.step(True, timed=False)
     require(encode(got) == encode(expected), "Rastropy disagreed with Astropy")
     visits = []
+
+    def checked(arm, *, timed):
+        fast = arm in ARMS[2:]
+        answer, actual, clocks = case.step(fast, COPIES[case.method], timed=timed)
+        require(encode(answer) == encode(expected), "result changed during timing")
+        require(actual == (route if fast else None), "dispatch changed during timing")
+        return clocks
+
     if route["backend"] == "rust":
-        for i, row in enumerate(schedule()):
+        for i, row in enumerate(schedule(case.method)):
+            if case.method == "blocks":
+                # The same checks apply to the untimed preceding visit.
+                checked(row[-1], timed=False)
             for arm in row:
-                fast = arm in ARMS[2:]
-                got, actual, clocks = case.step(fast, COPIES[case.method])
-                require(encode(got) == encode(expected), "result changed during timing")
-                require(actual == (route if fast else None), "dispatch changed during timing")
-                visits.append(dict(arm=arm, round=i + 1, **clocks))
+                visits.append(dict(arm=arm, round=i + 1, **checked(arm, timed=True)))
     return dict(answer=expected, route=route, visits=visits)
 
 
@@ -210,8 +231,18 @@ def estimate(ratios, indices):
     return [float(np.median(ratios)), float(lo), float(hi)]
 
 
+def round_totals(rows, clock):
+    """Sum in Python integers before resampling. All visits in a round stay together."""
+    groups = [{k: 0 for k in ARMS} for _ in range(8)]
+    for v in rows:
+        groups[v["round"] - 1][v["arm"]] += v[clock]
+    return groups
+
+
 def statistics(rows, method, clock):
-    values = {a: np.array([v[clock] for v in rows if v["arm"] == a], dtype=np.int64) for a in ARMS}
+    totals = round_totals(rows, clock)
+    copies = COPIES[method] * (len(rows) // (8 * len(ARMS)))
+    values = {a: np.array([v[a] for v in totals], dtype=np.float64) for a in ARMS}
     a, ac, r, rc = (values[k] for k in ARMS)
     indices = np.random.default_rng(SEED).integers(len(a), size=(10000, len(a)))
     controls = [estimate(a / ac, indices), estimate(r / rc, indices)]
@@ -225,14 +256,14 @@ def statistics(rows, method, clock):
     else:
         status = "inconclusive"
     return dict(
-        ms={k: float(np.median(v)) / COPIES[method] / 1e6 for k, v in values.items()},
+        ms={k: float(np.median(v)) / copies / 1e6 for k, v in values.items()},
         controls=controls,
         ratio=None if status == "noisy" else [ratio, lower, upper],
         status=status,
     )
 
 
-def summarize(method, item):
+def summarize(method, item, version=FORMAT):
     route = item["route"]
     require(
         set(route) == {"backend", "reason"}
@@ -246,7 +277,7 @@ def summarize(method, item):
     if route["backend"] != "rust":
         require(rows == [], "reference fallbacks cannot be timed as Rust")
         return {}
-    expected = [(i, arm) for i, order in enumerate(schedule(), 1) for arm in order]
+    expected = [(i, arm) for i, order in enumerate(schedule(method, version), 1) for arm in order]
     require([(v["round"], v["arm"]) for v in rows] == expected, "incomplete or reordered visits")
     for v in rows:
         require(
@@ -278,7 +309,7 @@ def run():
             item = measure(Case(key))
             item["summary"] = summarize(key, item)
             methods[key] = item
-    return dict(format=1, machine=machine(), data=DATA, durations=WIDTHS, methods=methods)
+    return dict(format=FORMAT, machine=machine(), data=DATA, durations=WIDTHS, methods=methods)
 
 
 def validate(report):
@@ -286,7 +317,7 @@ def validate(report):
     require(
         set(report) == {"format", "machine", "data", "durations", "methods"}
         and type(report["format"]) is int
-        and report["format"] == 1
+        and report["format"] in (1, FORMAT)
         and report["data"] == DATA
         and report["durations"] == WIDTHS,
         "unknown data or format",
@@ -301,7 +332,10 @@ def validate(report):
     )
     for key, item in report["methods"].items():
         require(set(item) == {"answer", "route", "visits", "summary"}, "invalid example")
-        require(encode(item["summary"]) == encode(summarize(key, item)), "changed estimates")
+        require(
+            encode(item["summary"]) == encode(summarize(key, item, report["format"])),
+            "changed estimates",
+        )
         case = Case(key)
         reference = case.step(False, timed=False)[0]
         actual, route, _ = case.step(True, timed=False)

@@ -6,6 +6,11 @@ and once inside an acceleration scope. You get a chart with the timings,
 the code, the observations and the fit. Nothing is downloaded or sent by
 the demo.
 
+[Download a side-by-side chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/compare.html)
+from the first Linux x86-64 run with Python 3.12 and Astropy 7.2.4.
+Open the saved HTML in a browser. See [all 18 initial installations](v1/README.md)
+for the repeat checks and the reason we changed the Blocks schedule.
+
 ## Try it
 
 In a [checkout](../../../README.md#install-with-uv) with Rust, a C compiler and
@@ -76,11 +81,16 @@ and the [shorter observing window with tied maxima](../keller-bls/README.md).
 
 ## Timing and verification
 
-* Each method gets one untimed call per implementation. Eight rounds
-  follow in two balanced sets of four. Each round includes Astropy,
-  Rastropy and a separate repeat of each, ordered by a seeded Williams
-  design. Within each set, every arm visits each position once and
-  follows every other arm once. There are no automatic retries.
+* Each method gets one untimed call per implementation, then eight
+  rounds. The four groups are Astropy, Rastropy and a repeat of each.
+  There are no automatic retries.
+* Each period search round visits each group once. A seeded Williams
+  design gives every group each position once and each other group as
+  predecessor once per set of four rounds.
+* Each Blocks round starts with an untimed visit. Its next 16 visits
+  cover every ordered pair of groups once, including a group following
+  itself. Average each group's four visits within each round. All
+  128 timed visits count. See the [schedule and checks](METHOD.md).
 * One visit measures two Blocks calls or one period search. Wall and
   process CPU clocks include scope entry and exit, dispatch recording,
   the calls and returning the arrays. Imports, input and model creation,

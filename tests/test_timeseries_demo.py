@@ -56,6 +56,93 @@ def test_balanced_order_counts():
         )
 
 
+def test_short_call_sequence_balances_all_transitions_in_each_round():
+    plan = list(demo.schedule("blocks"))
+    assert len(plan) == 8
+    assert plan == list(demo.schedule("blocks"))
+    assert list(demo.schedule("blocks", 1)) == list(demo.schedule("eclipse", 2))
+    for group in (plan[:4], plan[4:]):
+        for column in zip(*group, strict=True):
+            assert Counter(column) == Counter(demo.ARMS)
+        for sequence in group:
+            assert len(sequence) == 16
+            pairs = itertools.pairwise([sequence[-1], *sequence])
+            assert Counter(pairs) == Counter(itertools.product(demo.ARMS, repeat=2))
+
+
+class OrderedCalls:
+    """A synthetic timer with a 25% surcharge for following the other library."""
+
+    method = "blocks"
+
+    def __init__(self, corrupt=None):
+        self.calls = []
+        self.corrupt = corrupt
+
+    def step(self, accelerated, copies=1, *, timed=True):
+        prior = self.calls and self.calls[-1][0]
+        self.calls.append((accelerated, copies, timed))
+        route = dict(backend="rust", reason="measures") if accelerated else None
+        cost = copies * (1 if accelerated else 10) * (5 if prior != accelerated else 4)
+        result = dict(agreed=True)
+        if len(self.calls) == 3:  # First untimed predecessor.
+            if self.corrupt == "route":
+                route = None if accelerated else dict(backend="astropy", reason="fallback")
+            if self.corrupt == "result":
+                result = dict(agreed=False)
+        return result, route, dict(cpu=cost, wall=cost * 2) if timed else None
+
+
+def test_previous_arm_effect_is_matched_with_eight_resampled_rounds():
+    case = OrderedCalls()
+    item = demo.measure(case)
+    assert case.calls[:2] == [(False, 1, False), (True, 1, False)]
+    assert len(case.calls) == 2 + 8 * 17 and len(item["visits"]) == 128
+    for i, sequence in enumerate(demo.schedule("blocks")):
+        before, *timed = case.calls[2 + 17 * i : 2 + 17 * (i + 1)]
+        assert before == (sequence[-1] in demo.ARMS[2:], 2, False)
+        assert timed == [(a in demo.ARMS[2:], 2, True) for a in sequence]
+    summary = demo.summarize("blocks", item)
+    for key, clock in summary.items():
+        assert clock["ratio"] == [10.0] * 3 and clock["status"] == "faster"
+        assert clock["controls"] == [[1.0] * 3, [1.0] * 3]
+        assert clock["ms"]["rastropy"] == (4.5 if key == "cpu" else 9.0) / 1e6
+    assert (
+        demo.round_totals(item["visits"], "cpu")
+        == [dict(astropy=360, stock_repeat=360, rastropy=36, rust_repeat=36)] * 8
+    )
+    # Entire rounds remain the units of resampling. A single long call stays in its group.
+    item["visits"][5]["cpu"] += 1234
+    totals = demo.round_totals(item["visits"], "cpu")
+    assert sum(totals[0].values()) - sum(totals[1].values()) == 1234
+
+
+@pytest.mark.parametrize("fault", ["route", "result"])
+def test_predecessor_answer_and_dispatch_must_match(fault):
+    case = OrderedCalls(fault)
+    with pytest.raises(ValueError, match="changed during timing"):
+        demo.measure(case)
+    assert len(case.calls) == 3
+
+
+@pytest.mark.parametrize("fault", ["missing", "arm", "round", "nan", "boolean", "old_format"])
+def test_schedule_integrity_on_repeated_groups(fault):
+    item = demo.measure(OrderedCalls())
+    rows = item["visits"]
+    if fault == "missing":
+        rows.pop()
+    elif fault == "arm":
+        rows[0]["arm"] = next(x for x in demo.ARMS if x != rows[0]["arm"])
+    elif fault == "round":
+        rows[17]["round"] = 1
+    elif fault == "nan":
+        rows[2]["cpu"] = float("nan")
+    elif fault == "boolean":
+        rows[52]["wall"] = True
+    with pytest.raises(ValueError):
+        demo.summarize("blocks", item, version=1 if fault == "old_format" else 2)
+
+
 @pytest.fixture(scope="module")
 def answers():
     results = {}
@@ -164,7 +251,7 @@ def test_status_and_repeat_boundaries(durations, status):
 def test_incomplete_or_mixed_measurements_do_not_enter_summary(damage):
     rows = fake_visits((120, 120, 50, 50))
     item = dict(route=dict(backend="rust", reason="measures"), visits=rows)
-    assert demo.summarize("blocks", item)["wall"]["status"] == "faster"
+    assert demo.summarize("blocks", item, version=1)["wall"]["status"] == "faster"
     if damage == "missing":
         rows.pop()
     elif damage == "reorder":
@@ -184,7 +271,7 @@ def test_incomplete_or_mixed_measurements_do_not_enter_summary(damage):
     else:
         item["route"]["backend"] = "astropy"
     with pytest.raises(ValueError):
-        demo.summarize("blocks", item)
+        demo.summarize("blocks", item, version=1)
 
 
 def fixture(answers):
@@ -198,7 +285,7 @@ def fixture(answers):
             if route["backend"] == "rust"
             else [],
         )
-        methods[k] = dict(**entry, summary=demo.summarize(k, entry))
+        methods[k] = dict(**entry, summary=demo.summarize(k, entry, version=1))
     return dict(
         format=1, machine=demo.machine(), data=demo.DATA, durations=demo.WIDTHS, methods=methods
     )
@@ -254,3 +341,26 @@ def test_record_requires_complete_schema(answers):
     result["methods"]["blocks"]["extra"] = 1
     with pytest.raises(ValueError, match="example"):
         demo.validate(result)
+
+
+def test_replay_new_and_original_reports(answers):
+    original = fixture(answers)
+    demo.validate(original)
+    old_page = report.page(original)
+    entry = original["methods"]["blocks"]
+    original["format"] = 2
+    if entry["route"]["backend"] == "rust":
+        with pytest.raises(ValueError, match="incomplete"):
+            demo.validate(original)
+        entry["visits"] = demo.measure(OrderedCalls())["visits"]
+        for row in entry["visits"]:
+            for k in ("cpu", "wall"):
+                row[k] *= 1_000_000
+        entry["summary"] = demo.summarize("blocks", entry)
+    demo.validate(original)
+    page = report.page(original)
+    assert b"two untimed calls" in page and b"two untimed calls" not in old_page
+    assert b"%%DESIGN%%" not in page and b"%%DESIGN%%" not in old_page
+    if entry["route"]["backend"] == "rust":
+        assert page.count(b"<td>4.5000</td>") == 16
+        assert page.count(b"<td>45.0000</td>") == 16

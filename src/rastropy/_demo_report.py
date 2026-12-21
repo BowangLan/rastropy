@@ -2,7 +2,7 @@
 
 from html import escape
 
-from ._demo import ARMS, CLOCKS, COPIES, METHODS, encode, inputs
+from ._demo import ARMS, CLOCKS, COPIES, METHODS, encode, inputs, round_totals
 
 NAMES = {"blocks": "Bayesian Blocks", "eclipse": "Box least squares"}
 CALLS = {
@@ -117,10 +117,9 @@ def table(method, item, clock):
         "<tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr>"
     )
     rows = []
-    for n in range(1, 9):
-        values = {
-            r["arm"]: r[clock] / (COPIES[method] * 1e6) for r in item["visits"] if r["round"] == n
-        }
+    copies = COPIES[method] * (len(item["visits"]) // (8 * len(ARMS)))
+    for n, totals in enumerate(round_totals(item["visits"], clock), 1):
+        values = {k: value / (copies * 1e6) for k, value in totals.items()}
         rows.append(
             f"<tr><th>{n}</th>" + "".join(f"<td>{values[k]:.4f}</td>" for k in ARMS) + "</tr>"
         )
@@ -198,14 +197,27 @@ def page(report):
         if all(row["summary"] for row in report["methods"].values())
         else "Check the execution paths below"
     )
+    bottom = _BOTTOM.replace("%%DESIGN%%", _DESIGNS[report["format"]])
     return (
         _TOP.replace("%%STATUS%%", status)
         + panels
-        + _BOTTOM.replace("%%RUNTIME%%", caption)
+        + bottom.replace("%%RUNTIME%%", caption)
         .replace("%%HOST%%", host)
         .replace("%%NATIVE%%", escape(system["native"]))
         .replace("%%DATA%%", encode(data).decode("ascii"))
     ).encode("utf-8")
+
+
+_DESIGNS = {
+    1: """Both methods ran in one Python process with one untimed comparison, then eight
+          balanced rounds on prepared arrays. Each round repeats both arms independently.""",
+    2: """An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.""",
+}
 
 
 _TOP = """<!doctype html>
@@ -567,8 +579,7 @@ _BOTTOM = """<section>
       <details>
         <summary>How to read these numbers</summary>
         <p>
-          Both methods ran in one Python process with one untimed comparison, then eight
-          balanced rounds on prepared arrays. Each round repeats both arms independently.
+          %%DESIGN%%
           Times include entering and leaving each scope and recording the execution path.
           Checks and chart creation are outside the clock. No timing is shown for fallback
           calls.

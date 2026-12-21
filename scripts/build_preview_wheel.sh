@@ -73,8 +73,13 @@ cd "$out"
 cp "$out/demo/timings.json" "$out/wheels/demo.json"
 "$bin/python" -IS - "$out/wheels/demo.json" <<'PY'
 from pathlib import Path
-import hashlib, sys
-print("LOCAL_DEMO_SHA256", hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest())
+import hashlib, json, sys
+raw = Path(sys.argv[1]).read_bytes()
+doc = json.loads(raw)
+assert doc["format"] == 2
+assert len(doc["methods"]["blocks"]["visits"]) == 128
+assert len(doc["methods"]["eclipse"]["visits"]) == 32
+print("LOCAL_DEMO_SHA256", hashlib.sha256(raw).hexdigest())
 PY
 PYTHONPATH="$root" "$bin/python" -BPs -m scripts.check_preview_routes \
   "${wheel[0]}" "$out/wheels/routes.json"
