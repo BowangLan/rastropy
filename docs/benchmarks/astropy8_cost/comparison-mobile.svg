@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 386 873" width="386" height="873" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Astropy 8.0.3 and Rastropy on three platforms</title>
+<desc id="summary">Linux x86-64, One eclipse search. Astropy 165.1 s, Rastropy 12.4 s. 13.34× faster. Linux x86-64, Infrared FITS to CSV. Astropy 939 ms, Rastropy 218 ms. 4.32× faster. Linux ARM64, One eclipse search. Astropy 201.8 s, Rastropy 185.2 s. 1.09× faster. Linux ARM64, Infrared FITS to CSV. Astropy 1,561 ms, Rastropy 309 ms. 5.05× faster. Apple Silicon, One eclipse search. Astropy 135.2 s, Rastropy 129.5 s. Unstable repeats. Apple Silicon, Infrared FITS to CSV. Astropy 1,330 ms, Rastropy 350 ms. 3.87× faster.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="386" height="873" rx="15" class="bg"/>
+<text x="17" y="30" class="muted" font-size="13" font-weight="740" text-anchor="start">ASTROPY 8.0.3   /   RASTROPY</text>
+<text x="17" y="62" class="ink" font-size="19" font-weight="760" text-anchor="start">Two searches on three platforms</text>
+<text x="17" y="87" class="muted" font-size="14" font-weight="500" text-anchor="start">Median time on one CPU  ·  8 paired rounds</text>
+<line x1="17" x2="369" y1="105" y2="105" class="line"/>
+<text x="17" y="131" class="ink" font-size="18" font-weight="730" text-anchor="start">Linux x86-64</text>
+<text x="17" y="160" class="ink" font-size="14" font-weight="690" text-anchor="start">One eclipse search</text>
+<text x="369" y="160" class="hit" font-size="14" font-weight="670" text-anchor="end">13.34× faster</text>
+<text x="17" y="188" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="177" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="177" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="188" class="ink" font-size="15" font-weight="650" text-anchor="end">165.1 s</text>
+<text x="17" y="212" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="201" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="201" width="13.9608" height="12" rx="3" class="rust"/>
+<text x="369" y="212" class="ink" font-size="15" font-weight="650" text-anchor="end">12.4 s</text>
+<text x="17" y="248" class="ink" font-size="14" font-weight="690" text-anchor="start">Infrared FITS to CSV</text>
+<text x="369" y="248" class="hit" font-size="14" font-weight="670" text-anchor="end">4.32× faster</text>
+<text x="17" y="276" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="265" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="265" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="276" class="ink" font-size="15" font-weight="650" text-anchor="end">939 ms</text>
+<text x="17" y="300" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="289" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="289" width="43.0816" height="12" rx="3" class="rust"/>
+<text x="369" y="300" class="ink" font-size="15" font-weight="650" text-anchor="end">218 ms</text>
+<line x1="17" x2="369" y1="330" y2="330" class="line"/>
+<text x="17" y="356" class="ink" font-size="18" font-weight="730" text-anchor="start">Linux ARM64</text>
+<text x="17" y="385" class="ink" font-size="14" font-weight="690" text-anchor="start">One eclipse search</text>
+<text x="369" y="385" class="hit" font-size="14" font-weight="670" text-anchor="end">1.09× faster</text>
+<text x="17" y="413" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="402" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="402" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="413" class="ink" font-size="15" font-weight="650" text-anchor="end">201.8 s</text>
+<text x="17" y="437" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="426" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="426" width="170.702" height="12" rx="3" class="rust"/>
+<text x="369" y="437" class="ink" font-size="15" font-weight="650" text-anchor="end">185.2 s</text>
+<text x="17" y="473" class="ink" font-size="14" font-weight="690" text-anchor="start">Infrared FITS to CSV</text>
+<text x="369" y="473" class="hit" font-size="14" font-weight="670" text-anchor="end">5.05× faster</text>
+<text x="17" y="501" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="490" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="490" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="501" class="ink" font-size="15" font-weight="650" text-anchor="end">1,561 ms</text>
+<text x="17" y="525" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="514" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="514" width="36.8456" height="12" rx="3" class="rust"/>
+<text x="369" y="525" class="ink" font-size="15" font-weight="650" text-anchor="end">309 ms</text>
+<line x1="17" x2="369" y1="555" y2="555" class="line"/>
+<text x="17" y="581" class="ink" font-size="18" font-weight="730" text-anchor="start">Apple Silicon</text>
+<text x="17" y="610" class="ink" font-size="14" font-weight="690" text-anchor="start">One eclipse search</text>
+<text x="369" y="610" class="muted" font-size="14" font-weight="670" text-anchor="end">Unstable repeats</text>
+<text x="17" y="638" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="627" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="627" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="638" class="ink" font-size="15" font-weight="650" text-anchor="end">135.2 s</text>
+<text x="17" y="662" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="651" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="651" width="178.096" height="12" rx="3" class="rust"/>
+<text x="369" y="662" class="ink" font-size="15" font-weight="650" text-anchor="end">129.5 s</text>
+<text x="17" y="698" class="ink" font-size="14" font-weight="690" text-anchor="start">Infrared FITS to CSV</text>
+<text x="369" y="698" class="hit" font-size="14" font-weight="670" text-anchor="end">3.87× faster</text>
+<text x="17" y="726" class="stock" font-size="14" font-weight="600" text-anchor="start">Astropy</text>
+<rect x="96" y="715" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="715" width="186" height="12" rx="3" class="stock"/>
+<text x="369" y="726" class="ink" font-size="15" font-weight="650" text-anchor="end">1,330 ms</text>
+<text x="17" y="750" class="rust" font-size="14" font-weight="600" text-anchor="start">Rastropy</text>
+<rect x="96" y="739" width="186" height="12" rx="3" class="track"/>
+<rect x="96" y="739" width="48.8867" height="12" rx="3" class="rust"/>
+<text x="369" y="750" class="ink" font-size="15" font-weight="650" text-anchor="end">350 ms</text>
+<line x1="17" x2="369" y1="780" y2="780" class="line"/>
+<text x="17" y="804" class="ink" font-size="14" font-weight="530" text-anchor="start">6,535,967 periods  ·  823 infrared sources</text>
+<text x="17" y="829" class="muted" font-size="13" font-weight="475" text-anchor="start">Pairs use separate scales starting at zero.</text>
+<text x="17" y="850" class="muted" font-size="13" font-weight="475" text-anchor="start">Ratios require stable repeats.</text>
+</svg>

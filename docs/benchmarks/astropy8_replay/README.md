@@ -74,8 +74,10 @@ from a clean checkout. This creates three new virtual environments.
 The [installer check](public.py) compares each of 18 installed files
 to the archive, excluding the index rewritten by uv. It retains runtime
 CPU features separately from the build flags and repeats the comparisons
-above. The [timing protocol](../astropy8_cost/METHOD.md) measures
-the two workloads separately on Python 3.12.
+above. The [paired study](../astropy8_cost/README.md) checked all
+nine downloads and timed both workloads separately on Python 3.12.
+It includes the repeat checks, CPU and elapsed times, memory and the
+largest difference in score between the nine infrared CSVs.
 
 ## Why test a separate wheel?
 

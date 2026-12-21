@@ -1,0 +1,56 @@
+{
+  "apple": {
+    "archive": "ef3eba8c23d4cb7afff5611ba855e0ba293e4cb73c523730b315bce1e0552f47",
+    "artifact": 17410785551,
+    "files": {
+      "3.11/predictions.csv": "3c687ebf5c700cd472adc86e23cdfd274a4df2f7b1971d8432e72c4abecc496e",
+      "3.11/public.json": "e88aa19805b59c1399a8e989fa9db9abee371600e31ca18f72a2c146a41f4144",
+      "3.12/predictions.csv": "3c687ebf5c700cd472adc86e23cdfd274a4df2f7b1971d8432e72c4abecc496e",
+      "3.12/public.json": "c49d8d78b96d9bab87d69dbaa046d56af1fcf752819abb935836242f5c4a3bae",
+      "3.13/predictions.csv": "3c687ebf5c700cd472adc86e23cdfd274a4df2f7b1971d8432e72c4abecc496e",
+      "3.13/public.json": "4e5ac90670add59354587ddd6a58ed5b5df10b76cfae740d537ee82151f5cd11",
+      "infrared/inputs.json": "54bf292cc0712918dc3e5cde5c86dd5f2e680b4e2002ada290ce8f7f8c0f177a",
+      "infrared/journal.jsonl": "3eb9b5ab7b4f33b85f4f8775ea481c60c12c87340a4c950d54c3af192f81ef71",
+      "infrared/output00.csv": "3c687ebf5c700cd472adc86e23cdfd274a4df2f7b1971d8432e72c4abecc496e",
+      "j1637/journal.jsonl": "0c2dfe0bc85fd182e922322d1ddda388957d70e66021f5c22c72a9f8909207e1"
+    },
+    "job": 156529013122,
+    "run": 50726042084
+  },
+  "arm": {
+    "archive": "a806c3b896b4248a3d6fc4c6e65ea3472dc9da4f6a21a7cf2eeceada6fcfd3f3",
+    "artifact": 17412466629,
+    "files": {
+      "3.11/predictions.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.11/public.json": "9fd5fbde2abc4d652fba915b04db97393477e8fab4c7f24d3423b03e035bba01",
+      "3.12/predictions.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.12/public.json": "22356e81a495759546e141d9d2030d72745ab627d7dbb7cd319a02f6d6beef43",
+      "3.13/predictions.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.13/public.json": "371d1ebd2379cb83397f9cc725979eb6f5fe64a5aaf15bd011cbdf6f197269b7",
+      "infrared/inputs.json": "5dfb18f7a326ef27fa778f440a2a215ade560260c2125f75aaf30d9719d43670",
+      "infrared/journal.jsonl": "48c7e44d7e144ac1c8800fad9720069a3bef1651785062b840148cfc5a48536a",
+      "infrared/output00.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "j1637/journal.jsonl": "f122f36b3256a008709816d81ef56e117f76a4adc6de928a86c82d1144d7712b"
+    },
+    "job": 156529012987,
+    "run": 50726042084
+  },
+  "x86": {
+    "archive": "9fe5dfb5aaf651e5d40baada2823be336f9885b78e73f23b6b5c52b857d3daac",
+    "artifact": 17409420075,
+    "files": {
+      "3.11/predictions.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.11/public.json": "c842651251e12eff15a93dd1cfd9b268d3d26870ad516f578e2fc776943c6dc6",
+      "3.12/predictions.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12/public.json": "f0e32abf76475ccc5d032a1e7284ccb377cf49502a268da8dd1b5fdaa62564b8",
+      "3.13/predictions.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.13/public.json": "3b52548b900c9d7ce3ad38f58d777badb78160d8f6165ef687a3a56f33a3ef92",
+      "infrared/inputs.json": "4c65eeed9563e2dec2d7dca4134ff0bd7d3f5a2e783aff1678d5209b3be2f34c",
+      "infrared/journal.jsonl": "185b40ab080e837970afe5310e76fab56f3fc1ee5b9468a4f9ac57453c12ea2a",
+      "infrared/output00.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "j1637/journal.jsonl": "679d1900b2ad8ef8840054f15968d6fea0d9497966f20889326ae59ad9222c5a"
+    },
+    "job": 156529012738,
+    "run": 50726042084
+  }
+}

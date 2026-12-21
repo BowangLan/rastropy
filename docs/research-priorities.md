@@ -195,9 +195,14 @@ compared both methods with the installed reference on all nine
 Python and CPU combinations. The [public preview](wheels.md#use-astropy-803)
 uses Astropy for unrelated operations. The two implementations
 wrote the same infrared predictions on each host. Results varied
-between machines even with the reference package. The
-[paired timing study](benchmarks/astropy8_cost/METHOD.md) keeps
-performance measurements for each Astropy version separate.
+between machines even with the reference package. In the
+[paired timing study](benchmarks/astropy8_cost/README.md) the
+published preview ran the whole infrared search 3.87× to 5.05×
+faster by CPU time. The J1637 eclipse search improved 13.34× on
+Linux x86-64 and 1.09× on Linux ARM64. Apple eclipse repeats failed
+the stability check. The [ARM64 comparison](benchmarks/arm_bls/METHOD.md)
+checks whether screening windows before scoring saves time without
+changing the peak or either tied mask.
 
 ## How the original goal is tracked
 

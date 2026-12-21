@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Astropy 8 and Rastropy · Same data, three platforms</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f8fb;--card:white;--ink:#132e43;--gray:#455e73;--line:#d0dde7;--bar:#dae5ed;--stock:#255f9c;--rust:#b71e4b;--good:#047363;--warn:#954411;--soft:#e9f0f9;--active:#173b58;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1b29;--card:#102638;--ink:#f1f7fd;--gray:#b4c9dd;--line:#335068;--bar:#314c65;--stock:#8dc7ff;--rust:#ff91af;--good:#60dec4;--warn:#ffbd8c;--soft:#1c354d;--active:#c2e0ff;--on:#112738}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1040px;padding:30px 22px}
+h1,h2,h3,p,ol{margin:0}
+h1{margin:5px 0 7px;font-size:clamp(24px,4vw,36px);line-height:1.17;letter-spacing:-.03em}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.012em}
+h3{font-size:15px}
+.kicker{font-size:12px;text-transform:uppercase;color:var(--stock);letter-spacing:.11em;font-weight:750}
+p{color:var(--gray)}
+p strong{color:var(--ink)}
+select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;max-width:100%;padding:7px 11px;font-size:14px;font-weight:560}
+button[aria-pressed="true"]{background:var(--active);border-color:var(--active);color:var(--on)}
+button:hover,select:hover,summary:hover{border-color:var(--stock)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+.row,.choice{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.choice{gap:6px}
+nav{margin:23px 0 16px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+article,section{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;min-width:0}
+article{display:flex;flex-direction:column;gap:11px}
+article h2{font-size:18px}
+article .verdict{margin-top:-3px;font-size:20px;letter-spacing:-.025em;line-height:1.16}
+section{margin:16px 0;padding:22px}
+article[aria-current=true]{border-color:var(--stock);box-shadow:inset 0 0 0 1px var(--stock)}
+article button{margin-top:auto;font-size:13px}
+.good{color:var(--good)}
+.warn{color:var(--warn)}
+.stock{color:var(--stock)}
+.rust{color:var(--rust)}
+.series{font-weight:650;font-size:14px}
+.series span:last-child{color:var(--ink);font-weight:700}
+.rail{margin-top:4px;height:12px;background:var(--bar);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.small,small{font-size:13px;color:var(--gray);line-height:1.45}
+#scale,#machine,#detail{margin-top:8px}
+#checks,.note{padding:13px 14px;border-radius:10px;background:var(--soft);margin:14px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}
+.controls span{display:block}
+#checkWhy{font-size:14px}
+#slots{display:grid;gap:13px 18px;grid-template-columns:1fr 1fr}
+.mini{display:grid;align-items:center;grid-template-columns:70px minmax(0,1fr) 78px;gap:7px;font-size:13px;font-weight:600}
+.mini .rail{height:9px;margin:0}
+.mini .value{color:var(--ink);text-align:right}
+.mini.control,.mini.repeat{color:var(--gray);font-weight:500}
+.mini.control .fill,.mini.repeat .fill{background:transparent;border:1.5px solid currentColor}
+details{padding-top:10px;border-top:1px solid var(--line);margin-top:14px}
+summary{cursor:pointer;color:var(--stock);font-weight:650;border-bottom:1px solid transparent}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+#rounds caption{text-align:left;color:var(--gray);font-size:12px;margin-bottom:7px}
+footer p+p{margin-top:8px}
+@media(max-width:795px){
+  main{padding:22px 16px}#cards{grid-template-columns:1fr;gap:9px}
+  article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 18px;padding:15px}
+  article .verdict{font-size:17px;justify-self:end}
+  article button{justify-self:end;margin:auto 0 auto auto}
+  article .small{margin:0}
+}
+@media(max-width:630px){
+  main{padding:18px 13px}#slots,.controls{grid-template-columns:1fr}
+  section{padding:16px}nav{margin:16px 0 14px}.choice{gap:4px}
+  article{gap:8px 11px}
+  article h2{font-size:16px}article .verdict{font-size:16px;text-align:right}
+  button,select{font-size:13px;padding:7px 8px}
+  table{font-size:12px}td,th{padding:4px 2px}p{font-size:14px}
+}
+@media(max-width:440px){
+  article{display:flex;align-items:stretch}
+  article .verdict{align-self:flex-start}
+  article button{margin:0}article .series{margin:2px 0}
+  .mini{grid-template-columns:62px minmax(0,1fr) 70px;gap:5px;font-size:12px}
+  section{padding:14px}h2{font-size:19px}
+  tr{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;border-bottom:1px solid var(--line)}
+  thead{display:none}td,th{border:none}tbody th{grid-column:1/-1}
+  td:before{content:attr(data-name);float:left;color:var(--gray)}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">Rastropy &nbsp; / &nbsp; Astropy 8.0.3</div>
+<h1>Two searches on three platforms</h1>
+<p>Compare the original Astropy call with the same call inside a Rastropy scope. Each pair ran on the same machine using one worker.</p>
+</header>
+<nav class="row" aria-label="Choose a measurement">
+<div class="choice" id="stages" role="group" aria-label="Workload">
+<button data-key="j1637">Eclipse search</button>
+<button data-key="infrared">FITS to CSV</button>
+<button data-key="fit">Fits only</button>
+</div>
+<div class="choice" id="clocks" role="group" aria-label="Clock">
+<button data-key="cpu">CPU time</button>
+<button data-key="wall">Elapsed time</button>
+</div>
+</nav>
+<h2 id="context"></h2>
+<p id="detail"></p>
+<div id="cards" aria-live="polite"></div>
+<p class="small" id="scale">Bars start at zero. Each pair uses its own scale. Times are medians of eight rounds. Speedups use ratios from matched rounds.</p>
+<section aria-labelledby="host" id="repeats">
+<div class="row"><h2 id="host" tabindex="-1"></h2>
+<label class="choice">Round <select id="round"></select></label></div>
+<p class="small" id="machine"></p>
+<div id="checks">
+<strong id="checkStatus"></strong>
+<p id="checkWhy"></p>
+<div class="controls" id="controlIntervals"></div>
+</div>
+<div id="slots"></div>
+<p class="small" id="detailScale"></p>
+<details id="details">
+<summary>All eight rounds and the warm-up</summary>
+<table id="rounds">
+<caption id="caption"></caption>
+<thead><tr><th>Round</th><th class="stock">Astropy</th><th>Repeat</th><th class="rust">Rastropy</th><th>Repeat</th></tr></thead>
+<tbody id="body"></tbody></table>
+</details>
+</section>
+<footer>
+<p id="memory"></p>
+<p id="science"></p>
+<p class="small">Python 3.12.16 &nbsp;·&nbsp; NumPy 2.5.5 &nbsp;·&nbsp; Astropy 8.0.3 &nbsp;·&nbsp; Rastropy 0.13.0+astropy8. Different hardware and workloads can give different timings.</p>
+</footer>
+</main>
+<script type="application/json" id="records">__DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector("#records").textContent);
+const get=id=>document.getElementById(id);
+const set=(id,text)=>{get(id).textContent=text};
+const make=(tag,cls="",content="")=>{const e=document.createElement(tag);e.className=cls;e.textContent=content;return e};
+const names={stock:"Astropy",control:"Repeat A",rust:"Rastropy",repeat:"Repeat R"};
+const explanation={
+  j1637:["J1637+4917 · 6,535,967 periods","Search 837 ZTF observations, select the first peak and build its eclipse mask. The model and grid are ready before timing starts."],
+  infrared:["823 infrared sources · 317,755 exposures","Read a FITS file, prepare the observations, fit both bands, select candidate events and write the results to CSV."],
+  fit:["1,610 Bayesian Blocks fits","Only the fitting step from the FITS-to-CSV run. Other stages still take time when you process a file."]
+};
+let target="j1637",clock="cpu",host="x86";
+const selection=()=>data[host].times[target][clock];
+const unit=()=>target==="j1637"?"s":"ms";
+const value=t=>target==="j1637"?t.toFixed(2):(t*1000).toFixed(t<0.1?2:1);
+const fmt=t=>value(t)+" "+unit();
+const amount=(r)=>r.decision==="Faster"?r.ratio[0].toFixed(2)+"× faster":r.decision==="Withheld"?"Unstable repeats":r.decision;
+const tone=r=>r.decision==="Faster"?"good":"warn";
+const label=k=>k==="stock"?"Astropy":"Rastropy";
+const limits=(r)=>r[1].toFixed(4)+" to "+r[2].toFixed(4);
+function rail(width){
+ const track=make("div","rail");
+ const fill=make("div","fill");fill.style.width=width*100+"%";
+ track.append(fill);track.setAttribute("aria-hidden","true");
+ return track;
+}
+function card(key,d){
+ const a=make("article");
+ a.dataset.key=key;
+ a.setAttribute("aria-current",String(key===host));
+ const r=d.times[target][clock], m=r.median;
+ a.append(make("h2","",d.platform),make("strong","verdict "+tone(r),amount(r)));
+ for(const k of ["stock","rust"]){
+   const line=make("div","series "+k),caption=make("div","row");
+   caption.append(make("span","",label(k)),make("span","",fmt(m[k])));
+   line.append(caption,rail(m[k]/Math.max(m.stock,m.rust)));a.append(line);
+ }
+ const digits=r.ratio[1].toFixed(2)===r.ratio[2].toFixed(2)?3:2;
+ const desc=r.decision==="Withheld"?"No stable ratio":("95% interval · "+r.ratio[1].toFixed(digits)+"–"+r.ratio[2].toFixed(digits)+"×");
+ const inspect=make("button","",key===host?"Viewing rounds":"View rounds");
+ inspect.setAttribute("aria-label","Inspect "+d.platform+" rounds");
+ inspect.setAttribute("aria-controls","repeats");
+ inspect.onclick=()=>{host=key;render();get("host").focus({preventScroll:true});get("repeats").scrollIntoView({block:"nearest"})};
+ a.append(make("span","small",desc),inspect);
+ return a;
+}
+function detail(){
+ const d=data[host],r=selection(),i=+get("round").value;
+ const sample=i===0?r.warmup:r.rounds[i-1],max=Math.max(...Object.values(sample));
+ const seconds=clock==="cpu"?"CPU":"elapsed";
+ set("host",d.platform+" · "+(i?"round "+i:"warm-up"));
+ set("machine",d.processor+" · "+(d.affinity?"logical CPU "+d.affinity[0]:"no CPU pin")+" · "+seconds+" time");
+ set("checkStatus",r.decision==="Withheld"?"Why is the ratio withheld?":"Repeat check passed");
+ set("checkWhy","For each library, we divide the main time by a separate repeat in the same round. Both 95% intervals must stay between 0.95 and 1.05.");
+ get("controlIntervals").replaceChildren(...["stock","rust"].map(k=>{
+   const range=r.checks[k],ok=range[1]>=.95&&range[2]<=1.05;
+   const v=make("div");
+   v.append(make("strong",k,label(k)),make("span",ok?"good":"warn",limits(range)+(ok?" · passed":" · outside")));
+   return v;
+ }));
+ const blocks=["stock","rust"].map((k,j)=>{
+   const column=make("div");
+   for(const arm of [k,j?"repeat":"control"]){
+     const line=make("div","mini "+arm);
+     line.append(make("span","",names[arm]),rail(sample[arm]/max),make("span","value",fmt(sample[arm])));
+     column.append(line);
+   }
+   return column;
+ });
+ get("slots").replaceChildren(...blocks);
+ set("detailScale","Same scale for these four visits. "+(i?"Execution order":"Warm-up excluded from all estimates. Order")+" · "+Object.keys(sample).map(k=>names[k]).join(" → "));
+ set("caption",seconds+" time ("+unit()+"). Each repeat ran in a separate process.");
+ get("body").replaceChildren(...[r.warmup,...r.rounds].map((s,i)=>{
+   const tr=make("tr");
+   const th=make("th","",i?"Round "+i:"Warm-up");th.scope="row";tr.append(th);
+   for(const k of ["stock","control","rust","repeat"]){
+     const td=make("td",k,value(s[k]));td.dataset.name=names[k];tr.append(td);
+   }
+   return tr;
+ }));
+ const rss=d.rss[target==="fit"?"infrared":target];
+ set("memory","Median peak process memory on "+d.platform+" · Astropy "+rss.stock.median.toFixed(1)+" MiB, Rastropy "+rss.rust.median.toFixed(1)+" MiB. Includes setup and the full job.");
+ set("science",target==="j1637"?
+ "Both methods found two equal peaks with the same 15 observations. The first fell 1.22 frequency steps from the published period and missed the one-step cutoff. The second was 0.22 steps away.":
+ "Both methods found 13,349 block edges and wrote the same CSV on each host. Changing the computer can change the prepared measurements.");
+}
+function render(){
+ for(const id of ["stages","clocks"]) {
+   for(const el of get(id).children)el.setAttribute("aria-pressed",String(el.dataset.key===(id==="stages"?target:clock)));
+ }
+ set("context",explanation[target][0]);
+ set("detail",explanation[target][1]);
+ get("cards").replaceChildren(...Object.entries(data).map(([k,d])=>card(k,d)));
+ detail();
+}
+for(const e of get("stages").children)e.onclick=()=>{target=e.dataset.key;render()};
+for(const e of get("clocks").children)e.onclick=()=>{clock=e.dataset.key;render()};
+for(const i of [1,2,3,4,5,6,7,8,0]){
+ const option=make("option","",i?i:"Warm-up");option.value=i;
+ get("round").append(option);
+}
+get("round").onchange=detail;
+render();
+</script>
+</body>
+</html>

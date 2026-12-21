@@ -47,6 +47,12 @@ root installs the **Astropy 7** package. Read the
 [compatibility study](benchmarks/astropy8_replay/README.md) and
 [build instructions](../scripts/astropy8/README.md) for details of checks against the original methods.
 
+The [preview timing chart](benchmarks/astropy8_cost/README.md) covers both
+methods on the published CPython 3.12 wheels. With 317,755 infrared
+exposures, the end-to-end CPU speedups ranged from 3.87× to 5.05×.
+Eclipse performance depends strongly on the processor and build.
+Use the row for your platform, then measure your own script.
+
 ## Try it once
 
 This uses uv in a temporary environment. Your current project is

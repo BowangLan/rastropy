@@ -450,6 +450,14 @@ also matched the archived Astropy results on **97 stars and 1.22 billion
 periods**. Rust handled 193 of 194 grids. One grid with invalid fits
 went to Astropy. The timings above used Linux x86-64.
 
+**Using Astropy 8?** The [comparison on three platforms](docs/benchmarks/astropy8_cost/README.md)
+uses the downloadable Astropy 8 preview. It ran the same infrared
+search **4.32× faster on Linux x86-64**, **5.05× on Linux ARM64**
+and **3.87× on Apple Silicon** by CPU time. For the same 6.54 million
+eclipse periods, the gains were 13.34× and 1.09× on the two Linux
+hosts. The Apple eclipse repeats were too variable to quote a ratio.
+All nine installations agreed with their local Astropy references.
+
 ## Common Astropy calls
 
 **10 of 11 common calls were faster on the inputs below.** The
