@@ -59,6 +59,26 @@ The pass conditions are fixed before the hosted replay.
   with the installed reference. Do not infer timing or universal
   binary64 equivalence from these checks.
 
+### Why the initial macOS job failed
+
+The [first comparison](https://github.com/BowangLan/rastropy/actions/runs/50706369251)
+passed on both Linux hosts. After both macOS searches completed, the
+verifier rejected the three platform strings. Python 3.13 appended
+`-Mach-O` to the same `macOS-15.8.3-arm64-arm-64bit` reported by
+3.11 and 3.12. The [original macOS record](apple-initial.json) retains
+all three values. The [Linux ARM64](arm-initial.json) and
+[Linux x86-64](x86-initial.json) records come from the same attempt.
+
+The corrected check allows that exact optional suffix on macOS.
+It checks the Rust target against the selected wheel, and new runs
+record and compare the OS, kernel release and CPU architecture
+separately across the three interpreters. The [offline tests](../../../tests/test_public_wheel_replay.py)
+replay the initial records under the corrected rule. For this input
+all fitted fields agreed with local Astropy. Across processors, the
+`transit_time` digest on each ARM host differed from x86-64. Both
+maxima, their 15 observations and the first-peak miss were unchanged.
+The initial macOS job remains recorded as failed.
+
 ## Check many stars on Linux x86-64
 
 [run.py](run.py) checks an installed wheel against its file contents,

@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import sys
 import warnings
 from contextlib import nullcontext
@@ -28,6 +29,12 @@ HERE = Path(__file__).resolve().parent
 TAG = "preview-20261221-b6811fd"
 INDEX = ROOT / "docs/releases" / TAG
 BASE = f"https://github.com/BowangLan/rastropy/releases/download/{TAG}"
+INITIAL = "01de1a39392f1b2e00fcd3d040963b8cdabe4bf657d905e7966f4566a783129a"
+TARGETS = {
+    ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
+    ("linux", "aarch64"): "aarch64-unknown-linux-gnu",
+    ("darwin", "arm64"): "aarch64-apple-darwin",
+}
 
 
 def expected():
@@ -73,6 +80,7 @@ def installation(folder):
         astropy=astropy.__version__,
         bls=sha(Path(_impl.__file__)),
         platform=platform.platform(),
+        kernel=[sys.platform, platform.system(), platform.release(), platform.machine()],
         wheel=meta["name"],
         sha256=sha(path),
         installed=installed,
@@ -114,15 +122,37 @@ def observed(rust):
     )
 
 
+def identity(row, item, initial):
+    """Keep the original platform text. CPython may append the Mac binary format."""
+    system, machine = item["system"], item["machine"]
+    require(row["build"]["target"] == TARGETS[system, machine], "Rust target")
+    name = row["platform"]
+    if system == "darwin":
+        name = name.removesuffix("-Mach-O")
+        require(re.fullmatch(r"macOS-[0-9.]+-arm64-arm-64bit", name), "macOS platform")
+    else:
+        require(name.startswith("Linux-") and f"-{machine}-with-" in name, "Linux platform")
+    if initial:
+        return name
+    kernel, os_name, release, arch = row["kernel"]
+    require((kernel, arch) == (system, machine), "wheel platform")
+    require(os_name == ("Darwin" if system == "darwin" else "Linux") and release, "kernel")
+    if system == "linux":
+        require(name.startswith(f"Linux-{release}-{arch}-with-"), "kernel release")
+    return name, kernel, os_name, release, arch
+
+
 def check(answer):
     require(answer["tag"] == TAG, "tag")
     index = json.loads((INDEX / "builds.json").read_bytes())
     rows = answer["installs"]
-    require(len(rows) == 3 and len({r["platform"] for r in rows}) == 1, "installations")
+    require(len(rows) == 3, "installations")
+    platforms = set()
     for r, py in zip(rows, ("3.11", "3.12", "3.13"), strict=True):
         (item,) = [x for x in index["wheels"] if x["name"] == r["wheel"]]
         require(r["python"].startswith(py + ".") and py == item["python"], "Python ABI")
         require(item["host"] == answer["host"] and item["sha"] == r["sha256"], "artifact")
+        platforms.add(identity(r, item, answer["verifier"] == INITIAL))
         require(r["installed"] == 175 and r["build"]["profile"] == "release", "wheel contents")
         require(not r["build"]["fast_math"] and not r["build"]["debug_assertions"], "build")
         require(r["numpy"] == ("2.4.6" if py == "3.11" else "2.5.5"), "NumPy")
@@ -134,9 +164,11 @@ def check(answer):
         calls = r["calls"]
         require(
             len(calls) == 2
+            and all(x["operation"] == "stats.bayesian_blocks" for x in calls)
             and {x["backend"]: x["calls"] for x in calls} == {"rust": 82, "astropy": 2},
             "ZTF dispatch",
         )
+    require(len(platforms) == 1, "mixed environments")
     original, scoped = answer["original"], answer["scoped"]
     require(original["bls"] == rows[1]["bls"] == scoped["bls"], "same reference")
     require(original["native"] is None and original["route"] is None, "stock import")
