@@ -1,0 +1,60 @@
+name: Check an eclipse width limit during the fit
+run-name: Restrict fitted eclipse durations on ${{ inputs.group }} sources
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Which original survey to validate
+        required: true
+        type: choice
+        options: [known, field]
+      wheel:
+        description: Source of the pinned release wheel
+        required: true
+        type: choice
+        options: [release, build]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 310
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(inputs.group == 'known' && '[0,1,2,3,4]' || '[0,1,2,3,4,5,6,7]') }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Get the verified wheel from the build before release
+        if: inputs.wheel == 'build'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17446000384/zip" > build.zip
+          echo 'a2747b678279865177a631263bd48bba9fb1dc5ff4dc0487f7668f3fb73577b1  build.zip' | sha256sum -c -
+          name=rastropy-0.13.0-cp312-cp312-manylinux_2_28_x86_64.whl
+          unzip -p build.zip "$name" > "$name"
+          echo "LOCAL_WHEEL=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+      - name: Validate the installed wheel, allowed durations and selected eclipse windows
+        env:
+          GROUP: ${{ inputs.group }}
+          JOB: ${{ matrix.shard }}
+        run: bash docs/benchmarks/half_orbit/measure.sh "$RUNNER_TEMP/eclipses" "$GROUP" "$JOB" full "${LOCAL_WHEEL:-}"
+      - name: Retain the record identity, including partial results
+        if: always()
+        run: sha256sum "$RUNNER_TEMP"/eclipses/records/*.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: limited-${{ inputs.group }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/eclipses/records/*.jsonl
+          if-no-files-found: error
