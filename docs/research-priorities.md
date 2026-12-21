@@ -161,9 +161,11 @@ cadences and noise models before applying a detection threshold.
 The [million-observation simulation](benchmarks/gaussian_pruning/README.md#does-the-same-solver-work-on-one-million-observations)
 has a known 180-point dimming event. Both solvers put one boundary
 one observation late and the other one observation early. The
-[timing study](benchmarks/long_curve/README.md) checks both ways
-of using Rastropy, keeps full-workflow and fit-only timings separate,
-and follows the same observations through every call.
+[timing study](benchmarks/long_curve/README.md) verified the boundaries
+in all 27 fits across two sizes. Generating, fitting and checking one
+million points took a median 4 h 32 min of CPU time with Astropy,
+911 ms with the direct import and 654 ms in the scope. Repeat timings
+varied by more than 5% for each method. We withheld all ratios.
 
 [Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 partitions measurements or event times into intervals. The number of

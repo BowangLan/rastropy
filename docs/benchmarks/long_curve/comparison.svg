@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 942 507" width="942" height="507" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Bayesian Blocks on one long light curve</title>
+<desc id="summary">Full CPU time in matched runs. 100,000 samples. Astropy 1 m 39 s, Rastropy direct 57.2 ms, Rastropy scope 62.2 ms. Speedups withheld. 1,000,000 samples. Astropy 4 h 32 m, Rastropy direct 911.1 ms, Rastropy scope 653.7 ms. Speedups withheld.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="942" height="507" rx="15" class="bg"/>
+<text x="27" y="41" class="ink" font-size="25" font-weight="770" text-anchor="start">Bayesian Blocks on one long light curve</text>
+<text x="27" y="68" class="muted" font-size="16" font-weight="510" text-anchor="start">Median CPU time from generating the light curve to checking the fitted edges</text>
+<text x="27" y="106" class="ink" font-size="18" font-weight="750" text-anchor="start">100,000 samples   ·   6 rounds</text>
+<text x="915" y="106" class="muted" font-size="16" font-weight="660" text-anchor="end">Speedups withheld</text>
+<line x1="195" x2="195" y1="130" y2="232" class="line"/>
+<text x="195" y="252" class="muted" font-size="13" font-weight="540" text-anchor="start">10 ms</text>
+<line x1="285.142" x2="285.142" y1="130" y2="232" class="line"/>
+<text x="285.142" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">100 ms</text>
+<line x1="375.285" x2="375.285" y1="130" y2="232" class="line"/>
+<text x="375.285" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 s</text>
+<line x1="465.427" x2="465.427" y1="130" y2="232" class="line"/>
+<text x="465.427" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">10 s</text>
+<line x1="535.571" x2="535.571" y1="130" y2="232" class="line"/>
+<text x="535.571" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 min</text>
+<line x1="625.713" x2="625.713" y1="130" y2="232" class="line"/>
+<text x="625.713" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">10 min</text>
+<line x1="695.858" x2="695.858" y1="130" y2="232" class="line"/>
+<text x="695.858" y="252" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 h</text>
+<line x1="786" x2="786" y1="130" y2="232" class="line"/>
+<text x="786" y="252" class="muted" font-size="13" font-weight="540" text-anchor="end">10 h</text>
+<text x="27" y="149" class="stock" font-size="16" font-weight="660" text-anchor="start">Astropy</text>
+<text x="915" y="149" class="stock" font-size="16" font-weight="760" text-anchor="end">1 m 39 s</text>
+<line x1="195" x2="786" y1="144" y2="144" class="line"/>
+<rect x="554.465" y="141.5" width="1.92366" height="5" rx="2" class="stock"/>
+<rect x="553.465" y="138" width="2" height="12" rx="0.5" class="stock"/>
+<rect x="555.389" y="138" width="2" height="12" rx="0.5" class="stock"/>
+<circle cx="554.99" cy="144" r="5.6" class="stock"/>
+<circle cx="554.99" cy="144" r="1.8" class="light"/>
+<text x="27" y="188" class="rust" font-size="16" font-weight="660" text-anchor="start">Rastropy direct</text>
+<text x="915" y="188" class="rust" font-size="16" font-weight="760" text-anchor="end">57.2 ms</text>
+<line x1="195" x2="786" y1="183" y2="183" class="line"/>
+<rect x="257.388" y="180.5" width="11.3332" height="5" rx="2" class="rust"/>
+<rect x="256.388" y="177" width="2" height="12" rx="0.5" class="rust"/>
+<rect x="267.721" y="177" width="2" height="12" rx="0.5" class="rust"/>
+<circle cx="263.271" cy="183" r="5.6" class="rust"/>
+<circle cx="263.271" cy="183" r="1.8" class="light"/>
+<text x="27" y="227" class="hit" font-size="16" font-weight="660" text-anchor="start">Rastropy scope</text>
+<text x="915" y="227" class="hit" font-size="16" font-weight="760" text-anchor="end">62.2 ms</text>
+<line x1="195" x2="786" y1="222" y2="222" class="line"/>
+<rect x="260.441" y="219.5" width="13.0739" height="5" rx="2" class="hit"/>
+<rect x="259.441" y="216" width="2" height="12" rx="0.5" class="hit"/>
+<rect x="272.515" y="216" width="2" height="12" rx="0.5" class="hit"/>
+<circle cx="266.524" cy="222" r="5.6" class="hit"/>
+<circle cx="266.524" cy="222" r="1.8" class="light"/>
+<line x1="27" x2="915" y1="275" y2="275" class="line"/>
+<text x="27" y="307" class="ink" font-size="18" font-weight="750" text-anchor="start">1,000,000 samples   ·   3 rounds</text>
+<text x="915" y="307" class="muted" font-size="16" font-weight="660" text-anchor="end">Speedups withheld</text>
+<line x1="195" x2="195" y1="331" y2="433" class="line"/>
+<text x="195" y="453" class="muted" font-size="13" font-weight="540" text-anchor="start">10 ms</text>
+<line x1="285.142" x2="285.142" y1="331" y2="433" class="line"/>
+<text x="285.142" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">100 ms</text>
+<line x1="375.285" x2="375.285" y1="331" y2="433" class="line"/>
+<text x="375.285" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 s</text>
+<line x1="465.427" x2="465.427" y1="331" y2="433" class="line"/>
+<text x="465.427" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">10 s</text>
+<line x1="535.571" x2="535.571" y1="331" y2="433" class="line"/>
+<text x="535.571" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 min</text>
+<line x1="625.713" x2="625.713" y1="331" y2="433" class="line"/>
+<text x="625.713" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">10 min</text>
+<line x1="695.858" x2="695.858" y1="331" y2="433" class="line"/>
+<text x="695.858" y="453" class="muted" font-size="13" font-weight="540" text-anchor="middle">1 h</text>
+<line x1="786" x2="786" y1="331" y2="433" class="line"/>
+<text x="786" y="453" class="muted" font-size="13" font-weight="540" text-anchor="end">10 h</text>
+<text x="27" y="350" class="stock" font-size="16" font-weight="660" text-anchor="start">Astropy</text>
+<text x="915" y="350" class="stock" font-size="16" font-weight="760" text-anchor="end">4 h 32 m</text>
+<line x1="195" x2="786" y1="345" y2="345" class="line"/>
+<rect x="753.267" y="342.5" width="11.5737" height="5" rx="2" class="stock"/>
+<rect x="752.267" y="339" width="2" height="12" rx="0.5" class="stock"/>
+<rect x="763.841" y="339" width="2" height="12" rx="0.5" class="stock"/>
+<circle cx="755.03" cy="345" r="5.6" class="stock"/>
+<circle cx="755.03" cy="345" r="1.8" class="light"/>
+<text x="27" y="389" class="rust" font-size="16" font-weight="660" text-anchor="start">Rastropy direct</text>
+<text x="915" y="389" class="rust" font-size="16" font-weight="760" text-anchor="end">911.1 ms</text>
+<line x1="195" x2="786" y1="384" y2="384" class="line"/>
+<rect x="360.513" y="381.5" width="30.3675" height="5" rx="2" class="rust"/>
+<rect x="359.513" y="378" width="2" height="12" rx="0.5" class="rust"/>
+<rect x="389.881" y="378" width="2" height="12" rx="0.5" class="rust"/>
+<circle cx="371.641" cy="384" r="5.6" class="rust"/>
+<circle cx="371.641" cy="384" r="1.8" class="light"/>
+<text x="27" y="428" class="hit" font-size="16" font-weight="660" text-anchor="start">Rastropy scope</text>
+<text x="915" y="428" class="hit" font-size="16" font-weight="760" text-anchor="end">653.7 ms</text>
+<line x1="195" x2="786" y1="423" y2="423" class="line"/>
+<rect x="357.352" y="420.5" width="4.56959" height="5" rx="2" class="hit"/>
+<rect x="356.352" y="417" width="2" height="12" rx="0.5" class="hit"/>
+<rect x="360.921" y="417" width="2" height="12" rx="0.5" class="hit"/>
+<circle cx="358.641" cy="423" r="5.6" class="hit"/>
+<circle cx="358.641" cy="423" r="1.8" class="light"/>
+<text x="27" y="479" class="muted" font-size="14" font-weight="560" text-anchor="start">Log time scale   ·   Median and range. Each method must repeat within 5% for a ratio.</text>
+</svg>

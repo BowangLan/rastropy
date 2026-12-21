@@ -52,8 +52,9 @@ An interrupted attempt at one million exited with status 143 after
 about 37 minutes and produced no record. A fresh invocation of the
 same program completed in 18,253 elapsed seconds (17,662 CPU seconds)
 with a peak of 182 MiB on the development machine. The single completed
-stock run is a correctness check. The [separate timing plan](../long_curve/METHOD.md)
-uses new processes and a public wheel.
+stock run is a correctness check. The [separate timing study](../long_curve/README.md)
+used fresh processes and a public wheel. It reports all 27 measurements
+across the two sizes. The repeat timings varied too much to quote a speedup.
 
 ## What did we gain?
 

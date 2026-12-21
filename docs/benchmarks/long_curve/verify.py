@@ -16,7 +16,7 @@ REVISION = "5e8f6fa8ad55a19aa2bd69db109d63775f2129c4"
 HEADER = "70d68b4995f9f66974edd8b2fdf6cade2fbf3d4319e7a41ee3d88ec062e9da73"
 PACKAGE = "296765be5ae8bce0ec6bb7c64fe01f9ab957fbb11dc3b60e9f8233dad0bb7ae7"
 JOURNAL = HERE / "visits.jsonl"
-RECORDED = ""
+RECORDED = "e3c89b5c116ccbae14fdb3740edcf0ba66e7f28e7d5e37f40608e5f4f5784f87"
 
 
 def sha(raw):

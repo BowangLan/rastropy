@@ -246,7 +246,7 @@ The timings above use explicit acceleration scopes.
 | I want to… | Open the guide |
 |---|---|
 | Search for eclipses | [Box least squares on 33 known binaries](docs/guide/eclipses.md) · [What a width limit changes](docs/benchmarks/half_orbit/README.md) |
-| Find flares and changes in brightness | [Bayesian Blocks](docs/guide/blocks.md) · [Who gets an alert?](docs/benchmarks/wise_notice/README.md) |
+| Find flares and changes in brightness | [Bayesian Blocks](docs/guide/blocks.md) · [One million observations](docs/guide/blocks.md#how-long-does-a-single-million-point-fit-take) · [Who gets an alert?](docs/benchmarks/wise_notice/README.md) |
 | Work with large files | [FITS headers, images and tables](docs/guide/fits.md) · [Catalog joins and lookups](docs/guide/catalogs.md) |
 | Process images and coordinates | [Coordinates, units and WCS](docs/guide/coordinates.md) · [Detector images and mosaics](docs/guide/images.md) |
 | Compare complete analyses | [SunPy](docs/guide/solar.md) · [Gammapy](docs/guide/spectra.md) · [Ten projects](docs/workflow-timings.md) |

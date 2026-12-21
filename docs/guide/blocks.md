@@ -10,6 +10,7 @@
 - [How often did the search flag nearby sources?](#how-often-did-the-search-flag-nearby-sources)
 - [Would WISE have seen a flare between visits?](#would-wise-have-seen-a-flare-between-visits)
 - [Can a WISE alert use only earlier visits?](#can-a-wise-alert-use-only-earlier-visits)
+- [How long does a single million-point fit take?](#how-long-does-a-single-million-point-fit-take)
 - [What about millions of short light curves?](#what-about-millions-of-short-light-curves)
 
 ## Fitting measurements
@@ -242,6 +243,29 @@ episode and significant rises reduced [1,180 reports to 351](../benchmarks/wise_
 Hosts with a report near the catalog date fell from 203 to 140.
 [Inspect the visits](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_notice/compare.html)
 to see where the rule skipped a peak. This step comes after the timed search.
+
+### How long does a single million-point fit take?
+
+We simulated one noisy star with a dip lasting 180 observations.
+Generating, fitting and checking the million-point curve took a median
+**4 h 32 min of CPU time in Astropy**, **911 ms with a direct Rastropy
+import** and **654 ms with the Astropy call inside a Rastropy scope**.
+Every call found the same dip, missing the first and last dimmed points.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="../benchmarks/long_curve/comparison-mobile.svg">
+  <img src="../benchmarks/long_curve/comparison.svg" alt="Median CPU times at 100,000 observations were 98.5 s for Astropy, 57.2 ms for the direct import and 62.2 ms for the scope. At one million they were 4 h 32 min, 911 ms and 654 ms. The repeat timings varied by more than 5%.">
+</picture>
+
+**Why no multiplier?** Across three rounds on the development machine,
+Astropy ranged from 4 h 20 min to 5 h 49 min. The direct import ranged
+from 686 ms to 1.49 s. All three methods exceeded the 5% timing spread
+allowed by the [comparison plan](../benchmarks/long_curve/METHOD.md).
+The measurements describe one simulated star at each size.
+
+[Compare the two Python calls](../benchmarks/long_curve/README.md) ·
+[See every round](../benchmarks/long_curve/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/long_curve/compare.html)
 
 ### What about millions of short light curves?
 
