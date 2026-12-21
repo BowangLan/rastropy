@@ -411,6 +411,7 @@ fn prepare_typed<W: Word>(
     starts: Vec<isize>,
     mask: Option<Vec<u8>>,
     order: Order,
+    before_sum: impl FnOnce(),
 ) -> Result<Option<TypedPrepared<W::Float>>, TryReserveError> {
     let n = words.len();
     if owned_bytes(n, starts.len(), W::FORMAT, mask.is_some()).is_none()
@@ -439,6 +440,9 @@ fn prepare_typed<W: Word>(
     };
     let mut sums = Vec::new();
     sums.try_reserve_exact(starts.len())?;
+    // A rejection up to here has done no floating arithmetic. Consume the
+    // guard now, even if the defensive post-sum check later rejects a sum.
+    before_sum();
     // Shared view only after the entire integer phase has succeeded. The
     // original Word allocation remains alive and is never mutated thereafter.
     if !sums_into(float_slice(&words), &starts, &mut sums) {
@@ -451,32 +455,39 @@ fn prepare_typed<W: Word>(
     }))
 }
 
+fn prepare_guarded(
+    words: Words,
+    starts: Vec<isize>,
+    mask: Option<Vec<u8>>,
+    order: Order,
+    before_sum: impl FnOnce(),
+) -> Result<Option<Prepared>, TryReserveError> {
+    match words {
+        Words::F32(words) => Ok(prepare_typed(words, starts, mask, order, before_sum)?.map(
+            |result| Prepared {
+                sums: Sums::F32(result.sums),
+                counts: result.counts,
+                any_missing: result.any_missing,
+            },
+        )),
+        Words::F64(words) => Ok(prepare_typed(words, starts, mask, order, before_sum)?.map(
+            |result| Prepared {
+                sums: Sums::F64(result.sums),
+                counts: result.counts,
+                any_missing: result.any_missing,
+            },
+        )),
+    }
+}
+
+#[cfg(test)]
 fn prepare_words(
     words: Words,
     starts: Vec<isize>,
     mask: Option<Vec<u8>>,
     order: Order,
 ) -> Result<Option<Prepared>, TryReserveError> {
-    match words {
-        Words::F32(words) => {
-            Ok(
-                prepare_typed(words, starts, mask, order)?.map(|result| Prepared {
-                    sums: Sums::F32(result.sums),
-                    counts: result.counts,
-                    any_missing: result.any_missing,
-                }),
-            )
-        }
-        Words::F64(words) => {
-            Ok(
-                prepare_typed(words, starts, mask, order)?.map(|result| Prepared {
-                    sums: Sums::F64(result.sums),
-                    counts: result.counts,
-                    any_missing: result.any_missing,
-                }),
-            )
-        }
-    }
+    prepare_guarded(words, starts, mask, order, || {})
 }
 
 /// Preserve old raw-byte fixtures while exercising the production typed core.
@@ -620,7 +631,7 @@ pub fn default_nanmean_prepare<'py>(
     starts: &Bound<'py, PyAny>,
     mask: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Option<Arrays<'py>>> {
-    // Compensate only extra binding/bootstrap work, before any science FP.
+    // Cover the extra binding and integer preflight, before any science FP.
     let bootstrap = bootstrap_ambient::BootstrapAmbient::new();
     let values = exact_array(values, "values")?;
     let dtype = values.dtype();
@@ -697,11 +708,16 @@ pub fn default_nanmean_prepare<'py>(
     };
     let owned_mask = mask.map(|array| snapshot(array, n)).transpose()?;
     drop(starts_borrow);
-    // Consume/disarm BEFORE detaching into integer mapping and floating sums.
-    // No guard survives into arithmetic or output-array construction.
-    bootstrap.finish();
+    // PyO3 runs this closure synchronously on the calling OS thread. Move
+    // the captured environment inside it. On an integer decline the unused
+    // FnOnce drops there, before reattachment can run deferred finalizers.
+    // On success it restores and disarms immediately before the first sum.
     let result = py
-        .detach(move || prepare_words(owned_words, owned_starts, owned_mask, order))
+        .detach(move || {
+            prepare_guarded(owned_words, owned_starts, owned_mask, order, move || {
+                bootstrap.finish()
+            })
+        })
         .map_err(|_| PyMemoryError::new_err("native default mean result allocation failed"))?;
     Ok(result.map(|result| {
         let sums = match result.sums {

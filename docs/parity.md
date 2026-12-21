@@ -80,7 +80,10 @@ The current explicit `accelerate_binning_pipeline(mean=True)` adds Rust sum/coun
 preparation for the original specialized default mean, with its genuine NumPy
 finishing operations. Its [contract](default-mean.md) separates conditional
 reduction-tree reasoning, tested domains, literal fallback behavior and open
-obligations. The current broader core cohort retains650 passing cases and one
+obligations. The [integer preflight](default-mean.md#declining-a-late-invalid-value)
+now restores the saved state on a late decline. The strict Python 3.11
+failure remains recorded and full state equivalence remains open.
+The development203 core cohort retains 650 passing cases and one
 strict complete-FENV-image failure. No fields or assertions are removed to make
 that gate pass. Fixed no-op controls reproduce metadata variability outside the
 reducer, without identifying the cause or proving neutrality. The selected

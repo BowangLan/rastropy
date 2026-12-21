@@ -1,4 +1,4 @@
-//! Ambient-state transaction for the extra NumPy/PyO3 bootstrap prefix only.
+//! Ambient-state transaction for binding and integer-only preflight.
 //!
 //! Stack-only; no Python object/token, user bytes, allocation or public API.
 //! This never spans scientific floating arithmetic or output construction.
@@ -84,7 +84,7 @@ impl BootstrapAmbient {
         Self {}
     }
 
-    /// Restore then consume the guard before the main arithmetic detach.
+    /// Restore and disarm on the same OS thread immediately before arithmetic.
     /// Taking the image disarms Drop before returning to the caller.
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
     pub(super) fn finish(mut self) {
@@ -99,12 +99,72 @@ impl BootstrapAmbient {
 
 impl Drop for BootstrapAmbient {
     fn drop(&mut self) {
-        // Declared first by the entry function: on prefix errors/early returns,
-        // later prefix locals drop first. This runs last, before PyO3's final
-        // return/error handoff. Such handoff and async effects remain assumptions.
+        // Binding failures drop the original guard. After transfer into
+        // the same-thread detached closure, a declined integer scan drops
+        // the uncalled pre-sum callback. PyO3's reattachment and final
+        // handoff, as well as asynchronous effects, are outside this window.
         #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
         if let Some(captured) = self.captured.take() {
             captured.restore();
+        }
+    }
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+#[test]
+fn injected_preflight_effects_end_at_decline_or_arithmetic() {
+    use super::{prepare_guarded, Order, Words};
+
+    const FE_DIVBYZERO: c_int = 0x04;
+    const FE_INEXACT: c_int = 0x20;
+    const FE_ALL_EXCEPT: c_int = 0x3d;
+    #[link(name = "m")]
+    extern "C" {
+        fn feclearexcept(excepts: c_int) -> c_int;
+        fn feraiseexcept(excepts: c_int) -> c_int;
+        fn fetestexcept(excepts: c_int) -> c_int;
+    }
+
+    // SAFETY: this test uses glibc's x86-64 constants, normal masked
+    // exceptions and the calling thread's TLS. Restore the harness state
+    // on return or unwinding. No Python interpreter is involved.
+    let _harness = BootstrapAmbient::new();
+    unsafe {
+        let errno = __errno_location();
+        for reject in [true, false] {
+            let mut words = vec![1_f64.to_bits(); 130];
+            if reject {
+                words[129] = f64::INFINITY.to_bits();
+            }
+            assert_eq!(feclearexcept(FE_ALL_EXCEPT), 0);
+            assert_eq!(feraiseexcept(FE_DIVBYZERO), 0);
+            *errno = 33;
+            let guard = BootstrapAmbient::new();
+            // A deliberate disturbance after capture must be removed even
+            // when classification fails in the very last group.
+            assert_eq!(feraiseexcept(FE_INEXACT), 0);
+            *errno = 34;
+            let prepared = prepare_guarded(
+                Words::F64(words),
+                vec![0, 3, 129],
+                None,
+                Order::native(),
+                move || {
+                    guard.finish();
+                    assert_eq!(*errno, 33);
+                    assert_eq!(fetestexcept(FE_ALL_EXCEPT), FE_DIVBYZERO);
+                    // Effects on the arithmetic side must survive Drop.
+                    assert_eq!(feraiseexcept(FE_INEXACT), 0);
+                    *errno = 35;
+                },
+            )
+            .unwrap();
+            assert_eq!(*errno, if reject { 33 } else { 35 });
+            assert_eq!(prepared.is_none(), reject);
+            assert_eq!(
+                fetestexcept(FE_ALL_EXCEPT),
+                FE_DIVBYZERO | if reject { 0 } else { FE_INEXACT }
+            );
         }
     }
 }

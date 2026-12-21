@@ -1,0 +1,5 @@
+2026-12-21T08:59:31.9750151Z tests/test_default_mean_cold_state.py:134: in test_fresh_native_bootstrap_preserves_ambient_but_not_math
+2026-12-21T08:59:31.9753594Z E     AssertionError: ('late_invalid', '>f8', '504e4d2d46454e5631007f03ffff0000ffffffffffff9cdb030533007c0300e72e052b00ffff841f000021000000', '504e4d2d46454e5631007f03ffff0000ffffffffffff0000000000000000000000000000ffff841f000021000000')
+2026-12-21T08:59:33.2345828Z FAILED tests/test_default_mean_cold_state.py::test_fresh_native_bootstrap_preserves_ambient_but_not_math[late_invalid->f8] - AssertionError: Traceback (most recent call last):
+2026-12-21T08:59:33.2352241Z   AssertionError: ('late_invalid', '>f8', '504e4d2d46454e5631007f03ffff0000ffffffffffff9cdb030533007c0300e72e052b00ffff841f000021000000', '504e4d2d46454e5631007f03ffff0000ffffffffffff0000000000000000000000000000ffff841f000021000000')
+2026-12-21T08:59:33.2355044Z 1 failed, 21535 passed, 15964 skipped, 3 warnings, 68 subtests passed in 588.66s (0:09:48)

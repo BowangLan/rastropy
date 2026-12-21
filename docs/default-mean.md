@@ -107,6 +107,66 @@ Snapshots separate original gap/index activity, legacy explicit reductions and
 acceptances, rows and groups. Installation alone is not native acceptance. A
 private capability or a matching function name does not establish execution.
 
+## Declining a late invalid value
+
+The current source protects binding, snapshotting **and the entire integer
+scan**. Earlier builds through `c4cadf2` restored the floating-point
+environment and `errno` before the scan. A decline on the final word could
+therefore return with state changes acquired during that scan.
+
+The [Python 3.11 run](https://github.com/BowangLan/rastropy/actions/runs/50757338456/job/156628019808)
+at `f3d2771` had 21,535 passes and one failure in the portable suite.
+The [unaltered log excerpts](benchmarks/mean_preflight/ci-311.txt)
+show a strict mismatch for the private helper on a big-endian float64 array
+ending in infinity. In the saved 46 bytes, 11 bytes changed to zero, all at
+offsets 22–34. After the ten-byte header these are x87 instruction and data
+history in [glibc's layout](https://codebrowser.dev/glibc/glibc/sysdeps/x86/fpu/bits/fenv.h.html).
+The control and status words, MXCSR and actual `errno` matched. The earlier
+[standalone C experiment](benchmarks/development263/CHECKS.md#floating-point-environment)
+observed changes in these fields without a reducer. We cannot locate the
+event within this particular call. The private test also runs on Python
+versions outside the public scope's admitted runtime.
+
+The [implementation](../rust/src/default_mean.rs) moves the captured state
+into a one-use closure. The following argument assumes successful capture
+and restoration on the calling thread, the pinned PyO3 implementation,
+ordinary glibc and NumPy bindings, and no interfering callbacks or signals.
+
+* A binding failure drops the guard before returning to Python.
+* [PyO3 0.27.2](https://github.com/PyO3/pyo3/blob/v0.27.2/src/marker.rs#L594-L605)
+  calls the detached function synchronously. An invalid partition, mask or
+  word, or a failed integer buffer reservation, drops the uncalled closure
+  and restores the saved state before reattachment.
+* Once all inputs pass, the closure restores and disarms the guard before
+  the first sum. Inexact arithmetic can set flags. Even a subsequent
+  rejection of a computed sum cannot restore the earlier image over them.
+* The guard has gone out of scope before PyO3 can
+  [release deferred references](https://github.com/PyO3/pyo3/blob/v0.27.2/src/internal/state.rs#L252-L265).
+  Reattachment, finalizers, output construction and observation from Python
+  remain outside the argument.
+
+The [Rust tests](../rust/src/default_mean/tests.rs) check the point at which
+the closure runs for both byte orders and precisions, including an infinity
+under a true mask. A [GNU x86-64 control](../rust/src/default_mean/bootstrap_ambient.rs)
+deliberately changes exception flags and `errno` on each side of the
+boundary. The [fresh-process](../tests/test_default_mean_cold_state.py) and
+[late-decline](../tests/test_default_mean_decline_state.py) tests still
+compare every stored byte. Run them on a newly built extension with
+
+```sh
+cargo test --release --locked --lib default_mean
+uv run --locked python -m pytest -q tests/test_default_mean_cold_state.py \
+  tests/test_default_mean_decline_state.py tests/test_guard_ambient.py
+```
+
+Local release builds on Linux x86-64 passed all 462 Rust tests and all
+224 cases in `test_default_mean*.py` and `test_guard_ambient.py` under
+CPython 3.12.16. With `--portable`, CPython 3.11.18 and 3.13.18 each
+passed 124 of these checks, including every cold-start case. The other
+100 tests require the 3.12 profile and were skipped. These checks
+leave full state equivalence open. The following reports describe
+the historical builds and retain their original results.
+
 ## Development203 evidence and unresolved state parity
 
 The frozen development203 release native image has SHA256

@@ -1,5 +1,38 @@
 use super::*;
 
+#[test]
+fn arithmetic_boundary_follows_the_entire_integer_scan() {
+    for order in [Order::Little, Order::Big] {
+        for (tail, mask, accepted) in [
+            (1.0, 0, true),
+            (f64::NAN, 1, true),
+            (f64::INFINITY, 0, false),
+            (f64::INFINITY, 1, false),
+            (1.0, 2, false),
+        ] {
+            let mut masks = vec![0; 130];
+            masks[129] = mask;
+            let mut f32s = vec![1_f32.to_bits(); 130];
+            let mut f64s = vec![1_f64.to_bits(); 130];
+            f32s[129] = (tail as f32).to_bits();
+            f64s[129] = tail.to_bits();
+            for words in [
+                Words::F32(host_words32(&f32s, order)),
+                Words::F64(host_words64(&f64s, order)),
+            ] {
+                let mut entered = false;
+                let result =
+                    prepare_guarded(words, vec![0, 3, 129], Some(masks.clone()), order, || {
+                        entered = true;
+                    })
+                    .unwrap();
+                assert_eq!(entered, accepted);
+                assert_eq!(result.is_some(), accepted);
+            }
+        }
+    }
+}
+
 fn bytes32(words: &[u32], order: Order) -> Vec<u8> {
     words
         .iter()
