@@ -1,4 +1,4 @@
-"""Differential tests for screening dense, unweighted likelihood windows."""
+"""Differential tests for screening dense, unweighted BLS windows for both objectives."""
 
 import itertools
 import warnings
@@ -13,6 +13,7 @@ import rastropy as rt
 from benchmarks.keller_bls import grid
 from docs.benchmarks.bls_screen import bounds
 from docs.benchmarks.keller_sample.archive import catalog
+from docs.benchmarks.snr_screen import bounds as snr_bounds
 from examples.keller_population import read
 
 HERE = Path(__file__).resolve().parents[1] / "docs/benchmarks/keller_sample"
@@ -20,6 +21,7 @@ HERE = Path(__file__).resolve().parents[1] / "docs/benchmarks/keller_sample"
 
 def test_exact_rational_margins():
     bounds.check()
+    snr_bounds.check()
 
 
 def exact(expected, actual):
@@ -77,24 +79,27 @@ def compare(t, y, p, widths, pad=10, weights=None, *, workers=1, objective="like
         assert type(a.value) is type(b.value) and a.value.args == b.value.args
     else:
         assert np.array_equal(mask(expected), mask(result))
+    return result
 
 
 @pytest.mark.parametrize("samples", [32, 33, 247, 1024, 8191, 8192, 8193])
 @pytest.mark.parametrize("widths", [3, 4, 13, 32])
 @pytest.mark.parametrize("pad", [1, 10, 64])
-def test_counts_widths_and_tail_sizes(samples, widths, pad):
+@pytest.mark.parametrize("objective", ["likelihood", "snr"])
+def test_counts_widths_and_tail_sizes(samples, widths, pad, objective):
     rng = np.random.default_rng([5069, samples, widths, pad])
     t = np.sort(rng.uniform(0, 240, size=samples))
     y = rng.normal(size=samples)
     p = np.r_[np.linspace(1.1, 2.5, 21), 2.0, 1.625, 2.0, 1.625]
     d = np.geomspace(0.08, 0.5, widths)
     rng.shuffle(d)
-    compare(t, y, p, d, pad)
+    compare(t, y, p, d, pad, objective=objective)
 
 
 @pytest.mark.parametrize("count", [8191, 8192, 8193])
 @pytest.mark.parametrize("unit", [True, False])
-def test_dense_scratch_and_one_nonunit_weight(count, unit):
+@pytest.mark.parametrize("objective", ["likelihood", "snr"])
+def test_dense_scratch_and_one_nonunit_weight(count, unit, objective):
     t = np.random.default_rng(3).uniform(0.0, 540.0, 1094)
     y = np.sin(1.23 * t)
     dy = np.ones(len(t))
@@ -102,7 +107,7 @@ def test_dense_scratch_and_one_nonunit_weight(count, unit):
         dy[31] = np.nextafter(1.0, np.inf)
     # Step 1/32, with oversample 8 and the extra bin for prefix zero.
     periods = (count - 9 - np.arange(9)) / 32
-    compare(t, y, periods, np.array([0.25, 0.75, 0.5, 0.25]), 8, dy)
+    compare(t, y, periods, np.array([0.25, 0.75, 0.5, 0.25]), 8, dy, objective=objective)
 
 
 SCALES = (
@@ -133,13 +138,14 @@ def test_aliased_phases_equal_inputs_and_one_ulp_dips(scale, objective, pad):
     compare(t, y, p, d, pad, objective=objective)
 
 
-def test_dense_and_sparse_reuse_and_parallel_interleaving():
+@pytest.mark.parametrize("objective", ["likelihood", "snr"])
+def test_dense_and_sparse_reuse_and_parallel_interleaving(objective):
     rng = np.random.default_rng(101)
     t = rng.uniform(0, 640, size=391)
     y = rng.normal(size=len(t))
     p = np.resize([0.052, 2.125, 0.048, 0.005, 0.056, 0.007, 0.005, 0.15, 0.18], 2805)
     d = np.array([0.0005, 0.0007, 0.001, 0.002])
-    compare(t, y, p, d, workers=3)
+    compare(t, y, p, d, workers=3, objective=objective)
 
 
 @pytest.mark.parametrize(
@@ -152,13 +158,14 @@ def test_dense_and_sparse_reuse_and_parallel_interleaving():
         (63, "0x1.f9a053ceea275p-2"),
     ],
 )
-def test_padding_can_read_its_own_first_copy(pad, hex_width):
+@pytest.mark.parametrize("objective", ["likelihood", "snr"])
+def test_padding_can_read_its_own_first_copy(pad, hex_width, objective):
     width = float.fromhex(hex_width)
     p = np.nextafter(width, np.inf)
     # Binary64 rounds p / step down even though p is strictly longer.
     assert p > width and p / (width / pad) == pad
     t = np.arange(500) / 111
-    compare(t, np.sin(23 * t), np.repeat(p, 20), np.repeat(width, 4), pad)
+    compare(t, np.sin(23 * t), np.repeat(p, 20), np.repeat(width, 4), pad, objective=objective)
 
 
 @pytest.mark.parametrize("index", [0, 9, 15, 22, 25, 27, 30])
@@ -170,7 +177,57 @@ def test_selected_observed_grids_and_frequency_perturbations(index):
         p = raw[np.linspace(0, len(raw) - 1, 97, dtype=int)]
         del raw
         cast = 1.0 / (1.0 / p).astype(np.float32).astype(np.float64)
-        compare(t, flux, np.r_[p, cast, p[::-1]], widths)
+        for objective in ("likelihood", "snr"):
+            compare(t, flux, np.r_[p, cast, p[::-1]], widths, objective=objective)
+
+
+@pytest.mark.parametrize("inside", [1, 2, 4095, 4096, 4097, 8190, 8191])
+@pytest.mark.parametrize("scale", [1.0e-8, 1.0, 1.0e8])
+def test_snr_extreme_count_products_and_empty_windows(inside, scale):
+    # At 4096 the count product is exactly 2**24. Both sides of
+    # that boundary and both one-observation classes are reachable.
+    n = 8192
+    t = np.r_[np.zeros(n - inside), np.full(inside, 0.375)]
+    y = np.where(t == 0, scale, -scale)
+    p = np.repeat(1.0, 8)
+    widths = np.array([0.125, 0.25, 0.125, 0.0625])
+    result = compare(t, y, p, widths, pad=8, objective="snr")
+    assert np.all(result.power == result.depth_snr)
+    assert np.all(result.depth > 0)
+
+
+def test_seven_snr_periods_still_delegate_the_complete_grid():
+    t = np.arange(64, dtype=float) / 8
+    p = np.ones(7)
+    widths = np.array([0.125, 0.25, 0.125, 0.0625])
+    model = BoxLeastSquares(t, np.sin(t))
+    expected = model.power(p, widths, objective="snr", method="fast")
+    with rt.capture_dispatch(details=True) as trace, rt.accelerate_transit_search() as scope:
+        result = model.power(p, widths, objective="snr", method="fast")
+    assert scope.accepted == 0 and scope.declined == 1 and scope.restored
+    assert list(trace.values()) == [1]
+    ((name, backend, reason),) = trace
+    assert (name, backend) == ("BoxLeastSquares.power", "astropy")
+    assert "at least 8 periods" in reason
+    exact(expected, result)
+
+
+def test_snr_refits_width_instead_of_rescoring_the_likelihood_winner():
+    t = np.arange(64, dtype=float) / 8
+    t[np.arange(64) % 8 != 0] += 1 / 64
+    y = np.tile([0.75, 0, 0, 0, -1.0, 0, 0, 0], 8)
+    periods = np.ones(8)
+    widths = np.array([0.125, 0.25, 0.5, 0.75, 0.875])
+    ll = compare(t, y, periods, widths, pad=4)
+    sn = compare(t, y, periods, widths, pad=4, objective="snr")
+    assert np.all(ll.duration == 0.875)
+    assert np.all(sn.duration == 0.125)
+    assert np.all(sn.depth_snr > ll.depth_snr)
+    assert np.all(ll.log_likelihood > sn.log_likelihood)
+    model = BoxLeastSquares(t, y)
+    for fit, expected in ((ll, 56), (sn, 8)):
+        mask = model.transit_mask(t, 1.0, fit.duration[0], fit.transit_time[0])
+        assert np.count_nonzero(mask) == expected
 
 
 def test_bad_width_still_raises_and_restores():

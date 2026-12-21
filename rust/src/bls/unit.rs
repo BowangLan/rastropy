@@ -1,8 +1,8 @@
-//! Necessary condition for an equal or better unweighted likelihood.
+//! Necessary conditions for a tie or improvement with either unweighted objective.
 //!
 //! Only the accelerator's rejection test uses f32. Time, frequency, bin
 //! assignment and the exact score are unchanged. See the error budget and
-//! strict tie argument in docs/benchmarks/bls_screen/PROOF.md.
+//! strict tie arguments in docs/benchmarks/{bls_screen,snr_screen}/PROOF.md.
 use super::{Grid, Peak};
 use std::arch::x86_64::*;
 
@@ -70,16 +70,28 @@ impl Screen {
 
     // Precondition: unit weights, fill completed for this grid, AVX2 + FMA.
     #[target_feature(enable = "avx2,fma")]
-    pub(super) unsafe fn scan(&self, grid: &Grid, n: usize, width: usize, peak: &mut Peak) {
+    pub(super) unsafe fn scan<const LIKELIHOOD: bool>(
+        &self,
+        grid: &Grid,
+        n: usize,
+        width: usize,
+        peak: &mut Peak,
+    ) {
         let w = grid.total_weight;
         let wf = _mm256_set1_ps(w as f32);
         let guard = _mm256_set1_ps(self.guard);
-        let scale = (std::f64::consts::SQRT_2 * 0.999) / w;
+        let scale = if LIKELIHOOD {
+            (std::f64::consts::SQRT_2 * 0.999) / w
+        } else {
+            0.999 / w.sqrt()
+        };
         let target = |score: f64| {
             _mm256_set1_ps(if score < 1e-32 {
                 0.0
-            } else {
+            } else if LIKELIHOOD {
                 (score.sqrt() * scale) as f32
+            } else {
+                (score * scale) as f32
             })
         };
         let mut b = target(peak.score);
@@ -93,27 +105,48 @@ impl Screen {
             let a = _mm256_sub_ps(_mm256_loadu_ps(c.add(i + width)), _mm256_loadu_ps(c.add(i)));
             let diff = _mm256_add_ps(delta, guard);
             let rest = _mm256_sub_ps(wf, a);
-            // Avoid a reciprocal of zero. The exact scorer rejects empty
-            // or overfull windows even if they survive the test.
-            let positive = _mm256_max_ps(a, _mm256_set1_ps(1.0));
+            // For a valid window a * rest <= N²/4 <= 2^24, so this
+            // product of integer counts is exact in f32. With the SNR
+            // objective the guarded dip divided by sqrt(a * rest)
+            // bounds the score divided by sqrt(N) from above, before
+            // the rsqrt approximation. The target includes its margin.
+            let count = if LIKELIHOOD {
+                a
+            } else {
+                _mm256_mul_ps(a, rest)
+            };
+            // Avoid invalid reciprocal roots on empty or overfull
+            // windows. The binary64 scorer rejects them independently.
+            let positive = _mm256_max_ps(count, _mm256_set1_ps(1.0));
             let left = _mm256_mul_ps(diff, _mm256_rsqrt_ps(positive));
-            let right = _mm256_mul_ps(rest, b);
-            _mm256_movemask_ps(_mm256_cmp_ps::<_CMP_GE_OQ>(left, right)) as u32
+            let right = if LIKELIHOOD {
+                _mm256_mul_ps(rest, b)
+            } else {
+                b
+            };
+            _mm256_cmp_ps::<_CMP_GE_OQ>(left, right)
         };
         let visit = |i: usize, mut bits: u32, peak: &mut Peak| {
             while bits != 0 {
-                grid.consider::<true>(i + bits.trailing_zeros() as usize, width, peak);
+                grid.consider::<LIKELIHOOD>(i + bits.trailing_zeros() as usize, width, peak);
                 bits &= bits - 1;
             }
         };
         let mut i = 0;
         let last = n - width;
         while i + 32 <= last {
-            let mut bits = 0;
-            for j in 0..4 {
-                bits |= screen(i + 8 * j, b) << (8 * j);
-            }
-            if bits != 0 {
+            // Most groups contain no candidate. Check one combined mask
+            // before transferring individual masks to scalar registers.
+            let a0 = screen(i, b);
+            let a1 = screen(i + 8, b);
+            let a2 = screen(i + 16, b);
+            let a3 = screen(i + 24, b);
+            let any = _mm256_or_ps(_mm256_or_ps(a0, a1), _mm256_or_ps(a2, a3));
+            if _mm256_movemask_ps(any) != 0 {
+                let bits = _mm256_movemask_ps(a0) as u32
+                    | ((_mm256_movemask_ps(a1) as u32) << 8)
+                    | ((_mm256_movemask_ps(a2) as u32) << 16)
+                    | ((_mm256_movemask_ps(a3) as u32) << 24);
                 let old = peak.score;
                 visit(i, bits, peak);
                 if peak.score > old {
@@ -123,7 +156,7 @@ impl Screen {
             i += 32;
         }
         while i + 8 <= last {
-            let bits = screen(i, b);
+            let bits = _mm256_movemask_ps(screen(i, b)) as u32;
             if bits != 0 {
                 let old = peak.score;
                 visit(i, bits, peak);
@@ -137,10 +170,10 @@ impl Screen {
             // Reuse the last full vector, ignoring starts already scored.
             let at = last - 8;
             let keep = 255u32 << (i - at);
-            visit(at, screen(at, b) & keep, peak);
+            visit(at, _mm256_movemask_ps(screen(at, b)) as u32 & keep, peak);
         } else {
             for j in i..last {
-                grid.consider::<true>(j, width, peak);
+                grid.consider::<LIKELIHOOD>(j, width, peak);
             }
         }
     }
@@ -179,12 +212,17 @@ mod tests {
     }
 
     #[test]
-    fn check_processor_error_on_every_possible_positive_count() {
+    fn check_processor_error_on_all_counts_and_count_products() {
         if !supported() {
             return;
         }
-        // 3N covers the full prefix even when the padding reads a copy.
-        for i in (1..=3 * LIMIT).step_by(8) {
+        // This includes 3N, every valid w * (N - w), and the clamp to 1.
+        let maximum = LIMIT * LIMIT / 4;
+        assert_eq!(maximum, 1 << 24);
+        let tolerance = 1.5_f64 / 4096.;
+        let lower = (1. - tolerance).powi(2);
+        let upper = (1. + tolerance).powi(2);
+        for i in (1..=maximum).step_by(8) {
             let a = std::array::from_fn::<_, 8, _>(|k| (i + k) as f32);
             let mut b = [0f32; 8];
             // SAFETY: AVX2 checked above and both buffers have eight lanes.
@@ -192,8 +230,11 @@ mod tests {
                 _mm256_storeu_ps(b.as_mut_ptr(), _mm256_rsqrt_ps(_mm256_loadu_ps(a.as_ptr())));
             }
             for (x, inv) in a.into_iter().zip(b) {
-                let error = (inv as f64) * (x as f64).sqrt() - 1.0;
-                assert!(error.abs() <= 1.5 / 4096., "count {x} error {error}");
+                // The square of a binary32 number is exact in binary64.
+                // Both squared limits are dyadic and exactly representable.
+                // Strict comparisons leave room for the final multiplication.
+                let square = f64::from(inv) * f64::from(inv) * f64::from(x);
+                assert!(inv > 0.0 && lower < square && square < upper, "{x} {inv}");
             }
         }
     }
@@ -210,6 +251,11 @@ mod tests {
         if !supported() {
             return;
         }
+        compare_tails::<true>();
+        compare_tails::<false>();
+    }
+
+    fn compare_tails<const LIKELIHOOD: bool>() {
         for count in 2..=74 {
             let n = count - 1;
             for winner in 0..n {
@@ -231,20 +277,21 @@ mod tests {
                 };
                 let mut exact = Peak::default();
                 for i in 0..n {
-                    grid.consider::<true>(i, 1, &mut exact);
+                    grid.consider::<LIKELIHOOD>(i, 1, &mut exact);
                 }
                 if n == 1 {
                     assert!(!exact.found);
                 } else {
                     assert_eq!(exact.start, winner);
                 }
+                let top = exact.score.to_bits();
                 for value in [
                     0.,
                     1e-33,
                     1e-32,
-                    2. - f64::EPSILON,
-                    2.,
-                    2. + 2. * f64::EPSILON,
+                    f64::from_bits(top.saturating_sub(1)),
+                    exact.score,
+                    f64::from_bits(top + 1),
                 ] {
                     let prior = || Peak {
                         score: value,
@@ -255,12 +302,12 @@ mod tests {
                     };
                     let (mut a, mut b) = (prior(), prior());
                     for i in 0..n {
-                        grid.consider::<true>(i, 1, &mut a);
+                        grid.consider::<LIKELIHOOD>(i, 1, &mut a);
                     }
                     // SAFETY: supported features and populated unit-weight prefixes.
                     unsafe {
                         screen.fill(&grid, count);
-                        screen.scan(&grid, count, 1, &mut b);
+                        screen.scan::<LIKELIHOOD>(&grid, count, 1, &mut b);
                     }
                     equal(&a, &b);
                 }
@@ -273,6 +320,11 @@ mod tests {
         if !supported() {
             return;
         }
+        compare_padding::<true>();
+        compare_padding::<false>();
+    }
+
+    fn compare_padding<const LIKELIHOOD: bool>() {
         for n in [32, 33, 67, 194, 513, 1024, 8192] {
             let t: Vec<_> = (0..n).map(|j| ((j * 97) % 4099) as f64 / 4096.).collect();
             let w = vec![1.; n];
@@ -306,14 +358,16 @@ mod tests {
                         ];
                         let d = [0.25, 0.1, 0.125, 0.125, 0.24999];
                         let run = |simd| {
-                            search::<true, false>(&t, &y, &w, &p, &d, pad, simd, 1).map(|(a, _)| {
-                                a.map(|v| v.into_iter().map(f64::to_bits).collect::<Vec<_>>())
-                            })
+                            search::<LIKELIHOOD, false>(&t, &y, &w, &p, &d, pad, simd, 1).map(
+                                |(a, _)| {
+                                    a.map(|v| v.into_iter().map(f64::to_bits).collect::<Vec<_>>())
+                                },
+                            )
                         };
                         assert_eq!(
                             run(true),
                             run(false),
-                            "n={n} scale={center} case={signal} pad={pad}"
+                            "likelihood={LIKELIHOOD} n={n} scale={center} case={signal} pad={pad}"
                         );
                     }
                 }

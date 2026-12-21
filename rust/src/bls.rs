@@ -670,11 +670,7 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    let screen = if LIKELIHOOD
-        && simd
-        && is_x86_feature_detected!("avx2")
-        && is_x86_feature_detected!("fma")
-    {
+    let screen = if simd && is_x86_feature_detected!("avx2") && is_x86_feature_detected!("fma") {
         unit::Plan::new(y, ivar, size, durations.len())
     } else {
         None
@@ -833,7 +829,7 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                     if let Some(filter) = &unit {
                         // SAFETY: admission guarantees AVX2, FMA and unit
                         // weights. This dense trial was just filled.
-                        unsafe { filter.scan(&grid, count, width, &mut peak) };
+                        unsafe { filter.scan::<LIKELIHOOD>(&grid, count, width, &mut peak) };
                         continue;
                     }
                     #[cfg(target_arch = "x86_64")]

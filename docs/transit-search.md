@@ -173,18 +173,28 @@ up the first feasible duration. It restarts with the two-cursor scan
 if it visits more than twice the product of prefix count and duration
 count. The scalar path computes each surviving score and handles tails.
 
-For dense likelihood searches with unit weights and at least four
-durations, a [second filter](benchmarks/bls_screen/PROOF.md) can skip
-windows that cannot tie or beat the current best fit. It uses binary32
+For dense searches with unit weights and at least four durations,
+a second filter can skip windows that cannot tie or beat the current
+best fit. The [likelihood](benchmarks/bls_screen/PROOF.md) and
+[depth signal-to-noise](benchmarks/snr_screen/PROOF.md) objectives
+use different bounds. The filter uses binary32
 for a conservative bound on centered prefix differences. Periods,
 observation times, bin membership, candidate scoring and tie breaking
 retain the original precision and order. This path requires AVX2 and
 FMA on Linux x86-64, at most 8,192 samples and dense bins each, and
 a maximum absolute prepared flux in [10⁻⁸, 10⁸]. Other inputs keep
-the previous search paths. Against the earlier `282d7c7` build, the
-new implementation was [1.53× faster](benchmarks/bls_screen/REPORT.md)
-for the complete 33-binary job. This measures the full implementation,
-including dense and sparse searches.
+the previous search paths. Compared with `282d7c7`, the
+[likelihood filter](benchmarks/bls_screen/REPORT.md) made the complete
+33-binary job **1.53× faster**, including dense and sparse searches.
+That result applies to the likelihood study's builds.
+
+The signal-to-noise filter is available in the current source build.
+The two methods optimize different quantities and can choose different
+durations even at a fixed period. Pass `objective="snr"` to Astropy
+and use the same argument inside the scope. Reading `depth_snr` from
+a likelihood fit only measures the depth significance of the window
+that won under likelihood. See the [paired recovery study](benchmarks/bls_objective/METHOD.md).
+The default remains `objective="likelihood"`.
 
 See the [Kepler and ZTF comparison protocol](benchmarks/development283/METHOD.md),
 the [folding, traversal and sign arguments](benchmarks/development283/PROOF.md),
