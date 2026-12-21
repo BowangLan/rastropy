@@ -71,13 +71,19 @@ passed the initial cuts. The 95% interval for the difference between
 that budget and the full Rust search includes zero. Count the trial
 periods for the intended stars before budgeting follow-up work.
 
-In 62 of 64 unmodified light curves the highest likelihood favored
-a box longer than half a cycle. Does a different measure of a dip
-change that result? The [scoring comparison](benchmarks/bls_objective/README.md)
-keeps the same period grids and asks Astropy to maximize depth
-signal-to-noise instead. Count recovered injections alongside the
-number of extra leads in shuffled data. Choosing a different statistic
-is a scientific decision, separate from speeding up the same calculation.
+The [scoring comparison](benchmarks/bls_objective/README.md) found
+one additional published period, J1513+7037, when maximizing depth
+signal-to-noise (SNR). The initial variability screen would have
+discarded this star. With that screen and the post-search cuts,
+both scores kept four matches. Changing the implementation alone
+preserved every SNR answer and reduced the 33-star search from
+355.55 to 19.04 CPU minutes.
+
+In 62 of 64 unmodified Gaia light curves the highest likelihood
+favored a box longer than half a cycle. Compare SNR on those same
+observations and count recovered injections alongside the extra
+leads in shuffled data. Keep the objective fixed when timing the
+implementations.
 
 The [fourfold search](benchmarks/bls_resolution/README.md) fit the
 original budget with **135.54 CPU minutes left**. First-peak matches

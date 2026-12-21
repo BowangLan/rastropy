@@ -174,11 +174,40 @@ prepares the inputs and builds the result in both cases.
 same observations. [Run the full example](examples/keller_population.py)
 or [see the code for 11 common calls](#common-astropy-calls).
 
+### What about depth signal-to-noise?
+
 The timings above use Astropy's default `objective="likelihood"`.
-Changing to `objective="snr"` can change the fitted eclipse, even
-at a fixed period. [Try both scores](docs/benchmarks/bls_objective/README.md)
-on a one-day example where both implementations find 21 hours under
-likelihood and three hours under signal-to-noise.
+With `objective="snr"` on both sides, the same 33 binaries took
+**355.55 CPU minutes in Astropy and 19.04 in Rastropy**. That’s
+**18.68× faster** on the measured Linux x86-64 build. The comparison
+uses [newer code](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
+than the original preview wheels.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/timing-mobile.svg">
+  <img src="docs/benchmarks/bls_objective/timing.svg" alt="Depth SNR on 428,950,215 periods. Astropy took 355.55 CPU minutes, earlier Rust 31.44 and Rastropy 19.04.">
+</picture>
+
+The objective changes the scientific answer. Switching from likelihood
+to depth SNR recovered one additional published period, **6 of 15**
+instead of **5 of 15**. Both libraries agreed for each objective.
+The initial variability screen would have excluded the extra match.
+
+<details>
+<summary>See the two eclipse fits for J1513+7037</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/j1513-mobile.svg">
+  <img src="docs/benchmarks/bls_objective/j1513.svg" alt="The likelihood fit covers 76 percent of a cycle and misses the period. Depth SNR covers 5.7 percent and recovers it.">
+</picture>
+
+The SNR objective refits every phase and duration. Sorting a likelihood
+result by `depth_snr` can miss the best SNR window.
+
+</details>
+
+[Try both scores and check the build](docs/benchmarks/bls_objective/README.md) ·
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
 
 ### What would searching more stars buy you?
 

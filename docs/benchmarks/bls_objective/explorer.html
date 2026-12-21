@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>33 ZTF binaries · Astropy and Rastropy</title>
+<style>
+__STYLE__
+h2#which{margin:16px 0 8px}.metric{font-weight:720;font-size:21px;margin-bottom:0}.timing{border-top:1px solid var(--line);padding-top:9px;margin-top:6px}
+#target{min-width:0}#options{margin:10px 0}#timings .tabs{gap:6px}
+@media(max-width:460px){#timings table{font-size:12px}#timings .row{grid-template-columns:96px 1fr 92px}}
+</style>
+<main>
+<header><b>ZTF · 33 known binaries · Box least squares</b>
+<h1 id="headline"></h1><p id="intro"></p></header>
+<nav aria-label="Show results">
+ <div class="tabs">
+  <button id="science" aria-pressed="true">Recovered periods</button>
+  <button id="timing" aria-pressed="false">Astropy vs. Rastropy</button>
+ </div>
+ <div class="tabs" id="options" role="group" aria-label="Objective"></div>
+</nav>
+<div id="search">
+ <section class="card" aria-live="polite">
+  <h2>First peak within one frequency step</h2>
+  <div id="outcomes"></div>
+  <div id="counts" class="mini"></div>
+  <p class="note">The 15 Keller Table 1 systems in the search range. We count the first maximum before any cuts. A later equal peak or a half-period match stays separate.</p>
+ </section>
+ <div class="tools">
+  <label>Published system<select id="target"></select></label>
+  <label>Show<select id="sample">
+   <option value="all">All 33 systems</option>
+   <option value="primary">15 in range</option>
+   <option value="changed">Changed result</option>
+   <option value="mask">Changed mask</option>
+   <option value="ties">Other tied match</option>
+  </select></label>
+  <div class="tabs"><button id="back" aria-label="Previous binary">←</button><b id="number"></b><button id="next" aria-label="Next binary">→</button></div>
+ </div>
+ <p class="note" id="status" role="status"></p>
+__PLOTS__
+ <details id="read"><summary>Reading the two fits</summary>
+  <p id="scoreNote"></p>
+  <p>We compare the first global peak with the published frequency, using the grid spacing of the winning band. An “Other tie” has a later equal maximum within one step. “Miss” includes harmonics. The reported counts keep the original order even when both tied peaks select the same observations.</p>
+  <p>We use the Keller values for Table 1 and A3, and Burdge orbital periods for A4. The primary sample excludes three Table 1 periods outside the search range and all appendix systems. The post-search cuts reject a duration over half a cycle, a window with fewer than five observations or a period too close to 0.02 or 0.1 days. The variability screen and those cuts are reported separately from period recovery.</p>
+  <p>The shaded band and colored points describe the geometric mask. The fast BLS score uses phase bins, which can select different observations on a boundary. A match to a published period does not establish the correct eclipse shape.</p>
+ </details>
+</div>
+<div id="timings" hidden>
+ <h2 id="which"></h2>
+ <div class="cap">
+  <div class="tabs" role="group" aria-label="Measure"><button id="cpu" aria-pressed="true">CPU time</button><button id="wall" aria-pressed="false">Elapsed time</button></div>
+  <div class="tabs" role="group" aria-label="Baseline"><button id="stock" aria-pressed="true">vs. Astropy</button><button id="preview" aria-pressed="false">vs. earlier Rust</button></div>
+ </div>
+ <section id="total" class="card" aria-live="polite"></section>
+ <section id="checks" class="card"></section>
+ <p class="note">All bars share a scale from zero within this comparison. The totals include reading and preparing the data, building two grids, searching all 428,950,215 periods, and testing the winning candidates. Time is summed across five Linux hosts with one CPU per process.</p>
+ <p class="note">Use the same objective and weights in both libraries. These comparisons change the implementation alone. Times in separate experiments can come from different processors.</p>
+</div>
+<footer>One public sample · <a id="report">All stars, timing intervals, code and data sources</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const doc=JSON.parse(document.getElementById("records").textContent)
+const $=id=>document.getElementById(id),n=x=>x.toLocaleString("en-US")
+const labels={stock:"Astropy",preview:"Earlier Rust",rust:"Rastropy"}
+let mode=0,rows=[],index=doc.start,clock="cpu",baseline="stock",tab="science"
+function bars(items,max){
+ return items.map(([key,name,v,value])=>`<div class="row ${key}"><span>${name}</span><em><i style="width:${100*v/max}%"></i></em><b>${value}</b></div>`).join("")
+}
+function render(){
+ const c=doc.pairs[mode]
+ const [l,r]=c.indices, a=c.change
+ $("outcomes").innerHTML=bars(c.names.map((name,i)=>[i?"second":"first",name,a[i],a[i]+" / "+a.n]),a.n)
+ $("counts").innerHTML=["Both","Only "+c.names[0],"Only "+c.names[1],"Neither"].map((name,i)=>`<div><b>${[a.retained,a.lost,a.gained,a.missed][i]}</b>${name}</div>`).join("")
+ const filter=$("sample").value
+ rows=doc.stars.filter(s=>{
+   const p=s.fits[l],q=s.fits[r]
+   if(filter==="changed")return p.direct!==q.direct
+   if(filter==="primary")return s.primary
+   if(filter==="mask")return s.changes[mode].mask
+   if(filter==="ties")return [p,q].some(f=>!f.direct&&f.closest_steps<=1)
+   return true
+ })
+ const options=rows.map(s=>new Option(s.name+" · "+(s.primary?"in range":"Table "+s.table),String(s.index)))
+ $("target").replaceChildren(...options)
+ $("lightcurves").hidden=!rows.length
+ $("target").disabled=!rows.length
+ $("next").disabled=$("back").disabled=rows.length<2
+ if(!rows.some(r=>r.index===index)&&rows.length)index=rows[0].index
+ if(!rows.length){
+   $("number").textContent="0 of 0"
+   $("status").textContent="No system met this condition. Choose another filter to view the curves."
+   return
+ }
+ $("target").value=index
+ $("number").textContent=(1+rows.findIndex(x=>x.index===index))+" of "+rows.length
+ const row=doc.stars[index],d=row.changes[mode]
+ const status=[d.period?"Different periods":"Same period",d.mask?"different observations inside the masks":"same observations inside the masks",
+   row.pre?"passes the variability screen":"fails the variability screen"]
+ $("status").textContent=status.join(" · ")
+ const ref=row.ref==="burdge"?"Burdge":"Keller"
+ foldView.render(row,{indices:c.indices,names:c.names,title:row.name,
+   meta:ref+" period "+row.period.toFixed(9)+" d · "+n(row.n)+" observations · "+n(row.periods)+" trial periods"})
+}
+function move(dir){
+ const j=rows.findIndex(r=>r.index===index)
+ index=rows[(j+dir+rows.length)%rows.length].index
+ render()
+}
+function times(){
+ const c=doc.pairs[mode],t=c.timing[clock],s=t.sum,base=labels[baseline]
+ $("which").textContent=c.title+" · all 33 stars"
+ for(const id of ["wall","cpu","stock","preview"])$(id).setAttribute("aria-pressed",String(id===clock||id===baseline))
+ const csv=Object.entries(labels).map(([k,name])=>[k,name,t.seconds[k],(t.seconds[k]/60).toFixed(2)+" min"])
+ const v=s.scores[baseline],[ratio,low,high]=v.ratio
+ const ok=v.decision!=="Withheld"
+ let result=ok?v.decision:"Unstable repeats"
+ if(v.decision==="Faster")result=ratio.toFixed(2)+"× faster"
+ if(v.decision==="Slower")result=(1/ratio).toFixed(2)+"× slower"
+ const message=ok?"Time ratio "+ratio.toFixed(3)+" · 95% interval "+low.toFixed(3)+"–"+high.toFixed(3):
+    "One or both repeat intervals extend outside 0.95–1.05. No ratio claimed."
+ $("total").innerHTML=bars(csv,Math.max(...csv.map(v=>v[2])))+`<div class="timing"><b>Rastropy vs. ${base}</b><h3 class="metric">${result}</h3><p class="note">${message}</p></div>`
+ const checks=Object.entries(labels).map(([key,name])=>{
+   const [m,l,h]=s.controls[key]
+   return `<tr><th>${name}</th><td>${m.toFixed(3)}</td><td>${l.toFixed(3)}–${h.toFixed(3)}</td></tr>`
+ })
+ $("checks").innerHTML=`<h2>Does the timing repeat?</h2><p class="note">Each method ran twice on every star. Ratios compare the first set of visits with independent repeats. We resample whole stars within each host.</p>
+   <table><thead><tr><th>Method</th><th>Ratio</th><th>95% interval</th></tr></thead><tbody>${checks.join("")}</tbody></table>`
+}
+function refresh(){
+ $("search").hidden=tab!=="science"
+ $("timings").hidden=tab!=="timing"
+ for(const id of ["science","timing"])$(id).setAttribute("aria-pressed",String(tab===id))
+ Array.from($("options").children).forEach((el,i)=>el.setAttribute("aria-pressed",String(i===mode)))
+ if(tab==="science")render()
+ else times()
+}
+$("options").hidden=doc.pairs.length===1
+doc.pairs.forEach((pair,i)=>{
+ const button=document.createElement("button")
+ button.textContent=pair.score
+ button.onclick=()=>{mode=i;refresh()}
+ $("options").appendChild(button)
+})
+$("headline").textContent=doc.title
+$("intro").textContent=doc.intro
+$("scoreNote").textContent=doc.detail
+$("report").href=doc.url
+for(const id of ["science","timing"])$(id).onclick=()=>{tab=id;refresh()}
+for(const id of ["cpu","wall"])$(id).onclick=()=>{clock=id;times()}
+for(const id of ["stock","preview"])$(id).onclick=()=>{baseline=id;times()}
+$("back").onclick=()=>move(-1)
+$("next").onclick=()=>move(1)
+$("sample").onchange=render
+$("target").onchange=()=>{index=+$("target").value;render()}
+refresh()
+</script>
+</html>

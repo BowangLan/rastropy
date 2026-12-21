@@ -1,5 +1,60 @@
 # Does the choice of score change an eclipse search?
 
+**Likelihood recovered 5 of 15 published periods. Depth signal-to-noise
+(SNR) recovered those five plus J1513+7037.** Each implementation
+searched the same 428,950,215 trial periods across 33 ZTF binaries.
+The primary comparison uses the 15 systems in Keller Table 1 with
+published periods inside our two search bands. A match requires the
+first maximum within one frequency step, before any cuts.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="j1513-mobile.svg">
+  <img src="j1513.svg" alt="For J1513+7037, the likelihood fit places 346 of 434 observations inside the eclipse. The SNR fit places ten inside and recovers the published period.">
+</picture>
+
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
+· [Read the comparison](KNOWN.md) · [First peaks and alternative labels](periods.csv)
+· [Inspect all timings](known-visits.csv)
+
+The likelihood fit covers **76.0%** of a cycle and fails the duration
+cut. The SNR fit covers **5.7%** and lands 0.585 grid steps from the
+published frequency. We chose this example after seeing the results.
+Open the HTML locally to select any of the 33 systems or follow a
+measurement across both fits.
+
+The [initial screen](../../../examples/keller_population.py) would
+have discarded J1513+7037. It requires a positive difference between
+mean and median magnitude. The measured difference divided by the
+standard deviation was −0.0071. Applying both the initial screen and
+the post-search cuts leaves **four matches with either score**.
+These known binaries cannot tell us which score will find more
+new systems. The [later-date comparison](../score_forecast/METHOD.md)
+will test the fixed predictions on 45,673 further measurements.
+
+## How fast is the same SNR search?
+
+<picture>
+  <source media="(max-width: 640px)" srcset="timing-mobile.svg">
+  <img src="timing.svg" alt="Total CPU time for depth SNR over all 33 stars. Astropy took 355.55 minutes, earlier Rust took 31.44 and Rastropy took 19.04.">
+</picture>
+
+The new build ran **18.68× faster than Astropy** (paired 95% interval
+18.01–19.40) and **1.65× faster than earlier Rust** (1.62–1.69).
+Both repeat checks passed for each comparison. Peak process memory
+was 1,056 MiB for Astropy and 1,070 MiB for the new build on the
+primary passes. The CPU minutes sum one-worker visits across five
+Linux x86-64 hosts. Times include reading the data and building the grids.
+
+We tested [this source revision](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
+against Astropy 7.2.4 and the [earlier Rust implementation](https://github.com/BowangLan/rastropy/tree/bbc9e4f602ef00c17d73f287f457ffd6c625b9e0).
+These timings apply to the SNR objective with unit weights. The
+previously published wheels predate this optimization. The
+[likelihood measurements](../bls_screen/README.md) ran separately.
+Dividing times across the two studies would mix changes in processor,
+code and objective.
+
+## Why can a different score move the winner?
+
 A one-day trial can predict either **21 hours** or **3 hours** inside
 an eclipse. In this small example, each of eight cycles has one bright
 and one dim measurement. Likelihood picks a long interval that excludes
@@ -69,6 +124,19 @@ membership masks, post-search cuts, warnings and input state. The
 of skipping a window. The measurements test the whole call empirically.
 
 ## Reproduce a batch
+
+To verify the recorded binary results, use a checkout with Git
+history. The [verifier](verify.py) checks the five journals and 198
+process visits, reconstructs every grid and refits all 117 band
+maxima with stock Astropy. All 66 band calls per Rust pass used
+the native implementation. The independent refits check recorded
+solutions. The full-array digests come from the original run.
+
+```sh
+uv run --locked python -m docs.benchmarks.bls_objective.binaries --git --grids --refit --check
+```
+
+For a new measurement of the same builds use the measured revision.
 
 Use Linux x86-64 with AVX2 and FMA, Rust 1.100.1, uv 0.13.13, a clean
 checkout with Git history, and a fresh output directory for each run.

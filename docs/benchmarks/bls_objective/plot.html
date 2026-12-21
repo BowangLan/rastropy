@@ -1,0 +1,178 @@
+<style>
+#lightcurves h2{line-height:1.3;margin:0}#lightcurves p{margin:6px 0 10px}
+#axes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0 7px}
+#plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#plots article{background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:12px;min-width:0}
+#plots article:first-child{--series:var(--left)}#plots article:last-child{--series:var(--right)}
+#plots h3{color:var(--series);font-size:17px;line-height:1.3;margin:0}
+#plots .top,#plots .item{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+#plots .top{font-weight:650}
+#plots .item{font-size:14px;padding:.28em 0;border-top:1px solid var(--line)}
+#plots small{display:block;line-height:1.45;margin-top:6px}
+#plots svg{color:var(--muted);display:block;width:100%;margin:4px 0;overflow:visible;cursor:crosshair}
+#plots svg text{fill:currentColor;font-size:13px;font-weight:500}
+#plots .bounds{fill:var(--series);opacity:.1}#plots .base{stroke:var(--line);stroke-width:1}
+#plots .center{stroke:var(--series);stroke-width:1;stroke-dasharray:4 3;opacity:.8}
+#plots .out{fill:var(--muted);opacity:.56}#plots .in{fill:var(--series)}
+#plots .picked{stroke:var(--ink);stroke-width:2;fill:none;pointer-events:none}
+#lightcurves .info{color:var(--muted);font-size:14px}
+#obs{margin:10px 0 4px;font-size:14px}
+#obs output{display:block;margin-top:6px}
+#obs input{accent-color:var(--left);width:100%;margin:8px 0 1px;cursor:pointer}
+#obs label{font-weight:680}
+#plots .bad{color:var(--right)}#plots .good{color:var(--left)}
+@media(max-width:765px){#plots{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){#plots article{padding:10px}#plots .item,#lightcurves .info{font-size:13px}}
+</style>
+<section id="lightcurves">
+ <div id="axes">
+  <h2 id="lcName"></h2>
+  <div class="tabs" role="group" aria-label="Phase range">
+   <button id="fullPhase" aria-pressed="true">Whole cycle</button>
+   <button id="zoomPhase" aria-pressed="false">Near eclipse</button>
+  </div>
+ </div>
+ <p id="lcMeta"></p>
+ <p class="info" id="lcHelp">Each chart folds the same measurements at its own winning period. Zero marks the fitted center. Dimmer points fall lower. Color marks observations inside Astropy’s eclipse mask. The shaded band shows the fitted duration.</p>
+ <div id="plots"></div>
+ <div id="obs">
+  <label for="epoch">Follow one measurement across both fits</label>
+  <input type="range" id="epoch" min="1" max="2" value="1">
+  <output for="epoch" id="reading"></output>
+  <p class="info">Select a point in either chart or move the slider. The ring follows the same observation. Display coordinates are rounded to 16 bits. Full-precision values determine membership and recovery.</p>
+ </div>
+</section>
+<script>
+"use strict"
+const foldView=(()=>{
+ const $=id=>document.getElementById(id), short=x=>x.toLocaleString("en-US")
+ const step=x=>x<10?x.toFixed(3):x.toLocaleString("en-US",{maximumFractionDigits:1})
+ const percent=rate=>rate<.01?(rate*100).toFixed(2)+"%":(rate*100).toFixed(1)+"%"
+ const flags={duration:"over half a cycle",membership:"fewer than five points",veto:"period veto"}
+ const parts=(k,v)=>`<div class="item"><span>${k}</span><b>${v}</b></div>`
+ let row, names, indices, focus=false, points, coords=[],chosen=0
+ function unpack(r){
+   const n=r.fits.length
+   const bytes=Uint8Array.from(atob(r.curve.points),c=>c.charCodeAt(0)), view=new DataView(bytes.buffer)
+   if(bytes.length!==r.n*(3+2*n))throw Error("Observation count")
+   const unit=(i,j)=>view.getUint16(2*((n+1)*i+j),true)/65535
+   return Array.from({length:r.n},(_,i)=>({
+     mag:r.curve.low+unit(i,0)*(r.curve.high-r.curve.low),
+     y:unit(i,0),bits:bytes[(n+1)*r.n*2+i],
+     phase:Array.from({length:n},(_,j)=>unit(i,j+1)-.5)
+   }))
+ }
+ const member=(p,k)=>(p.bits&(1<<k))!==0
+ function plot(key,side,extent){
+   const f=row.fits[key], x0=57,x1=358,cx=(x0+x1)/2,y0=18,y1=166,dx=x1-x0
+   const px=x=>cx+dx*x/(2*extent),half=Math.min(extent,.5*f.duration/f.days)
+   const shapes=["",""]
+   let shown=0
+   coords[side]=points.map(p=>{
+     const x=px(p.phase[key]), y=y0+(y1-y0)*p.y
+     if(x<x0||x>x1)return null
+     const inside=member(p,key)
+     shapes[+inside]+="M"+x.toFixed(2)+" "+y.toFixed(2)+(inside?"m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0":"m-1.35 0a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0")
+     shown++
+     return {x,y}
+   })
+   const yTick=(y,v)=>`<line class="base" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/><text x="${x0-7}" y="${y+4}" text-anchor="end">${v.toFixed(2)}</text>`
+   const scale=extent.toFixed(focus?3:1)
+   return `<svg viewBox="0 0 375 211" role="img" aria-label="${names[side]}, ${shown} measurements in view, ${f.in_transit} of ${row.n} in the full mask">
+     <rect class="bounds" x="${px(-half)}" y="${y0}" width="${px(half)-px(-half)}" height="${y1-y0}"/>
+     ${yTick(y0,row.curve.low)}${yTick((y0+y1)/2,(row.curve.high+row.curve.low)/2)}${yTick(y1,row.curve.high)}
+     <line class="center" x1="${cx}" y1="${y0}" x2="${cx}" y2="${y1}"/>
+     <path d="${shapes[0]}" class="out"/><path d="${shapes[1]}" class="in"/>
+     <circle class="picked" cx="0" cy="0" r="5.6" visibility="hidden"/>
+     <g text-anchor="middle">
+      <text x="${x0}" y="186">−${scale}</text><text x="${cx}" y="186">0</text><text x="${x1}" y="186">+${scale}</text>
+      <text x="${cx}" y="205">Phase from eclipse center</text>
+     </g>
+   </svg>`
+ }
+ function explain(f){
+    if(f.steps===null)return f.post?"Flagged":"Rejected"
+    if(f.hit)return "Match"
+    if(f.direct)return "Fails cuts"
+    if(f.closest_steps!==null&&f.closest_steps<=1)return "Other tie"
+    return "Miss"
+ }
+ function detail(key,side,extent){
+   const f=row.fits[key], frac=f.duration/f.days,none=f.steps===null
+   const cuts=f.rejected?f.rejected.split(" ").map(k=>flags[k]).join(", "):"passes"
+   const rows=[
+    parts("Fitted period",f.days.toFixed(9)+" d"),
+    parts("Duration",(f.duration*1440).toFixed(2)+" min"),
+    parts("Cycle covered",percent(frac)),parts("Observations inside",short(f.in_transit)+" / "+short(row.n)),
+    parts("Equal maxima",short(f.maxima)),
+    none?"":parts("Frequency steps",step(f.steps)),
+    f.maxima>1&&!none&&f.closest_steps!==null?parts("Closest tied peak",step(f.closest_steps)+" steps"):"",
+    "phase_tail" in f&&f.hit?parts("Later phase support",f.phase_support?"Yes":(f.phase_tail===null?"Unavailable":"No")):"",
+    f.box?parts("Points in phase bins",short(f.box.n)):""
+   ]
+   return `<article><div class="top"><h3>${names[side]}</h3><span>${explain(f)}</span></div>
+      <small>Magnitude relative to median · ${short(coordsFor(key,extent))} in view</small>
+      ${plot(key,side,extent)}${rows.join("")}<small>Post-search cuts · ${cuts}</small></article>`
+ }
+ function coordsFor(key,extent){return points.filter(p=>Math.abs(p.phase[key])<=extent).length}
+ function select(i){
+   chosen=i
+   $("epoch").value=String(i+1)
+   const p=points[i]
+   const info=indices.map((key,side)=>{
+     const pos=coords[side][i],ring=$("plots").querySelectorAll(".picked")[side]
+     ring.setAttribute("visibility",pos?"visible":"hidden")
+     if(pos){ring.setAttribute("cx",pos.x);ring.setAttribute("cy",pos.y)}
+     const msg=member(p,key)?"inside":"outside"
+     return names[side]+" "+msg+" at phase "+p.phase[key].toFixed(4)+(pos?"":" (off chart)")
+   })
+   $("reading").textContent="Observation "+short(i+1)+" of "+short(row.n)+" · Δmag "+p.mag.toFixed(3)+" · "+info.join(" · ")
+ }
+ function draw(){
+   $("fullPhase").setAttribute("aria-pressed",String(!focus))
+   $("zoomPhase").setAttribute("aria-pressed",String(focus))
+   if(!row.curve){
+     $("plots").textContent="No search after the magnitude cut. Too few usable observations remained."
+     return
+   }
+   $("plots").innerHTML=indices.map((k,j)=>{
+     const f=row.fits[k]
+     return detail(k,j,focus?Math.min(.5,Math.max(.008,1.4*f.duration/f.days)):.5)
+   }).join("")
+   $("plots").querySelectorAll("svg").forEach((svg,side)=>{
+     svg.onclick=e=>{
+       const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+       let best=Infinity,idx=-1
+       coords[side].forEach((q,i)=>{
+         if(!q)return
+         const d=(p.x-q.x)**2+(p.y-q.y)**2
+         if(d<best){best=d;idx=i}
+       })
+       if(idx>=0)select(idx)
+     }
+   })
+   select(chosen)
+ }
+ $("fullPhase").onclick=()=>{focus=false;draw()}
+ $("zoomPhase").onclick=()=>{focus=true;draw()}
+ $("epoch").oninput=()=>select(Number($("epoch").value)-1)
+ function render(r,options){
+   const preserve=r===row
+   row=r;names=options.names;indices=options.indices
+   $("lcName").textContent=options.title
+   $("lcMeta").textContent=options.meta
+   $("obs").hidden=$("lcHelp").hidden=$("fullPhase").hidden=$("zoomPhase").hidden=!r.curve
+   if(r.curve){
+     points=unpack(r)
+     $("epoch").max=String(row.n)
+     if(!preserve){
+       let index=points.findIndex(p=>member(p,indices[0])!==member(p,indices[1]))
+       if(index<0)index=points.findIndex(p=>member(p,indices[0]))
+       chosen=Math.max(0,index)
+     }
+   }
+   draw()
+ }
+ return {render}
+})()
+</script>
