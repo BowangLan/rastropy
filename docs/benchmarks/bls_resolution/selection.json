@@ -1,0 +1,462 @@
+{
+  "inputs": "395bbe536913565d31189f2c044369943e9f7f85ea9be6d1d1fd03ec310e0d96",
+  "early": "3b4e7f768d45b3c8fa66121d233309a266e78191d2504502cac74b32892e839e",
+  "extracted": "82ab213f72bea6d8a6451d071ed96c496205ee0d45ae9241775e9b9884a85371",
+  "stars": {
+    "J1637+4917": {
+      "window": 2563,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 2563,
+      "filters": {
+        "zg": 1079,
+        "zr": 1092,
+        "zi": 392
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J0219+4623": {
+      "window": 745,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 745,
+      "filters": {
+        "zr": 443,
+        "zg": 243,
+        "zi": 59
+      },
+      "nonzero_flags": 745,
+      "status": "eligible"
+    },
+    "J2212+5347": {
+      "window": 634,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 634,
+      "filters": {
+        "zg": 313,
+        "zr": 321
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1356+5705": {
+      "window": 2819,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 2819,
+      "filters": {
+        "zr": 1128,
+        "zg": 1158,
+        "zi": 533
+      },
+      "nonzero_flags": 1,
+      "status": "eligible"
+    },
+    "J1747+5529": {
+      "window": 1024,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1024,
+      "filters": {
+        "zr": 448,
+        "zg": 421,
+        "zi": 155
+      },
+      "nonzero_flags": 2,
+      "status": "eligible"
+    },
+    "J2048+1930": {
+      "window": 845,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 845,
+      "filters": {
+        "zr": 400,
+        "zi": 154,
+        "zg": 291
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1758+7642": {
+      "window": 1155,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1155,
+      "filters": {
+        "zr": 533,
+        "zg": 470,
+        "zi": 152
+      },
+      "nonzero_flags": 63,
+      "status": "eligible"
+    },
+    "J0609+3652": {
+      "window": 1339,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1339,
+      "filters": {
+        "zg": 398,
+        "zr": 941
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1100+5210": {
+      "window": 1051,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1051,
+      "filters": {
+        "zg": 463,
+        "zr": 511,
+        "zi": 77
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1513+7037": {
+      "window": 1320,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1320,
+      "filters": {
+        "zr": 506,
+        "zg": 472,
+        "zi": 342
+      },
+      "nonzero_flags": 1,
+      "status": "eligible"
+    },
+    "J1844+4857": {
+      "window": 827,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 827,
+      "filters": {
+        "zr": 334,
+        "zg": 359,
+        "zi": 134
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1644+2434": {
+      "window": 1619,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1619,
+      "filters": {
+        "zg": 666,
+        "zr": 791,
+        "zi": 162
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J2036+5506": {
+      "window": 688,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 688,
+      "filters": {
+        "zg": 350,
+        "zr": 338
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J2219+5628": {
+      "window": 613,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 613,
+      "filters": {
+        "zr": 311,
+        "zg": 302
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1724+6044": {
+      "window": 1711,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1711,
+      "filters": {
+        "zg": 600,
+        "zr": 952,
+        "zi": 159
+      },
+      "nonzero_flags": 2,
+      "status": "eligible"
+    },
+    "J2131+4654": {
+      "window": 1201,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1201,
+      "filters": {
+        "zr": 654,
+        "zg": 430,
+        "zi": 117
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1920+2722": {
+      "window": 949,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 949,
+      "filters": {
+        "zr": 447,
+        "zg": 403,
+        "zi": 99
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1936+3710": {
+      "window": 747,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 747,
+      "filters": {
+        "zr": 374,
+        "zg": 373
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J0113+2257": {
+      "window": 986,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 986,
+      "filters": {
+        "zr": 505,
+        "zg": 320,
+        "zi": 161
+      },
+      "nonzero_flags": 1,
+      "status": "eligible"
+    },
+    "J0538+1953": {
+      "window": 51,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 51,
+      "filters": {
+        "zr": 40,
+        "zg": 11
+      },
+      "nonzero_flags": 1,
+      "status": "eligible"
+    },
+    "J0722-1839": {
+      "window": 278,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 278,
+      "filters": {
+        "zg": 131,
+        "zr": 131,
+        "zi": 16
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J0935+1619": {
+      "window": 724,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 724,
+      "filters": {
+        "zr": 421,
+        "zg": 228,
+        "zi": 75
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "NZ_Boo": {
+      "window": 1214,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1214,
+      "filters": {
+        "zr": 613,
+        "zg": 470,
+        "zi": 131
+      },
+      "nonzero_flags": 1,
+      "status": "eligible"
+    },
+    "OV_Boo": {
+      "window": 1687,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1687,
+      "filters": {
+        "zr": 654,
+        "zg": 641,
+        "zi": 392
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "Gaia14aae": {
+      "window": 1810,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1810,
+      "filters": {
+        "zr": 822,
+        "zg": 812,
+        "zi": 176
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1901+5309": {
+      "window": 1884,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 1884,
+      "filters": {
+        "zr": 930,
+        "zg": 798,
+        "zi": 156
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "WZ_Sge": {
+      "window": 810,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 810,
+      "filters": {
+        "zr": 466,
+        "zg": 328,
+        "zi": 16
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1539+5027": {
+      "window": 696,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 696,
+      "filters": {
+        "zr": 306,
+        "zg": 373,
+        "zi": 17
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1749+0924": {
+      "window": 898,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 898,
+      "filters": {
+        "zr": 509,
+        "zg": 389
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1905+3134": {
+      "window": 714,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 714,
+      "filters": {
+        "zg": 381,
+        "zr": 328,
+        "zi": 5
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J1946+3203": {
+      "window": 961,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 961,
+      "filters": {
+        "zg": 408,
+        "zr": 419,
+        "zi": 134
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J2029+1534": {
+      "window": 494,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 494,
+      "filters": {
+        "zg": 256,
+        "zi": 26,
+        "zr": 212
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    },
+    "J2055+4651": {
+      "window": 960,
+      "duplicate_exposure": 0,
+      "duplicate_time": 0,
+      "invalid": 0,
+      "used": 960,
+      "filters": {
+        "zr": 441,
+        "zg": 396,
+        "zi": 123
+      },
+      "nonzero_flags": 0,
+      "status": "eligible"
+    }
+  }
+}

@@ -49,3 +49,57 @@ Repeat with partitions 1 through 10 to cover every star. The
 [plan](METHOD.md) distinguishes period recovery, independent later
 photometry and the time left after buying the extra trials. All
 three need a complete set of checked measurements.
+
+### Check the original run
+
+The [measurement code](https://github.com/BowangLan/rastropy/tree/fc051676874638669e4c0e48df51dcc29111845a)
+uses the wheel made at
+[b6811fd](https://github.com/BowangLan/rastropy/tree/b6811fd329935f35aeb3ea7221e571f1f678d418).
+The recorded manifest covers the same 384 files as the rehearsal.
+It reused a source list that predated the addition of the
+[ARM floating-point check](../../../rust/src/timeseries_fp.rs).
+The [verifier](verify.py) checks that file separately, reconstructs
+the original digest and compares **all** package Python, Rust, Cargo
+and build files between the two commits. The downloaded wheel and
+installed native library have separate SHA-256 checks.
+
+The verifier can construct the trial arrays independently from
+integer indices on the finest grid. It checks the recorded hashes,
+model state and duration choices, then runs Astropy again at every
+tied maximum and any recorded no-fit trial. Rechecking these points
+does not establish that no other maximum exists. The full original
+calls and the paired array comparisons address that question.
+
+## Test a prediction in later observations
+
+The [frozen CSV](later.csv.xz) contains 36,017 detections with
+`58849 ≤ MJD < 60310`. All 33 systems have r-band coverage and
+51–2,819 measurements each. Of the 36,017 observations, 17,321
+are in r, 14,733 in g and 3,963 in i. We retain 817 with nonzero
+catalog flags below 32768. No observation in this window failed
+the remaining quality or uniqueness checks. The [selection counts](selection.json)
+give the results for each star. See the [IRSA and ZTF credits](../keller_sample/METHOD.md#data-credit).
+
+The [extractor](later.py) first reproduced the 20,879 discovery
+measurements and all 33 SHA-256 fingerprints of the original
+archives. Use the following command to verify the included extracts
+offline. With the original raw responses, append `--compare DIR` to
+repeat extraction as well. A newer IRSA release may differ even if
+some observation dates remain the same.
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.bls_resolution.later
+```
+
+We align the three later filter medians to the later r median. The
+first discovery observation remains time zero. The period, phase
+and duration come only from discovery. To pass the phase check,
+the predicted dip must include at least five points, leave at least
+five outside and have a positive sum of centered magnitude ranks.
+The fraction of equally strong or stronger rotations may be at most
+**1/1,980**. This uses all 99 predictions, including repeated
+predictions. [Tests](../../../tests/test_resolution_holdout.py)
+compare the rotation calculation with exact rational enumeration on
+small examples, including ties and points on window edges. The
+uniform relative phase assumption and other [limitations](METHOD.md#outcomes)
+still apply.
