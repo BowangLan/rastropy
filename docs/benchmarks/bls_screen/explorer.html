@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Searching 33 ZTF binaries · Astropy and Rastropy</title>
+<style>
+:root{--bg:#f1f5fa;--paper:#fff;--ink:#122e46;--low:#456075;--edge:#d1deeb;--line:#dbe5ec;
+--stock:#225b9c;--preview:#03725e;--rust:#b01c4d;--tint:#ebf2fc;--dot:#fff}
+@media(prefers-color-scheme:dark){
+:root{--bg:#081525;--paper:#102235;--ink:#eff6ff;--low:#b5c8de;--edge:#334c60;--line:#364d63;
+--stock:#8cc6ff;--preview:#61ddbe;--rust:#ff94b6;--tint:#233b51;--dot:#0b1927}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:984px;margin:auto;padding:24px 22px 40px}
+header{padding:0 3px 3px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4.2vw,39px);letter-spacing:-.04em;line-height:1.15;margin:4px 0 9px}
+h2{font-size:21px;line-height:1.22;letter-spacing:-.025em}
+p{color:var(--low);font-size:15px}p strong{color:var(--ink)}
+.kicker{text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.135em;color:var(--stock)}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:16px;margin-top:15px;padding:21px 23px}
+.row,.choices{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.choices{justify-content:start}
+button,select,input{font:inherit;color:inherit}
+select, button{font-size:14px;border-radius:8px;border:1px solid var(--edge);background:var(--paper);padding:7px 9px;max-width:100%;cursor:pointer}
+button:hover,select:hover{border-color:var(--stock)}
+:focus-visible{outline:3px solid var(--stock);outline-offset:3px}
+button[aria-pressed=true]{background:var(--stock);color:var(--paper);border-color:var(--stock)}
+.choices label{font-size:14px;color:var(--low);min-width:0}
+.choices select{color:var(--ink);margin-left:4px}
+.inline{margin-top:14px}
+.badge{font-size:15px;font-weight:740;color:var(--rust);white-space:normal}
+.stock{--tone:var(--stock)}.preview{--tone:var(--preview)}.rust{--tone:var(--rust)}
+.record{display:grid;grid-template-columns:162px minmax(70px,1fr) 110px;gap:12px;align-items:center;font-size:16px;margin-top:14px}
+.record label,.record .name{color:var(--tone);font-weight:700;font-size:15px}
+.record strong{text-align:right}
+.track{height:16px;background:var(--line);border-radius:4px}
+.track i{display:block;background:var(--tone);height:100%;border-radius:4px}
+.rule{border-top:1px solid var(--edge);padding-top:13px;margin-top:16px}
+.price{display:flex;align-items:center;gap:16px;margin:12px 0 10px}
+output{font-size:23px;font-weight:730;white-space:nowrap;letter-spacing:-.025em}
+input[type=range]{width:100%;min-width:24px;height:36px;accent-color:var(--stock);cursor:pointer}
+#presets{gap:6px;margin-bottom:13px}#presets button{min-width:45px}
+.record.stars{grid-template-columns:162px minmax(80px,1fr) 183px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(33,minmax(1px,1fr));gap:2px}
+.tiles i{height:25px;position:relative;background:var(--line);border-radius:2px}
+.tiles i.done{background:var(--tone)}
+.tiles i.hit:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;max-width:7px;aspect-ratio:1;background:var(--dot);border-radius:50%}
+.tiles i.active{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+#facts,#where{margin-top:12px}#star{min-width:147px}
+small,footer{font-size:13px;color:var(--low)}
+small{display:block;margin-top:10px}
+details{margin-top:15px}
+summary{cursor:pointer;color:var(--stock);font-weight:680}
+table{width:100%;margin:12px 0;border-collapse:collapse;font-size:14px;text-align:right}
+th,td{padding:8px 4px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+footer{margin:16px 3px 0}a{color:var(--stock);text-underline-offset:2px}
+@media(max-width:755px){
+.record.stars{grid-template-columns:1fr auto;gap:6px;font-size:14px}
+.tiles{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:586px){
+main{padding:14px 10px 30px}section{padding:16px 13px}h2{font-size:19px}
+.choices{gap:7px}.choices label{font-size:13px}
+.record,.record.stars{grid-template-columns:minmax(0,1fr) auto;gap:6px;font-size:14px}
+.record .name{font-size:14px}.track{grid-column:1/-1;grid-row:2;height:13px}
+.tiles{gap:1.5px}.tiles i{height:21px}#presets button{min-width:35px;padding:7px}
+#components table{font-size:13px}th,td{padding:7px 2px}
+}
+@media(max-width:370px){
+.record.stars{grid-template-columns:1fr}.record.stars strong{text-align:left;grid-row:2}
+.record.stars .tiles{grid-row:3}.choices label{width:100%}.choices select{margin:3px 0;width:100%}
+}
+</style>
+</head>
+<body><main>
+<header>
+<div class="kicker">ZTF photometry · Box Least Squares</div>
+<h1>Searching 33 eclipsing binaries</h1>
+<p>The same 428,950,215 periods, two full grids per star and one CPU per search.
+All three implementations returned the same fitted results.</p>
+</header>
+<section>
+<div class="row"><h2>Time to finish all 33 stars</h2><span id="factor" class="badge"></span></div>
+<div class="choices inline">
+<label>Clock <select id="clock"><option value="cpu">CPU time</option><option value="wall">Elapsed time</option></select></label>
+<label>Pass <select id="pass"><option value="primary">Primary</option><option value="repeat">Independent repeat</option></select></label>
+</div>
+<div id="times" aria-live="polite"></div>
+<p class="rule" id="timing"></p>
+<small>Astropy 7.2.4 · Earlier Rust 282d7c7 · Rastropy c5ed434. The new build can rule out more windows before computing their full score.</small>
+</section>
+<section>
+<div class="row"><h2>What fits in the budget?</h2>
+<select id="labels" aria-label="Reference periods"><option value="preferred">Preferred references</option><option value="keller">Keller tables only</option></select></div>
+<div class="price"><output id="amount" for="budget"></output><input type="range" id="budget" aria-label="CPU minutes" min="0" value="30" step="1"></div>
+<div id="presets" class="choices" aria-label="Preset budgets in minutes"></div>
+<p>Each tile is one star. Color means both searches finished. A dot marks a period match. The outline marks the star selected below.</p>
+<div id="lines" aria-live="polite"></div>
+<p class="rule" id="next"></p>
+<small>We replay the same fixed order and stop when the next star won't fit. This section always counts CPU time. A match is the first maximum within one frequency step of the reference before cuts.</small>
+</section>
+<section>
+<div class="row"><h2>Inspect one system</h2><select id="star" aria-label="Star in budget order"></select></div>
+<p id="facts"></p>
+<div id="individual"></div>
+<p id="where"></p>
+<details id="components"><summary>Where did the time go?</summary>
+<div id="stages"></div>
+<p>Seconds per stage, rounded independently. Short and long include the search and winning mask. Grids include model creation.</p>
+</details>
+</section>
+<footer>The budget counts searches of known systems. Some published periods lie outside both grids.
+The preferred labels use Burdge et al. for nine Table A4 binaries.
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/bls_screen">Records and checks</a> ·
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample">Folded light curves and labels</a>
+</footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const node=id=>document.getElementById(id), data=JSON.parse(node("records").textContent);
+const labels={stock:"Astropy", preview:"Earlier Rust", rust:"Rastropy"};
+const ids=Object.keys(labels), runs={stock:"control",preview:"second",rust:"repeat"};
+const suffix=n=>n===1?"match":"matches", limit=node("budget");
+const arm=a=>node("pass").value==="repeat"?runs[a]:a;
+const record=i=>data.systems[i], fmt=(n,d=2)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const labelFor=r=>r.labels[node("labels").value==="preferred"?r.ref:"keller"];
+function text(id,s){node(id).textContent=s}
+function element(tag,cls,value){
+  const e=document.createElement(tag);e.className=cls||"";
+  if(value!==undefined)e.textContent=value;
+  return e;
+}
+function line(target,a,bar,caption,extra=""){
+  const block=element("div","record "+a+" "+extra);
+  block.dataset.method=a;
+  bar.setAttribute("aria-hidden","true");
+  block.append(element("span","name",labels[a]),bar,element("strong","",caption));
+  node(target).append(block)
+}
+function durations(target,values,divisor,unit){
+  const high=Math.max(...ids.map(a=>values[arm(a)]));
+  node(target).replaceChildren();
+  for(const a of ids){
+    const t=values[arm(a)],track=element("div","track"),fill=element("i");
+    fill.style.width=100*t/high+"%";track.append(fill);
+    line(target,a,track,fmt(t/divisor)+" "+unit)
+  }
+}
+function qualified(s){
+  if(s.decision==="Faster")return fmt(s.ratio[0])+"× faster";
+  if(s.decision==="Slower")return fmt(100*(1/s.ratio[0]-1),1)+"% more time";
+  return s.decision==="Withheld"?"Ratio withheld":"No clear gain"
+}
+function totals(){
+  const key=node("clock").value, cost=data.costs[key], ref=cost.sum.scores.stock, prev=cost.sum.scores.preview;
+  durations("times",cost.seconds,60,"min");
+  if(node("pass").value==="repeat"){
+    text("factor","Control measurements");
+    text("timing","Each method ran again in a fresh process. Switch to the primary pass for ratios and stability checks.");
+    return;
+  }
+  text("factor",qualified(ref)+" vs. Astropy");
+  const qualifiedText=(s,baseline)=>{
+    if(s.decision==="Withheld")return "At least one repeat comparison with "+baseline+" exceeded the stability limits.";
+    const [_,lo,hi]=s.ratio;
+    return baseline+" / Rastropy has a 95% interval of "+fmt(lo)+"–"+fmt(hi)+"."
+  };
+  text("timing",qualifiedText(ref,"Astropy")+" "+qualifiedText(prev,"Earlier Rust")+
+        (key==="wall"?" Elapsed totals add the individual times across five runners.":""))
+}
+function updateBudget(){
+  const minutes=Number(limit.value), cap=minutes*60e9, focus=Number(node("star").value);
+  text("amount",minutes+" CPU min");
+  for(const b of node("presets").children)b.setAttribute("aria-pressed",Number(b.value)===minutes?"true":"false");
+  const next=[];
+  node("lines").replaceChildren();
+  for(const a of ids){
+    const track=element("div","tiles");
+    let used=0,n=0,hits=0,blocked=false;
+    for(const i of data.order){
+      const r=record(i), cost=r.cpu[arm(a)], ok=labelFor(r).direct;
+      if(!blocked&&used+cost>cap){next.push(labels[a]+" reaches "+r.name+" at "+fmt((used+cost)/60e9,2)+" min");blocked=true}
+      const tile=element("i",i===focus?"active":"");
+      if(!blocked){
+        n++;used+=cost;tile.classList.add("done");
+        if(ok){hits++;tile.classList.add("hit")}
+      }
+      tile.title=r.name+(blocked?" · pending":ok?" · period match":" · searched");track.append(tile)
+    }
+    line("lines",a,track,n+" done · "+hits+" "+suffix(hits),"stars")
+  }
+  text("next",next.length?next.join(". ")+".":"All three finished every star.")
+}
+function individual(){
+  const index=Number(node("star").value), r=record(index), ref=labelFor(r), key=node("clock").value;
+  const match=ref.direct?"Period match":(ref.closest_equal[0]<=1?"A tie matches, the first maximum misses":"Outside one step");
+  const n=r.grids.short+r.grids.long;
+  text("facts",r.n.toLocaleString("en-US")+" observations · "+n.toLocaleString("en-US")+" periods · "+match+".");
+  durations("individual",r[key],1e9,"s");
+  text("where","First maximum "+fmt(r.peak.days*1440,5)+" min · reference "+fmt(ref.period*1440,5)+" min. "+
+    "The first peak "+(r.post?"passes":"fails")+" the post-search cuts. "+(r.pre?"The initial variability screen keeps this star.":"The initial variability screen would drop this star."));
+  const table=element("table"), header=table.createTHead().insertRow(), body=table.createTBody();
+  for(const name of ["Stage", "Astropy","Earlier","Rastropy"]){const th=element("th","",name);th.scope="col";header.append(th)}
+  for(const [stage,title] of [["read","Read"],["grid","Grids"],["short","Short"],["long","Long"]]){
+    const row=body.insertRow(), th=element("th","",title);th.scope="row";row.append(th);
+    for(const a of ids)row.insertCell().textContent=fmt(r.stages[key][arm(a)][stage]/1e9,3)
+  }
+  node("stages").replaceChildren(table)
+}
+limit.max=Math.max(240,Math.ceil(Math.max(...Object.values(data.costs.cpu.seconds))/60));
+for(const n of Object.keys(data.budgets)){
+  const button=element("button","",n);
+  button.type="button";button.value=n;
+  button.setAttribute("aria-label",n+" CPU minutes");
+  button.addEventListener("click",()=>{limit.value=n;updateBudget()});node("presets").append(button)
+}
+for(const [pos,i] of data.order.entries())node("star").add(new Option((pos+1)+". "+record(i).name,i));
+const update=()=>{totals();updateBudget();individual()};
+for(const name of ["pass","clock","labels","star"])node(name).addEventListener("change",update);
+limit.addEventListener("input",updateBudget);update();
+</script></body></html>

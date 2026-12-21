@@ -38,6 +38,14 @@ the pipeline would still have missed them. These are known systems.
 Keep target selection, photometric quality, false alarms and the
 cost of follow-up in the comparison before estimating survey yield.
 
+The [newer three-way comparison](benchmarks/bls_screen/README.md)
+repeated all 428,950,215 periods per pass on fresh hosts. Astropy
+needed 197.86 CPU minutes, the earlier Rust code 30.31 and the new
+code 19.81. At a fixed 20 minutes, both primary and repeat passes
+finished 3, 21 and 33 stars respectively. All implementations gave
+the same five matches after the full search. Dividing times from
+different host groups would confound hardware and implementation.
+
 The [frequency precision study](benchmarks/bls_precision/README.md)
 tested one potential difference between CPU and GPU searches. Storing
 only the frequency array in 32 bits changed **six** winning eclipse

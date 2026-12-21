@@ -77,9 +77,11 @@ input snapshot, Astropy arrays and native workspace. For 6,570,001 periods
 the outputs occupy about 351 MiB. The [repeated eclipse searches](benchmarks/eclipse_grid/README.md)
 measure peak memory and time on two injections and a ZTF binary. The
 [first experiment](benchmarks/keller-bls/README.md) explains the input selection.
-The [33-binary comparison](benchmarks/keller_sample/README.md)
-covers both period ranges on observed data, including tied peaks,
-selection failures and completed searches under fixed CPU budgets.
+The [33-binary comparison](benchmarks/bls_screen/README.md) ran both
+period ranges on observed data. Astropy took 197.86 CPU minutes
+and Rastropy took 19.81, including input, grid preparation and peak
+selection. The [folded light curves](benchmarks/keller_sample/README.md)
+show where the first peak missed a published period.
 The [frequency rounding comparison](benchmarks/bls_precision/README.md)
 shows why replacing the input periods with a rounded grid can change
 the fitted eclipse even when the total number of period matches
@@ -179,8 +181,10 @@ observation times, bin membership, candidate scoring and tie breaking
 retain the original precision and order. This path requires AVX2 and
 FMA on Linux x86-64, at most 8,192 samples and dense bins each, and
 a maximum absolute prepared flux in [10⁻⁸, 10⁸]. Other inputs keep
-the previous search paths. The filter is newer than the December
-preview built from `282d7c7`.
+the previous search paths. Against the earlier `282d7c7` build, the
+new implementation was [1.53× faster](benchmarks/bls_screen/REPORT.md)
+for the complete 33-binary job. This measures the full implementation,
+including dense and sparse searches.
 
 See the [Kepler and ZTF comparison protocol](benchmarks/development283/METHOD.md),
 the [folding, traversal and sign arguments](benchmarks/development283/PROOF.md),

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 960 456" width="960" height="456" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Search 33 known eclipsing binaries</title>
+<desc id="summary">Astropy took 197.86 CPU minutes. In 30 minutes it ran 4 stars, matching 0 periods. Earlier Rust took 30.31 CPU minutes. In 30 minutes it ran 32 stars, matching 5 periods. Rastropy took 19.81 CPU minutes. In 30 minutes it ran 33 stars, matching 5 periods.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="960" height="456" rx="15" class="bg"/>
+<text x="32" y="42" class="ink" font-size="27" font-weight="730" text-anchor="start">33 ZTF binaries</text>
+<text x="928" y="42" class="rust" font-size="23" font-weight="710" text-anchor="end">9.99× faster</text>
+<text x="32" y="69" class="muted" font-size="17" font-weight="480" text-anchor="start">Total CPU time for 428,950,215 trial periods · shorter is faster</text>
+<text x="32" y="111" class="stock" font-size="17" font-weight="680" text-anchor="start">Astropy</text>
+<text x="928" y="111" class="ink" font-size="18" font-weight="690" text-anchor="end">197.86 min</text>
+<rect x="219" y="95" width="573" height="21" rx="4" class="track"/>
+<rect x="219" y="95" width="573" height="21" rx="4" class="stock"/>
+<text x="32" y="155" class="hit" font-size="17" font-weight="680" text-anchor="start">Earlier Rust</text>
+<text x="928" y="155" class="ink" font-size="18" font-weight="690" text-anchor="end">30.31 min</text>
+<rect x="219" y="139" width="573" height="21" rx="4" class="track"/>
+<rect x="219" y="139" width="87.7678" height="21" rx="4" class="hit"/>
+<text x="32" y="199" class="rust" font-size="17" font-weight="680" text-anchor="start">Rastropy</text>
+<text x="928" y="199" class="ink" font-size="18" font-weight="690" text-anchor="end">19.81 min</text>
+<rect x="219" y="183" width="573" height="21" rx="4" class="track"/>
+<rect x="219" y="183" width="57.3613" height="21" rx="4" class="rust"/>
+<line x1="32" x2="928" y1="231" y2="231" class="line"/>
+<text x="32" y="269" class="ink" font-size="22" font-weight="700" text-anchor="start">What fits in 30 CPU minutes?</text>
+<text x="32" y="295" class="muted" font-size="16" font-weight="470" text-anchor="start">Same star order. A dot marks a period match. Gray stars have yet to run.</text>
+<text x="32" y="334" class="stock" font-size="17" font-weight="680" text-anchor="start">Astropy</text>
+<text x="928" y="334" class="ink" font-size="16" font-weight="610" text-anchor="end">4 done · 0 matches</text>
+<rect x="219" y="317" width="13.2121" height="23" rx="2" class="stock"/>
+<rect x="234.212" y="317" width="13.2121" height="23" rx="2" class="stock"/>
+<rect x="249.424" y="317" width="13.2121" height="23" rx="2" class="stock"/>
+<rect x="264.636" y="317" width="13.2121" height="23" rx="2" class="stock"/>
+<rect x="279.848" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="295.061" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="310.273" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="325.485" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="340.697" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="355.909" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="371.121" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="386.333" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="401.545" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="416.758" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="431.97" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="447.182" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="462.394" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="477.606" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="492.818" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="508.03" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="523.242" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="538.455" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="553.667" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="568.879" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="584.091" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="599.303" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="614.515" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="629.727" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="644.939" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="660.152" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="675.364" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="690.576" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<rect x="705.788" y="317" width="13.2121" height="23" rx="2" class="track"/>
+<text x="32" y="376" class="hit" font-size="17" font-weight="680" text-anchor="start">Earlier Rust</text>
+<text x="928" y="376" class="ink" font-size="16" font-weight="610" text-anchor="end">32 done · 5 matches</text>
+<rect x="219" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="234.212" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="249.424" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="264.636" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="279.848" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="295.061" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<circle cx="301.667" cy="370.5" r="4" class="light"/>
+<rect x="310.273" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="325.485" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<circle cx="332.091" cy="370.5" r="4" class="light"/>
+<rect x="340.697" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="355.909" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="371.121" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="386.333" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="401.545" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="416.758" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="431.97" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="447.182" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="462.394" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="477.606" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="492.818" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="508.03" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="523.242" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<circle cx="529.848" cy="370.5" r="4" class="light"/>
+<rect x="538.455" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="553.667" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="568.879" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<circle cx="575.485" cy="370.5" r="4" class="light"/>
+<rect x="584.091" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="599.303" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="614.515" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="629.727" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="644.939" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="660.152" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="675.364" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<rect x="690.576" y="359" width="13.2121" height="23" rx="2" class="hit"/>
+<circle cx="697.182" cy="370.5" r="4" class="light"/>
+<rect x="705.788" y="359" width="13.2121" height="23" rx="2" class="track"/>
+<text x="32" y="418" class="rust" font-size="17" font-weight="680" text-anchor="start">Rastropy</text>
+<text x="928" y="418" class="ink" font-size="16" font-weight="610" text-anchor="end">33 done · 5 matches</text>
+<rect x="219" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="234.212" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="249.424" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="264.636" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="279.848" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="295.061" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<circle cx="301.667" cy="412.5" r="4" class="light"/>
+<rect x="310.273" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="325.485" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<circle cx="332.091" cy="412.5" r="4" class="light"/>
+<rect x="340.697" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="355.909" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="371.121" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="386.333" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="401.545" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="416.758" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="431.97" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="447.182" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="462.394" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="477.606" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="492.818" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="508.03" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="523.242" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<circle cx="529.848" cy="412.5" r="4" class="light"/>
+<rect x="538.455" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="553.667" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="568.879" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<circle cx="575.485" cy="412.5" r="4" class="light"/>
+<rect x="584.091" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="599.303" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="614.515" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="629.727" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="644.939" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="660.152" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="675.364" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<rect x="690.576" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+<circle cx="697.182" cy="412.5" r="4" class="light"/>
+<rect x="705.788" y="401" width="13.2121" height="23" rx="2" class="rust"/>
+</svg>

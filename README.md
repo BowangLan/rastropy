@@ -12,7 +12,7 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 | Same work on one CPU | Astropy | Rastropy | Paired speedup |
 |---|---:|---:|---:|
-| [Search 33 ZTF binaries](docs/benchmarks/keller_sample/README.md) · CPU | 239.9 min | 31.4 min | **7.65× faster** |
+| [Search 33 ZTF binaries](docs/benchmarks/bls_screen/README.md) · CPU | 197.86 min | 19.81 min | **9.99× faster** |
 | [Search 823 infrared flare hosts from FITS to CSV](#how-fast-is-the-whole-infrared-search) · elapsed | 920 ms | 208 ms | **4.42× faster** |
 | [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35× faster** |
 | [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03× faster** |
@@ -22,28 +22,50 @@ measurements, so dividing the displayed times can give a different
 value. [One of ten project workflows](#how-fast-are-the-ten-projects)
 reached 100× end to end.
 
-### How many eclipsing binaries can you search in an hour?
+### How many eclipsing binaries can you search in 30 minutes?
 
 We searched **33 known systems** across 428,950,215 trial periods
 at the frequency spacing used by
-[Keller et al.](https://arxiv.org/abs/2105.14028). Both implementations
-returned the same periodograms, peaks and eclipse masks.
+[Keller et al.](https://arxiv.org/abs/2105.14028). Astropy and both
+Rust builds returned the same periodograms, peaks and eclipse masks.
+The new search saved **178 CPU minutes** compared with Astropy
+and **10½ minutes** compared with the previous Rust search.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_screen/comparison-mobile.svg">
+  <img src="docs/benchmarks/bls_screen/comparison.svg" alt="Astropy took 197.86 CPU minutes, the earlier Rust build 30.31 and Rastropy 19.81. In 30 CPU minutes the same order reached 4, 32 and 33 stars respectively. Both Rust builds reached all five period matches.">
+</picture>
+
+With **30 CPU minutes**, Astropy finished four stars and Rastropy
+finished all 33 in the same order. Given time to finish, both
+matched 5 of the 15 in-range periods in Keller's Table 1.
+Four others had a matching tied peak. We took the first maximum
+and counted a match if it fell within one frequency step.
+These known systems cannot establish a discovery rate.
+
+[Adjust the time budget](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_screen/compare.html)
+or [explore all 33 folded light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/keller_sample/compare.html)
+by saving either HTML file and opening it locally.
+[See the paired measurements](docs/benchmarks/bls_screen/README.md),
+including the increase in peak memory from 893 to 985 MiB.
+
+<details>
+<summary>Earlier results and the effect of the initial cuts</summary>
+
+The [first study](docs/benchmarks/keller_sample/README.md) took
+239.9 CPU minutes with Astropy and 31.4 with Rastropy, **7.65× faster**.
+The chart below uses that study's computers and builds. The comparison
+above ran both Rust implementations alongside Astropy on fresh hosts.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/benchmarks/keller_sample/budget-mobile.svg">
-  <img src="docs/benchmarks/keller_sample/budget.svg" alt="Astropy vs. Rastropy on the same 33 known binaries. In a one-hour CPU budget, Astropy searched 8 and matched 2 periods. Rastropy searched 33 and matched 5. With four hours both finished all 33 and matched the same 5.">
+  <img src="docs/benchmarks/keller_sample/budget.svg" alt="In the earlier study one CPU hour reached eight stars and two matches with Astropy, all 33 and five matches with Rastropy.">
 </picture>
 
-**What did the time buy?** Replaying one CPU hour in the same order
-reached 25 more stars and three more period matches. Both methods
-matched 5 of the 15 in-range periods in Keller's Table 1 when given
-time to finish. Four others had a matching tied peak. We scored the
-first peak only, within one frequency step. These are known systems.
-The experiment cannot estimate discovery rates.
+The initial variability cuts would have excluded **J1724+6044**,
+one of the five direct matches. Both studies searched all 33.
 
-[Explore all 33 light curves and adjust the time budget](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/keller_sample/compare.html)
-by downloading the HTML file and opening it locally.
-[Read the paired results, memory cost and missed periods](docs/benchmarks/keller_sample/README.md).
+</details>
 
 **Does numerical precision matter?** A separate [frequency rounding
 experiment](docs/benchmarks/bls_precision/README.md) kept all 428,950,215

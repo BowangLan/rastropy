@@ -6,6 +6,10 @@ they matched the same two published periods. **Three more matches
 came from reaching more stars.** Given time for all 33, Astropy
 found exactly the same five.
 
+The [follow-up with two Rust builds](../bls_screen/README.md)
+repeats the same search on fresh hosts. It compares Astropy and
+both builds on each star and preserves all the outcomes below.
+
 <picture>
   <source media="(max-width: 640px)" srcset="budget-mobile.svg">
   <img src="budget.svg" alt="Both full grids for 33 binaries took 239.9 CPU minutes with Astropy and 31.4 with Rastropy. At one hour Astropy finished eight with two matches. At two hours it finished sixteen with two matches. Rastropy finished all 33 with five matches at both budgets. At four hours both finished all 33.">
