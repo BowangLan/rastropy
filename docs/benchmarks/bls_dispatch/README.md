@@ -78,3 +78,34 @@ The first command needs the measured commit in Git. The ordinary
 build contains no trial counter. In the source build after qualification
 the diagnostic compiler flag adds the counter without changing the
 selection rule. Use the recorded revision for each reproduction.
+
+## Did the default build preserve the answers?
+
+Yes, on these inputs. After the change landed, we
+[repeated the check](https://github.com/BowangLan/rastropy/actions/runs/50843986396)
+at [`7ed81e7`](https://github.com/BowangLan/rastropy/tree/7ed81e770c72b03cbb9f95122a6657928f6c021a).
+On each CPU, stock Astropy, the default build and a diagnostic build
+matched the archived reference for the same **2,162,688 sampled
+periods**. The last build counts which periods use AVX-512. Only the
+weighted dense cases used it on the two eligible Intel machines.
+
+| Machine | Equal weights, both scores | With errors, likelihood | With errors, depth SNR |
+|---|---:|---:|---:|
+| [Intel Xeon 6975P-C, first job](evidence/standard/dispatch-0/counted.json) | 0 | 539,182 | 539,182 |
+| [Intel Xeon 6975P-C, second job](evidence/standard/dispatch-1/counted.json) | 0 | 539,182 | 539,182 |
+| [AMD EPYC 7763](evidence/standard/dispatch-2/counted.json) | 0 | 0 | 0 |
+| [Local AMD EPYC virtual CPU](evidence/standard/local/counted.json) | 0 | 0 | 0 |
+
+The two AMD hosts in this second check lacked AVX-512F. The earlier
+AMD 9V45 did support it. CPU features determine eligibility. The
+counts matched the expected route on every call. Each Rust build
+also passed the constructed boundary comparisons, and each machine
+passed 27 native tests. This checks routing and parity. The
+[separate timed study](../bls_complete/README.md) covers full grids.
+
+Recheck the [second set of records](standard.json) with the same
+tests above and the following replay command.
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.bls_dispatch.replay --series standard --git
+```

@@ -25,7 +25,14 @@ TRIAL = Series(
     dict(count=392, sha256="cf7ea2a22766df8e46dd7a79904d39f166e7b883d38e8427f07912d59c8198bd"),
     "92a539c79a3eba347824892fcecb4c1314518c22d4c66e4ace9dba745fbc29d6",
 )
-RUNS = {"trial": TRIAL}
+STANDARD = Series(
+    "7ed81e770c72b03cbb9f95122a6657928f6c021a",
+    50843986396,
+    (156923254301, 156923254804, 156923254892),
+    dict(count=392, sha256="53bb4cc6fd797a598bc79d4b489bed7b1918185bd48c70f0ac7c346a3c8829e1"),
+    "11d77596eca1911da0ebc71c116770225db3837bb6da4d763773b06c2e0cf89e",
+)
+RUNS = {"trial": TRIAL, "standard": STANDARD}
 FILES = {*record.FILES, "result.json"}
 SCHEDULE = "4bcecdce775aca9e854fe2464e748c28fdf030fea0fe740a0b6229b76fec27f6"
 

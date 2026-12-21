@@ -1,0 +1,66 @@
+[
+  {
+    "archive": "bb2cd66717125545ad81d06ff85a823bac46aa24bd73d68a168607ab8fa6147b",
+    "artifact": 17457924878,
+    "files": {
+      "counted.json": "d21855457b75e9e5255474aaa32012e583b0c83f318050c82817bfdb6a2e0c48",
+      "hardware.json": "d95832961c0fd80be13be226c38ac1967ea0e1b7dcf306a408c4616e928b60e8",
+      "native.txt": "d79a964a3a60b0773ca506ef6e456b6e1e3161c45a8b43bc8713f938eccc9281",
+      "result.json": "840fc8df59cf24f4e9dbc55dcbf499351254dbf554faaef52abf138005deb820",
+      "standard.json": "89bbbcee76206a454836075eea14d29c19fcf900ce9ba418c218b939f483b9b8",
+      "stock.json": "b6270de83b0206e3083b9e0f4149ae78a7d898c4617d929356dcdaf42f5ff632"
+    },
+    "job": 156923254301,
+    "name": "dispatch-0",
+    "revision": "7ed81e770c72b03cbb9f95122a6657928f6c021a",
+    "run": 50843986396
+  },
+  {
+    "archive": "e24093adaf8fc60164ce853e434ddf004334a0dfad63e2d8c4295073ecc6d5a7",
+    "artifact": 17458099256,
+    "files": {
+      "counted.json": "d21855457b75e9e5255474aaa32012e583b0c83f318050c82817bfdb6a2e0c48",
+      "hardware.json": "d95832961c0fd80be13be226c38ac1967ea0e1b7dcf306a408c4616e928b60e8",
+      "native.txt": "b84a206479b84962aef17d0c007d3d469a3cf9fad92f1018fc400d12fcbd7f52",
+      "result.json": "66bd2275ba8c196bb931f3d0465b0c437f3ed0226615cb7acd82a92b24eb4ea5",
+      "standard.json": "89bbbcee76206a454836075eea14d29c19fcf900ce9ba418c218b939f483b9b8",
+      "stock.json": "b6270de83b0206e3083b9e0f4149ae78a7d898c4617d929356dcdaf42f5ff632"
+    },
+    "job": 156923254804,
+    "name": "dispatch-1",
+    "revision": "7ed81e770c72b03cbb9f95122a6657928f6c021a",
+    "run": 50843986396
+  },
+  {
+    "archive": "ad22ea3700c322f6d7e53f426e0205cfd94771f7b095580e58f9d21eabba3781",
+    "artifact": 17460342155,
+    "files": {
+      "counted.json": "7b3f329bf07e575fd6687c7e32e5cfef432c1e73bb1c82fe0a7d65352f734b12",
+      "hardware.json": "71478a124f49f4ad5d99f714194a1f7a317fbab529f4ce835e1462205773ae2a",
+      "native.txt": "88eb802af583ab415c829023ce6e93cb3de6590fe82074d2ffcc79a4ab3debd6",
+      "result.json": "4cd049cd3fe1bb9929ae54d9db511a24b3183dc86a08b12c7ecd18db180b35cc",
+      "standard.json": "60d1a7284a50b5908ba7dca52c0ce17e7b016501b869264b52da67d2aa89a407",
+      "stock.json": "b6270de83b0206e3083b9e0f4149ae78a7d898c4617d929356dcdaf42f5ff632"
+    },
+    "job": 156923254892,
+    "name": "dispatch-2",
+    "revision": "7ed81e770c72b03cbb9f95122a6657928f6c021a",
+    "run": 50843986396
+  },
+  {
+    "archive": null,
+    "artifact": null,
+    "files": {
+      "counted.json": "5d7a7ed95174b16b78b95f614e3bb539aa587b6d6c1ccf504636411aefd5350f",
+      "hardware.json": "2c75a0a37ab4fbf34c927578a18860a6b5b07a8d9fdbcf7719eb07c3f8542354",
+      "native.txt": "8296c952bfb45260f6af9e7601b3705300167a2a7c6f052a8cabc51658cea89e",
+      "result.json": "cea363135815fcacc077cac09d37e286391ccd0e3c77b2841e2456865a95da5d",
+      "standard.json": "c2db6042c10a26e88c6157256847cf407d05b17866c832f4a3c18acbf7b4e6f9",
+      "stock.json": "b6270de83b0206e3083b9e0f4149ae78a7d898c4617d929356dcdaf42f5ff632"
+    },
+    "job": null,
+    "name": "local",
+    "revision": "7ed81e770c72b03cbb9f95122a6657928f6c021a",
+    "run": null
+  }
+]
