@@ -179,9 +179,9 @@ or [see the code for 11 common calls](#common-astropy-calls).
 The timings above use Astropy's default `objective="likelihood"`.
 With `objective="snr"` on both sides, the same 33 binaries took
 **355.55 CPU minutes in Astropy and 19.04 in Rastropy**. That’s
-**18.68× faster** on the measured Linux x86-64 build. The comparison
-uses [newer code](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
-than the original preview wheels.
+**18.68× faster** on the measured Linux x86-64 build. The [timed
+revision](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
+used the depth SNR optimization included in the current previews.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/timing-mobile.svg">
@@ -470,16 +470,22 @@ CPython 3.11–3.13. Both previews include the compiled Rust extension.
 
 | Your environment | What Rastropy accelerates | Install |
 |---|---|---|
-| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd) below |
+| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-c4cadf2) below |
 | Astropy 8.0.3 | Bayesian Blocks and fast `BoxLeastSquares.power` only | [Time-series preview](docs/wheels.md#use-astropy-803) |
 
 For the full preview, run these commands in an empty directory.
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
-.venv/bin/rastropy doctor
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+.venv/bin/rastropy doctor --probe
 ```
+
+**How do I know Rust ran?** The [offline check](docs/profile.md#verify-the-installed-build)
+compares five calls with Astropy. Three should run in Rust. Ten event
+times and seven trial periods deliberately trigger Astropy fallback.
+Match the printed native SHA-256 to the
+[download records](docs/benchmarks/doctor_check/README.md) to identify your build.
 
 Run your script with `.venv/bin/python`, or profile it with
 `.venv/bin/rastropy profile analysis.py`. The profile runs the script,
@@ -511,11 +517,6 @@ uv sync --python 3.12 --locked --extra timeseries
 uv run --locked --no-sync rastropy doctor --probe
 ```
 
-The [offline check](docs/profile.md#verify-the-installed-build) compares
-three Rust calls and two intentional fallbacks with Astropy. It prints
-the installed native library's fingerprint. Earlier wheels only support
-`rastropy doctor` without `--probe`.
-
 Keep the uv lockfile to reproduce the revision. Use a full clone for
 historical benchmark checks that read earlier commits. Add
 `--extra parquet` for optional Parquet examples.
@@ -530,9 +531,27 @@ uses stock Astropy for everything outside the two time-series
 methods. Use standard floating-point settings.
 Some paths also require particular CPU features.
 
-All [nine Astropy 7 downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
-passed installation and time-series checks. On Python 3.12 each
-platform also matched its installed Astropy on 6,535,967 periods
+Both previews use [`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f).
+They include the weighted and ARM64 eclipse optimizations. The
+experimental binning mean in the full build predates a
+[state restoration fix](docs/default-mean.md#declining-a-late-invalid-value).
+Build from Git for that fix. Full floating-point state parity remains open.
+
+<details>
+<summary>Reproduce the earlier preview measurements</summary>
+
+Use the [earlier Astropy 7 build](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
+in a separate environment to repeat the 97-star comparison.
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
+.venv/bin/rastropy doctor
+```
+
+All [nine earlier Astropy 7 downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
+passed installation checks. On Python 3.12 each platform also
+matched its installed Astropy on 6,535,967 periods
 for J1637+4917. Transit times differed by at most
 [1.2 picoseconds on this grid](docs/benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
 between ARM64 and x86-64. Both selected the same 15 observations. The linked wheels
@@ -542,15 +561,18 @@ also matched the archived Astropy results on **97 stars and 1.22 billion
 periods**. Rust handled 193 of 194 grids. One grid with invalid fits
 went to Astropy. The timings above used Linux x86-64.
 
-**Using Astropy 8?** The [comparison on three platforms](docs/benchmarks/astropy8_cost/README.md)
-uses the downloadable Astropy 8 preview. It ran the same infrared
+The [comparison on three platforms](docs/benchmarks/astropy8_cost/README.md)
+used the [earlier Astropy 8 preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f).
+It ran the same infrared
 search **4.32× faster on Linux x86-64**, **5.05× on Linux ARM64**
 and **3.87× on Apple Silicon** by CPU time. For the same 6.54 million
 eclipse periods, the gains were 13.34× and 1.09× on the two Linux
 hosts. The Apple eclipse repeats were too variable to quote a ratio.
 All nine installations agreed with their local Astropy references.
 
-**Running on ARM64?** The [new Rust build](docs/benchmarks/arm_bls/README.md)
+</details>
+
+**Running on ARM64?** The [ARM64 Rust optimization](docs/benchmarks/arm_bls/README.md)
 skips windows that cannot beat the best eclipse fit. In a separate test
 on Linux ARM64 the same search took **202.76 CPU seconds with Astropy**,
 **186.50 with the earlier preview** and **50.15 with the new build**

@@ -218,6 +218,15 @@ that two deliberately small calls return to Astropy. It reports
 the native binary fingerprint for comparison with a script profile.
 Correct answers alone cannot identify which implementation ran.
 
+The [current preview records](benchmarks/doctor_check/README.md)
+link the native fingerprints to the two downloadable packages.
+On Linux x86-64 each package installed from a single uv lock across
+CPython 3.11, 3.12 and 3.13. A separate public-download comparison
+checks the two editions on Linux x86-64, Linux ARM64 and Apple
+Silicon, including a weighted depth SNR search on both full grids
+for 897 observations of J1637+4917. Keep platform-specific results
+separate and publish every comparison, including failures.
+
 The [Astropy 8.0.3 compatibility study](benchmarks/astropy8_replay/README.md)
 compared both methods with the installed reference on all nine
 Python and CPU combinations. The [public preview](wheels.md#use-astropy-803)
@@ -225,7 +234,7 @@ uses Astropy for unrelated operations. The two implementations
 wrote the same infrared predictions on each host. Results varied
 between machines even with the reference package. In the
 [paired timing study](benchmarks/astropy8_cost/README.md) the
-published preview ran the whole infrared search 3.87× to 5.05×
+earlier `7e4200f` preview ran the whole infrared search 3.87× to 5.05×
 faster by CPU time. The J1637 eclipse search improved 13.34× on
 Linux x86-64 and 1.09× on Linux ARM64. Apple eclipse repeats failed
 the stability check.

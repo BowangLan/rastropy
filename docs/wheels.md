@@ -1,8 +1,8 @@
 # Install Rastropy without compiling Rust
 
-Use the [full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
+Use the [full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-c4cadf2)
 on **Linux x86-64, Linux ARM64 or Apple Silicon**. A single
-[requirements file](https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt)
+[requirements file](https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt)
 chooses the wheel by operating system, CPU and Python version. It
 pins the wheel URL and SHA-256, Astropy 7.2.4 and NumPy 2.4.6 on
 CPython 3.11 or 2.5.5 on CPython 3.12 and 3.13. Other dependencies
@@ -12,35 +12,30 @@ For a project using Astropy 8, go to [Use Astropy 8.0.3](#use-astropy-803).
 The two builds have the same package name. Use a separate environment
 for each one.
 
-All [nine public downloads](benchmarks/release_replay/README.md#results-from-the-public-downloads)
-passed installation checks. On each system the Python 3.12 build
-also matched the installed Astropy on a 6,535,967-period ZTF search.
-Moving the calculation from x86-64 to ARM64 changed the transit-time
-array for **both** libraries. The [largest difference was about
-1.2 picoseconds](benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
-on this grid. The power and winning mask agreed. For reproducibility,
-record your platform and CPU as well as the wheel and Python versions.
-
-The [97-star replay](benchmarks/release_replay/README.md#check-many-stars-on-linux-x86-64)
-tested the Linux x86-64 CPython 3.12 build on 1,219,725,855 periods.
-All results matched the recorded Astropy comparisons. Rust handled
-193 of 194 grids. One grid with 2,398 invalid fits ran in Astropy.
+The two previews are built from
+[`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f).
+Each includes the SNR, inverse-variance and ARM64 eclipse optimizations,
+plus `doctor --probe`. See the
+[download and test records](benchmarks/doctor_check/README.md).
+The full wheel predates a [repair to experimental mean preparation](default-mean.md#declining-a-late-invalid-value).
+Use a source build for that change. Full floating-point state parity
+for that path is still open.
 
 ## Use Astropy 8.0.3
 
-Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f)
+Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-c4cadf2)
 for **Bayesian Blocks** and fast **`BoxLeastSquares.power`**. All
 other calculations use Astropy. In an empty directory, run
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-7e4200f/timeseries.txt
-.venv/bin/rastropy doctor
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-c4cadf2/timeseries.txt
+.venv/bin/rastropy doctor --probe
 ```
 
 Check for `rastropy 0.13.0+astropy8` and `astropy 8.0.3`.
 Try the [same example](#check-the-selected-implementation) in either
-environment. You can use the [Astropy 8 requirements file](https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-7e4200f/timeseries.txt)
+environment. You can use the [Astropy 8 requirements file](https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-c4cadf2/timeseries.txt)
 in place of the Astropy 7 URL in the uv commands below. The same
 platform and NumPy constraints apply. Building from the repository
 root installs the **Astropy 7** package. Read the
@@ -48,7 +43,8 @@ root installs the **Astropy 7** package. Read the
 [build instructions](../scripts/astropy8/README.md) for details of checks against the original methods.
 
 The [preview timing chart](benchmarks/astropy8_cost/README.md) covers both
-methods on the published CPython 3.12 wheels. With 317,755 infrared
+methods on the earlier [`7e4200f` wheels](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f).
+With 317,755 infrared
 exposures, the end-to-end CPU speedups ranged from 3.87× to 5.05×.
 Eclipse performance depends strongly on the processor and build.
 Use the row for your platform, then measure your own script.
@@ -59,12 +55,15 @@ This uses uv in a temporary environment. Your current project is
 unchanged. The first run needs a network connection.
 
 ```sh
-req=https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
-uv run --no-project --isolated --python 3.12 --no-build --with-requirements "$req" rastropy doctor
+req=https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+uv run --no-project --isolated --python 3.12 --no-build --with-requirements "$req" rastropy doctor --probe
 ```
 
-Both `bayesian-blocks` and `transit-search` should report that the
-runtime checks passed. Inputs are checked again on every call. To use
+Look for three `rust` rows and two `astropy` rows. The small event and
+period samples deliberately exercise the reference paths. The
+[diagnostic guide](profile.md#verify-the-installed-build) explains
+failures and how to collect the same records as JSON. Inputs are
+checked again on every call. To use
 an existing script, [profile it in its own environment](profile.md)
 with all of its dependencies. Profiling runs the script, including
 file writes.
@@ -75,16 +74,16 @@ In an empty directory with uv, run
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
-.venv/bin/rastropy doctor
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+.venv/bin/rastropy doctor --probe
 ```
 
 Use `.venv/bin/python` for calculations. With pip in a new, active
 virtual environment, the corresponding commands are
 
 ```sh
-python -m pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
-python -m rastropy doctor
+python -m pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+python -m rastropy doctor --probe
 ```
 
 ### Check the selected implementation
@@ -118,8 +117,8 @@ These commands update the project's `pyproject.toml` and `uv.lock`.
 Use a separate environment if the project's dependency pins conflict.
 
 ```sh
-uv add --python 3.12 --no-build --raw-sources -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
-uv run --python 3.12 --locked --no-build rastropy doctor
+uv add --python 3.12 --no-build --raw-sources -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+uv run --python 3.12 --locked --no-build rastropy doctor --probe
 ```
 
 Keep `--raw-sources` for the nine conditional wheel URLs. With
@@ -142,19 +141,56 @@ hashes. We ran all three Python versions without changing that lock.
 - The [ARM64 comparison](benchmarks/arm_timeseries/README.md) covers
   the two time-series paths and the recorded Astropy binaries.
   Earlier source builds could disagree on a close peak. This preview
-  includes the fix. The [dense BLS optimization](benchmarks/bls_screen/README.md)
-  requires Linux x86-64 with AVX2 and FMA. Other acceleration depends
+  includes the fix. Dense eclipse searches have separate implementations
+  for [Linux x86-64 with AVX2 and FMA](benchmarks/bls_screen/README.md)
+  and [ARM64 with NEON](benchmarks/arm_bls/README.md). Other acceleration depends
   on the input and processor. Benchmark on your system before
   allocating observing or analysis time.
 
 ## Which release did I install?
 
-This GitHub preview and the [previous Linux build](linux-wheels.md)
-(`preview-20261220-282d7c7`) both report `0.13.0`. Identify this one
-by its [source revision](https://github.com/BowangLan/rastropy/tree/b6811fd329935f35aeb3ea7221e571f1f678d418),
-`preview-20261221-b6811fd` URL and exact
-[wheel checksums](releases/preview-20261221-b6811fd/SHA256SUMS).
-A new virtual environment avoids accidentally retaining another build.
+Match the **Native SHA-256** printed by `rastropy doctor --probe` to the
+`native` field for your OS, architecture and CPython version. The `sha`
+field identifies the complete wheel download. Different previews can
+share a package version. A fresh environment avoids retaining an older build.
+
+| Installed version | Reference | Native and wheel digests | Download checksums |
+|---|---|---|---|
+| `0.13.0` | Astropy 7.2.4 | [Full builds](releases/preview-20261221-c4cadf2/builds.json) | [SHA256SUMS](releases/preview-20261221-c4cadf2/SHA256SUMS) |
+| `0.13.0+astropy8` | Astropy 8.0.3 | [Time-series builds](releases/timeseries8-20261221-c4cadf2/builds.json) | [SHA256SUMS](releases/timeseries8-20261221-c4cadf2/SHA256SUMS) |
+
+## Reproduce the earlier 97-star replay
+
+The [`b6811fd` preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
+and the [previous Linux build](linux-wheels.md) (`preview-20261220-282d7c7`)
+also report `0.13.0`. For the earlier study choose the first of these,
+identified by its [source revision](https://github.com/BowangLan/rastropy/tree/b6811fd329935f35aeb3ea7221e571f1f678d418)
+and [wheel checksums](releases/preview-20261221-b6811fd/SHA256SUMS).
+Use its pinned command in a separate environment.
+
+```sh
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
+```
+
+The corresponding uv project command is
+
+```sh
+uv add --python 3.12 --no-build --raw-sources -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
+```
+
+All [nine earlier downloads](benchmarks/release_replay/README.md#results-from-the-public-downloads)
+passed installation checks. On each system the Python 3.12 build
+matched the installed Astropy on a 6,535,967-period ZTF search.
+Moving the calculation from x86-64 to ARM64 changed the transit-time
+array for **both** libraries. The [largest difference was about
+1.2 picoseconds](benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
+on this grid. The power and winning mask agreed.
+
+The [97-star replay](benchmarks/release_replay/README.md#check-many-stars-on-linux-x86-64)
+tested the Linux x86-64 CPython 3.12 build on 1,219,725,855 periods.
+All results matched the recorded Astropy comparisons. Rust handled
+193 of 194 grids. One grid with 2,398 invalid fits ran in Astropy.
+The table below identifies the earlier builds.
 
 | CPython | System | Download | Tests passed | SHA-256 prefix |
 |---|---|---|---:|---|

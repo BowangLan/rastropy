@@ -29,8 +29,9 @@ comparison below to measure a speedup.
 
 ## Verify the installed build
 
-On current source builds, try a calculation without downloading
-photometry or running your script. From the project directory use
+On the current [preview wheels](wheels.md) or a source build, try a
+calculation without downloading photometry or running your script.
+From your uv project directory use
 
 ```sh
 uv run rastropy doctor --probe
@@ -40,7 +41,8 @@ uv run rastropy doctor --probe --json
 The command shows the edition, required time-series reference and
 SHA-256 of the installed native library. Compare that digest with the
 `native_sha256` field in a script benchmark or in the `runtime` section
-of a profile. It identifies the Rust binary on disk. The full wheel
+of a profile. For the [preview checksums](benchmarks/doctor_check/README.md)
+look for the `native` field. It identifies the Rust binary on disk. The full wheel
 has its own checksum and also contains Python code. An unreadable
 extension reports `null` in JSON. Earlier wheels without `--probe`
 support `rastropy doctor` for basic runtime checks.
