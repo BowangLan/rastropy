@@ -1,5 +1,51 @@
 # Can a local fit still predict an eclipse several years later?
 
+Adding four years of ZTF observations made the predicted windows
+better at selecting faint observations on **22 of 33 stars**. Nine
+scores fell and two were unchanged. The average increase was **0.285**
+on a scale from −1 to +1. The full search and both local fits each
+matched **5 of 15** published periods. The identities changed.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="comparison-mobile.svg">
+  <img src="comparison.svg" alt="The same 66 fits took 67.916 CPU seconds in Astropy and 5.774 in Rastropy. The repeat check failed. Contrast increased on 22 stars and decreased on nine.">
+</picture>
+
+All 36 visits agreed on the 66 periodograms and the output CSV.
+The median times above include reading both photometry files and
+writing the two fits per source. We **withhold a speedup** because
+the Rust repeat interval reached 1.056. The limit was 1.050.
+
+[See all results and timing controls](REPORT.md) ·
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_update/compare.html)
+· [Forecasts](predictions.csv) · [Visit times](visits.csv)
+
+Save the HTML file and open it locally. Select a star, zoom to the
+predicted eclipse and point at a detection. Its outline follows
+the same exposure across all three plots. The arrow keys also move
+between detections.
+
+## Why did no forecast pass the phase test?
+
+<picture>
+  <source media="(max-width: 640px)" srcset="limits-mobile.svg">
+  <img src="limits.svg" alt="Of 99 predictions, 13 had too few points. For 83 more, the dates and eclipse phase made a pass impossible. Three could have passed and none did.">
+</picture>
+
+For **J1637+4917**, the updated window included nine later observations.
+They were fainter in 4,043 of 4,140 pair comparisons. Yet even a
+perfect dip would have a rotation fraction of at least **0.002644**.
+Too many shifts of the window select exactly the same observations.
+The threshold is about **0.000505**.
+
+This [additional diagnostic](../PHASE.md) came after the zero passes.
+Only the original forecast for J1901+5309 and the two local forecasts
+for J0609+3652 could meet the threshold for any magnitudes. All three
+also missed on the observed data. Using zero passes as an estimate of
+the number of actual eclipses would be misleading.
+
+## What did we fit?
+
 Suppose a full search gives one candidate period. Adding years of
 photometry can help distinguish nearby periods. This example repeats
 the fit at 64 times the original frequency density in a narrow window.
@@ -96,3 +142,16 @@ as exact fractions before counting gains or losses. The
 points exactly on an eclipse edge, incomplete coverage and timing
 controls. The [verifier](verify.py) also supports an independent
 Astropy replay of every period on the pinned software stack.
+
+## Verify the published files
+
+The default check covers the recorded inputs, visits, decisions,
+scientific analysis and all generated files. Use `--git` with both
+the measured and wheel-source commits available. Add `--full` to
+recompute every period with stock Astropy on the study platform.
+That computation can take several minutes.
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.eclipse_update.charts --check
+uv run --locked --no-sync python -m docs.benchmarks.eclipse_update.verify --git --full
+```

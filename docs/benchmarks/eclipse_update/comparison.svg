@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 942 486" width="942" height="486" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Updating 33 eclipse predictions</title>
+<desc id="summary">Astropy took 67.92 CPU seconds and Rastropy 5.77 for the same 66 fits. Speedup withheld. Extra photometry changed the average contrast by +0.285. The score rose on 22 stars, fell on 9 and was equal on 2.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="942" height="486" rx="15" class="bg"/>
+<text x="28" y="42" class="ink" font-size="25" font-weight="775" text-anchor="start">Updating 33 eclipse predictions</text>
+<text x="28" y="69" class="muted" font-size="16" font-weight="510" text-anchor="start">66 local fits   ·   1,597,506 trial periods   ·   Median CPU time from CSV to CSV</text>
+<text x="914" y="42" class="rust" font-size="23" font-weight="760" text-anchor="end">Speedup withheld</text>
+<text x="28" y="109" class="stock" font-size="18" font-weight="710" text-anchor="start">Astropy</text>
+<rect x="141" y="96" width="645" height="16" rx="4" class="track"/>
+<rect x="141" y="96" width="645" height="16" rx="4" class="stock"/>
+<text x="914" y="109" class="stock" font-size="18" font-weight="740" text-anchor="end">1 m 07.9 s</text>
+<text x="28" y="148" class="rust" font-size="18" font-weight="710" text-anchor="start">Rastropy</text>
+<rect x="141" y="135" width="645" height="16" rx="4" class="track"/>
+<rect x="141" y="135" width="54.837" height="16" rx="4" class="rust"/>
+<text x="914" y="148" class="rust" font-size="18" font-weight="740" text-anchor="end">5.8 s</text>
+<line x1="28" x2="914" y1="172" y2="172" class="line"/>
+<text x="28" y="204" class="ink" font-size="21" font-weight="735" text-anchor="start">Do extra years help predict dimming?</text>
+<text x="914" y="204" class="muted" font-size="15" font-weight="590" text-anchor="end">9,656 separate ZTF observations in 2024–25</text>
+<text x="28" y="232" class="muted" font-size="16" font-weight="520" text-anchor="start">Updated minus refined contrast for each system</text>
+<text x="76" y="264" class="muted" font-size="14" font-weight="550" text-anchor="end">+1.5</text>
+<line x1="84" x2="914" y1="260" y2="260" class="line"/>
+<text x="76" y="318" class="muted" font-size="14" font-weight="550" text-anchor="end">0</text>
+<line x1="84" x2="914" y1="314" y2="314" class="stem"/>
+<text x="76" y="372" class="muted" font-size="14" font-weight="550" text-anchor="end">−1.5</text>
+<line x1="84" x2="914" y1="368" y2="368" class="line"/>
+<rect x="88.2758" y="314" width="16.6" height="25.0951" rx="1.7" class="change"/>
+<circle cx="96.5758" cy="339.095" r="3.7" class="change"/>
+<rect x="113.427" y="314" width="16.6" height="15.7895" rx="1.7" class="change"/>
+<circle cx="121.727" cy="329.789" r="3.7" class="change"/>
+<rect x="138.579" y="314" width="16.6" height="11.7317" rx="1.7" class="change"/>
+<circle cx="146.879" cy="325.732" r="3.7" class="change"/>
+<rect x="163.73" y="314" width="16.6" height="11.1346" rx="1.7" class="change"/>
+<circle cx="172.03" cy="325.135" r="3.7" class="change"/>
+<rect x="188.882" y="314" width="16.6" height="2.37914" rx="1.7" class="change"/>
+<circle cx="197.182" cy="316.379" r="3.7" class="change"/>
+<rect x="214.033" y="314" width="16.6" height="2.11055" rx="1.7" class="change"/>
+<circle cx="222.333" cy="316.111" r="3.7" class="change"/>
+<rect x="239.185" y="314" width="16.6" height="2.10778" rx="1.7" class="change"/>
+<circle cx="247.485" cy="316.108" r="3.7" class="change"/>
+<rect x="264.336" y="314" width="16.6" height="1.13004" rx="1.7" class="change"/>
+<circle cx="272.636" cy="315.13" r="3.7" class="change"/>
+<rect x="289.488" y="314" width="16.6" height="0.511568" rx="1.7" class="change"/>
+<circle cx="297.788" cy="314.512" r="3.7" class="change"/>
+<circle cx="322.939" cy="314" r="3.8" class="muted"/>
+<circle cx="348.091" cy="314" r="3.8" class="muted"/>
+<rect x="364.942" y="313.98" width="16.6" height="0.0203275" rx="1.7" class="hit"/>
+<circle cx="373.242" cy="313.98" r="3.7" class="hit"/>
+<rect x="390.094" y="313.944" width="16.6" height="0.0560966" rx="1.7" class="hit"/>
+<circle cx="398.394" cy="313.944" r="3.7" class="hit"/>
+<rect x="415.245" y="313.79" width="16.6" height="0.210326" rx="1.7" class="hit"/>
+<circle cx="423.545" cy="313.79" r="3.7" class="hit"/>
+<rect x="440.397" y="313.745" width="16.6" height="0.255061" rx="1.7" class="hit"/>
+<circle cx="448.697" cy="313.745" r="3.7" class="hit"/>
+<rect x="465.548" y="312.991" width="16.6" height="1.00935" rx="1.7" class="hit"/>
+<circle cx="473.848" cy="312.991" r="3.7" class="hit"/>
+<rect x="490.7" y="310.109" width="16.6" height="3.89057" rx="1.7" class="hit"/>
+<circle cx="499" cy="310.109" r="3.7" class="hit"/>
+<rect x="515.852" y="309.124" width="16.6" height="4.8763" rx="1.7" class="hit"/>
+<circle cx="524.152" cy="309.124" r="3.7" class="hit"/>
+<rect x="541.003" y="306.851" width="16.6" height="7.14864" rx="1.7" class="hit"/>
+<circle cx="549.303" cy="306.851" r="3.7" class="hit"/>
+<rect x="566.155" y="303.347" width="16.6" height="10.6527" rx="1.7" class="hit"/>
+<circle cx="574.455" cy="303.347" r="3.7" class="hit"/>
+<rect x="591.306" y="302.367" width="16.6" height="11.6328" rx="1.7" class="hit"/>
+<circle cx="599.606" cy="302.367" r="3.7" class="hit"/>
+<rect x="616.458" y="300.507" width="16.6" height="13.4931" rx="1.7" class="hit"/>
+<circle cx="624.758" cy="300.507" r="3.7" class="hit"/>
+<rect x="641.609" y="293.79" width="16.6" height="20.2096" rx="1.7" class="hit"/>
+<circle cx="649.909" cy="293.79" r="3.7" class="hit"/>
+<rect x="666.761" y="292.226" width="16.6" height="21.7741" rx="1.7" class="hit"/>
+<circle cx="675.061" cy="292.226" r="3.7" class="hit"/>
+<rect x="691.912" y="290.698" width="16.6" height="23.3018" rx="1.7" class="hit"/>
+<circle cx="700.212" cy="290.698" r="3.7" class="hit"/>
+<rect x="717.064" y="286.646" width="16.6" height="27.3535" rx="1.7" class="hit"/>
+<circle cx="725.364" cy="286.646" r="3.7" class="hit"/>
+<rect x="742.215" y="283.573" width="16.6" height="30.4268" rx="1.7" class="hit"/>
+<circle cx="750.515" cy="283.573" r="3.7" class="hit"/>
+<rect x="767.367" y="282.847" width="16.6" height="31.153" rx="1.7" class="hit"/>
+<circle cx="775.667" cy="282.847" r="3.7" class="hit"/>
+<rect x="792.518" y="279.687" width="16.6" height="34.313" rx="1.7" class="hit"/>
+<circle cx="800.818" cy="279.687" r="3.7" class="hit"/>
+<rect x="817.67" y="278" width="16.6" height="36" rx="1.7" class="hit"/>
+<circle cx="825.97" cy="278" r="3.7" class="hit"/>
+<rect x="842.821" y="274.66" width="16.6" height="39.3405" rx="1.7" class="hit"/>
+<circle cx="851.121" cy="274.66" r="3.7" class="hit"/>
+<rect x="867.973" y="268.083" width="16.6" height="45.9173" rx="1.7" class="hit"/>
+<circle cx="876.273" cy="268.083" r="3.7" class="hit"/>
+<rect x="893.124" y="266.841" width="16.6" height="47.1589" rx="1.7" class="hit"/>
+<circle cx="901.424" cy="266.841" r="3.7" class="hit"/>
+<text x="28" y="400" class="change" font-size="18" font-weight="750" text-anchor="start">9 lower</text>
+<text x="471" y="400" class="muted" font-size="18" font-weight="670" text-anchor="middle">2 equal</text>
+<text x="914" y="400" class="hit" font-size="18" font-weight="750" text-anchor="end">22 higher</text>
+<text x="28" y="434" class="ink" font-size="19" font-weight="760" text-anchor="start">Mean change  +0.285</text>
+<text x="914" y="434" class="muted" font-size="15" font-weight="550" text-anchor="end">24 of 33 stars had enough observations for both scores.</text>
+<text x="28" y="463" class="muted" font-size="15" font-weight="460" text-anchor="start">Fainter in eclipse gives positive contrast. Inadequate coverage counts as zero.</text>
+</svg>

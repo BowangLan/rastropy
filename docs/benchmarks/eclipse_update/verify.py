@@ -20,7 +20,7 @@ RUN, JOB = 50714472703, 156492312336
 SOURCES = dict(
     files=400, combined="60d033a530d862971a78d81dff845a63412f57807f9b05a1349bb9aacfd5e3a7"
 )
-SHA = ""
+SHA = "1a1b6624eea7fb0538bae8bb03218eb461e2eddb5eb7747475d9adfbbf174f54"
 
 
 def check_sources():

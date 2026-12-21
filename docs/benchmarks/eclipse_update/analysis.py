@@ -8,6 +8,7 @@ from fractions import Fraction
 import numpy as np
 from astropy.timeseries import BoxLeastSquares
 
+from docs.benchmarks import phase_coverage
 from docs.benchmarks.bls_resolution import later
 from docs.benchmarks.development275.schedule import require
 from docs.benchmarks.eclipse_grid.study import digest
@@ -115,6 +116,7 @@ def star(i, entry, early, extra, held, pair, fits):
             phase=evaluate(t, y, c),
             shift=(rec["index"] - base["winner"] * 64) / 64,
         )
+        rec["limit"] = phase_coverage.diagnostic(t, c, rec["phase"])
     return dict(
         index=i,
         name=name,
@@ -172,6 +174,7 @@ def metrics(rows, key):
     return dict(
         contrast=float(sum(map(rational, phases)) / len(rows)),
         reasons=dict(Counter(p["reason"] for p in phases)),
+        limits=dict(Counter(f["limit"]["reason"] for f in fits)),
         eligible=sum(p["eligible"] for p in phases),
         supported=sum(p["supported"] for p in phases),
         supported_names=[r["name"] for r in rows if r["fits"][key]["phase"]["supported"]],
@@ -286,6 +289,7 @@ def predictions(rows):
                     rotation_denominator=p.get("fraction", ["", ""])[1],
                     supported=p["supported"],
                     reason=p["reason"],
+                    **phase_coverage.columns(r["limit"]),
                     mask_sha256=p["mask"],
                 )
             )

@@ -73,6 +73,14 @@ trials. Storing frequencies in 32 bits changed which observations fell
 inside the eclipse for six stars. Both grids matched the same five
 published periods. Rastropy keeps the periods you supply.
 
+**Can the fitted periods predict later eclipses?** In a
+[follow-up on 9,656 separate ZTF observations](docs/benchmarks/eclipse_update/README.md),
+adding four years of photometry improved the dimming contrast on
+22 of 33 stars. All three fits matched five published periods.
+None of the 99 predictions passed the phase test. The
+[observing dates and window widths](docs/benchmarks/PHASE.md)
+made a pass impossible for 96 of them.
+
 ### What changes in the search?
 
 Keep the Astropy `BoxLeastSquares` model, trial periods and durations.

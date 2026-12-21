@@ -68,9 +68,16 @@ evaluates four times the frequency density. It tests whether the
 new peak matches a published period and whether the original phase
 predicts dimming in 2020–23. The [local fits](benchmarks/eclipse_update/README.md)
 then hold the frequency grid fixed and vary the amount of photometry
-available to the fit. They reserve 9,656 detections in 2024–25 for a
-separate check. Costs for different amounts of work are compared in
-minutes. Speedup ratios compare the same work.
+available to the fit. On the 9,656 detections reserved for evaluation,
+the updated fits raised average contrast by 0.285. The original,
+refined and updated forecasts each matched five published periods.
+None passed the rotation test. An [additional timing check](benchmarks/PHASE.md)
+showed that even ideal brightness measurements could pass for only
+three of those 99 windows. Evaluate what a test can detect with the
+available dates before interpreting a negative result.
+
+Costs for different amounts of work are compared in minutes.
+Speedup ratios compare the same work.
 
 ## 2. Test variability detection across populations
 

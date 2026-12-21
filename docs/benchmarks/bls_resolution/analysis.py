@@ -6,6 +6,7 @@ from collections import Counter
 
 import numpy as np
 
+from docs.benchmarks import phase_coverage
 from docs.benchmarks.bls_resolution import later, study, verify
 from docs.benchmarks.development275.schedule import require
 from docs.benchmarks.keller_sample import archive
@@ -89,6 +90,7 @@ def classification(doc, target, early, late, status):
         fits[q] = dict(
             **fit,
             phase=phase,
+            limit=phase_coverage.diagnostic(t, c, phase),
             supported=validated,
             post=c["accepted"],
             cuts=cut_reasons(doc["initial"], c),
@@ -143,6 +145,7 @@ def counts(panel, q):
         supported_match=sum(f["supported"] and f["match"] for f in fits),
         supported_post_match=sum(f["supported"] and f["post"] and f["match"] for f in fits),
         reasons=dict(Counter(f["phase"]["reason"] for f in fits)),
+        limits=dict(Counter(f["limit"]["reason"] for f in fits)),
     )
 
 
@@ -348,6 +351,7 @@ def predictions(rows):
                     tail=test["tail"],
                     supported=test["supported"],
                     reason=test["reason"],
+                    **phase_coverage.columns(f["limit"]),
                 )
             )
     return csv_text(out)
