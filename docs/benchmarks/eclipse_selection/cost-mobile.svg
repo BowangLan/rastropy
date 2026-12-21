@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 360 639" width="360" height="639" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Time to search all eligible ZTF sources</title>
+<desc id="summary">Observed. Astropy 5.95, Rastropy 0.84 CPU hours. Shuffled. Astropy 5.95, Rastropy 0.91 CPU hours. 2×. Astropy 5.94, Rastropy 0.82 CPU hours. 4×. Astropy 5.90, Rastropy 0.79 CPU hours. 8×. Astropy 5.82, Rastropy 0.76 CPU hours. 4× with limit. Astropy 5.83, Rastropy 0.79 CPU hours.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="360" height="639" rx="15" class="bg"/>
+<text x="16" y="32" class="ink" font-size="20" font-weight="730" text-anchor="start">Cost of the full search</text>
+<text x="16" y="55" class="muted" font-size="15" font-weight="500" text-anchor="start">CPU hours  ·  shorter is faster</text>
+<rect x="16" y="74" width="24" height="11" rx="2" class="stock"/>
+<text x="47" y="85" class="ink" font-size="15" font-weight="650" text-anchor="start">Astropy</text>
+<rect x="138" y="74" width="24" height="11" rx="2" class="rust"/>
+<text x="169" y="85" class="ink" font-size="15" font-weight="650" text-anchor="start">Rastropy</text>
+<text x="16" y="119" class="ink" font-size="15" font-weight="660" text-anchor="start">Observed</text>
+<text x="344" y="119" class="muted" font-size="14" font-weight="500" text-anchor="end">64 stars</text>
+<rect x="16" y="129" width="240" height="12" rx="2" class="stock"/>
+<text x="344" y="141" class="stock" font-size="14" font-weight="660" text-anchor="end">5.95 h</text>
+<rect x="16" y="149" width="33.7577" height="12" rx="2" class="rust"/>
+<text x="344" y="161" class="rust" font-size="14" font-weight="660" text-anchor="end">0.84 h</text>
+<text x="16" y="199" class="ink" font-size="15" font-weight="660" text-anchor="start">Shuffled</text>
+<text x="344" y="199" class="muted" font-size="14" font-weight="500" text-anchor="end">64 stars</text>
+<rect x="16" y="209" width="239.924" height="12" rx="2" class="stock"/>
+<text x="344" y="221" class="stock" font-size="14" font-weight="660" text-anchor="end">5.95 h</text>
+<rect x="16" y="229" width="36.8758" height="12" rx="2" class="rust"/>
+<text x="344" y="241" class="rust" font-size="14" font-weight="660" text-anchor="end">0.91 h</text>
+<line x1="16" x2="344" y1="260" y2="260" class="line"/>
+<text x="16" y="279" class="ink" font-size="15" font-weight="660" text-anchor="start">2× depth</text>
+<text x="344" y="279" class="muted" font-size="14" font-weight="500" text-anchor="end">64 stars</text>
+<rect x="16" y="289" width="239.73" height="12" rx="2" class="stock"/>
+<text x="344" y="301" class="stock" font-size="14" font-weight="660" text-anchor="end">5.94 h</text>
+<rect x="16" y="309" width="33.1151" height="12" rx="2" class="rust"/>
+<text x="344" y="321" class="rust" font-size="14" font-weight="660" text-anchor="end">0.82 h</text>
+<text x="16" y="359" class="ink" font-size="15" font-weight="660" text-anchor="start">4× depth</text>
+<text x="344" y="359" class="muted" font-size="14" font-weight="500" text-anchor="end">64 stars</text>
+<rect x="16" y="369" width="238.029" height="12" rx="2" class="stock"/>
+<text x="344" y="381" class="stock" font-size="14" font-weight="660" text-anchor="end">5.90 h</text>
+<rect x="16" y="389" width="31.9769" height="12" rx="2" class="rust"/>
+<text x="344" y="401" class="rust" font-size="14" font-weight="660" text-anchor="end">0.79 h</text>
+<text x="16" y="439" class="ink" font-size="15" font-weight="660" text-anchor="start">8× depth</text>
+<text x="344" y="439" class="muted" font-size="14" font-weight="500" text-anchor="end">64 stars</text>
+<rect x="16" y="449" width="234.78" height="12" rx="2" class="stock"/>
+<text x="344" y="461" class="stock" font-size="14" font-weight="660" text-anchor="end">5.82 h</text>
+<rect x="16" y="469" width="30.76" height="12" rx="2" class="rust"/>
+<text x="344" y="481" class="rust" font-size="14" font-weight="660" text-anchor="end">0.76 h</text>
+<line x1="16" x2="344" y1="500" y2="500" class="line"/>
+<text x="16" y="519" class="ink" font-size="15" font-weight="660" text-anchor="start">4× with limit</text>
+<text x="344" y="519" class="muted" font-size="14" font-weight="500" text-anchor="end">63 stars</text>
+<rect x="16" y="529" width="235.269" height="12" rx="2" class="stock"/>
+<text x="344" y="541" class="stock" font-size="14" font-weight="660" text-anchor="end">5.83 h</text>
+<rect x="16" y="549" width="31.7787" height="12" rx="2" class="rust"/>
+<text x="344" y="561" class="rust" font-size="14" font-weight="660" text-anchor="end">0.79 h</text>
+<text x="16" y="591" class="ink" font-size="14" font-weight="510" text-anchor="start">One visit per case for each method.</text>
+<text x="16" y="614" class="muted" font-size="14" font-weight="500" text-anchor="start">Includes calls sent back to Astropy.</text>
+</svg>

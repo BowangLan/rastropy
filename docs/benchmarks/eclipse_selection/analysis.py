@@ -5,6 +5,7 @@ import io
 
 import numpy as np
 
+from docs.benchmarks import phase_coverage
 from docs.benchmarks.development275.schedule import require
 from docs.benchmarks.eclipse_selection import phases, signals, study
 from docs.benchmarks.eclipse_selection.completion import bridge
@@ -122,8 +123,10 @@ def describe(pair, raw, later):
     decision = science["decision"] or {}
     require(info["eligible"] == bool(fit), "fit requirement")
     phase = {}
+    limit = dict(possible=False, floor=None, fraction=None, reason="window")
     if fit and follow["eligible"]:
         phase = phases.prediction(validation.time, -validation.flux, fit)
+        limit = phase_coverage.diagnostic(validation.time, fit, phase, divisor=20 * K)
     hit, confirmed = evaluate(decision, phase)
     pre = info.get("pre", {})
     rank = cuts(info)
@@ -177,6 +180,7 @@ def describe(pair, raw, later):
         phase_num=fraction[0],
         phase_den=fraction[1],
         phase_support=phase.get("supported"),
+        **phase_coverage.columns(limit),
         hit=hit,
         confirmed=confirmed,
         periods=sum(b["periods"] for b in bands),

@@ -53,15 +53,16 @@ masks while preserving all five published period matches. Keep the
 observation IDs when comparing methods. For J1513+7037 one exposure
 replaced another with no change in the count.
 
-The [selection experiment](benchmarks/eclipse_selection/METHOD.md)
-draws 64 candidates from Gaia DR2 before any variability tests.
-It varies period, duration and depth on measured ZTF light curves,
-repeats one depth with a limiting-magnitude cutoff and
-keeps a shuffled control per object. A later observing window checks
-for a repeat at the original phase. The science question is how many
-additional injections are recoverable for the extra CPU time and how
-many candidates would need follow-up. A CPU/GPU comparison still needs
-equivalent grids, a stated precision and transfer costs.
+The [selection experiment](benchmarks/eclipse_selection/README.md)
+sampled 64 Gaia DR2 candidates before testing variability. Searching
+all stars recovered 9 shallow injections compared with 5 after the
+initial cuts. Those 47 additional searches used 36.12 CPU minutes with
+Rastropy. Gains at the two larger depths were two and one recoveries.
+Every recovery involved at least ten exposures touching the simulated
+eclipse. The one lead in unaltered observations failed the later
+phase test. One shuffle per source produced no leads. These small
+controls cannot estimate survey yield. A CPU/GPU comparison still
+needs equivalent grids, a stated precision and transfer costs.
 
 Two follow-ups ask what to do with more CPU time. The [finer search](benchmarks/bls_resolution/README.md)
 evaluates four times the frequency density. It tests whether the

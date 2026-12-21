@@ -8,13 +8,14 @@ group, before aggregating recovery over the sample. The original endpoints,
 sample, seeds and decision rules stand. We report the original route
 failure separately.
 
-## Interim record audit
+## Record audit
 
-The [job index](records.json) currently includes ten completed groups,
+The [job index](records.json) includes fifteen complete groups,
 18 preserved pairs from [group 4](completion/cohort04.jsonl) and the
-[six missing pairs for source 19](finish19.json). These are 264 of
-384 comparisons. The [original run](https://github.com/BowangLan/rastropy/actions/runs/50666811563)
-is still in progress. The summary code rejects incomplete panels.
+[six remaining pairs for source 19](finish19.json). All 384 comparisons
+are present. The [original run](https://github.com/BowangLan/rastropy/actions/runs/50666811563)
+shows a failure because it required native execution everywhere.
+The summary code rejects incomplete panels.
 
 At source 19 the [supplementary job](https://github.com/BowangLan/rastropy/actions/runs/50687751547)
 sent seven of twelve bands back to Astropy. Those bands contain
@@ -41,8 +42,8 @@ no-fit trials. Omit `--grids` to check winning periods without
 reconstructing complete grids.
 
 ```sh
-uv run --locked --no-sync python -m docs.benchmarks.eclipse_selection.verify --partial --git --grids --refit
-uv run --locked --no-sync pytest -q tests/test_eclipse_outcomes.py tests/test_eclipse_folds.py
+uv run --locked --no-sync python -m docs.benchmarks.eclipse_selection.charts --check --git --grids --refit
+uv run --locked --no-sync pytest -q tests/test_eclipse_outcomes.py tests/test_eclipse_folds.py tests/test_eclipse_selection_results.py
 ```
 
 ## Which searches pay off?

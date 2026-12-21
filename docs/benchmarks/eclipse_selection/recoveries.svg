@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 930 444" width="930" height="444" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which eclipses passed the screen?</title>
+<desc id="summary">Each square is one of the same 64 stars in sample order. 2× depth. 5 after screening, 4 additional, 9 total. 4× depth. 19 after screening, 2 additional, 21 total. 8× depth. 35 after screening, 1 additional, 36 total. 4× with limit depth. 17 after screening, 2 additional, 19 total.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="930" height="444" rx="15" class="bg"/>
+<text x="28" y="39" class="ink" font-size="26" font-weight="730" text-anchor="start">Recovering injected eclipses</text>
+<text x="28" y="67" class="muted" font-size="18" font-weight="500" text-anchor="start">Same 64 ZTF light curves in every test</text>
+<rect x="28" y="94" width="12" height="13" rx="2" class="hit"/>
+<text x="46" y="106" class="ink" font-size="16" font-weight="550" text-anchor="start">Screened hit</text>
+<rect x="200" y="94" width="12" height="13" rx="2" class="change"/>
+<circle cx="206" cy="100.5" r="2" class="light"/>
+<text x="218" y="106" class="ink" font-size="16" font-weight="550" text-anchor="start">Extra hit</text>
+<rect x="345" y="94" width="12" height="13" rx="2" class="track"/>
+<text x="363" y="106" class="ink" font-size="16" font-weight="550" text-anchor="start">Miss</text>
+<text x="902" y="106" class="muted" font-size="16" font-weight="620" text-anchor="end">Screened  +  Extra  =  Total</text>
+<text x="28" y="161" class="ink" font-size="18" font-weight="670" text-anchor="start">2× depth</text>
+<text x="902" y="161" class="ink" font-size="20" font-weight="680" text-anchor="end">5  +  4  =  9</text>
+<rect x="204" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="219.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="235" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="250.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="266" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="297" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="328" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="343.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="359" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="374.5" y="140" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="381" cy="146.5" r="2.16667" class="light"/>
+<rect x="390" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="421" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="467.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="140" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="545" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="576" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="591.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="653.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="669" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="684.5" y="140" width="13" height="13" rx="1.6" class="track"/>
+<rect x="204" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="219.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="235" y="156" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="250.5" y="156" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="257" cy="162.5" r="2.16667" class="light"/>
+<rect x="266" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="297" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="156" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="328" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="343.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="359" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="374.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="390" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="421" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="467.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="156" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="545" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="576" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="591.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="156" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="156" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="660" cy="162.5" r="2.16667" class="light"/>
+<rect x="669" y="156" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="675.5" cy="162.5" r="2.16667" class="light"/>
+<rect x="684.5" y="156" width="13" height="13" rx="1.6" class="track"/>
+<text x="28" y="221" class="ink" font-size="18" font-weight="670" text-anchor="start">4× depth</text>
+<text x="902" y="221" class="ink" font-size="20" font-weight="680" text-anchor="end">19  +  2  =  21</text>
+<rect x="204" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="219.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="235" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="250.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="266" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="297" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="328" y="200" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="334.5" cy="206.5" r="2.16667" class="light"/>
+<rect x="343.5" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="359" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="374.5" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="390" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="200" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="412" cy="206.5" r="2.16667" class="light"/>
+<rect x="421" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="467.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="545" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="576" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="591.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="200" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="669" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="684.5" y="200" width="13" height="13" rx="1.6" class="track"/>
+<rect x="204" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="219.5" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="235" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="250.5" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="266" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="297" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="328" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="343.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="359" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="374.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="390" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="421" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="467.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="498.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="545" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="576" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="591.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="669" y="216" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="684.5" y="216" width="13" height="13" rx="1.6" class="track"/>
+<text x="28" y="281" class="ink" font-size="18" font-weight="670" text-anchor="start">8× depth</text>
+<text x="902" y="281" class="ink" font-size="20" font-weight="680" text-anchor="end">35  +  1  =  36</text>
+<rect x="204" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="219.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="235" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="250.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="266" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="297" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="328" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="343.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="359" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="374.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="390" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="421" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="452" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="467.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="483" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="545" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="560.5" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="576" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="591.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="260" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="669" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="684.5" y="260" width="13" height="13" rx="1.6" class="track"/>
+<rect x="204" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="219.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="235" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="250.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="266" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="297" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="328" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="343.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="359" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="374.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="390" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="421" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="436.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="452" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="467.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="529.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="545" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="576" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="591.5" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="276" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="276" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="629" cy="282.5" r="2.16667" class="light"/>
+<rect x="638" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="669" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="684.5" y="276" width="13" height="13" rx="1.6" class="hit"/>
+<line x1="28" x2="902" y1="308" y2="308" class="line"/>
+<text x="28" y="341" class="ink" font-size="18" font-weight="670" text-anchor="start">4× with limit</text>
+<text x="902" y="341" class="ink" font-size="20" font-weight="680" text-anchor="end">17  +  2  =  19</text>
+<rect x="204" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="219.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="235" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="250.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="266" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="281.5" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="297" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="328" y="320" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="334.5" cy="326.5" r="2.16667" class="light"/>
+<rect x="343.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="359" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="374.5" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="390" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="320" width="13" height="13" rx="1.6" class="change"/>
+<circle cx="412" cy="326.5" r="2.16667" class="light"/>
+<rect x="421" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="467.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="498.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="545" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="576" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="591.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="320" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="669" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="684.5" y="320" width="13" height="13" rx="1.6" class="track"/>
+<rect x="204" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="219.5" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="235" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="250.5" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<text x="272.5" y="349" class="ink" font-size="13" font-weight="650" text-anchor="middle">×</text>
+<rect x="281.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="297" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="312.5" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="328" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="343.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="359" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="374.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="390" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="405.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="421" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="436.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="452" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="467.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="483" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="498.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="514" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="529.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="545" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="560.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="576" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="591.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="607" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="622.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<rect x="638" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="653.5" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="669" y="336" width="13" height="13" rx="1.6" class="hit"/>
+<rect x="684.5" y="336" width="13" height="13" rx="1.6" class="track"/>
+<text x="28" y="391" class="ink" font-size="16" font-weight="540" text-anchor="start">×  Too few observations after the magnitude cut. Each star keeps its position.</text>
+<text x="28" y="418" class="muted" font-size="16" font-weight="500" text-anchor="start">Depth uses the median magnitude error. Both implementations returned the same hits.</text>
+</svg>

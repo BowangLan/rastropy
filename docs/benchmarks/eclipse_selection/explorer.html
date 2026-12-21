@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Which eclipses get through? · Astropy and Rastropy</title>
+<style>
+:root{
+ --bg:#f2f6fa;--paper:#fff;--ink:#122e46;--low:#456075;--edge:#ceddea;--line:#dee8f2;
+ --stock:#225b9c;--hit:#036959;--rust:#b01c4d;--extra:#a64713;--tint:#ebf2fc;--point:#596c7d;
+ --soft:#ecf9f8;--mask:#d6f1eb;--center:#268479;--off:#fafbfc}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#081525;--paper:#102235;--ink:#eff6ff;--low:#b5c8de;--edge:#334c60;--line:#2a4259;
+ --stock:#8dc7ff;--hit:#61ddbe;--rust:#ff94b6;--extra:#ffb37e;--tint:#233b51;--point:#a5b8cc;
+ --soft:#173844;--mask:#164b49;--center:#51c4ad;--off:#0f1d2c}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:995px;margin:auto;padding:23px 22px 36px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.3vw,38px);letter-spacing:-.04em;line-height:1.13;margin:4px 0 10px}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:16px}p{color:var(--low);font-size:15px}
+strong,b{color:var(--ink)}.kicker{color:var(--stock);font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:770}
+section{background:var(--paper);border-radius:15px;border:1px solid var(--edge);margin-top:14px;padding:20px 23px}
+.row,.controls,.key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.row>*,.controls>*{min-width:0}
+.panel,.controls,.key{margin-top:14px}
+.controls,.key{justify-content:start;font-size:14px;color:var(--low)}
+button,select,input{font:inherit;color:var(--ink);accent-color:var(--stock)}
+button,select{font-size:14px;border:1px solid var(--edge);background:var(--paper);border-radius:8px;max-width:100%;padding:7px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--stock)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--stock);outline-offset:3px}
+button:disabled,select:disabled{cursor:default;opacity:.63}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+label{color:var(--low);font-size:14px;max-width:100%}
+label select{margin-left:4px}label input{vertical-align:middle;margin:0 5px 2px 0}
+#choice{margin-top:11px;font-size:14px}
+.rule{border-top:1px solid var(--edge);padding-top:14px;margin-top:15px}
+.headline{font-size:18px;line-height:1.35;letter-spacing:-.012em}
+#takeaway{margin:6px 0}
+#delta{font-size:14px;margin-top:8px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:15px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
+th{font-weight:540;color:var(--low);font-size:14px}td:first-child,th:first-child{text-align:left}
+tbody tr:last-child{font-weight:640;background:var(--soft)}
+tbody tr:last-child td{border:none}
+.policies td:nth-child(3){font-weight:735}table .hit, .hit{color:var(--hit)}.extra{color:var(--extra)}
+.timing{margin-top:9px;display:grid;grid-template-columns:123px minmax(0,1fr) 93px;gap:10px;align-items:center}
+.timing .label{color:var(--tone);font-weight:696}.timing strong{text-align:right}
+.stock{--tone:var(--stock)}.rust{--tone:var(--rust)}
+.track{height:17px;width:100%;border-radius:4px;background:var(--line)}
+.track i{display:block;height:100%;border-radius:4px;background:var(--tone)}
+.small,small,footer{font-size:13px;line-height:1.5;color:var(--low)}
+.small{display:block;margin-top:8px}
+#stars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:12px}
+#stars button{padding:5px 0;position:relative;border:0;border-radius:4px;min-height:34px;line-height:1;font-size:13px;font-weight:610;background:var(--line)}
+#stars button.hit,#stars button.extra{color:var(--paper);font-weight:745}
+#stars button[aria-pressed=true],#stars button:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+#stars button.hit,.box.hit{background:var(--hit)}
+#stars button.extra,.box.extra{background:var(--extra)}
+#stars button.extra:before,.box.extra:before{content:"";display:block;background:var(--paper);width:4px;height:4px;border-radius:50%}
+#stars button.extra:before{position:absolute;top:3px;left:3px}
+.box.extra:before{margin:3.5px}
+#stars button.skip{background:var(--off);color:var(--low);border:1px dashed var(--low);text-decoration:line-through}
+#stars button.confirmed:after{position:absolute;bottom:2px;right:50%;transform:translateX(50%);content:"";width:6px;height:4px;border-radius:2px;background:var(--paper)}
+.key{gap:5px 17px;margin-top:10px;font-size:13px}
+.box{display:inline-block;width:11px;height:11px;background:var(--line);border-radius:2px;vertical-align:0;margin-right:5px}
+#notes{margin-top:8px}.badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 7px}
+.badges b{display:inline-block;font-size:13px;padding:4px 9px;border-radius:5px;background:var(--tint)}
+#star{margin:0;max-width:100%}
+.code{overflow-wrap:anywhere}
+.graph{margin-top:14px}.graph canvas{display:block;width:100%;height:182px;margin-top:4px}
+.graph strong{font-size:14px}.graph .counter{font-size:13px;color:var(--low)}
+details{border-top:1px solid var(--edge);padding-top:13px;margin-top:14px}
+summary{font-weight:670;cursor:pointer}
+dl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,1.6fr);font-size:14px;margin:10px 0 0;gap:5px 15px}
+dt{color:var(--low)}dd{margin:0;overflow-wrap:anywhere}
+footer{margin:15px 2px 0}footer a{color:var(--stock)}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ #stars{grid-template-columns:repeat(8,minmax(0,1fr))}
+ main{padding:16px 12px 34px}
+ section{padding:17px}
+}
+@media(max-width:520px){
+ main{padding:15px 7px 28px}header{padding:0 5px}
+ section{padding:14px 11px;border-radius:12px}
+ h2{font-size:18px}
+ #stars button{font-size:12px;min-height:31px}
+ .timing{grid-template-columns:78px minmax(0,1fr) 77px;font-size:14px;gap:6px}
+ .track{height:13px}
+ .choices button{padding:6px 8px;font-size:13px}
+ td,th{font-size:13px;padding:6px 3px}
+ .graph .row{gap:1px 12px}.graph canvas{height:170px}
+ dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:7px}
+ #star{font-size:13px;padding:7px 5px}
+ .headline{font-size:16px}.controls{gap:9px}
+}
+</style></head>
+<body><main>
+<header>
+<div class="kicker">ZTF photometry · 64 Gaia candidates</div>
+<h1>Which eclipses get through?</h1>
+<p>Compare the cost of searching only variable stars with searching every eligible star.
+<strong>Astropy and Rastropy give the same decisions.</strong> Each setting uses the same 64 positions.</p>
+</header>
+<section aria-labelledby="scenarios">
+<h2 id="scenarios">Choose a light curve experiment</h2>
+<div class="choices" id="cases" role="group" aria-label="Experiment"></div>
+<p id="choice"></p>
+<div class="rule" aria-live="polite">
+<h3 class="headline" id="headline"></h3>
+<p id="takeaway"></p>
+<table class="policies">
+<thead><tr><th>Search</th><th>Stars</th><th id="hits">Hits</th><th>Supported</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<p id="delta"></p>
+</div>
+<div class="rule">
+<div class="row"><h2>Astropy vs. Rastropy</h2>
+<label>Time <select id="clock"><option value="cpu">CPU</option><option value="wall">Elapsed</option></select></label>
+</div>
+<div class="choices" id="policies" role="group" aria-label="Search strategy"></div>
+<div id="cost"></div>
+<p class="small" id="work"></p>
+<p class="small">Bars start at zero. One paired visit per case. Hours add across jobs, including both period grids, scope changes and calls sent back to Astropy. Reading data and checking later observations are separate.</p>
+</div>
+</section>
+<section aria-labelledby="targets">
+<div class="row"><h2 id="targets">Check a star</h2>
+<label><span hidden>Gaia DR2 source</span><select id="star" aria-label="Gaia DR2 source"></select></label></div>
+<div class="key">
+<span><i class="box hit"></i><span id="good"></span></span>
+<span><i class="box extra"></i><span id="more"></span></span>
+<span><i class="box"></i><span id="miss"></span></span>
+<span>Underline = later support</span>
+</div>
+<div id="stars" role="group" aria-label="Sources in fixed sample order"></div>
+<div class="small" id="guide"></div>
+<p id="notes" aria-live="polite"></p><div id="tags" class="badges"></div>
+<div id="fit">
+<div class="rule">
+<p id="peak"></p>
+<p id="follow" class="small"></p>
+<div class="controls">
+<label>Fold on <select id="fold"><option value="peak">First peak</option><option id="truth" value="input">Injection</option></select></label>
+<label><input type="checkbox" id="zoom">Near eclipse</label>
+<label>Filter <select id="band"><option value="all">All</option><option>g</option><option>r</option><option>i</option></select></label>
+</div>
+<p id="window" class="small"></p>
+<div class="graph">
+<div class="row"><strong>Discovery</strong><span id="count0" class="counter"></span></div>
+<canvas id="plot0" role="img" aria-label="Discovery observations folded by phase"></canvas>
+</div>
+<div class="graph">
+<div class="row"><strong>2020–23 follow-up</strong><span id="count1" class="counter"></span></div>
+<canvas id="plot1" role="img" aria-label="Follow-up observations folded by phase"></canvas>
+</div>
+<p class="small">Each point is one retained exposure, phased on the same clock in both windows. Brighter is up. Magnitude offsets use each window’s median. Rounded coordinates never determine membership. View controls only change the plots.</p>
+</div>
+<details id="diagnostics">
+<summary>See the cuts, clocks and fallback decisions</summary>
+<dl id="details"></dl>
+</details>
+</div>
+</section>
+<footer>
+The screen tests variance, skew and the count of faint epochs. The full search uses both period ranges from 0.004 to 0.1 days. Hits require the first maximum within one frequency step and all final cuts. Later support uses a fixed period and a rotation tail at most 0.05/64. Leads need follow-up. The shuffles cannot establish a survey false-positive rate.
+<br><a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/eclipse_selection">ZTF and Gaia credits, method, records and limitations</a>
+</footer>
+<noscript>Enable JavaScript to view the stored comparisons.</noscript>
+<script type="application/json" id="records">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id)
+const data=JSON.parse($("records").textContent)
+const n=(x,d=0)=>x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})
+const steps=x=>x===null?"—":x>100?n(x,1):x.toPrecision(5)
+const policyNames={screen:"Screened",all:"All eligible",extra:"Additional"}
+const labels={depth2:"2× depth",depth4:"4× depth",depth8:"8× depth",limit4:"4× with limit",observed:"Observed",shuffled:"Shuffled"}
+const titles={
+ observed:"Unaltered photometry. Real signals are unknown. Count leads that pass the final cuts.",
+ shuffled:"Control. Magnitudes and errors move together within each filter. Times and initial cuts stay unchanged."
+}
+const buttons=(id,items,action)=>{
+ for(const [value,text] of Object.entries(items)){
+  const b=document.createElement("button")
+  b.textContent=text;b.value=value;b.onclick=()=>action(value)
+  $(id).append(b)
+ }
+}
+function press(id,current){
+ for(const node of $(id).children)node.setAttribute("aria-pressed",node.value===current)
+}
+let scenario="depth4",policy="all",star=0,curve=null
+const rows=data.rows.map((r,j)=>({...r,position:j}))
+const cases=data.result.cases
+const sample=()=>rows.filter(r=>r.case===scenario)
+const selected=()=>sample()[star]
+const plural=(x,s)=>x+" "+s+(x===1?"":"s")
+function renderScenario(){
+ const c=cases[scenario],s=c.strategies,a=s.all,e=s.extra,h=s.screen
+ const injected="gain" in c
+ press("cases",scenario)
+ $("choice").textContent=injected?
+  (scenario==="limit4"?"Use the 4× injection, then remove affected exposures fainter than their reported limit. A star can lose eligibility.":"Add an eclipse with a depth of "+scenario.slice(-1)+" times the median magnitude error. Each star keeps its assigned period, phase and duration across depths.") :
+  titles[scenario]
+ $("headline").innerHTML=`<span class="hit">${h.hits} ${injected?"recovered":"leads"} after screening</span> · <span class="extra">${e.hits} more</span> with the full search`
+ $("takeaway").textContent=injected?
+  `The first peak matched the injected period and passed the final cuts for ${a.hits} of 64 stars. ${a.confirmed} also had a dip at the predicted phase in later data.`:
+  `${a.hits} of 64 stars passed the final cuts. ${a.confirmed} also had a dip at the predicted phase in later data. A lead alone cannot establish an eclipse.`
+ $("hits").textContent=injected?"Hits":"Leads"
+ $("results").innerHTML=["screen","extra","all"].map(key=>{
+  const t=s[key]
+  return `<tr><td>${policyNames[key]}</td><td>${t.searches}</td><td>${t.hits}</td><td>${t.confirmed}</td></tr>`
+ }).join("")
+ const percent=f=>n(f*100,1)
+ $("delta").textContent=injected?
+  `The ${e.searches} additional searches increased recovery by ${percent(c.gain.rate)} percentage points. The paired 95% bootstrap interval was ${percent(c.gain.low)} to ${percent(c.gain.high)} points.`:
+  "A lead counts only after the duration, veto and membership cuts. Later support requires a second test on observations from 2020–23."
+ if(scenario==="limit4")$("delta").textContent+=` The cutoff removed ${n(c.lost)} discovery exposures and ${n(c.lost_later)} later exposures.`
+ $("good").textContent=injected?"Screened hit":"Screened lead"
+ $("more").textContent=injected?"Additional hit":"Additional lead"
+ $("miss").textContent=injected?"Miss":"No lead"
+ $("guide").textContent="Select a source by sample index. Its number stays fixed across experiments."+(a.searches<64?" A crossed-out index was ineligible.":"")
+ $("fold").disabled=!injected
+ if(!injected)$("fold").value="peak"
+ plotCost()
+ updateStar()
+}
+function bars(id,vals,units){
+ const top=Math.max(...vals,1e-20)
+ $(id).innerHTML=vals.map((t,j)=>`<div class="timing ${j?"rust":"stock"}">
+  <span class="label">${j?"Rastropy":"Astropy"}</span>
+  <div class="track" aria-hidden="true"><i style="width:${t*100/top}%"></i></div>
+  <strong>${n(t,2)} ${units}</strong></div>`).join("")
+}
+function plotCost(){
+ const s=cases[scenario].strategies[policy],clock=$("clock").value
+ press("policies",policy)
+ bars("cost",["stock","rust"].map(a=>s[a+"_"+clock+"_ns"]/3.6e12),"h")
+ $("work").textContent=`${plural(s.searches,"star")} · ${n(s.periods)} periods · ${s.delegated} of ${2*s.searches} bands sent back to Astropy.`
+}
+function stars(){
+ const list=sample()
+ for(const b of $("stars").children){
+  const r=list[+b.value]
+  const kind=r.hit?(r.passes?"hit":"extra"):(r.eligible?"":"skip")
+  const info=r.hit?$(r.passes?"good":"more").textContent:r.eligible?$("miss").textContent:"Too few measurements"
+  b.className=kind+(r.confirmed?" confirmed":"")
+  b.title=`${r.index} · ${r.source} · ${info}${r.confirmed?", later support":""}`
+  b.setAttribute("aria-label",b.title)
+ }
+ press("stars",String(star))
+ $("star").value=star
+}
+function details(r){
+ const sec=t=>n(t/1e9,2)+" s"
+ const clock=$("clock").value
+ const fields=[
+  ["Discovery",`${n(r.n)} retained · ${r.flagged} flagged`],
+  ["Variance ratio ≥ 1.5",r.variance_ratio.toPrecision(6)],
+  ["Mean − median > 0",r.skew.toPrecision(6)+" mag"],
+  ["Faint epochs ≥ 5",n(r.faint)],
+  ["First maximum",`${r.selected} range · ${n(r.maxima)} at this power`],
+  ["In-window points",r.in_transit+" of "+n(r.n)],
+  ["Final cuts",r.rejected||"Passed"],
+  ["Later test",r.phase_tail===null?"No qualifying rank excess or insufficient counts":"Rotation tail "+r.phase_tail.toPrecision(6)],
+  ["Best possible rotation tail",r.minimum_tail===null?"Insufficient coverage":r.minimum_tail.toPrecision(6)+(r.threshold_attainable?" · pass possible":" · timing rules out a pass")],
+  ["Peak RSS, Astropy / Rastropy",`${n(r.stock_kib/1024,1)} / ${n(r.rust_kib/1024,1)} MiB, includes verification`]
+ ]
+ if(r.band!==null)fields.push(
+  ["Injected depth",n(r.depth_mag,5)+" mag"],
+  ["Overlapping exposures",`${r.affected} at discovery, ${r.partial} partial, ${r.lost} dropped`],
+  ["Closest equal peak",steps(r.closest_steps)+" steps from the injection"],
+  ["Half / double period",steps(r.half_steps)+" / "+steps(r.double_steps)+" steps"]
+ )
+ fields.push([clock==="cpu"?"CPU times":"Elapsed times","Astropy / Rastropy including grid creation"])
+ for(const b of data.bands.filter(b=>b.case===scenario&&b.index===star)){
+  const cost=a=>sec(b[a+"_grid_"+clock+"_ns"]+b[a+"_search_"+clock+"_ns"])
+  fields.push([b.band==="short"?"0.004–0.01 days":"0.01–0.1 days",
+    `${cost("stock")} / ${cost("rust")} · ${n(b.periods)} trials · ${b.route}${b.no_fit?` (${n(b.no_fit)} no-fit trials)`:""}`])
+ }
+ $("details").innerHTML=fields.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")
+}
+function decode(packed){
+ if(!packed)return null
+ const bytes=Uint8Array.from(atob(packed),ch=>ch.charCodeAt(0))
+ const buf=new DataView(bytes.buffer),points=[]
+ for(let j=0;j<bytes.length;j+=7){
+  points.push({peak:buf.getInt16(j,true)/65534,input:buf.getInt16(j+2,true)/65534,
+   mag:buf.getInt16(j+4,true)/1000,flags:buf.getUint8(j+6)})
+ }
+ return points
+}
+function updateStar(){
+ const r=selected(),injected=r.band!==null
+ stars()
+ $("fit").hidden=!r.eligible
+ $("notes").textContent=`Gaia DR2 ${r.source} · ${n(r.n)} discovery epochs${r.lost?", "+r.lost+" removed by the cutoff":""}.`
+ curve=null
+ if(!r.eligible){
+  $("tags").innerHTML="<b>Too few observations to search</b>"
+  return
+ }
+ const gate=["Below variance threshold","Failed skew test","Too few faint epochs","Passed screen"][r.gates]
+ const score=injected?(r.hit?"Recovered":r.post?"Wrong period":"Peak rejected"):(r.hit?"Lead":"Peak rejected")
+ const info=[gate,score,r.phase_support?"Later phase supported":"No later support"]
+ $("tags").innerHTML=info.map((s,i)=>`<b class="${i===1&&r.hit?(r.passes?"hit":"extra"):""}">${s}</b>`).join("")
+ $("peak").innerHTML=`First peak <strong>${r.days.toFixed(10)} d</strong> for a ${n(86400*r.duration,1)} s dip. `+
+  (injected?`Injected <strong>${r.injected_days.toFixed(10)} d</strong> for ${r.seconds} s. The first peak was ${steps(r.steps)} frequency steps away. `:"")+
+  (r.maxima>1?`${n(r.maxima)} equal maxima. `:"")+
+  (injected&&!r.direct&&r.closest_steps<=1?"An alternate tie is within one step. Only the first counts.":"")
+ $("follow").textContent=r.phase_inside===null?"No eligible later curve.":
+  `The first peak selects ${n(r.in_transit)} of ${n(r.n)} discovery exposures and ${n(r.phase_inside)} of ${n(r.later)} later exposures. `+
+  (r.phase_support&&!r.hit?"The later dip cannot rescue a missed or rejected peak.":"The later data never set the period.")
+ details(r)
+ curve=data.folds[r.position].map(decode)
+ draw()
+}
+function draw(){
+ if(!curve)return
+ const r=selected(),key=$("fold").value,truth=key==="input",filter=$("band").value
+ const half=truth?r.seconds/(172800*r.injected_days):r.duration/(2*r.days)
+ const scale=$("zoom").checked?Math.min(.5,Math.max(half*3,.004)):.5
+ const series=curve.map(rows=>rows?.filter(p=>Math.abs(p[key])<=scale&&(filter==="all"||"gri"[p.flags&3]===filter)))
+ const all=series.flat().filter(Boolean)
+ const low=Math.min(-.01,...all.map(p=>p.mag)),high=Math.max(.01,...all.map(p=>p.mag))
+ const gap=.085*(high-low)
+ const style=getComputedStyle(document.documentElement)
+ const col=token=>style.getPropertyValue("--"+token).trim()
+ const membership=truth?8:4
+ $("window").textContent=(truth?"Center on the injected eclipse. Green points have their exposure midpoint inside it. Orange points also overlap it.":"Center on the fitted dip. Green points are in the winning window.")+
+  " Horizontal axis shows cycles from the center."
+ for(const [idx,list] of series.entries()){
+  const canvas=$("plot"+idx),counter=$("count"+idx)
+  canvas.hidden=!list
+  if(!list){counter.textContent="No follow-up";continue}
+  const inside=list.filter(p=>p.flags&membership).length
+  const caption=`${n(inside)} in window · ${n(list.length)} shown`
+  counter.textContent=caption
+  canvas.setAttribute("aria-label",`${idx?"Follow-up":"Discovery"} at ${truth?"injected":"fitted"} period. ${caption}.`)
+  const width=canvas.clientWidth,height=canvas.clientHeight
+  if(!width||!height)continue
+  const d=Math.min(3,window.devicePixelRatio||1)
+  canvas.width=Math.round(width*d);canvas.height=Math.round(height*d)
+  const ctx=canvas.getContext("2d")
+  ctx.scale(d,d)
+  const left=52,right=width-23,top=14,bottom=height-28,span=right-left
+  const X=x=>left+span*(.5+x/(2*scale)),Y=m=>top+(m-low+gap)*(bottom-top)/(high-low+2*gap)
+  const line=(x,y,u,v,hue)=>{
+   ctx.beginPath();ctx.strokeStyle=col(hue);ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+  }
+  const axis=value=>value.toFixed(2).replace("-","−")
+  ctx.fillStyle=col("off")
+  ctx.fillRect(left,top,span,bottom-top)
+  ctx.fillStyle=col("mask")
+  ctx.fillRect(X(-half),top,X(half)-X(-half),bottom-top)
+  ctx.font="12px system-ui, sans-serif"
+  ctx.textBaseline="middle"
+  const ticks=[low,0,high].filter((m,j)=>j===1||Math.abs(Y(m)-Y(0))>16)
+  ctx.textAlign="right"
+  for(const m of ticks){
+   line(left,Y(m),right,Y(m),m===0?"point":"edge")
+   ctx.fillStyle=col("low")
+   ctx.fillText(m===0?"0 mag":axis(m),left-6,Y(m))
+  }
+  for(const x of [-half,half])line(X(x),top,X(x),bottom,"center")
+  ctx.textAlign="center";ctx.fillStyle=col("low")
+  for(const f of (span<350?[-1,0,1]:[-1,-.5,0,.5,1])){
+   const precision=scale<.02?4:scale<.2?3:2
+   ctx.fillText(f?(f*scale).toFixed(precision).replace("-","−"):"0",X(f*scale),bottom+15)
+  }
+  for(const pass of [0,1,2]){
+   ctx.fillStyle=col(["point","extra","hit"][pass])
+   ctx.globalAlpha=pass ? .94 : Math.max(.27,.68-list.length/4100)
+   ctx.beginPath()
+   for(const p of list){
+    if((p.flags&membership?2:(truth&&(p.flags&16))?1:0)!==pass)continue
+    const x=X(p[key]),y=Y(p.mag),radius=pass?3.15:(list.length>1000?1.55:2.15)
+    ctx.moveTo(x+radius,y);ctx.arc(x,y,radius,0,Math.PI*2)
+   }
+   ctx.fill()
+  }
+  ctx.globalAlpha=1
+  if(!list.length){
+   ctx.fillStyle=col("low");ctx.fillText("No exposures in view",X(0),top+22)
+  }
+ }
+}
+buttons("cases",labels,value=>{scenario=value;renderScenario()})
+buttons("policies",policyNames,value=>{policy=value;plotCost()})
+buttons("stars",Object.fromEntries(sample().map(r=>[r.index,r.index])),value=>{star=+value;updateStar()})
+for(const r of sample())$("star").add(new Option(`#${r.index} · ${r.source}`,r.index))
+$("clock").onchange=()=>{plotCost();if(selected().eligible)details(selected())}
+$("star").onchange=()=>{star=+$("star").value;updateStar()}
+for(const id of ["fold","band","zoom"])$(id).onchange=draw
+window.addEventListener("resize",draw)
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw)
+star=sample().find(r=>r.confirmed&&!r.passes)?.index??sample().find(r=>r.hit&&!r.passes)?.index??0
+renderScenario()
+</script>
+</main></body></html>

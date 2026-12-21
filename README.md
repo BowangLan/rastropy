@@ -114,8 +114,28 @@ prepares the inputs and builds the result in both cases.
 same observations. [Run the full example](examples/keller_population.py)
 or [see the code for 11 common calls](#common-astropy-calls).
 
+### What would searching more stars buy you?
+
+In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
+we added eclipses at three depths. Both implementations recovered
+**5 of the 64 shallow signals** after the initial variability cuts
+and **9 of 64** when we searched every star. The 47 extra searches
+took 36.12 CPU minutes with Rastropy. Each dot below marks a signal
+the cuts would have hidden.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_selection/recoveries-mobile.svg">
+  <img src="docs/benchmarks/eclipse_selection/recoveries.svg" alt="Across the same 64 stars, screened versus full searches recovered 5 versus 9, 19 versus 21 and 35 versus 36 as the injected eclipses deepened. With a magnitude limit at the middle depth, the counts were 17 and 19.">
+</picture>
+
+In the **original observations**, the extra searches yielded one
+lead. It failed the phase test on later data. [Explore all 64 stars](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_selection/compare.html)
+by saving the HTML file and opening it locally. It starts on a
+simulated signal that passed the later test despite failing the
+initial variance cut.
+
 **Planning a long search?** [Count the trial periods first](docs/benchmarks/eclipse_budget/README.md).
-On a separate sample of 64 Gaia candidates, the initial cuts leave
+On these 64 Gaia candidates, the initial cuts leave
 7 stars and 81.7 million periods. Searching all 64 requires 790.8
 million. The example reads ZTF photometry and writes a CSV with
 the fitted period and the exposure IDs in the winning window.

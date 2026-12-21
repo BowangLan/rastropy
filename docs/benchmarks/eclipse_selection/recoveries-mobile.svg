@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 360 533" width="360" height="533" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which eclipses passed the screen?</title>
+<desc id="summary">Each square is one of the same 64 stars in sample order. 2× depth. 5 after screening, 4 additional, 9 total. 4× depth. 19 after screening, 2 additional, 21 total. 8× depth. 35 after screening, 1 additional, 36 total. 4× with limit depth. 17 after screening, 2 additional, 19 total.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="360" height="533" rx="15" class="bg"/>
+<text x="16" y="32" class="ink" font-size="19" font-weight="730" text-anchor="start">Recovering injected eclipses</text>
+<text x="16" y="56" class="muted" font-size="14" font-weight="500" text-anchor="start">Same 64 ZTF light curves in every test</text>
+<rect x="16" y="76" width="12" height="13" rx="2" class="hit"/>
+<text x="34" y="88" class="ink" font-size="13" font-weight="550" text-anchor="start">Screened hit</text>
+<rect x="134" y="76" width="12" height="13" rx="2" class="change"/>
+<circle cx="140" cy="82.5" r="2" class="light"/>
+<text x="152" y="88" class="ink" font-size="13" font-weight="550" text-anchor="start">Extra hit</text>
+<rect x="231" y="76" width="12" height="13" rx="2" class="track"/>
+<text x="249" y="88" class="ink" font-size="13" font-weight="550" text-anchor="start">Miss</text>
+<text x="16" y="128" class="ink" font-size="15" font-weight="670" text-anchor="start">2× depth</text>
+<text x="344" y="128" class="ink" font-size="16" font-weight="680" text-anchor="end">5  +  4  =  9</text>
+<rect x="16" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="26.3" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="36.6" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="46.9" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="57.2" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="77.8" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="98.4" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="108.7" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="119" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="129.3" y="143" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="133.55" cy="147.25" r="1.41667" class="light"/>
+<rect x="139.6" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="160.2" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="191.1" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="143" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="242.6" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="263.2" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="273.5" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="314.7" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="325" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="335.3" y="143" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="16" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="26.3" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="36.6" y="156" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="46.9" y="156" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="51.15" cy="160.25" r="1.41667" class="light"/>
+<rect x="57.2" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="77.8" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="156" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="98.4" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="108.7" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="119" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="129.3" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="139.6" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="160.2" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="191.1" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="156" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="242.6" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="263.2" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="273.5" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="156" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="156" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="318.95" cy="160.25" r="1.41667" class="light"/>
+<rect x="325" y="156" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="329.25" cy="160.25" r="1.41667" class="light"/>
+<rect x="335.3" y="156" width="8.5" height="8.5" rx="1.6" class="track"/>
+<text x="16" y="217" class="ink" font-size="15" font-weight="670" text-anchor="start">4× depth</text>
+<text x="344" y="217" class="ink" font-size="16" font-weight="680" text-anchor="end">19  +  2  =  21</text>
+<rect x="16" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="26.3" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="36.6" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="46.9" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="57.2" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="77.8" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="98.4" y="232" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="102.65" cy="236.25" r="1.41667" class="light"/>
+<rect x="108.7" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="119" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="129.3" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="139.6" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="232" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="154.15" cy="236.25" r="1.41667" class="light"/>
+<rect x="160.2" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="191.1" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="242.6" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="263.2" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="273.5" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="232" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="325" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="335.3" y="232" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="16" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="26.3" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="36.6" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="46.9" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="57.2" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="77.8" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="98.4" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="108.7" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="119" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="129.3" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="139.6" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="160.2" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="191.1" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="211.7" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="242.6" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="263.2" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="273.5" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="325" y="245" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="335.3" y="245" width="8.5" height="8.5" rx="1.6" class="track"/>
+<text x="16" y="306" class="ink" font-size="15" font-weight="670" text-anchor="start">8× depth</text>
+<text x="344" y="306" class="ink" font-size="16" font-weight="680" text-anchor="end">35  +  1  =  36</text>
+<rect x="16" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="26.3" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="36.6" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="46.9" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="57.2" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="77.8" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="98.4" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="108.7" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="119" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="129.3" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="139.6" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="160.2" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="180.8" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="191.1" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="201.4" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="242.6" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="252.9" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="263.2" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="273.5" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="321" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="325" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="335.3" y="321" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="16" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="26.3" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="36.6" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="46.9" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="57.2" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="77.8" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="98.4" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="108.7" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="119" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="129.3" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="139.6" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="160.2" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="170.5" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="180.8" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="191.1" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="232.3" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="242.6" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="263.2" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="273.5" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="334" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="334" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="298.35" cy="338.25" r="1.41667" class="light"/>
+<rect x="304.4" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="325" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="335.3" y="334" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<line x1="16" x2="344" y1="370" y2="370" class="line"/>
+<text x="16" y="395" class="ink" font-size="15" font-weight="670" text-anchor="start">4× with limit</text>
+<text x="344" y="395" class="ink" font-size="16" font-weight="680" text-anchor="end">17  +  2  =  19</text>
+<rect x="16" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="26.3" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="36.6" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="46.9" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="57.2" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="67.5" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="77.8" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="98.4" y="410" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="102.65" cy="414.25" r="1.41667" class="light"/>
+<rect x="108.7" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="119" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="129.3" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="139.6" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="410" width="8.5" height="8.5" rx="1.6" class="change"/>
+<circle cx="154.15" cy="414.25" r="1.41667" class="light"/>
+<rect x="160.2" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="191.1" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="211.7" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="242.6" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="263.2" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="273.5" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="410" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="325" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="335.3" y="410" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="16" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="26.3" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="36.6" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="46.9" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<text x="61.45" y="431.5" class="ink" font-size="13" font-weight="650" text-anchor="middle">×</text>
+<rect x="67.5" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="77.8" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="88.1" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="98.4" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="108.7" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="119" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="129.3" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="139.6" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="149.9" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="160.2" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="170.5" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="180.8" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="191.1" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="201.4" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="211.7" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="222" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="232.3" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="242.6" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="252.9" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="263.2" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="273.5" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="283.8" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="294.1" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<rect x="304.4" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="314.7" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="325" y="423" width="8.5" height="8.5" rx="1.6" class="hit"/>
+<rect x="335.3" y="423" width="8.5" height="8.5" rx="1.6" class="track"/>
+<text x="16" y="465" class="ink" font-size="14" font-weight="520" text-anchor="start">Screened hits + extra hits = all recoveries.</text>
+<text x="16" y="489" class="muted" font-size="13" font-weight="500" text-anchor="start">×  Too few retained observations to fit.</text>
+<text x="16" y="511" class="muted" font-size="13" font-weight="500" text-anchor="start">Depth uses the median magnitude error.</text>
+</svg>
