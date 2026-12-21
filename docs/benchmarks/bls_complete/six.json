@@ -1,0 +1,15 @@
+[
+  {
+    "archive": "0df0fdd07a58d2af2ffba574e21befb13478747b91098fa92136a743c7771737",
+    "artifact": 17450697695,
+    "files": {
+      "hardware.json": "b00ee2f75608abbdf454161bedcd7e6bc8f4e9a0ec7e8777869001003bb73843",
+      "journal.jsonl": "0fc92079007231d5623bb1f67695775ceec615fa66a143583e208685346e3cbe",
+      "native.txt": "1aaef25bd99282b6f6faf835311db5b4602787772e8f908672607bcc8ab0b028"
+    },
+    "job": 156820769948,
+    "name": "six-systems",
+    "revision": "b51ca59aad70415057f5d0091e043353e0062210",
+    "run": 50814477333
+  }
+]

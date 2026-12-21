@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 1024 490" width="1024" height="490" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Complete ZTF searches with AVX2 and AVX-512</title>
+<desc id="summary">Equal · likelihood, 19.18 minutes with AVX2 and 19.19 with AVX-512. 0.999× (0.992–1.006). Inconclusive. Equal · depth SNR, 20.28 minutes with AVX2 and 19.55 with AVX-512. 1.038× (1.030–1.045). Inconclusive. Errors · likelihood, 23.17 minutes with AVX2 and 21.17 with AVX-512. 1.094× (1.087–1.103). Faster. Errors · depth SNR, 23.46 minutes with AVX2 and 21.77 with AVX-512. 1.078× (1.069–1.087). Faster. All four searches, 86.08 minutes with AVX2 and 81.67 with AVX-512. 1.054× (1.048–1.060). Faster.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="1024" height="490" rx="15" class="bg"/>
+<text x="26" y="30" class="muted" font-size="14" font-weight="700" text-anchor="start">ZTF   /   33 SYSTEMS   /   TWO RUST BUILDS</text>
+<text x="26" y="65" class="ink" font-size="30" font-weight="740" text-anchor="start">Same search, wider vectors</text>
+<text x="26" y="93" class="ink" font-size="18" font-weight="480" text-anchor="start">CPU minutes for both period bands</text>
+<text x="998" y="64" class="muted" font-size="19" font-weight="580" text-anchor="end">AVX2 time ÷ AVX-512 time</text>
+<text x="998" y="93" class="muted" font-size="17" font-weight="500" text-anchor="end">Above 1× favors AVX-512</text>
+<text x="26" y="140" class="muted" font-size="15" font-weight="650" text-anchor="start">Weights and score</text>
+<text x="305" y="140" class="muted" font-size="15" font-weight="650" text-anchor="end">AVX2</text>
+<text x="423" y="140" class="muted" font-size="15" font-weight="650" text-anchor="end">AVX-512</text>
+<text x="998" y="140" class="muted" font-size="15" font-weight="650" text-anchor="end">Result</text>
+<text x="504" y="140" class="muted" font-size="15" font-weight="600" text-anchor="middle">0.95×</text>
+<line x1="504" x2="504" y1="155" y2="386" class="line"/>
+<text x="582.75" y="140" class="ink" font-size="15" font-weight="600" text-anchor="middle">1.00×</text>
+<line x1="582.75" x2="582.75" y1="155" y2="386" class="stem"/>
+<text x="661.5" y="140" class="muted" font-size="15" font-weight="600" text-anchor="middle">1.05×</text>
+<line x1="661.5" x2="661.5" y1="155" y2="386" class="line"/>
+<text x="740.25" y="140" class="muted" font-size="15" font-weight="600" text-anchor="middle">1.10×</text>
+<line x1="740.25" x2="740.25" y1="155" y2="386" class="line"/>
+<text x="819" y="140" class="muted" font-size="15" font-weight="600" text-anchor="middle">1.15×</text>
+<line x1="819" x2="819" y1="155" y2="386" class="line"/>
+<text x="26" y="178" class="ink" font-size="18" font-weight="570" text-anchor="start">Equal · likelihood</text>
+<text x="305" y="178" class="ink" font-size="17" font-weight="540" text-anchor="end">19.18</text>
+<text x="423" y="178" class="ink" font-size="17" font-weight="540" text-anchor="end">19.19</text>
+<text x="998" y="191" class="muted" font-size="14" font-weight="570" text-anchor="end">Inconclusive</text>
+<text x="998" y="172" class="muted" font-size="18" font-weight="710" text-anchor="end">0.999×</text>
+<rect x="570.614" y="171" width="22.3457" height="4" rx="2" class="muted"/>
+<rect x="569.114" y="167" width="3" height="12" rx="2" class="muted"/>
+<rect x="591.46" y="167" width="3" height="12" rx="2" class="muted"/>
+<circle cx="581.331" cy="173" r="7" class="bg"/>
+<circle cx="581.331" cy="173" r="5.5" class="muted"/>
+<text x="26" y="225" class="ink" font-size="18" font-weight="570" text-anchor="start">Equal · depth SNR</text>
+<text x="305" y="225" class="ink" font-size="17" font-weight="540" text-anchor="end">20.28</text>
+<text x="423" y="225" class="ink" font-size="17" font-weight="540" text-anchor="end">19.55</text>
+<text x="998" y="238" class="muted" font-size="14" font-weight="570" text-anchor="end">Inconclusive</text>
+<text x="998" y="219" class="muted" font-size="18" font-weight="710" text-anchor="end">1.038×</text>
+<rect x="629.283" y="218" width="24.9799" height="4" rx="2" class="muted"/>
+<rect x="627.783" y="214" width="3" height="12" rx="2" class="muted"/>
+<rect x="652.763" y="214" width="3" height="12" rx="2" class="muted"/>
+<circle cx="642.056" cy="220" r="7" class="bg"/>
+<circle cx="642.056" cy="220" r="5.5" class="muted"/>
+<text x="26" y="272" class="ink" font-size="18" font-weight="570" text-anchor="start">Errors · likelihood</text>
+<text x="305" y="272" class="ink" font-size="17" font-weight="540" text-anchor="end">23.17</text>
+<text x="423" y="272" class="ink" font-size="17" font-weight="540" text-anchor="end">21.17</text>
+<text x="998" y="285" class="hit" font-size="14" font-weight="570" text-anchor="end">Faster</text>
+<text x="998" y="266" class="hit" font-size="18" font-weight="710" text-anchor="end">1.094×</text>
+<rect x="719.359" y="265" width="24.886" height="4" rx="2" class="hit"/>
+<rect x="717.859" y="261" width="3" height="12" rx="2" class="hit"/>
+<rect x="742.745" y="261" width="3" height="12" rx="2" class="hit"/>
+<circle cx="731.542" cy="267" r="7" class="bg"/>
+<circle cx="731.542" cy="267" r="5.5" class="hit"/>
+<text x="26" y="319" class="ink" font-size="18" font-weight="570" text-anchor="start">Errors · depth SNR</text>
+<text x="305" y="319" class="ink" font-size="17" font-weight="540" text-anchor="end">23.46</text>
+<text x="423" y="319" class="ink" font-size="17" font-weight="540" text-anchor="end">21.77</text>
+<text x="998" y="332" class="hit" font-size="14" font-weight="570" text-anchor="end">Faster</text>
+<text x="998" y="313" class="hit" font-size="18" font-weight="710" text-anchor="end">1.078×</text>
+<rect x="691.244" y="312" width="27.8009" height="4" rx="2" class="hit"/>
+<rect x="689.744" y="308" width="3" height="12" rx="2" class="hit"/>
+<rect x="717.545" y="308" width="3" height="12" rx="2" class="hit"/>
+<circle cx="705.211" cy="314" r="7" class="bg"/>
+<circle cx="705.211" cy="314" r="5.5" class="hit"/>
+<line x1="26" x2="998" y1="342" y2="342" class="line"/>
+<text x="26" y="366" class="ink" font-size="18" font-weight="710" text-anchor="start">All four searches</text>
+<text x="305" y="366" class="ink" font-size="17" font-weight="540" text-anchor="end">86.08</text>
+<text x="423" y="366" class="ink" font-size="17" font-weight="540" text-anchor="end">81.67</text>
+<text x="998" y="379" class="hit" font-size="14" font-weight="570" text-anchor="end">Faster</text>
+<text x="998" y="360" class="hit" font-size="18" font-weight="710" text-anchor="end">1.054×</text>
+<rect x="658.976" y="359" width="18.3174" height="4" rx="2" class="hit"/>
+<rect x="657.476" y="355" width="3" height="12" rx="2" class="hit"/>
+<rect x="675.794" y="355" width="3" height="12" rx="2" class="hit"/>
+<circle cx="667.808" cy="361" r="7" class="bg"/>
+<circle cx="667.808" cy="361" r="5.5" class="hit"/>
+<text x="26" y="426" class="ink" font-size="17" font-weight="450" text-anchor="start">Dots show the ratio of totals. Bars show the 95% interval across stars.</text>
+<text x="26" y="458" class="muted" font-size="16" font-weight="500" text-anchor="start">Errors use the reported uncertainties. Each search used one CPU.</text>
+</svg>

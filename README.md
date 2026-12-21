@@ -870,6 +870,12 @@ of the orbit. These results describe selected binaries.
 [Compare the times, code and refits](docs/benchmarks/weighted_bls/README.md) ·
 [Explore both weights on your computer](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/weighted_bls/compare.html)
 
+How much time can the Rust code still save? On the [same 33 complete
+searches](docs/benchmarks/bls_complete/README.md), moving from AVX2
+to AVX-512 saved **120 CPU seconds** for weighted likelihood and
+**102 seconds** for weighted depth SNR. Neither equal-weight result
+cleared the 5% threshold. This comparison uses two Rust builds.
+
 We also checked [all four predictions on later dates](docs/benchmarks/score_forecast/README.md).
 Depth SNR picked out fainter points on average under both weighting
 choices. None passed the separate phase test. For 100 of the 132

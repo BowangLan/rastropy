@@ -179,10 +179,12 @@ up the first feasible duration. It restarts with the two-cursor scan
 if it visits more than twice the product of prefix count and duration
 count. The scalar path computes each surviving score and handles tails.
 
-An [experimental AVX-512 build](benchmarks/bls_wide/README.md) tested
-the same dense searches on three Linux machines. It saved the most time
-when weighting observations by their reported errors. The preview wheels
-keep the AVX2 path while we check the complete grids.
+After an [initial sample](benchmarks/bls_wide/README.md), we tested
+AVX-512F against AVX2 on the [complete period grids](benchmarks/bls_complete/README.md)
+for 33 binaries. With reported errors, CPU time fell from 23.17 to 21.17
+minutes for likelihood and 23.46 to 21.77 for depth SNR. The equal-weight
+settings stayed below the 5% threshold. The preview wheels keep the AVX2
+path on these machines.
 
 For dense searches with unit weights and at least four durations,
 a second filter can skip windows that cannot tie or beat the current

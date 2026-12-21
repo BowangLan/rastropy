@@ -90,6 +90,13 @@ uses the same grouped Astropy calls with both implementations. Count
 the extra candidates on the same shuffled controls and keep the
 original rejection rule as the baseline.
 
+On the [complete grids for the same systems](benchmarks/bls_complete/README.md),
+AVX-512 saved about two CPU minutes for weighted likelihood and
+1.7 minutes for weighted depth SNR compared with AVX2. Only those
+two settings met the rule for a dispatch check. All 528 visits
+matched the archived Astropy answers. Keep the reported errors
+and score fixed when comparing processors.
+
 In 62 of 64 unmodified Gaia light curves the highest likelihood
 favored a box longer than half a cycle. Compare SNR on those same
 observations and count recovered injections alongside the extra

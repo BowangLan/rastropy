@@ -14,7 +14,7 @@ REVISION = "d201c7f052232023ec630c3dbac08a110137a917"
 RUN = 50807644294
 JOBS = (156797371600, 156797371583, 156797371533, 156797371082, 156797371851)
 SOURCES = dict(count=393, digest="c19132f014180e3c3bfccf812025086df334e7932d6e5a97a42cf1ab96b8daa2")
-RECORD = ""
+RECORD = "875b2d095bbb552ea2e6ab9d21b8c7f7c2a68e6c07de466ccdf64e0e61c52e47"
 FILES = {"hardware.json", "native.txt", "journal.jsonl"}
 FIELDS = {
     "index",
@@ -34,11 +34,11 @@ FIELDS = {
 }
 
 
-def hardware(raw, practice=False):
+def hardware(raw, practice=False, *, run=RUN):
     # Reuse the pilot's validation of flags and host details. Pin this run separately.
     h = pilot.hardware(raw, practice=True)
     if not practice:
-        require(h["run"] == str(RUN) and h["attempt"] == "1", "measurement job")
+        require(h["run"] == str(run) and h["attempt"] == "1", "measurement job")
     return h
 
 
@@ -113,8 +113,9 @@ def journal(raw, probe, shard, sources, *, practice=False):
     return dict(head=h, visits=visits, dense=seal["dense"], settings=seal["settings"])
 
 
-def inspect(files, shard, sources=None, *, practice=False):
-    probe = hardware(files["hardware.json"], practice)
+def inspect(files, shard, sources=None, *, practice=False, run=RUN):
+    require(run == RUN or (shard == 4 and not practice), "only the six absent targets")
+    probe = hardware(files["hardware.json"], practice, run=run)
     if not practice and not probe["hardware"]["eligible"]:
         require(set(files) == {"hardware.json"}, "no measurements on unsupported CPU")
         return dict(**probe, shard=shard)
@@ -139,25 +140,43 @@ def inventory():
     for i, r in enumerate(rows):
         require(r["run"] == RUN and r["revision"] == REVISION, "source run")
         require(r["job"] == JOBS[i] and r["name"] == f"complete-{i}", "matrix job")
-        require(study.pilot.HEX.fullmatch(r["archive"]) and set(r["files"]) <= FILES, "archive")
+        check_archive(r)
     return rows
+
+
+def check_archive(row):
+    expected = {"job", "name", "run", "revision", "artifact", "archive", "files"}
+    require(set(row) == expected, "archive fields")
+    require(type(row["artifact"]) is int and row["artifact"] > 0, "archive ID")
+    require(study.pilot.HEX.fullmatch(row["archive"]), "archive SHA-256")
+    require(set(row["files"]) in ({"hardware.json"}, FILES), "archived payloads")
+    require(all(study.pilot.HEX.fullmatch(v) for v in row["files"].values()), "file digests")
+
+
+def allocation(label, shard, row, answers):
+    path = study.HERE / "evidence" / label
+    require({p.name for p in path.iterdir()} == set(row["files"]), "published inventory")
+    files = folder(path)
+    require({k: digest(raw) for k, raw in files.items()} == row["files"], "published bytes")
+    return inspect(files, shard, answers, run=row["run"])
+
+
+def original(answers):
+    machines = []
+    for shard, row in enumerate(inventory()):
+        machines.append(allocation(f"host{shard}", shard, row, answers))
+    ready = [m for m in machines if m["hardware"]["eligible"]]
+    if len(ready) == study.SHARDS:
+        require(sum(len(m["visits"]) for m in ready) == 528, "528 total visits")
+        require(sum(m["dense"] for m in ready) == 4 * reference.DENSE, "eligible trials")
+    return machines
 
 
 def read(*, git=False, grids=False, refit=False):
     if git:
         require(study.sources(REVISION) == SOURCES, "Git source inventory")
-    records = inventory()
     answers, counts = reference.recover(git=git, grids=grids, refit=refit)
-    machines = []
-    for shard, row in enumerate(records):
-        files = folder(study.HERE / "evidence" / f"host{shard}")
-        require({k: digest(raw) for k, raw in files.items()} == row["files"], "published bytes")
-        machines.append(inspect(files, shard, answers))
-    ready = [m for m in machines if m["hardware"]["eligible"]]
-    if len(ready) == study.SHARDS:
-        require(sum(len(m["visits"]) for m in ready) == 528, "528 total visits")
-        require(sum(m["dense"] for m in ready) == 4 * reference.DENSE, "eligible trials")
-    return machines, counts
+    return original(answers), counts
 
 
 if __name__ == "__main__":

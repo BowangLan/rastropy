@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 416 700" width="416" height="700" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Complete ZTF searches with AVX2 and AVX-512</title>
+<desc id="summary">Equal · likelihood, 19.18 minutes with AVX2 and 19.19 with AVX-512. 0.999× (0.992–1.006). Inconclusive. Equal · depth SNR, 20.28 minutes with AVX2 and 19.55 with AVX-512. 1.038× (1.030–1.045). Inconclusive. Errors · likelihood, 23.17 minutes with AVX2 and 21.17 with AVX-512. 1.094× (1.087–1.103). Faster. Errors · depth SNR, 23.46 minutes with AVX2 and 21.77 with AVX-512. 1.078× (1.069–1.087). Faster. All four searches, 86.08 minutes with AVX2 and 81.67 with AVX-512. 1.054× (1.048–1.060). Faster.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="416" height="700" rx="15" class="bg"/>
+<text x="16" y="30" class="muted" font-size="14" font-weight="700" text-anchor="start">ZTF   /   33 SYSTEMS   /   TWO RUST BUILDS</text>
+<text x="16" y="65" class="ink" font-size="23" font-weight="740" text-anchor="start">Same search, wider vectors</text>
+<text x="16" y="93" class="ink" font-size="16" font-weight="480" text-anchor="start">CPU minutes for both period bands</text>
+<text x="16" y="118" class="muted" font-size="15" font-weight="590" text-anchor="start">AVX2 time ÷ AVX-512 time</text>
+<text x="41" y="157" class="muted" font-size="14" font-weight="600" text-anchor="middle">0.95×</text>
+<text x="124.5" y="157" class="ink" font-size="14" font-weight="600" text-anchor="middle">1.00×</text>
+<text x="208" y="157" class="muted" font-size="14" font-weight="600" text-anchor="middle">1.05×</text>
+<text x="291.5" y="157" class="muted" font-size="14" font-weight="600" text-anchor="middle">1.10×</text>
+<text x="375" y="157" class="muted" font-size="14" font-weight="600" text-anchor="middle">1.15×</text>
+<text x="16" y="190" class="ink" font-size="16" font-weight="570" text-anchor="start">Equal · likelihood</text>
+<text x="16" y="212" class="muted" font-size="14" font-weight="540" text-anchor="start">AVX2  19.18 min     AVX-512  19.19 min</text>
+<text x="400" y="212" class="muted" font-size="13" font-weight="570" text-anchor="end">Inconclusive</text>
+<line x1="41" x2="375" y1="240" y2="240" class="line"/>
+<line x1="41" x2="41" y1="232" y2="248" class="line"/>
+<line x1="124.5" x2="124.5" y1="232" y2="248" class="stem"/>
+<line x1="208" x2="208" y1="232" y2="248" class="line"/>
+<line x1="291.5" x2="291.5" y1="232" y2="248" class="line"/>
+<line x1="375" x2="375" y1="232" y2="248" class="line"/>
+<text x="400" y="190" class="muted" font-size="18" font-weight="710" text-anchor="end">0.999×</text>
+<rect x="111.632" y="238" width="23.6935" height="4" rx="2" class="muted"/>
+<rect x="110.132" y="234" width="3" height="12" rx="2" class="muted"/>
+<rect x="133.826" y="234" width="3" height="12" rx="2" class="muted"/>
+<circle cx="122.995" cy="240" r="7" class="bg"/>
+<circle cx="122.995" cy="240" r="5.5" class="muted"/>
+<text x="16" y="280" class="ink" font-size="16" font-weight="570" text-anchor="start">Equal · depth SNR</text>
+<text x="16" y="302" class="muted" font-size="14" font-weight="540" text-anchor="start">AVX2  20.28 min     AVX-512  19.55 min</text>
+<text x="400" y="302" class="muted" font-size="13" font-weight="570" text-anchor="end">Inconclusive</text>
+<line x1="41" x2="375" y1="330" y2="330" class="line"/>
+<line x1="41" x2="41" y1="322" y2="338" class="line"/>
+<line x1="124.5" x2="124.5" y1="322" y2="338" class="stem"/>
+<line x1="208" x2="208" y1="322" y2="338" class="line"/>
+<line x1="291.5" x2="291.5" y1="322" y2="338" class="line"/>
+<line x1="375" x2="375" y1="322" y2="338" class="line"/>
+<text x="400" y="280" class="muted" font-size="18" font-weight="710" text-anchor="end">1.038×</text>
+<rect x="173.839" y="328" width="26.4866" height="4" rx="2" class="muted"/>
+<rect x="172.339" y="324" width="3" height="12" rx="2" class="muted"/>
+<rect x="198.826" y="324" width="3" height="12" rx="2" class="muted"/>
+<circle cx="187.383" cy="330" r="7" class="bg"/>
+<circle cx="187.383" cy="330" r="5.5" class="muted"/>
+<text x="16" y="370" class="ink" font-size="16" font-weight="570" text-anchor="start">Errors · likelihood</text>
+<text x="16" y="392" class="muted" font-size="14" font-weight="540" text-anchor="start">AVX2  23.17 min     AVX-512  21.17 min</text>
+<text x="400" y="392" class="hit" font-size="13" font-weight="570" text-anchor="end">Faster</text>
+<line x1="41" x2="375" y1="420" y2="420" class="line"/>
+<line x1="41" x2="41" y1="412" y2="428" class="line"/>
+<line x1="124.5" x2="124.5" y1="412" y2="428" class="stem"/>
+<line x1="208" x2="208" y1="412" y2="428" class="line"/>
+<line x1="291.5" x2="291.5" y1="412" y2="428" class="line"/>
+<line x1="375" x2="375" y1="412" y2="428" class="line"/>
+<text x="400" y="370" class="hit" font-size="18" font-weight="710" text-anchor="end">1.094×</text>
+<rect x="269.349" y="418" width="26.3871" height="4" rx="2" class="hit"/>
+<rect x="267.849" y="414" width="3" height="12" rx="2" class="hit"/>
+<rect x="294.236" y="414" width="3" height="12" rx="2" class="hit"/>
+<circle cx="282.266" cy="420" r="7" class="bg"/>
+<circle cx="282.266" cy="420" r="5.5" class="hit"/>
+<text x="16" y="460" class="ink" font-size="16" font-weight="570" text-anchor="start">Errors · depth SNR</text>
+<text x="16" y="482" class="muted" font-size="14" font-weight="540" text-anchor="start">AVX2  23.46 min     AVX-512  21.77 min</text>
+<text x="400" y="482" class="hit" font-size="13" font-weight="570" text-anchor="end">Faster</text>
+<line x1="41" x2="375" y1="510" y2="510" class="line"/>
+<line x1="41" x2="41" y1="502" y2="518" class="line"/>
+<line x1="124.5" x2="124.5" y1="502" y2="518" class="stem"/>
+<line x1="208" x2="208" y1="502" y2="518" class="line"/>
+<line x1="291.5" x2="291.5" y1="502" y2="518" class="line"/>
+<line x1="375" x2="375" y1="502" y2="518" class="line"/>
+<text x="400" y="460" class="hit" font-size="18" font-weight="710" text-anchor="end">1.078×</text>
+<rect x="239.538" y="508" width="29.4778" height="4" rx="2" class="hit"/>
+<rect x="238.038" y="504" width="3" height="12" rx="2" class="hit"/>
+<rect x="267.516" y="504" width="3" height="12" rx="2" class="hit"/>
+<circle cx="254.347" cy="510" r="7" class="bg"/>
+<circle cx="254.347" cy="510" r="5.5" class="hit"/>
+<line x1="16" x2="400" y1="528" y2="528" class="line"/>
+<text x="16" y="550" class="ink" font-size="16" font-weight="710" text-anchor="start">All four searches</text>
+<text x="16" y="572" class="muted" font-size="14" font-weight="540" text-anchor="start">AVX2  86.08 min     AVX-512  81.67 min</text>
+<text x="400" y="572" class="hit" font-size="13" font-weight="570" text-anchor="end">Faster</text>
+<line x1="41" x2="375" y1="600" y2="600" class="line"/>
+<line x1="41" x2="41" y1="592" y2="608" class="line"/>
+<line x1="124.5" x2="124.5" y1="592" y2="608" class="stem"/>
+<line x1="208" x2="208" y1="592" y2="608" class="line"/>
+<line x1="291.5" x2="291.5" y1="592" y2="608" class="line"/>
+<line x1="375" x2="375" y1="592" y2="608" class="line"/>
+<text x="400" y="550" class="hit" font-size="18" font-weight="710" text-anchor="end">1.054×</text>
+<rect x="205.324" y="598" width="19.4222" height="4" rx="2" class="hit"/>
+<rect x="203.824" y="594" width="3" height="12" rx="2" class="hit"/>
+<rect x="223.246" y="594" width="3" height="12" rx="2" class="hit"/>
+<circle cx="214.689" cy="600" r="7" class="bg"/>
+<circle cx="214.689" cy="600" r="5.5" class="hit"/>
+<text x="16" y="640" class="ink" font-size="15" font-weight="660" text-anchor="start">Above 1× favors AVX-512.</text>
+<text x="16" y="663" class="muted" font-size="15" font-weight="470" text-anchor="start">Bars show 95% intervals across stars.</text>
+<text x="16" y="685" class="muted" font-size="15" font-weight="470" text-anchor="start">Errors use the reported uncertainties.</text>
+</svg>

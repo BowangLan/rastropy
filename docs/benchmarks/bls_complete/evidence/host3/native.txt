@@ -1,0 +1,31 @@
+
+running 26 tests
+test bls::short::tests::exhausted_budget_rejects_partial_peak_and_invalid_positions ... ok
+test bls::tests::bitmap_matches_sort_and_clears_across_pages ... ok
+test bls::tests::bracketed_fold_matches_division_at_edges_and_tails ... ok
+test bls::tests::contracted_observations_are_weighted_once_before_prefix_sums ... ok
+test bls::tests::contraction_can_change_the_best_period ... ok
+test bls::tests::contraction_changes_bin_and_returned_phase ... ok
+test bls::tests::dense_cluster_exhausts_pair_budget ... ok
+test bls::tests::grid_selection_and_workspace ... ok
+test bls::short::tests::all_network_lengths_collisions_and_sentinels ... ok
+test bls::tests::lanes_match_scalar_at_wrap_ties_and_tail ... ok
+test bls::tests::reject_invalid_sparse_indices_and_reset_scratch ... ok
+test bls::tests::subnormal_squared_snr_does_not_suppress_a_better_later_lane ... ok
+test bls::short::tests::tails_padding_duplicates_and_cancellation ... ok
+test bls::unit::tests::each_tail_lane_and_score_boundary_preserves_first_winner ... ok
+test bls::unit::tests::plan_bounds_and_storage ... ok
+test bls::unit::tests::small_thresholds_counts_and_both_score_bounds ... ok
+test bls::tests::all_four_sample_placements_match_literal_scan ... ok
+test bls::unit::weighted::tests::exact_admission_boundaries ... ok
+test bls::unit::weighted::tests::every_lane_and_equal_incumbents ... ok
+test bls::unit::weighted::tests::residual_disappearing_in_binary32 ... ok
+test bls::unit::weighted::tests::weighted_cancellation_padding_and_tied_durations ... ok
+test bls::unit::wide::tests::exact_bins_at_ulp_neighbors_cycles_and_all_tails ... ok
+test bls::unit::wide::tests::every_start_in_full_masks_and_overlapping_tails ... ok
+test bls::unit::tests::check_processor_error_on_all_counts_and_count_products ... ok
+test bls::unit::tests::assert_exact_for_cancellation_empty_bins_and_forward_padding ... ok
+test bls::unit::wide::tests::period_order_collisions_and_worker_boundaries ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 440 filtered out; finished in 0.23s
+

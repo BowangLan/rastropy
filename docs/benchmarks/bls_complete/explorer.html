@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Complete ZTF eclipse searches · Rastropy</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink:#122d43; --muted:#455e74; --paper:#fff; --bg:#edf3f7;
+        --first:#235e9c; --second:#b32249; --green:#086f61; --rule:#d3dfe8;
+      }
+      @media(prefers-color-scheme:dark) {
+        :root {
+          --ink:#f0f6fd; --muted:#b5c8d8; --paper:#122535; --bg:#0c1927;
+          --first:#83c2fd; --second:#ff89a6; --green:#57d7bd; --rule:#31485c;
+        }
+      }
+      * { box-sizing:border-box }
+      body {
+        margin:0; background:var(--bg); color:var(--ink);
+        font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+      }
+      main { max-width:948px; margin:auto; padding:26px 20px }
+      .eyebrow { font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+        color:var(--green); font-weight:730 }
+      h1 { line-height:1.14; letter-spacing:-.035em; font-size:clamp(26px,5vw,39px); margin:8px 0 }
+      h2 { font-size:21px; letter-spacing:-.02em; line-height:1.27; margin:0 }
+      header { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap }
+      p { margin:6px 0 12px }
+      form { display:grid; grid-template-columns:1.3fr 1.4fr .78fr; gap:12px; margin:20px 0 14px }
+      label { min-width:0; font-size:14px; color:var(--muted); font-weight:640 }
+      select { border:1px solid var(--rule); border-radius:8px; padding:9px 6px;
+        display:block; margin-top:4px; width:100%; font:620 15px system-ui,sans-serif;
+        background:var(--paper); color:var(--ink) }
+      summary, select { cursor:pointer }
+      :focus-visible { outline:3px solid var(--first); outline-offset:2px }
+      section { background:var(--paper); border:1px solid var(--rule);
+        border-radius:16px; padding:22px 24px; margin:14px auto }
+      .muted, footer, td { color:var(--muted) }
+      .status { font-size:19px; font-weight:700; color:var(--muted) }
+      .faster { color:var(--green) }
+      .slower { color:var(--second) }
+      .row {
+        display:grid; grid-template-columns:82px 1fr 112px; align-items:center;
+        column-gap:10px; margin:8px auto; font-weight:680;
+      }
+      .row .track { height:17px; background:var(--bg); border-radius:3px }
+      .row .track b { display:block; height:100%; background:currentColor; border-radius:3px }
+      .num { text-align:right; color:var(--ink) }
+      #avx2 { color:var(--first) }
+      #wide { color:var(--second) }
+      .context, summary, footer, .muted, .interval { font-size:14px }
+      .interval { margin:14px 0 0; font-weight:560 }
+      .context { padding:12px 0 0; border-top:1px solid var(--rule); margin:15px 0 0 }
+      summary { font-weight:670; color:var(--first) }
+      details { margin-top:14px }
+      table { border-collapse:collapse; width:100%; margin-top:13px; font-size:14px }
+      td, th { border-bottom:1px solid var(--rule); padding:6px 5px; text-align:right }
+      th:first-child { text-align:left }
+      small { display:block; font-size:13px; margin:10px 0 0; color:var(--muted) }
+      footer { padding:3px 0 }
+      @media(max-width:650px) {
+        form { grid-template-columns:1.6fr 1fr; gap:8px }
+        form label:first-child { grid-column:span 2 }
+        select { font-size:14px; padding:9px 4px }
+        main { padding:18px 10px }
+        section { padding:17px 12px }
+        .row { font-size:14px; grid-template-columns:65px 1fr 91px; column-gap:5px }
+        td, th { padding:7px 1px }
+        table { font-size:13px }
+        h2 { font-size:19px }
+      }
+      @media(max-width:390px) {
+        form { grid-template-columns:1fr }
+        form label:first-child { grid-column:span 1 }
+        table { font-size:11px }
+        .row { grid-template-columns:60px 1fr 80px; font-size:13px }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">ZTF · 33 systems · 2 Rust builds</div>
+      <h1>Does AVX-512 save search time?</h1>
+      <p>Both builds matched Astropy on 428,950,215 periods per setting.
+        Each used one CPU to search both bands for one star at a time.</p>
+      <form>
+        <label>Systems and hardware<select id="population">%%GROUPS%%</select></label>
+        <label>Weights and score<select id="score">%%KEYS%%</select></label>
+        <label>Time<select id="clock"><option value="cpu">CPU</option>
+          <option value="wall">Elapsed</option></select></label>
+      </form>
+      <div class="muted">Shorter bars take less time. Both start at zero.</div>
+      <section>
+        <header aria-live="polite"><h2 id="title"></h2><div id="result" class="status"></div></header>
+        <p class="muted" id="group"></p>
+        <div class="row" id="avx2"><span>AVX2</span><div class="track"><b></b></div>
+          <span class="num"></span></div>
+        <div class="row" id="wide"><span>AVX-512</span><div class="track"><b></b></div>
+          <span class="num"></span></div>
+        <p id="difference" class="interval"></p>
+        <p id="median" class="muted"></p>
+        <p id="cost" class="context"></p>
+        <details id="repeats">
+          <summary>Repeat checks and uncertainty</summary>
+          <div id="controls"></div>
+        </details>
+      </section>
+      <section>
+        <h2 id="units"></h2>
+        <small>Time in seconds. Each repeat was a separate process.</small>
+        <table>
+          <thead><tr><th scope="col">Star</th><th scope="col">AVX2</th><th scope="col">Repeat</th>
+            <th scope="col">AVX-512</th><th scope="col">Repeat</th></tr></thead>
+          <tbody id="stars"></tbody>
+        </table>
+      </section>
+      <noscript>Open REPORT.md for the full comparison without JavaScript.</noscript>
+      <footer>
+        <p>One original job had no AVX-512 support and ran zero searches.
+          Its six stars ran on a separate machine using the same code and visit order.
+          The combined sample includes each of the 33 stars once per build and repeat.</p>
+        <p>“Errors” weights by inverse variance. “Equal” gives each observation the same weight.
+          AVX-512 tests more candidate windows at once. Both builds compute final scores
+          in double precision. Peak memory includes work outside the measured intervals.</p>
+        <p>The intervals resample stars within each job 10,000 times.
+          Ratios divide AVX2 by AVX-512. Faster requires a ratio above 1.05,
+          a lower limit above 1 and both repeat intervals inside 0.95–1.05.
+          One setting's performance gives no reason to change your scientific objective.</p>
+      </footer>
+    </main>
+    <script id="records" type="application/json">%%DATA%%</script>
+    <script>
+      const $ = id => document.getElementById(id);
+      const data = JSON.parse($("records").textContent);
+      const fixed = x => x.toFixed(3);
+      const interval = row => fixed(row[1]) + "–" + fixed(row[2]);
+      const minutes = ns => (ns / 6e10).toFixed(2) + " min";
+      const arms = ["avx2", "control", "wide", "repeat"];
+      const describe = doc => doc.ratio === null ? "Ratio withheld"
+        : fixed(doc.ratio[0]) + "× · " + doc.decision.toLowerCase();
+
+      function update() {
+        const key = $("score").value, clock = $("clock").value;
+        const view = data.samples[$("population").value];
+        const which = view.settings[key];
+        const {totals, sum, median} = which[clock];
+        const base = totals.avx2, trial = totals.wide, cap = Math.max(base, trial);
+        $("title").textContent = $("score").selectedOptions[0].text;
+        $("group").textContent = view.title + " · " + view.stars.length + " systems";
+        $("result").textContent = describe(sum);
+        $("result").className = "status " + sum.decision.toLowerCase();
+        for (const arm of ["avx2", "wide"]) {
+          $(arm).querySelector(".num").textContent = minutes(totals[arm]);
+          $(arm).querySelector("b").style.width = 100 * totals[arm] / cap + "%";
+        }
+        $("difference").textContent = sum.ratio === null
+          ? "Noisy repeats. The two times are shown without a speedup."
+          : "Ratio of totals · 95% interval " + interval(sum.ratio) + "×";
+        $("median").textContent = "Median across stars · " + describe(median)
+          + (median.ratio === null ? "" : " (" + interval(median.ratio) + "×)");
+        const peak = arm => (which.kib[arm] / 1024).toFixed(1) + " MiB";
+        $("cost").textContent = "Peak memory · AVX2 " + peak("avx2")
+          + " · AVX-512 " + peak("wide");
+        $("controls").replaceChildren();
+        for (const [name, item] of [["Totals", sum], ["Median", median]]) {
+          const note = document.createElement("small");
+          note.textContent = name + " · 95% repeat intervals · AVX2 " + interval(item.controls[0])
+            + " · AVX-512 " + interval(item.controls[1]);
+          $("controls").append(note);
+        }
+        $("units").textContent = $("clock").selectedOptions[0].text + " time by star";
+        $("stars").replaceChildren();
+        for (const i of view.stars) {
+          const row = $("stars").insertRow(), obj = data.stars[i];
+          const label = document.createElement("th");
+          label.scope = "row";
+          label.textContent = obj.name;
+          row.append(label);
+          arms.forEach((arm, a) => {
+            row.insertCell().textContent = (obj[key][clock][a] / 1e9).toFixed(2);
+          });
+        }
+      }
+      document.querySelector("form").onchange = update;
+      update();
+    </script>
+  </body>
+</html>

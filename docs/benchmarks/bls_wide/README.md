@@ -50,6 +50,10 @@ overall results and absence of stable regressions meet the [rule](METHOD.md)
 for testing complete grids. This sample alone cannot establish a gain
 on a complete search or a discovery rate.
 
+The [complete grids](../bls_complete/README.md) have since been
+tested on the same 33 systems. Both weighted settings cleared
+the 5% threshold there. Neither equal-weight setting did.
+
 Recheck the saved inputs, results and plots in a full clone. The
 second command reruns all the sampled Astropy searches.
 
