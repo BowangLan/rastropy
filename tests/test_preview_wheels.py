@@ -26,7 +26,8 @@ def test_published_download_commands_and_manifest():
     assert f"{digest}  timeseries.txt" in DOC
     url = f"{BASE}/{DEPS.name}"
     install = f"uv pip install --only-binary :all: -r {url}"
-    assert install in DOC and install in (ROOT / "README.md").read_text()
+    assert install in DOC and "wheels.md" in DOC
+    assert RELEASE.name in (ROOT / "docs/wheels.md").read_text()
     assert f"uv add --python 3.12 --no-build --raw-sources -r {url}" in DOC
 
 

@@ -293,20 +293,25 @@ to change the number of visits, clock or signal strength.
 
 ## Install with uv
 
-**Linux x86-64** with glibc 2.28 or newer and standard CPython
-3.11–3.13 can use the [preview wheels](https://github.com/BowangLan/rastropy/releases/tag/preview-20261220-282d7c7).
-They include the compiled Rust extension. In an empty directory, run
+Use **Linux x86-64, Linux ARM64 or Apple Silicon** with standard
+CPython 3.11–3.13. The [preview wheels](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
+include the compiled Rust extension. In an empty directory, run
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261220-282d7c7/timeseries.txt
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt
 .venv/bin/rastropy doctor
 ```
 
 Run your script with `.venv/bin/python`, or profile it with
 `.venv/bin/rastropy profile analysis.py`. The profile runs the script,
-including any file writes. See [installation options](docs/linux-wheels.md)
+including any file writes. See [installation options](docs/wheels.md)
 for `pip`, a one-off `uv run` or adding the wheels to a locked project.
+
+The wheels require glibc 2.28+ on Linux or macOS 11+ on Apple Silicon.
+Dependencies can require a newer system. On unsupported platforms
+the requirements file may skip every wheel. Check the output of
+`rastropy doctor` before running your script.
 
 <details>
 <summary><strong>Build from Git or run the repository examples</strong></summary>
@@ -340,12 +345,11 @@ The preview requirements and `timeseries` extra select **Astropy
 outside the current range. Use standard floating-point settings.
 Some paths also require particular CPU features.
 
-Building from the current branch on **Apple Silicon or Linux ARM64**?
 The [time-series checks](docs/benchmarks/arm_timeseries/README.md)
-cover Bayesian Blocks and box least squares on both platforms. The
-original ARM64 build could change fitted values. Upgrade to the
-corrected source and run `rastropy doctor`. The timing comparisons
-above used Linux x86-64.
+cover Bayesian Blocks and box least squares on **Apple Silicon
+and Linux ARM64**. Earlier source builds on ARM64 could change fitted
+values. The linked wheels include the correction. The timings above
+used Linux x86-64.
 
 ## Common Astropy calls
 

@@ -1,7 +1,7 @@
 # Find expensive Astropy calls in an existing script
 
-On Linux x86-64 you can [try the profiler without installing a
-compiler](linux-wheels.md#try-it-once), including in a temporary
+On Linux x86-64, Linux ARM64 and Apple Silicon you can
+[try the profiler without a compiler](wheels.md#try-it-once), including in a temporary
 environment. In an existing project, install Rastropy alongside
 the dependencies your script uses.
 

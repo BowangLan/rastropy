@@ -1,5 +1,10 @@
 # Install a Linux preview without a compiler
 
+This page preserves the earlier `282d7c7` build used in the
+[three-way comparison](benchmarks/bls_screen/README.md).
+For the current preview on Linux and Apple Silicon, see
+[Install Rastropy](wheels.md).
+
 Use standard CPython 3.11, 3.12 or 3.13 on **Linux x86-64 with
 glibc 2.28 or newer**. The [GitHub preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261220-282d7c7)
 contains three Python-specific wheels with Rust already compiled.
