@@ -526,6 +526,10 @@ times and seven trial periods deliberately trigger Astropy fallback.
 Match the printed native SHA-256 to the
 [download records](docs/benchmarks/doctor_check/README.md) to identify your build.
 
+Both previews matched the local Astropy in [18 fresh installations](docs/benchmarks/doctor_check/DOWNLOADS.md).
+The WISE search found identical block boundaries on every machine.
+Some candidate scores varied across machines even with the same wheel.
+
 Run your script with `.venv/bin/python`, or profile it with
 `.venv/bin/rastropy profile analysis.py`. The profile runs the script,
 including any file writes. See [installation options](docs/wheels.md)

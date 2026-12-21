@@ -42,6 +42,10 @@ the entire 64-digit `enabled.native_sha256`. The wheel digest covers
 the whole package. Two wheels can report the same version yet contain
 different code. Record both digests, the CPU and your lockfile.
 
+See the [18 fresh installations](DOWNLOADS.md) for results with
+the public downloads, including three different WISE candidate files
+and a full-grid check of both eclipse searches on Python 3.12.
+
 The [five offline tests](../../profile.md#verify-the-installed-build)
 compare Astropy results and binding restoration. A normal installation
 uses Rust for measured data, a likelihood grid and a weighted SNR grid.

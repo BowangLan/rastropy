@@ -16,7 +16,10 @@ The two previews are built from
 [`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f).
 Each includes the SNR, inverse-variance and ARM64 eclipse optimizations,
 plus `doctor --probe`. See the
-[download and test records](benchmarks/doctor_check/README.md).
+[build records](benchmarks/doctor_check/README.md) and
+[18 fresh installations](benchmarks/doctor_check/DOWNLOADS.md).
+Both editions agreed with the local Astropy on ZTF and WISE. On a
+different machine, compare your inputs and NumPy configuration too.
 The full wheel predates a [repair to experimental mean preparation](default-mean.md#declining-a-late-invalid-value).
 Use a source build for that change. Full floating-point state parity
 for that path is still open.

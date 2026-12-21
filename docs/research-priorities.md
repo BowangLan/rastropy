@@ -232,11 +232,14 @@ Correct answers alone cannot identify which implementation ran.
 The [current preview records](benchmarks/doctor_check/README.md)
 link the native fingerprints to the two downloadable packages.
 On Linux x86-64 each package installed from a single uv lock across
-CPython 3.11, 3.12 and 3.13. A separate public-download comparison
-checks the two editions on Linux x86-64, Linux ARM64 and Apple
-Silicon, including a weighted depth SNR search on both full grids
-for 897 observations of J1637+4917. Keep platform-specific results
-separate and publish every comparison, including failures.
+CPython 3.11, 3.12 and 3.13. A [public download check](benchmarks/doctor_check/DOWNLOADS.md)
+compared both editions on Linux x86-64, Linux ARM64 and Apple Silicon.
+All 18 installations matched their local Astropy. The six Python 3.12
+installations also agreed on the winning weighted depth SNR period
+for 897 observations of J1637+4917. It missed the published period
+by 4.19 frequency steps. Six arrays varied between x86 and ARM.
+Even one identical wheel gave different WISE scores on two machines.
+Retain the photometry, runtime and platform with every result.
 
 The [Astropy 8.0.3 compatibility study](benchmarks/astropy8_replay/README.md)
 compared both methods with the installed reference on all nine
