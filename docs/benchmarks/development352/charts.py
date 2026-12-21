@@ -6,7 +6,7 @@ import re
 
 from docs.benchmarks.development352.analysis import TIERS, results
 from docs.benchmarks.development352.run import ARMS, HERE
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 CLOCKS = {"wall": "Full jobs", "first": "First pass", "final": "Final pass"}
 
@@ -63,10 +63,9 @@ def interactive(groups):
 
 
 def check_alt(field, entries):
-    home = HERE.parents[2] if field == "guide" else HERE
-    stem = (HERE / field).relative_to(home).as_posix()
-    readme = (home / "README.md").read_text()
-    match = re.search(rf'src="{stem}\.svg" alt="([^"]+)"', readme)
+    page = GUIDES / "images.md" if field == "guide" else HERE / "README.md"
+    readme, stem = figure_source(page, HERE / field)
+    match = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', readme)
     expected = [f"{m['ratio']:.2f}×" for _, _, m in entries if m["ratio"] is not None]
     if (
         not match

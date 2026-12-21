@@ -6,7 +6,7 @@ import re
 from analysis import TIERS, results
 from run import HERE
 
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def entries(measurements, field):
@@ -59,10 +59,9 @@ def main():
             else:
                 (HERE / name).write_bytes(svg)
         if args.check:
-            home = HERE.parents[2] if field == "guide" else HERE
-            stem = (HERE / field).relative_to(home).as_posix()
-            readme = (home / "README.md").read_text()
-            match = re.search(rf'src="{stem}\.svg" alt="([^"]+)"', readme)
+            page = GUIDES / "images.md" if field == "guide" else HERE / "README.md"
+            readme, stem = figure_source(page, HERE / field)
+            match = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', readme)
             expected = [f"{m['ratio']:.2f}×" for _, _, m in rows if m["ratio"] is not None]
             if (
                 not match

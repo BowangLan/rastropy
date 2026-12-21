@@ -5,9 +5,9 @@ import json
 import re
 
 from analysis import summary
-from run import HERE, ROOT
+from run import HERE
 
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 LABELS = (
     ("SunPy gallery", "Two reprojections and plots"),
@@ -54,15 +54,14 @@ def main():
             path.write_bytes(content)
     if args.check:
         expected = [f"{m['ratio']:.2f}×" for _, _, m in entries if m["ratio"] is not None]
-        for page in (ROOT, HERE):
-            source = (HERE / "solar.svg").relative_to(page).as_posix()
-            mobile = (HERE / "solar-mobile.svg").relative_to(page).as_posix()
-            text = (page / "README.md").read_text()
+        for page in (GUIDES / "solar.md", HERE / "README.md"):
+            text, stem = figure_source(page, HERE / "solar")
+            source, mobile = stem + ".svg", stem + "-mobile.svg"
             alt = re.search(rf'src="{re.escape(source)}" alt="([^"]+)"', text)
             if not alt or re.findall(r"[\d.]+×", alt[1]) != expected:
-                raise SystemExit(f"Stale solar speedups in {page}/README.md")
+                raise SystemExit(f"Stale solar speedups in {page}")
             if f'srcset="{mobile}"' not in text or "unstable" not in alt[1].lower():
-                raise SystemExit(f"Missing mobile chart or unstable control in {page}/README.md")
+                raise SystemExit(f"Missing mobile chart or unstable control in {page}")
 
 
 if __name__ == "__main__":

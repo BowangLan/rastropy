@@ -1,6 +1,9 @@
 """Protect the path from a comparison in the README to its example and evidence."""
 
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
@@ -77,3 +80,15 @@ def test_home_has_separate_comparisons_for_searches_calls_and_projects():
         "## Install with uv"
     )
     assert "one of ten" in text and "slower" in text
+
+
+@pytest.mark.parametrize("study", [310, 311, 312, 352])
+def test_chart_command_checks_the_moved_descriptions(study):
+    """These four commands used to resolve the page indirectly via its directory."""
+    path = ROOT / f"docs/benchmarks/development{study}/charts.py"
+    subprocess.run(
+        [sys.executable, "-B", str(path), "--check"],
+        env=dict(os.environ, PYTHONPATH=str(ROOT)),
+        cwd=ROOT,
+        check=True,
+    )

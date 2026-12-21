@@ -7,7 +7,7 @@ from analysis import LABELS, results
 from run import HERE
 from work import CASES, SIZES, TIERS
 
-from scripts.benchmark_charts import chart
+from scripts.benchmark_charts import GUIDES, chart, figure_source
 
 
 def row(label, detail, measured):
@@ -81,10 +81,12 @@ def main():
                 path.write_bytes(raw)
         if args.check:
             expected = [f"{m['ratio']:.2f}×" for _, _, m in rows if m["ratio"] is not None]
-            for directory in [HERE, HERE.parents[2]] if name == "profiles" else [HERE]:
-                stem = (HERE / name).relative_to(directory).as_posix()
-                readme = (directory / "README.md").read_text()
-                alt = re.search(rf'src="{stem}\.svg" alt="([^"]+)"', readme)
+            pages = [HERE / "README.md"]
+            if name == "profiles":
+                pages.append(GUIDES / "evidence.md")
+            for page in pages:
+                readme, stem = figure_source(page, HERE / name)
+                alt = re.search(rf'src="{re.escape(stem)}\.svg" alt="([^"]+)"', readme)
                 if (
                     not alt
                     or re.findall(r"[\d.]+×", alt[1]) != expected
