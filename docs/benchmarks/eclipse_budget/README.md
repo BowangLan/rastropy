@@ -86,3 +86,13 @@ inside the scope. The script refuses to replace an existing output.
 
 The [data credits](../eclipse_selection/METHOD.md#data-credit) apply
 to the archived Gaia and ZTF measurements.
+
+## Comparing costs fairly
+
+The [analysis](analysis.py) resamples whole batches with all methods
+together. A speedup compares the same targets under the same cuts.
+For the question of whether all 64 fit the CPU budget of seven, the
+quantity of interest is the signed time left after the larger search.
+The [tests](../../../tests/test_eclipse_costs.py) include a repeat
+failure, a budget that just breaks even and individual changes to
+periodogram fields. See the [full design](METHOD.md).

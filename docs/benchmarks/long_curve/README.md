@@ -55,3 +55,14 @@ dispatch and restoration. An incomplete run lacks the final digest
 and cannot supply a published speedup. The complete plan calls for
 six rounds of the 100,000-point curve and three of the million-point
 curve. The earlier development timings are excluded.
+
+The [offline verifier](verify.py) checks the original nine input
+files, host, installed build, exact observations and visit order.
+It can check a prefix of the measured journal. The [analysis](analysis.py)
+requires a final record with all 27 visits. [Boundary tests](../../../tests/test_long_curve_costs.py)
+exercise incomplete records and both sides of the 5% rule using
+integer nanoseconds. Run these tests without repeating a long fit.
+
+```sh
+uv run --locked --no-sync python -m pytest -q tests/test_long_curve_costs.py
+```

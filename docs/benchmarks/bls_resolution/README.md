@@ -103,3 +103,11 @@ compare the rotation calculation with exact rational enumeration on
 small examples, including ties and points on window edges. The
 uniform relative phase assumption and other [limitations](METHOD.md#outcomes)
 still apply.
+
+The [analysis](analysis.py) merges ties in increasing frequency
+order, counts a matching alternative peak separately and compares
+the CPU budgets by subtracting totals. The [tests](../../../tests/test_bls_resolution_results.py)
+exercise ties across calls, threshold equality, incomplete runner
+groups and one-sided repeat failures. A separate [local-fit study](../eclipse_update/README.md)
+uses the 2020–23 observations for fitting and reserves different
+dates for evaluation.

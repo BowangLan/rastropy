@@ -63,6 +63,15 @@ additional injections are recoverable for the extra CPU time and how
 many candidates would need follow-up. A CPU/GPU comparison still needs
 equivalent grids, a stated precision and transfer costs.
 
+Two follow-ups ask what to do with more CPU time. The [finer search](benchmarks/bls_resolution/README.md)
+evaluates four times the frequency density. It tests whether the
+new peak matches a published period and whether the original phase
+predicts dimming in 2020–23. The [local fits](benchmarks/eclipse_update/README.md)
+then hold the frequency grid fixed and vary the amount of photometry
+available to the fit. They reserve 9,656 detections in 2024–25 for a
+separate check. Costs for different amounts of work are compared in
+minutes. Speedup ratios compare the same work.
+
 ## 2. Test variability detection across populations
 
 The [ten-workload comparison](benchmarks/populations/README.md)
@@ -81,6 +90,13 @@ the previous Rust version was 1.14× for the whole job. All three
 implementations still placed the end of a simulated dip eight
 samples late. Compare the recovery of weak changes across more
 cadences and noise models before applying a detection threshold.
+
+The [million-observation simulation](benchmarks/gaussian_pruning/README.md#does-the-same-solver-work-on-one-million-observations)
+has a known 180-point dimming event. Both solvers put one boundary
+one observation late and the other one observation early. The
+[timing study](benchmarks/long_curve/README.md) checks both ways
+of using Rastropy, keeps full-workflow and fit-only timings separate,
+and follows the same observations through every call.
 
 [Bayesian Blocks](https://docs.astropy.org/en/stable/api/astropy.stats.bayesian_blocks.html)
 partitions measurements or event times into intervals. The number of

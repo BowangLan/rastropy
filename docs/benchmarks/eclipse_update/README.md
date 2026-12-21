@@ -88,3 +88,11 @@ file handling, model setup, scopes, selection, masks and CSV output.
 They exclude the earlier discovery, subsequent evaluation and additional
 verification. Peak resident memory includes verification. Raw records
 capture individual visits and any delegation to Astropy.
+
+The [analysis](analysis.py) computes the brightness contrast twice,
+using direct pair counts and centered ranks. It takes differences
+as exact fractions before counting gains or losses. The
+[tests](../../../tests/test_eclipse_forecasts.py) cover tied magnitudes,
+points exactly on an eclipse edge, incomplete coverage and timing
+controls. The [verifier](verify.py) also supports an independent
+Astropy replay of every period on the pinned software stack.
