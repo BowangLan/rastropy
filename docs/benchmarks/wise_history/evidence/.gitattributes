@@ -1,0 +1,2 @@
+# Preserve the exact journal, archive and machine-generated CSV bytes.
+* -text

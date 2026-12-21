@@ -1,0 +1,14 @@
+{
+  "archive": "8f852f8a89435a3c385d2937788699d611e89739ce82a586dc296eac263ef336",
+  "artifact": 17453194801,
+  "files": {
+    "astropy.csv": "63f65fd71f4207d384dd68474885c7ef29b9342cf56f95b82a5cce00661b4dbf",
+    "edges.json.xz": "a715ce86b8d5780c8299f3c4cdf8d39dc4ba4e248a954aab1b3e0bb036169cd5",
+    "journal.jsonl": "53c6dee0fd9c4144cce54e2499babd4c5890ef8ffb008ea98eccbc8eaeebe7be",
+    "plain.csv": "b1292db7480b0fd43fa29fb0e4602b2279b210b4aecf4e1a10e8f0f0520476eb"
+  },
+  "job": 156901041157,
+  "name": "wise-history",
+  "revision": "b28eed9b64dc3e6362753b3039da5255dca62ac2",
+  "run": 50837628815
+}

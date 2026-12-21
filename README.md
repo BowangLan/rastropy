@@ -1219,6 +1219,25 @@ or [run the example on 317,755 exposures](docs/benchmarks/infrared_alerts/README
 
 </details>
 
+### Can a WISE alert use only earlier visits?
+
+The [past-only replay](docs/benchmarks/wise_history/README.md)
+checks a new measurement against earlier visits in both infrared bands.
+Changing one import took it from **13.96 to 0.984 CPU seconds**
+(14.32×), with the same 8,989 decisions. Keeping the Astropy import
+and entering one Rastropy scope took 1.003 seconds.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/wise_history/timing-mobile.svg">
+  <img src="docs/benchmarks/wise_history/timing.svg" alt="WISE alert replay. The direct import accelerated fitting 69.93 times and the whole replay 14.32 times. Using a scope gave 62.23 and 13.99 times.">
+</picture>
+
+[Explore the alerts](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_history/compare.html)
+offline. Compared with treating the whole history as one group,
+Bayesian Blocks flagged **922 more visits** on 582 catalog hosts.
+Only five more hosts had their first alert near the catalog date.
+The choice of baseline changes that result. Switching solvers preserves it.
+
 ### What about millions of short light curves?
 
 Screening **two million simulated sources** took **17 min 56 s with

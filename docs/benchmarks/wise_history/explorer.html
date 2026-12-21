@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WISE · Compare every alert with Astropy</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #162f44;
+        --muted: #496175;
+        --bg: #eff4f8;
+        --card: #fff;
+        --line: #d3e0e8;
+        --stock: #205f9c;
+        --rust: #b11948;
+        --blocks: #006e60;
+        --plain: #a34719;
+        --track: #e4eef4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f3f7fc;
+          --muted: #c1cfdd;
+          --bg: #0c1e2d;
+          --card: #142d42;
+          --line: #3b5266;
+          --stock: #91c8ff;
+          --rust: #ff99ae;
+          --blocks: #5ce1c6;
+          --plain: #ffb684;
+          --track: #304a61;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 904px;
+        margin: auto;
+        padding: 20px 16px 35px;
+      }
+      h1,
+      h2 {
+        line-height: 1.14;
+        letter-spacing: -0.032em;
+        margin: 5px 0 10px;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5.3vw, 2.6rem);
+      }
+      h2 {
+        font-size: 1.36rem;
+      }
+      p {
+        margin: 7px 0;
+      }
+      header {
+        margin-bottom: 21px;
+      }
+      .kicker {
+        font-size: 0.82em;
+        letter-spacing: 0.075em;
+        font-weight: 750;
+        text-transform: uppercase;
+        color: var(--blocks);
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 18px 22px;
+        margin: 14px 0;
+        border-radius: 15px;
+      }
+      small,
+      .muted,
+      label,
+      footer,
+      summary {
+        color: var(--muted);
+      }
+      small,
+      footer {
+        font-size: 0.91rem;
+      }
+      .controls,
+      .heading {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 15px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .controls {
+        margin: 13px 0;
+      }
+      .heading h2 {
+        margin: 0;
+      }
+      label {
+        font-size: 0.9rem;
+        font-weight: 640;
+        flex: 1 1 195px;
+        min-width: 0;
+      }
+      select,
+      button {
+        background: var(--card);
+        padding: 9px;
+        font: inherit;
+        color: var(--ink);
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        cursor: pointer;
+      }
+      select {
+        width: 100%;
+        display: block;
+        margin-top: 3px;
+      }
+      button {
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--card);
+      }
+      .series {
+        padding: 7px 0 3px;
+      }
+      .item {
+        display: grid;
+        gap: 7px 16px;
+        grid-template-columns: 157px minmax(20px, 1fr) 110px 106px;
+        align-items: center;
+        margin: 11px 0;
+      }
+      .track {
+        height: 14px;
+        background: var(--track);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar {
+        height: 100%;
+        background: currentColor;
+      }
+      strong,
+      b {
+        font-weight: 690;
+      }
+      .value {
+        text-align: right;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .score {
+        text-align: right;
+        color: var(--blocks);
+        font-weight: 740;
+      }
+      .stock {
+        color: var(--stock);
+      }
+      .rust {
+        color: var(--rust);
+      }
+      .plain {
+        color: var(--plain);
+      }
+      .blocks {
+        color: var(--blocks);
+      }
+      .note {
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin: 11px 0;
+        font-size: 0.93rem;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 630;
+      }
+      details {
+        margin-top: 13px;
+      }
+      code,
+      pre {
+        font:
+          0.9rem/1.6 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      pre {
+        padding: 11px 14px;
+        background: var(--bg);
+        border-radius: 8px;
+      }
+      .pair .item {
+        grid-template-columns: 157px minmax(12px, 1fr) 100px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px 18px;
+        font-size: 0.9rem;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend span:before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: currentColor;
+      }
+      #partition {
+        display: flex;
+        border-radius: 4px;
+        overflow: hidden;
+        height: 20px;
+        margin: 15px 0 10px;
+      }
+      .window {
+        color: var(--muted);
+      }
+      .coverage {
+        padding: 18px 0 10px;
+        border-top: 1px solid var(--line);
+        font-size: 0.95rem;
+      }
+      #no {
+        background: var(--muted);
+      }
+      #short {
+        background: var(--plain);
+      }
+      #ready {
+        background: var(--blocks);
+      }
+      .line {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding-top: 12px;
+      }
+      a {
+        color: var(--stock);
+      }
+      @media (max-width: 680px) {
+        .item,
+        .pair .item {
+          grid-template-columns: 1fr auto;
+          gap: 3px 8px;
+          margin: 15px 0;
+        }
+        .score {
+          grid-row: 2;
+          grid-column: 2;
+          margin: 2px 0;
+        }
+        .value {
+          grid-area: 1/2;
+        }
+        .track {
+          grid-area: 2/1;
+          align-self: center;
+        }
+        .pair .track {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 430px) {
+        main {
+          padding: 16px 9px;
+        }
+        section {
+          padding: 14px;
+        }
+        body {
+          font-size: 15px;
+        }
+        .score {
+          font-size: 0.93rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="kicker">WISE · 10,723 infrared visits</div>
+        <h1>Could we flag a flare sooner?</h1>
+        <p>
+          At each visit, compare both bands with the source’s earlier
+          measurements. Keep every decision, even after a previous alert.
+        </p>
+      </header>
+      <section>
+        <div class="heading">
+          <h2>Astropy vs. Rastropy</h2>
+          <div role="group" aria-label="Clock">
+            <button id="cpu" type="button" aria-pressed="true">CPU time</button>
+            <button id="wall" type="button" aria-pressed="false">
+              Elapsed
+            </button>
+          </div>
+        </div>
+        <div class="controls">
+          <label
+            >Work measured<select id="stage">
+              <option value="total">Full alert replay</option>
+              <option value="fit">Check inputs and fit</option>
+              <option value="review">Classify each visit</option>
+              <option value="write">Write the CSV</option>
+            </select></label
+          >
+          <label
+            >Use Rastropy<select id="use">
+              <option value="direct">Change one import</option>
+              <option value="scope">Keep the Astropy import</option>
+            </select></label
+          >
+        </div>
+        <p class="muted">
+          Median over 12 paired rounds on one CPU. Shorter is faster.
+        </p>
+        <div id="speed" class="series" aria-live="polite"></div>
+        <div class="note" id="evidence"></div>
+        <small
+          >All three implementations returned the same 81,398 boundaries and
+          wrote the same 8,989 decisions. Rust handled all 17,978 fits in both
+          accelerated checks.</small
+        >
+        <details>
+          <summary>What changed in the code?</summary>
+          <pre id="code"></pre>
+          <p>
+            One <code>fit</code> call handles the prepared visits in both bands.
+            The classification and CSV code stay the same for all three
+            implementations.
+          </p>
+          <div id="controls" class="muted"></div>
+        </details>
+      </section>
+      <section>
+        <h2>Does an earlier alert help?</h2>
+        <p>
+          Now change the baseline rule. Compare using all earlier visits as one
+          group with using Bayesian Blocks to identify the faint state.
+        </p>
+        <div class="controls">
+          <label
+            >Sample<select id="sample">
+              <option value="host">582 flare hosts</option>
+              <option value="field">582 field sources</option>
+            </select></label
+          >
+          <label
+            >What to count<select id="count">
+              <option value="first">First alert near the flare</option>
+              <option value="any">Any alert near the flare</option>
+              <option value="earlier">Earlier alert before a match</option>
+              <option value="sources">Sources ever flagged</option>
+              <option value="alerts">All flagged visits</option>
+              <option value="repeats">Repeat visits only</option>
+            </select></label
+          >
+        </div>
+        <div class="pair" id="detections" aria-live="polite"></div>
+        <p id="effect" class="note"></p>
+        <small id="population"></small>
+        <details>
+          <summary>How one early alert changes a match</summary>
+          <p>
+            For J120355.27+581945.3, both rules flagged the visit at MJD
+            58808.66, near the catalog flare at MJD 58808.05. Bayesian Blocks
+            had already flagged a visit at MJD 56984.63. Only the single
+            baseline got credit for a <b>first</b> match.
+          </p>
+          <p>
+            The catalog used related WISE data. These are checks on selected
+            hosts. Field sources can also vary.
+          </p>
+        </details>
+      </section>
+      <section>
+        <h2>Could we catch the first affected visit?</h2>
+        <p>
+          Simulate a pulse on each of the 582 field sources, including empty
+          histories. Neither policy gets credit for an alert the original visit
+          already triggered.
+        </p>
+        <div class="controls">
+          <label>Pulse length<select id="days"></select></label>
+          <label>Added signal<select id="level"></select></label>
+          <label
+            >Estimate recovery over<select id="denominator">
+              <option value="all">All start dates</option>
+              <option value="observed">Eligible starts only</option>
+            </select></label
+          >
+        </div>
+        <div id="recovery" class="pair" aria-live="polite"></div>
+        <div class="note" id="change"></div>
+        <div class="coverage">
+          <strong>Which start dates even allow a decision?</strong>
+          <div id="partition" aria-hidden="true">
+            <div id="no"></div>
+            <div id="short"></div>
+            <div id="ready"></div>
+          </div>
+          <div class="legend">
+            <span class="window" id="missed"></span
+            ><span class="plain" id="early"></span
+            ><span class="blocks" id="eligible"></span>
+          </div>
+          <p class="muted">
+            The pulse must overlap a visit with two earlier observations. Later
+            visits cannot rescue a miss on the first one.
+          </p>
+        </div>
+        <details>
+          <summary>Both, gained, lost and missed</summary>
+          <p id="changes"></p>
+          <p id="bands"></p>
+          <p>
+            Flux changes use the source’s median flux in each band. Error
+            changes use the median reported uncertainty. A pulse in one band may
+            trigger a joint alert if the other was already bright.
+          </p>
+        </details>
+      </section>
+      <footer>
+        All rates integrate possible start dates in the observing window. The
+        primary simulation is a 90-day pulse with 50% more flux in both bands.
+        Science intervals resample 582 paired sources. Timing intervals resample
+        whole rounds.
+        <a
+          href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/wise_history"
+          >Data and methods</a
+        >
+      </footer>
+    </main>
+    <script type="application/json" id="records">
+      __DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        data = JSON.parse($("records").textContent);
+      const set = (i, t) => ($(i).textContent = t);
+      const text = (tag, t, c) => {
+        const e = document.createElement(tag);
+        e.className = c;
+        e.textContent = t;
+        return e;
+      };
+      function row(name, kind, value, fraction, ratio) {
+        const entry = text("div", "", "item " + kind),
+          bg = text("div", "", "track"),
+          fill = text("div", "", "bar");
+        bg.setAttribute("aria-hidden", "true");
+        fill.style.width = 100 * fraction + "%";
+        bg.append(fill);
+        entry.append(text("strong", name, ""), bg, text("b", value, "value"));
+        if (ratio) entry.append(text("span", ratio, "score"));
+        return entry;
+      }
+      function compare(id, p, b, scale, format) {
+        $(id).replaceChildren(
+          row("All earlier visits", "plain", format(p), p / scale),
+          row("Bayesian Blocks", "blocks", format(b), b / scale),
+        );
+      }
+      function bounds(a, n) {
+        return a[1].toFixed(n) + " to " + a[2].toFixed(n);
+      }
+      const signed = (n, k) => (n > 0 ? "+" : "") + n.toFixed(k);
+      let clock = "cpu";
+      function timing() {
+        const key = $("use").value,
+          stage = $("stage").value;
+        const t = data.costs[key][stage][clock],
+          s = t.median.astropy,
+          r = t.median[key],
+          peak = Math.max(s, r);
+        const ok = t.decision !== "Withheld";
+        const label = !ok
+          ? "Noisy"
+          : t.decision === "Inconclusive"
+            ? "Unclear"
+            : t.ratio[0].toFixed(2) + "×";
+        const format = (x) =>
+          peak < 1 ? (x * 1e3).toFixed(2) + " ms" : x.toFixed(3) + " s";
+        $("speed").replaceChildren(
+          row("Astropy", "stock", format(s), s / peak, "Reference"),
+          row("Rastropy", "rust", format(r), r / peak, label),
+        );
+        set(
+          "evidence",
+          ok
+            ? "Paired ratio " +
+                t.ratio[0].toFixed(2) +
+                "×. The 95% interval runs from " +
+                bounds(t.ratio, 2) +
+                "×. " +
+                (t.decision === "Inconclusive"
+                  ? "The difference is inconclusive."
+                  : "")
+            : "Repeat timings varied too much to report a ratio.",
+        );
+        const code = "histories = fit(visits, bayesian_blocks)";
+        set(
+          "code",
+          key === "direct"
+            ? "from rastropy.stats import bayesian_blocks\n" + code
+            : "import rastropy as rt\nfrom astropy.stats import bayesian_blocks\nwith rt.accelerate_bayesian_blocks():\n    " +
+                code,
+        );
+        set(
+          "controls",
+          "95% repeat intervals for Astropy and Rastropy were " +
+            bounds(t.checks.astropy, 3) +
+            " and " +
+            bounds(t.checks[key], 3) +
+            ". Both must lie between 0.95 and 1.05 to publish a ratio.",
+        );
+      }
+      function observed() {
+        const g = $("sample").value,
+          key = $("count").value,
+          t = data.observed[g][key],
+          bySource = ["first", "any", "earlier", "sources"].includes(key);
+        const scale = bySource ? 582 : Math.max(1, t.plain, t.blocks);
+        compare("detections", t.plain, t.blocks, scale, (n) =>
+          n.toLocaleString("en-US"),
+        );
+        let intro =
+          "Change of " +
+          signed(t.blocks - t.plain, 0) +
+          (bySource ? " sources" : " visits") +
+          ". Paired 95% interval " +
+          bounds(t.change, 1) +
+          ".";
+        if (t.transitions)
+          intro +=
+            " Both " +
+            t.transitions.retained +
+            ", Blocks only " +
+            t.transitions.gained +
+            ", single baseline only " +
+            t.transitions.lost +
+            ".";
+        set("effect", intro);
+        set(
+          "population",
+          (bySource ? "Out of 582 sources. " : "Counts include repeats. ") +
+            (g === "host"
+              ? "Near means within 90 days of the catalog date."
+              : "Near means within 90 days of the paired host’s catalog date. Field sources have unknown variability."),
+        );
+      }
+      function pulses() {
+        const d = Number($("days").value),
+          l = $("level").value,
+          k = $("denominator").value;
+        const p = data.pulses.find((x) => x.days === d && x.level === l),
+          v = p[k],
+          a = p.all;
+        compare(
+          "recovery",
+          v.plain[0],
+          v.blocks[0],
+          100,
+          (x) => x.toFixed(3) + "%",
+        );
+        set(
+          "change",
+          signed(v.change[0], 4) +
+            " percentage points with Blocks. Paired 95% interval " +
+            bounds(v.change, 4) +
+            " points.",
+        );
+        for (const [fill, id, key, name] of [
+          ["no", "missed", "no_visit", "no visit"],
+          ["short", "early", "short", "too little history"],
+          ["ready", "eligible", "eligible", "eligible"],
+        ]) {
+          $(fill).style.width = a[key][0] + "%";
+          set(id, a[key][0].toFixed(2) + "% " + name);
+        }
+        set(
+          "changes",
+          "Across all start dates, both rules recovered " +
+            a.retained[0].toFixed(4) +
+            "%, Blocks alone " +
+            a.gained[0].toFixed(4) +
+            "%, and the single baseline alone " +
+            a.lost[0].toFixed(4) +
+            "%. Neither recovered another " +
+            a.neither[0].toFixed(4) +
+            "% with eligible observations.",
+        );
+        set(
+          "bands",
+          "For the chosen denominator the 95% intervals were " +
+            bounds(v.plain, 3) +
+            "% for all earlier visits and " +
+            bounds(v.blocks, 3) +
+            "% for Blocks.",
+        );
+      }
+      for (const day of data.days)
+        $("days").add(new Option(day + " days", day));
+      for (const [k, v] of data.signals) $("level").add(new Option(v, k));
+      $("days").value = "90";
+      $("level").value = "flux50";
+      for (const c of ["cpu", "wall"])
+        $(c).onclick = () => {
+          clock = c;
+          for (const name of ["cpu", "wall"])
+            $(name).setAttribute("aria-pressed", name === c);
+          timing();
+        };
+      for (const [fn, keys] of [
+        [timing, ["stage", "use"]],
+        [observed, ["sample", "count"]],
+        [pulses, ["days", "level", "denominator"]],
+      ]) {
+        for (const key of keys) $(key).addEventListener("change", fn);
+        fn();
+      }
+    </script>
+  </body>
+</html>

@@ -241,8 +241,17 @@ from the time saved by switching solvers.
 recovered only five of the 16 extra alerts in both alternating halves.
 Four repeated in all 32 random splits. Some targets remained bright
 on both sides but lost to another peak. Check sensitivity to flare
-shape and to ranking. Real-time searches need a baseline estimated
-from past data.
+shape and to ranking.
+
+The [past-only replay](benchmarks/wise_history/README.md) recomputed
+each baseline before the next visit. All 17,978 Bayesian Blocks
+fits matched Astropy, cutting the replay from 13.96 CPU seconds to
+0.984 seconds. The scientific gain from choosing a low-flux state
+instead of a single historical mean was smaller. For a 90-day,
+50% brightening on the field sources, first-visit recovery rose by
+0.0233 percentage points over all possible start dates. On catalog
+hosts the first alert matched five more dates, with 922 extra alerts.
+Keep both the sensitivity and the review cost in a follow-up plan.
 
 For each population, report all of the following.
 
