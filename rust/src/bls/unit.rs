@@ -4,7 +4,22 @@
 //! assignment and the exact score are unchanged. See the error budget and
 //! strict tie arguments in docs/benchmarks/{bls_screen,snr_screen}/PROOF.md.
 use super::{Grid, Peak};
+#[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
+
+#[cfg(target_arch = "aarch64")]
+mod arm;
+
+pub(super) fn available() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        is_x86_feature_detected!("avx2") && is_x86_feature_detected!("fma")
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        std::arch::is_aarch64_feature_detected!("neon")
+    }
+}
 
 const LIMIT: usize = 8192;
 
@@ -55,7 +70,8 @@ pub(super) struct Screen {
 impl Screen {
     // The worker calls this once per dense trial after accumulating the
     // original binary64 prefixes in their original order.
-    #[target_feature(enable = "avx2,fma")]
+    #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+    #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
     pub(super) unsafe fn fill(&mut self, grid: &Grid, n: usize) {
         let mean = grid.total_flux / grid.total_weight;
         for ((dip, count), p) in self.dip[..n]
@@ -69,6 +85,7 @@ impl Screen {
     }
 
     // Precondition: unit weights, fill completed for this grid, AVX2 + FMA.
+    #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,fma")]
     pub(super) unsafe fn scan<const LIKELIHOOD: bool>(
         &self,
@@ -185,9 +202,7 @@ mod tests {
     use crate::bls::{search, Bin};
 
     fn supported() -> bool {
-        is_x86_feature_detected!("avx2")
-            && is_x86_feature_detected!("fma")
-            && crate::short_stack_mad::short_stack_fp_supported()
+        available() && crate::timeseries_fp::supported()
     }
 
     #[test]
@@ -211,6 +226,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_arch = "x86_64")]
     #[test]
     fn check_processor_error_on_all_counts_and_count_products() {
         if !supported() {
@@ -358,7 +374,8 @@ mod tests {
                         ];
                         let d = [0.25, 0.1, 0.125, 0.125, 0.24999];
                         let run = |simd| {
-                            search::<LIKELIHOOD, false>(&t, &y, &w, &p, &d, pad, simd, 1).map(
+                            const FUSED: bool = cfg!(target_arch = "aarch64");
+                            search::<LIKELIHOOD, FUSED>(&t, &y, &w, &p, &d, pad, simd, 1).map(
                                 |(a, _)| {
                                     a.map(|v| v.into_iter().map(f64::to_bits).collect::<Vec<_>>())
                                 },

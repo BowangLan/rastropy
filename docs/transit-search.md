@@ -180,10 +180,16 @@ best fit. The [likelihood](benchmarks/bls_screen/PROOF.md) and
 use different bounds. The filter uses binary32
 for a conservative bound on centered prefix differences. Periods,
 observation times, bin membership, candidate scoring and tie breaking
-retain the original precision and order. This path requires AVX2 and
-FMA on Linux x86-64, at most 8,192 samples and dense bins each, and
-a maximum absolute prepared flux in [10⁻⁸, 10⁸]. Other inputs keep
-the previous search paths. Compared with `282d7c7`, the
+retain the original precision and order. This path requires at most
+8,192 samples and dense bins each, and a maximum absolute prepared
+flux in [10⁻⁸, 10⁸]. Other inputs keep the previous search paths.
+
+The [ARM64 implementation](benchmarks/arm_bls/PROOF.md) in the source
+tree uses NEON to compare squared bounds. It keeps the fused time
+fold of the supported Linux and macOS Astropy wheels. The
+[comparison protocol](benchmarks/arm_bls/METHOD.md) checks the current
+code and the earlier time-series wheel separately. The Linux x86-64
+implementation uses AVX2 and FMA. Compared with `282d7c7`, the
 [likelihood filter](benchmarks/bls_screen/REPORT.md) made the complete
 33-binary job **1.53× faster**, including dense and sparse searches.
 That result applies to the likelihood study's builds.

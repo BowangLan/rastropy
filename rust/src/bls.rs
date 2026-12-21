@@ -6,7 +6,10 @@ use pyo3::types::PyTuple;
 
 #[cfg(target_arch = "x86_64")]
 mod short;
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    target_arch = "aarch64"
+))]
 mod unit;
 
 #[derive(Default)]
@@ -618,8 +621,9 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
     simd: bool,
     workers: usize,
 ) -> Option<([Vec<f64>; 7], usize)> {
-    // The SIMD paths implement the non-contracting reference only.
-    let simd = simd && !FUSED;
+    // x86 vector folding uses separate products and additions. On ARM
+    // only the rejection test is vectorized, after the fused fold.
+    let simd = simd && (!FUSED || cfg!(target_arch = "aarch64"));
     #[cfg(target_arch = "aarch64")]
     if !crate::timeseries_fp::supported() {
         return None;
@@ -669,13 +673,19 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             + t.len() * std::mem::size_of::<u64>()
             + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
     }
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    let screen = if simd && is_x86_feature_detected!("avx2") && is_x86_feature_detected!("fma") {
+    #[cfg(any(
+        all(target_os = "linux", target_arch = "x86_64"),
+        target_arch = "aarch64"
+    ))]
+    let screen = if simd && unit::available() {
         unit::Plan::new(y, ivar, size, durations.len())
     } else {
         None
     };
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[cfg(any(
+        all(target_os = "linux", target_arch = "x86_64"),
+        target_arch = "aarch64"
+    ))]
     if let Some(plan) = screen {
         scratch += plan.bytes();
     }
@@ -716,7 +726,10 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             total_flux,
             total_weight,
         };
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        #[cfg(any(
+            all(target_os = "linux", target_arch = "x86_64"),
+            target_arch = "aarch64"
+        ))]
         let mut unit = screen.map(unit::Plan::allocate);
         let mut events = if any_sparse {
             Sparse::new(t.len(), oversample, map_size)
@@ -805,9 +818,12 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                     sum.weight += bin.weight;
                     *bin = sum;
                 }
-                #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                #[cfg(any(
+                    all(target_os = "linux", target_arch = "x86_64"),
+                    target_arch = "aarch64"
+                ))]
                 if let Some(filter) = &mut unit {
-                    // SAFETY: an admitted plan requires AVX2 and FMA. The
+                    // SAFETY: an admitted plan has the required CPU features. The
                     // scratch arrays accommodate every dense trial.
                     unsafe { filter.fill(&grid, count) };
                 }
@@ -825,9 +841,12 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                         }
                         continue;
                     }
-                    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+                    #[cfg(any(
+                        all(target_os = "linux", target_arch = "x86_64"),
+                        target_arch = "aarch64"
+                    ))]
                     if let Some(filter) = &unit {
-                        // SAFETY: admission guarantees AVX2, FMA and unit
+                        // SAFETY: admission guarantees CPU features and unit
                         // weights. This dense trial was just filled.
                         unsafe { filter.scan::<LIKELIHOOD>(&grid, count, width, &mut peak) };
                         continue;
