@@ -13,6 +13,18 @@ from docs.benchmarks.infrared_cadence import audit, search, study
 from docs.benchmarks.infrared_controls.verify import costs
 
 EVIDENCE = search.HERE / "evidence"
+RECORD = "b7b50d77688a9ee52e1846009ce7c483cb5578084c88919889f1f99bbb3a94cf"
+
+
+def publication():
+    """Bind the recorded run, launch revision and all three uploaded files together."""
+    raw = (search.HERE / "record.json").read_bytes()
+    require(digest(raw) == RECORD, "publication record")
+    doc = json.loads(raw)
+    files = doc["files"]
+    require(files["journal.jsonl"] == doc["journal"], "journal pin")
+    require(files["rust.json.xz"] == files["stock.json.xz"], "solver agreement")
+    return doc
 
 
 def stamp(value):
@@ -93,7 +105,7 @@ def read(folder=EVIDENCE, *, practice=False, git=False, refit=False, revision=No
     raw = (folder / "journal.jsonl").read_bytes()
     if not practice:
         if revision is None and checksum is None:
-            pinned = json.loads((search.HERE / "record.json").read_bytes())
+            pinned = publication()
             revision, checksum = pinned["revision"], pinned["journal"]
         require(checksum == digest(raw), "journal digest")
     head, reference, visits, rounds = journal(raw, practice=practice)

@@ -1,0 +1,14 @@
+{
+  "archive": "d18ee3262b89e5d943a5803e1b5510abac131039e79480025cfe506e5b91c780",
+  "artifact": 17427215743,
+  "files": {
+    "journal.jsonl": "c795277e304a844ef73349b3f22fd4db28fffdd2d50d09b209638b42123d381c",
+    "rust.json.xz": "dceb91f4885f4c757ba83e2c19c4614ef8c1dfccaa6952763aa341aa039c695e",
+    "stock.json.xz": "dceb91f4885f4c757ba83e2c19c4614ef8c1dfccaa6952763aa341aa039c695e"
+  },
+  "job": 156667219296,
+  "journal": "c795277e304a844ef73349b3f22fd4db28fffdd2d50d09b209638b42123d381c",
+  "name": "infrared-calendar",
+  "revision": "a0ece46e2f221635397484f5f815cf578cfc83db",
+  "run": 50769146353
+}

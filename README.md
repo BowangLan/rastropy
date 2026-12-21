@@ -449,6 +449,39 @@ rate without labels.
 [See the observations and timing intervals](docs/benchmarks/infrared_controls/README.md) ·
 [Download the interactive matched light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_controls/compare.html)
 
+### Would WISE have seen a flare between visits?
+
+We moved simulated flares through the observing gaps of all 582
+field sources. For a 50% brightening lasting 365 days, the search
+recovered **17.34% of possible start dates**. At 180 days it
+recovered **0.71%**. A one-year flare had enough observations
+for our test only 20.48% of the time.
+
+The [95,490 fits](docs/benchmarks/infrared_cadence/README.md) took
+**86.48 CPU seconds with Astropy and 733 ms with Rastropy**.
+Creating signals, fitting and scoring the results on prepared visits
+took **91.88 and 6.12 seconds** respectively. Both programs placed
+the same 567,479 boundaries.
+
+<details>
+<summary>Compare the 117.48× fitting gain with 14.98× for the experiment</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/timing-mobile.svg">
+  <img src="docs/benchmarks/infrared_cadence/timing.svg" alt="Median CPU time on prepared WISE visits. The paired speedup was 117.48× for Bayesian Blocks and 14.98× including pulse generation and recovery checks.">
+</picture>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/calendar-mobile.svg">
+  <img src="docs/benchmarks/infrared_cadence/calendar.svg" alt="No 30- or 90-day pulse covered enough visits. Recovery rose from 0.71% at 180 days to 22.06% at 730 days.">
+</picture>
+
+The [interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_cadence/compare.html)
+lets you change the start date, duration and brightness. Save the file
+and open it locally. These are artificial signals on measured dates.
+
+</details>
+
 ### What about millions of short light curves?
 
 Screening **two million simulated sources** took **17 min 56 s with

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 964 496" width="964" height="496" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How much does the visit count matter?</title>
+<desc id="summary">Recovery in lower and higher error groups was 59.60% and 19.85%. With a common distribution of visit counts it was 48.75% and 50.28%.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="964" height="496" rx="15" class="bg"/>
+<text x="29" y="46" class="ink" font-size="29" font-weight="720" text-anchor="start">How much does the visit count matter?</text>
+<text x="29" y="80" class="muted" font-size="17" font-weight="530" text-anchor="start">Exploratory  ·  One year at +50% flux  ·  Recovery across all dates on a 0–100% scale</text>
+<text x="29" y="127" class="ink" font-size="20" font-weight="720" text-anchor="start">Original groups</text>
+<text x="935" y="127" class="ink" font-size="19" font-weight="680" text-anchor="end">Gap +39.76 pp</text>
+<text x="29" y="167" class="hit" font-size="18" font-weight="650" text-anchor="start">Lower errors</text>
+<rect x="194" y="153" width="622" height="17" rx="2" class="track"/>
+<rect x="194" y="153" width="370.719" height="17" rx="2" class="hit"/>
+<text x="935" y="167" class="hit" font-size="19" font-weight="710" text-anchor="end">59.60%</text>
+<text x="29" y="206" class="change" font-size="18" font-weight="650" text-anchor="start">Higher errors</text>
+<rect x="194" y="192" width="622" height="17" rx="2" class="track"/>
+<rect x="194" y="192" width="123.438" height="17" rx="2" class="change"/>
+<text x="935" y="206" class="change" font-size="19" font-weight="710" text-anchor="end">19.85%</text>
+<text x="29" y="259" class="ink" font-size="20" font-weight="720" text-anchor="start">Same visit mix</text>
+<text x="935" y="259" class="ink" font-size="19" font-weight="680" text-anchor="end">Gap −1.53 pp</text>
+<text x="29" y="299" class="hit" font-size="18" font-weight="650" text-anchor="start">Lower errors</text>
+<rect x="194" y="285" width="622" height="17" rx="2" class="track"/>
+<rect x="194" y="285" width="303.246" height="17" rx="2" class="hit"/>
+<text x="935" y="299" class="hit" font-size="19" font-weight="710" text-anchor="end">48.75%</text>
+<text x="29" y="338" class="change" font-size="18" font-weight="650" text-anchor="start">Higher errors</text>
+<rect x="194" y="324" width="622" height="17" rx="2" class="track"/>
+<rect x="194" y="324" width="312.758" height="17" rx="2" class="change"/>
+<text x="935" y="338" class="change" font-size="19" font-weight="710" text-anchor="end">50.28%</text>
+<line x1="29" x2="935" y1="370" y2="370" class="line"/>
+<text x="29" y="405" class="ink" font-size="16" font-weight="450" text-anchor="start">Median visits per source fell from 20 in the lower-error group to 11 in the higher-error group.</text>
+<text x="29" y="433" class="ink" font-size="16" font-weight="450" text-anchor="start">Only sources with one of the 7 shared counts contribute after reweighting.</text>
+<text x="29" y="467" class="muted" font-size="15" font-weight="540" text-anchor="start">Gaps are in percentage points. Different dates or source properties may still matter.</text>
+</svg>

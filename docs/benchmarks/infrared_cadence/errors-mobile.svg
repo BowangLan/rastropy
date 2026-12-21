@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 410 628" width="410" height="628" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How much does the visit count matter?</title>
+<desc id="summary">Recovery in lower and higher error groups was 59.60% and 19.85%. With a common distribution of visit counts it was 48.75% and 50.28%.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="410" height="628" rx="15" class="bg"/>
+<text x="18" y="36" class="ink" font-size="23" font-weight="720" text-anchor="start">How much does the visit</text>
+<text x="18" y="64" class="ink" font-size="23" font-weight="720" text-anchor="start">count matter?</text>
+<text x="18" y="94" class="muted" font-size="15" font-weight="530" text-anchor="start">One year  ·  +50% flux  ·  Recovery</text>
+<text x="18" y="118" class="muted" font-size="15" font-weight="530" text-anchor="start">Exploratory comparison  ·  0–100% scale</text>
+<text x="18" y="162" class="ink" font-size="17" font-weight="720" text-anchor="start">Original groups</text>
+<text x="392" y="162" class="ink" font-size="15" font-weight="680" text-anchor="end">Gap +39.76 pp</text>
+<text x="18" y="192" class="hit" font-size="16" font-weight="650" text-anchor="start">Lower errors</text>
+<rect x="18" y="205" width="374" height="13" rx="2" class="track"/>
+<rect x="18" y="205" width="222.908" height="13" rx="2" class="hit"/>
+<text x="392" y="192" class="hit" font-size="16" font-weight="710" text-anchor="end">59.60%</text>
+<text x="18" y="250" class="change" font-size="16" font-weight="650" text-anchor="start">Higher errors</text>
+<rect x="18" y="263" width="374" height="13" rx="2" class="track"/>
+<rect x="18" y="263" width="74.2215" height="13" rx="2" class="change"/>
+<text x="392" y="250" class="change" font-size="16" font-weight="710" text-anchor="end">19.85%</text>
+<text x="18" y="331" class="ink" font-size="17" font-weight="720" text-anchor="start">Same visit mix</text>
+<text x="392" y="331" class="ink" font-size="15" font-weight="680" text-anchor="end">Gap −1.53 pp</text>
+<text x="18" y="361" class="hit" font-size="16" font-weight="650" text-anchor="start">Lower errors</text>
+<rect x="18" y="374" width="374" height="13" rx="2" class="track"/>
+<rect x="18" y="374" width="182.338" height="13" rx="2" class="hit"/>
+<text x="392" y="361" class="hit" font-size="16" font-weight="710" text-anchor="end">48.75%</text>
+<text x="18" y="419" class="change" font-size="16" font-weight="650" text-anchor="start">Higher errors</text>
+<rect x="18" y="432" width="374" height="13" rx="2" class="track"/>
+<rect x="18" y="432" width="188.057" height="13" rx="2" class="change"/>
+<text x="392" y="419" class="change" font-size="16" font-weight="710" text-anchor="end">50.28%</text>
+<line x1="18" x2="392" y1="468" y2="468" class="line"/>
+<text x="18" y="497" class="ink" font-size="15" font-weight="500" text-anchor="start">The median was 20 visits for lower errors</text>
+<text x="18" y="519" class="ink" font-size="15" font-weight="500" text-anchor="start">and 11 for higher errors. Both groups</text>
+<text x="18" y="541" class="ink" font-size="15" font-weight="500" text-anchor="start">shared only 7 exact visit counts.</text>
+<text x="18" y="580" class="muted" font-size="14" font-weight="520" text-anchor="start">Gaps are in percentage points. Visit dates</text>
+<text x="18" y="602" class="muted" font-size="14" font-weight="520" text-anchor="start">and source properties can still differ.</text>
+</svg>

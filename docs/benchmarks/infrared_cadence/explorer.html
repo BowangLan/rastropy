@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Would WISE catch a flare? · Astropy and Rastropy</title>
+<style>
+:root{--bg:#f5f8fc;--paper:white;--ink:#142e43;--muted:#435f76;--line:#d2dfeb;--track:#e4ebf1;--stock:#2461a3;--rust:#b61d49;--hit:#007365;--miss:#ad490d;--soft:#dfefeb;--active:#1d425c;--reverse:white}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1b2a;--paper:#12293c;--ink:#eff6ff;--muted:#b5cbe0;--line:#355269;--track:#324c60;--stock:#93c9ff;--rust:#ff96b4;--hit:#63dec6;--miss:#ffbc87;--soft:#1b403f;--active:#cae8fe;--reverse:#102538}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.44 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:954px;margin:auto;padding:19px}header b{font-size:12px;letter-spacing:.12em;color:var(--muted)}
+h1{font-size:clamp(24px,4vw,32px);margin:5px 0 8px;line-height:1.18}h2{font-size:20px;margin:0}p{margin:7px 0}
+section,details{margin:14px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.flex,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.flex{justify-content:space-between}.tabs{gap:6px}
+select,button{color:var(--ink);background:var(--paper);font:600 14px/1.36 system-ui;border:1px solid var(--line);border-radius:8px;cursor:pointer;max-width:100%;padding:8px 10px}
+select{display:block;width:100%;margin-top:4px}button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--reverse)}
+button:hover,summary:hover{text-decoration:underline}:focus-visible{outline:3px solid var(--stock);outline-offset:2px}
+label,small,footer,.note,.sub{font-size:14px;color:var(--muted)}label,summary{font-weight:650}
+summary{cursor:pointer}.off,[hidden]{display:none!important}.note{margin:8px 0 0}.sub{margin:2px 0 10px}
+#settings{display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:10px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.stat{background:var(--bg);padding:12px;border-radius:8px}.stat b{display:block;font-size:clamp(21px,3.7vw,28px);line-height:1.2}.stat.show{background:var(--soft)}
+.stat span{display:block;font-size:15px;font-weight:650;margin:5px 0 2px}
+#summaryTrack,.meter{width:100%;border-radius:4px;height:18px;overflow:hidden;display:flex;background:var(--track)}
+#summaryTrack{margin:14px 0 9px}#summaryTrack i,.meter i{display:block;height:100%;background:currentColor;flex:none}
+.stock,a{color:var(--stock)}.rust{color:var(--rust)}.hit{color:var(--hit)}.miss{color:var(--miss)}.muted{color:var(--muted)}
+.bar{display:grid;grid-template-columns:87px minmax(0,1fr) 101px;gap:10px;align-items:center;font-size:16px;font-weight:660;margin:9px 0}
+.bar b{text-align:right;white-space:nowrap}.meter{height:15px}#ratio{font-size:19px}
+#target{margin:8px 0}.plot{background:var(--bg);border-radius:7px;position:relative;height:91px;margin:9px 0 0}
+.plot i{position:absolute;top:15px;height:54px;width:2px;background:var(--muted);transform:translateX(-50%)}
+.plot i.in{background:var(--miss);width:4px}.plot i.found:after{content:'';position:absolute;width:10px;height:10px;top:31px;left:50%;transform:translateX(-50%);background:var(--hit);border:1.5px solid var(--paper);border-radius:100%}
+.plot span{position:absolute;border:2px solid var(--miss);height:79px;top:6px;min-width:2px;background:color-mix(in srgb,var(--miss) 13%,transparent)}
+#window{padding:0 9px}.years{margin:3px 9px 0}.years small{font-size:12px}
+#start{width:100%;margin:9px 0 0;accent-color:var(--miss);cursor:pointer;height:25px}output{font-weight:650}
+#outcome{display:block;margin-top:10px;font-weight:720}.result{padding:9px 12px;margin:8px 0;background:var(--bg);border-radius:8px}.result p{margin:4px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin:10px 0}td,th{padding:6px 3px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}tr.current{background:var(--soft)}
+footer{margin:15px 0}#find{margin:9px 0}
+@media(max-width:630px){main{padding:12px}section,details{padding:12px}.stats{grid-template-columns:1fr}.stat{padding:9px 11px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px}.stat b{grid-area:1/2}.stat span{grid-area:1/1}.stat small{grid-column:span 2}
+#settings{grid-template-columns:1fr 1fr}#settings label:last-child{grid-column:span 2}.bar{grid-template-columns:74px 1fr 81px;font-size:14px;gap:5px}
+body{font-size:15px}small,.note,footer,label,.sub{font-size:13px}.flex{gap:6px}h2{font-size:18px}button,select{font-size:13px;padding:8px 7px}table{font-size:12px}td,th{padding:6px 2px}}
+@media(max-width:390px){#settings{grid-template-columns:1fr}#settings label:last-child{grid-column:auto}main{padding:9px}.bar{grid-template-columns:69px 1fr 80px;gap:4px}section,details{padding:10px}th{font-size:11px}}
+</style>
+<main>
+<header><b>WISE / NEOWISE  ·  BAYESIAN BLOCKS</b>
+<h1>Would WISE catch a flare?</h1>
+<p>We added synthetic brightening to the real visit dates of 582 field sources. Astropy and Rastropy found the same boundaries and selected the same candidates.</p></header>
+<section id="timing" hidden>
+<div class="flex"><h2>Time for the full experiment</h2><div class="tabs" role="group" aria-label="Clock">
+<button id="cpu" aria-pressed="true">CPU</button><button id="wall" aria-pressed="false">Elapsed</button></div></div>
+<p class="sub">95,490 fits on one CPU · Lower times are faster · Eight paired rounds</p>
+<div id="bars"></div>
+<div class="flex"><strong id="ratio"></strong><small id="interval"></small></div>
+<details><summary>Fit time and individual rounds</summary><div id="times"></div></details>
+<p class="note">Includes creating pulses, fitting both bands and scoring recovery on prepared visit data. Timings cover all 35 settings. The controls below change the scientific question.</p>
+</section>
+<section>
+<h2>Which start dates lead to a detection?</h2>
+<div id="settings">
+<label>Group<select id="group"></select></label>
+<label>Duration<select id="days"></select></label>
+<label>Added brightness<select id="level"></select></label>
+</div>
+<p id="subset" class="sub"></p>
+<div id="summaryTrack" aria-hidden="true"><i class="hit"></i><i class="miss"></i></div>
+<div class="stats" aria-live="polite" id="numbers"></div>
+<p id="uncertainty" class="note"></p>
+<p id="enough"></p>
+<details id="breakdown">
+<summary>Compare all seven durations</summary>
+<table><thead><tr><th scope="col">Days</th><th scope="col">Eligible</th><th scope="col">Found</th><th scope="col">If eligible</th></tr></thead><tbody id="durationRows"></tbody></table>
+<p class="note">Eligible starts cover at least two visits and leave at least one outside. The detector needs a joint bright run with at least two injected visits and at least half the union of the two sets. No eligible time gives an undefined conditional rate.</p>
+</details>
+</section>
+<section>
+<h2>Move a pulse through the actual visits</h2>
+<p class="sub">Try a single source from the selected group. This example does not change the averages.</p>
+<label>NEWS field source<select id="target"></select></label>
+<div id="window"><div id="plot" class="plot" role="img"></div></div>
+<div class="years" style="position:relative;height:21px"><small>2010</small><small style="position:absolute;left:30.73%;transform:translateX(-50%)">2014</small><small style="position:absolute;left:61.52%;transform:translateX(-50%)">2018</small><small style="position:absolute;right:0">2023</small></div>
+<p class="note">Vertical marks are recorded visits. The <b class="miss">orange window</b> is the pulse. <b class="hit">Green dots</b> mark the run selected by both solvers.</p>
+<label for="start">Start date</label>
+<input type="range" id="start" min="55200" step="1">
+<output id="date" for="start"></output>
+<div class="tabs" id="find"><button id="showHit">Show a recovery</button><button id="showMiss">Show a miss</button></div>
+<div class="result" aria-live="polite"><span id="outcome"></span><p id="why"></p></div>
+<p class="note">The slider moves by one day. The rates above integrate over every possible start time, including fractions of a day. The first example was selected to illustrate both a recovery and a missed event.</p>
+</section>
+<details id="balance">
+<summary>Does the number of visits explain the difference between error groups?</summary>
+<p id="selection" class="note"></p>
+<div class="tabs" role="group" aria-label="Weighting of the error groups">
+<button id="raw">Observed visit counts</button>
+<button id="common">Same visit counts</button>
+</div>
+<div id="groupBars" aria-live="polite"></div>
+<p id="gap"></p><p class="note" id="mix"></p>
+<table><thead><tr><th scope="col">Visits</th><th scope="col">Lower</th><th scope="col">Higher</th><th scope="col">Weight</th><th scope="col">Gap if omitted</th></tr></thead><tbody id="support"></tbody></table>
+<p class="note">Both groups have sources at each of these visit counts. We give each count the weight of its smaller group and reuse that weight on both sides. The last column leaves out one visit count at a time and recomputes the weighted gap in percentage points. Dates and other properties can still differ. This exploratory comparison cannot isolate the effect of noise.</p>
+</details>
+<details id="about"><summary>What are we measuring?</summary>
+<p>Sky positions come from the NEWS galaxy catalog. Their true variability is unknown. We retained all 582 comparisons, including sources with no usable visits.</p>
+<p>Each pulse adds a fraction of the median flux or a multiple of the median uncertainty in each band. We hold all visits and uncertainties fixed. These simple pulses do not model how brightness would change the noise.</p>
+<p id="noise"></p>
+<p>Each object contributes equal weight for every duration. We resampled whole sources 10,000 times for the overall intervals. Repeated dates, settings and bands for one object stay together.</p>
+</details>
+<footer>Original measurements and simulated flares · <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/infrared_cadence">Report, code and data credits</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id), data=JSON.parse($("records").textContent)
+const pct=x=>x===null?"—":(100*x).toFixed(2)+"%", ci=x=>x.map(pct).join(" to ")
+const [low,last]=data.limits
+const date=x=>new Date((x-40587)*86400000).toISOString().slice(0,10)
+const seconds=x=>x<1?(x*1000).toFixed(1)+" ms":x.toFixed(2)+" s"
+function timing(clock){
+  if(!data.costs)return
+  $("timing").hidden=false
+  for(const k of ["cpu","wall"])$(k).setAttribute("aria-pressed",String(clock===k))
+  const full=data.costs[clock],fit=data.costs["fit_"+clock]
+  const arms={stock:"Astropy",rust:"Rastropy"}, limit=Math.max(full.median.stock,full.median.rust)
+  $("bars").innerHTML=Object.entries(arms).map(([k,label])=>
+   `<div class="bar ${k}"><span>${label}</span><div class="meter"><i style="width:${100*full.median[k]/limit}%"></i></div><b>${seconds(full.median[k])}</b></div>`).join("")
+  const verdict=r=>r.decision==="Faster"?r.ratio[0].toFixed(2)+"× faster":r.decision==="Slower"?(1/r.ratio[0]).toFixed(2)+"× slower":r.decision==="Withheld"?"Unstable repeats":"Inconclusive"
+  $("ratio").textContent=verdict(full)
+  $("ratio").className=full.decision==="Faster"?"hit":"miss"
+  $("interval").textContent=full.decision==="Withheld"?"The repeat test failed. No ratio claimed.":"95% interval for Astropy / Rastropy · "+full.ratio.slice(1).map(x=>x.toFixed(2)).join(" to ")
+  const keys=["stock","control","rust","repeat"]
+  const records=Array.from({length:9},(_,round)=>{
+    const times=keys.map(k=>data.clocks.find(x=>x.round===round&&x.arm===k)[clock]/1e9)
+    return `<tr><th scope="row">${round||"Warm"}</th>${times.map(x=>"<td>"+x.toFixed(2)+"</td>").join("")}</tr>`
+  })
+  $("times").innerHTML=`<p>Fitting alone took <b class="stock">${seconds(fit.median.stock)}</b> with Astropy and <b class="rust">${seconds(fit.median.rust)}</b> with Rastropy. ${verdict(fit)}.</p>
+    <p class="note">Full experiment in seconds, including a separate repeat for each solver. The warm-up is excluded.</p>
+    <table><thead><tr><th></th><th class="stock" colspan="2">Astropy</th><th class="rust" colspan="2">Rastropy</th></tr><tr><th scope="col">Round</th><th>First</th><th>Repeat</th><th>First</th><th>Repeat</th></tr></thead><tbody>${records.join("")}</tbody></table>
+    <p class="note">Medians of within-round ratios can differ from ratios of the displayed times. Each pair needs both 95% repeat intervals between 0.95 and 1.05.</p>`
+}
+function options(id,labels,index){
+  $(id).replaceChildren(...labels.map((label,i)=>new Option(label,String(i))))
+  $(id).value=String(index)
+}
+options("days",data.days.map(d=>d+" days"),data.duration)
+options("level",data.levels,data.primary)
+options("group",data.summary.groups.map(g=>g.name),0)
+$("noise").textContent=`Among sources with at least three visits, the noise groups split at ${pct(data.summary.cut)}. We used the larger of the two median error to median flux ratios. Lower errors often coincide with more visits.`
+const duration=()=>data.days[+$("days").value]
+const current=()=>data.sources[+$("target").value]
+let common=false
+function points(x){
+  const n=100*x
+  return (Math.abs(n)<0.005?"0.00":(n>0?"+":"−")+Math.abs(n).toFixed(2))+" pp"
+}
+function contrast(){
+  const j=+$("days").value,k=+$("level").value
+  const {rows,values,weight,support}=data.balance
+  const groups=data.summary.groups.slice(-2).map(g=>g.rows[j])
+  const {rates,drops}=values[j][k]
+  const show=common?rates:groups.map(r=>r.effects[k].recovered)
+  $("raw").setAttribute("aria-pressed",String(!common))
+  $("common").setAttribute("aria-pressed",String(common))
+  $("selection").textContent=`Exploratory · ${duration()} days · ${data.levels[k]} in both bands. These two groups include sources with at least three visits, independently of the group selected above.`
+  $("groupBars").innerHTML=["Lower","Higher"].map((label,i)=>
+    `<div class="bar ${i===0?"hit":"miss"}"><span>${label}</span><div class="meter"><i style="width:${100*show[i]}%"></i></div><b>${pct(show[i])}</b></div>`).join("")
+  $("gap").textContent=`Recovery gap, lower minus higher errors · ${points(show[0]-show[1])}`
+  $("mix").textContent=common?`${support[0]} lower-error and ${support[1]} higher-error sources contribute. Weights sum to ${weight} in each group. Bars show recovery from 0 to 100%.`:`Each source contributes equally. The ${groups[0].sources} lower-error sources had a median of ${groups[0].visits} visits, the ${groups[1].sources} higher-error sources ${groups[1].visits}. Bars show recovery from 0 to 100%.`
+  $("support").innerHTML=rows.map(([n,a,b,w],i)=>`<tr><th scope="row">${n}</th><td>${a}</td><td>${b}</td><td>${w}</td><td>${points(drops[i])}</td></tr>`).join("")
+}
+$("raw").onclick=()=>{common=false;contrast()}
+$("common").onclick=()=>{common=true;contrast()}
+function draw(){
+  contrast()
+  const g=+$("group").value, row=+$("days").value,k=+$("level").value, group=data.summary.groups[g]
+  const record=group.rows[row],settings=record.effects[k]
+  $("subset").textContent=`${record.sources} sources · Median of ${record.visits} ${record.visits===1?"visit":"visits"} · ${record.no_dates} with no eligible start date`
+  const rates=[["hit",settings.recovered,"Found","Of all start dates"],["miss",record.eligible-settings.recovered,"Missed","Enough visits, no match"],["muted",1-record.eligible,"Too few visits","Inside or outside the flare"]]
+  $("numbers").innerHTML=rates.map(([style,x,label,description])=>`<div class="stat ${style==="hit"?"show":""}"><b class="${style}">${pct(Math.max(0,x))}</b><span>${label}</span><small>${description}</small></div>`).join("")
+  Array.from($("summaryTrack").children).forEach((e,i)=>e.style.width=(100*rates[i][1])+"%")
+  $("enough").textContent=record.eligible>0?`${pct(record.eligible)} of dates had sufficient coverage. Of these, ${pct(settings.conditional)} led to a recovery.`:"No date covered two visits while leaving at least one outside the flare."
+  $("uncertainty").textContent=g===0?`95% interval for recovery across all start dates · ${ci(settings.interval)}`:"Visit counts and measurement errors can change together across groups."
+  $("durationRows").innerHTML=group.rows.map((r,i)=>`<tr class="${i===row?"current":""}"><th scope="row">${r.days}</th><td>${pct(r.eligible)}</td><td>${pct(r.effects[k].recovered)}</td><td>${pct(r.effects[k].conditional)}</td></tr>`).join("")
+}
+function evaluate(source,start,width,k){
+  const {t,patterns}=source
+  let a=0,b=0
+  while(a<t.length&&t[a]<start)a++
+  while(b<t.length&&t[b]<start+width)b++
+  let result={a,b,first:-1,stop:-1,hit:false,eligible:false}
+  if(b-a<2||b-a===t.length)return result
+  result.eligible=true
+  const code=patterns[32*a+b][k]
+  if(!code)return result
+  result.first=Math.floor(code/32)
+  result.stop=code%32
+  const overlap=Math.max(0,Math.min(b,result.stop)-Math.max(a,result.first))
+  const union=b-a+result.stop-result.first-overlap
+  result.hit=overlap>=2&&2*overlap>=union
+  return result
+}
+function light(){
+  const source=current(),start=+$("start").value,width=duration(),end=start+width
+  const {a,b,first,stop,hit,eligible}=evaluate(source,start,width,+$("level").value)
+  const n=source.t.length
+  $("date").textContent=`${date(start)} to ${date(end)} · ${width} days`
+  $("start").setAttribute("aria-valuetext",date(start))
+  const ticks=source.t.map((t,i)=>`<i class="${i>=a&&i<b?"in":""} ${i>=first&&i<stop?"found":""}" style="left:${100*(t-low)/(last-low)}%" title="${date(t)}"></i>`)
+  $("plot").innerHTML=`<span style="left:${100*(start-low)/(last-low)}%;width:${100*width/(last-low)}%"></span>`+ticks.join("")
+  $("plot").setAttribute("aria-label",`${n} visits, ${b-a} inside the flare. ${stop-first} visits marked by both solvers.`)
+  $("outcome").className=hit?"hit":eligible?"miss":"muted"
+  $("outcome").textContent=hit?"Recovered by both solvers":eligible?"Missed by both solvers":"Too few visits"
+  $("why").textContent=!n?"This source has no usable visits.":!eligible
+    ?(b-a<2?`Visits inside the pulse · ${b-a} of ${n}. At least two are needed.`:"Every visit falls inside the pulse. No baseline visit remains.")
+    :`${b-a} of ${n} visits land inside the pulse. `+(first<0?"No two-band run was selected.":`The selected run has ${stop-first} visits.`)
+}
+function changeDate(first=false){
+  const source=current(),width=duration(),k=+$("level").value
+  const limit=last-width
+  $("start").max=String(limit)
+  const hits=[],misses=[],outside=[]
+  for(let x=low;x<=limit;x++){
+    const value=evaluate(source,x,width,k)
+    ;(value.hit?hits:value.eligible?misses:outside).push(x)
+  }
+  function mid(list){return list[Math.floor(list.length/2)]}
+  const good=mid(hits),bad=mid(misses.length?misses:outside)
+  for(const [key,value] of [["showHit",good],["showMiss",bad]]){
+    const btn=$(key)
+    btn.hidden=value===undefined
+    btn.onclick=()=>{$("start").value=String(value);light()}
+  }
+  if(first)$("start").value=String(good??bad)
+  light()
+}
+function groupChange(){
+  const g=+$("group").value
+  const prior=$("target").value||String(data.default)
+  const list=data.sources.flatMap((s,i)=>s.groups.includes(g)?[new Option(`${s.name} · ${s.t.length} ${s.t.length===1?"visit":"visits"}`,String(i))]:[])
+  $("target").replaceChildren(...list)
+  if(list.some(o=>o.value===prior))$("target").value=prior
+  draw()
+  changeDate(true)
+}
+for(const key of ["days","level"])$(key).onchange=()=>{draw();changeDate()}
+for(const key of ["cpu","wall"])$(key).onclick=()=>timing(key)
+$("group").onchange=groupChange
+$("target").onchange=()=>changeDate(true)
+$("start").oninput=light
+groupChange()
+timing("cpu")
+</script>
+</html>

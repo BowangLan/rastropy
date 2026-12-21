@@ -181,9 +181,20 @@ Actual variability in the field is unknown.
 The search recovered 4 of 241 two-visit injections at four times
 the median error and 141 at eight times. The
 [coverage analysis](benchmarks/infrared_controls/REPORT.md#how-many-sources-had-enough-data)
-shows why counting detections alone can be misleading. A next
-comparison should test sensitivity across measured noise and cadence
-and report how many sources never reach the fitting step.
+shows why counting detections alone can be misleading.
+
+The [calendar experiment](benchmarks/infrared_cadence/README.md)
+kept all 582 field sources, including 270 with no usable visits.
+A 50% brightening lasting one year was recovered on 17.34% of
+possible start dates and 84.64% of eligible dates. At 180 days
+the corresponding rates were 0.71% and 86.26%. The number of
+visits explains part of the apparent gap between groups with
+different reported errors. Typical visit counts differ by nine.
+Changing the solver reduced 95,490 fits from 86.48 CPU seconds
+to 733 milliseconds. Generating the signals and selecting the
+bright runs now account for most of the remaining 6.12 seconds.
+Test how changing flare shape or the requirement for two bright
+visits affects both recovery and alerts on unaltered observations.
 
 For each population, report all of the following.
 

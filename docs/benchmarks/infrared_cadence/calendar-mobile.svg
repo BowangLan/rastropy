@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 410 686" width="410" height="686" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How often would WISE catch a flare?</title>
+<desc id="summary">A 50% increase in both bands at a uniformly chosen start time. 30 days, 0.00% eligible and 0.00% recovered. 90 days, 0.00% eligible and 0.00% recovered. 180 days, 0.83% eligible and 0.71% recovered. 270 days, 10.01% eligible and 8.45% recovered. 365 days, 20.48% eligible and 17.34% recovered. 540 days, 24.31% eligible and 20.04% recovered. 730 days, 27.21% eligible and 22.06% recovered.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="410" height="686" rx="15" class="bg"/>
+<text x="18" y="33" class="ink" font-size="23" font-weight="720" text-anchor="start">How often would WISE</text>
+<text x="18" y="61" class="ink" font-size="23" font-weight="720" text-anchor="start">catch a flare?</text>
+<text x="18" y="91" class="muted" font-size="15" font-weight="520" text-anchor="start">582 sources  ·  +50% flux in both bands</text>
+<text x="18" y="116" class="muted" font-size="15" font-weight="520" text-anchor="start">Share of all possible start dates</text>
+<text x="18" y="154" class="muted" font-size="14" font-weight="650" text-anchor="start">Duration</text>
+<text x="258" y="154" class="fill" font-size="14" font-weight="730" text-anchor="end">Eligible</text>
+<text x="392" y="154" class="hit" font-size="14" font-weight="730" text-anchor="end">Recovered</text>
+<text x="18" y="185" class="ink" font-size="16" font-weight="510" text-anchor="start">30 days</text>
+<text x="258" y="185" class="muted" font-size="16" font-weight="660" text-anchor="end">0.00%</text>
+<text x="392" y="185" class="hit" font-size="16" font-weight="740" text-anchor="end">0.00%</text>
+<rect x="18" y="199" width="374" height="14" rx="2" class="track"/>
+<text x="18" y="245" class="ink" font-size="16" font-weight="510" text-anchor="start">90 days</text>
+<text x="258" y="245" class="muted" font-size="16" font-weight="660" text-anchor="end">0.00%</text>
+<text x="392" y="245" class="hit" font-size="16" font-weight="740" text-anchor="end">0.00%</text>
+<rect x="18" y="259" width="374" height="14" rx="2" class="track"/>
+<text x="18" y="305" class="ink" font-size="16" font-weight="510" text-anchor="start">180 days</text>
+<text x="258" y="305" class="muted" font-size="16" font-weight="660" text-anchor="end">0.83%</text>
+<text x="392" y="305" class="hit" font-size="16" font-weight="740" text-anchor="end">0.71%</text>
+<rect x="18" y="319" width="374" height="14" rx="2" class="track"/>
+<rect x="18" y="319" width="10.2997" height="14" rx="0" class="fill"/>
+<rect x="18" y="319" width="8.88451" height="14" rx="0" class="hit"/>
+<text x="18" y="365" class="ink" font-size="16" font-weight="510" text-anchor="start">270 days</text>
+<text x="258" y="365" class="muted" font-size="16" font-weight="660" text-anchor="end">10.01%</text>
+<text x="392" y="365" class="hit" font-size="16" font-weight="740" text-anchor="end">8.45%</text>
+<rect x="18" y="379" width="374" height="14" rx="2" class="track"/>
+<rect x="18" y="379" width="124.745" height="14" rx="0" class="fill"/>
+<rect x="18" y="379" width="105.295" height="14" rx="0" class="hit"/>
+<text x="18" y="425" class="ink" font-size="16" font-weight="700" text-anchor="start">365 days</text>
+<text x="258" y="425" class="muted" font-size="16" font-weight="660" text-anchor="end">20.48%</text>
+<text x="392" y="425" class="hit" font-size="16" font-weight="740" text-anchor="end">17.34%</text>
+<rect x="18" y="439" width="374" height="14" rx="2" class="track"/>
+<rect x="18" y="439" width="255.358" height="14" rx="0" class="fill"/>
+<rect x="18" y="439" width="216.125" height="14" rx="0" class="hit"/>
+<text x="18" y="485" class="ink" font-size="16" font-weight="510" text-anchor="start">540 days</text>
+<text x="258" y="485" class="muted" font-size="16" font-weight="660" text-anchor="end">24.31%</text>
+<text x="392" y="485" class="hit" font-size="16" font-weight="740" text-anchor="end">20.04%</text>
+<rect x="18" y="499" width="374" height="14" rx="2" class="track"/>
+<rect x="18" y="499" width="303.045" height="14" rx="0" class="fill"/>
+<rect x="18" y="499" width="249.849" height="14" rx="0" class="hit"/>
+<text x="18" y="545" class="ink" font-size="16" font-weight="510" text-anchor="start">730 days</text>
+<text x="258" y="545" class="muted" font-size="16" font-weight="660" text-anchor="end">27.21%</text>
+<text x="392" y="545" class="hit" font-size="16" font-weight="740" text-anchor="end">22.06%</text>
+<rect x="18" y="559" width="374" height="14" rx="2" class="track"/>
+<rect x="18" y="559" width="339.163" height="14" rx="0" class="fill"/>
+<rect x="18" y="559" width="274.976" height="14" rx="0" class="hit"/>
+<text x="18" y="596" class="muted" font-size="14" font-weight="540" text-anchor="start">Each track spans 0–30%. Green shows hits.</text>
+<text x="18" y="625" class="ink" font-size="15" font-weight="550" text-anchor="start">Eligible dates have at least two visits</text>
+<text x="18" y="647" class="ink" font-size="15" font-weight="550" text-anchor="start">during the pulse and one outside.</text>
+<text x="18" y="672" class="hit" font-size="14" font-weight="640" text-anchor="start">Astropy and Rastropy agree on each fit.</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 964 505" width="964" height="505" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How often would WISE catch a flare?</title>
+<desc id="summary">A 50% increase in both bands at a uniformly chosen start time. 30 days, 0.00% eligible and 0.00% recovered. 90 days, 0.00% eligible and 0.00% recovered. 180 days, 0.83% eligible and 0.71% recovered. 270 days, 10.01% eligible and 8.45% recovered. 365 days, 20.48% eligible and 17.34% recovered. 540 days, 24.31% eligible and 20.04% recovered. 730 days, 27.21% eligible and 22.06% recovered.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="964" height="505" rx="15" class="bg"/>
+<text x="29" y="46" class="ink" font-size="29" font-weight="720" text-anchor="start">How often would WISE catch a flare?</text>
+<text x="29" y="81" class="muted" font-size="17" font-weight="500" text-anchor="start">582 field sources  ·  +50% flux in W1 and W2  ·  Share of all possible start dates</text>
+<text x="29" y="121" class="muted" font-size="14" font-weight="650" text-anchor="start">Duration</text>
+<text x="787" y="121" class="fill" font-size="14" font-weight="730" text-anchor="end">Eligible</text>
+<text x="935" y="121" class="hit" font-size="14" font-weight="730" text-anchor="end">Recovered</text>
+<text x="164" y="121" class="muted" font-size="13" font-weight="540" text-anchor="middle">0%</text>
+<line x1="164" x2="164" y1="131" y2="419" class="line"/>
+<text x="327.333" y="121" class="muted" font-size="13" font-weight="540" text-anchor="middle">10%</text>
+<line x1="327.333" x2="327.333" y1="131" y2="419" class="line"/>
+<text x="490.667" y="121" class="muted" font-size="13" font-weight="540" text-anchor="middle">20%</text>
+<line x1="490.667" x2="490.667" y1="131" y2="419" class="line"/>
+<text x="654" y="121" class="muted" font-size="13" font-weight="540" text-anchor="middle">30%</text>
+<line x1="654" x2="654" y1="131" y2="419" class="line"/>
+<text x="29" y="159" class="ink" font-size="16" font-weight="510" text-anchor="start">30 days</text>
+<text x="787" y="159" class="muted" font-size="16" font-weight="660" text-anchor="end">0.00%</text>
+<text x="935" y="159" class="hit" font-size="16" font-weight="740" text-anchor="end">0.00%</text>
+<rect x="164" y="146" width="490" height="14" rx="2" class="track"/>
+<text x="29" y="200" class="ink" font-size="16" font-weight="510" text-anchor="start">90 days</text>
+<text x="787" y="200" class="muted" font-size="16" font-weight="660" text-anchor="end">0.00%</text>
+<text x="935" y="200" class="hit" font-size="16" font-weight="740" text-anchor="end">0.00%</text>
+<rect x="164" y="187" width="490" height="14" rx="2" class="track"/>
+<text x="29" y="241" class="ink" font-size="16" font-weight="510" text-anchor="start">180 days</text>
+<text x="787" y="241" class="muted" font-size="16" font-weight="660" text-anchor="end">0.83%</text>
+<text x="935" y="241" class="hit" font-size="16" font-weight="740" text-anchor="end">0.71%</text>
+<rect x="164" y="228" width="490" height="14" rx="2" class="track"/>
+<rect x="164" y="228" width="13.4943" height="14" rx="0" class="fill"/>
+<rect x="164" y="228" width="11.6401" height="14" rx="0" class="hit"/>
+<text x="29" y="282" class="ink" font-size="16" font-weight="510" text-anchor="start">270 days</text>
+<text x="787" y="282" class="muted" font-size="16" font-weight="660" text-anchor="end">10.01%</text>
+<text x="935" y="282" class="hit" font-size="16" font-weight="740" text-anchor="end">8.45%</text>
+<rect x="164" y="269" width="490" height="14" rx="2" class="track"/>
+<rect x="164" y="269" width="163.436" height="14" rx="0" class="fill"/>
+<rect x="164" y="269" width="137.954" height="14" rx="0" class="hit"/>
+<text x="29" y="323" class="ink" font-size="16" font-weight="700" text-anchor="start">365 days</text>
+<text x="787" y="323" class="muted" font-size="16" font-weight="660" text-anchor="end">20.48%</text>
+<text x="935" y="323" class="hit" font-size="16" font-weight="740" text-anchor="end">17.34%</text>
+<rect x="164" y="310" width="490" height="14" rx="2" class="track"/>
+<rect x="164" y="310" width="334.56" height="14" rx="0" class="fill"/>
+<rect x="164" y="310" width="283.159" height="14" rx="0" class="hit"/>
+<text x="29" y="364" class="ink" font-size="16" font-weight="510" text-anchor="start">540 days</text>
+<text x="787" y="364" class="muted" font-size="16" font-weight="660" text-anchor="end">24.31%</text>
+<text x="935" y="364" class="hit" font-size="16" font-weight="740" text-anchor="end">20.04%</text>
+<rect x="164" y="351" width="490" height="14" rx="2" class="track"/>
+<rect x="164" y="351" width="397.037" height="14" rx="0" class="fill"/>
+<rect x="164" y="351" width="327.342" height="14" rx="0" class="hit"/>
+<text x="29" y="405" class="ink" font-size="16" font-weight="510" text-anchor="start">730 days</text>
+<text x="787" y="405" class="muted" font-size="16" font-weight="660" text-anchor="end">27.21%</text>
+<text x="935" y="405" class="hit" font-size="16" font-weight="740" text-anchor="end">22.06%</text>
+<rect x="164" y="392" width="490" height="14" rx="2" class="track"/>
+<rect x="164" y="392" width="444.357" height="14" rx="0" class="fill"/>
+<rect x="164" y="392" width="360.263" height="14" rx="0" class="hit"/>
+<line x1="29" x2="935" y1="431" y2="431" class="line"/>
+<text x="29" y="459" class="ink" font-size="16" font-weight="520" text-anchor="start">Eligible dates have at least two visits during the pulse and one outside.</text>
+<text x="29" y="485" class="hit" font-size="16" font-weight="610" text-anchor="start">The green portion shows recoveries. Both solvers returned the same boundaries.</text>
+</svg>
