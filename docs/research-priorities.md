@@ -64,6 +64,14 @@ phase test. One shuffle per source produced no leads. These small
 controls cannot estimate survey yield. A CPU/GPU comparison still
 needs equivalent grids, a stated precision and transfer costs.
 
+In 62 of 64 unmodified light curves the highest likelihood favored
+a box longer than half a cycle. Does a different measure of a dip
+change that result? The [scoring comparison](benchmarks/bls_objective/METHOD.md)
+keeps the same period grids and asks Astropy to maximize depth
+signal-to-noise instead. Count recovered injections alongside the
+number of extra leads in shuffled data. Choosing a different statistic
+is a scientific decision, separate from speeding up the same calculation.
+
 Two follow-ups ask what to do with more CPU time. The [finer search](benchmarks/bls_resolution/README.md)
 evaluates four times the frequency density. It tests whether the
 new peak matches a published period and whether the original phase
