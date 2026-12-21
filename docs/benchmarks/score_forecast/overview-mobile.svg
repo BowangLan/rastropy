@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 427 718" width="427" height="718" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Did the predicted dips stand out?</title>
+<desc id="summary">Average dimming contrast for the same 33 binaries. Equal likelihood 0.451, Equal SNR 0.510, Weighted likelihood 0.349, Weighted SNR 0.498. 32 of 132 windows could pass the phase test. 0 passed.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="427" height="718" rx="15" class="bg"/>
+<text x="19" y="36" class="ink" font-size="21" font-weight="730" text-anchor="start">Did the predicted dips stand out?</text>
+<text x="19" y="63" class="muted" font-size="15" font-weight="490" text-anchor="start">Mean dimming contrast across 33 binaries</text>
+<text x="19" y="86" class="muted" font-size="15" font-weight="490" text-anchor="start">45,673 ZTF measurements in 2020–25</text>
+<text x="19" y="131" class="ink" font-size="17" font-weight="690" text-anchor="start">Equal weights</text>
+<text x="19" y="168" class="hit" font-size="14" font-weight="630" text-anchor="start">Likelihood</text>
+<rect x="116" y="155" width="227" height="16" rx="4" class="track"/>
+<rect x="116" y="155" width="102.291" height="16" rx="4" class="hit"/>
+<text x="408" y="168" class="ink" font-size="16" font-weight="720" text-anchor="end">0.451</text>
+<text x="19" y="205" class="change" font-size="14" font-weight="630" text-anchor="start">Depth SNR</text>
+<rect x="116" y="192" width="227" height="16" rx="4" class="track"/>
+<rect x="116" y="192" width="115.757" height="16" rx="4" class="change"/>
+<text x="408" y="205" class="ink" font-size="16" font-weight="720" text-anchor="end">0.510</text>
+<text x="19" y="276" class="ink" font-size="17" font-weight="690" text-anchor="start">Reported errors</text>
+<text x="19" y="313" class="hit" font-size="14" font-weight="630" text-anchor="start">Likelihood</text>
+<rect x="116" y="300" width="227" height="16" rx="4" class="track"/>
+<rect x="116" y="300" width="79.2882" height="16" rx="4" class="hit"/>
+<text x="408" y="313" class="ink" font-size="16" font-weight="720" text-anchor="end">0.349</text>
+<text x="19" y="350" class="change" font-size="14" font-weight="630" text-anchor="start">Depth SNR</text>
+<rect x="116" y="337" width="227" height="16" rx="4" class="track"/>
+<rect x="116" y="337" width="112.993" height="16" rx="4" class="change"/>
+<text x="408" y="350" class="ink" font-size="16" font-weight="720" text-anchor="end">0.498</text>
+<text x="19" y="398" class="muted" font-size="14" font-weight="480" text-anchor="start">Zero means no net dimming. At 1, every point</text>
+<text x="19" y="420" class="muted" font-size="14" font-weight="480" text-anchor="start">inside the dip is fainter than every point outside.</text>
+<line x1="19" x2="408" y1="449" y2="449" class="line"/>
+<text x="19" y="488" class="ink" font-size="18" font-weight="700" text-anchor="start">Could the phase test pass?</text>
+<rect x="19" y="509" width="292.697" height="22" rx="4" class="fill"/>
+<rect x="315.697" y="509" width="92.303" height="22" rx="4" class="stock"/>
+<text x="59" y="567" class="muted" font-size="18" font-weight="730" text-anchor="end">100</text>
+<text x="71" y="567" class="muted" font-size="15" font-weight="600" text-anchor="start">ruled out by the observing dates</text>
+<text x="59" y="599" class="stock" font-size="18" font-weight="730" text-anchor="end">32</text>
+<text x="71" y="599" class="stock" font-size="15" font-weight="600" text-anchor="start">could pass on these dates</text>
+<text x="59" y="631" class="ink" font-size="18" font-weight="730" text-anchor="end">0</text>
+<text x="71" y="631" class="ink" font-size="15" font-weight="600" text-anchor="start">actually passed</text>
+<text x="19" y="674" class="muted" font-size="14" font-weight="490" text-anchor="start">Four forecasts per binary share the same dates.</text>
+<text x="19" y="697" class="muted" font-size="14" font-weight="490" text-anchor="start">Cutoff for all 132 forecasts is 1 in 2,640.</text>
+</svg>

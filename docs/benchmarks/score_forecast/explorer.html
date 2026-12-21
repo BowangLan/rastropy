@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Testing fixed eclipse predictions · 33 ZTF binaries</title>
+<style>
+__STYLE__
+#design label{flex:1 1 300px}
+#design .row{margin-top:10px}
+#mean .row{grid-template-columns:145px 1fr 72px}
+#mean em{height:17px}
+#mean i{height:100%}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+#stats article{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0;padding:13px 15px}
+#stats h3{margin:0 0 8px}
+#stats .line{border-top:1px solid var(--line);padding:.29em 0;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:14px;gap:0 6px}
+#stats .scale{position:relative;background:var(--track);border-radius:4px;height:15px;margin:6px 0}
+#stats .scale i{position:absolute;display:block;top:0;bottom:0;border-radius:3px;background:currentColor}
+#stats .scale:after{content:"";position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:var(--ink)}
+#stats .axis{display:flex;justify-content:space-between;gap:3px;font-size:13px;color:var(--muted);margin:4px 0 12px}
+#stats .axis span{flex:1;text-align:center}#stats .axis span:first-child{text-align:left}#stats .axis span:last-child{text-align:right}
+#stats strong{font-size:21px}#stats p{font-size:14px;color:var(--muted);margin:.45em 0 0}
+#star{margin:20px 0 0}#reference{margin:8px 0 14px}#stats .axis span{min-width:0}
+@media(max-width:765px){#stats{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:480px){#mean .row{grid-template-columns:90px 1fr 49px}#stats .axis{font-size:12px}#stats article{padding:11px}.tools #pair{width:100%}}
+</style>
+<main>
+<header><b>33 ZTF binaries · 45,673 later observations</b>
+<h1>Did the predicted dips stand out?</h1>
+<p>We kept the original eclipse times, periods and durations fixed. On the later dates, did the stars look dimmer inside the predicted eclipses?</p></header>
+<div class="tools" id="design"><label>Compare two searches<select id="pair"></select></label></div>
+<section class="card" aria-live="polite">
+ <h2>Mean dimming contrast on the later dates</h2>
+ <div id="mean"></div>
+ <div class="mini" id="counts"></div>
+ <p class="note">A contrast of 1 means every point inside the predicted dip was fainter than every point outside. A value of 0 means no net difference. Each star gets the same weight.</p>
+</section>
+<h2 id="star">Look at one binary</h2>
+<div class="tools">
+ <label>System<select id="target"></select></label>
+ <label>Show<select id="subset"><option value="all">All 33 systems</option><option value="higher">Higher contrast</option><option value="lower">Lower contrast</option><option value="same">Same contrast</option></select></label>
+ <div class="tabs"><button id="back" aria-label="Previous binary">←</button><b id="number"></b><button id="next" aria-label="Next binary">→</button></div>
+</div>
+<p id="status" role="status"></p>
+<div id="stats"></div>
+<p class="note" id="reference">No forecast passed the phase test. For 100 of 132 predictions the dates alone ruled out a pass, even with perfect dimming. All four settings for a star share its observing dates.</p>
+<div class="tabs" role="group" aria-label="Plot observations">
+ <button id="later" aria-pressed="true">Later observations</button>
+ <button id="discovery" aria-pressed="false">Original search</button>
+</div>
+__PLOTS__
+<details><summary>How to read these numbers</summary>
+<p>We used the first maximum from each complete search. A match is a peak within one frequency step of the reference. The match label and cuts refer to the original search. Switching dates leaves the predictions unchanged. Errors affect only how the original search fits the observations.</p>
+<p>Compare each point inside a predicted dip to each point outside. Count +1 for a fainter point inside, −1 for a brighter one and zero for equal brightness. Divide the sum by the number of pairs. Periods can match even when the later contrast is weak.</p>
+<p>The phase test rotates the predicted window through a cycle. The observed fraction is the share of the cycle giving at least as strong a positive rank statistic. To pass, it must be at most 1 in 2,640. The best possible fraction uses ideal dimming on the same dates. With no net dimming we report no positive fraction.</p>
+<p>We reused measurements from other studies. The results describe these known systems. A missed threshold cannot exclude a genuine eclipse.</p></details>
+<footer>This chart works offline · <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/score_forecast">Data, definitions and checks</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const data=JSON.parse($("records").textContent)
+const fmt=n=>n.toLocaleString("en-US")
+const signed=x=>(x>0?"+":"")+x.toFixed(3).replace("-","−")
+const decimal=x=>x===null?"No dimming":x.toFixed(6)
+const line=(name,value)=>`<div class="line"><span>${name}</span><b>${value}</b></div>`
+let index=data.start,shown=[],pair=0,windowName="later"
+function metrics(r,p) {
+ return p.indices.map((k,j)=>{
+   const m=r.metrics[k],c=m.contrast
+   const tone=j?"second":"first"
+   const label=m.possible?"Possible on these dates":"Ruled out by the dates"
+   return `<article>
+      <div class="cap ${tone}"><h3>${p.names[j]}</h3><strong>${signed(c)}</strong></div>
+      <div class="scale ${tone}"><i style="width:${50*Math.abs(c)}%;left:${50+50*Math.min(0,c)}%"></i></div>
+      <div class="axis"><span>−1 Brighter</span><span>0</span><span>Fainter +1</span></div>
+      ${line("Later points inside",fmt(m.inside)+" / "+fmt(r.later.n))}
+      ${line("Fainter pairs",fmt(m.fainter)+" / "+fmt(m.pairs))}
+      ${line("Best phase fraction",decimal(m.limit))}
+      ${line("Observed fraction",decimal(m.tail))}
+      <p>${label} · ${m.supported?"Passed":"No pass"}</p>
+    </article>`
+ }).join("")
+}
+function change(){
+ const v=data.stars[index].changes[pair]
+ return v===0?"Same contrast":(v>0?"Higher contrast":"Lower contrast")+" ("+signed(v)+")"
+}
+function show(){
+ const r=data.stars[index],p=data.settings[pair],today=r[windowName]
+ $("target").value=String(index)
+ $("number").textContent=(shown.indexOf(index)+1)+" of "+shown.length
+ $("status").textContent=`${r.name} · ${change()} · ${r.pre?"Passes":"Fails"} the initial variability screen`
+ $("stats").innerHTML=metrics(r,p)
+ for (const key of ["later","discovery"]) $(key).setAttribute("aria-pressed",String(windowName===key))
+ const when=windowName==="later"?"2020–25":"Original search"
+ foldView.render(today,{indices:p.indices,names:p.names,title:r.name,
+    meta:`${when} · ${fmt(today.n)} measurements · Published period ${r.period.toFixed(9)} d`})
+}
+function choose(){
+ const which=$("subset").value
+ shown=[]
+ for(const [i,r] of data.stars.entries()){
+   const x=r.changes[pair]
+   if(which==="all"||which===(x===0?"same":x>0?"higher":"lower"))shown.push(i)
+ }
+ if(!shown.includes(index))index=shown[0]
+ $("target").replaceChildren(...shown.map(i=>new Option(data.stars[i].name,String(i))))
+ show()
+}
+function compare(){
+ pair=Number($("pair").value)
+ const p=data.settings[pair]
+ $("mean").innerHTML=p.means.map((c,i)=>`<div class="row ${i?"second":"first"}"><span>${p.names[i]}</span><em><i style="width:${100*c}%"></i></em><b>${c.toFixed(3)}</b></div>`).join("")
+ $("counts").innerHTML=[[signed(p.delta),"Mean change"],[p.higher,"Higher"],[p.lower,"Lower"],[p.same,"Unchanged"]].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join("")
+ choose()
+}
+$("pair").replaceChildren(...data.settings.map((p,i)=>new Option(p.title,String(i))))
+$("target").onchange=e=>{index=Number(e.target.value);show()}
+$("subset").onchange=choose;$("pair").onchange=compare
+for(const [id,d] of [["back",-1],["next",1]])$(id).onclick=()=>{
+ index=shown[(shown.indexOf(index)+d+shown.length)%shown.length];show()
+}
+for(const id of ["later","discovery"])$(id).onclick=()=>{windowName=id;show()}
+compare()
+</script>

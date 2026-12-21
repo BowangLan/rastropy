@@ -114,6 +114,13 @@ showed that even ideal brightness measurements could pass for only
 three of those 99 windows. Evaluate what a test can detect with the
 available dates before interpreting a negative result.
 
+For [four fixed predictions per star](benchmarks/score_forecast/README.md),
+combining 45,673 later measurements allowed only 32 of 132 predictions
+to pass even in principle. None passed. Examine sensitivity to the
+observing cadence and the choice of test before drawing conclusions
+about follow-up efficiency. Preserve the distinction between a
+published period match and later dimming at the fitted phase.
+
 Costs for different amounts of work are compared in minutes.
 Speedup ratios compare the same work.
 

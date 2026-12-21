@@ -1,0 +1,295 @@
+{
+  "changes": [
+    {
+      "changed_discovery": 12,
+      "changed_later": 12,
+      "changed_peak": 12,
+      "common": 33,
+      "common_delta": 0.05932376552739957,
+      "comparable": 33,
+      "delta": 0.05932376552739957,
+      "first": "likelihood",
+      "fraction": [
+        "2971439838123711275899622354960362109954107895720196706208726789",
+        "50088523742669490087646770845759086876654192683841912832128801125"
+      ],
+      "higher": 8,
+      "lower": 4,
+      "same": 21,
+      "second": "snr"
+    },
+    {
+      "changed_discovery": 16,
+      "changed_later": 17,
+      "changed_peak": 17,
+      "common": 33,
+      "common_delta": 0.14847725996722735,
+      "comparable": 33,
+      "delta": 0.14847725996722735,
+      "first": "weighted_likelihood",
+      "fraction": [
+        "40984883174297281795477771635452587288184901735732325162834604526423462831790758061519",
+        "276034748912686505830116741879047616805248474339203973888798575040561709212644427179520"
+      ],
+      "higher": 11,
+      "lower": 6,
+      "same": 16,
+      "second": "weighted_snr"
+    },
+    {
+      "changed_discovery": 20,
+      "changed_later": 23,
+      "changed_peak": 23,
+      "common": 33,
+      "common_delta": -0.10133309391385165,
+      "comparable": 33,
+      "delta": -0.10133309391385165,
+      "first": "likelihood",
+      "fraction": [
+        "-1116335589522809970557825004423114590113399464516247010409327146308060272273404754023807404566296988899",
+        "11016495662037744543550873355988923077098843320432983596527284901153633817144320745211058508877803456000"
+      ],
+      "higher": 10,
+      "lower": 13,
+      "same": 10,
+      "second": "weighted_likelihood"
+    },
+    {
+      "changed_discovery": 16,
+      "changed_later": 20,
+      "changed_peak": 20,
+      "common": 33,
+      "common_delta": -0.012179599474023861,
+      "comparable": 33,
+      "delta": -0.012179599474023861,
+      "first": "snr",
+      "fraction": [
+        "-1076946045970604722071465682900601754753311485979247918585714495676717058724446029",
+        "88422123261727127968936764932962818102032610684409029675022833555681656220518832000"
+      ],
+      "higher": 10,
+      "lower": 10,
+      "same": 13,
+      "second": "weighted_snr"
+    }
+  ],
+  "counts": {
+    "final": 9656,
+    "n": 20879,
+    "update": 36017
+  },
+  "divisor": 2640,
+  "methods": {
+    "likelihood": {
+      "contrast": 0.45062017283197886,
+      "fraction": [
+        "13094523681311746570802777122435927583762387974705502256435220042981561",
+        "29058893655420649185641652695141796266323661208028871159106519851184000"
+      ],
+      "limits": {
+        "possible": 8,
+        "timing": 25
+      },
+      "passes": [],
+      "reasons": {
+        "direction": 6,
+        "phase fraction": 27
+      },
+      "selected": {
+        "all": {
+          "count": 33,
+          "eligible": 33,
+          "possible": 8,
+          "supported": 0
+        },
+        "both": {
+          "count": 24,
+          "eligible": 24,
+          "possible": 6,
+          "supported": 0
+        },
+        "initial": {
+          "count": 29,
+          "eligible": 29,
+          "possible": 6,
+          "supported": 0
+        },
+        "post": {
+          "count": 25,
+          "eligible": 25,
+          "possible": 7,
+          "supported": 0
+        }
+      }
+    },
+    "snr": {
+      "contrast": 0.5099439383593785,
+      "fraction": [
+        "167191709541842985048365262163739857842663535195698678665561085079133",
+        "327862921715947775307762335021663300050383510346660348787818487664000"
+      ],
+      "limits": {
+        "possible": 7,
+        "timing": 26
+      },
+      "passes": [],
+      "reasons": {
+        "direction": 4,
+        "phase fraction": 29
+      },
+      "selected": {
+        "all": {
+          "count": 33,
+          "eligible": 33,
+          "possible": 7,
+          "supported": 0
+        },
+        "both": {
+          "count": 27,
+          "eligible": 27,
+          "possible": 6,
+          "supported": 0
+        },
+        "initial": {
+          "count": 29,
+          "eligible": 29,
+          "possible": 6,
+          "supported": 0
+        },
+        "post": {
+          "count": 31,
+          "eligible": 31,
+          "possible": 7,
+          "supported": 0
+        }
+      }
+    },
+    "weighted_likelihood": {
+      "contrast": 0.3492870789181272,
+      "fraction": [
+        "722894080311143085324804948353131705622387627551773854330418062788080917151637844231",
+        "2069627317879082640715157464729530763852558548272949115869226858647260954337064143360"
+      ],
+      "limits": {
+        "possible": 7,
+        "timing": 26
+      },
+      "passes": [],
+      "reasons": {
+        "direction": 11,
+        "phase fraction": 22
+      },
+      "selected": {
+        "all": {
+          "count": 33,
+          "eligible": 33,
+          "possible": 7,
+          "supported": 0
+        },
+        "both": {
+          "count": 17,
+          "eligible": 17,
+          "possible": 4,
+          "supported": 0
+        },
+        "initial": {
+          "count": 29,
+          "eligible": 29,
+          "possible": 5,
+          "supported": 0
+        },
+        "post": {
+          "count": 17,
+          "eligible": 17,
+          "possible": 4,
+          "supported": 0
+        }
+      }
+    },
+    "weighted_snr": {
+      "contrast": 0.49776433888535454,
+      "fraction": [
+        "248552899444608525028128442269840517777780239339206980589372177339900703092132383",
+        "499338502234197631572528258876284758844822386040242876208748480008674441287694560"
+      ],
+      "limits": {
+        "possible": 10,
+        "timing": 23
+      },
+      "passes": [],
+      "reasons": {
+        "direction": 4,
+        "phase fraction": 29
+      },
+      "selected": {
+        "all": {
+          "count": 33,
+          "eligible": 33,
+          "possible": 10,
+          "supported": 0
+        },
+        "both": {
+          "count": 24,
+          "eligible": 24,
+          "possible": 7,
+          "supported": 0
+        },
+        "initial": {
+          "count": 29,
+          "eligible": 29,
+          "possible": 8,
+          "supported": 0
+        },
+        "post": {
+          "count": 27,
+          "eligible": 27,
+          "possible": 8,
+          "supported": 0
+        }
+      }
+    }
+  },
+  "overlap": {
+    "masks": 77,
+    "positions": [
+      17,
+      7,
+      4,
+      3,
+      2
+    ],
+    "smallest": {
+      "fraction": [
+        "72149209342197",
+        "33959012340707684"
+      ],
+      "name": "NZ_Boo",
+      "value": 0.002124596811542413
+    },
+    "solutions": 77
+  },
+  "predictions": 132,
+  "sensitivity": {
+    "leave_one": [
+      0.04050141385200174,
+      0.06845040899953289
+    ],
+    "median": 0.0,
+    "rest": -5.1123985897621413e-05,
+    "three": [
+      {
+        "delta": 0.6616390191401302,
+        "name": "J0935+1619"
+      },
+      {
+        "delta": 0.6607486074684182,
+        "name": "J1905+3134"
+      },
+      {
+        "delta": 0.636830355372566,
+        "name": "J1513+7037"
+      }
+    ]
+  },
+  "stars": 33
+}

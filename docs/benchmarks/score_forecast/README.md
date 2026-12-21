@@ -7,8 +7,46 @@ we then checked the brightness **inside and outside those windows** on
 in choosing the peaks. We have used them in other studies of the same
 stars. This comparison is exploratory.
 
-[Study plan](METHOD.md) · [All 66 equal-weight forecasts](equal.csv) ·
-[Discovery periods](../bls_objective/periods.csv) · [Data and credit](../keller_sample/METHOD.md#data-credit)
+[Study plan](METHOD.md) · [Full results](REPORT.md) · [132 forecasts](full.csv) ·
+[Discovery periods](../weighted_bls/periods.csv) · [Data and credit](../keller_sample/METHOD.md#data-credit)
+
+## Which predictions held up?
+
+With equal weights, depth SNR gave clearer dimming than likelihood
+on eight stars and weaker dimming on four. With the reported errors
+in the discovery fits, the counts were **11 clearer and six weaker**.
+We kept each eclipse window fixed and gave every later observation
+equal weight in this check.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="overview-mobile.svg">
+  <img src="overview.svg" alt="Mean dimming contrast rose from 0.451 to 0.510 with equal weights and 0.349 to 0.498 with reported errors when choosing depth SNR over likelihood. Of 132 forecasts, 32 could pass the phase test on these dates and none passed.">
+</picture>
+
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/score_forecast/compare.html)
+and open it locally. Choose the scoring rule or weighting to compare.
+Switch between the original search and later dates to see the same
+predicted eclipse folded over new observations. The bars report how
+often the points in the eclipse were fainter, after subtracting the
+fraction of pairs with a brighter point inside.
+
+**No forecast passed the separate phase test.** The observing times
+and window widths made a pass impossible in 100 cases, even with ideal
+brightness measurements. For 17 of 33 stars that applied to all four
+settings. The 132 predictions used 77 distinct windows. We kept the
+[planned cutoff](METHOD.md#phase-diagnostic) for all 132. These are
+paired observations of known binaries.
+
+| Changing only the discovery weights | Mean change in later contrast | Higher | Lower | Unchanged |
+|---|---:|---:|---:|---:|
+| Likelihood | −0.101 | 10 | 13 | 10 |
+| Depth SNR | −0.012 | 10 | 10 | 13 |
+
+For the [additional equal-weight SNR match](#j15137037), the window
+covered 41 of 1,612 later points. With reported errors the SNR fit
+picked a different period. That window covered 1,232 observations
+with no net dimming. See [the four fits and the results after each
+cut](REPORT.md) or inspect [each paired change](changes.csv).
 
 ## Changing the score with equal weights
 
@@ -81,6 +119,26 @@ assumes uniform relative phase. Evolution of the period, calibration
 changes, missed detections and correlated noise limit interpretation.
 The number of matches among these known binaries cannot estimate the
 yield on a survey.
+
+## Reproduce all four comparisons
+
+The [combined check](combined.py) reads the original search records,
+verifies the dates and refits the first maxima. It recomputes all
+132 later masks, checks pair counts against ranks and independently
+checks the best possible phase fraction. It also rebuilds the
+[66 equal-weight forecasts](equal.csv) and verifies that their bytes
+did not change. The tests separately recover the discovery windows
+from the published [period table](../weighted_bls/periods.csv).
+
+```sh
+uv run --locked --no-sync python -B -m docs.benchmarks.score_forecast.combined --check
+uv run --locked --no-sync python -m pytest -q tests/test_ztf_four_forecasts.py tests/test_ztf_score_forecast.py tests/test_phase_coverage.py
+```
+
+Add `--git --refit` to the combined check on Linux x86-64 with full
+history to reconstruct trial grids and refit the stored weighted
+maxima and the equal-weight SNR maxima, including ties. The original
+likelihood results have their [own checks](../keller_sample/README.md).
 
 ## Reproduce the equal-weight comparison
 

@@ -870,6 +870,11 @@ of the orbit. These results describe selected binaries.
 [Compare the times, code and refits](docs/benchmarks/weighted_bls/README.md) ·
 [Explore both weights on your computer](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/weighted_bls/compare.html)
 
+We also checked [all four predictions on later dates](docs/benchmarks/score_forecast/README.md).
+Depth SNR picked out fainter points on average under both weighting
+choices. None passed the separate phase test. For 100 of the 132
+predictions the observing dates alone made a pass impossible.
+
 ### What would searching more stars buy you?
 
 In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
