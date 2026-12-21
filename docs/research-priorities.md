@@ -158,6 +158,10 @@ the [magnitude conversion](benchmarks/infrared_survey/README.md#why-can-a-replay
 fixed when comparing the numerical results. A separate control sample
 with comparable cadence, brightness and uncertainty would help estimate
 the background rate. The published flare hosts alone cannot establish it.
+The [field comparison](benchmarks/infrared_controls/METHOD.md)
+selects nearby NEWS sources on brightness, color and uncertainty
+before looking at their light curves. It measures follow-up work.
+The comparison sources can contain real flares.
 
 For each population, report all of the following.
 
