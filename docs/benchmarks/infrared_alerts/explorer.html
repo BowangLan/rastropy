@@ -52,7 +52,14 @@ svg{display:block;width:100%;color:var(--ink);font:12px system-ui}
 #value{font-weight:650}
 .fig{margin:12px 0}#before,#after{padding:7px}
 #miss{color:var(--miss)}.scroll{overflow:auto;width:100%}.scroll table{min-width:450px}
+#timeBars{display:grid;gap:12px;margin:15px 0}.timed{display:grid;grid-template-columns:85px 1fr 88px;align-items:center;gap:12px;font-weight:680}
+.timed span:last-child{text-align:right}.timed .meter{height:20px}
+#ratio{font-size:clamp(19px,3vw,24px)}#cost details{margin-bottom:0}#cost h2{margin-bottom:5px}
+#stageBars{display:grid;gap:10px}.phases{display:flex;gap:0;margin:3px 0}.phases i+i{box-shadow:inset 1px 0 0 var(--paper)}
+.timeSettings{margin:12px 0}
 @media(max-width:550px){
+ .timed{grid-template-columns:1fr auto;font-size:14px;gap:3px}
+ .timed .meter{grid-area:2/1/3/3;height:16px}
  #compare{--space:7px}.channel{grid-template-columns:38px 1fr 73px}button.channel{padding:6px 4px;font-size:14px}
  .axis{margin:0 5px;font-size:12px}.legend{font-size:13px;gap:8px}
  .config{grid-template-columns:1fr}.config,.hostpick{gap:7px}
@@ -63,6 +70,26 @@ svg{display:block;width:100%;color:var(--ink);font:12px system-ui}
 <header><b>WISE / NEOWISE  ·  BAYESIAN BLOCKS</b>
 <h1>What does one bright visit add?</h1>
 <p>Astropy and Rastropy found the same bright visits. We kept every candidate with two or more and checked what we would gain by reviewing isolated visits.</p></header>
+<section id="cost">
+<h2>Astropy vs. Rastropy</h2>
+<p class="sub" id="trials"></p>
+<div class="flex timeSettings">
+<div class="tabs" role="group" aria-label="Time to measure"><button id="full" aria-pressed="true">Whole experiment</button><button id="fit" aria-pressed="false">Fitting alone</button></div>
+<div class="tabs" role="group" aria-label="Clock"><button id="cpu" aria-pressed="true">CPU</button><button id="wall" aria-pressed="false">Elapsed</button></div>
+</div>
+<div id="timeBars"></div>
+<div class="flex" aria-live="polite"><strong class="hit" id="ratio"></strong><b id="saved"></b></div>
+<p class="sub" id="interval"></p>
+<p id="timedScope"></p>
+<details>
+<summary>Where does the time go?</summary>
+<div class="legend"><span class="muted">Prepare</span><span class="hit">Fit both bands</span><span class="miss">Select and count</span></div>
+<div id="stageBars"></div>
+<p class="note">Shares divide total time per stage by total time across all eight primary runs. They use the entire experiment for the chosen clock.</p>
+<div id="rounds"></div>
+<p class="note">A and R are the two primary runs in each round. Each has a separate repeat. We exclude all four warm-ups. Paired ratios can differ from dividing the two displayed medians.</p>
+</details>
+</section>
 <section>
 <h2>Which simulated flares would we catch?</h2>
 <p class="sub">582 nearby field sources · Real observation dates · Uniform start times</p>
@@ -120,6 +147,42 @@ svg{display:block;width:100%;color:var(--ink);font:12px system-ui}
 const $=id=>document.getElementById(id), data=JSON.parse($("records").textContent)
 const pct=(x,n=2)=>x===null?"—":(100*x).toFixed(n)+"%"
 const date=x=>new Date((x-40587)*86400000).toISOString().slice(0,10)
+function timing(stage,clock){
+  for(const key of ["cpu","wall","full","fit"]){
+    $(key).setAttribute("aria-pressed",String(key===clock||key===stage))
+    $(key).onclick=()=>key==="cpu"||key==="wall"?timing(stage,key):timing(key,clock)
+  }
+  const field=(stage==="fit"?"fit_":"")+clock, r=data.costs[field]
+  const arms={stock:"Astropy",rust:"Rastropy"}, limit=Math.max(r.median.stock,r.median.rust)
+  const format=x=>x>=1?x.toFixed(2)+" s":(1000*x).toFixed(2)+" ms"
+  const status=r.decision, pass=["Faster","Slower"].includes(status)
+  $("trials").textContent=`${data.fits.toLocaleString("en-US")} Bayesian Blocks fits · One CPU · Median of eight rounds`
+  $("timeBars").innerHTML=Object.entries(arms).map(([k,label])=>`<div class="timed ${k}">
+    <span>${label}</span><div class="meter" aria-hidden="true"><i style="width:${100*r.median[k]/limit}%"></i></div>
+    <span>${format(r.median[k])}</span></div>`).join("")
+  $("ratio").textContent=pass?r.ratio[0].toFixed(2)+(status==="Faster"?"× faster":"× as fast"):status
+  $("ratio").className=status==="Faster"?"hit":"miss"
+  $("saved").textContent=pass?format(Math.abs(r.saving[0]))+(r.saving[0]>0?" saved":" longer"):""
+  $("interval").textContent=pass?`95% interval for paired speedup · ${r.ratio[1].toFixed(2)}–${r.ratio[2].toFixed(2)}×`:"No reliable speedup"
+  $("timedScope").textContent=stage==="fit"?
+    "Only the two-band fitting step. Other Python code selects the peaks and counts recoveries.":
+    "Starts with prepared visits. Includes simulating changes, fitting, choosing peaks and counting recoveries. All settings run together. The study of longer runs is separate."
+  const parts={prepare:"muted",fit:"hit",finish:"miss"}
+  $("stageBars").innerHTML=Object.entries(arms).map(([key,label])=>{
+    const shares=data.shares[clock][key]
+    const bars=Object.entries(parts).map(([p,c])=>`<i class="${c}" style="width:${100*shares[p]}%"></i>`).join("")
+    const values=["Prepare","Fit","Select"].map((s,i)=>s+" "+pct(shares[Object.keys(parts)[i]],1)).join(" · ")
+    return `<div><b>${label}</b><div class="meter phases" aria-hidden="true">${bars}</div><small>${values}</small></div>`
+  }).join("")
+  const rows=Array.from({length:9},(_,i)=>{
+    const values=["stock","control","rust","repeat"].map(arm=>data.clocks.find(v=>v.arm===arm&&v.round===i)[field])
+    return `<tr><th scope="row">${i||"Warm"}</th>${values.map(ns=>"<td>"+(ns/1e9).toFixed(3)+"</td>").join("")}</tr>`
+  }).join("")
+  $("rounds").innerHTML=`<table><caption>${$(stage).textContent} · ${$(clock).textContent} seconds</caption>
+    <thead><tr><th scope="col">Round</th><th scope="col" class="stock">A</th><th scope="col">Repeat A</th>
+    <th scope="col" class="rust">R</th><th scope="col">Repeat R</th></tr></thead><tbody>${rows}</tbody></table>`
+}
+timing("full","cpu")
 function options(id,labels,index){
   $(id).replaceChildren(...labels.map((label,i)=>new Option(label,String(i))))
   $(id).value=String(index)

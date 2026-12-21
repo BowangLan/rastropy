@@ -159,8 +159,9 @@ This comparison cannot show that larger errors improve detection.
 """
 
 
-def timing(data, summary, publication):
-    costs, rows, controls = data["costs"], [], []
+def paired_tables(costs):
+    """Summarize paired experiment and fit times using the same controls for both WISE studies."""
+    rows, controls = [], []
     for clock, label in (("cpu", "CPU"), ("wall", "Elapsed")):
         for prefix, stage in (("", "Experiment"), ("fit_", "Fitting")):
             row = costs[prefix + clock]
@@ -177,9 +178,34 @@ def timing(data, summary, publication):
                 f"| {label} | {stage} | {interval(checks['stock'], '', 5)} "
                 f"| {interval(checks['rust'], '', 5)} |"
             )
+    m = costs["mib"]
+    return f"""Times below are in seconds. The medians and paired comparisons use
+eight rounds. The saving and ratio are medians of **within-round**
+differences and ratios. We report 95% intervals from 10,000 paired
+resamples, with CPU time as the primary clock.
+
+| Clock | Stage | Astropy | Rastropy | Saved (95%) | Ratio (95%) | Decision |
+|---|---|---:|---:|---:|---:|---|
+{chr(10).join(rows)}
+
+Each round also includes an independent repeat per solver.
+Both repeat intervals must stay within 0.95 to 1.05 for a ratio
+to be reported. We kept every measured round.
+
+| Clock | Stage | Astropy / repeat (95%) | Rastropy / repeat (95%) |
+|---|---|---:|---:|
+{chr(10).join(controls)}
+
+Median process peak memory was {m["stock"]:.1f} MiB with Astropy and
+{m["rust"]:.1f} MiB with Rastropy. Memory includes interpreter and
+setup costs. [Every visit](visits.csv) includes the unscored warm-up
+and both repeats. See the [timing journal](evidence/journal.jsonl).
+"""
+
+
+def timing(data, summary, publication):
     h = data["header"]["host"]
     fields = data["reference"]["result"]
-    m = costs["mib"]
     return f"""## How much does a faster solver save?
 
 The [recorded comparison]({REPO}/actions/runs/{publication["run"]})
@@ -202,28 +228,7 @@ calendar integration, constructing signals, fitting, finding bright runs
 and counting recoveries. It excludes loading photometry, verification,
 bootstrap resampling and charts. Fitting is a subset of that work.
 
-Times below are in seconds. The medians and paired comparisons use
-eight rounds. The saving and ratio are medians of **within-round**
-differences and ratios. We report 95% intervals from 10,000 paired
-resamples, with CPU time as the primary clock.
-
-| Clock | Stage | Astropy | Rastropy | Saved (95%) | Ratio (95%) | Decision |
-|---|---|---:|---:|---:|---:|---|
-{chr(10).join(rows)}
-
-Each round also includes an independent repeat per solver.
-Both repeat intervals must stay within 0.95 to 1.05 for a ratio
-to be reported. We kept every measured round.
-
-| Clock | Stage | Astropy / repeat (95%) | Rastropy / repeat (95%) |
-|---|---|---:|---:|
-{chr(10).join(controls)}
-
-Median process peak memory was {m["stock"]:.1f} MiB with Astropy and
-{m["rust"]:.1f} MiB with Rastropy. Memory includes interpreter and
-setup costs. [Every visit](visits.csv) includes the unscored warm-up
-and both repeats. See the [timing journal](evidence/journal.jsonl).
-
+{paired_tables(data["costs"])}
 ## Reproduce a percentage
 
 In [sources.csv](sources.csv), select a duration and add

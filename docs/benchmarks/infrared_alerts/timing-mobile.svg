@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 410 579" width="410" height="579" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">How much time do the fits save?</title>
+<desc id="summary">Whole experiment. Astropy 50.66 s, Rastropy 3.28 s. 15.49× faster. Fitting alone. Astropy 47.79 s, Rastropy 416.34 ms. 114.96× faster.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="410" height="579" rx="15" class="bg"/>
+<text x="18" y="40" class="ink" font-size="20" font-weight="720" text-anchor="start">How much time do the fits save?</text>
+<text x="18" y="73" class="muted" font-size="15" font-weight="510" text-anchor="start">57,154 fits  ·  Median CPU time</text>
+<text x="18" y="96" class="muted" font-size="15" font-weight="510" text-anchor="start">One CPU  ·  Eight measured rounds</text>
+<text x="18" y="136" class="ink" font-size="16" font-weight="690" text-anchor="start">Whole experiment</text>
+<text x="392" y="136" class="hit" font-size="15" font-weight="730" text-anchor="end">15.49× faster</text>
+<text x="18" y="170" class="stock" font-size="16" font-weight="630" text-anchor="start">Astropy</text>
+<text x="392" y="170" class="stock" font-size="16" font-weight="710" text-anchor="end">50.66 s</text>
+<rect x="18" y="181" width="374" height="16" rx="2" class="track"/>
+<rect x="18" y="181" width="374" height="16" rx="0" class="stock"/>
+<text x="18" y="233" class="rust" font-size="16" font-weight="630" text-anchor="start">Rastropy</text>
+<text x="392" y="233" class="rust" font-size="16" font-weight="710" text-anchor="end">3.28 s</text>
+<rect x="18" y="244" width="374" height="16" rx="2" class="track"/>
+<rect x="18" y="244" width="24.203" height="16" rx="0" class="rust"/>
+<text x="18" y="318" class="ink" font-size="16" font-weight="690" text-anchor="start">Fitting alone</text>
+<text x="392" y="318" class="hit" font-size="15" font-weight="730" text-anchor="end">114.96× faster</text>
+<text x="18" y="352" class="stock" font-size="16" font-weight="630" text-anchor="start">Astropy</text>
+<text x="392" y="352" class="stock" font-size="16" font-weight="710" text-anchor="end">47.79 s</text>
+<rect x="18" y="363" width="374" height="16" rx="2" class="track"/>
+<rect x="18" y="363" width="352.809" height="16" rx="0" class="stock"/>
+<text x="18" y="415" class="rust" font-size="16" font-weight="630" text-anchor="start">Rastropy</text>
+<text x="392" y="415" class="rust" font-size="16" font-weight="710" text-anchor="end">416.34 ms</text>
+<rect x="18" y="426" width="374" height="16" rx="2" class="track"/>
+<rect x="18" y="426" width="3.07371" height="16" rx="0" class="rust"/>
+<line x1="18" x2="392" y1="460" y2="460" class="line"/>
+<text x="18" y="489" class="muted" font-size="15" font-weight="520" text-anchor="start">Same scale for all bars. Lower is faster.</text>
+<text x="18" y="517" class="ink" font-size="15" font-weight="450" text-anchor="start">The whole job creates the pulses, fits</text>
+<text x="18" y="539" class="ink" font-size="15" font-weight="450" text-anchor="start">both bands and scores recovery across</text>
+<text x="18" y="561" class="ink" font-size="15" font-weight="450" text-anchor="start">the calendar. It starts with visit data.</text>
+</svg>

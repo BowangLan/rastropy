@@ -110,4 +110,4 @@ def test_paired_intervals_preserve_constant_columns_and_identical_outcomes():
 
 
 def test_fresh_replay_and_all_public_bytes():
-    assert charts.render(check=True) == 8
+    assert charts.render(check=True) == 13

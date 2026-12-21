@@ -9,9 +9,10 @@ from docs.benchmarks.infrared_alerts import (
     audit,
     explore,
     graphic,
-    records,
     report,
     search,
+    timing,
+    verify,
 )
 from docs.benchmarks.infrared_cadence.analysis import csv_text
 
@@ -32,7 +33,8 @@ def cases(v, r):
     return rows
 
 
-def artifacts(v, r):
+def artifacts(data):
+    v, r = data["paired"], data["result"]
     observed, rows, s = analysis.summarize(v, r)
     info = audit.fingerprint(r)
     require(info["fits"] == s["original_fit_count"] + s["injected_fit_count"] == 57154, "all fits")
@@ -44,6 +46,7 @@ def artifacts(v, r):
     )
     doc = explore.document(observed, rows, s, r)
     return {
+        **timing.artifacts(data, doc),
         "summary.json": canonical(dict(summary=s, result=info)).decode() + "\n",
         "rates.csv": csv_text(rows),
         "observed.csv": csv_text(observed),
@@ -55,8 +58,8 @@ def artifacts(v, r):
     }
 
 
-def render(*, check=False, refit=False):
-    files = artifacts(*records.read(refit=refit))
+def render(*, check=False, refit=False, git=False):
+    files = artifacts(verify.read(refit=refit, git=git))
     for name, content in files.items():
         path = search.HERE / name
         if check:
@@ -68,6 +71,7 @@ def render(*, check=False, refit=False):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--git", action="store_true", help="check the measured revision in Git")
     cli.add_argument(
         "--check", action="store_true", help="compare all output bytes without writing"
     )

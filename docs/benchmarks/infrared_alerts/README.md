@@ -18,7 +18,7 @@ recovered **74.81%**. All 582 field sources count equally, including
 
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_alerts/compare.html)
 and open it locally. Change brightness or duration, inspect every added
-host and toggle a simulated change in just one band.
+host, toggle a simulated change in just one band or compare timings.
 [Results and uncertainty](REPORT.md) · [Study design](METHOD.md) ·
 [Proof and limits](PROOF.md) · [Data credits](../infrared_controls/METHOD.md#data-credit)
 
@@ -49,6 +49,26 @@ One real source illustrates a risk. Its W2 fit marked 18 of 20 visits
 high. **Changing W1 alone** at any of those visits was enough to
 trigger a two-band alert. The experiment uses the entire light curve,
 including later data. A real-time alert system would need a separate test.
+
+## Astropy vs. Rastropy
+
+On one CPU, the single-visit experiment fell from **50.66 to 3.28
+seconds**. That saves **47.39 seconds** per run using paired rounds.
+Fitting alone went from **47.79 seconds to 416 milliseconds**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="timing-mobile.svg">
+  <img src="timing.svg" alt="Rastropy was 15.49 times faster for the experiment and 114.96 times faster for the Bayesian Blocks fits alone.">
+</picture>
+
+The experiment starts with prepared visits. It includes generating
+signals, fitting, choosing candidates and counting recoveries.
+With Rastropy, **85.9% of CPU time** went to the work after fitting.
+Median peak memory rose from 153.3 to 158.8 MiB. The timing excludes
+file reads and the separate [two-visit experiment](../infrared_cadence/REPORT.md#how-much-does-a-faster-solver-save).
+
+[Paired estimates, intervals and memory](TIMING.md) ·
+[All eight rounds with repeats](visits.csv) · [Verified record](record.json)
 
 ## Compare the methods on your machine
 
@@ -93,19 +113,19 @@ the same inputs.
 
 Use the [full environment](../../../README.md#install-with-uv) and
 run these commands from the project root. The first compares the
-reconstructed selections and calendar weights and checks all eight
-output files. The second also refits both ways, checks native dispatch
+reconstructed selections and calendar weights, verifies the timing
+journal and checks all 13 output files. The second refits both ways, checks native dispatch
 and compares both sets of fit and decision bytes.
 
 ```sh
 uv run --locked --no-sync python -m docs.benchmarks.infrared_alerts.charts --check
 uv run --locked --no-sync python -m docs.benchmarks.infrared_alerts.records --refit --both
-uv run --locked --no-sync python -m pytest -q tests/test_wise_followup.py tests/test_wise_alert_results.py
+uv run --locked --no-sync python -m pytest -q tests/test_wise_followup.py tests/test_wise_alert_results.py tests/test_wise_alert_timings.py
 ```
 
 [Observed sources](observed.csv) · [Injection outcomes](injections.csv) ·
 [All 49 settings](rates.csv) · [Fit archive](evidence/stock.json.xz) ·
 [Counts and digests](summary.json) · [Independent audit](audit.py)
 
-The measurements above concern detections and correctness. For the
-separate two-visit experiment, see [Astropy and Rastropy timings](../infrared_cadence/REPORT.md#how-much-does-a-faster-solver-save).
+With the measured revision in your Git history, add `--git` to
+the first command to compare each measured source against that commit.

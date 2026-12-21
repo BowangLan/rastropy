@@ -486,9 +486,17 @@ and open it locally. These are artificial signals on measured dates.
 [review list](docs/benchmarks/infrared_alerts/README.md) kept the
 original candidates and recovered **9.57%** of all 90-day starts,
 up from zero. Astropy and Rastropy agreed on all 57,154 fits.
+The [single-visit experiment](docs/benchmarks/infrared_alerts/TIMING.md)
+took **50.66 CPU seconds with Astropy and 3.28 with Rastropy**,
+including selection and recovery counts.
 
 <details>
 <summary>Compare both rules and inspect 16 additional alerts on real hosts</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/timing-mobile.svg">
+  <img src="docs/benchmarks/infrared_alerts/timing.svg" alt="The WISE single-visit experiment ran 15.49 times faster. Bayesian Blocks alone ran 114.96 times faster.">
+</picture>
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/recovery-mobile.svg">

@@ -1,0 +1,14 @@
+{
+  "archive": "8cf5ffa32afe1460802ad4ac37d00ff8569d4b2ed9694cd2b56bf87ef95301ae",
+  "artifact": 17432817898,
+  "files": {
+    "journal.jsonl": "69e086b72ccf62399ac171eae3dc2d6b878326b6db3e75eb090838bdb3a8acbf",
+    "rust.json.xz": "8060abd64995722ccbbd9e4ec41423fe1d3139864ef3f31e6bb901f6b975484b",
+    "stock.json.xz": "8060abd64995722ccbbd9e4ec41423fe1d3139864ef3f31e6bb901f6b975484b"
+  },
+  "job": 156720537652,
+  "journal": "69e086b72ccf62399ac171eae3dc2d6b878326b6db3e75eb090838bdb3a8acbf",
+  "name": "infrared-alerts",
+  "revision": "0f1526328e12655a72c6a78c926e8aba89444944",
+  "run": 50784935351
+}

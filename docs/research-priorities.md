@@ -200,6 +200,13 @@ recovered 9.57% of simulated 90-day starts and brought recovery for
 hosts and none among 582 nearby sources. Brightening W1 alone also
 triggered alerts on one source where W2 was already high.
 
+The [57,154 fits](benchmarks/infrared_alerts/TIMING.md) took 47.79
+CPU seconds with Astropy and 416 ms with Rastropy. The full
+single-visit experiment went from 50.66 to 3.28 CPU seconds.
+Selection and counting then consumed 85.9% of the remaining time.
+For this search the next useful improvement would speed up that
+step while preserving each baseline, decision and peak.
+
 [Dividing each visit's exposures](benchmarks/wise_split/README.md)
 recovered only five of the 16 extra alerts in both alternating halves.
 Four repeated in all 32 random splits. Some targets remained bright
