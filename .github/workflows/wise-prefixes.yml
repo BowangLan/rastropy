@@ -18,12 +18,18 @@ jobs:
       - name: Compare Astropy and Rastropy with individual and batched review
         run: bash docs/benchmarks/wise_prefixes/measure.sh "$RUNNER_TEMP/work"
       - name: Retain every completed observation
+        id: records
         if: always()
         run: |
+          if ! test -f "$RUNNER_TEMP/work/records/journal.jsonl"; then
+            echo "No study journal created"
+            exit 0
+          fi
+          echo "started=true" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP/work/records"
           sha256sum ./*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: always() && (success() || steps.records.outputs.started == 'true')
         with:
           name: wise-prefixes
           path: ${{ runner.temp }}/work/records/

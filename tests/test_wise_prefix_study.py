@@ -140,3 +140,39 @@ def test_all_assignments_and_native_trace(setup):
         with pytest.raises(ValueError, match="new process"):
             study.validate(head, item, i, seen, reference, recorded)
     assert len(seen) == 140
+
+
+@pytest.mark.parametrize("lanes", [1, 4, 8])
+def test_only_the_cpu_dependent_width_may_change_between_hosts(setup, lanes):
+    head, first, recorded = setup
+    build = head["package"]["build"]
+    build["jackknife_variance_lanes"] = lanes
+    assert study.check_head(head) == recorded
+    seen, reference = set(), {}
+    study.validate(head, first, 0, seen, reference, recorded)
+    wrong = deepcopy(head["package"])
+    wrong["build"]["jackknife_variance_lanes"] = 4 if lanes != 4 else 8
+    altered = dict(
+        first,
+        arm="direct",
+        solver="direct",
+        pid=first["pid"] + 1,
+        package=wrong,
+        dispatch=[["stats.bayesian_blocks", "rust", "measures", 17978]],
+        archive=None,
+    )
+    with pytest.raises(ValueError, match="installed solver"):
+        study.validate(head, altered, 1, seen, reference, recorded)
+    for key in build.keys() - {"jackknife_variance_lanes"}:
+        altered = deepcopy(head)
+        altered["package"]["build"][key] = None
+        with pytest.raises(ValueError, match="same public wheel"):
+            study.check_head(altered)
+
+
+@pytest.mark.parametrize("lanes", [True, None, 0, 3, 8.0, 16, "4"])
+def test_reject_invalid_width(setup, lanes):
+    head = setup[0]
+    head["package"]["build"]["jackknife_variance_lanes"] = lanes
+    with pytest.raises(ValueError, match="runtime variance width"):
+        study.check_head(head)

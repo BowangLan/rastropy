@@ -31,6 +31,7 @@ def run(folder, wheel, practice=False):
         attempt=os.environ.get("GITHUB_RUN_ATTEMPT"),
         started=public.stamp(),
     )
+    print("Host and installed wheel", head["host"]["model"], head["package"], flush=True)
     prior = study.check_head(head)
     seal = hashlib.sha256()
     seen, reference = set(), {}

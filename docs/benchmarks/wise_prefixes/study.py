@@ -89,7 +89,15 @@ def check_head(h):
     ):
         for k in keys:
             require(canonical(h[group][k]) == canonical(prior[group][k]), "prior " + k)
-    require(canonical(h["package"]) == canonical(prior["package"]), "same public wheel")
+    # The installed extension asks the current CPU for the vector width
+    # used by jackknife_stats. Only that value can vary between hosts.
+    # Per-worker comparisons below still include the observed width.
+    actual = h["package"]
+    expected = prior["package"]
+    lanes = actual["build"].get("jackknife_variance_lanes")
+    require(type(lanes) is int and lanes in (1, 4, 8), "runtime variance width")
+    build = dict(expected["build"], jackknife_variance_lanes=lanes)
+    require(canonical(actual) == canonical(dict(expected, build=build)), "same public wheel")
     require(len(h["host"]["cpus"]) == 1, "one CPU")
     require(all(h["host"][k] == h["runtime"][k] for k in ("cpus", "model", "platform")), "machine")
     require(history.HEX.fullmatch(h["input"]), "input hash")
