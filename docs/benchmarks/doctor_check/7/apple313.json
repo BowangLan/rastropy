@@ -1,0 +1,174 @@
+{
+  "build": {
+    "crate_version": "0.13.0",
+    "debug_assertions": false,
+    "fast_math": false,
+    "jackknife_variance_lanes": 1,
+    "jackknife_variance_min_rows": 512,
+    "kernel_threads": 1,
+    "lens_ensemble_default_workers": 1,
+    "lens_ensemble_max_workers": 8,
+    "opt_level": "3",
+    "profile": "release",
+    "target": "aarch64-apple-darwin",
+    "threading": "serial kernels, with per-call parallelism for geometry, BLS and lens ensembles"
+  },
+  "disabled": {
+    "edition": "full",
+    "issues": {
+      "bayesian-blocks": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+      "transit-search": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION"
+    },
+    "native_sha256": "f74d0ad96d253a85760e58fe0f77d90eeec16d64d1b108b58da19dcbd6f01f74",
+    "platform": "Darwin arm64",
+    "probes": [
+      {
+        "backend": "inactive",
+        "expected": "rust",
+        "matched": true,
+        "name": "measurements",
+        "operation": "stats.bayesian_blocks",
+        "reason": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+        "restored": true,
+        "status": "unavailable"
+      },
+      {
+        "backend": "inactive",
+        "expected": "astropy",
+        "matched": true,
+        "name": "ten events",
+        "operation": "stats.bayesian_blocks",
+        "reason": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+        "restored": true,
+        "status": "unavailable"
+      },
+      {
+        "backend": "astropy",
+        "expected": "rust",
+        "matched": true,
+        "name": "likelihood",
+        "operation": "BoxLeastSquares.power",
+        "reason": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+        "restored": true,
+        "status": "unavailable"
+      },
+      {
+        "backend": "astropy",
+        "expected": "rust",
+        "matched": true,
+        "name": "weighted snr",
+        "operation": "BoxLeastSquares.power",
+        "reason": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+        "restored": true,
+        "status": "unavailable"
+      },
+      {
+        "backend": "astropy",
+        "expected": "astropy",
+        "matched": true,
+        "name": "seven periods",
+        "operation": "BoxLeastSquares.power",
+        "reason": "acceleration disabled by the selected backend or RASTROPY_DISABLE_ACCELERATION",
+        "restored": true,
+        "status": "unavailable"
+      }
+    ],
+    "timeseries_reference": "7.2.4",
+    "versions": {
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "python": "3.13.17",
+      "rastropy": "0.13.0"
+    }
+  },
+  "enabled": {
+    "edition": "full",
+    "issues": {
+      "bayesian-blocks": null,
+      "transit-search": null
+    },
+    "native_sha256": "f74d0ad96d253a85760e58fe0f77d90eeec16d64d1b108b58da19dcbd6f01f74",
+    "platform": "Darwin arm64",
+    "probes": [
+      {
+        "backend": "rust",
+        "expected": "rust",
+        "matched": true,
+        "name": "measurements",
+        "operation": "stats.bayesian_blocks",
+        "reason": "measures",
+        "restored": true,
+        "status": "passed"
+      },
+      {
+        "backend": "astropy",
+        "expected": "astropy",
+        "matched": true,
+        "name": "ten events",
+        "operation": "stats.bayesian_blocks",
+        "reason": "event fitness requires 32 to 2,000,000 samples",
+        "restored": true,
+        "status": "passed"
+      },
+      {
+        "backend": "rust",
+        "expected": "rust",
+        "matched": true,
+        "name": "likelihood",
+        "operation": "BoxLeastSquares.power",
+        "reason": "fast likelihood grid",
+        "restored": true,
+        "status": "passed"
+      },
+      {
+        "backend": "rust",
+        "expected": "rust",
+        "matched": true,
+        "name": "weighted snr",
+        "operation": "BoxLeastSquares.power",
+        "reason": "fast snr grid",
+        "restored": true,
+        "status": "passed"
+      },
+      {
+        "backend": "astropy",
+        "expected": "astropy",
+        "matched": true,
+        "name": "seven periods",
+        "operation": "BoxLeastSquares.power",
+        "reason": "BLS requires at least 8 periods and a count that fits a C int",
+        "restored": true,
+        "status": "passed"
+      }
+    ],
+    "timeseries_reference": "7.2.4",
+    "versions": {
+      "astropy": "7.2.4",
+      "numpy": "2.5.5",
+      "python": "3.13.17",
+      "rastropy": "0.13.0"
+    }
+  },
+  "filename": "rastropy-0.13.0-cp313-cp313-macosx_11_0_arm64.whl",
+  "reference_sha256": "36f4d4372b5ea584ec7c7b175baba224a34273a6c78cb1cca97c37bcb40a627c",
+  "unweighted": {
+    "cases": 8192,
+    "compared": 168064,
+    "delegated": 364,
+    "no_fit": 4744,
+    "objectives": 2,
+    "seed": 3902026,
+    "trials": 172808
+  },
+  "weighted": {
+    "cases": 8192,
+    "compared": 168172,
+    "delegated": 274,
+    "geometry": 3902026,
+    "no_fit": 4636,
+    "objectives": 2,
+    "seed": 4272026,
+    "trials": 172808
+  },
+  "wheel_sha256": "3423b1ba57f84de12b435ffc86231f12a4c4ccd17ec10f328707900010b346a1"
+}
