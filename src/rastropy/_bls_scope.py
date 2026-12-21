@@ -11,7 +11,7 @@ from astropy.timeseries.periodograms.bls import _impl, methods
 
 from . import _native
 from ._config import detailed_dispatch, record_dispatch
-from ._timeseries_checks import arm_bls_issue, runtime_issue
+from ._timeseries_checks import bls_issue, runtime_issue
 
 _CONTEXT = ContextVar("rastropy_bls", default=None)
 _ACTIVE = None
@@ -131,7 +131,7 @@ class _TransitSearch:
             ):
                 reason = "BLS kernel or Astropy bindings changed"
             if reason is None:
-                reason = arm_bls_issue(_native, _impl)
+                reason = bls_issue(_native, _impl)
             if reason is None:
                 reason = _input_issue(args)
             if reason is None:

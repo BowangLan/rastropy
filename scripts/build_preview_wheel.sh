@@ -5,6 +5,8 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 py=${1:?Specify Python 3.11, 3.12 or 3.13}
 case "$py" in 3.11|3.12|3.13) ;; *) echo "Unsupported Python" >&2; exit 2;; esac
+edition=${3:-full}
+case "$edition" in full|--astropy8) ;; *) echo "Unsupported build" >&2; exit 2;; esac
 system=$(uname -s)
 arch=$(uname -m)
 case "$system $arch" in
@@ -27,7 +29,13 @@ bindir="$out/tools/bin"
 build=(maturin==1.16.0)
 if [[ "$system" = Linux ]]; then build+=(ziglang==0.14.1); fi
 uv pip install --only-binary :all: --python "$bindir/python" "${build[@]}"
-"$bindir/python" -IB scripts/build_sdist.py --out-dir "$out/sdist"
+project="$root"
+if [[ $edition == --astropy8 ]]; then
+  project="$out/astropy8"
+  "$bindir/python" -IB "$root/scripts/astropy8/stage.py" "$project"
+  uv lock --check --directory "$project"
+fi
+"$bindir/python" -IB "$project/scripts/build_sdist.py" --out-dir "$out/sdist"
 mkdir "$out/source"
 tar -xzf "$out"/sdist/*.tar.gz -C "$out/source"
 (
@@ -58,7 +66,7 @@ bin="$out/installed/bin"
 uv pip install --only-binary :all: --python "$bin/python" "${wheel[0]}[timeseries]"
 uv pip check --python "$bin/python"
 cd "$out"
-"$bin/python" -IB "$root/scripts/verify_wheel.py" "${wheel[0]}"
+"$bin/python" -IB "$project/scripts/verify_wheel.py" "${wheel[0]}"
 "$bin/rastropy" doctor
 script="$root/examples/ztf_blocks.py"
 input="$root/docs/benchmarks/keller_sample/epochs.csv"
@@ -66,7 +74,10 @@ input="$root/docs/benchmarks/keller_sample/epochs.csv"
 "$bin/rastropy" profile --scope bayesian-blocks --json profile.json "$script" "$input" fast.csv
 cmp original.csv fast.csv
 "$bin/python" -IB "$root/scripts/check_timeseries_wheel.py"
-if [[ "$arch" != x86_64 ]]; then
+if [[ $edition == --astropy8 ]]; then
+  PYTHONPATH="$root" "$bin/python" -BPs -m docs.benchmarks.astropy8_replay.probe \
+    "${wheel[0]}" "$out/wheels/probe.json"
+elif [[ "$arch" != x86_64 ]]; then
   check="$root/docs/benchmarks/arm_timeseries"
   "$bin/python" -IB "$check/probe.py" probe.json
   "$bin/python" -IB "$check/accepted.py"
@@ -76,9 +87,24 @@ uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0 hypothes
 tests=(event_blocks measure_blocks sparse_measures timeseries_diagnostics timeseries_arm
        gaussian_pruning block_bindings transit_search short_transit_windows transit_sparse
        transit_finite transit_extremes transit_objectives profile_script benchmark_script)
-if [[ "$arch" = x86_64 ]]; then tests+=(transit_unit_screen native_buffers); fi
+if [[ "$arch" = x86_64 ]]; then
+  tests+=(transit_unit_screen)
+  if [[ $edition == full ]]; then tests+=(native_buffers); fi
+fi
 files=()
 for suite in "${tests[@]}"; do files+=("$root/tests/test_$suite.py"); done
+if [[ $edition == --astropy8 ]]; then
+  files+=("$root/scripts/astropy8/test_installed.py")
+  if [[ "$arch" = x86_64 ]]; then
+    # The full build also has positive dispatch tests for cosmology,
+    # convolution and Quantity. Only its native extension ships here.
+    for name in every_native_input_array_is_checked_before_forming_a_slice \
+                native_buffer_inventory_covers_all_exported_array_bindings \
+                every_native_binding_accepts_readonly_snapshots_without_input_mutation; do
+      files+=("$root/tests/test_native_buffers.py::test_$name")
+    done
+  fi
+fi
 "$bin/python" -IB -m pytest --rootdir="$root" -q --tb=short --portable -p no:cacheprovider \
   "${files[@]}"
 "$bin/python" -IS - "${wheel[0]}" <<'PY'

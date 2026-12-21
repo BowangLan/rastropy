@@ -12,7 +12,12 @@ from astropy import stats
 
 from rastropy import _native
 from rastropy._config import detailed_dispatch, record_dispatch
-from rastropy._timeseries_checks import blocks_fp_issue, runtime_issue
+from rastropy._timeseries_checks import (
+    PREVIEW8,
+    blocks_fp_issue,
+    blocks_source_issue,
+    runtime_issue,
+)
 
 _MODULE = importlib.import_module("astropy.stats.bayesian_blocks")
 _EVENTS = _MODULE.Events
@@ -157,6 +162,8 @@ def _runtime_issue():
         and (_EVENTS.fit is _FIT or (owner is not None and owner.get("fit") is _EVENTS.fit))
     ):
         return "Astropy or NumPy bindings changed"
+    if PREVIEW8:
+        return blocks_fp_issue(_native) or blocks_source_issue()
     return blocks_fp_issue(_native)
 
 

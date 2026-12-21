@@ -53,7 +53,8 @@ def test_scope_names_and_runtime(monkeypatch):
         assert issues["transit-search"] is None
     assert np.geterr() == before
     monkeypatch.setattr(astropy, "__version__", "7.2.99")
-    assert set(profile._environment()["issues"].values()) == {"requires Astropy 7.2.4"}
+    required = "8.0.3" if rastropy.__version__.endswith("+astropy8") else "7.2.4"
+    assert set(profile._environment()["issues"].values()) == {f"requires Astropy {required}"}
 
 
 @pytest.mark.parametrize("disable", [False, True])
@@ -247,7 +248,9 @@ def test_compare_refuses_profiler_dependent_results(tmp_path):
         "m = getattr(sys, 'monitoring', None)\n"
         "print(sys.getprofile() is not None or (m and m.get_tool(m.PROFILER_ID) is not None))\n"
     )
-    result = run(tmp_path, "profile", "--compare", "new", "--scope", "tables", "unstable.py")
+    result = run(
+        tmp_path, "profile", "--compare", "new", "--scope", "bayesian-blocks", "unstable.py"
+    )
     assert result.returncode != 0 and "profiling changed" in result.stderr
     assert "stdout" in result.stderr
     assert not (tmp_path / "new").exists()

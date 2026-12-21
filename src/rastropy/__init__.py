@@ -15,6 +15,7 @@ from ._table_scope import accelerate_tables as accelerate_tables
 
 __version__ = "0.13.0"
 __astropy_version__ = _astropy.__version__
+_TIMESERIES_REFERENCE = "7.2.4"
 __all__ = list(_astropy.__all__) + [
     "accelerate_absorption_distance",
     "accelerate_angle_lists",

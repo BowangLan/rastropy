@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "rastropy"
+version = "0.13.0+astropy8"
+description = "Rastropy time-series preview for Astropy 8.0.3"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "BSD-3-Clause"
+dependencies = [
+    "astropy==8.0.3",
+    "numpy==2.4.6; python_version < '3.12'",
+    "numpy==2.5.5; python_version >= '3.12'",
+    "scipy>=1.14,<2",
+]
+
+[project.scripts]
+rastropy = "rastropy.__main__:main"
+
+[project.optional-dependencies]
+timeseries = []
+
+[tool.maturin]
+python-source = "src"
+module-name = "rastropy._native"
+features = ["pyo3/extension-module"]
+exclude = ["**/__pycache__/**", "**/*.pyc"]

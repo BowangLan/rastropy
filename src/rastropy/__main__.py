@@ -44,6 +44,8 @@ SCOPES.update(
         ),
     }
 )
+# Offer an option only when its public factory ships in the installed build.
+SCOPES = {k: spec for k, spec in SCOPES.items() if spec[0] in rastropy.__all__}
 
 
 def _arguments(argv):

@@ -15,8 +15,15 @@ import numpy as np
 
 import rastropy
 
-from .__main__ import _calls, _enter_scopes, _script, _script_path, _validate_script
-from ._timeseries_checks import ARM64, arm_bls_issue, blocks_fp_issue, runtime_issue
+from .__main__ import SCOPES, _calls, _enter_scopes, _script, _script_path, _validate_script
+from ._timeseries_checks import (
+    ARM64,
+    PREVIEW8,
+    blocks_fp_issue,
+    blocks_source_issue,
+    bls_issue,
+    runtime_issue,
+)
 
 # (relative Python source, qualified code name). Never infer a route from an
 # import, a script filename, a method name alone, or a string in user input.
@@ -62,6 +69,7 @@ _SCOPES = {
     ("coordinates/earth.py", "EarthLocation.to_geodetic"): "geodetic",
     ("time/core.py", "Time.to_datetime"): "datetime",
 }
+_SCOPES = {k: scope for k, scope in _SCOPES.items() if scope in SCOPES}
 
 
 def _environment():
@@ -81,10 +89,10 @@ def _environment():
         if not common:
             if not hasattr(_native, "bls_likelihood"):
                 bls = "BLS kernel unavailable"
-            elif ARM64:
+            elif ARM64 or PREVIEW8:
                 from astropy.timeseries.periodograms.bls import _impl
 
-                bls = arm_bls_issue(_native, _impl)
+                bls = bls_issue(_native, _impl)
             if not all(
                 hasattr(_native, name)
                 for name in (
@@ -99,6 +107,8 @@ def _environment():
                 blocks = reason
                 if sys.platform == "linux" and platform.machine() == "x86_64":
                     bls = blocks
+            elif PREVIEW8 and (reason := blocks_source_issue()):
+                blocks = reason
             elif np.geterr() != {
                 "divide": "warn",
                 "over": "warn",

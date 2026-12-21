@@ -201,7 +201,7 @@ def test_invalid_launch(args, tmp_path):
     assert ex.value.code == 2
 
 
-def cli(tmp_path, source):
+def cli(tmp_path, source, scope="bayesian-blocks"):
     script = tmp_path / "run example.py"
     script.write_text(source)
     return [
@@ -210,7 +210,7 @@ def cli(tmp_path, source):
         "--out",
         str(tmp_path / "report"),
         "--scope",
-        "fits-header-edits",
+        scope,
         str(script),
     ]
 
@@ -221,23 +221,32 @@ def installed(monkeypatch):
     monkeypatch.delenv("RASTROPY_DISABLE_ACCELERATION", raising=False)
 
 
-def test_paired_subprocess_and_report(tmp_path, installed):
+@pytest.mark.parametrize(
+    "scope",
+    ["bayesian-blocks"]
+    + (["fits-header-edits"] if "accelerate_fits_header_edits" in rastropy.__all__ else []),
+)
+def test_paired_subprocess_and_report(tmp_path, installed, scope):
     args = cli(
         tmp_path,
         """
 import sys
 from pathlib import Path
+import numpy as np
 from astropy.io import fits
+from astropy.stats import bayesian_blocks
 assert list(Path.cwd().iterdir())==[]
 h=fits.Header([("NAXIS",1),("NAXIS1",3)]+[("USER",i) for i in range(24)])
 h.strip()
 assert len(h)==24
 assert sys.argv[2:]==["--scope","unrelated","two words",""]
 Path("out").mkdir()
-Path("out/maps").write_bytes(Path(sys.argv[1]).read_bytes()+h.tostring().encode())
+edges=bayesian_blocks(np.arange(32.),np.zeros(32),1.,fitness="measures")
+Path("out/maps").write_bytes(Path(sys.argv[1]).read_bytes()+h.tostring().encode()+edges.tobytes())
 print("fixed warning",file=sys.stderr)
 print("ok")
 """,
+        scope,
     )
     path = tmp_path / "not-recorded.fits"
     path.write_bytes(b"test input")
