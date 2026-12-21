@@ -261,6 +261,14 @@ instead of a single historical mean was smaller. For a 90-day,
 hosts the first alert matched five more dates, with 922 extra alerts.
 Keep both the sensitivity and the review cost in a follow-up plan.
 
+The [four-way timing study](benchmarks/wise_prefixes/README.md)
+separated the fitting library from the review code. With batched
+review, the same import change took the full replay from 9.113 to
+0.364 CPU seconds (25.43×). With Rastropy fixed, batching the
+review cut its part of the job from 492 ms to 200 ms. All four
+programs wrote identical decisions. Neither study includes the
+cost of loading and grouping the original exposures.
+
 The [reporting comparison](benchmarks/wise_notice/README.md) saved
 829 of 1,180 reviews at a cost of 63 of 203 host date matches.
 In the field sample a single source accounted for all changes to

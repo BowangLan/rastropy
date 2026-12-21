@@ -27,38 +27,56 @@ FILES = {"journal.jsonl", "edges.json.xz", "plain.csv", "astropy.csv"}
 
 
 def origin(entry):
-    require(entry["run"] == RUN and entry["revision"] == REVISION, "source run")
-    require(entry["name"] == "wise-history", "artifact label")
+    check_origin(entry, RUN, REVISION, "wise-history", FILES)
+
+
+def check_origin(entry, run, revision, name, files):
+    require(entry["run"] == run and entry["revision"] == revision, "source run")
+    require(entry["name"] == name, "artifact label")
     require(study.HEX.fullmatch(entry["archive"]), "archive digest")
     for key in ("job", "artifact"):
         require(type(entry[key]) is int and entry[key] > 0, key)
-    require(set(entry["files"]) == FILES, "artifact contents")
+    require(set(entry["files"]) == files, "artifact contents")
     for value in entry["files"].values():
         require(study.HEX.fullmatch(value), "file digest")
 
 
 def sources(head, git):
-    require(head["sources"] == study.sources(), "measured inputs and sources")
+    check_sources(head, study.sources(), REVISION, git)
+
+
+def check_sources(head, expected_files, revision, git):
+    require(head["sources"] == expected_files, "measured inputs and sources")
     if git:
         for path, expected in head["sources"].items():
-            raw = subprocess.check_output(["git", "show", REVISION + ":" + path], cwd=ROOT)
+            raw = subprocess.check_output(["git", "show", revision + ":" + path], cwd=ROOT)
             require(digest(raw) == expected, "committed " + path)
 
 
-def balance(rounds):
-    arms = Counter(study.ARMS)
-    pairs = Counter(permutations(study.ARMS, 2))
-    require(len(rounds) == 12, "all scored rounds")
-    for i in (0, 6):
-        group = rounds[i : i + 6]
+def balance(rounds, labels=study.ARMS):
+    arms = Counter(labels)
+    pairs = Counter(permutations(labels, 2))
+    width = len(labels)
+    require(len(rounds) == 2 * width, "all scored rounds")
+    for i in (0, width):
+        group = rounds[i : i + width]
         require(all(Counter(list(r)) == arms for r in group), "complete rounds")
         require(all(Counter(col) == arms for col in zip(*group, strict=True)), "positions")
         require(Counter(p for row in group for p in pairwise(row)) == pairs, "predecessors")
 
 
 def journal(raw, *, practice=False):
+    def prepare(head):
+        study.check_head(head)
+        return study.validate
+
+    return read_journal(raw, study, study.CHECKS, prepare, REVISION, RUN, practice=practice)
+
+
+def read_journal(raw, design, expected_checks, prepare, revision, run, *, practice):
+    """Check both history experiments against their own precommitted design."""
     lines = raw.splitlines(keepends=True)
-    plan = study.schedule(practice)
+    plan = design.schedule(practice)
     require(len(lines) == 2 * len(plan) + 2, "complete journal")
     records = [json.loads(line) for line in lines]
     require(
@@ -70,12 +88,12 @@ def journal(raw, *, practice=False):
     require(canonical(head["plan"]) == canonical(plan), "visit sequence")
     if not practice:
         require(
-            head["host"]["revision"] == REVISION
-            and head["run"] == str(RUN)
+            head["host"]["revision"] == revision
+            and head["run"] == str(run)
             and head["attempt"] == "1",
             "hosted job",
         )
-    study.check_head(head)
+    validate = prepare(head)
     require(
         set(seal) == {"count", "prefix", "finished"}
         and type(seal["count"]) is int
@@ -88,7 +106,8 @@ def journal(raw, *, practice=False):
     for i, (mark, arm) in enumerate(plan):
         launch, stop = records[2 * i + 1 : 2 * i + 3]
         require(
-            canonical(launch)
+            set(launch) == {"index", "round", "arm", "started"}
+            and canonical(launch)
             == canonical(dict(index=i, round=mark, arm=arm, started=launch["started"]))
             and set(stop) == {"index", "completed", "record"}
             and type(stop["index"]) is int
@@ -100,7 +119,7 @@ def journal(raw, *, practice=False):
         last = end
         item = stop["record"]
         require(type(item["round"]) is int, "round number")
-        study.validate(head, item, i, seen, reference)
+        validate(head, item, i, seen, reference)
         if mark < 0:
             checks[arm] = item
             continue
@@ -123,14 +142,14 @@ def journal(raw, *, practice=False):
                 rounds.append({})
             rounds[-1][arm] = dict(kib=item["kib"], **t)
     require(last <= stamp(seal["finished"]), "finish")
-    require(len(seen) == len(plan) and list(checks) == list(study.CHECKS), "all checks")
+    require(len(seen) == len(plan) and list(checks) == list(expected_checks), "all checks")
     if not practice:
-        balance(rounds)
+        balance(rounds, design.ARMS)
     return head, checks, visits, rounds
 
 
-def reconstruct(v, data, checks):
-    """Recalculate both baselines, classify, regenerate the CSV and check the independent audit."""
+def decode(v, data, checks):
+    """Reconstruct the exact prefix calls and the archived Astropy fits."""
     edges = data["edges.json.xz"]
     require(digest(edges) == checks["astropy"]["archive"], "archived Astropy edges")
     raw = lzma.decompress(edges)
@@ -142,20 +161,27 @@ def reconstruct(v, data, checks):
         for y, s in zip(v.flux, v.errors, strict=True)
     ]
     require(digest(canonical(calls)) == checks["astropy"]["prefixes"], "observed prefixes")
-    answers = []
-    for key, histories in (
-        ("plain", app.fit(v, None)),
-        ("astropy", audit.encoded(v, values)),
-    ):
-        bases, updates = app.compare(v, histories)
-        with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp) / (key + ".csv")
-            app.save(output, updates)
-            require(output.read_bytes() == data[output.name], "identical decisions")
-            sig = audit.fingerprint(v, histories, bases, updates, output, detailed=True)
-        require(sig == checks[key]["result"], "baselines and decisions")
-        answers.append((bases, updates))
-    return answers
+    return audit.encoded(v, values)
+
+
+def check_review(v, histories, compare, expected_csv, expected_result):
+    bases, updates = compare(v, histories)
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp) / "review.csv"
+        app.save(output, updates)
+        require(output.read_bytes() == expected_csv, "identical decisions")
+        sig = audit.fingerprint(v, histories, bases, updates, output, detailed=True)
+    require(sig == expected_result, "baselines and decisions")
+    return bases, updates
+
+
+def reconstruct(v, data, checks):
+    """Recalculate both baselines, classify, regenerate the CSV and check the independent audit."""
+    fits = decode(v, data, checks)
+    return [
+        check_review(v, histories, app.compare, data[key + ".csv"], checks[key]["result"])
+        for key, histories in (("plain", app.fit(v, None)), ("astropy", fits))
+    ]
 
 
 def costs(rounds):

@@ -10,6 +10,7 @@
 - [How often did the search flag nearby sources?](#how-often-did-the-search-flag-nearby-sources)
 - [Would WISE have seen a flare between visits?](#would-wise-have-seen-a-flare-between-visits)
 - [Can a WISE alert use only earlier visits?](#can-a-wise-alert-use-only-earlier-visits)
+- [What does batching the WISE review save?](#what-does-batching-the-wise-review-save)
 - [How long does a single million-point fit take?](#how-long-does-a-single-million-point-fit-take)
 - [What about millions of short light curves?](#what-about-millions-of-short-light-curves)
 
@@ -243,6 +244,27 @@ episode and significant rises reduced [1,180 reports to 351](../benchmarks/wise_
 Hosts with a report near the catalog date fell from 203 to 140.
 [Inspect the visits](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_notice/compare.html)
 to see where the rule skipped a peak. This step comes after the timed search.
+
+### What does batching the WISE review save?
+
+With batched review, changing **only the fitting import** reduced
+the time for 8,989 decisions from **9.113 CPU seconds to 0.364 seconds**
+(25.43×). Every program wrote the same 1,181 alerts on 237 sources.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="../benchmarks/wise_prefixes/comparison-mobile.svg">
+  <img src="../benchmarks/wise_prefixes/comparison.svg" alt="Astropy versus Rastropy on the same 8,989 WISE decisions. Individual review took 9.434 versus 0.654 CPU seconds. Batched review took 9.113 versus 0.364 CPU seconds. The paired speedups were 14.44× and 25.43×.">
+</picture>
+
+Holding the fitting library fixed and batching the Python review
+sped up the full Rastropy replay by **1.80×**. The same change with
+Astropy missed the 5% threshold. The fits still took about nine
+seconds. All four programs were timed together on a different
+machine from the earlier study.
+
+[Compare the code and CSV files](../benchmarks/wise_prefixes/README.md) ·
+[See the timing for each step](../benchmarks/wise_prefixes/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_prefixes/compare.html)
 
 ### How long does a single million-point fit take?
 

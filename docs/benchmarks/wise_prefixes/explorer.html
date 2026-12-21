@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WISE alert replay · Astropy and Rastropy</title>
+<style>
+:root{
+ --page:#eef4f8;--card:#fff;--ink:#122f45;--muted:#486277;--rule:#d8e4ed;
+ --stock:#205e9c;--rust:#b31949;--teal:#006e61;--active:#fff;--tint:#eef5fb;--warning:#934612
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --page:#091726;--card:#102536;--ink:#eff7ff;--muted:#b8d0e1;--rule:#334f64;
+  --stock:#8dc7ff;--rust:#ff91af;--teal:#51d4be;--active:#0c1d2c;--tint:#172f43;--warning:#ffbb86
+ }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:clamp(10px,3.5vw,36px)}
+p,h1,h2{margin:0}
+h1{font-size:clamp(25px,4.5vw,39px);letter-spacing:-.04em;line-height:1.15;margin:6px 0 12px}
+h2{font-size:clamp(17px,2.7vw,22px);letter-spacing:-.02em;line-height:1.25}
+header{padding:4px 2px 18px}
+header p{max-width:75ch}
+p,.caption{color:var(--muted)}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:780;color:var(--teal)}
+section,details{background:var(--card);border:1px solid var(--rule);padding:clamp(14px,3vw,27px);border-radius:18px;margin-bottom:14px}
+.controls,.options,.lead,.measure{display:flex;align-items:center;flex-wrap:wrap}
+.controls{justify-content:space-between;gap:11px;border-bottom:1px solid var(--rule);padding-bottom:17px;margin-bottom:18px}
+.options{gap:3px;background:var(--tint);border-radius:12px;padding:4px}
+button,select,summary{font:inherit;color:var(--ink);cursor:pointer;font-size:14px;font-weight:660}
+button{background:none;border:none;min-height:37px;padding:6px 12px;border-radius:9px}
+button[aria-pressed=true]{background:var(--ink);color:var(--active)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--stock);outline-offset:3px}
+.option{display:flex;align-items:center;gap:6px}
+select{max-width:100%;width:100%;background:var(--card);border:1px solid var(--muted);border-radius:9px;min-height:40px;padding:6px}
+.lead{justify-content:space-between;gap:6px}
+.caption{font-size:13px}
+#bars{display:grid;gap:13px;margin-top:22px}
+.bar{display:grid;grid-template-columns:182px 1fr 105px;align-items:center;gap:12px}
+.bar span{font-weight:660}
+.bar strong{text-align:right;font-weight:660}
+.bar:nth-child(3){padding-top:15px;border-top:1px solid var(--rule)}
+.track{height:19px;background:var(--tint);border-radius:3px}
+.fill{height:100%;background:currentColor;border-radius:3px}
+.stock span,.stock .track{color:var(--stock)}
+.rust span,.rust .track{color:var(--rust)}
+.question{display:grid;gap:9px;grid-template-columns:auto 1fr;align-items:center;margin-bottom:19px}
+.question label{font-size:15px;font-weight:650}
+.measure{align-items:baseline;gap:7px 22px}
+#ratio{color:var(--teal);font-size:clamp(27px,4.5vw,40px);font-weight:750;letter-spacing:-.04em;line-height:1.15}
+#ratio.warning{color:var(--warning)}
+#contrast{font-weight:660;margin:0 0 9px}
+#detail{margin-top:10px}
+#control{font-size:14px;margin:10px 0 0}
+#comparison{display:grid;gap:4px;min-width:0}
+summary{font-size:16px}
+details p{margin:10px 0 6px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+td,th{border-bottom:1px solid var(--rule);text-align:right;padding:7px 2px}
+td:first-child,th:first-child{text-align:left}
+footer{margin:15px 3px;font-size:13px}
+@media(max-width:640px){
+ .bar{grid-template-columns:1fr auto;gap:5px;font-size:14px}
+ .bar .track{grid-column:1 / -1;grid-row:2;height:14px}
+ .bar span{font-size:14px}
+ .question{grid-template-columns:1fr}
+ .options{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:auto}
+ button{padding:6px 5px;font-size:13px}
+ select{font-size:14px}
+}
+@media(max-width:394px){
+ main{padding:9px}body{font-size:14px}
+ button{padding:5px 2px;font-size:12px}
+ .options{gap:1px}
+ .bar{font-size:13px}
+ .bar span{font-size:13px}
+ .stages{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+ .bar strong{white-space:normal}
+ td,th{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <p class="kicker">WISE light curves · 8,989 decisions</p>
+ <h1>Which change speeds up the search?</h1>
+ <p>Each program fits the earlier visits in two infrared bands, checks the next observation and writes the same 1,181 alerts. Compare a switch to Rust and a change to how Python reviews those fits.</p>
+</header>
+<section aria-label="Timing comparisons">
+ <div class="controls">
+  <div class="options stages" role="group" aria-label="Stage">
+   <button value="total" aria-pressed="true">Full replay</button>
+   <button value="fit" aria-pressed="false">Fit</button>
+   <button value="review" aria-pressed="false">Review</button>
+   <button value="write" aria-pressed="false">Write</button>
+  </div>
+  <div class="options" role="group" aria-label="Clock">
+   <button value="cpu" aria-pressed="true">CPU time</button>
+   <button value="wall" aria-pressed="false">Elapsed</button>
+  </div>
+ </div>
+ <div class="lead"><h2 id="heading"></h2><span class="caption">16 rounds · Shorter is faster</span></div>
+ <div id="bars"></div>
+</section>
+<section>
+ <div class="question">
+  <label for="pair">Compare two programs</label>
+  <select id="pair"></select>
+ </div>
+ <div id="comparison" aria-live="polite" aria-atomic="true">
+  <div id="contrast"></div>
+  <div class="measure"><div id="ratio"></div><strong id="interval"></strong></div>
+  <p id="detail"></p>
+  <p id="control"></p>
+ </div>
+</section>
+<details id="notes">
+ <summary>Check all 16 pairs and their repeats</summary>
+ <p id="legend"></p>
+ <table>
+  <thead><tr><th>Round</th><th>A</th><th>A repeat</th><th>B</th><th>B repeat</th></tr></thead>
+  <tbody id="times"></tbody>
+ </table>
+</details>
+<footer><p>One logical CPU. Start with prepared observations, include validation and end at file close. Bars show medians on a shared scale from zero. Ratios divide A by B within each round and take the median. Each 95% interval uses 10,000 resamples of the 16 rounds. A ratio is withheld if either repeat interval falls outside 0.95–1.05. These times describe a full replay on one machine. An individual alert takes a different amount of time.</p></footer>
+<noscript>Enable JavaScript to inspect the local measurements, or see REPORT.md.</noscript>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("records").textContent);
+const options = document.querySelectorAll(".options");
+const names = {total:"Whole replay",fit:"Validate and fit",review:"Review visits",write:"Write the CSV"};
+const fmt = (n,d=3) => n.toFixed(d);
+const bounds = (xs,d=2) => fmt(xs[1],d)+"–"+fmt(xs[2],d);
+const element = (tag,s,cls) => {
+ const el = document.createElement(tag);
+ if(s!==null) el.textContent = s;
+ if(cls) el.className=cls;
+ return el;
+};
+const brief={
+ batch_solver:"Import · batched review",
+ individual_solver:"Import · individual review",
+ astropy_review:"Batching · Astropy",
+ direct_review:"Batching · Rastropy",
+ combined:"Both changes"
+};
+for(const [key, name] of Object.entries(data.names)){
+ const option=new Option(brief[key],key);
+ option.title=name;
+ $("pair").add(option);
+}
+function update(){
+ const [stage,clock]=Array.from(options,g=>g.querySelector("[aria-pressed=true]").value);
+ const key=$("pair").value;
+ const [a,b]=data.pairs[key];
+ const d=data.comparisons[key][stage][clock];
+ const times = {};
+ for(const id of ["individual_solver","batch_solver"]){
+  const m=data.comparisons[id][stage][clock].median;
+  for(const arm of data.pairs[id]) times[arm]=m[arm];
+ }
+ const max=Math.max(...Object.values(times));
+ const scale=max<1?1000:1;
+ const unit=scale===1000?"ms":"s";
+ const seconds=s=>fmt(s*scale,3)+" "+unit;
+ $("heading").textContent=names[stage]+" · median "+(clock==="cpu"?"CPU":"elapsed")+" time";
+ $("bars").replaceChildren();
+ for(const [arm, t] of Object.entries(times)){
+  const bar=element("div",null,"bar "+(arm.startsWith("direct")?"rust":"stock"));
+  bar.dataset.id=arm;
+  const track=element("div",null,"track");
+  const fill=element("div",null,"fill");
+  fill.style.width=100*t/max+"%";
+  track.append(fill);
+  bar.append(element("span",data.labels[arm]),track,element("strong",seconds(t)));
+  $("bars").append(bar);
+ }
+ const ratio=$("ratio");
+ const warning=d.decision==="Withheld"||d.decision==="Inconclusive";
+ ratio.classList.toggle("warning",warning);
+ ratio.textContent=d.ratio?fmt(d.ratio[0],2)+"×":"Ratio withheld";
+ $("interval").textContent=d.ratio?d.decision+" · 95% interval "+bounds(d.ratio)+"×":"Repeat check outside 0.95–1.05";
+ $("contrast").textContent="A. "+data.labels[a]+"  →  B. "+data.labels[b];
+ $("detail").textContent="The median difference (A − B) was "+seconds(d.saving[0])+". The interval spans "+seconds(d.saving[1])+" to "+seconds(d.saving[2])+".";
+ $("control").textContent="95% intervals for original time divided by repeat time were "+bounds(d.checks[a],4)+" for A and "+bounds(d.checks[b],4)+" for B.";
+ $("legend").textContent="A is "+data.labels[a]+". B is "+data.labels[b]+". All values are in "+(scale===1000?"milliseconds":"seconds")+". The repeat uses a fresh process.";
+ $("times").replaceChildren();
+ const field=stage==="total"?clock:stage+"_"+clock;
+ for(let i=1;i<=16;i++){
+  const tr=element("tr");
+  tr.append(element("td",i));
+  for(const arm of [a,a+"_repeat",b,b+"_repeat"]){
+   const visit=data.visits.find(v=>v.round===i&&v.arm===arm);
+   tr.append(element("td",fmt(visit[field]/1e9*scale)));
+  }
+  $("times").append(tr);
+ }
+}
+for(const group of options){
+ for(const button of group.querySelectorAll("button")){
+  button.addEventListener("click",()=>{
+   for(const item of group.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button));
+   update();
+  });
+ }
+}
+$("pair").addEventListener("change",update);
+update();
+</script>
+</body>
+</html>

@@ -36,6 +36,11 @@ the direct import. Classifying the visits still cost 0.778 seconds.
 See the [time for each step](REPORT.md#what-took-time) before estimating
 a gain in a pipeline that also handles exposure data.
 
+The [next experiment](../wise_prefixes/README.md) measured both
+review programs on the same machine. With batched review, switching
+the fitting import reduced the full replay from 9.113 to 0.364 CPU
+seconds. All 8,989 decisions stayed the same.
+
 ## Does the baseline matter?
 
 A simpler detector can compare the current flux with the entire past

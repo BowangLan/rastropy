@@ -1,0 +1,13 @@
+{
+  "archive": "e5bc38a29c2dd9aeabe1c1a34a99c82cd74f71cd41fbf21b9eb20d9f242779b0",
+  "artifact": 17463079638,
+  "files": {
+    "astropy.csv": "63f65fd71f4207d384dd68474885c7ef29b9342cf56f95b82a5cce00661b4dbf",
+    "edges.json.xz": "a715ce86b8d5780c8299f3c4cdf8d39dc4ba4e248a954aab1b3e0bb036169cd5",
+    "journal.jsonl": "4b071fbab01f9b20c1a6b4a00d443db1d2d713faa2aec11d918813f9acde8e32"
+  },
+  "job": 156966166672,
+  "name": "wise-prefixes",
+  "revision": "64a38c480e573a067e15925a754838ec97853cf7",
+  "run": 50856332823
+}
