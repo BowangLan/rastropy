@@ -499,7 +499,7 @@ current branch in an existing project, run
 
 ```sh
 uv add --python 3.12 "rastropy[timeseries] @ git+https://github.com/BowangLan/rastropy.git"
-uv run rastropy doctor
+uv run rastropy doctor --probe
 ```
 
 To try the repository examples from a checkout, run
@@ -508,8 +508,13 @@ To try the repository examples from a checkout, run
 git clone --depth 1 https://github.com/BowangLan/rastropy.git
 cd rastropy
 uv sync --python 3.12 --locked --extra timeseries
-uv run --locked --no-sync rastropy doctor
+uv run --locked --no-sync rastropy doctor --probe
 ```
+
+The [offline check](docs/profile.md#verify-the-installed-build) compares
+three Rust calls and two intentional fallbacks with Astropy. It prints
+the installed native library's fingerprint. Earlier wheels only support
+`rastropy doctor` without `--probe`.
 
 Keep the uv lockfile to reproduce the revision. Use a full clone for
 historical benchmark checks that read earlier commits. Add

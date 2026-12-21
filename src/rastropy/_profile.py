@@ -2,6 +2,7 @@
 
 import argparse
 import cProfile
+import hashlib
 import json
 import os
 import platform
@@ -72,6 +73,15 @@ _SCOPES = {
 _SCOPES = {k: scope for k, scope in _SCOPES.items() if scope in SCOPES}
 
 
+def _native_digest(native):
+    """Identify the installed extension without reporting paths or installer metadata."""
+    try:
+        with Path(native.__file__).open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+    except (AttributeError, OSError, TypeError, ValueError):
+        return None
+
+
 def _environment():
     versions = dict(
         python=platform.python_version(),
@@ -81,11 +91,13 @@ def _environment():
     )
     common = runtime_issue()
     bls = blocks = common
+    digest = None
     try:
         from . import _native
     except (ImportError, OSError):
         bls = blocks = "native extension unavailable"
     else:
+        digest = _native_digest(_native)
         if not common:
             if not hasattr(_native, "bls_likelihood"):
                 bls = "BLS kernel unavailable"
@@ -118,6 +130,9 @@ def _environment():
                 blocks = "requires the default NumPy floating-point error settings"
     return dict(
         versions=versions,
+        edition="timeseries" if PREVIEW8 else "full",
+        timeseries_reference=rastropy._TIMESERIES_REFERENCE,
+        native_sha256=digest,
         platform=f"{platform.system()} {platform.machine()}",
         issues={"bayesian-blocks": blocks, "transit-search": bls},
     )
@@ -125,6 +140,8 @@ def _environment():
 
 def _runtime_lines(env):
     yield " · ".join([env["platform"], *(f"{name} {v}" for name, v in env["versions"].items())])
+    yield f"  {env['edition']} build · time-series reference Astropy {env['timeseries_reference']}"
+    yield f"  Native SHA-256  {env['native_sha256'] or 'unavailable'}"
     for name, issue in env["issues"].items():
         yield f"  {name}  {issue or 'basic runtime checks passed'}"
     yield "Input, binding and numerical checks still apply at each call."
@@ -347,8 +364,23 @@ def main(command, argv):
             prog="rastropy doctor", description="Check the time-series runtime.", allow_abbrev=False
         )
         parser.add_argument("--json", action="store_true", help="print machine-readable results")
+        parser.add_argument(
+            "--probe",
+            action="store_true",
+            help="check native and fallback answers against Astropy on five synthetic inputs",
+        )
+        opts = parser.parse_args(argv)
         env = _environment()
-        print(json.dumps(env) if parser.parse_args(argv).json else "\n".join(_runtime_lines(env)))
+        lines = list(_runtime_lines(env))
+        code = 0
+        if opts.probe:
+            from . import _probe
+
+            env["probes"], code = _probe.run()
+            lines.extend(_probe.lines(env["probes"]))
+        print(json.dumps(env) if opts.json else "\n".join(lines))
+        if code:
+            raise SystemExit(code)
         return
     opts = _arguments(argv)
     if opts.out is None:

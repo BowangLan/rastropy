@@ -67,7 +67,9 @@ uv pip install --only-binary :all: --python "$bin/python" "${wheel[0]}[timeserie
 uv pip check --python "$bin/python"
 cd "$out"
 "$bin/python" -IB "$project/scripts/verify_wheel.py" "${wheel[0]}"
-"$bin/rastropy" doctor
+"$bin/rastropy" doctor --probe
+PYTHONPATH="$root" "$bin/python" -BPs -m scripts.check_preview_routes \
+  "${wheel[0]}" "$out/wheels/routes.json"
 script="$root/examples/ztf_blocks.py"
 input="$root/docs/benchmarks/keller_sample/epochs.csv"
 "$bin/python" -IB "$script" "$input" original.csv
@@ -86,7 +88,7 @@ fi
 uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0 hypothesis==6.170.29 psutil
 tests=(event_blocks measure_blocks sparse_measures timeseries_diagnostics timeseries_arm
        gaussian_pruning block_bindings transit_search short_transit_windows transit_sparse
-       transit_finite transit_extremes transit_objectives profile_script benchmark_script)
+       transit_finite transit_extremes transit_objectives weighted_bls profile_script benchmark_script)
 if [[ "$arch" = x86_64 ]]; then
   tests+=(transit_unit_screen)
   if [[ $edition == full ]]; then tests+=(native_buffers); fi

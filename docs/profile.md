@@ -27,6 +27,54 @@ call. Profiling itself costs time, especially for small Python calls.
 Use this table to decide what to try. Use the separate unprofiled
 comparison below to measure a speedup.
 
+## Verify the installed build
+
+On current source builds, try a calculation without downloading
+photometry or running your script. From the project directory use
+
+```sh
+uv run rastropy doctor --probe
+uv run rastropy doctor --probe --json
+```
+
+The command shows the edition, required time-series reference and
+SHA-256 of the installed native library. Compare that digest with the
+`native_sha256` field in a script benchmark or in the `runtime` section
+of a profile. It identifies the Rust binary on disk. The full wheel
+has its own checksum and also contains Python code. An unreadable
+extension reports `null` in JSON. Earlier wheels without `--probe`
+support `rastropy doctor` for basic runtime checks.
+
+| Probe | Expected route | What it checks |
+|---|---|---|
+| 128 measurements | Rust | Bayesian Blocks edges for fluxes with different uncertainties |
+| Ten events | Astropy | Fewer than the 32 events required for Rust |
+| 65 trial periods | Rust | Unweighted likelihood search |
+| Same grid with reported errors | Rust | Depth signal-to-noise search |
+| Seven periods | Astropy | Fewer than the eight trial periods required for Rust |
+
+Each example runs first with Astropy and then with a scope on fresh
+arrays. The [checks](../src/rastropy/_probe.py) compare exact output
+bytes, array types and layout, input state and binding restoration.
+They require an observed route and check the reason for each fallback.
+The two short inputs exercise deliberate delegation. These are small
+installation tests. They cannot tell you which inputs in a survey will
+reach Rust or how much time you will save.
+
+| Exit code with `--probe` | Meaning |
+|---:|---|
+| 0 | All five results, bindings and expected routes passed. |
+| 1 | A comparison failed, a warning or exception occurred, or the recorded dispatch was missing or inconsistent. |
+| 2 | The command arguments were invalid. |
+| 3 | The answers matched but a required route was unavailable. Check `issues` and the individual `reason` fields. |
+
+For example, `RASTROPY_DISABLE_ACCELERATION=1 uv run rastropy doctor --probe`
+should exit with 3. The Bayesian Blocks scope stays inactive and Astropy
+handles the searches. Omitting `--probe` keeps the original behavior.
+It reports runtime conditions without executing any example.
+To check actual observations, use
+[`--explain` on your script](scripts.md#why-did-astropy-handle-this-call).
+
 ## Try it on public ZTF observations
 
 This example works offline from a [source checkout](../README.md#install-with-uv)

@@ -14,6 +14,7 @@ PYTHON = (
     "_timeseries_checks.py",
     "stats/_events.py",
     "_bls_scope.py",
+    "_probe.py",
     "_profile.py",
     "__main__.py",
     "benchmark.py",

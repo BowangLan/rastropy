@@ -212,6 +212,12 @@ specific explanations. A successful import alone does not establish
 that a native kernel ran. Keep the reference path and the ability to
 disable acceleration for an independent check.
 
+The [installation check](profile.md#verify-the-installed-build) now
+compares both time-series scopes with the local Astropy and verifies
+that two deliberately small calls return to Astropy. It reports
+the native binary fingerprint for comparison with a script profile.
+Correct answers alone cannot identify which implementation ran.
+
 The [Astropy 8.0.3 compatibility study](benchmarks/astropy8_replay/README.md)
 compared both methods with the installed reference on all nine
 Python and CPU combinations. The [public preview](wheels.md#use-astropy-803)

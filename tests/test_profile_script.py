@@ -14,6 +14,7 @@ import pytest
 
 import rastropy
 from rastropy import _benchmark_report as reports
+from rastropy import _native, _probe
 from rastropy import _profile as profile
 from rastropy.__main__ import SCOPES
 
@@ -62,6 +63,11 @@ def test_doctor(tmp_path, disable):
     result = run(tmp_path, "doctor", "--json", disable=disable)
     assert result.returncode == 0 and not result.stderr
     data = json.loads(result.stdout)
+    assert "probes" not in data
+    assert str(tmp_path) not in result.stdout and str(Path(_native.__file__)) not in result.stdout
+    assert data["native_sha256"] == hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest()
+    assert data["timeseries_reference"] == astropy.__version__
+    assert data["edition"] == ("timeseries" if astropy.__version__ == "8.0.3" else "full")
     assert data["versions"]["astropy"] == astropy.__version__
     assert data["versions"]["numpy"] == np.__version__
     assert data["platform"]
@@ -70,6 +76,99 @@ def test_doctor(tmp_path, disable):
         assert all(issue.startswith("acceleration disabled") for issue in data["issues"].values())
     else:
         assert all(issue is None for issue in data["issues"].values())
+
+
+def test_digest_fails_closed_without_a_readable_binary(tmp_path):
+    assert profile._native_digest(None) is None
+    assert profile._native_digest(type("missing", (), {"__file__": tmp_path})) is None
+    path = tmp_path / "lib.so"
+    path.write_bytes(b"a" * 500_000)
+    native = type("library", (), {"__file__": path})
+    assert profile._native_digest(native) == hashlib.sha256(path.read_bytes()).hexdigest()
+    path.write_bytes(b"different build")
+    assert profile._native_digest(native) == hashlib.sha256(b"different build").hexdigest()
+
+
+@pytest.mark.parametrize("disable", [False, True])
+def test_doctor_verifies_real_calls_and_delegation(tmp_path, disable):
+    result = run(tmp_path, "doctor", "--probe", "--json", disable=disable)
+    assert result.returncode == (3 if disable else 0) and not result.stderr
+    rows = json.loads(result.stdout)["probes"]
+    assert len(rows) == 5 and all(r["matched"] and r["restored"] for r in rows)
+    assert [r["name"] for r in rows] == [
+        "measurements",
+        "ten events",
+        "likelihood",
+        "weighted snr",
+        "seven periods",
+    ]
+    assert [r["expected"] for r in rows] == ["rust", "astropy", "rust", "rust", "astropy"]
+    if disable:
+        assert {r["status"] for r in rows} == {"unavailable"}
+        assert [r["backend"] for r in rows] == ["inactive"] * 2 + ["astropy"] * 3
+        assert all(r["reason"].startswith("acceleration disabled") for r in rows)
+    else:
+        assert all(r["status"] == "passed" and r["expected"] == r["backend"] for r in rows)
+        assert rows[1]["reason"].startswith("event fitness requires 32")
+        assert rows[4]["reason"].startswith("BLS requires at least 8")
+        assert all("matched" in line for line in list(_probe.lines(rows))[1:6])
+
+
+def test_probe_preserves_callers_context_and_bindings():
+    before = _probe._bindings()
+    state = np.geterr()
+    with rastropy.capture_dispatch(details=True) as outer:
+        rows, code = _probe.run()
+    assert code == 0 and all(r["restored"] and r["matched"] for r in rows)
+    assert not outer and np.geterr() == state
+    assert all(a is b for a, b in zip(before, _probe._bindings(), strict=True))
+
+
+@pytest.mark.parametrize("failure", ["different", "exception", "warning", "unobserved", "extra"])
+def test_probe_detects_failures_without_recording_private_values(monkeypatch, capsys, failure):
+    import warnings
+
+    check = _probe._evaluate
+    visits = 0
+
+    def altered(name, operation):
+        nonlocal visits
+        visits += 1
+        if visits != 2:
+            return check(name, operation)
+        if failure == "unobserved":
+            return first
+        result = check(name, operation)
+        if failure == "different":
+            return b"secret"
+        if failure == "exception":
+            raise OSError("/private/secret")
+        if failure == "warning":
+            warnings.warn("secret", RuntimeWarning, stacklevel=1)
+        if failure == "extra":
+            check(name, operation)
+        return result
+
+    first = check("measurements", "stats.bayesian_blocks")
+    monkeypatch.setattr(_probe, "_evaluate", altered)
+    with pytest.raises(SystemExit) as exc:
+        profile.main("doctor", ["--json", "--probe"])
+    assert exc.value.code == 1
+    output = capsys.readouterr().out
+    assert "secret" not in output
+    rows = json.loads(output)["probes"]
+    assert rows[0]["status"] == "failed" and rows[0]["restored"]
+    assert rows[0]["matched"] is (failure in ("extra", "unobserved"))
+    assert all(r["status"] == "passed" for r in rows[1:])
+    assert "Probe failed" in list(_probe.lines(rows))[-1]
+
+
+def test_probe_stops_before_comparing_an_altered_binding(monkeypatch):
+    snapshots = iter([_probe._bindings(), (None, None, None)])
+    monkeypatch.setattr(_probe, "_bindings", lambda: next(snapshots))
+    rows, status = _probe.run()
+    assert status == 1 and len(rows) == 1
+    assert rows[0]["matched"] and not rows[0]["restored"]
 
 
 def test_profile_once_preserves_stdout_argv_path_and_exit(tmp_path):
@@ -97,6 +196,8 @@ def test_profile_once_preserves_stdout_argv_path_and_exit(tmp_path):
     raw = (tmp_path / "once.json").read_text()
     assert "private arg" not in raw and "one run" not in raw and str(tmp_path) not in raw
     data = json.loads(raw)
+    assert data["runtime"]["native_sha256"] == profile._native_digest(_native)
+    assert "probes" not in data["runtime"]
     assert data["outcome"] == "exited early" and data["elapsed_ns"] > 0
     assert data["dispatch"] == [] and data["scopes"] == []
     assert profile._suggestions(data)[0] == "bayesian-blocks"

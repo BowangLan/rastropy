@@ -57,7 +57,7 @@ def _arguments(argv):
         allow_abbrev=False,
         epilog=(
             "Other commands\n"
-            "  rastropy doctor                 Check the time-series runtime\n"
+            "  rastropy doctor [--probe]       Check the runtime and optionally test five calls\n"
             "  rastropy profile analysis.py    Run once and find expensive Astropy calls\n"
             "  rastropy profile --help         Compare repeatable scripts and verify results\n"
             "\nScopes available\n" + textwrap.fill(", ".join(sorted(SCOPES)))

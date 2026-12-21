@@ -3,6 +3,9 @@
 [Profile a script](profile.md) to find out which Astropy calls take
 time, which scopes could help and why a particular call ran in Astropy.
 Use `uv run rastropy doctor` to check the time-series runtime.
+On current source builds [add `--probe`](profile.md#verify-the-installed-build)
+to run five offline comparisons with Astropy, including two deliberate
+fallbacks.
 
 [Benchmark an unchanged script](script-benchmark.md) to compare fresh Python
 processes and verify their output files. For a single launch use
