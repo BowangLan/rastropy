@@ -30,6 +30,8 @@ print(fast.period[np.argmax(fast.power)])
 This small example uses a [source build](../../../README.md#install-with-uv).
 The [proof](PROOF.md) explains which windows can safely be skipped,
 what still uses binary64, and which assumptions remain.
+See [why five fitted points can give a four-point mask](BOXES.md)
+and which four ZTF systems showed a difference.
 
 ## Compare the same stars
 

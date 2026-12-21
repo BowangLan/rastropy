@@ -138,6 +138,12 @@ remainder restores the input order, including duplicate periods. A worker
 decline discards the entire native result. No sample reduction spans workers.
 The seven returned arrays are independent even when two fields are equal.
 
+The observations in the fitted phase bins can differ from the ones
+returned by `model.transit_mask`. Both implementations preserve this
+distinction. The [five-point example and independent replay](benchmarks/weighted_bls/BOXES.md)
+show how boundary and phase-wrap effects changed one point each on
+four of the 33 selected ZTF peaks.
+
 ### Sparse and dense phase grids
 
 Rust chooses a representation for each trial period. For nonoverlapping
