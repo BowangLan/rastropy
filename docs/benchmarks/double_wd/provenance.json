@@ -1,0 +1,305 @@
+{
+  "archive_sha256": "8d5d7314eaf46132b120c0b13a6435e264b7788a0740e39494ac89b51fbcf026",
+  "plain_sha256": "0756d945ef51a8f37240e009f59c5ac074469fc5a01d18de61f178fd63469db3",
+  "stars": {
+    "J0221+1710": {
+      "delta_bjd_hjd_seconds": [
+        65.17336,
+        71.58196
+      ],
+      "early": 478,
+      "exposures": {
+        "30": 1180
+      },
+      "files": {
+        "raw": {
+          "rows": 1180,
+          "sha256": "491a57f4a08a1f5d2b740ce3b0d53f31bcfcece135512182b2868650640bc471",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+35.295000000+17.180305556+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 1180,
+          "sha256": "491a57f4a08a1f5d2b740ce3b0d53f31bcfcece135512182b2868650640bc471",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+35.295000000+17.180305556+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 460,
+        "zi": 48,
+        "zr": 672
+      },
+      "full": 1027,
+      "later": 153,
+      "max_centre_arcsec": 0.73709,
+      "max_hjd_residual_seconds": 0.00443,
+      "max_pair_arcsec": 0.09046,
+      "object_ids": [
+        "555108400004058",
+        "555208400006771",
+        "555308400009304"
+      ],
+      "warnings": 0
+    },
+    "J0238+0933": {
+      "delta_bjd_hjd_seconds": [
+        65.20504,
+        71.64754
+      ],
+      "early": 604,
+      "exposures": {
+        "30": 1532
+      },
+      "files": {
+        "raw": {
+          "rows": 439,
+          "sha256": "83ecdf18f58aa72db93b36b7db81ba836b9e99e67976c3552a960028d575781d",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+39.645833333+9.550972222+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 1532,
+          "sha256": "85d93c5381783429a76458b938b54eee5e73e394d271b06f1cb02456322cf539",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+39.645833333+9.550972222+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 581,
+        "zi": 149,
+        "zr": 802
+      },
+      "full": 1324,
+      "later": 208,
+      "max_centre_arcsec": 1.10969,
+      "max_hjd_residual_seconds": 0.002955,
+      "max_pair_arcsec": 0.09249,
+      "object_ids": [
+        "1498109100001754",
+        "1498209100008382",
+        "1499112200001694",
+        "1499212200002555",
+        "1499312200004871",
+        "504101100004039",
+        "504201100008658",
+        "504301100001913"
+      ],
+      "warnings": 0
+    },
+    "J0720+6439": {
+      "delta_bjd_hjd_seconds": [
+        67.48648,
+        72.17471
+      ],
+      "early": 569,
+      "exposures": {
+        "30": 1669,
+        "90": 1
+      },
+      "files": {
+        "raw": {
+          "rows": 1670,
+          "sha256": "77e8933b8a0abbf60c872643b282e338c9591b5b3b51c70237bff245439f8fd8",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+110.012500000+64.663166667+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 1670,
+          "sha256": "77e8933b8a0abbf60c872643b282e338c9591b5b3b51c70237bff245439f8fd8",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+110.012500000+64.663166667+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 661,
+        "zi": 111,
+        "zr": 898
+      },
+      "full": 1496,
+      "later": 174,
+      "max_centre_arcsec": 0.28723,
+      "max_hjd_residual_seconds": 0.002524,
+      "max_pair_arcsec": 0.086,
+      "object_ids": [
+        "1846107300010876",
+        "1846207300008878",
+        "814115300001766",
+        "814215300003020",
+        "814315300011876"
+      ],
+      "warnings": 3
+    },
+    "J1110+7445": {
+      "delta_bjd_hjd_seconds": [
+        68.50472,
+        71.40036
+      ],
+      "early": 665,
+      "exposures": {
+        "180": 3,
+        "240": 1,
+        "30": 2377,
+        "300": 1,
+        "90": 55
+      },
+      "files": {
+        "raw": {
+          "rows": 2437,
+          "sha256": "14d881bf1bbac404a5b735f9ea6e4b0a64add267ea113bd35bfa60758bedae8b",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+167.569583333+74.766638889+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 2437,
+          "sha256": "14d881bf1bbac404a5b735f9ea6e4b0a64add267ea113bd35bfa60758bedae8b",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+167.569583333+74.766638889+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 1013,
+        "zi": 360,
+        "zr": 1064
+      },
+      "full": 2090,
+      "later": 347,
+      "max_centre_arcsec": 0.26578,
+      "max_hjd_residual_seconds": 0.003416,
+      "max_pair_arcsec": 0.03617,
+      "object_ids": [
+        "860105400003295",
+        "860205400011813",
+        "860305400005721",
+        "861108300002036",
+        "861208300004680",
+        "861308300005164"
+      ],
+      "warnings": 1
+    },
+    "J1356+5705": {
+      "delta_bjd_hjd_seconds": [
+        69.12195,
+        71.48521
+      ],
+      "early": 1607,
+      "exposures": {
+        "150": 117,
+        "180": 2,
+        "30": 4296,
+        "60": 135,
+        "90": 164
+      },
+      "files": {
+        "raw": {
+          "rows": 4714,
+          "sha256": "7b265f261688f1b260d109fe162e9b322e7ee38e94c8c99d5ec7f87ab287101d",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+209.111250000+57.096111111+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 4714,
+          "sha256": "7b265f261688f1b260d109fe162e9b322e7ee38e94c8c99d5ec7f87ab287101d",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+209.111250000+57.096111111+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 2093,
+        "zi": 632,
+        "zr": 1989
+      },
+      "full": 4426,
+      "later": 288,
+      "max_centre_arcsec": 0.89752,
+      "max_hjd_residual_seconds": 0.005691,
+      "max_pair_arcsec": 0.12111,
+      "object_ids": [
+        "1826107300002710",
+        "1826207300004326",
+        "791113400006912",
+        "791213400009500",
+        "791313400014742",
+        "792116400003241",
+        "792216400006189",
+        "792316400016368"
+      ],
+      "warnings": 20
+    },
+    "J1758+7642": {
+      "delta_bjd_hjd_seconds": [
+        68.77042,
+        69.85451
+      ],
+      "early": 811,
+      "exposures": {
+        "30": 2309
+      },
+      "files": {
+        "raw": {
+          "rows": 2309,
+          "sha256": "69e83d5218eb6869eafbd2788fede8b1f505e267e39ca65f0bde1edba9eeb32d",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+269.553750000+76.704694444+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 2309,
+          "sha256": "69e83d5218eb6869eafbd2788fede8b1f505e267e39ca65f0bde1edba9eeb32d",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+269.553750000+76.704694444+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 992,
+        "zi": 237,
+        "zr": 1080
+      },
+      "full": 1966,
+      "later": 343,
+      "max_centre_arcsec": 0.33038,
+      "max_hjd_residual_seconds": 0.003108,
+      "max_pair_arcsec": 0.10474,
+      "object_ids": [
+        "1890101400007020",
+        "1890201400002797",
+        "1891104300001238",
+        "1891204300002127",
+        "865111300010792",
+        "865211300008856",
+        "865311300009729"
+      ],
+      "warnings": 66
+    },
+    "J2249+0117": {
+      "delta_bjd_hjd_seconds": [
+        64.66375,
+        68.66456
+      ],
+      "early": 358,
+      "exposures": {
+        "30": 1300,
+        "60": 2
+      },
+      "files": {
+        "raw": {
+          "rows": 1302,
+          "sha256": "b6912694cbfbf30124d5ec4131630799c437dd27d9beaa6432ddb7b49b792c76",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+342.256666667+1.289638889+0.000277778&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        },
+        "wide": {
+          "rows": 1302,
+          "sha256": "b6912694cbfbf30124d5ec4131630799c437dd27d9beaa6432ddb7b49b792c76",
+          "url": "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE+342.256666667+1.289638889+0.000555556&FORMAT=CSV&BAD_CATFLAGS_MASK=32768"
+        }
+      },
+      "filters": {
+        "zg": 531,
+        "zi": 142,
+        "zr": 629
+      },
+      "full": 1086,
+      "later": 216,
+      "max_centre_arcsec": 0.36233,
+      "max_hjd_residual_seconds": 0.00265,
+      "max_pair_arcsec": 0.09219,
+      "object_ids": [
+        "1490112400003879",
+        "1490212400004970",
+        "1490312400008033",
+        "496104400002284",
+        "496204400004272",
+        "496304400011832"
+      ],
+      "warnings": 1
+    }
+  },
+  "targets_sha256": "b637b89aec5a3f10d3354e54b0eb3af211cf55a897f4b0c5c42a53fef0d93410"
+}

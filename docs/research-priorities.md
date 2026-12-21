@@ -136,6 +136,13 @@ observing cadence and the choice of test before drawing conclusions
 about follow-up efficiency. Preserve the distinction between a
 published period match and later dimming at the fitted phase.
 
+For [seven double white dwarfs](benchmarks/double_wd/METHOD.md), test
+two choices separately. How many more periods do we recover if we
+extend the upper limit from 0.1 to 0.2 days? What changes if we add
+four years of observations? Keep the same stars in each comparison.
+Check predictions on the 1,729 measurements from 2024–25 and report
+the cost of each choice with both Astropy and Rastropy.
+
 Costs for different amounts of work are compared in minutes.
 Speedup ratios compare the same work.
 
