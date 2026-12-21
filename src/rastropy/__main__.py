@@ -58,6 +58,7 @@ def _arguments(argv):
         epilog=(
             "Other commands\n"
             "  rastropy doctor [--probe]       Check the runtime and optionally test five calls\n"
+            "  rastropy demo [--out DIR]      Compare two Astropy methods on real ZTF data\n"
             "  rastropy profile analysis.py    Run once and find expensive Astropy calls\n"
             "  rastropy profile --help         Compare repeatable scripts and verify results\n"
             "\nScopes available\n" + textwrap.fill(", ".join(sorted(SCOPES)))
@@ -125,6 +126,10 @@ def _script(argv):
 
 
 def main():
+    if sys.argv[1:2] == ["demo"]:
+        from . import _demo
+
+        return _demo.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] in ("profile", "doctor"):
         from . import _profile
 

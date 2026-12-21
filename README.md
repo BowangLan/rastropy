@@ -6,7 +6,10 @@ Rastropy accelerates selected **Astropy** calculations in Rust. You can
 import a function directly or keep existing Astropy imports and enable
 a `with` block. Astropy handles inputs outside the supported range.
 
-[Install with uv](#install-with-uv) · [Profile your script](#run-an-existing-astropy-script) · [Try Bayesian Blocks](#try-bayesian-blocks) · [Compare common calls](#common-astropy-calls) · [Ten projects](#how-fast-are-the-ten-projects) · [Benchmark gallery](#benchmark-gallery)
+[Install with uv](#install-with-uv) · [Time two calls](#compare-on-your-computer) ·
+[Compare common calls](#common-astropy-calls) · [Try your script](#run-an-existing-astropy-script) ·
+[Ten projects](#how-fast-are-the-ten-projects) · [Eclipses](#what-changes-in-the-search) ·
+[Bayesian Blocks](#try-bayesian-blocks) · [All charts](#benchmark-gallery)
 
 ## Astropy vs. Rastropy
 
@@ -57,485 +60,6 @@ and keep the arguments unchanged.
 For eclipse searches, [wrap the existing `model.power` call](#what-changes-in-the-search)
 in `with rt.accelerate_transit_search(workers=1):`.
 
-### How many eclipsing binaries can you search in 30 minutes?
-
-We searched **33 known systems** across 428,950,215 trial periods
-at the frequency spacing used by
-[Keller et al.](https://arxiv.org/abs/2105.14028). Astropy and both
-Rust builds returned the same periodograms, peaks and eclipse masks.
-The new search saved **178 CPU minutes** compared with Astropy
-and **10½ minutes** compared with the previous Rust search.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_screen/comparison-mobile.svg">
-  <img src="docs/benchmarks/bls_screen/comparison.svg" alt="Astropy took 197.86 CPU minutes, the earlier Rust build 30.31 and Rastropy 19.81. In 30 CPU minutes the same order reached 4, 32 and 33 stars respectively. Both Rust builds reached all five period matches.">
-</picture>
-
-With **30 CPU minutes**, Astropy finished four stars and Rastropy
-finished all 33 in the same order. Given time to finish, both
-matched 5 of the 15 in-range periods in Keller's Table 1.
-Four others had a matching tied peak. We took the first maximum
-and counted a match if it fell within one frequency step.
-These known systems cannot establish a discovery rate.
-
-[Adjust the time budget](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_screen/compare.html)
-or [explore all 33 folded light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/keller_sample/compare.html)
-by saving either HTML file and opening it locally.
-[See the paired measurements](docs/benchmarks/bls_screen/README.md),
-including the increase in peak memory from 893 to 985 MiB.
-
-<details>
-<summary>Earlier results and the effect of the initial cuts</summary>
-
-The [first study](docs/benchmarks/keller_sample/README.md) took
-239.9 CPU minutes with Astropy and 31.4 with Rastropy, **7.65× faster**.
-The chart below uses that study's computers and builds. The comparison
-above ran both Rust implementations alongside Astropy on fresh hosts.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/keller_sample/budget-mobile.svg">
-  <img src="docs/benchmarks/keller_sample/budget.svg" alt="In the earlier study one CPU hour reached eight stars and two matches with Astropy, all 33 and five matches with Rastropy.">
-</picture>
-
-The initial variability cuts would have excluded **J1724+6044**,
-one of the five direct matches. Both studies searched all 33.
-
-</details>
-
-**Does numerical precision matter?** A separate [frequency rounding
-experiment](docs/benchmarks/bls_precision/README.md) kept all 428,950,215
-trials. Storing frequencies in 32 bits changed which observations fell
-inside the eclipse for six stars. Both grids matched the same five
-published periods. Rastropy keeps the periods you supply.
-
-**What if we spend the saved time on a finer grid?** We kept all
-428,950,215 original trials and searched 1,715,800,744 in total.
-Rastropy finished the larger job in **73.99 CPU minutes**. Astropy
-took **209.53** on the original grid. The first peak matched **3 of
-15** published periods on the finer grid, down from **5 of 15**.
-The two implementations agreed on every shared trial.
-
-<details>
-<summary>Compare grid sizes and see why two tied peaks changed the count</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_resolution/comparison-mobile.svg">
-  <img src="docs/benchmarks/bls_resolution/comparison.svg" alt="The fourfold search fit the original CPU budget. Direct matches fell from five to three. Nine systems on each grid had at least one matching maximum.">
-</picture>
-
-Two systems kept the same winning observations even as an earlier
-equal peak moved outside tolerance. One other system lost a match
-and another gained one. We report minutes for these different grids.
-The speedups above compare identical work.
-
-</details>
-
-[See all 33 binaries](docs/benchmarks/bls_resolution/README.md) ·
-[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_resolution/compare.html)
-
-**Can the fitted periods predict later eclipses?** In a
-[follow-up on 9,656 separate ZTF observations](docs/benchmarks/eclipse_update/README.md),
-adding four years of photometry improved the dimming contrast on
-22 of 33 stars. All three fits matched five published periods.
-None of the 99 predictions passed the phase test. The
-[observing dates and window widths](docs/benchmarks/PHASE.md)
-made a pass impossible for 96 of them.
-
-### What changes in the search?
-
-Keep the Astropy `BoxLeastSquares` model, trial periods and durations.
-The `with` block selects the Rust search and restores Astropy on exit.
-Here is a smaller example with a simulated eclipse every 0.05 days.
-
-```python
-import numpy as np
-from astropy.timeseries import BoxLeastSquares
-import rastropy as rt
-
-t = np.sort(np.random.default_rng(42).uniform(0, 365, 600))
-model = BoxLeastSquares(t, np.where(t % 0.05 < 0.001, 0.8, 1.0))
-periods, durations = np.linspace(0.04, 0.06, 1001), [0.001]
-
-# Original Astropy
-original = model.power(periods, durations, method="fast")
-
-# Rastropy on one CPU
-with rt.accelerate_transit_search(workers=1) as scope:
-    fast = model.power(periods, durations, method="fast")
-
-np.testing.assert_array_equal(fast.power, original.power)
-print(fast.period[fast.power.argmax()], scope.accepted, scope.restored)
-```
-
-On the tested build, this prints `0.05 1 True`.
-[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/methods.py)
-prepares the inputs and builds the result in both cases.
-[Rastropy](docs/transit-search.md) can skip repeated windows with the
-same observations. [Run the full example](examples/keller_population.py)
-or [see the code for 11 common calls](#common-astropy-calls).
-
-### What about depth signal-to-noise?
-
-The timings above use Astropy's default `objective="likelihood"`.
-With `objective="snr"` on both sides, the same 33 binaries took
-**355.55 CPU minutes in Astropy and 19.04 in Rastropy**. That’s
-**18.68× faster** on the measured Linux x86-64 build. The [timed
-revision](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
-used the depth SNR optimization included in the current previews.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/timing-mobile.svg">
-  <img src="docs/benchmarks/bls_objective/timing.svg" alt="Depth SNR on 428,950,215 periods. Astropy took 355.55 CPU minutes, earlier Rust 31.44 and Rastropy 19.04.">
-</picture>
-
-The objective changes the scientific answer. Switching from likelihood
-to depth SNR recovered one additional published period, **6 of 15**
-instead of **5 of 15**. Both libraries agreed for each objective.
-The initial variability screen would have excluded the extra match.
-
-<details>
-<summary>See the two eclipse fits for J1513+7037</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/j1513-mobile.svg">
-  <img src="docs/benchmarks/bls_objective/j1513.svg" alt="The likelihood fit covers 76 percent of a cycle and misses the period. Depth SNR covers 5.7 percent and recovers it.">
-</picture>
-
-The SNR objective refits every phase and duration. Sorting a likelihood
-result by `depth_snr` can miss the best SNR window.
-
-On [45,673 later observations](docs/benchmarks/score_forecast/README.md),
-the SNR window selected fainter points more consistently for eight
-stars, less consistently for four and equally often for 21. For
-J1513+7037 the predicted dip stood out more clearly, but the observing
-dates made a pass on the separate phase test impossible.
-
-</details>
-
-[Try both scores and check the build](docs/benchmarks/bls_objective/README.md) ·
-[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
-
-### What would searching more stars buy you?
-
-In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
-we added eclipses at three depths. Both implementations recovered
-**5 of the 64 shallow signals** after the initial variability cuts
-and **9 of 64** when we searched every star. The 47 extra searches
-took 36.12 CPU minutes with Rastropy. Each dot below marks a signal
-the cuts would have hidden.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_selection/recoveries-mobile.svg">
-  <img src="docs/benchmarks/eclipse_selection/recoveries.svg" alt="Across the same 64 stars, screened versus full searches recovered 5 versus 9, 19 versus 21 and 35 versus 36 as the injected eclipses deepened. With a magnitude limit at the middle depth, the counts were 17 and 19.">
-</picture>
-
-In the **original observations**, the extra searches yielded one
-lead. It failed the phase test on later data. [Explore all 64 stars](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_selection/compare.html)
-by saving the HTML file and opening it locally. It starts on a
-simulated signal that passed the later test despite failing the
-initial variance cut.
-
-### How much time does screening save?
-
-On the original 23,462 measurements, Astropy and Rastropy wrote
-**identical candidate lists**. With the initial cuts, searching
-seven stars was **13.31× faster** in Rastropy. Searching all 64
-was **12.99× faster**, saving **6 hours 16 minutes** of CPU time.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_budget/budget-mobile.svg">
-  <img src="docs/benchmarks/eclipse_budget/budget.svg" alt="From CSV to CSV, seven stars took Astropy 41.39 CPU minutes and Rastropy 3.11. All 64 took 407.47 and 31.38 minutes respectively. Only the full search flagged a lead. It failed the later phase test.">
-</picture>
-
-Could Rastropy search all 64 in the time Astropy spent on seven?
-It finished **10 minutes under budget** on this sample. Across
-resampled batches the 95% interval ran from 7.7 minutes over to
-24.5 minutes under. Allow for that uncertainty when planning a search.
-
-[Count the trial periods before running](docs/benchmarks/eclipse_budget/README.md) ·
-[Check the repeats and memory use](docs/benchmarks/eclipse_budget/REPORT.md) ·
-[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_budget/compare.html)
-and open it locally to inspect a star or switch clocks.
-
-<details>
-<summary><strong>Other light curves</strong> · Kepler, short ZTF grids, simulations and a single eclipse</summary>
-
-### How much faster are different searches?
-
-Finding changes in the brightness of Kepler-69 and saving the intervals took
-**17.85 seconds with Astropy and 70.5 milliseconds with Rastropy**.
-Both produced the same 328 boundary values and byte-identical ECSV files.
-That result covers one star. The complete Lightkurve transit notebook
-saved a similar amount of time at a much smaller speedup.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/science/light-curves-mobile.svg">
-  <img src="docs/science/light-curves.svg" alt="Astropy vs. Rastropy. Kepler transit notebook 32.50 s to 14.16 s, 2.30×. ZTF 64 white dwarf candidates 21.05 s to 57.0 ms, 368.92×. Kepler Bayesian Blocks 17.85 s to 70.5 ms, 253.08×. ZTF 32 stars 14.48 s to 137 ms, 106.05×.">
-</picture>
-
-Blue shows the original packages, including Astropy. Red shows the same
-job with Rastropy. The ZTF clocks start with selected data in memory.
-The 368.92× result is for a small grid of just 512 periods.
-Both Kepler jobs read local files. Each pair uses one logical CPU.
-[Inspect the times and 95% intervals](docs/science/README.md) or
-[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/science/compare.html)
-to sort by seconds saved and inspect every paired run.
-
-### Does a faster fit find the same flares?
-
-In the [original study](docs/benchmarks/populations/README.md),
-searching 434,164 Kepler measurements of **GJ 1243** took
-**56.59 s with Astropy and 0.228 s with Rastropy** (247.29×).
-Both wrote the same 5,974 candidate intervals. The two detectors
-in the [flare study](docs/benchmarks/populations/README.md) illustrate
-why agreement with Astropy and recovery of known events are separate
-questions. A simple threshold recovered more catalog entries under
-a loose rule. Bayesian Blocks matched more under the stricter rule.
-
-With the earlier Rust solver, speedups were **10.50×**
-for noise alone, **22.66×** for one excursion and **339.06×** for
-frequent changes. The [new solver](#how-fast-is-bayesian-blocks)
-improves the first two cases. [Compare the original workloads](docs/benchmarks/populations/README.md)
-or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
-to separate fitting time from reading, preparation and output.
-
-### Can it recover a published eclipse?
-
-The **368.92×** result above covers periods from 1 to 40 days.
-[Keller et al.](https://arxiv.org/abs/2105.14028) searched much shorter
-periods, from 0.004 to 0.1 days. Their search took about a week on 32
-cores after filtering to 16,916 sources.
-
-Searching [6,535,967 periods](docs/benchmarks/eclipse_grid/README.md)
-for **ZTF J1637+4917** took **172.13 s with Astropy and 19.90 s
-with Rastropy** (8.66×). The full search saved 152 seconds per run
-on one CPU. Peak memory rose from 527 to 588 MiB.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_grid/elapsed-mobile.svg">
-  <img src="docs/benchmarks/eclipse_grid/elapsed.svg" alt="Full-grid Astropy vs. Rastropy search times. Observed ZTF J1637+4917 172.13 s to 19.90 s, 8.66×. Injected eclipses 7.33 s to 2.18 s, 3.37× and 216.96 s to 31.06 s, 7.02×.">
-</picture>
-
-The methods agreed on every fitted array and eclipse mask. **Both missed
-the published period under the one-step rule.** Their first maximum
-was 1.22 frequency steps away. A tied peak was 0.22 steps away and
-selected the same 15 observations. Both synthetic injections passed.
-[Download the interactive folds](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_grid/compare.html)
-to compare the two peaks. See the [original experiment](docs/benchmarks/keller-bls/README.md)
-and [research priorities](docs/research-priorities.md) for what this
-can tell us about a larger search. The [33-system search](docs/benchmarks/keller_sample/README.md)
-uses a longer observing window for this star. Its first peak matched.
-
-</details>
-
-### Try Bayesian Blocks
-
-This small example finds the start and end of a dip. The direct
-Rastropy import works without changing any Astropy bindings.
-
-```python
-import numpy as np
-from astropy.stats import bayesian_blocks
-from rastropy.stats import bayesian_blocks as fast_blocks
-import rastropy as rt
-
-time = np.arange(120, dtype=float)
-flux = np.repeat([1.0, 0.98, 1.0], 40)
-
-# Original Astropy
-original = bayesian_blocks(time, flux, 0.003, fitness="measures")
-
-# Rastropy, with the same inputs and uncertainty
-with rt.capture_dispatch(details=True) as calls:
-    fast = fast_blocks(time, flux, 0.003, fitness="measures")
-
-np.testing.assert_array_equal(fast, original)
-print(fast.tolist())  # [0.0, 39.5, 79.5, 119.0]
-for (operation, backend, reason), count in calls.items():
-    print(operation, backend, reason, count)
-```
-
-On the measured setup this prints `stats.bayesian_blocks rust measures 1`.
-If you see `astropy`, the next field explains why. An existing script can
-use `--scope bayesian-blocks --explain` to
-[check the same decisions](docs/scripts.md#why-did-astropy-handle-this-call).
-
-[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/stats/bayesian_blocks.py)
-evaluates every possible start for the next interval.
-[Rastropy](rust/src/measure_blocks.rs) skips starts that cannot improve
-the fit, allowing for rounding. The [Kepler benchmark](docs/benchmarks/development294/README.md)
-also accelerates FITS column access. To keep your original import, use
-`with rt.accelerate_bayesian_blocks():` around the Astropy call.
-For Gaussian measurements, Rust can now handle as few as **two visits**.
-For photon arrivals it still needs at least 32 distinct times.
-[Conditions and fallbacks](docs/robust-statistics.md#flux-measurements-with-uncertainties) ·
-[Kepler script](examples/kepler_blocks.py)
-
-### How fast is Bayesian Blocks?
-
-On **observed Kepler data**, a quarter of Kepler-69 took 264 ms with
-Astropy and 7.30 ms with Rastropy (36.16×). The GJ 1243 flare search
-went from 30.46 s to 138 ms (223.03×). Both implementations returned
-the same 5,974 candidates. Of 6,107 catalog flares, 4,527 overlapped a
-candidate by at least two samples. Those counts depend on the detector.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/gaussian_pruning/cost-mobile.svg">
-  <img src="docs/benchmarks/gaussian_pruning/cost.svg" alt="Complete Gaussian Bayesian Blocks jobs on one CPU. With observed Kepler data, 15.05× to 36.60× for one quarter and 223.03× for a flare search. Simulations ranged from 227.16× for ten quiet short series to 979.13× for one quiet long series.">
-</picture>
-
-The biggest gain came on a **simulation**. For 50,000 observations
-of a constant source with noise, the new solver took 13.52 ms, down
-from 2.04 s with the earlier Rust solver and 13.20 s with Astropy.
-All three kept a single interval. After injecting a dip, all three
-found the start exactly and placed the end eight observations late.
-
-[Compare the two Rust solvers and Astropy](docs/benchmarks/gaussian_pruning/README.md) ·
-[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/gaussian_pruning/compare.html) ·
-[See the original sparse simulation](docs/benchmarks/variability/README.md)
-
-### How fast is the whole infrared search?
-
-Changing one import in a search of **317,755 real WISE exposures**
-made the Bayesian Blocks fits **80.48× faster**. Reading the FITS file,
-preparing visits, finding flares and writing the CSV brought the
-whole-job gain to **4.42×**. Keeping the original import and putting
-the loop inside `rt.accelerate_bayesian_blocks()` also gave 4.42×.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_survey/speed-mobile.svg">
-  <img src="docs/benchmarks/infrared_survey/speed.svg" alt="Astropy vs. Rastropy on 823 known infrared flare hosts. Complete job from FITS to CSV fell from 920 to 208 milliseconds. Fitting both bands went from 722 to 8.95 milliseconds.">
-</picture>
-
-Both wrote identical candidate files. **225 of 823 hosts** matched
-a published peak within 90 days. Shuffling the same visits gave
-a median of 10 matches. These were known flare hosts, so the
-experiment cannot measure a survey false alarm rate.
-
-[Compare the code, data and recovery by visit count](docs/benchmarks/infrared_survey/README.md) ·
-[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_survey/compare.html) ·
-[Check why another CPU can change the CSV](docs/benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
-
-### How often did the search flag nearby sources?
-
-We paired 582 of those hosts with nearby sources of similar catalog
-brightness, color and uncertainty. On **439,871 exposures**, the
-full search took **1.73 CPU seconds with Astropy and 404 ms with
-Rastropy**. Both flagged the same 116 hosts and no nearby sources.
-Only 278 nearby sources had enough visits to fit. Their true
-variability is unknown.
-
-<details>
-<summary>Compare the times, coverage and recovery of injected flares</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/comparison-mobile.svg">
-  <img src="docs/benchmarks/infrared_controls/comparison.svg" alt="The full FITS-to-CSV search was 4.29 times faster with Rastropy. The Bayesian Blocks fits alone were 80.10 times faster.">
-</picture>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/coverage-mobile.svg">
-  <img src="docs/benchmarks/infrared_controls/coverage.svg" alt="Of 582 pairs, 565 hosts and 278 comparison sources retained at least two usable visits.">
-</picture>
-
-On the 241 comparison curves with at least four visits, we brightened
-two consecutive visits in both bands. Both methods recovered **4 of
-241** events at four times the median error and **141 of 241** at
-eight times. Zero unaltered flags cannot establish a false-positive
-rate without labels.
-
-</details>
-
-[See the observations and timing intervals](docs/benchmarks/infrared_controls/README.md) ·
-[Download the interactive matched light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_controls/compare.html)
-
-### Would WISE have seen a flare between visits?
-
-We moved simulated flares through the observing gaps of all 582
-field sources. For a 50% brightening lasting 365 days, the search
-recovered **17.34% of possible start dates**. At 180 days it
-recovered **0.71%**. A one-year flare had enough observations
-for our test only 20.48% of the time.
-
-The [95,490 fits](docs/benchmarks/infrared_cadence/README.md) took
-**86.48 CPU seconds with Astropy and 733 ms with Rastropy**.
-Creating signals, fitting and scoring the results on prepared visits
-took **91.88 and 6.12 seconds** respectively. Both programs placed
-the same 567,479 boundaries.
-
-<details>
-<summary>Compare the 117.48× fitting gain with 14.98× for the experiment</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/timing-mobile.svg">
-  <img src="docs/benchmarks/infrared_cadence/timing.svg" alt="Median CPU time on prepared WISE visits. The paired speedup was 117.48× for Bayesian Blocks and 14.98× including pulse generation and recovery checks.">
-</picture>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/calendar-mobile.svg">
-  <img src="docs/benchmarks/infrared_cadence/calendar.svg" alt="No 30- or 90-day pulse covered enough visits. Recovery rose from 0.71% at 180 days to 22.06% at 730 days.">
-</picture>
-
-The [interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_cadence/compare.html)
-lets you change the start date, duration and brightness. Save the file
-and open it locally. These are artificial signals on measured dates.
-
-</details>
-
-**What if only one visit caught the flare?** A separate
-[review list](docs/benchmarks/infrared_alerts/README.md) kept the
-original candidates and recovered **9.57%** of all 90-day starts,
-up from zero. Astropy and Rastropy agreed on all 57,154 fits.
-The [single-visit experiment](docs/benchmarks/infrared_alerts/TIMING.md)
-took **50.66 CPU seconds with Astropy and 3.28 with Rastropy**,
-including selection and recovery counts.
-
-<details>
-<summary>Compare both rules and inspect 16 additional alerts on real hosts</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/timing-mobile.svg">
-  <img src="docs/benchmarks/infrared_alerts/timing.svg" alt="The WISE single-visit experiment ran 15.49 times faster. Bayesian Blocks alone ran 114.96 times faster.">
-</picture>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/recovery-mobile.svg">
-  <img src="docs/benchmarks/infrared_alerts/recovery.svg" alt="With a 50 percent brightening in both bands, reviewing single visits raised recovery for simulated 180-day events from 0.71% to 18.38%.">
-</picture>
-
-For a 90-day flare only 12.79% of starts had a visit inside and another
-outside. The extra review found 74.81% of those. On unmodified data,
-15 of the 16 additional host alerts fell within 90 days of the catalog
-date. These dates come from related observations.
-When we [split the exposures](docs/benchmarks/wise_split/README.md)
-between two light curves, only **5 of 16** alerts picked the original
-visit in both halves.
-
-[Explore the dates and one-band controls](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_alerts/compare.html)
-or [run the example on 317,755 exposures](docs/benchmarks/infrared_alerts/README.md#compare-the-methods-on-your-machine).
-
-</details>
-
-### What about millions of short light curves?
-
-Screening **two million simulated sources** took **17 min 56 s with
-Astropy and 10.04 s with Rastropy** (107.35×). Both returned the
-same 7,338,268 boundaries and flagged the same 1,537 of 500,000
-noise-only sources. The times cover fitting and detection on
-prepared arrays. One NEOWISE galaxy supplied the cadence and errors.
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/benchmarks/sparse_dispatch/screening-mobile.svg">
-  <img src="docs/benchmarks/sparse_dispatch/screening.svg" alt="Astropy vs. Rastropy, screening 16,000, 200,000 and 2,000,000 simulated light curves. Paired speedups of 117.88×, 132.03× and 107.35×. Both recovered 41.2% of flashes, 83.1% of plateaus and 74.1% of dips at four times the median visit error.">
-</picture>
-
-At eight visits per source the gain was **60.83×**. At 22 visits it
-was **141.41×**. With the same Rust solver, cheaper Python checks
-reduced the combined time from 15.51 s to 10.04 s.
-[Compare all three implementations](docs/benchmarks/sparse_dispatch/README.md)
-or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/sparse_dispatch/compare.html)
-to change the number of visits, clock or signal strength.
-
 ## Install with uv
 
 Use **Linux x86-64, Linux ARM64 or Apple Silicon** with standard
@@ -559,6 +83,28 @@ compares five calls with Astropy. Three should run in Rust. Ten event
 times and seven trial periods deliberately trigger Astropy fallback.
 Match the printed native SHA-256 to the
 [download records](docs/benchmarks/doctor_check/README.md) to identify your build.
+
+### Compare on your computer
+
+Make a **side-by-side chart** for two Astropy calls on 897 public
+ZTF observations. The [offline demo](docs/benchmarks/demo_local/README.md)
+is currently in the [source build](#install-with-uv). From a checkout,
+with Rust and a C compiler installed, run
+
+```sh
+uv sync --locked --python 3.12 --extra timeseries
+uv run --locked --no-sync rastropy demo --out my-times
+uv run --locked --no-sync rastropy demo --check my-times
+```
+
+Open `my-times/compare.html` to compare CPU and elapsed time, see which
+calls ran in Rust and inspect the light curve. The demo checks every
+block boundary and all eight periodogram arrays. It times 8,193 periods
+near a **known** eclipse. See the [full search](#how-many-eclipsing-binaries-can-you-search-in-30-minutes)
+for recovery on 33 stars.
+
+<details>
+<summary><strong>Build from source, check your platform or reproduce earlier previews</strong></summary>
 
 Both previews matched the local Astropy in [18 fresh installations](docs/benchmarks/doctor_check/DOWNLOADS.md).
 The WISE search found identical block boundaries on every machine.
@@ -691,6 +237,8 @@ Rastropy matched on every trial on each host. Comparing x86 and ARM,
 
 </details>
 
+</details>
+
 ## Common Astropy calls
 
 **10 of 11 common calls were faster on the inputs below.** The
@@ -745,6 +293,9 @@ before timing them. The names appear in 184 of 214 notebooks with
 direct calls. Only 29 use the measured argument forms throughout.
 Those counts describe code in the sample. They don’t tell us how
 many astronomers would see the same speedups.
+
+<details>
+<summary><strong>See more calls, including time spent on file I/O, and compare the code</strong></summary>
 
 ### How much of the speedup survives file I/O?
 
@@ -979,6 +530,8 @@ write identical FITS bytes.
 [Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/development366/compare.html) ·
 [See the measured calls](examples/sdss_cosmic_time.py)
 
+</details>
+
 ## Run an existing Astropy script
 
 Keep your Astropy imports. Run the script **once** to see which calls
@@ -1007,16 +560,6 @@ Pass script arguments after the filename. Omit `--audit` for the script's
 usual output. The [script guide](docs/scripts.md) includes a runnable
 [SDSS example](examples/sdss_trend.py), combined scopes and limitations.
 
-For existing scripts that create many `astropy.wcs.WCS` objects from
-celestial image headers, use `--scope wcs-headers`. The
-[TESS footprint example](examples/tess_footprints.py) writes sky
-corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
-describes supported TAN, TAN-SIP and SIN images.
-
-For sky axes and projected pixel sizes, use `--scope wcs-axes`.
-The [WCS guide](docs/benchmarks/development360/PROOF.md) shows which
-calculations still use WCSLIB, NumPy and Astropy.
-
 ### Time your own script
 
 For a **repeatable** script, the following command tries the most
@@ -1031,6 +574,19 @@ uv run rastropy profile --compare my-comparison analysis.py
 Open `my-comparison/compare.html` for the timings, decisions and
 output checks. [What the profiler sees](docs/profile.md) explains
 how to select a different scope and when a speedup is withheld.
+
+<details>
+<summary><strong>Try FITS, WCS and a local benchmark of 23 calls</strong></summary>
+
+For existing scripts that create many `astropy.wcs.WCS` objects from
+celestial image headers, use `--scope wcs-headers`. The
+[TESS footprint example](examples/tess_footprints.py) writes sky
+corners to ECSV. The [constructor contract](docs/wcs.md#reading-image-headers)
+describes supported TAN, TAN-SIP and SIN images.
+
+For sky axes and projected pixel sizes, use `--scope wcs-axes`.
+The [WCS guide](docs/benchmarks/development360/PROOF.md) shows which
+calculations still use WCSLIB, NumPy and Astropy.
 
 The [script benchmark](docs/script-benchmark.md)
 produces a chart and checks output bytes in fresh Python processes. Use a
@@ -1069,6 +625,8 @@ The last three rows show how reading a single missing value changes
 the FITS path and how long writing the table takes. A dash means two stock
 runs differed too much to report a reliable ratio.
 [How the local benchmark works](docs/benchmarks.md#make-a-local-comparison)
+
+</details>
 
 </details>
 
@@ -1115,6 +673,497 @@ We counted calls in 313 public notebooks and ten libraries. The
 [compatibility suite](checks/public_api/README.md#including-public-notebooks)
 compares 290 distinct names in automatic and forced-reference modes.
 The timings above use explicit acceleration scopes.
+
+## Time-series searches
+
+### What changes in the search?
+
+Keep the Astropy `BoxLeastSquares` model, trial periods and durations.
+The `with` block selects the Rust search and restores Astropy on exit.
+Here is a smaller example with a simulated eclipse every 0.05 days.
+
+```python
+import numpy as np
+from astropy.timeseries import BoxLeastSquares
+import rastropy as rt
+
+t = np.sort(np.random.default_rng(42).uniform(0, 365, 600))
+model = BoxLeastSquares(t, np.where(t % 0.05 < 0.001, 0.8, 1.0))
+periods, durations = np.linspace(0.04, 0.06, 1001), [0.001]
+
+# Original Astropy
+original = model.power(periods, durations, method="fast")
+
+# Rastropy on one CPU
+with rt.accelerate_transit_search(workers=1) as scope:
+    fast = model.power(periods, durations, method="fast")
+
+np.testing.assert_array_equal(fast.power, original.power)
+print(fast.period[fast.power.argmax()], scope.accepted, scope.restored)
+```
+
+On the tested build, this prints `0.05 1 True`.
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/timeseries/periodograms/bls/methods.py)
+prepares the inputs and builds the result in both cases.
+[Rastropy](docs/transit-search.md) can skip repeated windows with the
+same observations. [Run the full example](examples/keller_population.py)
+or [see the code for 11 common calls](#common-astropy-calls).
+
+### How many eclipsing binaries can you search in 30 minutes?
+
+We searched **33 known systems** across 428,950,215 trial periods
+at the frequency spacing used by
+[Keller et al.](https://arxiv.org/abs/2105.14028). Astropy and both
+Rust builds returned the same periodograms, peaks and eclipse masks.
+The new search saved **178 CPU minutes** compared with Astropy
+and **10½ minutes** compared with the previous Rust search.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_screen/comparison-mobile.svg">
+  <img src="docs/benchmarks/bls_screen/comparison.svg" alt="Astropy took 197.86 CPU minutes, the earlier Rust build 30.31 and Rastropy 19.81. In 30 CPU minutes the same order reached 4, 32 and 33 stars respectively. Both Rust builds reached all five period matches.">
+</picture>
+
+With **30 CPU minutes**, Astropy finished four stars and Rastropy
+finished all 33 in the same order. Given time to finish, both
+matched 5 of the 15 in-range periods in Keller's Table 1.
+Four others had a matching tied peak. We took the first maximum
+and counted a match if it fell within one frequency step.
+These known systems cannot establish a discovery rate.
+
+[Adjust the time budget](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_screen/compare.html)
+or [explore all 33 folded light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/keller_sample/compare.html)
+by saving either HTML file and opening it locally.
+[See the paired measurements](docs/benchmarks/bls_screen/README.md),
+including the increase in peak memory from 893 to 985 MiB.
+
+<details>
+<summary><strong>Explore the ZTF search, follow-up observations, alternative scores and tied peaks</strong></summary>
+
+<details>
+<summary>Earlier results and the effect of the initial cuts</summary>
+
+The [first study](docs/benchmarks/keller_sample/README.md) took
+239.9 CPU minutes with Astropy and 31.4 with Rastropy, **7.65× faster**.
+The chart below uses that study's computers and builds. The comparison
+above ran both Rust implementations alongside Astropy on fresh hosts.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/keller_sample/budget-mobile.svg">
+  <img src="docs/benchmarks/keller_sample/budget.svg" alt="In the earlier study one CPU hour reached eight stars and two matches with Astropy, all 33 and five matches with Rastropy.">
+</picture>
+
+The initial variability cuts would have excluded **J1724+6044**,
+one of the five direct matches. Both studies searched all 33.
+
+</details>
+
+**Does numerical precision matter?** A separate [frequency rounding
+experiment](docs/benchmarks/bls_precision/README.md) kept all 428,950,215
+trials. Storing frequencies in 32 bits changed which observations fell
+inside the eclipse for six stars. Both grids matched the same five
+published periods. Rastropy keeps the periods you supply.
+
+**What if we spend the saved time on a finer grid?** We kept all
+428,950,215 original trials and searched 1,715,800,744 in total.
+Rastropy finished the larger job in **73.99 CPU minutes**. Astropy
+took **209.53** on the original grid. The first peak matched **3 of
+15** published periods on the finer grid, down from **5 of 15**.
+The two implementations agreed on every shared trial.
+
+<details>
+<summary>Compare grid sizes and see why two tied peaks changed the count</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_resolution/comparison-mobile.svg">
+  <img src="docs/benchmarks/bls_resolution/comparison.svg" alt="The fourfold search fit the original CPU budget. Direct matches fell from five to three. Nine systems on each grid had at least one matching maximum.">
+</picture>
+
+Two systems kept the same winning observations even as an earlier
+equal peak moved outside tolerance. One other system lost a match
+and another gained one. We report minutes for these different grids.
+The speedups above compare identical work.
+
+</details>
+
+[See all 33 binaries](docs/benchmarks/bls_resolution/README.md) ·
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_resolution/compare.html)
+
+**Can the fitted periods predict later eclipses?** In a
+[follow-up on 9,656 separate ZTF observations](docs/benchmarks/eclipse_update/README.md),
+adding four years of photometry improved the dimming contrast on
+22 of 33 stars. All three fits matched five published periods.
+None of the 99 predictions passed the phase test. The
+[observing dates and window widths](docs/benchmarks/PHASE.md)
+made a pass impossible for 96 of them.
+
+### What about depth signal-to-noise?
+
+The timings above use Astropy's default `objective="likelihood"`.
+With `objective="snr"` on both sides, the same 33 binaries took
+**355.55 CPU minutes in Astropy and 19.04 in Rastropy**. That’s
+**18.68× faster** on the measured Linux x86-64 build. The [timed
+revision](https://github.com/BowangLan/rastropy/tree/755b9ec0f39d075112bafef047ff6d246664f161)
+used the depth SNR optimization included in the current previews.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/timing-mobile.svg">
+  <img src="docs/benchmarks/bls_objective/timing.svg" alt="Depth SNR on 428,950,215 periods. Astropy took 355.55 CPU minutes, earlier Rust 31.44 and Rastropy 19.04.">
+</picture>
+
+The objective changes the scientific answer. Switching from likelihood
+to depth SNR recovered one additional published period, **6 of 15**
+instead of **5 of 15**. Both libraries agreed for each objective.
+The initial variability screen would have excluded the extra match.
+
+<details>
+<summary>See the two eclipse fits for J1513+7037</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_objective/j1513-mobile.svg">
+  <img src="docs/benchmarks/bls_objective/j1513.svg" alt="The likelihood fit covers 76 percent of a cycle and misses the period. Depth SNR covers 5.7 percent and recovers it.">
+</picture>
+
+The SNR objective refits every phase and duration. Sorting a likelihood
+result by `depth_snr` can miss the best SNR window.
+
+On [45,673 later observations](docs/benchmarks/score_forecast/README.md),
+the SNR window selected fainter points more consistently for eight
+stars, less consistently for four and equally often for 21. For
+J1513+7037 the predicted dip stood out more clearly, but the observing
+dates made a pass on the separate phase test impossible.
+
+</details>
+
+[Try both scores and check the build](docs/benchmarks/bls_objective/README.md) ·
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_objective/compare.html)
+
+### What would searching more stars buy you?
+
+In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),
+we added eclipses at three depths. Both implementations recovered
+**5 of the 64 shallow signals** after the initial variability cuts
+and **9 of 64** when we searched every star. The 47 extra searches
+took 36.12 CPU minutes with Rastropy. Each dot below marks a signal
+the cuts would have hidden.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_selection/recoveries-mobile.svg">
+  <img src="docs/benchmarks/eclipse_selection/recoveries.svg" alt="Across the same 64 stars, screened versus full searches recovered 5 versus 9, 19 versus 21 and 35 versus 36 as the injected eclipses deepened. With a magnitude limit at the middle depth, the counts were 17 and 19.">
+</picture>
+
+In the **original observations**, the extra searches yielded one
+lead. It failed the phase test on later data. [Explore all 64 stars](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_selection/compare.html)
+by saving the HTML file and opening it locally. It starts on a
+simulated signal that passed the later test despite failing the
+initial variance cut.
+
+### How much time does screening save?
+
+On the original 23,462 measurements, Astropy and Rastropy wrote
+**identical candidate lists**. With the initial cuts, searching
+seven stars was **13.31× faster** in Rastropy. Searching all 64
+was **12.99× faster**, saving **6 hours 16 minutes** of CPU time.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_budget/budget-mobile.svg">
+  <img src="docs/benchmarks/eclipse_budget/budget.svg" alt="From CSV to CSV, seven stars took Astropy 41.39 CPU minutes and Rastropy 3.11. All 64 took 407.47 and 31.38 minutes respectively. Only the full search flagged a lead. It failed the later phase test.">
+</picture>
+
+Could Rastropy search all 64 in the time Astropy spent on seven?
+It finished **10 minutes under budget** on this sample. Across
+resampled batches the 95% interval ran from 7.7 minutes over to
+24.5 minutes under. Allow for that uncertainty when planning a search.
+
+[Count the trial periods before running](docs/benchmarks/eclipse_budget/README.md) ·
+[Check the repeats and memory use](docs/benchmarks/eclipse_budget/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_budget/compare.html)
+and open it locally to inspect a star or switch clocks.
+
+<details>
+<summary><strong>Other light curves</strong> · Kepler, short ZTF grids, simulations and a single eclipse</summary>
+
+### How much faster are different searches?
+
+Finding changes in the brightness of Kepler-69 and saving the intervals took
+**17.85 seconds with Astropy and 70.5 milliseconds with Rastropy**.
+Both produced the same 328 boundary values and byte-identical ECSV files.
+That result covers one star. The complete Lightkurve transit notebook
+saved a similar amount of time at a much smaller speedup.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/science/light-curves-mobile.svg">
+  <img src="docs/science/light-curves.svg" alt="Astropy vs. Rastropy. Kepler transit notebook 32.50 s to 14.16 s, 2.30×. ZTF 64 white dwarf candidates 21.05 s to 57.0 ms, 368.92×. Kepler Bayesian Blocks 17.85 s to 70.5 ms, 253.08×. ZTF 32 stars 14.48 s to 137 ms, 106.05×.">
+</picture>
+
+Blue shows the original packages, including Astropy. Red shows the same
+job with Rastropy. The ZTF clocks start with selected data in memory.
+The 368.92× result is for a small grid of just 512 periods.
+Both Kepler jobs read local files. Each pair uses one logical CPU.
+[Inspect the times and 95% intervals](docs/science/README.md) or
+[download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/science/compare.html)
+to sort by seconds saved and inspect every paired run.
+
+### Does a faster fit find the same flares?
+
+In the [original study](docs/benchmarks/populations/README.md),
+searching 434,164 Kepler measurements of **GJ 1243** took
+**56.59 s with Astropy and 0.228 s with Rastropy** (247.29×).
+Both wrote the same 5,974 candidate intervals. The two detectors
+in the [flare study](docs/benchmarks/populations/README.md) illustrate
+why agreement with Astropy and recovery of known events are separate
+questions. A simple threshold recovered more catalog entries under
+a loose rule. Bayesian Blocks matched more under the stricter rule.
+
+With the earlier Rust solver, speedups were **10.50×**
+for noise alone, **22.66×** for one excursion and **339.06×** for
+frequent changes. The [new solver](#how-fast-is-bayesian-blocks)
+improves the first two cases. [Compare the original workloads](docs/benchmarks/populations/README.md)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/populations/compare.html)
+to separate fitting time from reading, preparation and output.
+
+### Can it recover a published eclipse?
+
+The **368.92×** result above covers periods from 1 to 40 days.
+[Keller et al.](https://arxiv.org/abs/2105.14028) searched much shorter
+periods, from 0.004 to 0.1 days. Their search took about a week on 32
+cores after filtering to 16,916 sources.
+
+Searching [6,535,967 periods](docs/benchmarks/eclipse_grid/README.md)
+for **ZTF J1637+4917** took **172.13 s with Astropy and 19.90 s
+with Rastropy** (8.66×). The full search saved 152 seconds per run
+on one CPU. Peak memory rose from 527 to 588 MiB.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_grid/elapsed-mobile.svg">
+  <img src="docs/benchmarks/eclipse_grid/elapsed.svg" alt="Full-grid Astropy vs. Rastropy search times. Observed ZTF J1637+4917 172.13 s to 19.90 s, 8.66×. Injected eclipses 7.33 s to 2.18 s, 3.37× and 216.96 s to 31.06 s, 7.02×.">
+</picture>
+
+The methods agreed on every fitted array and eclipse mask. **Both missed
+the published period under the one-step rule.** Their first maximum
+was 1.22 frequency steps away. A tied peak was 0.22 steps away and
+selected the same 15 observations. Both synthetic injections passed.
+[Download the interactive folds](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_grid/compare.html)
+to compare the two peaks. See the [original experiment](docs/benchmarks/keller-bls/README.md)
+and [research priorities](docs/research-priorities.md) for what this
+can tell us about a larger search. The [33-system search](docs/benchmarks/keller_sample/README.md)
+uses a longer observing window for this star. Its first peak matched.
+
+</details>
+
+</details>
+
+### Try Bayesian Blocks
+
+This small example finds the start and end of a dip. The direct
+Rastropy import works without changing any Astropy bindings.
+
+```python
+import numpy as np
+from astropy.stats import bayesian_blocks
+from rastropy.stats import bayesian_blocks as fast_blocks
+import rastropy as rt
+
+time = np.arange(120, dtype=float)
+flux = np.repeat([1.0, 0.98, 1.0], 40)
+
+# Original Astropy
+original = bayesian_blocks(time, flux, 0.003, fitness="measures")
+
+# Rastropy, with the same inputs and uncertainty
+with rt.capture_dispatch(details=True) as calls:
+    fast = fast_blocks(time, flux, 0.003, fitness="measures")
+
+np.testing.assert_array_equal(fast, original)
+print(fast.tolist())  # [0.0, 39.5, 79.5, 119.0]
+for (operation, backend, reason), count in calls.items():
+    print(operation, backend, reason, count)
+```
+
+On the measured setup this prints `stats.bayesian_blocks rust measures 1`.
+If you see `astropy`, the next field explains why. An existing script can
+use `--scope bayesian-blocks --explain` to
+[check the same decisions](docs/scripts.md#why-did-astropy-handle-this-call).
+
+[Astropy](https://github.com/astropy/astropy/blob/v7.2.4/astropy/stats/bayesian_blocks.py)
+evaluates every possible start for the next interval.
+[Rastropy](rust/src/measure_blocks.rs) skips starts that cannot improve
+the fit, allowing for rounding. The [Kepler benchmark](docs/benchmarks/development294/README.md)
+also accelerates FITS column access. To keep your original import, use
+`with rt.accelerate_bayesian_blocks():` around the Astropy call.
+For Gaussian measurements, Rust can now handle as few as **two visits**.
+For photon arrivals it still needs at least 32 distinct times.
+[Conditions and fallbacks](docs/robust-statistics.md#flux-measurements-with-uncertainties) ·
+[Kepler script](examples/kepler_blocks.py)
+
+### How fast is Bayesian Blocks?
+
+On **observed Kepler data**, a quarter of Kepler-69 took 264 ms with
+Astropy and 7.30 ms with Rastropy (36.16×). The GJ 1243 flare search
+went from 30.46 s to 138 ms (223.03×). Both implementations returned
+the same 5,974 candidates. Of 6,107 catalog flares, 4,527 overlapped a
+candidate by at least two samples. Those counts depend on the detector.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/gaussian_pruning/cost-mobile.svg">
+  <img src="docs/benchmarks/gaussian_pruning/cost.svg" alt="Complete Gaussian Bayesian Blocks jobs on one CPU. With observed Kepler data, 15.05× to 36.60× for one quarter and 223.03× for a flare search. Simulations ranged from 227.16× for ten quiet short series to 979.13× for one quiet long series.">
+</picture>
+
+The biggest gain came on a **simulation**. For 50,000 observations
+of a constant source with noise, the new solver took 13.52 ms, down
+from 2.04 s with the earlier Rust solver and 13.20 s with Astropy.
+All three kept a single interval. After injecting a dip, all three
+found the start exactly and placed the end eight observations late.
+
+[Compare the two Rust solvers and Astropy](docs/benchmarks/gaussian_pruning/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/gaussian_pruning/compare.html) ·
+[See the original sparse simulation](docs/benchmarks/variability/README.md)
+
+<details>
+<summary><strong>Compare infrared flare searches, quiet stars and two million short light curves</strong></summary>
+
+### How fast is the whole infrared search?
+
+Changing one import in a search of **317,755 real WISE exposures**
+made the Bayesian Blocks fits **80.48× faster**. Reading the FITS file,
+preparing visits, finding flares and writing the CSV brought the
+whole-job gain to **4.42×**. Keeping the original import and putting
+the loop inside `rt.accelerate_bayesian_blocks()` also gave 4.42×.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_survey/speed-mobile.svg">
+  <img src="docs/benchmarks/infrared_survey/speed.svg" alt="Astropy vs. Rastropy on 823 known infrared flare hosts. Complete job from FITS to CSV fell from 920 to 208 milliseconds. Fitting both bands went from 722 to 8.95 milliseconds.">
+</picture>
+
+Both wrote identical candidate files. **225 of 823 hosts** matched
+a published peak within 90 days. Shuffling the same visits gave
+a median of 10 matches. These were known flare hosts, so the
+experiment cannot measure a survey false alarm rate.
+
+[Compare the code, data and recovery by visit count](docs/benchmarks/infrared_survey/README.md) ·
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_survey/compare.html) ·
+[Check why another CPU can change the CSV](docs/benchmarks/infrared_survey/README.md#why-can-a-replay-differ-on-another-computer)
+
+### How often did the search flag nearby sources?
+
+We paired 582 of those hosts with nearby sources of similar catalog
+brightness, color and uncertainty. On **439,871 exposures**, the
+full search took **1.73 CPU seconds with Astropy and 404 ms with
+Rastropy**. Both flagged the same 116 hosts and no nearby sources.
+Only 278 nearby sources had enough visits to fit. Their true
+variability is unknown.
+
+<details>
+<summary>Compare the times, coverage and recovery of injected flares</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/comparison-mobile.svg">
+  <img src="docs/benchmarks/infrared_controls/comparison.svg" alt="The full FITS-to-CSV search was 4.29 times faster with Rastropy. The Bayesian Blocks fits alone were 80.10 times faster.">
+</picture>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_controls/coverage-mobile.svg">
+  <img src="docs/benchmarks/infrared_controls/coverage.svg" alt="Of 582 pairs, 565 hosts and 278 comparison sources retained at least two usable visits.">
+</picture>
+
+On the 241 comparison curves with at least four visits, we brightened
+two consecutive visits in both bands. Both methods recovered **4 of
+241** events at four times the median error and **141 of 241** at
+eight times. Zero unaltered flags cannot establish a false-positive
+rate without labels.
+
+</details>
+
+[See the observations and timing intervals](docs/benchmarks/infrared_controls/README.md) ·
+[Download the interactive matched light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_controls/compare.html)
+
+### Would WISE have seen a flare between visits?
+
+We moved simulated flares through the observing gaps of all 582
+field sources. For a 50% brightening lasting 365 days, the search
+recovered **17.34% of possible start dates**. At 180 days it
+recovered **0.71%**. A one-year flare had enough observations
+for our test only 20.48% of the time.
+
+The [95,490 fits](docs/benchmarks/infrared_cadence/README.md) took
+**86.48 CPU seconds with Astropy and 733 ms with Rastropy**.
+Creating signals, fitting and scoring the results on prepared visits
+took **91.88 and 6.12 seconds** respectively. Both programs placed
+the same 567,479 boundaries.
+
+<details>
+<summary>Compare the 117.48× fitting gain with 14.98× for the experiment</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/timing-mobile.svg">
+  <img src="docs/benchmarks/infrared_cadence/timing.svg" alt="Median CPU time on prepared WISE visits. The paired speedup was 117.48× for Bayesian Blocks and 14.98× including pulse generation and recovery checks.">
+</picture>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_cadence/calendar-mobile.svg">
+  <img src="docs/benchmarks/infrared_cadence/calendar.svg" alt="No 30- or 90-day pulse covered enough visits. Recovery rose from 0.71% at 180 days to 22.06% at 730 days.">
+</picture>
+
+The [interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_cadence/compare.html)
+lets you change the start date, duration and brightness. Save the file
+and open it locally. These are artificial signals on measured dates.
+
+</details>
+
+**What if only one visit caught the flare?** A separate
+[review list](docs/benchmarks/infrared_alerts/README.md) kept the
+original candidates and recovered **9.57%** of all 90-day starts,
+up from zero. Astropy and Rastropy agreed on all 57,154 fits.
+The [single-visit experiment](docs/benchmarks/infrared_alerts/TIMING.md)
+took **50.66 CPU seconds with Astropy and 3.28 with Rastropy**,
+including selection and recovery counts.
+
+<details>
+<summary>Compare both rules and inspect 16 additional alerts on real hosts</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/timing-mobile.svg">
+  <img src="docs/benchmarks/infrared_alerts/timing.svg" alt="The WISE single-visit experiment ran 15.49 times faster. Bayesian Blocks alone ran 114.96 times faster.">
+</picture>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/infrared_alerts/recovery-mobile.svg">
+  <img src="docs/benchmarks/infrared_alerts/recovery.svg" alt="With a 50 percent brightening in both bands, reviewing single visits raised recovery for simulated 180-day events from 0.71% to 18.38%.">
+</picture>
+
+For a 90-day flare only 12.79% of starts had a visit inside and another
+outside. The extra review found 74.81% of those. On unmodified data,
+15 of the 16 additional host alerts fell within 90 days of the catalog
+date. These dates come from related observations.
+When we [split the exposures](docs/benchmarks/wise_split/README.md)
+between two light curves, only **5 of 16** alerts picked the original
+visit in both halves.
+
+[Explore the dates and one-band controls](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/infrared_alerts/compare.html)
+or [run the example on 317,755 exposures](docs/benchmarks/infrared_alerts/README.md#compare-the-methods-on-your-machine).
+
+</details>
+
+### What about millions of short light curves?
+
+Screening **two million simulated sources** took **17 min 56 s with
+Astropy and 10.04 s with Rastropy** (107.35×). Both returned the
+same 7,338,268 boundaries and flagged the same 1,537 of 500,000
+noise-only sources. The times cover fitting and detection on
+prepared arrays. One NEOWISE galaxy supplied the cadence and errors.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/sparse_dispatch/screening-mobile.svg">
+  <img src="docs/benchmarks/sparse_dispatch/screening.svg" alt="Astropy vs. Rastropy, screening 16,000, 200,000 and 2,000,000 simulated light curves. Paired speedups of 117.88×, 132.03× and 107.35×. Both recovered 41.2% of flashes, 83.1% of plateaus and 74.1% of dips at four times the median visit error.">
+</picture>
+
+At eight visits per source the gain was **60.83×**. At 22 visits it
+was **141.41×**. With the same Rust solver, cheaper Python checks
+reduced the combined time from 15.51 s to 10.04 s.
+[Compare all three implementations](docs/benchmarks/sparse_dispatch/README.md)
+or [download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/sparse_dispatch/compare.html)
+to change the number of visits, clock or signal strength.
+
+</details>
 
 ## Benchmark gallery
 

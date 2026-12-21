@@ -68,6 +68,14 @@ uv pip check --python "$bin/python"
 cd "$out"
 "$bin/python" -IB "$project/scripts/verify_wheel.py" "${wheel[0]}"
 "$bin/rastropy" doctor --probe
+"$bin/rastropy" demo --out "$out/demo"
+"$bin/rastropy" demo --check "$out/demo"
+cp "$out/demo/timings.json" "$out/wheels/demo.json"
+"$bin/python" -IS - "$out/wheels/demo.json" <<'PY'
+from pathlib import Path
+import hashlib, sys
+print("LOCAL_DEMO_SHA256", hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest())
+PY
 PYTHONPATH="$root" "$bin/python" -BPs -m scripts.check_preview_routes \
   "${wheel[0]}" "$out/wheels/routes.json"
 script="$root/examples/ztf_blocks.py"
@@ -86,7 +94,7 @@ elif [[ "$arch" != x86_64 ]]; then
 fi
 "$bin/python" -IB -m rastropy.benchmark --check "$root/docs/benchmarks/adoption"
 uv pip install --only-binary :all: --python "$bin/python" pytest==9.2.0 hypothesis==6.170.29 psutil
-tests=(event_blocks measure_blocks sparse_measures timeseries_diagnostics timeseries_arm
+tests=(event_blocks measure_blocks sparse_measures timeseries_diagnostics timeseries_arm timeseries_demo
        gaussian_pruning block_bindings transit_search short_transit_windows transit_sparse
        transit_finite transit_extremes transit_objectives weighted_bls profile_script benchmark_script)
 if [[ "$arch" = x86_64 ]]; then
