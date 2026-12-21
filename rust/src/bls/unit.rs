@@ -1,14 +1,15 @@
-//! Necessary conditions for a tie or improvement with either unweighted objective.
+//! Necessary conditions for a tie or improvement with either BLS objective.
 //!
 //! Only the accelerator's rejection test uses f32. Time, frequency, bin
 //! assignment and the exact score are unchanged. See the error budget and
-//! strict tie arguments in docs/benchmarks/{bls_screen,snr_screen}/PROOF.md.
+//! strict tie arguments in docs/benchmarks/{bls_screen,snr_screen,weighted_bls}/PROOF.md.
 use super::{Grid, Peak};
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
 #[cfg(target_arch = "aarch64")]
 mod arm;
+mod weighted;
 
 pub(super) fn available() -> bool {
     #[cfg(target_arch = "x86_64")]
@@ -27,6 +28,7 @@ const LIMIT: usize = 8192;
 pub(super) struct Plan {
     capacity: usize,
     guard: f32,
+    weights: Option<weighted::Bounds>,
 }
 
 impl Plan {
@@ -45,6 +47,7 @@ impl Plan {
         Some(Self {
             capacity: size,
             guard: (4e-6 * max * y.len() as f64) as f32,
+            weights: None,
         })
     }
 
@@ -57,6 +60,7 @@ impl Plan {
             dip: vec![0.0; self.capacity],
             count: vec![0.0; self.capacity],
             guard: self.guard,
+            weights: self.weights,
         }
     }
 }
@@ -65,9 +69,27 @@ pub(super) struct Screen {
     dip: Vec<f32>,
     count: Vec<f32>,
     guard: f32,
+    weights: Option<weighted::Bounds>,
 }
 
 impl Screen {
+    // Specialize once per width. The original unit-weight loop needs no
+    // floating-point margins for the counts or branches on the weight mode.
+    pub(super) unsafe fn scan<const LIKELIHOOD: bool>(
+        &self,
+        grid: &Grid,
+        n: usize,
+        width: usize,
+        peak: &mut Peak,
+    ) {
+        // SAFETY: the caller requires the corresponding CPU features, a
+        // populated dense trial, and 0 < width < n within both capacities.
+        match self.weights {
+            None => self.scan_impl::<LIKELIHOOD, false>(grid, n, width, peak),
+            Some(_) => self.scan_impl::<LIKELIHOOD, true>(grid, n, width, peak),
+        }
+    }
+
     // The worker calls this once per dense trial after accumulating the
     // original binary64 prefixes in their original order.
     #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
@@ -84,10 +106,10 @@ impl Screen {
         }
     }
 
-    // Precondition: unit weights, fill completed for this grid, AVX2 + FMA.
+    // Precondition: admitted weights, fill completed for this grid, AVX2 + FMA.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,fma")]
-    pub(super) unsafe fn scan<const LIKELIHOOD: bool>(
+    unsafe fn scan_impl<const LIKELIHOOD: bool, const WEIGHTED: bool>(
         &self,
         grid: &Grid,
         n: usize,
@@ -97,13 +119,19 @@ impl Screen {
         let w = grid.total_weight;
         let wf = _mm256_set1_ps(w as f32);
         let guard = _mm256_set1_ps(self.guard);
+        let bounds = self.weights.unwrap_or_default();
+        let floor = _mm256_set1_ps(bounds.floor);
+        let margin = _mm256_set1_ps(bounds.margin);
+        let total_lower = _mm256_set1_ps(bounds.total_lower);
         let scale = if LIKELIHOOD {
             (std::f64::consts::SQRT_2 * 0.999) / w
         } else {
             0.999 / w.sqrt()
         };
         let target = |score: f64| {
-            _mm256_set1_ps(if score < 1e-32 {
+            _mm256_set1_ps(if WEIGHTED {
+                weighted::coefficient::<LIKELIHOOD>(score, w)
+            } else if score < 1e-32 {
                 0.0
             } else if LIKELIHOOD {
                 (score.sqrt() * scale) as f32
@@ -121,6 +149,19 @@ impl Screen {
             let delta = _mm256_sub_ps(_mm256_loadu_ps(d.add(i + width)), _mm256_loadu_ps(d.add(i)));
             let a = _mm256_sub_ps(_mm256_loadu_ps(c.add(i + width)), _mm256_loadu_ps(c.add(i)));
             let diff = _mm256_add_ps(delta, guard);
+            if WEIGHTED {
+                let inside = _mm256_max_ps(_mm256_sub_ps(a, margin), floor);
+                let outside = _mm256_max_ps(_mm256_sub_ps(total_lower, a), _mm256_setzero_ps());
+                let q = _mm256_mul_ps(inside, outside);
+                let factor = if LIKELIHOOD {
+                    _mm256_mul_ps(q, outside)
+                } else {
+                    q
+                };
+                let abs = _mm256_andnot_ps(_mm256_set1_ps(-0.0), diff);
+                let left = _mm256_mul_ps(diff, abs);
+                return _mm256_cmp_ps::<_CMP_GE_OQ>(left, _mm256_mul_ps(factor, b));
+            }
             let rest = _mm256_sub_ps(wf, a);
             // For a valid window a * rest <= N²/4 <= 2^24, so this
             // product of integer counts is exact in f32. With the SNR

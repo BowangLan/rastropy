@@ -1,7 +1,7 @@
 //! A one-sided NEON filter for the ARM64 Astropy wheels.
 //! Preserve their fused fold and exact score. Only reject windows whose
 //! guarded squared dip cannot tie the current best (see arm_bls/PROOF.md).
-use super::{Grid, Peak, Screen};
+use super::{weighted, Grid, Peak, Screen};
 use std::arch::aarch64::*;
 
 // With a = inside count, r = N - a, depth D and guarded dip F,
@@ -24,10 +24,10 @@ fn coefficient<const LIKELIHOOD: bool>(score: f64, total: f64) -> f32 {
 }
 
 impl Screen {
-    // Precondition: NEON, unit weights, fill completed for this dense
+    // Precondition: NEON, admitted weights, fill completed for this dense
     // period, and 0 < width < n <= both scratch capacities.
     #[target_feature(enable = "neon")]
-    pub(in crate::bls) unsafe fn scan<const LIKELIHOOD: bool>(
+    pub(super) unsafe fn scan_impl<const LIKELIHOOD: bool, const WEIGHTED: bool>(
         &self,
         grid: &Grid,
         n: usize,
@@ -37,7 +37,17 @@ impl Screen {
         let total = grid.total_weight;
         let wf = vdupq_n_f32(total as f32);
         let guard = vdupq_n_f32(self.guard);
-        let target = |score| vdupq_n_f32(coefficient::<LIKELIHOOD>(score, total));
+        let bounds = self.weights.unwrap_or_default();
+        let floor = vdupq_n_f32(bounds.floor);
+        let margin = vdupq_n_f32(bounds.margin);
+        let total_lower = vdupq_n_f32(bounds.total_lower);
+        let target = |score| {
+            vdupq_n_f32(if WEIGHTED {
+                weighted::coefficient::<LIKELIHOOD>(score, total)
+            } else {
+                coefficient::<LIKELIHOOD>(score, total)
+            })
+        };
         let mut threshold = target(peak.score);
         let d = self.dip[..n].as_ptr();
         let c = self.count[..n].as_ptr();
@@ -47,10 +57,22 @@ impl Screen {
         let mask = |i: usize, bound| {
             let delta = vsubq_f32(vld1q_f32(d.add(i + width)), vld1q_f32(d.add(i)));
             let a = vsubq_f32(vld1q_f32(c.add(i + width)), vld1q_f32(c.add(i)));
-            let rest = vsubq_f32(wf, a);
+            let (a, rest) = if WEIGHTED {
+                (
+                    vmaxq_f32(vsubq_f32(a, margin), floor),
+                    vmaxq_f32(vsubq_f32(total_lower, a), vdupq_n_f32(0.0)),
+                )
+            } else {
+                (a, vsubq_f32(wf, a))
+            };
             let q = vmulq_f32(a, rest);
             let factor = if LIKELIHOOD { vmulq_f32(q, rest) } else { q };
-            let right = vmulq_f32(vmaxq_f32(factor, vdupq_n_f32(1.0)), bound);
+            let lower = if WEIGHTED {
+                factor
+            } else {
+                vmaxq_f32(factor, vdupq_n_f32(1.0))
+            };
+            let right = vmulq_f32(lower, bound);
             let diff = vaddq_f32(delta, guard);
             // Keep the sign so a brightening cannot look like a large dip.
             vcgeq_f32(vmulq_f32(diff, vabsq_f32(diff)), right)

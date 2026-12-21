@@ -202,6 +202,35 @@ a likelihood fit only measures the depth significance of the window
 that won under likelihood. See the [paired recovery study](benchmarks/bls_objective/METHOD.md).
 The default remains `objective="likelihood"`.
 
+### When exposures have different uncertainties
+
+Pass the uncertainties to Astropy when constructing the model. The
+same line of Python runs with either implementation.
+
+```python
+model = BoxLeastSquares(t, flux, dy=flux_error)
+with accelerate_transit_search(workers=1):
+    fit = model.power(periods, durations, objective="snr")
+```
+
+Astropy computes `1 / dy**2`. Changing `dy` can change which eclipse
+wins. To compare speeds, keep the uncertainties and objective fixed.
+The current source build can screen dense windows with nonuniform
+weights on Linux x86-64 with AVX2 and FMA, and on supported ARM64
+builds with NEON. The filter requires at least four durations, at
+most 8,192 samples and 8,192 dense bins including padding, a maximum
+absolute centered flux in [2⁻¹⁶, 2¹²], total weight in [1, 2²⁶] and
+no weight smaller than 2⁻¹⁸ of that total. Other supported searches
+retain their existing algorithms.
+
+The [weighted bound](benchmarks/weighted_bls/PROOF.md) accounts for
+roundoff in both sides of the window. In particular, the remaining
+weight outside a dip can round to zero in binary32 and still be
+positive in binary64. The filter then leaves that case for the
+original scorer. It never substitutes rounded weights in a fit.
+
+### Further correctness evidence
+
 See the [Kepler and ZTF comparison protocol](benchmarks/development283/METHOD.md),
 the [folding, traversal and sign arguments](benchmarks/development283/PROOF.md),
 the [observed effect of rounding on transit times](benchmarks/development283/PARITY.md),

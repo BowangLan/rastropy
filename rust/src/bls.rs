@@ -673,12 +673,13 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             + t.len() * std::mem::size_of::<u64>()
             + (t.len() + oversample + 2) * std::mem::size_of::<Change>();
     }
+    let total_weight = ivar.iter().fold(0., |a, v| a + v);
     #[cfg(any(
         all(target_os = "linux", target_arch = "x86_64"),
         target_arch = "aarch64"
     ))]
     let screen = if simd && unit::available() {
-        unit::Plan::new(y, ivar, size, durations.len())
+        unit::Plan::for_grid(y, ivar, total_weight, size, durations.len())
     } else {
         None
     };
@@ -701,7 +702,6 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             a + v.flux
         }
     });
-    let total_weight = ivar.iter().fold(0., |a, v| a + v);
     let zero_flux = weighted.iter().all(|x| x.flux == 0.0);
     let workers = worker_count(workers, t.len(), periods.len(), scratch);
     let widths: Vec<_> = durations
@@ -730,7 +730,7 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
             all(target_os = "linux", target_arch = "x86_64"),
             target_arch = "aarch64"
         ))]
-        let mut unit = screen.map(unit::Plan::allocate);
+        let mut dense = screen.map(unit::Plan::allocate);
         let mut events = if any_sparse {
             Sparse::new(t.len(), oversample, map_size)
         } else {
@@ -822,7 +822,7 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                     all(target_os = "linux", target_arch = "x86_64"),
                     target_arch = "aarch64"
                 ))]
-                if let Some(filter) = &mut unit {
+                if let Some(filter) = &mut dense {
                     // SAFETY: an admitted plan has the required CPU features. The
                     // scratch arrays accommodate every dense trial.
                     unsafe { filter.fill(&grid, count) };
@@ -845,9 +845,9 @@ fn search<const LIKELIHOOD: bool, const FUSED: bool>(
                         all(target_os = "linux", target_arch = "x86_64"),
                         target_arch = "aarch64"
                     ))]
-                    if let Some(filter) = &unit {
-                        // SAFETY: admission guarantees CPU features and unit
-                        // weights. This dense trial was just filled.
+                    if let Some(filter) = &dense {
+                        // SAFETY: admission guarantees CPU features and the
+                        // selected weight bounds. This trial was just filled.
                         unsafe { filter.scan::<LIKELIHOOD>(&grid, count, width, &mut peak) };
                         continue;
                     }
