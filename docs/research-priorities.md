@@ -79,11 +79,18 @@ signal-to-noise instead. Count recovered injections alongside the
 number of extra leads in shuffled data. Choosing a different statistic
 is a scientific decision, separate from speeding up the same calculation.
 
-Two follow-ups ask what to do with more CPU time. The [finer search](benchmarks/bls_resolution/README.md)
-evaluates four times the frequency density. It tests whether the
-new peak matches a published period and whether the original phase
-predicts dimming in 2020–23. The [local fits](benchmarks/eclipse_update/README.md)
-then hold the frequency grid fixed and vary the amount of photometry
+The [fourfold search](benchmarks/bls_resolution/README.md) fit the
+original budget with **135.54 CPU minutes left**. First-peak matches
+fell from five to three of 15 at a fixed tolerance. Counting any
+equally strong peak gave nine on both grids. Two losses involved
+unchanged eclipse masks. No prediction passed the later phase test
+on 36,017 observations from 2020–23. The dates and fitted widths
+made success impossible for 67 of 99 windows. Check the treatment
+of equal maxima and the power of the follow-up test before spending
+more time on finer grids.
+
+The [local fits](benchmarks/eclipse_update/README.md)
+hold the frequency grid fixed and vary the amount of photometry
 available to the fit. On the 9,656 detections reserved for evaluation,
 the updated fits raised average contrast by 0.285. The original,
 refined and updated forecasts each matched five published periods.

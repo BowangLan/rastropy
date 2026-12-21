@@ -1,12 +1,62 @@
 # Can more trial frequencies improve an eclipse search?
 
-The [original comparison](../bls_screen/README.md) put the same
-428,950,215 trial periods through all three builds and found five
-first-peak period matches. This follow-up spends part of the saved
-CPU time on twice and four times that frequency density. Keep every
-original period. Do not use the reference period to limit the search.
+**Four times the frequency density fit the original CPU budget.
+It recovered fewer published periods.** Searching the same 33 binaries
+took 209.53 CPU minutes with Astropy on the original grid and 73.99
+with Rastropy on the fourfold grid. Both implementations returned
+the same fits on every common trial.
 
-[Study plan](METHOD.md) · [Example](../../../examples/ztf_resolution.py)
+<picture>
+  <source media="(max-width: 640px)" srcset="comparison-mobile.svg">
+  <img src="comparison.svg" alt="The denser search left 135.54 CPU minutes. Among 15 systems, the first peak matched 5 published periods on the original grid, 5 on the twice-dense grid and 3 on the fourfold grid.">
+</picture>
+
+[Download the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_resolution/compare.html)
+· [Read all results](REPORT.md) · [99 predictions](predictions.csv)
+· [165 process visits](visits.csv) · [Study plan](METHOD.md)
+
+Open the downloaded HTML locally to switch grids, examine observations
+near each eclipse and compare both clocks. The bars show **different
+amounts of work**. For the same workload on both sides, see the
+[original-grid speed comparison](../bls_screen/README.md).
+
+## Why did the count fall?
+
+We kept all original trial periods and filled the gaps in frequency.
+For each grid we used the first maximum and the same tolerance of one
+**original** step. Neither the published period nor later photometry
+helped pick the winner. Of 15 systems in the search range, two kept
+a direct match on the fourfold grid, one gained a match and three
+lost one.
+
+| Binary | Original distance | Fourfold distance | What changed |
+|---|---:|---:|---|
+| J1844+4857 | 4.740 steps | 0.760 | A higher peak included ten observations instead of nine and gained a match. |
+| J1637+4917 | 0.191 | 1.941 | A higher peak included twelve observations instead of eleven and lost the match. |
+| J1758+7642 | 0.761 | 1.011 | The first of five equal maxima moved outside tolerance. The eclipse mask stayed the same. |
+| J1724+6044 | 0.605 | 1.355 | The first of four equal maxima moved outside tolerance. The eclipse mask stayed the same. |
+
+Counting any equally strong peak gives **9 of 15 on both grids**,
+with a different set of stars. Across all 33 systems the first period
+changed for 25, and the winning eclipse mask changed for 13. The
+[earlier J1637 experiment](../keller-bls/README.md) used a shorter
+window of 837 observations. This sample has 897 for that star.
+
+## Did the fitted periods predict later dimming?
+
+None of the 99 predictions passed the [phase test](#test-a-prediction-in-later-observations)
+on 36,017 separate detections from 2020–23. The observing dates and
+fitted widths alone made a pass impossible for 67 of them, even
+with perfectly separated bright and dim observations. The other
+32 could have passed for some assignment of magnitudes. These
+results cannot rule out an eclipse.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="limits-mobile.svg">
+  <img src="limits.svg" alt="The phase test could have passed for 10 original, 11 twice-dense and 11 fourfold windows. None passed on the real observations.">
+</picture>
+
+[Why the observing dates matter](../PHASE.md) · [Example](../../../examples/ztf_resolution.py)
 · [Checks against a single Astropy call](../../../tests/test_bls_resolution.py)
 
 ## Estimate the job size
@@ -51,6 +101,20 @@ photometry and the time left after buying the extra trials. All
 three need a complete set of checked measurements.
 
 ### Check the original run
+
+With the repository's Git history and locked uv environment, rebuild
+the grids, repeat the peak checks, and compare each table, chart and
+interactive view with the committed version.
+
+```sh
+uv run --locked python -m docs.benchmarks.bls_resolution.charts --git --grids --check
+```
+
+The 33 archived records cover 264 grid subsets, all 499 subset
+maxima and 1,715,800,744 distinct trial positions. Every Rust call
+used the native path. The extra Astropy visits cover all added
+frequencies and contribute to neither budget. The intermediate grid
+reuses a subset of those fits and has no independent timing.
 
 The [measurement code](https://github.com/BowangLan/rastropy/tree/fc051676874638669e4c0e48df51dcc29111845a)
 uses the wheel made at

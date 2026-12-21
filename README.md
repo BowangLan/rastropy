@@ -108,6 +108,31 @@ trials. Storing frequencies in 32 bits changed which observations fell
 inside the eclipse for six stars. Both grids matched the same five
 published periods. Rastropy keeps the periods you supply.
 
+**What if we spend the saved time on a finer grid?** We kept all
+428,950,215 original trials and searched 1,715,800,744 in total.
+Rastropy finished the larger job in **73.99 CPU minutes**. Astropy
+took **209.53** on the original grid. The first peak matched **3 of
+15** published periods on the finer grid, down from **5 of 15**.
+The two implementations agreed on every shared trial.
+
+<details>
+<summary>Compare grid sizes and see why two tied peaks changed the count</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/bls_resolution/comparison-mobile.svg">
+  <img src="docs/benchmarks/bls_resolution/comparison.svg" alt="The fourfold search fit the original CPU budget. Direct matches fell from five to three. Nine systems on each grid had at least one matching maximum.">
+</picture>
+
+Two systems kept the same winning observations even as an earlier
+equal peak moved outside tolerance. One other system lost a match
+and another gained one. We report minutes for these different grids.
+The speedups above compare identical work.
+
+</details>
+
+[See all 33 binaries](docs/benchmarks/bls_resolution/README.md) ·
+[Download the interactive light curves](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/bls_resolution/compare.html)
+
 **Can the fitted periods predict later eclipses?** In a
 [follow-up on 9,656 separate ZTF observations](docs/benchmarks/eclipse_update/README.md),
 adding four years of photometry improved the dimming contrast on

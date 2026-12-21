@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Does a finer grid help? · ZTF eclipsing binaries</title>
+<style>
+:root{--bg:#f1f5fa;--paper:#fff;--ink:#122e46;--low:#456075;--edge:#d1deeb;--line:#dbe5ec;
+--stock:#225b9c;--hit:#03725e;--tie:#9c5106;--rust:#b01c4d;--tint:#ebf2fc;--dot:#fff;--shade:#ffe8ef}
+@media(prefers-color-scheme:dark){
+:root{--bg:#081525;--paper:#102235;--ink:#eff6ff;--low:#b5c8de;--edge:#334c60;--line:#364d63;
+--stock:#8cc6ff;--hit:#61ddbe;--tie:#ffba78;--rust:#ff94b6;--tint:#233b51;--dot:#0b1927;--shade:#49263e}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1036px;padding:23px 22px 30px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.7vw,37px);letter-spacing:-.036em;line-height:1.14;margin:6px 0 8px}
+h2{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.018em}
+h3{font-size:16px;letter-spacing:-.01em}
+a{color:var(--stock)}strong{color:var(--ink)}
+p,small,footer{font-size:14px;color:var(--low)}
+header p{max-width:86ch;font-size:15px}
+label,button,select{font:inherit;color:inherit}
+button,select{background:var(--paper);border:1px solid var(--edge);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:14px;max-width:100%}
+button:hover,select:hover{border-color:var(--stock)}
+button[aria-pressed=true]{background:var(--stock);border-color:var(--stock);color:var(--paper)}
+:focus-visible{outline:3px solid var(--stock);outline-offset:3px}
+section{margin-top:16px;padding:19px 22px;border:1px solid var(--edge);border-radius:16px;background:var(--paper)}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:730;color:var(--stock)}
+.row,.group,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}.group{gap:5px}
+.compare{display:grid;grid-template-columns:1.02fr 1fr;gap:32px}
+.compare>div{min-width:0}
+.bar{margin-top:11px;font-size:14px;font-weight:630}.bar .row{gap:5px}
+.track{background:var(--line);border-radius:3px;overflow:hidden;height:13px;margin-top:4px}
+.track i{display:block;height:100%;background:currentColor;border-radius:3px}
+.stock{color:var(--stock)}.rust{color:var(--rust)}.hit{color:var(--hit)}.tie{color:var(--tie)}
+#verdict{margin:12px 0 2px;font-size:15px}
+#times p:last-child{font-size:13px}
+.gridrow{margin:12px 0;display:grid;grid-template-columns:26px minmax(70px,1fr) 50px;gap:6px;align-items:center;font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
+.dots button{padding:0;aspect-ratio:1;border:0;border-radius:3px;display:flex;align-items:center;justify-content:center;background:var(--line)}
+.dots button.hit{background:var(--hit)}
+.dots button.tie{background:var(--tie)}
+.dots button[aria-current=true],.dots button:hover{outline:2px solid var(--ink);outline-offset:1px}
+.hit i,.tie i{width:36%;height:36%;border-radius:50%;background:var(--paper)}
+.tie i{height:18%;width:60%;border-radius:1px}
+.legend{font-size:13px;color:var(--low);margin-top:8px;gap:4px 15px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend em{width:12px;height:12px;display:inline-block;border-radius:2px;background:currentColor}
+.legend .off{color:var(--line)}
+#guide{margin-top:7px;font-size:13px}
+#header{margin:12px 0 6px}
+#source{font-weight:650;max-width:210px}
+.conditions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 12px}
+.stat{background:var(--tint);border-radius:9px;padding:11px 13px}
+.stat strong{display:block;font-size:21px;font-weight:650;letter-spacing:-.02em}
+.stat small,.stat span{font-size:13px}
+.stat span{display:block;color:var(--low)}
+.full{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:13px}
+.plotbox{min-width:0}
+.plotbox small{font-size:13px}
+canvas{width:100%;height:210px;display:block;cursor:crosshair;touch-action:pan-y}
+#inspect{background:var(--tint);border-radius:8px;font-size:14px;padding:10px 12px;color:var(--ink);min-height:43px;margin:10px 0}
+#resolution,.caption{font-size:14px}
+input{accent-color:var(--stock)}
+.zoom{color:var(--low);font-size:14px}
+details{margin-top:11px}
+summary{font-size:14px;font-weight:630;cursor:pointer}
+details p{margin-top:9px}
+#ids{overflow-wrap:anywhere}
+footer{margin:16px 2px}
+@media(max-width:815px){.compare{gap:22px}.stat{padding:10px}.stat strong{font-size:18px}}
+@media(max-width:740px){
+main{padding:16px 11px 24px}.compare{grid-template-columns:1fr}
+.conditions{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}
+section{padding:16px}canvas{height:197px}.compare{gap:18px}
+.dots button{height:24px;aspect-ratio:auto}
+.dots{height:24px;gap:3px}.gridrow{margin:10px 0}
+#source{max-width:180px}
+}
+@media(max-width:410px){
+main{padding:13px 7px}header{padding:2px 6px}section{padding:13px 10px;border-radius:12px}
+.gridrow{grid-template-columns:20px minmax(80px,1fr) 44px;gap:5px;font-size:13px}
+.legend{gap:5px 10px;font-size:12px}
+.dots{gap:2px}.dots button{height:19px}.dots{height:19px}
+.stat strong{font-size:16px}.stat{padding:8px 7px}.stat span,.stat small{font-size:12px}
+h2{line-height:1.2}.row{gap:7px}
+button,select{padding:6px 8px}#source{max-width:154px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">ZTF photometry &nbsp; / &nbsp; 33 eclipsing binaries</div>
+<h1>Does a finer grid find more eclipses?</h1>
+<p>Start with 428.95 million trial periods. Keep every one and fill the gaps between them. Astropy checked each added frequency. The period labels and later observations played no part in choosing the peaks.</p>
+</header>
+<section class="compare" aria-label="Time and recovery">
+<div id="times">
+<div class="row"><h2>Time for all 33 stars</h2>
+<div class="group" aria-label="Clock" role="group"><button id="cpu" aria-pressed="true">CPU</button><button id="wall" aria-pressed="false">Elapsed</button></div></div>
+<div class="bar stock"><div class="row"><span>Astropy · 1× grid</span><span id="sTime"></span></div><div class="track"><i id="sBar"></i></div></div>
+<div class="bar rust"><div class="row"><span>Rastropy · 4× grid</span><span id="rTime"></span></div><div class="track"><i id="rBar"></i></div></div>
+<p id="verdict" aria-live="polite"></p><p id="interval"></p>
+</div>
+<div>
+<div class="row"><h2>Period matches</h2><label for="tol" hidden>Tolerance</label><select id="tol"><option value="match">One original step</option><option value="strict">One step on each grid</option></select></div>
+<div id="grid"></div>
+<div class="legend"><span><em class="hit"></em>First peak</span><span><em class="tie"></em>Tie only</span><span><em class="off"></em>Miss</span></div>
+<p id="guide">The same 15 in-range Table 1 stars in each row. Pick a square to inspect its first peak.</p>
+</div>
+</section>
+<section aria-label="Inspect a prediction">
+<div class="row">
+<div class="group"><button id="back" aria-label="Previous star">←</button><select id="source" aria-label="Target"></select><button id="next" aria-label="Next star">→</button></div>
+<div id="density" class="group" role="group" aria-label="Frequency density">
+<button data-q="1" aria-pressed="true">Original</button><button data-q="2" aria-pressed="false">2× grid</button><button data-q="4" aria-pressed="false">4× grid</button>
+</div>
+</div>
+<div class="row" id="header"><h2 id="target"></h2><small id="label"></small></div>
+<p id="resolution"></p>
+<div class="conditions">
+<div class="stat"><small>Fitted period</small><strong id="days"></strong><span id="period"></span></div>
+<div class="stat"><small id="unit">Original steps</small><strong id="steps"></strong><span id="decision"></span></div>
+<div class="stat"><small>Equal maxima</small><strong id="ties"></strong><span id="closest"></span></div>
+<div class="stat"><small>Later phase test</small><strong id="support"></strong><span id="reason"></span></div>
+</div>
+<div class="row full">
+<h3>Brightness at the predicted phase</h3>
+<label class="zoom"><input type="checkbox" id="zoom"> Zoom to the dip</label>
+</div>
+<p>Fainter points are lower. Pink marks detections inside the fitted window. The same period and phase carry forward to the later observations.</p>
+<div class="plots">
+<div class="plotbox"><div class="row"><h3>Discovery</h3><small id="earlyCount"></small></div>
+<canvas id="early" tabindex="0" role="img" aria-label="Folded discovery observations"></canvas></div>
+<div class="plotbox"><div class="row"><h3>Later observations</h3><small id="laterCount"></small></div>
+<canvas id="later" tabindex="0" role="img" aria-label="Folded later observations"></canvas></div>
+</div>
+<p id="inspect">Point to a detection or focus a plot and use the arrow keys to inspect observations.</p>
+<p id="why"></p>
+<details id="membership"><summary>Exposure IDs inside the predicted windows</summary><div id="ids"></div></details>
+<details id="explain"><summary>How to read this comparison</summary>
+<p>One CPU per search, 33 stars in 11 partitions. Bars sum the measured stages with the CSV read and the candidate selection. The original and fourfold searches have different trial counts. The 2× results use a subset of the 4× calls. There is no separate 2× timing. The intervals resample whole partitions. The decision requires stable repeats.</p>
+<p>We use the first maximum in each search. One original step measures absolute frequency error in units of the original grid. The alternative divides the tolerance by two or four on those grids. The primary score includes the 15 in-range systems in Table 1. The dropdown also includes the other 18 stars. Periods come from Keller et al. except for Table A4, which uses Burdge et al.</p>
+<p>Each sample aligns filter medians to its own r median. A later prediction needs five detections inside and outside the window, a positive centered rank sum and a fraction of equally strong or stronger rotations no larger than 1/1,980. The fraction assumes uniform relative phase. A miss can reflect cadence, phase drift, photometric noise or coverage. Known targets cannot establish a discovery rate.</p>
+<p>Times and membership use the original precision. Displayed phases, magnitudes and dates are rounded. Use the original CSVs for scientific analysis.</p>
+</details>
+</section>
+<footer>Based on ZTF observations from IRSA. <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/bls_resolution">Methods, records and source</a> · <a href="https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/keller_sample/METHOD.md#data-credit">Data credits</a></footer>
+<noscript>Enable local JavaScript to inspect these light curves.</noscript>
+</main>
+<script type="application/json" id="records">__DATA__</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const data=JSON.parse($("records").textContent), stars=data.rows, primary=stars.filter(r=>r.subset)
+const grids=[1,2,4], plots=["early","later"]
+let index=0, q=1, clock="cpu", cursor={}
+const number=x=>x.toLocaleString("en-US")
+const fixed=(x,n=1)=>x.toFixed(n)
+const distance=x=>x<10?fixed(x,3):number(Math.round(x))
+const set=(id,v)=>{$(id).textContent=v}
+const press=(button,on)=>button.setAttribute("aria-pressed",String(on))
+function bars(key){
+ clock=key
+ const b=data.budget[clock], stock=b.total.stock/data.minute, rust=b.total.rust/data.minute
+ const total=Math.max(stock,rust), [value,lo,hi]=b.delta
+ for(const [prefix,x] of [["s",stock],["r",rust]]){
+  set(prefix+"Time",fixed(x)+" min")
+  $(prefix+"Bar").style.width=100*x/total+"%"
+ }
+ const decision={Fits:"Within budget",Exceeds:"Over budget",Withheld:"Unstable repeats",Inconclusive:"Inconclusive"}
+ const line=$("verdict")
+ line.replaceChildren()
+ const verdict=document.createElement("strong")
+ verdict.textContent=decision[b.verdict]
+ line.append(verdict," · "+fixed(Math.abs(value))+" min "+(value>=0?"left":"over"))
+ set("interval","95% interval for time left  "+fixed(lo)+" to "+fixed(hi)+" min. Repeat  "+fixed(b.repeat)+" min.")
+ for(const k of ["cpu","wall"])press($(k),k===key)
+}
+for(const k of ["cpu","wall"])$(k).onclick=()=>bars(k)
+function category(f){
+ const tight=$("tol").value==="strict"
+ return (tight?f.strict:f.match)?"hit":(tight?f.any_strict:f.any_match)?"tie":"off"
+}
+const captions={hit:"First peak matches",tie:"Only a tie matches",off:"No matching peak"}
+function buildMatrix(){
+ const root=$("grid")
+ for(const density of grids){
+  const line=document.createElement("div")
+  line.className="gridrow"
+  const cells=document.createElement("div")
+  cells.className="dots"
+  for(const r of primary){
+   const mark=document.createElement("button")
+   mark.dataset.target=r.index
+   mark.dataset.density=density
+   mark.append(document.createElement("i"))
+   mark.onclick=()=>select(r.index,density)
+   cells.append(mark)
+  }
+  const score=document.createElement("strong")
+  score.id="score"+density
+  score.style.textAlign="right"
+  line.append(density+"×",cells,score)
+  root.append(line)
+ }
+}
+function updateMatrix(){
+ for(const density of grids){
+  const hits=data.science.primary[density][$("tol").value]
+  set("score"+density,hits+" / 15")
+ }
+ for(const node of document.querySelectorAll(".dots button")){
+  const ix=Number(node.dataset.target), d=Number(node.dataset.density), r=stars[ix], f=r.fits[d]
+  node.className=category(f)
+  node.title=r.name+" · "+d+"× grid · "+captions[node.className]
+  node.setAttribute("aria-label",node.title)
+  node.setAttribute("aria-current",String(ix===index && d===q))
+ }
+}
+function select(ix,d){
+ index=(ix+stars.length)%stars.length
+ q=d
+ cursor={}
+ const r=stars[index], f=r.fits[q], c=f.peak, phase=f.phase
+ const tight=$("tol").value==="strict", factor=tight?q:1, kind=category(f)
+ $("source").value=String(index)
+ for(const b of document.querySelectorAll("[data-q]"))press(b,Number(b.dataset.q)===q)
+ updateMatrix()
+ set("target",r.name.replaceAll("_"," ")+" · "+q+"× grid")
+ const label=r.reference==="burdge"?"Burdge":"Keller"
+ set("label",label+" · Table "+r.table+" · "+fixed(r.truth,9)+" d")
+ const sample=r.subset?"Primary sample":"Outside the primary sample"
+ const details=f.cuts.pre.concat(f.cuts.post)
+ const cuts=details.length?"Failed cuts include "+details.join(", "):"Passed all cuts"
+ set("resolution",sample+". "+number(f.trials)+" trial periods. "+cuts+".")
+ set("days",fixed(c.days*1440,4)+" min")
+ set("period",fixed(c.days,9)+" d")
+ set("unit",tight?"Steps on this grid":"Original steps")
+ set("steps",distance(f.first.steps*factor))
+ set("decision",captions[kind])
+ set("ties",number(f.ties))
+ set("closest","Closest at "+distance(f.closest.steps*factor)+" steps")
+ set("support",phase.supported?"Pass":"No pass")
+ set("reason",phase.tail===null?({direction:"No dimming by rank",coverage:"Too few detections",duration:"Invalid window"}[phase.reason]||phase.reason):"Tail "+(phase.tail*100).toPrecision(3)+"%")
+ const changed=q===1?"This is the original frequency spacing.":f.changed_mask?"The selected discovery exposures changed.":"The same discovery exposures were selected."
+ set("why",changed+" "+data.science.all[q].supported+" of 33 first peaks pass the later phase test on this grid. The cutoff is 0.0505% (1/1,980).")
+ $("ids").replaceChildren()
+ for(const key of plots){
+  const s=r[key], view=s.folds[q], n=s.points.length
+  const count=view?number(view.inside.length)+" of "+number(n)+" inside":"No valid window"
+  set(key+"Count",count)
+  const title=(key==="early"?"Discovery":"Later observations")
+  const caption=title+" for "+r.name+" on the "+q+"× grid. "+count+". Use arrow keys to inspect detections."
+  $(key).setAttribute("aria-label",caption)
+  const block=document.createElement("p")
+  const heading=document.createElement("strong")
+  heading.textContent=title+" · "+count
+  block.append(heading," ",view?view.inside.map(i=>s.points[i][0]).join(", "):"")
+  $("ids").append(block)
+ }
+ resetInspect()
+ drawAll()
+}
+function resetInspect(){
+ set("inspect","Point to a detection or focus a plot and use the arrow keys to inspect observations.")
+}
+const css=name=>getComputedStyle(document.documentElement).getPropertyValue("--"+name)
+function draw(key){
+ const r=stars[index], f=r.fits[q], c=f.peak, series=r[key], fold=series.folds[q]
+ const canvas=$(key), ctx=canvas.getContext("2d")
+ const W=canvas.clientWidth,H=canvas.clientHeight, scale=window.devicePixelRatio||1
+ canvas.width=W*scale
+ canvas.height=H*scale
+ ctx.scale(scale,scale)
+ ctx.font="12px system-ui"
+ ctx.fillStyle=css("low")
+ if(!fold){
+  ctx.fillText("No eligible observations or fitted window.",8,75)
+  canvas.points=[]
+  return
+ }
+ const points=series.points
+ const mags=points.map(o=>o[2]/10000)
+ const lower=Math.min(...mags),upper=Math.max(...mags)
+ const span=Math.max(.12,upper-lower), pad=Math.max(.02,.06*span)
+ const low=lower-pad,high=upper+pad
+ const half=c.duration/(2*c.days), extent=$("zoom").checked?Math.min(.5,half*3):.5
+ const left=46,right=W-12,top=13,bottom=H-44
+ const px=t=>left+(right-left)*(.5+t/(2*extent))
+ const py=m=>top+(bottom-top)*((m-low)/(high-low))
+ ctx.fillStyle=css("shade")
+ ctx.fillRect(px(-half),top,px(half)-px(-half),bottom-top)
+ ctx.textAlign="right"
+ ctx.strokeStyle=css("line")
+ ctx.fillStyle=css("low")
+ for(let j=0;j<4;j++){
+  const m=low+(high-low)*j/3
+  const y=py(m)
+  ctx.fillText(fixed(m,2),left-5,y+4)
+  ctx.beginPath()
+  ctx.moveTo(left,y)
+  ctx.lineTo(right,y)
+  ctx.stroke()
+ }
+ const places=extent<.1?3:2
+ for(const side of [-1,0,1]){
+  ctx.textAlign=side===-1?"left":side===1?"right":"center"
+  ctx.fillText(side===0?"0":fixed(side*extent,places),px(side*extent),bottom+15)
+ }
+ ctx.textAlign="center"
+ ctx.fillText("Phase in cycles · aligned mag",px(0),bottom+34)
+ const inside=new Set(fold.inside)
+ const coords=[]
+ for(let i=0;i<fold.x.length;i++){
+  const p=fold.x[i]/1e6
+  if(Math.abs(p)<=extent)coords.push({i,x:px(p),y:py(mags[i]),yes:inside.has(i)})
+ }
+ for(const yes of [false,true]){
+  ctx.fillStyle=css(yes?"rust":"stock")
+  ctx.globalAlpha=yes?.88:.52
+  for(const p of coords)if(p.yes===yes){
+   ctx.beginPath()
+   ctx.arc(p.x,p.y,yes?2.65:1.6,0,2*Math.PI)
+   ctx.fill()
+  }
+ }
+ ctx.globalAlpha=1
+ canvas.points=coords
+ const active=coords[cursor[key]]
+ if(active){
+  ctx.beginPath()
+  ctx.arc(active.x,active.y,5.3,0,2*Math.PI)
+  ctx.strokeStyle=css("ink")
+  ctx.lineWidth=1.8
+  ctx.stroke()
+ }
+}
+function drawAll(){for(const key of plots)draw(key)}
+function inspect(key,pos){
+ const c=$(key),p=c.points[pos]
+ if(!p)return
+ const [id,mjd,m,err,band,flags]=stars[index][key].points[p.i]
+ const phase=stars[index][key].folds[q].x[p.i]/1e6
+ set("inspect",(key==="early"?"Discovery":"Later")+" · "+id+" · "+band+" band · MJD "+fixed(mjd/1e5,5)
+  +" · "+fixed(m/1e4,4)+" ± "+fixed(err/1e4,4)+" mag · Phase "+fixed(phase,6)+" · "+(p.yes?"Inside":"Outside")+" · Flags "+flags)
+ cursor={[key]:pos}
+ drawAll()
+}
+for(const key of plots){
+ const canvas=$(key)
+ canvas.onpointermove=canvas.onpointerdown=e=>{
+  if(!canvas.points.length)return
+  const rect=canvas.getBoundingClientRect()
+  const x=e.clientX-rect.left,y=e.clientY-rect.top
+  let best=-1,dist=Infinity
+  canvas.points.forEach((p,i)=>{
+   const test=(x-p.x)**2+(y-p.y)**2
+   if(test<dist){best=i;dist=test}
+  })
+  if(cursor[key]!==best)inspect(key,best)
+ }
+ canvas.onkeydown=e=>{
+  const n=canvas.points.length
+  if(!n||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return
+  e.preventDefault()
+  const pos=cursor[key]??(e.key==="ArrowLeft"?0:-1)
+  inspect(key,e.key==="Home"?0:e.key==="End"?n-1:(pos+n+(e.key==="ArrowLeft"?-1:1))%n)
+ }
+}
+stars.forEach((r,i)=>$("source").add(new Option(r.name.replaceAll("_"," "),i)))
+$("back").onclick=()=>select(index-1,q)
+$("next").onclick=()=>select(index+1,q)
+$("source").onchange=()=>select(Number($("source").value),q)
+$("tol").onchange=()=>select(index,q)
+$("zoom").onchange=()=>{cursor={};resetInspect();drawAll()}
+for(const b of document.querySelectorAll("[data-q]"))b.onclick=()=>select(index,Number(b.dataset.q))
+buildMatrix()
+bars(clock)
+select(0,1)
+window.addEventListener("resize",drawAll)
+window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",drawAll)
+</script>
+</body>
+</html>

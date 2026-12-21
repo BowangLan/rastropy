@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 386 432" width="386" height="432" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">32 of 99 forecasts could pass</title>
+<desc id="summary">2020–23 phase test. Of 99 predictions, 0 lacked usable windows. For 67 others too many shifts gave exactly the same observations. 32 could have passed even in principle. 0 passed on the data.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="386" height="432" rx="15" class="bg"/>
+<text x="17" y="33" class="ink" font-size="21" font-weight="760" text-anchor="start">32 of 99 forecasts could pass</text>
+<text x="17" y="59" class="muted" font-size="14" font-weight="610" text-anchor="start">2020–23 phase test  ·  0 passed on the data</text>
+<rect x="17" y="80.5" width="21" height="21" rx="2" class="fill"/>
+<text x="50" y="97" class="ink" font-size="15" font-weight="660" text-anchor="start">0  Too few points</text>
+<rect x="17" y="116.8" width="21" height="8.4" rx="2" class="change"/>
+<text x="50" y="127" class="ink" font-size="15" font-weight="660" text-anchor="start">67  Limited by timing</text>
+<circle cx="27.5" cy="151" r="10.5" class="hit"/>
+<text x="50" y="157" class="ink" font-size="15" font-weight="660" text-anchor="start">32  Pass possible</text>
+<text x="17" y="190" class="ink" font-size="14" font-weight="710" text-anchor="start">1× grid</text>
+<text x="369" y="190" class="muted" font-size="14" font-weight="630" text-anchor="end">10 possible</text>
+<circle cx="22.3333" cy="208" r="3.89333" class="hit"/>
+<circle cx="33" cy="208" r="3.89333" class="hit"/>
+<rect x="39.7733" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="50.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="65" cy="208" r="3.89333" class="hit"/>
+<rect x="71.7733" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="82.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="93.1067" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="107.667" cy="208" r="3.89333" class="hit"/>
+<rect x="114.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="125.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="139.667" cy="208" r="3.89333" class="hit"/>
+<rect x="146.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="157.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="171.667" cy="208" r="3.89333" class="hit"/>
+<rect x="178.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="189.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="199.773" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="210.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="221.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="231.773" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="242.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="257" cy="208" r="3.89333" class="hit"/>
+<circle cx="267.667" cy="208" r="3.89333" class="hit"/>
+<rect x="274.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="289" cy="208" r="3.89333" class="hit"/>
+<rect x="295.773" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="306.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="317.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="331.667" cy="208" r="3.89333" class="hit"/>
+<rect x="338.44" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="349.107" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="359.773" y="206.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<text x="17" y="241" class="ink" font-size="14" font-weight="710" text-anchor="start">2× grid</text>
+<text x="369" y="241" class="muted" font-size="14" font-weight="630" text-anchor="end">11 possible</text>
+<circle cx="22.3333" cy="259" r="3.89333" class="hit"/>
+<circle cx="33" cy="259" r="3.89333" class="hit"/>
+<rect x="39.7733" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="50.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="65" cy="259" r="3.89333" class="hit"/>
+<rect x="71.7733" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="82.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="93.1067" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="103.773" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="114.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="125.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="135.773" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="146.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="157.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="171.667" cy="259" r="3.89333" class="hit"/>
+<rect x="178.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="189.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="199.773" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="210.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="221.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="231.773" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="242.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="257" cy="259" r="3.89333" class="hit"/>
+<circle cx="267.667" cy="259" r="3.89333" class="hit"/>
+<rect x="274.44" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="289" cy="259" r="3.89333" class="hit"/>
+<circle cx="299.667" cy="259" r="3.89333" class="hit"/>
+<circle cx="310.333" cy="259" r="3.89333" class="hit"/>
+<rect x="317.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="331.667" cy="259" r="3.89333" class="hit"/>
+<circle cx="342.333" cy="259" r="3.89333" class="hit"/>
+<rect x="349.107" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="359.773" y="257.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<text x="17" y="292" class="ink" font-size="14" font-weight="710" text-anchor="start">4× grid</text>
+<text x="369" y="292" class="muted" font-size="14" font-weight="630" text-anchor="end">11 possible</text>
+<circle cx="22.3333" cy="310" r="3.89333" class="hit"/>
+<circle cx="33" cy="310" r="3.89333" class="hit"/>
+<rect x="39.7733" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="50.44" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="61.1067" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="71.7733" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="86.3333" cy="310" r="3.89333" class="hit"/>
+<rect x="93.1067" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="103.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="114.44" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="125.107" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="135.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="146.44" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="157.107" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="167.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="178.44" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="193" cy="310" r="3.89333" class="hit"/>
+<rect x="199.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="210.44" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="221.107" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="231.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="246.333" cy="310" r="3.89333" class="hit"/>
+<circle cx="257" cy="310" r="3.89333" class="hit"/>
+<circle cx="267.667" cy="310" r="3.89333" class="hit"/>
+<circle cx="278.333" cy="310" r="3.89333" class="hit"/>
+<circle cx="289" cy="310" r="3.89333" class="hit"/>
+<rect x="295.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="310.333" cy="310" r="3.89333" class="hit"/>
+<rect x="317.107" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="327.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<circle cx="342.333" cy="310" r="3.89333" class="hit"/>
+<rect x="349.107" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<rect x="359.773" y="308.443" width="7.78667" height="3.11467" rx="1.5" class="change"/>
+<text x="17" y="366" class="muted" font-size="14" font-weight="590" text-anchor="start">Columns follow the same 33 systems.</text>
+<text x="17" y="390" class="muted" font-size="13" font-weight="480" text-anchor="start">A timing limit means even perfect dimming</text>
+<text x="17" y="410" class="muted" font-size="13" font-weight="480" text-anchor="start">could not pass at these dates and this phase.</text>
+</svg>
