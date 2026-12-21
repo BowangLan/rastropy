@@ -114,6 +114,12 @@ prepares the inputs and builds the result in both cases.
 same observations. [Run the full example](examples/keller_population.py)
 or [see the code for 11 common calls](#common-astropy-calls).
 
+The timings above use Astropy's default `objective="likelihood"`.
+Changing to `objective="snr"` can change the fitted eclipse, even
+at a fixed period. [Try both scores](docs/benchmarks/bls_objective/README.md)
+on a one-day example where both implementations find 21 hours under
+likelihood and three hours under signal-to-noise.
+
 ### What would searching more stars buy you?
 
 In [64 ZTF light curves](docs/benchmarks/eclipse_selection/README.md),

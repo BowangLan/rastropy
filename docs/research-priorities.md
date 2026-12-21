@@ -66,7 +66,7 @@ needs equivalent grids, a stated precision and transfer costs.
 
 In 62 of 64 unmodified light curves the highest likelihood favored
 a box longer than half a cycle. Does a different measure of a dip
-change that result? The [scoring comparison](benchmarks/bls_objective/METHOD.md)
+change that result? The [scoring comparison](benchmarks/bls_objective/README.md)
 keeps the same period grids and asks Astropy to maximize depth
 signal-to-noise instead. Count recovered injections alongside the
 number of extra leads in shuffled data. Choosing a different statistic
