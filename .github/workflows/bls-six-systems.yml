@@ -1,0 +1,35 @@
+name: Test the six ZTF systems without a compatible first allocation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  six:
+    runs-on: ubuntu-latest
+    timeout-minutes: 265
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: d201c7f052232023ec630c3dbac08a110137a917
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --no-self-update
+      - run: echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
+      - name: Check the original source and run only the six missing systems
+        run: |
+          test "$(git rev-parse HEAD)" = d201c7f052232023ec630c3dbac08a110137a917
+          bash docs/benchmarks/bls_complete/measure.sh "$RUNNER_TEMP/wide" 4
+      - name: Retain the assigned hardware and every completed pass
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/wide/records"
+          sha256sum ./*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: six-systems
+          path: ${{ runner.temp }}/wide/records/
+          if-no-files-found: error
