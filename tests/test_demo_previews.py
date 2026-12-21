@@ -119,12 +119,14 @@ def test_each_panel_links_to_the_actual_measured_installation(builds, observatio
         assert (c.HERE / path).read_bytes() == raw
     page = files["installations.html"].decode()
     assert "%%" not in page and page.count("<select ") == 4
-    assert page.count("<template ") == 2 * 2 * 18
+    assert page.count("<template ") == 2 * 3 * 18
     for platform_id, title in graphic.LABELS.items():
         assert f'<option value="{platform_id}">{title}</option>' in page
     for edition, entries in builds.items():
         for key, (row, _, data) in entries.items():
             assert f'<template id="build-{key}">' in page
+            assert f'<template id="public-{key}">' in page
+            assert f'<template id="public-{key}-notes">' in page
             assert f'<template id="first-{key}">' in page
             assert f'<template id="build-{key}-notes">' in page
             assert all(fragment in page for fragment in matrix.split(data)[1])

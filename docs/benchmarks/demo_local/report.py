@@ -4,7 +4,7 @@ import argparse
 from collections import Counter
 
 from docs.benchmarks.demo_local import catalog as c
-from docs.benchmarks.demo_local import graphic, matrix, release, results
+from docs.benchmarks.demo_local import graphic, installed, matrix, release, repeat, results
 from docs.benchmarks.development275.schedule import require
 from docs.benchmarks.eclipse_grid.study import canonical, digest
 
@@ -108,6 +108,10 @@ see wall time. Expand either comparison to inspect the code and all rounds.
 The [CSV](results.csv) retains all times and both repeat intervals, even
 when the repeat measurements are too noisy to report a ratio.
 
+Select **Fresh install** to see how each [downloaded wheel](../public/README.md)
+performed on another machine. **Wheel check** shows this build comparison.
+**First schedule** shows the earlier measurements before balancing the order.
+
 ## One installation
 
 The default chart shows Linux x86-64 with Python 3.12 and Astropy 7.2.4.
@@ -186,8 +190,10 @@ uv run --locked --no-sync python -m docs.benchmarks.demo_local.report --check
 
 def artifacts():
     entries = release.read()
+    public, rows = installed.read(entries)
     samples = {
         "build": {k: item[2] for e in entries.values() for k, item in e.items()},
+        "public": public,
         "first": matrix.observations(c.ORIGINAL),
     }
     builds = samples["build"]
@@ -196,6 +202,7 @@ def artifacts():
         "v2/cpu.svg": graphic.figure(builds),
         "v2/cpu-mobile.svg": graphic.figure(builds, mobile=True),
         "v2/README.md": summary(samples["first"], builds, entries),
+        **repeat.files(builds, public, rows),
     }
 
 

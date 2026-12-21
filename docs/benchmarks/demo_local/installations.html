@@ -398,7 +398,7 @@
     </select>
   </label>
   <label>Measurement
-    <select id="occasion"><option value="build">Wheel check</option><option value="first">First schedule</option></select>
+    <select id="occasion"><option value="build">Wheel check</option><option value="public">Fresh install</option><option value="first">First schedule</option></select>
   </label>
 </form>
 <p id="scope" aria-live="polite">Linux x86-64 · Astropy 7.2.4 · Python 3.12 · Wheel check</p>
@@ -1455,6 +1455,906 @@ with rt.accelerate_transit_search(workers=1):
     fast = model.power(periods, durations, method=&quot;fast&quot;,
                 objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9485–1.0198 · Rastropy 1.0532–1.2056</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>321.1120</td><td>326.6040</td><td>82.6240</td><td>71.3290</td></tr><tr><th>2</th><td>356.7750</td><td>355.7670</td><td>57.1590</td><td>50.2810</td></tr><tr><th>3</th><td>376.3820</td><td>369.0880</td><td>76.5550</td><td>72.6880</td></tr><tr><th>4</th><td>344.5880</td><td>363.2850</td><td>81.3470</td><td>73.4300</td></tr><tr><th>5</th><td>330.2590</td><td>333.1430</td><td>74.1440</td><td>61.5000</td></tr><tr><th>6</th><td>311.8960</td><td>331.1310</td><td>68.6260</td><td>51.0450</td></tr><tr><th>7</th><td>335.6610</td><td>338.8140</td><td>63.6950</td><td>83.8400</td></tr><tr><th>8</th><td>307.5600</td><td>300.4930</td><td>60.3510</td><td>51.5820</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9482–1.1162 · Rastropy 1.0534–1.2057</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>326.9548</td><td>327.9437</td><td>82.6353</td><td>71.4047</td></tr><tr><th>2</th><td>356.7710</td><td>357.6555</td><td>57.1566</td><td>50.2902</td></tr><tr><th>3</th><td>376.5514</td><td>369.4702</td><td>76.5626</td><td>72.6847</td></tr><tr><th>4</th><td>344.6258</td><td>363.4676</td><td>81.3715</td><td>73.4266</td></tr><tr><th>5</th><td>330.3331</td><td>333.1608</td><td>74.1499</td><td>61.4996</td></tr><tr><th>6</th><td>313.5977</td><td>336.2208</td><td>68.6238</td><td>51.0573</td></tr><tr><th>7</th><td>468.1862</td><td>343.6293</td><td>63.7005</td><td>89.8464</td></tr><tr><th>8</th><td>335.6963</td><td>300.7527</td><td>60.4471</td><td>51.6680</td></tr></tbody></table></div></div></details></section></template>
 <template id="build-v8-apple313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.17 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          797f4ff0ba8765919261eec6a724a88069241a79f726b972509d9b02b5d87c15
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-x86311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">167.77× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>68.04 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.595744446%"></i></span><strong>405.4 µs</strong></div><p class="hint">95% interval for the paired ratio 165.77–172.66×</p></div><div data-clock="wall" hidden><div class="result ok">168.06× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>68.05 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.595735140%"></i></span><strong>405.4 µs</strong></div><p class="hint">95% interval for the paired ratio 166.03–172.62×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9948–1.0045 · Rastropy 0.9746–1.0175</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>68.3112</td><td>68.5838</td><td>0.4121</td><td>0.4295</td></tr><tr><th>2</th><td>67.7598</td><td>67.9165</td><td>0.4034</td><td>0.4056</td></tr><tr><th>3</th><td>68.7753</td><td>69.0924</td><td>0.3983</td><td>0.4087</td></tr><tr><th>4</th><td>68.0317</td><td>67.7243</td><td>0.4075</td><td>0.4005</td></tr><tr><th>5</th><td>67.8299</td><td>68.1875</td><td>0.4047</td><td>0.3989</td></tr><tr><th>6</th><td>68.0509</td><td>67.9760</td><td>0.4157</td><td>0.4040</td></tr><tr><th>7</th><td>67.9901</td><td>68.3925</td><td>0.3986</td><td>0.4005</td></tr><tr><th>8</th><td>70.2926</td><td>69.1591</td><td>0.4060</td><td>0.4054</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9947–1.0046 · Rastropy 0.9747–1.0170</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>68.3123</td><td>68.5882</td><td>0.4114</td><td>0.4286</td></tr><tr><th>2</th><td>67.7633</td><td>67.9201</td><td>0.4027</td><td>0.4049</td></tr><tr><th>3</th><td>68.7724</td><td>69.0931</td><td>0.3977</td><td>0.4080</td></tr><tr><th>4</th><td>68.0382</td><td>67.7286</td><td>0.4067</td><td>0.3999</td></tr><tr><th>5</th><td>67.8296</td><td>68.1910</td><td>0.4041</td><td>0.3982</td></tr><tr><th>6</th><td>68.0589</td><td>67.9802</td><td>0.4145</td><td>0.4034</td></tr><tr><th>7</th><td>67.9914</td><td>68.3942</td><td>0.3980</td><td>0.3995</td></tr><tr><th>8</th><td>70.2918</td><td>69.1610</td><td>0.4072</td><td>0.4046</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.51× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>451.55 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.530570570%"></i></span><strong>43.04 ms</strong></div><p class="hint">95% interval for the paired ratio 10.30–10.54×</p></div><div data-clock="wall" hidden><div class="result ok">10.51× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>451.56 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.530700916%"></i></span><strong>43.04 ms</strong></div><p class="hint">95% interval for the paired ratio 10.31–10.54×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9963–1.0031 · Rastropy 0.9961–1.0204</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.5878</td><td>452.2393</td><td>43.1091</td><td>42.7615</td></tr><tr><th>2</th><td>450.7730</td><td>451.1442</td><td>43.7442</td><td>42.8516</td></tr><tr><th>3</th><td>451.7979</td><td>450.4077</td><td>43.0632</td><td>43.0478</td></tr><tr><th>4</th><td>451.6281</td><td>452.7514</td><td>43.8824</td><td>43.0041</td></tr><tr><th>5</th><td>452.7591</td><td>450.2997</td><td>43.0079</td><td>42.9079</td></tr><tr><th>6</th><td>451.4768</td><td>459.2146</td><td>42.8015</td><td>43.0060</td></tr><tr><th>7</th><td>451.9668</td><td>450.6842</td><td>42.8906</td><td>42.7354</td></tr><tr><th>8</th><td>451.0523</td><td>451.9725</td><td>42.8133</td><td>42.9796</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9963–1.0031 · Rastropy 0.9961–1.0206</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.6093</td><td>452.2802</td><td>43.1149</td><td>42.7580</td></tr><tr><th>2</th><td>450.7846</td><td>451.1449</td><td>43.7398</td><td>42.8472</td></tr><tr><th>3</th><td>451.8332</td><td>450.4320</td><td>43.0589</td><td>43.0441</td></tr><tr><th>4</th><td>451.6213</td><td>452.7621</td><td>43.8862</td><td>42.9997</td></tr><tr><th>5</th><td>452.7870</td><td>450.3271</td><td>43.0139</td><td>42.9039</td></tr><tr><th>6</th><td>451.4894</td><td>459.2098</td><td>42.7988</td><td>43.0005</td></tr><tr><th>7</th><td>452.0146</td><td>450.7253</td><td>42.8852</td><td>42.7313</td></tr><tr><th>8</th><td>451.0680</td><td>451.9791</td><td>42.8104</td><td>42.9760</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-x86311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.18 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.4.6 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          7da98de0660ab3d9547beda27def869f04f16e6abebad43f17afe05e5e912661
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-x86312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">151.20× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>59.90 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.664517396%"></i></span><strong>398.1 µs</strong></div><p class="hint">95% interval for the paired ratio 149.61–155.29×</p></div><div data-clock="wall" hidden><div class="result ok">151.47× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>59.91 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.663521001%"></i></span><strong>397.5 µs</strong></div><p class="hint">95% interval for the paired ratio 150.00–155.57×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9919–1.0171 · Rastropy 0.9799–0.9972</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>59.8167</td><td>60.3036</td><td>0.3975</td><td>0.4094</td></tr><tr><th>2</th><td>59.7728</td><td>59.6036</td><td>0.4178</td><td>0.4050</td></tr><tr><th>3</th><td>60.5794</td><td>60.3494</td><td>0.3916</td><td>0.3996</td></tr><tr><th>4</th><td>59.7511</td><td>59.4166</td><td>0.3942</td><td>0.3961</td></tr><tr><th>5</th><td>59.9266</td><td>60.4669</td><td>0.3974</td><td>0.3985</td></tr><tr><th>6</th><td>59.8808</td><td>60.3254</td><td>0.4002</td><td>0.4049</td></tr><tr><th>7</th><td>61.9129</td><td>60.8717</td><td>0.3987</td><td>0.3998</td></tr><tr><th>8</th><td>62.2578</td><td>60.5645</td><td>0.4009</td><td>0.4052</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9920–1.0176 · Rastropy 0.9801–0.9980</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>59.8190</td><td>60.3027</td><td>0.3969</td><td>0.4084</td></tr><tr><th>2</th><td>59.7735</td><td>59.6041</td><td>0.4169</td><td>0.4043</td></tr><tr><th>3</th><td>60.5814</td><td>60.3501</td><td>0.3910</td><td>0.3990</td></tr><tr><th>4</th><td>59.7556</td><td>59.4172</td><td>0.3934</td><td>0.3955</td></tr><tr><th>5</th><td>59.9331</td><td>60.4717</td><td>0.3967</td><td>0.3978</td></tr><tr><th>6</th><td>59.8826</td><td>60.3386</td><td>0.3992</td><td>0.4053</td></tr><tr><th>7</th><td>61.9460</td><td>60.8721</td><td>0.3981</td><td>0.3989</td></tr><tr><th>8</th><td>62.2589</td><td>60.5778</td><td>0.4002</td><td>0.4044</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.43× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>451.04 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.579623418%"></i></span><strong>43.21 ms</strong></div><p class="hint">95% interval for the paired ratio 10.35–10.49×</p></div><div data-clock="wall" hidden><div class="result ok">10.43× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>451.07 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.578053169%"></i></span><strong>43.20 ms</strong></div><p class="hint">95% interval for the paired ratio 10.35–10.49×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9966–1.0012 · Rastropy 0.9944–1.0091</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.6226</td><td>450.4799</td><td>43.3416</td><td>43.2922</td></tr><tr><th>2</th><td>449.9995</td><td>451.3193</td><td>43.0176</td><td>43.2587</td></tr><tr><th>3</th><td>454.2671</td><td>450.8486</td><td>45.0985</td><td>43.0255</td></tr><tr><th>4</th><td>451.5778</td><td>452.0256</td><td>43.0476</td><td>42.8867</td></tr><tr><th>5</th><td>451.3357</td><td>450.7728</td><td>43.2429</td><td>43.0378</td></tr><tr><th>6</th><td>450.1122</td><td>450.2250</td><td>43.1733</td><td>43.2402</td></tr><tr><th>7</th><td>450.7483</td><td>452.2679</td><td>43.5525</td><td>43.1582</td></tr><tr><th>8</th><td>451.3756</td><td>454.0825</td><td>43.0223</td><td>43.3109</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9967–1.0012 · Rastropy 0.9944–1.0092</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.7261</td><td>450.5152</td><td>43.3399</td><td>43.2908</td></tr><tr><th>2</th><td>450.1253</td><td>451.3609</td><td>43.0169</td><td>43.2576</td></tr><tr><th>3</th><td>454.3319</td><td>450.9429</td><td>45.0931</td><td>43.0214</td></tr><tr><th>4</th><td>451.5884</td><td>452.1267</td><td>43.0433</td><td>42.8827</td></tr><tr><th>5</th><td>451.3523</td><td>450.8236</td><td>43.2372</td><td>43.0486</td></tr><tr><th>6</th><td>450.1283</td><td>450.2182</td><td>43.1701</td><td>43.2363</td></tr><tr><th>7</th><td>450.7859</td><td>452.2936</td><td>43.5492</td><td>43.1543</td></tr><tr><th>8</th><td>451.3999</td><td>454.1017</td><td>43.0188</td><td>43.3067</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-x86312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.3 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          8193eee893ee9a8feb9683cccbdbdc824fd35220affabeaf9d73c5f5d2f3fb8d
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-x86313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">154.63× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>62.34 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.648167869%"></i></span><strong>404.1 µs</strong></div><p class="hint">95% interval for the paired ratio 152.85–155.45×</p></div><div data-clock="wall" hidden><div class="result ok">154.95× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>62.34 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.646770163%"></i></span><strong>403.2 µs</strong></div><p class="hint">95% interval for the paired ratio 153.12–155.74×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9925–1.0128 · Rastropy 0.9834–1.0099</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>62.8520</td><td>62.0584</td><td>0.4043</td><td>0.4090</td></tr><tr><th>2</th><td>63.7549</td><td>62.7013</td><td>0.4012</td><td>0.4062</td></tr><tr><th>3</th><td>61.6182</td><td>61.2899</td><td>0.3978</td><td>0.4045</td></tr><tr><th>4</th><td>61.0177</td><td>60.9508</td><td>0.4024</td><td>0.4016</td></tr><tr><th>5</th><td>61.7736</td><td>62.2419</td><td>0.4041</td><td>0.4002</td></tr><tr><th>6</th><td>62.3600</td><td>62.1547</td><td>0.4040</td><td>0.4008</td></tr><tr><th>7</th><td>62.3172</td><td>63.3542</td><td>0.4069</td><td>0.4012</td></tr><tr><th>8</th><td>62.7182</td><td>62.2935</td><td>0.4042</td><td>0.4179</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9926–1.0126 · Rastropy 0.9834–1.0102</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>62.8542</td><td>62.0707</td><td>0.4036</td><td>0.4078</td></tr><tr><th>2</th><td>63.7599</td><td>62.7027</td><td>0.4005</td><td>0.4054</td></tr><tr><th>3</th><td>61.6221</td><td>61.2968</td><td>0.3971</td><td>0.4038</td></tr><tr><th>4</th><td>61.0207</td><td>60.9486</td><td>0.4014</td><td>0.4009</td></tr><tr><th>5</th><td>61.7836</td><td>62.2423</td><td>0.4035</td><td>0.3994</td></tr><tr><th>6</th><td>62.3592</td><td>62.1586</td><td>0.4030</td><td>0.4001</td></tr><tr><th>7</th><td>62.3233</td><td>63.3531</td><td>0.4062</td><td>0.4003</td></tr><tr><th>8</th><td>62.7231</td><td>62.2936</td><td>0.4034</td><td>0.4171</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.82× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>450.88 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.243097680%"></i></span><strong>41.67 ms</strong></div><p class="hint">95% interval for the paired ratio 10.79–10.85×</p></div><div data-clock="wall" hidden><div class="result ok">10.82× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>450.90 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.241829559%"></i></span><strong>41.67 ms</strong></div><p class="hint">95% interval for the paired ratio 10.79–10.85×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9983–1.0014 · Rastropy 0.9978–1.0001</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.9485</td><td>451.9541</td><td>41.6954</td><td>41.6909</td></tr><tr><th>2</th><td>450.7246</td><td>451.5098</td><td>41.5464</td><td>41.6776</td></tr><tr><th>3</th><td>450.9609</td><td>450.3951</td><td>41.6767</td><td>41.7706</td></tr><tr><th>4</th><td>454.2004</td><td>451.4808</td><td>41.4961</td><td>41.5305</td></tr><tr><th>5</th><td>450.8929</td><td>450.3256</td><td>41.6731</td><td>41.7597</td></tr><tr><th>6</th><td>450.4213</td><td>450.3948</td><td>41.8807</td><td>41.5794</td></tr><tr><th>7</th><td>450.8593</td><td>450.2268</td><td>41.6292</td><td>41.6463</td></tr><tr><th>8</th><td>450.3834</td><td>450.4165</td><td>41.7269</td><td>41.7259</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9983–1.0014 · Rastropy 0.9978–1.0004</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>450.9851</td><td>451.9622</td><td>41.6905</td><td>41.6857</td></tr><tr><th>2</th><td>450.7691</td><td>451.5325</td><td>41.5424</td><td>41.6728</td></tr><tr><th>3</th><td>450.9980</td><td>450.4313</td><td>41.6736</td><td>41.7664</td></tr><tr><th>4</th><td>454.2325</td><td>451.5296</td><td>41.4940</td><td>41.5275</td></tr><tr><th>5</th><td>450.9292</td><td>450.3613</td><td>41.6690</td><td>41.7563</td></tr><tr><th>6</th><td>450.4642</td><td>450.4218</td><td>41.8838</td><td>41.5761</td></tr><tr><th>7</th><td>450.8683</td><td>450.2539</td><td>41.6252</td><td>41.6519</td></tr><tr><th>8</th><td>450.4290</td><td>450.4305</td><td>41.7361</td><td>41.7211</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-x86313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.18 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          11370154207474289dbf967a3310e671dc0674c76f5eba8f52415584548a859e
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-arm311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">157.71× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>51.67 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.634624231%"></i></span><strong>327.9 µs</strong></div><p class="hint">95% interval for the paired ratio 156.33–160.21×</p></div><div data-clock="wall" hidden><div class="result ok">158.94× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>51.67 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.629948354%"></i></span><strong>325.5 µs</strong></div><p class="hint">95% interval for the paired ratio 157.61–161.72×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9993–1.0035 · Rastropy 0.9608–1.0266</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>51.6985</td><td>51.4663</td><td>0.3274</td><td>0.3529</td></tr><tr><th>2</th><td>51.7174</td><td>51.5391</td><td>0.3284</td><td>0.3330</td></tr><tr><th>3</th><td>51.6866</td><td>51.6805</td><td>0.3209</td><td>0.3340</td></tr><tr><th>4</th><td>51.6099</td><td>51.5158</td><td>0.3301</td><td>0.3226</td></tr><tr><th>5</th><td>51.5094</td><td>51.5472</td><td>0.3229</td><td>0.3249</td></tr><tr><th>6</th><td>51.6528</td><td>51.6871</td><td>0.3390</td><td>0.3297</td></tr><tr><th>7</th><td>51.8196</td><td>51.7034</td><td>0.3290</td><td>0.3204</td></tr><tr><th>8</th><td>51.6100</td><td>51.7488</td><td>0.3221</td><td>0.3279</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9993–1.0035 · Rastropy 0.9611–1.0282</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>51.7046</td><td>51.4659</td><td>0.3250</td><td>0.3499</td></tr><tr><th>2</th><td>51.7191</td><td>51.5386</td><td>0.3260</td><td>0.3318</td></tr><tr><th>3</th><td>51.6927</td><td>51.6814</td><td>0.3184</td><td>0.3313</td></tr><tr><th>4</th><td>51.6142</td><td>51.5163</td><td>0.3275</td><td>0.3200</td></tr><tr><th>5</th><td>51.5157</td><td>51.5478</td><td>0.3204</td><td>0.3222</td></tr><tr><th>6</th><td>51.6514</td><td>51.6886</td><td>0.3364</td><td>0.3270</td></tr><tr><th>7</th><td>51.8232</td><td>51.7075</td><td>0.3263</td><td>0.3174</td></tr><tr><th>8</th><td>51.6108</td><td>51.7469</td><td>0.3191</td><td>0.3250</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.71× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>418.51 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.214914196%"></i></span><strong>88.79 ms</strong></div><p class="hint">95% interval for the paired ratio 4.71–4.71×</p></div><div data-clock="wall" hidden><div class="result ok">4.71× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>418.54 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.212853140%"></i></span><strong>88.78 ms</strong></div><p class="hint">95% interval for the paired ratio 4.71–4.71×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9997–1.0000 · Rastropy 0.9997–1.0005</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>418.5458</td><td>418.5567</td><td>88.8670</td><td>88.7827</td></tr><tr><th>2</th><td>418.5083</td><td>418.5281</td><td>88.7751</td><td>88.7912</td></tr><tr><th>3</th><td>418.4456</td><td>418.5548</td><td>88.8309</td><td>88.8371</td></tr><tr><th>4</th><td>418.4283</td><td>418.5372</td><td>88.7660</td><td>88.7941</td></tr><tr><th>5</th><td>418.5592</td><td>418.5942</td><td>88.8221</td><td>88.7751</td></tr><tr><th>6</th><td>418.5348</td><td>418.5218</td><td>88.7658</td><td>88.8194</td></tr><tr><th>7</th><td>418.5154</td><td>418.4371</td><td>88.7988</td><td>88.7708</td></tr><tr><th>8</th><td>418.4967</td><td>418.5056</td><td>88.7627</td><td>88.7745</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9998–1.0001 · Rastropy 0.9997–1.0006</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>418.5647</td><td>418.5837</td><td>88.8763</td><td>88.7781</td></tr><tr><th>2</th><td>418.5398</td><td>418.5349</td><td>88.7703</td><td>88.7879</td></tr><tr><th>3</th><td>418.4764</td><td>418.5806</td><td>88.8380</td><td>88.8438</td></tr><tr><th>4</th><td>418.4509</td><td>418.5665</td><td>88.7623</td><td>88.7901</td></tr><tr><th>5</th><td>418.5926</td><td>418.6293</td><td>88.8262</td><td>88.7693</td></tr><tr><th>6</th><td>418.5682</td><td>418.5422</td><td>88.7610</td><td>88.8146</td></tr><tr><th>7</th><td>418.5438</td><td>418.4486</td><td>88.7927</td><td>88.7744</td></tr><tr><th>8</th><td>418.5101</td><td>418.5168</td><td>88.7766</td><td>88.7678</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-arm311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.18 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.4.6 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          77bba16d9ecce7794124f2e6b9ec8807108db32bcd7c9f8e7223b3cbd00455ec
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-arm312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">171.51× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.28 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.582509236%"></i></span><strong>327.8 µs</strong></div><p class="hint">95% interval for the paired ratio 167.33–176.72×</p></div><div data-clock="wall" hidden><div class="result ok">172.96× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.28 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.577629208%"></i></span><strong>325.1 µs</strong></div><p class="hint">95% interval for the paired ratio 168.69–178.00×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9981–1.0015 · Rastropy 0.9705–1.0341</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>56.1776</td><td>56.1581</td><td>0.3179</td><td>0.3262</td></tr><tr><th>2</th><td>56.0724</td><td>56.0121</td><td>0.3409</td><td>0.3281</td></tr><tr><th>3</th><td>56.4617</td><td>56.4599</td><td>0.3147</td><td>0.3283</td></tr><tr><th>4</th><td>56.1654</td><td>56.2861</td><td>0.3275</td><td>0.3201</td></tr><tr><th>5</th><td>56.2917</td><td>56.2075</td><td>0.3282</td><td>0.3174</td></tr><tr><th>6</th><td>56.2703</td><td>56.3794</td><td>0.3288</td><td>0.3295</td></tr><tr><th>7</th><td>56.6425</td><td>56.6354</td><td>0.3385</td><td>0.3310</td></tr><tr><th>8</th><td>56.3603</td><td>56.2531</td><td>0.3196</td><td>0.3293</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9979–1.0014 · Rastropy 0.9672–1.0338</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>56.1810</td><td>56.1623</td><td>0.3156</td><td>0.3233</td></tr><tr><th>2</th><td>56.0758</td><td>56.0154</td><td>0.3385</td><td>0.3257</td></tr><tr><th>3</th><td>56.4616</td><td>56.4616</td><td>0.3124</td><td>0.3256</td></tr><tr><th>4</th><td>56.1726</td><td>56.2913</td><td>0.3247</td><td>0.3178</td></tr><tr><th>5</th><td>56.2920</td><td>56.2118</td><td>0.3255</td><td>0.3149</td></tr><tr><th>6</th><td>56.2774</td><td>56.3930</td><td>0.3258</td><td>0.3271</td></tr><tr><th>7</th><td>56.6571</td><td>56.6347</td><td>0.3359</td><td>0.3275</td></tr><tr><th>8</th><td>56.3742</td><td>56.2566</td><td>0.3173</td><td>0.3281</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.67× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.76 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.418629083%"></i></span><strong>89.26 ms</strong></div><p class="hint">95% interval for the paired ratio 4.66–4.67×</p></div><div data-clock="wall" hidden><div class="result ok">4.67× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.80 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.415980728%"></i></span><strong>89.26 ms</strong></div><p class="hint">95% interval for the paired ratio 4.66–4.67×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9998–1.0003 · Rastropy 0.9994–1.0006</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.7762</td><td>416.6690</td><td>89.3447</td><td>89.2896</td></tr><tr><th>2</th><td>416.7883</td><td>416.8041</td><td>89.2181</td><td>89.3115</td></tr><tr><th>3</th><td>416.7112</td><td>416.7301</td><td>89.2483</td><td>89.3407</td></tr><tr><th>4</th><td>416.7495</td><td>416.7534</td><td>89.2400</td><td>89.2180</td></tr><tr><th>5</th><td>416.7093</td><td>416.7171</td><td>89.2674</td><td>89.2669</td></tr><tr><th>6</th><td>416.9014</td><td>416.7642</td><td>89.3060</td><td>89.3134</td></tr><tr><th>7</th><td>416.6754</td><td>416.8500</td><td>89.3597</td><td>89.2423</td></tr><tr><th>8</th><td>416.8813</td><td>416.9835</td><td>89.2624</td><td>89.2805</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9997–1.0003 · Rastropy 0.9993–1.0013</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.8076</td><td>416.7014</td><td>89.4035</td><td>89.2861</td></tr><tr><th>2</th><td>416.8490</td><td>416.8426</td><td>89.2134</td><td>89.3206</td></tr><tr><th>3</th><td>416.7215</td><td>416.7905</td><td>89.2555</td><td>89.3358</td></tr><tr><th>4</th><td>416.7838</td><td>416.8014</td><td>89.2478</td><td>89.2148</td></tr><tr><th>5</th><td>416.7320</td><td>416.7774</td><td>89.2626</td><td>89.2614</td></tr><tr><th>6</th><td>416.9358</td><td>416.8019</td><td>89.3096</td><td>89.3100</td></tr><tr><th>7</th><td>416.6956</td><td>416.8895</td><td>89.3546</td><td>89.2392</td></tr><tr><th>8</th><td>416.9050</td><td>417.0185</td><td>89.2592</td><td>89.2753</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-arm312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.3 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          4696271a410a9c50bb12d4589666ea3c213f23773d308dd1c6f5cf401bc7a8df
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-arm313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">160.28× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>53.22 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.623986749%"></i></span><strong>332.1 µs</strong></div><p class="hint">95% interval for the paired ratio 159.00–161.69×</p></div><div data-clock="wall" hidden><div class="result ok">161.54× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>53.22 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.619058570%"></i></span><strong>329.4 µs</strong></div><p class="hint">95% interval for the paired ratio 160.26–162.90×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9986–1.0017 · Rastropy 0.9666–1.0090</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>53.1377</td><td>53.0957</td><td>0.3355</td><td>0.3471</td></tr><tr><th>2</th><td>53.1889</td><td>52.9257</td><td>0.3345</td><td>0.3403</td></tr><tr><th>3</th><td>53.3073</td><td>53.2156</td><td>0.3228</td><td>0.3381</td></tr><tr><th>4</th><td>53.0759</td><td>53.0997</td><td>0.3317</td><td>0.3394</td></tr><tr><th>5</th><td>52.9343</td><td>53.2118</td><td>0.3303</td><td>0.3273</td></tr><tr><th>6</th><td>53.2978</td><td>53.3731</td><td>0.3325</td><td>0.3326</td></tr><tr><th>7</th><td>53.2414</td><td>53.2621</td><td>0.3293</td><td>0.3370</td></tr><tr><th>8</th><td>53.3025</td><td>53.3023</td><td>0.3324</td><td>0.3275</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9986–1.0017 · Rastropy 0.9683–1.0082</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>53.1385</td><td>53.0954</td><td>0.3327</td><td>0.3436</td></tr><tr><th>2</th><td>53.1927</td><td>52.9317</td><td>0.3319</td><td>0.3377</td></tr><tr><th>3</th><td>53.3056</td><td>53.2170</td><td>0.3202</td><td>0.3355</td></tr><tr><th>4</th><td>53.0779</td><td>53.1043</td><td>0.3292</td><td>0.3365</td></tr><tr><th>5</th><td>52.9326</td><td>53.2122</td><td>0.3278</td><td>0.3252</td></tr><tr><th>6</th><td>53.2993</td><td>53.3759</td><td>0.3298</td><td>0.3299</td></tr><tr><th>7</th><td>53.2425</td><td>53.2659</td><td>0.3268</td><td>0.3342</td></tr><tr><th>8</th><td>53.3031</td><td>53.3039</td><td>0.3297</td><td>0.3250</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.70× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.67 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.298264373%"></i></span><strong>88.74 ms</strong></div><p class="hint">95% interval for the paired ratio 4.69–4.70×</p></div><div data-clock="wall" hidden><div class="result ok">4.70× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.70 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.296969927%"></i></span><strong>88.74 ms</strong></div><p class="hint">95% interval for the paired ratio 4.69–4.70×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9998–1.0002 · Rastropy 0.9997–1.0002</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.6345</td><td>416.7271</td><td>88.7564</td><td>88.7318</td></tr><tr><th>2</th><td>416.6760</td><td>416.6552</td><td>88.7500</td><td>88.7616</td></tr><tr><th>3</th><td>416.5787</td><td>416.6807</td><td>88.7483</td><td>88.7657</td></tr><tr><th>4</th><td>416.6700</td><td>416.7227</td><td>88.7308</td><td>88.7530</td></tr><tr><th>5</th><td>416.6568</td><td>416.6299</td><td>88.7342</td><td>88.7171</td></tr><tr><th>6</th><td>416.7165</td><td>416.8390</td><td>88.7681</td><td>88.7693</td></tr><tr><th>7</th><td>416.7223</td><td>416.6550</td><td>88.7213</td><td>88.7541</td></tr><tr><th>8</th><td>416.8083</td><td>416.6686</td><td>88.7399</td><td>88.7301</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9998–1.0001 · Rastropy 0.9997–1.0002</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.6538</td><td>416.7558</td><td>88.7505</td><td>88.7375</td></tr><tr><th>2</th><td>416.7128</td><td>416.6872</td><td>88.7441</td><td>88.7680</td></tr><tr><th>3</th><td>416.6021</td><td>416.7009</td><td>88.7439</td><td>88.7736</td></tr><tr><th>4</th><td>416.6847</td><td>416.7581</td><td>88.7443</td><td>88.7480</td></tr><tr><th>5</th><td>416.6648</td><td>416.6385</td><td>88.7306</td><td>88.7123</td></tr><tr><th>6</th><td>416.7391</td><td>416.8699</td><td>88.7724</td><td>88.7765</td></tr><tr><th>7</th><td>416.7290</td><td>416.6672</td><td>88.7143</td><td>88.7466</td></tr><tr><th>8</th><td>416.8230</td><td>416.6760</td><td>88.7450</td><td>88.7238</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-arm313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.18 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          362d7d4394c180e450a2b3329a414b6c4691199fc860fd335bf7f7e66eab9ba6
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-apple311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>54.75 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.419198181%"></i></span><strong>229.5 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>55.62 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.410948423%"></i></span><strong>228.6 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9234–1.0559 · Rastropy 0.5741–1.3610</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>56.2014</td><td>54.6464</td><td>0.2437</td><td>0.2739</td></tr><tr><th>2</th><td>52.9174</td><td>47.4047</td><td>0.2228</td><td>0.3880</td></tr><tr><th>3</th><td>63.0381</td><td>59.7013</td><td>0.9671</td><td>0.3503</td></tr><tr><th>4</th><td>52.5514</td><td>62.6461</td><td>0.2218</td><td>0.5125</td></tr><tr><th>5</th><td>62.7049</td><td>61.0549</td><td>0.2301</td><td>0.3212</td></tr><tr><th>6</th><td>53.9124</td><td>58.3877</td><td>0.2289</td><td>0.2224</td></tr><tr><th>7</th><td>55.5824</td><td>54.6912</td><td>0.3237</td><td>0.2379</td></tr><tr><th>8</th><td>47.8668</td><td>51.4065</td><td>0.2226</td><td>0.2511</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9137–1.0584 · Rastropy 0.5752–1.4036</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>58.5785</td><td>55.3488</td><td>0.2427</td><td>0.2721</td></tr><tr><th>2</th><td>55.2336</td><td>48.0712</td><td>0.2222</td><td>0.3863</td></tr><tr><th>3</th><td>63.4933</td><td>60.0389</td><td>0.9702</td><td>0.3558</td></tr><tr><th>4</th><td>53.1997</td><td>71.4258</td><td>0.2211</td><td>0.6183</td></tr><tr><th>5</th><td>64.4699</td><td>65.0084</td><td>0.2292</td><td>0.3194</td></tr><tr><th>6</th><td>54.4702</td><td>58.9643</td><td>0.2280</td><td>0.2216</td></tr><tr><th>7</th><td>56.0043</td><td>54.9055</td><td>0.3322</td><td>0.2367</td></tr><tr><th>8</th><td>47.9878</td><td>52.5190</td><td>0.2220</td><td>0.2525</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>344.94 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:17.607546754%"></i></span><strong>60.74 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>345.91 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:17.566879997%"></i></span><strong>60.77 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 1.0103–1.1266 · Rastropy 0.8192–1.0049</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>349.5840</td><td>328.5890</td><td>52.1600</td><td>58.0920</td></tr><tr><th>2</th><td>357.5590</td><td>317.3850</td><td>54.1950</td><td>60.5270</td></tr><tr><th>3</th><td>343.6800</td><td>340.1610</td><td>58.6150</td><td>64.8180</td></tr><tr><th>4</th><td>336.8090</td><td>322.7390</td><td>89.0480</td><td>55.8070</td></tr><tr><th>5</th><td>292.9360</td><td>342.3440</td><td>64.7790</td><td>66.0330</td></tr><tr><th>6</th><td>396.7120</td><td>324.0650</td><td>70.4090</td><td>93.5780</td></tr><tr><th>7</th><td>329.6840</td><td>302.0880</td><td>59.3250</td><td>72.4190</td></tr><tr><th>8</th><td>346.2060</td><td>320.4770</td><td>62.1470</td><td>61.8410</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 1.0104–1.1273 · Rastropy 0.8185–1.0015</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>350.4241</td><td>329.5682</td><td>52.1748</td><td>58.8831</td></tr><tr><th>2</th><td>358.2469</td><td>317.7794</td><td>54.1890</td><td>60.7669</td></tr><tr><th>3</th><td>344.4300</td><td>340.8931</td><td>58.6873</td><td>64.8542</td></tr><tr><th>4</th><td>337.4813</td><td>323.1912</td><td>89.1467</td><td>56.0543</td></tr><tr><th>5</th><td>293.1493</td><td>343.1031</td><td>64.8156</td><td>66.0554</td></tr><tr><th>6</th><td>397.2593</td><td>324.5871</td><td>70.5083</td><td>96.6600</td></tr><tr><th>7</th><td>331.9307</td><td>302.8096</td><td>59.3350</td><td>72.4884</td></tr><tr><th>8</th><td>347.3992</td><td>320.9884</td><td>62.1977</td><td>62.1060</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-apple311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.9 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.4.6 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          6126154b4c47150231dc06ed562ceabeb144052084bfb8418a6980530fb92205
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-apple312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>47.77 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.502919524%"></i></span><strong>240.2 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>47.93 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.499209011%"></i></span><strong>239.3 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.8643–1.0843 · Rastropy 0.6498–1.5438</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>48.4793</td><td>47.0346</td><td>0.2258</td><td>0.2239</td></tr><tr><th>2</th><td>47.2776</td><td>45.1172</td><td>0.3490</td><td>0.2205</td></tr><tr><th>3</th><td>48.2645</td><td>45.7866</td><td>0.3695</td><td>0.2219</td></tr><tr><th>4</th><td>44.2859</td><td>48.3043</td><td>0.2039</td><td>0.3137</td></tr><tr><th>5</th><td>49.6897</td><td>57.4896</td><td>0.2547</td><td>0.4552</td></tr><tr><th>6</th><td>56.2606</td><td>51.8850</td><td>0.3613</td><td>0.2540</td></tr><tr><th>7</th><td>46.3749</td><td>58.6249</td><td>0.2186</td><td>0.2132</td></tr><tr><th>8</th><td>47.1572</td><td>41.7751</td><td>0.1954</td><td>0.2313</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.8638–1.0858 · Rastropy 0.6497–1.5434</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>48.9381</td><td>47.1846</td><td>0.2249</td><td>0.2233</td></tr><tr><th>2</th><td>47.5485</td><td>45.1258</td><td>0.3484</td><td>0.2192</td></tr><tr><th>3</th><td>48.3125</td><td>45.8245</td><td>0.3684</td><td>0.2214</td></tr><tr><th>4</th><td>44.3053</td><td>48.3550</td><td>0.2034</td><td>0.3130</td></tr><tr><th>5</th><td>49.7513</td><td>57.5936</td><td>0.2537</td><td>0.4542</td></tr><tr><th>6</th><td>56.4377</td><td>51.9774</td><td>0.3605</td><td>0.2533</td></tr><tr><th>7</th><td>46.7683</td><td>58.8317</td><td>0.2183</td><td>0.2125</td></tr><tr><th>8</th><td>47.3167</td><td>41.7784</td><td>0.1947</td><td>0.2302</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>305.96 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.028264763%"></i></span><strong>55.16 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>307.72 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:17.935402218%"></i></span><strong>55.19 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9867–1.1585 · Rastropy 0.9321–1.0878</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>312.2310</td><td>299.7910</td><td>57.2870</td><td>69.3330</td></tr><tr><th>2</th><td>346.1160</td><td>297.4970</td><td>57.2950</td><td>54.4200</td></tr><tr><th>3</th><td>296.6210</td><td>300.6100</td><td>50.6650</td><td>54.3550</td></tr><tr><th>4</th><td>331.9950</td><td>301.2610</td><td>51.5190</td><td>54.2400</td></tr><tr><th>5</th><td>319.8580</td><td>276.0980</td><td>66.5590</td><td>52.2960</td></tr><tr><th>6</th><td>297.2020</td><td>280.2680</td><td>52.3910</td><td>53.6590</td></tr><tr><th>7</th><td>295.5900</td><td>305.8820</td><td>59.6630</td><td>54.8480</td></tr><tr><th>8</th><td>299.6970</td><td>285.6370</td><td>53.0330</td><td>52.5460</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9861–1.1625 · Rastropy 0.9336–1.0859</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>314.6457</td><td>300.0182</td><td>57.3546</td><td>69.6636</td></tr><tr><th>2</th><td>346.5855</td><td>298.1477</td><td>57.4689</td><td>54.4319</td></tr><tr><th>3</th><td>296.9112</td><td>301.0883</td><td>50.7398</td><td>54.3507</td></tr><tr><th>4</th><td>332.7740</td><td>302.1342</td><td>51.5198</td><td>54.2822</td></tr><tr><th>5</th><td>326.3676</td><td>276.5445</td><td>66.6248</td><td>52.2925</td></tr><tr><th>6</th><td>297.3346</td><td>280.2976</td><td>52.5664</td><td>53.7275</td></tr><tr><th>7</th><td>296.3942</td><td>308.1489</td><td>59.8430</td><td>55.1112</td></tr><tr><th>8</th><td>300.8003</td><td>285.6719</td><td>53.0281</td><td>52.5430</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-apple312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.10 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          4898b4131ed498a27545975159b51d9c108702e8239f67157075e3b08cdf15dc
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v7-apple313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>46.18 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.516425190%"></i></span><strong>238.5 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>46.75 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.508245574%"></i></span><strong>237.6 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9730–1.0369 · Rastropy 0.9686–1.0663</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>46.7274</td><td>45.0647</td><td>0.2406</td><td>0.2376</td></tr><tr><th>2</th><td>44.3411</td><td>44.9710</td><td>0.2364</td><td>0.2233</td></tr><tr><th>3</th><td>47.3441</td><td>45.5905</td><td>0.2442</td><td>0.2410</td></tr><tr><th>4</th><td>45.7500</td><td>46.4679</td><td>0.2188</td><td>0.2310</td></tr><tr><th>5</th><td>43.6086</td><td>47.7655</td><td>0.2411</td><td>0.2261</td></tr><tr><th>6</th><td>50.9006</td><td>50.4424</td><td>0.2195</td><td>0.2266</td></tr><tr><th>7</th><td>45.2650</td><td>46.4394</td><td>0.2432</td><td>0.2150</td></tr><tr><th>8</th><td>46.6157</td><td>47.9100</td><td>0.2320</td><td>0.2331</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9740–1.0372 · Rastropy 0.9655–1.0677</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>46.8005</td><td>45.1199</td><td>0.2398</td><td>0.2367</td></tr><tr><th>2</th><td>44.3905</td><td>45.3405</td><td>0.2355</td><td>0.2228</td></tr><tr><th>3</th><td>48.1754</td><td>47.7821</td><td>0.2435</td><td>0.2403</td></tr><tr><th>4</th><td>47.6311</td><td>46.7819</td><td>0.2179</td><td>0.2317</td></tr><tr><th>5</th><td>43.8662</td><td>47.8188</td><td>0.2405</td><td>0.2253</td></tr><tr><th>6</th><td>55.9369</td><td>50.6456</td><td>0.2184</td><td>0.2262</td></tr><tr><th>7</th><td>45.2950</td><td>46.4956</td><td>0.2427</td><td>0.2141</td></tr><tr><th>8</th><td>46.7095</td><td>47.9571</td><td>0.2314</td><td>0.2327</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>282.61 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.257235717%"></i></span><strong>51.60 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>282.97 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.243112896%"></i></span><strong>51.62 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9334–1.0170 · Rastropy 0.9603–1.0753</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>299.1010</td><td>299.9630</td><td>61.6060</td><td>71.3650</td></tr><tr><th>2</th><td>300.1480</td><td>329.5290</td><td>57.6290</td><td>51.4860</td></tr><tr><th>3</th><td>312.7090</td><td>307.4950</td><td>54.6520</td><td>56.2430</td></tr><tr><th>4</th><td>271.5210</td><td>268.1630</td><td>51.5560</td><td>52.5030</td></tr><tr><th>5</th><td>268.2350</td><td>277.1750</td><td>50.6130</td><td>48.7250</td></tr><tr><th>6</th><td>258.6980</td><td>277.1460</td><td>51.6370</td><td>48.0220</td></tr><tr><th>7</th><td>268.4790</td><td>281.8860</td><td>51.3750</td><td>48.9660</td></tr><tr><th>8</th><td>293.6960</td><td>274.1170</td><td>49.7720</td><td>51.8300</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9331–1.0176 · Rastropy 0.9601–1.0761</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>299.3565</td><td>300.1887</td><td>61.6381</td><td>73.5182</td></tr><tr><th>2</th><td>300.2939</td><td>329.9209</td><td>57.6752</td><td>51.6300</td></tr><tr><th>3</th><td>313.1106</td><td>307.6936</td><td>54.6835</td><td>56.2641</td></tr><tr><th>4</th><td>271.9517</td><td>268.4164</td><td>51.5691</td><td>52.5068</td></tr><tr><th>5</th><td>268.4307</td><td>277.2796</td><td>50.6382</td><td>48.7253</td></tr><tr><th>6</th><td>258.7764</td><td>277.3301</td><td>51.6757</td><td>48.0196</td></tr><tr><th>7</th><td>268.5034</td><td>282.1784</td><td>51.3724</td><td>48.9980</td></tr><tr><th>8</th><td>293.9868</td><td>274.2331</td><td>49.7828</td><td>51.8542</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v7-apple313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.17 · Astropy 7.2.4 · Rastropy 0.13.0 · NumPy 2.5.5 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          2a7c714f91ab5f1be8f98746eba32265a63495d23dccf28734c3ad67dae00a9a
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-x86311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">166.53× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>52.80 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.599390645%"></i></span><strong>316.5 µs</strong></div><p class="hint">95% interval for the paired ratio 165.20–170.75×</p></div><div data-clock="wall" hidden><div class="result ok">166.78× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>52.80 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.598452641%"></i></span><strong>316.0 µs</strong></div><p class="hint">95% interval for the paired ratio 165.44–170.99×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9897–0.9969 · Rastropy 0.9723–1.0123</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>52.7298</td><td>53.2811</td><td>0.3167</td><td>0.3235</td></tr><tr><th>2</th><td>52.3802</td><td>52.5595</td><td>0.3145</td><td>0.3161</td></tr><tr><th>3</th><td>52.8689</td><td>53.0340</td><td>0.3018</td><td>0.3131</td></tr><tr><th>4</th><td>53.0678</td><td>52.7029</td><td>0.3215</td><td>0.3176</td></tr><tr><th>5</th><td>53.6152</td><td>53.8332</td><td>0.3238</td><td>0.3195</td></tr><tr><th>6</th><td>52.7124</td><td>53.9885</td><td>0.3162</td><td>0.3145</td></tr><tr><th>7</th><td>52.4886</td><td>52.7575</td><td>0.3177</td><td>0.3268</td></tr><tr><th>8</th><td>53.4692</td><td>53.6699</td><td>0.3131</td><td>0.3119</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9897–0.9969 · Rastropy 0.9723–1.0118</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>52.7314</td><td>53.2820</td><td>0.3163</td><td>0.3223</td></tr><tr><th>2</th><td>52.3848</td><td>52.5601</td><td>0.3140</td><td>0.3157</td></tr><tr><th>3</th><td>52.8706</td><td>53.0357</td><td>0.3014</td><td>0.3127</td></tr><tr><th>4</th><td>53.0753</td><td>52.7038</td><td>0.3209</td><td>0.3172</td></tr><tr><th>5</th><td>53.6159</td><td>53.8386</td><td>0.3233</td><td>0.3191</td></tr><tr><th>6</th><td>52.7128</td><td>53.9926</td><td>0.3157</td><td>0.3140</td></tr><tr><th>7</th><td>52.4894</td><td>52.7589</td><td>0.3173</td><td>0.3263</td></tr><tr><th>8</th><td>53.4746</td><td>53.6711</td><td>0.3127</td><td>0.3114</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.45× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>352.25 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.575615790%"></i></span><strong>33.73 ms</strong></div><p class="hint">95% interval for the paired ratio 10.43–10.49×</p></div><div data-clock="wall" hidden><div class="result ok">10.45× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>352.28 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.576044494%"></i></span><strong>33.73 ms</strong></div><p class="hint">95% interval for the paired ratio 10.43–10.48×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9965–1.0033 · Rastropy 0.9974–1.0034</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>353.6157</td><td>351.8619</td><td>33.7255</td><td>33.6097</td></tr><tr><th>2</th><td>351.3531</td><td>351.8233</td><td>33.6230</td><td>33.7590</td></tr><tr><th>3</th><td>352.4664</td><td>376.9022</td><td>33.7385</td><td>33.7548</td></tr><tr><th>4</th><td>352.7061</td><td>351.5938</td><td>33.6028</td><td>33.6910</td></tr><tr><th>5</th><td>351.9446</td><td>352.8187</td><td>33.7637</td><td>33.6230</td></tr><tr><th>6</th><td>352.8961</td><td>351.7340</td><td>33.7338</td><td>33.7651</td></tr><tr><th>7</th><td>352.0240</td><td>351.9223</td><td>33.7406</td><td>33.6818</td></tr><tr><th>8</th><td>351.9330</td><td>353.1524</td><td>33.6714</td><td>33.7253</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9965–1.0033 · Rastropy 0.9974–1.0042</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>353.6259</td><td>351.8602</td><td>33.7567</td><td>33.6081</td></tr><tr><th>2</th><td>351.3528</td><td>351.8373</td><td>33.6214</td><td>33.7572</td></tr><tr><th>3</th><td>352.4959</td><td>376.9063</td><td>33.7363</td><td>33.7530</td></tr><tr><th>4</th><td>352.7516</td><td>351.6036</td><td>33.6013</td><td>33.6893</td></tr><tr><th>5</th><td>351.9518</td><td>352.8523</td><td>33.7622</td><td>33.6218</td></tr><tr><th>6</th><td>352.9003</td><td>351.7413</td><td>33.7321</td><td>33.7632</td></tr><tr><th>7</th><td>352.0572</td><td>351.9274</td><td>33.7392</td><td>33.6859</td></tr><tr><th>8</th><td>351.9397</td><td>353.1786</td><td>33.6697</td><td>33.7237</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-x86311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.18 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.4.6 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          a06be8d8ee63c195179ba1a7f9c9a677e03276d9996e73240f01d4549da75168
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-x86312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">151.99× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>45.06 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.657098332%"></i></span><strong>296.1 µs</strong></div><p class="hint">95% interval for the paired ratio 151.37–152.65×</p></div><div data-clock="wall" hidden><div class="result ok">152.24× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>45.06 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.656122994%"></i></span><strong>295.7 µs</strong></div><p class="hint">95% interval for the paired ratio 151.56–152.87×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9899–1.0072 · Rastropy 0.9757–1.0070</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>44.7834</td><td>45.1068</td><td>0.2934</td><td>0.2971</td></tr><tr><th>2</th><td>44.4457</td><td>45.1891</td><td>0.2934</td><td>0.2993</td></tr><tr><th>3</th><td>45.1655</td><td>44.8020</td><td>0.2896</td><td>0.2969</td></tr><tr><th>4</th><td>45.0777</td><td>44.9899</td><td>0.2959</td><td>0.2923</td></tr><tr><th>5</th><td>44.2771</td><td>44.7273</td><td>0.2992</td><td>0.2971</td></tr><tr><th>6</th><td>45.4658</td><td>45.1400</td><td>0.2992</td><td>0.2972</td></tr><tr><th>7</th><td>45.4148</td><td>45.3338</td><td>0.3000</td><td>0.3098</td></tr><tr><th>8</th><td>45.0417</td><td>45.1036</td><td>0.2963</td><td>0.2943</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9899–1.0075 · Rastropy 0.9757–1.0067</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>44.7847</td><td>45.1110</td><td>0.2930</td><td>0.2965</td></tr><tr><th>2</th><td>44.4453</td><td>45.1897</td><td>0.2930</td><td>0.2989</td></tr><tr><th>3</th><td>45.1664</td><td>44.8035</td><td>0.2893</td><td>0.2965</td></tr><tr><th>4</th><td>45.0792</td><td>44.9904</td><td>0.2954</td><td>0.2919</td></tr><tr><th>5</th><td>44.2774</td><td>44.7298</td><td>0.2988</td><td>0.2972</td></tr><tr><th>6</th><td>45.4781</td><td>45.1416</td><td>0.2987</td><td>0.2968</td></tr><tr><th>7</th><td>45.4150</td><td>45.3577</td><td>0.2997</td><td>0.3093</td></tr><tr><th>8</th><td>45.0453</td><td>45.1038</td><td>0.2959</td><td>0.2939</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.90× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>352.14 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.173210776%"></i></span><strong>32.30 ms</strong></div><p class="hint">95% interval for the paired ratio 10.86–10.94×</p></div><div data-clock="wall" hidden><div class="result ok">10.90× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>352.14 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.172595970%"></i></span><strong>32.30 ms</strong></div><p class="hint">95% interval for the paired ratio 10.86–10.94×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9964–1.0013 · Rastropy 0.9974–1.0041</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>352.0519</td><td>362.9011</td><td>32.8528</td><td>32.1501</td></tr><tr><th>2</th><td>351.5076</td><td>351.7564</td><td>32.2324</td><td>32.1647</td></tr><tr><th>3</th><td>353.0678</td><td>351.7434</td><td>32.2718</td><td>32.1852</td></tr><tr><th>4</th><td>352.1811</td><td>352.0192</td><td>32.1114</td><td>32.1697</td></tr><tr><th>5</th><td>352.0911</td><td>353.3586</td><td>32.4214</td><td>32.3579</td></tr><tr><th>6</th><td>352.2862</td><td>351.9807</td><td>32.3326</td><td>32.4156</td></tr><tr><th>7</th><td>352.4400</td><td>351.9976</td><td>32.2529</td><td>32.3878</td></tr><tr><th>8</th><td>351.9229</td><td>352.8483</td><td>32.3923</td><td>32.2613</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9964–1.0013 · Rastropy 0.9974–1.0041</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>352.0525</td><td>362.9102</td><td>32.8651</td><td>32.1483</td></tr><tr><th>2</th><td>351.5081</td><td>351.7664</td><td>32.2311</td><td>32.1631</td></tr><tr><th>3</th><td>353.0705</td><td>351.7512</td><td>32.2702</td><td>32.1832</td></tr><tr><th>4</th><td>352.1856</td><td>352.0188</td><td>32.1101</td><td>32.1669</td></tr><tr><th>5</th><td>352.0966</td><td>353.3724</td><td>32.4198</td><td>32.3550</td></tr><tr><th>6</th><td>352.2942</td><td>351.9962</td><td>32.3307</td><td>32.4142</td></tr><tr><th>7</th><td>352.4572</td><td>352.0056</td><td>32.2514</td><td>32.3858</td></tr><tr><th>8</th><td>351.9263</td><td>352.8526</td><td>32.3903</td><td>32.2595</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-x86312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.3 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          f1c583ddbd0a62d9279149c1a9dc74369cbc49e7851872e299a8e51f442d8166
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-x86313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">154.05× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>48.18 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.650963086%"></i></span><strong>313.7 µs</strong></div><p class="hint">95% interval for the paired ratio 151.23–156.78×</p></div><div data-clock="wall" hidden><div class="result ok">154.30× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>48.18 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.649907863%"></i></span><strong>313.2 µs</strong></div><p class="hint">95% interval for the paired ratio 151.44–157.02×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9976–1.0056 · Rastropy 0.9646–1.0067</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>48.2858</td><td>48.2957</td><td>0.3118</td><td>0.3172</td></tr><tr><th>2</th><td>47.9913</td><td>47.6626</td><td>0.3173</td><td>0.3146</td></tr><tr><th>3</th><td>48.5119</td><td>48.2495</td><td>0.3064</td><td>0.3177</td></tr><tr><th>4</th><td>48.2693</td><td>48.6938</td><td>0.3132</td><td>0.3580</td></tr><tr><th>5</th><td>48.3661</td><td>48.1634</td><td>0.3141</td><td>0.3154</td></tr><tr><th>6</th><td>48.0973</td><td>48.2132</td><td>0.3189</td><td>0.3193</td></tr><tr><th>7</th><td>47.9397</td><td>47.8919</td><td>0.3167</td><td>0.3146</td></tr><tr><th>8</th><td>47.8591</td><td>47.5921</td><td>0.3053</td><td>0.3147</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9976–1.0056 · Rastropy 0.9651–1.0071</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>48.2854</td><td>48.2947</td><td>0.3114</td><td>0.3165</td></tr><tr><th>2</th><td>47.9921</td><td>47.6660</td><td>0.3169</td><td>0.3140</td></tr><tr><th>3</th><td>48.5125</td><td>48.2501</td><td>0.3060</td><td>0.3171</td></tr><tr><th>4</th><td>48.2715</td><td>48.6966</td><td>0.3128</td><td>0.3575</td></tr><tr><th>5</th><td>48.3662</td><td>48.1664</td><td>0.3136</td><td>0.3149</td></tr><tr><th>6</th><td>48.0963</td><td>48.2134</td><td>0.3182</td><td>0.3188</td></tr><tr><th>7</th><td>47.9422</td><td>47.8938</td><td>0.3162</td><td>0.3140</td></tr><tr><th>8</th><td>47.8608</td><td>47.5938</td><td>0.3048</td><td>0.3143</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">10.83× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>358.82 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.232985901%"></i></span><strong>33.13 ms</strong></div><p class="hint">95% interval for the paired ratio 10.81–10.86×</p></div><div data-clock="wall" hidden><div class="result ok">10.83× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>358.84 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:9.231899604%"></i></span><strong>33.13 ms</strong></div><p class="hint">95% interval for the paired ratio 10.81–10.86×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9979–1.0006 · Rastropy 0.9979–1.0032</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>358.7362</td><td>358.7131</td><td>33.1314</td><td>33.0964</td></tr><tr><th>2</th><td>358.7564</td><td>359.5227</td><td>33.0376</td><td>33.1084</td></tr><tr><th>3</th><td>358.6919</td><td>358.9476</td><td>33.1790</td><td>33.7848</td></tr><tr><th>4</th><td>377.3513</td><td>359.6843</td><td>33.0591</td><td>33.0726</td></tr><tr><th>5</th><td>358.8237</td><td>359.6514</td><td>33.1401</td><td>33.0498</td></tr><tr><th>6</th><td>359.0003</td><td>358.7800</td><td>33.2313</td><td>33.1238</td></tr><tr><th>7</th><td>358.8119</td><td>359.3590</td><td>33.1278</td><td>33.0135</td></tr><tr><th>8</th><td>358.9922</td><td>358.8059</td><td>33.0951</td><td>33.1489</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9977–1.0006 · Rastropy 0.9979–1.0035</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>358.7408</td><td>358.7404</td><td>33.1293</td><td>33.0941</td></tr><tr><th>2</th><td>358.7653</td><td>359.5889</td><td>33.0361</td><td>33.1061</td></tr><tr><th>3</th><td>358.7084</td><td>358.9817</td><td>33.1777</td><td>33.7827</td></tr><tr><th>4</th><td>377.3596</td><td>359.7066</td><td>33.0565</td><td>33.0706</td></tr><tr><th>5</th><td>358.8380</td><td>359.6560</td><td>33.1377</td><td>33.0472</td></tr><tr><th>6</th><td>359.0069</td><td>358.8075</td><td>33.2392</td><td>33.1221</td></tr><tr><th>7</th><td>358.8362</td><td>359.3655</td><td>33.1257</td><td>33.0107</td></tr><tr><th>8</th><td>359.0299</td><td>358.8139</td><td>33.0935</td><td>33.1544</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-x86313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.18 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Linux x86_64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          9d394dcc18add5806ac5a8d22a8aeb7c5528d7bd7af348fed80852b8b4f657af
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-arm311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">159.56× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>51.73 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.632877267%"></i></span><strong>327.4 µs</strong></div><p class="hint">95% interval for the paired ratio 156.52–164.05×</p></div><div data-clock="wall" hidden><div class="result ok">160.73× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>51.73 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.627683623%"></i></span><strong>324.7 µs</strong></div><p class="hint">95% interval for the paired ratio 157.93–165.19×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9985–1.0033 · Rastropy 0.9743–1.0042</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>51.5518</td><td>52.0330</td><td>0.3294</td><td>0.3380</td></tr><tr><th>2</th><td>51.5003</td><td>51.5780</td><td>0.3185</td><td>0.3181</td></tr><tr><th>3</th><td>51.6263</td><td>51.6690</td><td>0.3117</td><td>0.3195</td></tr><tr><th>4</th><td>51.7727</td><td>51.7624</td><td>0.3341</td><td>0.3457</td></tr><tr><th>5</th><td>52.9173</td><td>52.7193</td><td>0.3226</td><td>0.3209</td></tr><tr><th>6</th><td>52.7433</td><td>52.4608</td><td>0.3316</td><td>0.3292</td></tr><tr><th>7</th><td>51.6803</td><td>51.6960</td><td>0.3295</td><td>0.3326</td></tr><tr><th>8</th><td>52.0729</td><td>52.0148</td><td>0.3254</td><td>0.3283</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9986–1.0032 · Rastropy 0.9730–1.0048</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>51.5549</td><td>52.0329</td><td>0.3264</td><td>0.3355</td></tr><tr><th>2</th><td>51.5038</td><td>51.5778</td><td>0.3162</td><td>0.3154</td></tr><tr><th>3</th><td>51.6242</td><td>51.6688</td><td>0.3094</td><td>0.3172</td></tr><tr><th>4</th><td>51.7749</td><td>51.7657</td><td>0.3316</td><td>0.3435</td></tr><tr><th>5</th><td>52.9203</td><td>52.7191</td><td>0.3204</td><td>0.3186</td></tr><tr><th>6</th><td>52.7430</td><td>52.4661</td><td>0.3292</td><td>0.3269</td></tr><tr><th>7</th><td>51.6817</td><td>51.6966</td><td>0.3270</td><td>0.3299</td></tr><tr><th>8</th><td>52.0761</td><td>52.0163</td><td>0.3229</td><td>0.3256</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.62 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.320644490%"></i></span><strong>88.83 ms</strong></div><p class="hint">95% interval for the paired ratio 4.69–4.69×</p></div><div data-clock="wall" hidden><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.67 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.318817074%"></i></span><strong>88.83 ms</strong></div><p class="hint">95% interval for the paired ratio 4.69–4.69×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9997–1.0001 · Rastropy 0.9996–1.0005</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.8563</td><td>416.6454</td><td>88.8567</td><td>88.8953</td></tr><tr><th>2</th><td>416.6030</td><td>416.7072</td><td>88.7700</td><td>88.8225</td></tr><tr><th>3</th><td>416.5881</td><td>416.7157</td><td>88.8176</td><td>88.8342</td></tr><tr><th>4</th><td>416.6315</td><td>416.6422</td><td>88.7709</td><td>88.8083</td></tr><tr><th>5</th><td>416.6094</td><td>416.8372</td><td>88.8346</td><td>88.7744</td></tr><tr><th>6</th><td>416.6877</td><td>416.6415</td><td>88.8386</td><td>88.7946</td></tr><tr><th>7</th><td>416.5863</td><td>416.6101</td><td>88.8177</td><td>88.7890</td></tr><tr><th>8</th><td>416.6538</td><td>416.6131</td><td>88.8370</td><td>88.8118</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9997–1.0002 · Rastropy 0.9994–1.0007</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.8647</td><td>416.6811</td><td>88.8534</td><td>88.8907</td></tr><tr><th>2</th><td>416.6353</td><td>416.7423</td><td>88.7786</td><td>88.8335</td></tr><tr><th>3</th><td>416.6184</td><td>416.7499</td><td>88.8128</td><td>88.8291</td></tr><tr><th>4</th><td>416.6657</td><td>416.6620</td><td>88.7666</td><td>88.8230</td></tr><tr><th>5</th><td>416.6726</td><td>416.8444</td><td>88.8308</td><td>88.7695</td></tr><tr><th>6</th><td>416.7324</td><td>416.6684</td><td>88.8735</td><td>88.7897</td></tr><tr><th>7</th><td>416.6091</td><td>416.6177</td><td>88.8271</td><td>88.8029</td></tr><tr><th>8</th><td>416.6783</td><td>416.6515</td><td>88.8621</td><td>88.8066</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-arm311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.18 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.4.6 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          a363fb1dfcfff8c623741fc9ba5c5eb328e84173803c9943e5120acfab627dc2
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-arm312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">174.82× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.38 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.571918700%"></i></span><strong>322.5 µs</strong></div><p class="hint">95% interval for the paired ratio 171.48–177.29×</p></div><div data-clock="wall" hidden><div class="result ok">176.14× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.39 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.567515903%"></i></span><strong>320.0 µs</strong></div><p class="hint">95% interval for the paired ratio 173.04–178.75×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9988–1.0032 · Rastropy 0.9720–1.0362</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>56.3623</td><td>56.1819</td><td>0.3130</td><td>0.3221</td></tr><tr><th>2</th><td>56.4023</td><td>56.5780</td><td>0.3223</td><td>0.3167</td></tr><tr><th>3</th><td>56.1591</td><td>56.2254</td><td>0.3212</td><td>0.3279</td></tr><tr><th>4</th><td>56.6568</td><td>56.5934</td><td>0.3304</td><td>0.3252</td></tr><tr><th>5</th><td>56.2206</td><td>56.2817</td><td>0.3331</td><td>0.3153</td></tr><tr><th>6</th><td>56.1363</td><td>56.1211</td><td>0.3258</td><td>0.3144</td></tr><tr><th>7</th><td>56.4011</td><td>56.2111</td><td>0.3226</td><td>0.3354</td></tr><tr><th>8</th><td>56.5450</td><td>56.4574</td><td>0.3189</td><td>0.3238</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9986–1.0031 · Rastropy 0.9732–1.0344</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>56.3662</td><td>56.1902</td><td>0.3104</td><td>0.3190</td></tr><tr><th>2</th><td>56.4057</td><td>56.5850</td><td>0.3197</td><td>0.3140</td></tr><tr><th>3</th><td>56.1607</td><td>56.2370</td><td>0.3188</td><td>0.3256</td></tr><tr><th>4</th><td>56.6584</td><td>56.5989</td><td>0.3274</td><td>0.3217</td></tr><tr><th>5</th><td>56.2231</td><td>56.2924</td><td>0.3304</td><td>0.3129</td></tr><tr><th>6</th><td>56.1407</td><td>56.1296</td><td>0.3225</td><td>0.3117</td></tr><tr><th>7</th><td>56.4102</td><td>56.2128</td><td>0.3203</td><td>0.3324</td></tr><tr><th>8</th><td>56.5474</td><td>56.4573</td><td>0.3164</td><td>0.3213</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.72 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.346142616%"></i></span><strong>88.95 ms</strong></div><p class="hint">95% interval for the paired ratio 4.68–4.69×</p></div><div data-clock="wall" hidden><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.77 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.342321863%"></i></span><strong>88.95 ms</strong></div><p class="hint">95% interval for the paired ratio 4.68–4.69×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9997–1.0000 · Rastropy 0.9995–1.0007</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.7907</td><td>416.7427</td><td>88.9780</td><td>88.9229</td></tr><tr><th>2</th><td>416.7130</td><td>416.8457</td><td>88.8780</td><td>88.9527</td></tr><tr><th>3</th><td>416.7251</td><td>416.7489</td><td>88.9222</td><td>88.9900</td></tr><tr><th>4</th><td>416.6894</td><td>416.7347</td><td>88.9007</td><td>88.9022</td></tr><tr><th>5</th><td>416.7474</td><td>416.9090</td><td>88.9876</td><td>88.9202</td></tr><tr><th>6</th><td>416.7740</td><td>416.8039</td><td>88.9396</td><td>88.9543</td></tr><tr><th>7</th><td>416.7128</td><td>416.7221</td><td>88.9673</td><td>88.9076</td></tr><tr><th>8</th><td>416.7002</td><td>416.7075</td><td>88.9909</td><td>88.9498</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9996–1.0001 · Rastropy 0.9991–1.0007</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.8710</td><td>416.7495</td><td>88.9709</td><td>88.9200</td></tr><tr><th>2</th><td>416.7398</td><td>416.9246</td><td>88.8714</td><td>88.9596</td></tr><tr><th>3</th><td>416.7475</td><td>416.7703</td><td>88.9155</td><td>89.0445</td></tr><tr><th>4</th><td>416.7671</td><td>416.7613</td><td>88.8947</td><td>88.8974</td></tr><tr><th>5</th><td>416.7704</td><td>416.9423</td><td>89.0300</td><td>88.9165</td></tr><tr><th>6</th><td>416.7999</td><td>416.9002</td><td>88.9353</td><td>88.9666</td></tr><tr><th>7</th><td>416.7809</td><td>416.7446</td><td>88.9610</td><td>88.9027</td></tr><tr><th>8</th><td>416.7314</td><td>416.7703</td><td>88.9965</td><td>88.9640</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-arm312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.3 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          996dc5fa7f5a43ef8aa8c0cf5d437e67583eee037a85e7ad56635480628e5c4e
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-arm313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result ok">160.27× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>52.86 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.625335083%"></i></span><strong>330.5 µs</strong></div><p class="hint">95% interval for the paired ratio 159.66–160.73×</p></div><div data-clock="wall" hidden><div class="result ok">161.48× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>52.86 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.620797028%"></i></span><strong>328.2 µs</strong></div><p class="hint">95% interval for the paired ratio 160.89–161.79×</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9973–0.9994 · Rastropy 0.9825–1.0056</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>53.3103</td><td>53.4564</td><td>0.3317</td><td>0.3312</td></tr><tr><th>2</th><td>52.8697</td><td>52.9279</td><td>0.3369</td><td>0.3296</td></tr><tr><th>3</th><td>52.8466</td><td>52.9558</td><td>0.3306</td><td>0.3333</td></tr><tr><th>4</th><td>53.0399</td><td>53.0962</td><td>0.3253</td><td>0.3777</td></tr><tr><th>5</th><td>53.0421</td><td>52.7608</td><td>0.3305</td><td>0.3364</td></tr><tr><th>6</th><td>52.7211</td><td>52.7520</td><td>0.3294</td><td>0.3275</td></tr><tr><th>7</th><td>52.8326</td><td>52.9401</td><td>0.3292</td><td>0.3307</td></tr><tr><th>8</th><td>52.7815</td><td>52.9582</td><td>0.3306</td><td>0.3303</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9973–0.9995 · Rastropy 0.9830–1.0050</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>53.3141</td><td>53.4596</td><td>0.3295</td><td>0.3287</td></tr><tr><th>2</th><td>52.8723</td><td>52.9297</td><td>0.3347</td><td>0.3271</td></tr><tr><th>3</th><td>52.8470</td><td>52.9604</td><td>0.3282</td><td>0.3307</td></tr><tr><th>4</th><td>53.0425</td><td>53.0988</td><td>0.3230</td><td>0.3752</td></tr><tr><th>5</th><td>53.0402</td><td>52.7651</td><td>0.3283</td><td>0.3340</td></tr><tr><th>6</th><td>52.7266</td><td>52.7550</td><td>0.3267</td><td>0.3250</td></tr><tr><th>7</th><td>52.8327</td><td>52.9410</td><td>0.3266</td><td>0.3282</td></tr><tr><th>8</th><td>52.7848</td><td>52.9615</td><td>0.3281</td><td>0.3280</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.74 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.328349564%"></i></span><strong>88.88 ms</strong></div><p class="hint">95% interval for the paired ratio 4.68–4.69×</p></div><div data-clock="wall" hidden><div class="result ok">4.69× faster</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>416.77 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:21.327765875%"></i></span><strong>88.89 ms</strong></div><p class="hint">95% interval for the paired ratio 4.68–4.69×</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9998–1.0001 · Rastropy 0.9999–1.0007</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.7501</td><td>416.9055</td><td>88.9634</td><td>88.9088</td></tr><tr><th>2</th><td>416.7426</td><td>416.7647</td><td>88.8570</td><td>88.8842</td></tr><tr><th>3</th><td>416.7811</td><td>416.6909</td><td>88.9513</td><td>88.8920</td></tr><tr><th>4</th><td>416.7344</td><td>416.7962</td><td>88.8779</td><td>88.8884</td></tr><tr><th>5</th><td>416.7470</td><td>416.7230</td><td>89.1004</td><td>88.8387</td></tr><tr><th>6</th><td>416.7202</td><td>416.6673</td><td>88.8687</td><td>88.8761</td></tr><tr><th>7</th><td>416.6560</td><td>416.7250</td><td>88.8916</td><td>88.8802</td></tr><tr><th>8</th><td>416.9074</td><td>416.9581</td><td>88.8628</td><td>88.8528</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9998–1.0002 · Rastropy 0.9999–1.0009</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>416.7692</td><td>416.9290</td><td>88.9874</td><td>88.9144</td></tr><tr><th>2</th><td>416.7686</td><td>416.7984</td><td>88.8518</td><td>88.8784</td></tr><tr><th>3</th><td>416.8045</td><td>416.7236</td><td>88.9615</td><td>88.8859</td></tr><tr><th>4</th><td>416.7519</td><td>416.8405</td><td>88.8880</td><td>88.8980</td></tr><tr><th>5</th><td>416.7796</td><td>416.7744</td><td>89.0957</td><td>88.8324</td></tr><tr><th>6</th><td>416.7492</td><td>416.6863</td><td>88.8781</td><td>88.8715</td></tr><tr><th>7</th><td>416.6717</td><td>416.7677</td><td>88.8869</td><td>88.8927</td></tr><tr><th>8</th><td>416.9378</td><td>416.9933</td><td>88.8720</td><td>88.8472</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-arm313-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.13.18 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Linux aarch64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          23f263807d126cf35520d9a7071b3245a94455649fefb118cb7fcfb96478d277
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-apple311"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.17 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.458751324%"></i></span><strong>257.7 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.35 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.459718479%"></i></span><strong>259.1 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9560–1.0846 · Rastropy 0.9600–1.3789</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>47.6418</td><td>43.3644</td><td>0.2132</td><td>0.2410</td></tr><tr><th>2</th><td>52.5371</td><td>48.4397</td><td>0.2154</td><td>0.2201</td></tr><tr><th>3</th><td>50.2639</td><td>51.1516</td><td>0.3093</td><td>0.3000</td></tr><tr><th>4</th><td>56.5581</td><td>57.7614</td><td>0.2309</td><td>0.2405</td></tr><tr><th>5</th><td>55.7849</td><td>58.3546</td><td>0.3340</td><td>0.2298</td></tr><tr><th>6</th><td>59.2316</td><td>54.8573</td><td>0.2845</td><td>0.2254</td></tr><tr><th>7</th><td>60.2428</td><td>59.6561</td><td>0.2226</td><td>0.2203</td></tr><tr><th>8</th><td>58.1234</td><td>66.8792</td><td>0.5359</td><td>0.3886</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9553–1.1011 · Rastropy 0.9602–1.3775</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>47.7822</td><td>43.3945</td><td>0.2124</td><td>0.2395</td></tr><tr><th>2</th><td>52.6232</td><td>48.4919</td><td>0.2145</td><td>0.2196</td></tr><tr><th>3</th><td>50.2933</td><td>51.1676</td><td>0.3079</td><td>0.2989</td></tr><tr><th>4</th><td>56.8237</td><td>57.9639</td><td>0.2296</td><td>0.2391</td></tr><tr><th>5</th><td>55.8800</td><td>58.4926</td><td>0.3435</td><td>0.2291</td></tr><tr><th>6</th><td>65.8793</td><td>55.3225</td><td>0.2885</td><td>0.2246</td></tr><tr><th>7</th><td>60.3421</td><td>59.8290</td><td>0.2221</td><td>0.2192</td></tr><tr><th>8</th><td>59.4609</td><td>67.2427</td><td>0.5328</td><td>0.3868</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>364.53 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.153313115%"></i></span><strong>66.17 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>365.73 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.138477616%"></i></span><strong>66.34 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9732–1.1304 · Rastropy 0.8043–1.1143</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>363.8230</td><td>391.8190</td><td>79.1630</td><td>90.3060</td></tr><tr><th>2</th><td>345.9400</td><td>355.4840</td><td>67.6790</td><td>81.8050</td></tr><tr><th>3</th><td>365.2340</td><td>331.3570</td><td>76.1180</td><td>50.2010</td></tr><tr><th>4</th><td>371.4960</td><td>328.6500</td><td>69.0100</td><td>61.9300</td></tr><tr><th>5</th><td>337.4030</td><td>340.9500</td><td>64.6690</td><td>71.5780</td></tr><tr><th>6</th><td>371.2330</td><td>349.9320</td><td>62.5830</td><td>85.1720</td></tr><tr><th>7</th><td>365.9620</td><td>323.3320</td><td>57.8360</td><td>71.9110</td></tr><tr><th>8</th><td>282.8240</td><td>290.5280</td><td>51.5180</td><td>62.0130</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9741–1.1298 · Rastropy 0.8025–1.1158</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>364.4368</td><td>393.3527</td><td>79.5739</td><td>90.5124</td></tr><tr><th>2</th><td>347.8080</td><td>356.9412</td><td>67.9641</td><td>81.9152</td></tr><tr><th>3</th><td>367.0161</td><td>331.6712</td><td>76.3885</td><td>50.1948</td></tr><tr><th>4</th><td>372.1638</td><td>329.4106</td><td>69.1253</td><td>61.9507</td></tr><tr><th>5</th><td>339.9570</td><td>341.4525</td><td>64.7103</td><td>71.9632</td></tr><tr><th>6</th><td>372.2283</td><td>350.4048</td><td>62.6566</td><td>85.2071</td></tr><tr><th>7</th><td>367.9908</td><td>323.6613</td><td>57.8303</td><td>72.0632</td></tr><tr><th>8</th><td>283.0378</td><td>290.5493</td><td>51.6680</td><td>62.1195</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-apple311-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.11.9 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.4.6 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          1ce0eb1e1c2f51bf0bb9d6f5cb8336a8cdccc6b81c4909e51faafc7886017de8
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-apple312"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.99 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.409865283%"></i></span><strong>233.6 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>57.41 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.406641904%"></i></span><strong>233.4 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9459–1.0068 · Rastropy 0.6799–1.3238</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>43.1675</td><td>47.1067</td><td>0.2213</td><td>0.2285</td></tr><tr><th>2</th><td>47.5566</td><td>47.8865</td><td>0.2384</td><td>0.2696</td></tr><tr><th>3</th><td>62.6508</td><td>62.3616</td><td>0.2439</td><td>0.2657</td></tr><tr><th>4</th><td>50.5496</td><td>53.4393</td><td>0.3807</td><td>0.2574</td></tr><tr><th>5</th><td>67.8269</td><td>67.4186</td><td>0.2225</td><td>0.3272</td></tr><tr><th>6</th><td>62.6355</td><td>62.0684</td><td>0.2188</td><td>0.2465</td></tr><tr><th>7</th><td>58.7621</td><td>59.8451</td><td>0.2288</td><td>0.4700</td></tr><tr><th>8</th><td>55.2082</td><td>54.8355</td><td>0.4170</td><td>0.3150</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9268–1.0189 · Rastropy 0.6798–1.3214</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>43.1794</td><td>47.4508</td><td>0.2206</td><td>0.2270</td></tr><tr><th>2</th><td>47.5826</td><td>47.8873</td><td>0.2376</td><td>0.2685</td></tr><tr><th>3</th><td>63.1541</td><td>62.7357</td><td>0.2478</td><td>0.2654</td></tr><tr><th>4</th><td>53.3750</td><td>53.6733</td><td>0.3800</td><td>0.2566</td></tr><tr><th>5</th><td>79.0085</td><td>67.7183</td><td>0.2219</td><td>0.3265</td></tr><tr><th>6</th><td>63.3902</td><td>62.2170</td><td>0.2175</td><td>0.2457</td></tr><tr><th>7</th><td>59.5090</td><td>64.2080</td><td>0.2293</td><td>0.4678</td></tr><tr><th>8</th><td>55.3071</td><td>55.2204</td><td>0.4153</td><td>0.3142</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>347.95 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.760570828%"></i></span><strong>65.28 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>367.42 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:17.883026864%"></i></span><strong>65.71 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9674–1.0910 · Rastropy 0.9768–1.0675</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>373.0860</td><td>385.6480</td><td>93.0800</td><td>87.1940</td></tr><tr><th>2</th><td>375.6330</td><td>344.2950</td><td>58.8620</td><td>60.2610</td></tr><tr><th>3</th><td>349.3310</td><td>351.3270</td><td>69.4060</td><td>67.8110</td></tr><tr><th>4</th><td>354.6160</td><td>300.8900</td><td>78.1380</td><td>61.0910</td></tr><tr><th>5</th><td>342.2350</td><td>331.8960</td><td>55.9000</td><td>54.3780</td></tr><tr><th>6</th><td>346.5700</td><td>361.5330</td><td>56.1040</td><td>64.5090</td></tr><tr><th>7</th><td>327.8210</td><td>331.3860</td><td>66.0310</td><td>66.2910</td></tr><tr><th>8</th><td>342.0920</td><td>318.0090</td><td>64.5240</td><td>65.8590</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9909–1.1715 · Rastropy 0.9652–1.1155</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>379.1600</td><td>389.4830</td><td>97.8577</td><td>87.7262</td></tr><tr><th>2</th><td>433.8384</td><td>348.3440</td><td>58.8732</td><td>60.9040</td></tr><tr><th>3</th><td>384.9803</td><td>361.7607</td><td>69.5339</td><td>68.4512</td></tr><tr><th>4</th><td>355.6804</td><td>303.6145</td><td>80.8482</td><td>61.1387</td></tr><tr><th>5</th><td>344.7515</td><td>333.1707</td><td>56.4982</td><td>54.4091</td></tr><tr><th>6</th><td>385.0005</td><td>365.9728</td><td>56.5311</td><td>64.5140</td></tr><tr><th>7</th><td>332.7967</td><td>335.8420</td><td>66.1362</td><td>66.3775</td></tr><tr><th>8</th><td>344.4041</td><td>324.4445</td><td>65.2755</td><td>67.6291</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-apple312-notes">
+      <details>
+        <summary>How to read these numbers</summary>
+        <p>
+          An untimed comparison checks each method. When Rust runs, eight paired
+          rounds compare Astropy with Rastropy on prepared arrays in one Python process.
+          Each library has a separate repeat. Each Bayesian Blocks round starts with
+          two untimed calls. The four timing groups then follow each possible group once,
+          including themselves. The table shows the mean per call over four pairs of calls
+          for each group. The eclipse search makes one call per group per round.
+          Times include entering and leaving each scope and recording the execution path.
+          Checks and chart creation are outside the clock. No timing is shown for fallback
+          calls.
+        </p>
+        <p>
+          Ratios are medians of paired ratios. Intervals use 10,000 matched resamples of the
+          rounds. If either repeat interval crosses the 0.95–1.05 limits, the speed ratio is
+          withheld. This short run describes one installation.
+        </p>
+      </details>
+      <footer>
+        <p>Python 3.12.10 · Astropy 8.0.3 · Rastropy 0.13.0+astropy8 · NumPy 2.5.5 · Darwin arm64</p>
+        <details>
+          <summary>Native library SHA-256</summary>
+          a59cd5428794b7d96dd6e00be5777b17fc6f741ddfe847d9a9bf769ceb76bd9f
+        </details>
+        <p>
+          Public ZTF observations from the Samuel Oschin Telescope at Palomar, via NASA/IPAC
+          IRSA.
+          <a
+            href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/keller_sample"
+            >Source data and credits</a
+          >
+          · <a href="https://arxiv.org/abs/2105.14028">Keller et al.</a>
+        </p>
+      </footer>
+    </template>
+<template id="public-v8-apple313"><section id="blocks"><div class="heading"><h2>Bayesian Blocks</h2><p>897 measurements with their reported errors</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>56.86 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.450769309%"></i></span><strong>256.3 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>59.43 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:0.430745439%"></i></span><strong>256.0 µs</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 33 matching boundaries</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)
+
+# Rastropy
+with rt.accelerate_bayesian_blocks():
+    fast = bayesian_blocks(t, x, error, fitness=&quot;measures&quot;, p0=0.05)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9390–1.1867 · Rastropy 0.9432–1.2297</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>48.2308</td><td>49.5541</td><td>0.2224</td><td>0.2229</td></tr><tr><th>2</th><td>59.5285</td><td>51.0964</td><td>0.2439</td><td>0.2350</td></tr><tr><th>3</th><td>53.9921</td><td>50.1517</td><td>0.2214</td><td>0.2236</td></tr><tr><th>4</th><td>64.7454</td><td>52.2281</td><td>0.3031</td><td>0.3214</td></tr><tr><th>5</th><td>64.3500</td><td>69.5246</td><td>0.4220</td><td>0.2529</td></tr><tr><th>6</th><td>63.5485</td><td>53.5521</td><td>0.2687</td><td>0.2537</td></tr><tr><th>7</th><td>54.1938</td><td>57.7161</td><td>0.2864</td><td>0.2329</td></tr><tr><th>8</th><td>48.4415</td><td>49.6430</td><td>0.2219</td><td>0.2469</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9510–1.1865 · Rastropy 0.9475–1.2332</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>50.7359</td><td>53.3493</td><td>0.2219</td><td>0.2224</td></tr><tr><th>2</th><td>64.6113</td><td>58.8462</td><td>0.2446</td><td>0.2345</td></tr><tr><th>3</th><td>54.0714</td><td>51.0204</td><td>0.2210</td><td>0.2232</td></tr><tr><th>4</th><td>81.5590</td><td>52.5642</td><td>0.3034</td><td>0.3202</td></tr><tr><th>5</th><td>68.7275</td><td>71.7440</td><td>0.4200</td><td>0.2522</td></tr><tr><th>6</th><td>67.8732</td><td>57.2054</td><td>0.2674</td><td>0.2527</td></tr><tr><th>7</th><td>54.2439</td><td>57.7439</td><td>0.2850</td><td>0.2311</td></tr><tr><th>8</th><td>49.0367</td><td>49.8870</td><td>0.2214</td><td>0.2478</td></tr></tbody></table></div></div></details></section><section id="eclipse"><div class="heading"><h2>Box least squares</h2><p>8,193 trial periods · 13 durations · equal weights</p></div><div data-clock="cpu"><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>340.77 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.320607327%"></i></span><strong>62.43 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div data-clock="wall" hidden><div class="result note">Noisy repeats</div><div class="bar astropy"><b>Astropy</b><span><i style="width:100.000000000%"></i></span><strong>341.37 ms</strong></div><div class="bar rastropy"><b>Rastropy</b><span><i style="width:18.377494101%"></i></span><strong>62.73 ms</strong></div><p class="hint">The 95% repeat interval extended outside 0.95–1.05. Ratio withheld.</p></div><div class="match"><strong>Rust ran</strong> · 8 matching arrays · 0.0427076929 days · 11 matching in-eclipse observations</div><details><summary>Code and all eight rounds</summary><pre><code># Astropy
+original = model.power(periods, durations, method=&quot;fast&quot;,
+            objective=&quot;likelihood&quot;, oversample=10)
+
+# Rastropy
+with rt.accelerate_transit_search(workers=1):
+    fast = model.power(periods, durations, method=&quot;fast&quot;,
+                objective=&quot;likelihood&quot;, oversample=10)</code></pre><div data-clock="cpu"><p>95% repeat intervals · Astropy 0.9805–1.0515 · Rastropy 0.7812–1.2972</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>343.1140</td><td>337.8770</td><td>80.8530</td><td>79.9060</td></tr><tr><th>2</th><td>346.4270</td><td>354.8610</td><td>62.3220</td><td>79.7800</td></tr><tr><th>3</th><td>325.8420</td><td>343.7500</td><td>62.5410</td><td>74.1300</td></tr><tr><th>4</th><td>332.0550</td><td>327.7370</td><td>79.1320</td><td>51.1640</td></tr><tr><th>5</th><td>363.6970</td><td>358.2130</td><td>71.1850</td><td>54.8760</td></tr><tr><th>6</th><td>338.9560</td><td>321.5290</td><td>56.1740</td><td>71.4640</td></tr><tr><th>7</th><td>333.6490</td><td>319.3870</td><td>55.7490</td><td>72.5250</td></tr><tr><th>8</th><td>342.5880</td><td>325.7970</td><td>56.6830</td><td>55.4080</td></tr></tbody></table></div></div><div data-clock="wall" hidden><p>95% repeat intervals · Astropy 0.9638–1.0523 · Rastropy 0.7662–1.3713</p><div class="scroll"><table><caption>Milliseconds per call, including the independent repeats</caption><thead><tr><th>Round</th><th>Astropy</th><th>Repeat</th><th>Rastropy</th><th>Repeat</th></tr></thead><tbody><tr><th>1</th><td>348.4988</td><td>344.5795</td><td>80.9405</td><td>121.6819</td></tr><tr><th>2</th><td>387.5738</td><td>355.7687</td><td>62.8987</td><td>79.8546</td></tr><tr><th>3</th><td>326.9575</td><td>344.3137</td><td>62.5708</td><td>74.2067</td></tr><tr><th>4</th><td>332.3783</td><td>328.8006</td><td>79.6533</td><td>51.1608</td></tr><tr><th>5</th><td>366.7195</td><td>361.6205</td><td>75.3187</td><td>54.9234</td></tr><tr><th>6</th><td>339.4495</td><td>352.1995</td><td>56.2665</td><td>71.5616</td></tr><tr><th>7</th><td>336.5253</td><td>319.7969</td><td>55.7645</td><td>72.7790</td></tr><tr><th>8</th><td>343.2851</td><td>326.5684</td><td>56.8091</td><td>55.4387</td></tr></tbody></table></div></div></details></section></template>
+<template id="public-v8-apple313-notes">
       <details>
         <summary>How to read these numbers</summary>
         <p>

@@ -116,43 +116,48 @@ def prior(visits, version, clock):
     return out
 
 
+def measurements(key, job, data, entry):
+    _, system, arch, *_ = c.base.HOSTS[entry["host"]]
+    rows = []
+    for method, item in data["methods"].items():
+        for clock in CLOCKS:
+            summary = item["summary"][clock]
+            ratio = summary["ratio"] or ("", "", "")
+            rows.append(
+                dict(
+                    install=key,
+                    job=job,
+                    system=system,
+                    arch=arch,
+                    python=entry["python"],
+                    astropy=data["machine"]["astropy"],
+                    method=method,
+                    clock=clock,
+                    visits=len(item["visits"]),
+                    **{k + "_ms": summary["ms"][k] for k in ARMS},
+                    **{
+                        key + "_" + field: bound
+                        for key, checks in zip(("stock", "rust"), summary["controls"], strict=True)
+                        for field, bound in zip(("repeat", "low", "high"), checks, strict=True)
+                    },
+                    speedup=ratio[0],
+                    low=ratio[1],
+                    high=ratio[2],
+                    status=summary["status"],
+                    **(prior(item["visits"], data["format"], clock) if method == "blocks" else {}),
+                )
+            )
+    return rows
+
+
 def analyze(run):
     docs = c.read(run)
     refs, diagnostic = answers()
     rows = []
     for key, (entry, data) in docs.items():
-        tag, system, arch, *_ = c.base.HOSTS[entry["host"]]
+        tag, *_ = c.base.HOSTS[entry["host"]]
         check_report(data, run.version, refs[tag])
-        for method, item in data["methods"].items():
-            for clock in CLOCKS:
-                summary = item["summary"][clock]
-                ratio = summary["ratio"] or ("", "", "")
-                rows.append(
-                    dict(
-                        install=key,
-                        job=entry["id"],
-                        system=system,
-                        arch=arch,
-                        python=entry["python"],
-                        astropy=data["machine"]["astropy"],
-                        method=method,
-                        clock=clock,
-                        visits=len(item["visits"]),
-                        **{k + "_ms": summary["ms"][k] for k in ARMS},
-                        **{
-                            key + "_" + field: bound
-                            for key, checks in zip(
-                                ("stock", "rust"), summary["controls"], strict=True
-                            )
-                            for field, bound in zip(("repeat", "low", "high"), checks, strict=True)
-                        },
-                        speedup=ratio[0],
-                        low=ratio[1],
-                        high=ratio[2],
-                        status=summary["status"],
-                        **(prior(item["visits"], run.version, clock) if method == "blocks" else {}),
-                    )
-                )
+        rows.extend(measurements(key, entry["id"], data, entry))
     return rows, diagnostic, docs[EXAMPLE][1]
 
 

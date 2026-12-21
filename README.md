@@ -105,10 +105,15 @@ and open it locally to choose a platform, Python and Astropy version.
 | `bayesian_blocks` · 33 boundaries | 80.42 ms | 0.338 ms | **238.78×** |
 | `BoxLeastSquares.power` · 8,193 periods | 595.90 ms | 38.66 ms | **15.41×** |
 
-This [Python 3.12 example](docs/benchmarks/demo_local/v2/README.md)
-includes scope entry and exit. The [demo](docs/benchmarks/demo_local/README.md)
-checks all boundaries and all eight periodogram arrays and withholds
-ratios when repeats vary too much. The periods are near a **known**
+This [Python 3.12 build check](docs/benchmarks/demo_local/v2/README.md)
+includes scope entry and exit. With the same wheel on a
+[fresh Linux runner](docs/benchmarks/demo_local/public/README.md),
+the speedups were **151.2×** and **10.43×**. All 18 fresh installations
+matched Astropy. Both methods were measurably faster on the 12 Linux
+installations. All six macOS runs varied too much to quote a ratio.
+
+The [demo](docs/benchmarks/demo_local/README.md) checks all boundaries
+and all eight periodogram arrays. The periods are near a **known**
 eclipse. See the [full search on 33 stars](#how-many-eclipsing-binaries-can-you-search-in-30-minutes)
 for recovery with both complete bands.
 

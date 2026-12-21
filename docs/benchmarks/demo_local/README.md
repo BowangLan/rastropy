@@ -8,7 +8,14 @@ the demo.
 
 [Save the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/installations.html) and
 open it locally. Select a platform, Astropy, Python and measurement.
-See [the 18 wheel results](v2/README.md) or read why the
+**Fresh install** shows a new download. **Wheel check** shows the
+same build when it was first tested. All [18 fresh installs](public/README.md)
+matched Astropy. Both methods were measurably faster on all 12 Linux
+installs. The six macOS runs had noisy repeats.
+
+Speedups held up across [both measurements](public/README.md#which-comparisons-held-up)
+on eight builds for Bayesian Blocks and 12 for the eclipse search.
+See [all 18 wheel checks](v2/README.md) or read why the
 [first 18 measurements](v1/README.md) prompted a change in
 the timing schedule.
 

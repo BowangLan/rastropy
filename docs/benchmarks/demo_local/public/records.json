@@ -1,0 +1,80 @@
+{
+  "demo-7-macos-15": {
+    "archive": "30eec5a59563e8d28fe236d1f96e22b568e32150c03877321c2d558757e3520f",
+    "artifact": 17458953754,
+    "files": {
+      "3.11.json": "32383ee3db7613478d93abfdd73015a64405edb2ef50eb7c82031d791a10b434",
+      "3.12.json": "110aa09dc7c7bd7099a3a4bca92dd6ea7f0827791b2912159d1846123676e235",
+      "3.13.json": "9d045918cf2ddcbeefa7eceb189ab4945ea9665509f186ba90dea8efc20a2047"
+    },
+    "job": 156953831827,
+    "name": "demo-7-macos-15",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  },
+  "demo-7-ubuntu-24.04": {
+    "archive": "66f6b98a9f0496e6e31b1a002ef954fefca0f453d398fac3b0a95f1160ee6a4b",
+    "artifact": 17456115964,
+    "files": {
+      "3.11.json": "71c5623d668bc78294bc13829331d22e4171c7426643300e4104266690ceeec0",
+      "3.12.json": "850e72bc3d0ad6518b732bd90475a8fed24fc8377613197c06f546128508d2c9",
+      "3.13.json": "a25312cf93f3f012b4860b96940c346f19112535776c1f1206498d7c7e3d4d58"
+    },
+    "job": 156907761739,
+    "name": "demo-7-ubuntu-24.04",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  },
+  "demo-7-ubuntu-24.04-arm": {
+    "archive": "1ab6ccf041f5723f6416b844e9dad279eb39ae407f590b5d1b5ef737c30df36b",
+    "artifact": 17455650606,
+    "files": {
+      "3.11.json": "04564ab79909d0983582af7ade9bb114a2a812dd94fda4cb8e2661629eb07797",
+      "3.12.json": "bfb5c849225da3fe3fba0b56217384199eebac6c8d3b6ec13983511d84aa2b20",
+      "3.13.json": "85c881c4a8061f867c33a9fd3546d1da742c46a22d6388a7857ec3e5073be93c"
+    },
+    "job": 156907761788,
+    "name": "demo-7-ubuntu-24.04-arm",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  },
+  "demo-8-macos-15": {
+    "archive": "44f7063ed738109ef77ce6d7157bb7a30ded542551960749c35542b7273eb948",
+    "artifact": 17458561175,
+    "files": {
+      "3.11.json": "2ba9002d23685487ca06f464fd7b942e99396316f8aa270b978be7e64f949c4b",
+      "3.12.json": "ca54ff4eb8509693b17b62d17e1fa7020cfe52b75bf760355c60079aba48c9c0",
+      "3.13.json": "0331fba55dfd3a5e5a5b748e4efbf1e036a5ea951035b7e97cfde3ab595e78d5"
+    },
+    "job": 156907761513,
+    "name": "demo-8-macos-15",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  },
+  "demo-8-ubuntu-24.04": {
+    "archive": "b44fd846e07cea955dfb9281a22a590860bf63137756a637beb5bc058ae7abe4",
+    "artifact": 17454758461,
+    "files": {
+      "3.11.json": "5ce960d21fe132acc20e744baae9116269690125a5f3dd0d1b06928509ebea9b",
+      "3.12.json": "d558cc300a75517864e2b7124067860d3108f35eda59d610042cbfc71f84d026",
+      "3.13.json": "5f0af6ee790b89fb2717013c265c8d7ca0ea32fa9e3574536d583edab88b8360"
+    },
+    "job": 156907761868,
+    "name": "demo-8-ubuntu-24.04",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  },
+  "demo-8-ubuntu-24.04-arm": {
+    "archive": "3b58b59e1b8762763aa99c73f268e5af6879ea6c7f3fcad57a8017dea5eca2af",
+    "artifact": 17452819526,
+    "files": {
+      "3.11.json": "142e209d97b05136ae18aa19cd6f20716bfe9dc09a444ef09d1575aa9f01266a",
+      "3.12.json": "dddb656ffe7a5439888056bd95fd31ebb8197de36ba4660d457e267727db7bb1",
+      "3.13.json": "cde66e2beba9ed16431624e8f160e099a85544fd2ffb8081c1d81c2ca52f7c55"
+    },
+    "job": 156907761119,
+    "name": "demo-8-ubuntu-24.04-arm",
+    "revision": "b4df5feccf20ed6810a41db49351a9b59db198c6",
+    "run": 50839543044
+  }
+}

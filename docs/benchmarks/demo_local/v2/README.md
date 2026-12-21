@@ -19,6 +19,10 @@ see wall time. Expand either comparison to inspect the code and all rounds.
 The [CSV](results.csv) retains all times and both repeat intervals, even
 when the repeat measurements are too noisy to report a ratio.
 
+Select **Fresh install** to see how each [downloaded wheel](../public/README.md)
+performed on another machine. **Wheel check** shows this build comparison.
+**First schedule** shows the earlier measurements before balancing the order.
+
 ## One installation
 
 The default chart shows Linux x86-64 with Python 3.12 and Astropy 7.2.4.
