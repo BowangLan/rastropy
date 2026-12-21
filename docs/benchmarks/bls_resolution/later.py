@@ -35,9 +35,9 @@ def valid(row):
         return False
 
 
-def selected(raw):
+def selected(raw, *, window=later):
     """Discard entire duplicate groups, including neighbors of invalid magnitudes."""
-    period = [r for r in raw if later(r)]
+    period = [r for r in raw if window(r)]
     exposures = Counter(int(r["expid"]) for r in period)
     times = Counter(float(r["hjd"]) for r in period)
     counts = Counter()
