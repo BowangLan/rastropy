@@ -1,8 +1,8 @@
 # Install Rastropy without compiling Rust
 
-Use the [full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-c4cadf2)
+Use the [full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-730d964)
 on **Linux x86-64, Linux ARM64 or Apple Silicon**. A single
-[requirements file](https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt)
+[requirements file](https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt)
 chooses the wheel by operating system, CPU and Python version. It
 pins the wheel URL and SHA-256, Astropy 7.2.4 and NumPy 2.4.6 on
 CPython 3.11 or 2.5.5 on CPython 3.12 and 3.13. Other dependencies
@@ -13,32 +13,27 @@ The two builds have the same package name. Use a separate environment
 for each one.
 
 The two previews are built from
-[`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f).
-Each includes the SNR, inverse-variance and ARM64 eclipse optimizations,
-plus `doctor --probe`. See the
-[build records](benchmarks/doctor_check/README.md) and
-[18 fresh installations](benchmarks/doctor_check/DOWNLOADS.md).
-Both editions agreed with the local Astropy on ZTF and WISE. On a
-different machine, compare your inputs and NumPy configuration too.
-The full wheel predates a [repair to experimental mean preparation](default-mean.md#declining-a-late-invalid-value).
-Use a source build for that change. Full floating-point state parity
-for that path is still open.
+[`730d964`](https://github.com/BowangLan/rastropy/tree/730d964e29db5f0040efd771f47c5f72b6d80781). Both include
+`doctor --probe` and a local timing chart. Compare the
+[18 checked builds](benchmarks/demo_local/v2/README.md).
+The full wheel includes the [repair to experimental mean preparation](default-mean.md#declining-a-late-invalid-value).
+Full floating-point state parity for that path is still open.
 
 ## Use Astropy 8.0.3
 
-Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-c4cadf2)
+Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-730d964)
 for **Bayesian Blocks** and fast **`BoxLeastSquares.power`**. All
 other calculations use Astropy. In an empty directory, run
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-c4cadf2/timeseries.txt
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-730d964/timeseries.txt
 .venv/bin/rastropy doctor --probe
 ```
 
 Check for `rastropy 0.13.0+astropy8` and `astropy 8.0.3`.
 Try the [same example](#check-the-selected-implementation) in either
-environment. You can use the [Astropy 8 requirements file](https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-c4cadf2/timeseries.txt)
+environment. You can use the [Astropy 8 requirements file](https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-730d964/timeseries.txt)
 in place of the Astropy 7 URL in the uv commands below. The same
 platform and NumPy constraints apply. Building from the repository
 root installs the **Astropy 7** package. Read the
@@ -58,7 +53,7 @@ This uses uv in a temporary environment. Your current project is
 unchanged. The first run needs a network connection.
 
 ```sh
-req=https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+req=https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
 uv run --no-project --isolated --python 3.12 --no-build --with-requirements "$req" rastropy doctor --probe
 ```
 
@@ -77,7 +72,7 @@ In an empty directory with uv, run
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
 .venv/bin/rastropy doctor --probe
 ```
 
@@ -85,9 +80,26 @@ Use `.venv/bin/python` for calculations. With pip in a new, active
 virtual environment, the corresponding commands are
 
 ```sh
-python -m pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+python -m pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
 python -m rastropy doctor --probe
 ```
+
+### Compare on your computer
+
+After installing either preview with uv, run these commands in the
+same directory. Use a new name for each comparison.
+
+```sh
+.venv/bin/rastropy demo --out my-times
+.venv/bin/rastropy demo --check my-times
+```
+
+Open `my-times/compare.html` locally. The [offline exercise](benchmarks/demo_local/README.md)
+runs the same two Astropy methods with and without Rastropy. Its
+[installation chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/installations.html) includes the results for the full
+build and the time-series edition on all three platforms. Save the
+HTML file and open it in a browser. Choose a platform, Python, Astropy
+and clock. The comparison covers one star at a known period.
 
 ### Check the selected implementation
 
@@ -120,7 +132,7 @@ These commands update the project's `pyproject.toml` and `uv.lock`.
 Use a separate environment if the project's dependency pins conflict.
 
 ```sh
-uv add --python 3.12 --no-build --raw-sources -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+uv add --python 3.12 --no-build --raw-sources -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
 uv run --python 3.12 --locked --no-build rastropy doctor --probe
 ```
 
@@ -159,8 +171,30 @@ share a package version. A fresh environment avoids retaining an older build.
 
 | Installed version | Reference | Native and wheel digests | Download checksums |
 |---|---|---|---|
-| `0.13.0` | Astropy 7.2.4 | [Full builds](releases/preview-20261221-c4cadf2/builds.json) | [SHA256SUMS](releases/preview-20261221-c4cadf2/SHA256SUMS) |
-| `0.13.0+astropy8` | Astropy 8.0.3 | [Time-series builds](releases/timeseries8-20261221-c4cadf2/builds.json) | [SHA256SUMS](releases/timeseries8-20261221-c4cadf2/SHA256SUMS) |
+| `0.13.0` | Astropy 7.2.4 | [Full builds](releases/preview-20261221-730d964/builds.json) | [SHA256SUMS](releases/preview-20261221-730d964/SHA256SUMS) |
+| `0.13.0+astropy8` | Astropy 8.0.3 | [Time-series builds](releases/timeseries8-20261221-730d964/builds.json) | [SHA256SUMS](releases/timeseries8-20261221-730d964/SHA256SUMS) |
+
+## Reproduce the earlier ZTF and WISE checks
+
+The previews from [`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f) include
+`doctor --probe` and predate `rastropy demo`. Use separate environments
+to reproduce the [build records](benchmarks/doctor_check/README.md)
+and [18 fresh installations](benchmarks/doctor_check/DOWNLOADS.md).
+
+```sh
+# In a new Astropy 7 environment
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+```
+
+```sh
+# In a new Astropy 8 environment
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-c4cadf2/timeseries.txt
+```
+
+The two libraries agreed on each machine. The same published wheel
+could return different WISE scores on different machines.
+See the [common-input experiment](benchmarks/wise_platform/README.md)
+for the role of NumPy and the input magnitudes.
 
 ## Reproduce the earlier 97-star replay
 

@@ -35,6 +35,14 @@ ORIGINAL = Run(
     "4bbcfff4ae415113247b34ea9d7295b60fa8f0f8fe4261ac23fe269c04a11789",
 )
 
+BALANCED = Run(
+    2,
+    "730d964e29db5f0040efd771f47c5f72b6d80781",
+    {7: 50816242641, 8: 50816271977},
+    {7: dict(x86=2397, arm=1628, apple=1628), 8: dict(x86=2340, arm=1647, apple=1647)},
+    "dcfac126950bb31dfbbeb05b968210416b33dc29c1e2c7957d674a29e7804932",
+)
+
 
 def stem(edition, host, py):
     return f"v{edition}-{base.key(host, py)}"

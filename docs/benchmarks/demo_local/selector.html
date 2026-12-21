@@ -1,0 +1,109 @@
+<style>
+  #filters:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr .75fr 1.35fr;
+    gap: 12px;
+    margin: 0 0 10px;
+  }
+  #filters label {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 640;
+  }
+  #filters select {
+    display: block;
+    width: 100%;
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 9px 5px;
+    color: var(--ink);
+    margin-top: 5px;
+    font: 620 14px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  #filters select:focus-visible {
+    outline: 3px solid var(--astropy);
+    outline-offset: 2px;
+  }
+  #scope {
+    margin: 0 0 11px;
+    font-size: 13px;
+  }
+  @media screen {
+    #filters:not([hidden]) + #scope {
+      position: absolute;
+      max-width: 50%;
+      max-height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+  }
+  @media (max-width: 715px) {
+    #filters:not([hidden]) { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  }
+  @media (max-width: 385px) {
+    #filters select { font-size: 12px; padding: 9px 1px; }
+  }
+  @media (max-width: 300px) {
+    #filters:not([hidden]) { grid-template-columns: 1fr; }
+  }
+  @media print {
+    #filters:not([hidden]) { display: none; }
+  }
+</style>
+<form hidden id="filters" aria-label="Choose a recorded installation">
+  <label>Platform
+    <select id="system">
+      <option value="x86">Linux x86-64</option>
+      <option value="arm">Linux ARM64</option>
+      <option value="apple">Apple Silicon</option>
+    </select>
+  </label>
+  <label>Astropy
+    <select id="version">
+      <option value="7">7.2.4</option>
+      <option value="8">8.0.3</option>
+    </select>
+  </label>
+  <label>Python
+    <select id="python">
+      <option value="311">3.11</option>
+      <option value="312" selected>3.12</option>
+      <option value="313">3.13</option>
+    </select>
+  </label>
+  <label>Measurement
+    <select id="occasion">%%SESSIONS%%</select>
+  </label>
+</form>
+<p id="scope" aria-live="polite">%%INITIAL%%</p>
+<script>
+  (() => {
+    const pick = (id) => document.getElementById(id);
+    const form = pick("filters");
+    const label = (id) => pick(id).selectedOptions[0].text;
+    function refresh() {
+      const name = pick("occasion").value + "-v" + pick("version").value + "-" +
+                   pick("system").value + pick("python").value;
+      const panels = pick("panels");
+      const opened = new Set([...panels.querySelectorAll("details[open]")]
+                             .map(el => el.closest("section").id));
+      const slot = pick(name);
+      panels.replaceChildren(slot.content.cloneNode(true));
+      pick("reference").replaceChildren(pick(name + "-notes").content.cloneNode(true));
+      const pressed = document.querySelector('[data-set][aria-pressed="true"]');
+      for (const el of panels.querySelectorAll("[data-clock]"))
+        el.hidden = el.dataset.clock !== pressed.dataset.set;
+      for (const detail of panels.querySelectorAll("details"))
+        detail.open = opened.has(detail.closest("section").id);
+      pick("scope").textContent = [label("system"), "Astropy " + label("version"),
+        "Python " + label("python"), label("occasion")].join(" · ");
+    }
+    form.onsubmit = (e) => e.preventDefault();
+    form.onchange = refresh;
+    form.hidden = false;
+    refresh();
+  })();
+</script>

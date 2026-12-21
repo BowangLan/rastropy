@@ -6,15 +6,28 @@ and once inside an acceleration scope. You get a chart with the timings,
 the code, the observations and the fit. Nothing is downloaded or sent by
 the demo.
 
-[Download a side-by-side chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/compare.html)
-from the first Linux x86-64 run with Python 3.12 and Astropy 7.2.4.
-Open the saved HTML in a browser. See [all 18 initial installations](v1/README.md)
-for the repeat checks and the reason we changed the Blocks schedule.
+[Save the interactive comparison](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/installations.html) and
+open it locally. Select a platform, Astropy, Python and measurement.
+See [the 18 wheel results](v2/README.md) or read why the
+[first 18 measurements](v1/README.md) prompted a change in
+the timing schedule.
 
 ## Try it
 
-In a [checkout](../../../README.md#install-with-uv) with Rust, a C compiler and
-[uv](https://docs.astral.sh/uv/reference/cli/), run
+Use either [preview wheel](../../wheels.md) in a new environment
+with [uv](https://docs.astral.sh/uv/reference/cli/). For Astropy 7.2.4
+the complete example is
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
+.venv/bin/rastropy doctor --probe
+.venv/bin/rastropy demo --out my-times
+.venv/bin/rastropy demo --check my-times
+```
+
+With the [repository checkout](../../../README.md#install-with-uv)
+and a Rust toolchain, the equivalent commands are
 
 ```sh
 uv sync --locked --python 3.12 --extra timeseries

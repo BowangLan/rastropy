@@ -55,3 +55,22 @@ predecessor diagnostic includes the first timed visit of each new
 round using its known preceding group. In the older records it used
 the previous timed visit where available. Do not compare raw times
 from different builds to infer a solver improvement.
+
+## Fresh installations
+
+After the build checks, repeat the [published installation](download.sh)
+in a new environment on each of the same 18 combinations. Keep
+the [new jobs](../../../.github/workflows/installed-demo.yml) separate
+from the build jobs. Do not choose the better result or pool the clocks.
+Use the same two commands and retain all 18 measurements, including
+any unstable or failed comparisons. Report how many installations
+pass on both occasions for each method and clock. CPU models and
+background load can change even for the same platform label.
+
+For both downloads, check every installed package file against
+the wheel except the installer-rewritten `RECORD`. Compare the
+release assets byte for byte with the build outputs. Check the local
+Astropy and Rastropy binaries, both diagnostic modes, both demo
+answers and the rendered chart. A separately disabled run must exit 3,
+report why it stayed with Astropy, record no timings and still pass
+`demo --check`. A CPython patch release on the same ABI is allowed.

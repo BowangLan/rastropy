@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 416 756" width="416" height="756" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Astropy CPU time divided by Rastropy CPU time on 897 ZTF observations</title>
+<desc id="summary">Noisy means the repeat checks failed. We withhold that ratio. Bayesian Blocks. Linux x86-64, Astropy 7.2.4, Python 3.11 180.8×, Python 3.12 238.8×, Python 3.13 Noisy. Linux x86-64, Astropy 8.0.3, Python 3.11 216.9×, Python 3.12 146.9×, Python 3.13 Noisy. Linux ARM64, Astropy 7.2.4, Python 3.11 162.3×, Python 3.12 Noisy, Python 3.13 166.4×. Linux ARM64, Astropy 8.0.3, Python 3.11 160.5×, Python 3.12 173.7×, Python 3.13 Noisy. Apple Silicon, Astropy 7.2.4, Python 3.11 Noisy, Python 3.12 Noisy, Python 3.13 Noisy. Apple Silicon, Astropy 8.0.3, Python 3.11 Noisy, Python 3.12 Noisy, Python 3.13 Noisy. Box least squares. Linux x86-64, Astropy 7.2.4, Python 3.11 10.78×, Python 3.12 15.41×, Python 3.13 14.68×. Linux x86-64, Astropy 8.0.3, Python 3.11 15.21×, Python 3.12 11.37×, Python 3.13 14.13×. Linux ARM64, Astropy 7.2.4, Python 3.11 4.71×, Python 3.12 4.67×, Python 3.13 4.69×. Linux ARM64, Astropy 8.0.3, Python 3.11 4.70×, Python 3.12 4.69×, Python 3.13 4.70×. Apple Silicon, Astropy 7.2.4, Python 3.11 Noisy, Python 3.12 Noisy, Python 3.13 Noisy. Apple Silicon, Astropy 8.0.3, Python 3.11 Noisy, Python 3.12 Noisy, Python 3.13 Noisy.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="416" height="756" rx="15" class="bg"/>
+<text x="16" y="37" class="ink" font-size="24" font-weight="740" text-anchor="start">Astropy vs. Rastropy</text>
+<text x="16" y="62" class="muted" font-size="15" font-weight="500" text-anchor="start">Median CPU speedup by Python version</text>
+<text x="16" y="727" class="ink" font-size="14" font-weight="620" text-anchor="start">897 ZTF observations of J1637+4917</text>
+<text x="16" y="747" class="muted" font-size="14" font-weight="460" text-anchor="start">Noisy repeats mean we withhold the ratio.</text>
+<text x="16" y="102" class="ink" font-size="19" font-weight="710" text-anchor="start">Bayesian Blocks</text>
+<text x="400" y="102" class="hit" font-size="14" font-weight="680" text-anchor="end">8/18 faster</text>
+<text x="16" y="137" class="muted" font-size="13" font-weight="610" text-anchor="start">System</text>
+<text x="164" y="137" class="muted" font-size="13" font-weight="610" text-anchor="end">Astropy</text>
+<text x="209.167" y="137" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.11</text>
+<text x="285.5" y="137" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.12</text>
+<text x="361.833" y="137" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.13</text>
+<text x="16" y="187" class="ink" font-size="13" font-weight="630" text-anchor="start">Linux x86-64</text>
+<text x="164" y="169" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="148" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="169" class="hit" font-size="14" font-weight="670" text-anchor="middle">180.8×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="148" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="169" class="hit" font-size="14" font-weight="670" text-anchor="middle">238.8×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="148" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="169" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<text x="164" y="205" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="184" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="205" class="hit" font-size="14" font-weight="670" text-anchor="middle">216.9×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="184" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="205" class="hit" font-size="14" font-weight="670" text-anchor="middle">146.9×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="184" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="205" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<line x1="16" x2="400" y1="222" y2="222" class="line"/>
+<text x="16" y="268" class="ink" font-size="13" font-weight="630" text-anchor="start">Linux ARM64</text>
+<text x="164" y="250" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="229" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="250" class="hit" font-size="14" font-weight="670" text-anchor="middle">162.3×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="229" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="285.5" y="250" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="229" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="361.833" y="250" class="hit" font-size="14" font-weight="670" text-anchor="middle">166.4×</text>
+<text x="164" y="286" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="265" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="286" class="hit" font-size="14" font-weight="670" text-anchor="middle">160.5×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="265" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="286" class="hit" font-size="14" font-weight="670" text-anchor="middle">173.7×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="265" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="286" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<line x1="16" x2="400" y1="303" y2="303" class="line"/>
+<text x="16" y="349" class="ink" font-size="13" font-weight="630" text-anchor="start">Apple Silicon</text>
+<text x="164" y="331" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="310" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="209.167" y="331" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="310" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="285.5" y="331" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="310" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="331" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<text x="164" y="367" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="346" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="209.167" y="367" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="346" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="285.5" y="367" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="346" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="367" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<text x="16" y="422" class="ink" font-size="19" font-weight="710" text-anchor="start">Box least squares</text>
+<text x="400" y="422" class="hit" font-size="14" font-weight="680" text-anchor="end">12/18 faster</text>
+<text x="16" y="457" class="muted" font-size="13" font-weight="610" text-anchor="start">System</text>
+<text x="164" y="457" class="muted" font-size="13" font-weight="610" text-anchor="end">Astropy</text>
+<text x="209.167" y="457" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.11</text>
+<text x="285.5" y="457" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.12</text>
+<text x="361.833" y="457" class="muted" font-size="14" font-weight="670" text-anchor="middle">3.13</text>
+<text x="16" y="507" class="ink" font-size="13" font-weight="630" text-anchor="start">Linux x86-64</text>
+<text x="164" y="489" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="468" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="489" class="hit" font-size="14" font-weight="670" text-anchor="middle">10.78×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="468" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="489" class="hit" font-size="14" font-weight="670" text-anchor="middle">15.41×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="468" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="361.833" y="489" class="hit" font-size="14" font-weight="670" text-anchor="middle">14.68×</text>
+<text x="164" y="525" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="504" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="525" class="hit" font-size="14" font-weight="670" text-anchor="middle">15.21×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="504" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="525" class="hit" font-size="14" font-weight="670" text-anchor="middle">11.37×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="504" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="361.833" y="525" class="hit" font-size="14" font-weight="670" text-anchor="middle">14.13×</text>
+<line x1="16" x2="400" y1="542" y2="542" class="line"/>
+<text x="16" y="588" class="ink" font-size="13" font-weight="630" text-anchor="start">Linux ARM64</text>
+<text x="164" y="570" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="549" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="570" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.71×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="549" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="570" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.67×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="549" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="361.833" y="570" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.69×</text>
+<text x="164" y="606" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="585" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="209.167" y="606" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.70×</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="585" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="285.5" y="606" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.69×</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="585" width="72.3333" height="32" rx="6" class="hit"/>
+</g>
+<text x="361.833" y="606" class="hit" font-size="14" font-weight="670" text-anchor="middle">4.70×</text>
+<line x1="16" x2="400" y1="623" y2="623" class="line"/>
+<text x="16" y="669" class="ink" font-size="13" font-weight="630" text-anchor="start">Apple Silicon</text>
+<text x="164" y="651" class="muted" font-size="13" font-weight="480" text-anchor="end">7.2.4</text>
+<g fill-opacity=".094">
+<rect x="173" y="630" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="209.167" y="651" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="630" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="285.5" y="651" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="630" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="651" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<text x="164" y="687" class="muted" font-size="13" font-weight="480" text-anchor="end">8.0.3</text>
+<g fill-opacity=".094">
+<rect x="173" y="666" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="209.167" y="687" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="249.333" y="666" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="285.5" y="687" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+<g fill-opacity=".094">
+<rect x="325.667" y="666" width="72.3333" height="32" rx="6" class="muted"/>
+</g>
+<text x="361.833" y="687" class="muted" font-size="14" font-weight="670" text-anchor="middle">Noisy</text>
+</svg>

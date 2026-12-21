@@ -67,14 +67,14 @@ CPython 3.11–3.13. Both previews include the compiled Rust extension.
 
 | Your environment | What Rastropy accelerates | Install |
 |---|---|---|
-| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-c4cadf2) below |
+| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-730d964) below |
 | Astropy 8.0.3 | Bayesian Blocks and fast `BoxLeastSquares.power` only | [Time-series preview](docs/wheels.md#use-astropy-803) |
 
 For the full preview, run these commands in an empty directory.
 
 ```sh
 uv venv --python 3.12
-uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-730d964/timeseries.txt
 .venv/bin/rastropy doctor --probe
 ```
 
@@ -82,36 +82,38 @@ uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/rele
 compares five calls with Astropy. Three should run in Rust. Ten event
 times and seven trial periods deliberately trigger Astropy fallback.
 Match the printed native SHA-256 to the
-[download records](docs/benchmarks/doctor_check/README.md) to identify your build.
+[build records](docs/benchmarks/demo_local/v2/README.md#find-your-installation) to identify your build.
 
 ### Compare on your computer
 
-Make a **side-by-side chart** for two Astropy calls on 897 public
-ZTF observations. The [offline demo](docs/benchmarks/demo_local/README.md)
-is currently in the [source build](#install-with-uv). From a checkout,
-with Rust and a C compiler installed, run
+Use the installed wheel to make a **side-by-side chart** for two
+Astropy calls on 897 real ZTF measurements. The data come with the
+wheel. Both commands work offline.
 
 ```sh
-uv sync --locked --python 3.12 --extra timeseries
-uv run --locked --no-sync rastropy demo --out my-times
-uv run --locked --no-sync rastropy demo --check my-times
+.venv/bin/rastropy demo --out my-times
+.venv/bin/rastropy demo --check my-times
 ```
 
-Open `my-times/compare.html` to compare CPU and elapsed time, see which
-calls ran in Rust and inspect the light curve. The demo checks every
-block boundary and all eight periodogram arrays. It times 8,193 periods
-near a **known** eclipse. See the [full search](#how-many-eclipsing-binaries-can-you-search-in-30-minutes)
-for recovery on 33 stars.
+Open `my-times/compare.html`. Switch between CPU and elapsed time,
+inspect the eclipse and see which calls ran in Rust.
+[Download the chart for 18 installations](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/demo_local/installations.html)
+and open it locally to choose a platform, Python and Astropy version.
+
+| One Linux x86-64 build · CPU per call | Astropy 7.2.4 | Rastropy | Paired speedup |
+|---|---:|---:|---:|
+| `bayesian_blocks` · 33 boundaries | 80.42 ms | 0.338 ms | **238.78×** |
+| `BoxLeastSquares.power` · 8,193 periods | 595.90 ms | 38.66 ms | **15.41×** |
+
+This [Python 3.12 example](docs/benchmarks/demo_local/v2/README.md)
+includes scope entry and exit. The [demo](docs/benchmarks/demo_local/README.md)
+checks all boundaries and all eight periodogram arrays and withholds
+ratios when repeats vary too much. The periods are near a **known**
+eclipse. See the [full search on 33 stars](#how-many-eclipsing-binaries-can-you-search-in-30-minutes)
+for recovery with both complete bands.
 
 <details>
 <summary><strong>Build from source, check your platform or reproduce earlier previews</strong></summary>
-
-Both previews matched the local Astropy in [18 fresh installations](docs/benchmarks/doctor_check/DOWNLOADS.md).
-The WISE search found identical block boundaries on every machine.
-Some candidate scores varied across machines even with the same wheel.
-The [portable WISE example](docs/benchmarks/wise_platform/README.md)
-lets you fit the same 11,076 visits with both libraries. Sharing the
-prepared inputs reproduced the same file across all three platforms.
 
 Run your script with `.venv/bin/python`, or profile it with
 `.venv/bin/rastropy profile analysis.py`. The profile runs the script,
@@ -157,14 +159,30 @@ uses stock Astropy for everything outside the two time-series
 methods. Use standard floating-point settings.
 Some paths also require particular CPU features.
 
-Both previews use [`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f).
+Both previews use [`730d964`](https://github.com/BowangLan/rastropy/tree/730d964e29db5f0040efd771f47c5f72b6d80781).
 They include the weighted and ARM64 eclipse optimizations. The
-experimental binning mean in the full build predates a
-[state restoration fix](docs/default-mean.md#declining-a-late-invalid-value).
-Build from Git for that fix. Full floating-point state parity remains open.
+full build includes the [state restoration fix](docs/default-mean.md#declining-a-late-invalid-value)
+for experimental binning. Full floating-point state parity remains open.
 
 <details>
 <summary>Reproduce the earlier preview measurements</summary>
+
+To repeat the ZTF and WISE download checks with
+[`c4cadf2`](https://github.com/BowangLan/rastropy/tree/c4cadf29df8933ca400925d7597bca636fa50e4f), use the earlier wheels
+in a separate environment. They predate `rastropy demo`.
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/preview-20261221-c4cadf2/timeseries.txt
+.venv/bin/rastropy doctor --probe
+```
+
+Both previous builds matched the local Astropy in [18 fresh installations](docs/benchmarks/doctor_check/DOWNLOADS.md).
+The WISE search found identical block boundaries on every machine.
+Some candidate scores varied across machines even with the same wheel.
+The [portable WISE example](docs/benchmarks/wise_platform/README.md)
+lets you fit the same 11,076 visits with both libraries. Sharing the
+prepared inputs reproduced the same file across all three platforms.
 
 Use the [earlier Astropy 7 build](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
 in a separate environment to repeat the 97-star comparison.

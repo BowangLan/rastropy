@@ -124,13 +124,13 @@ def inspect(edition, host, py, record):
         require(re.fullmatch(r"[0-9a-f]{64}", value), "binary digest")
 
 
-def address(edition, filename, checksum):
-    return f"{REPO}/releases/download/{TAGS[edition]}/{quote(filename)}#sha256={checksum}"
+def address(edition, filename, checksum, *, tags=TAGS):
+    return f"{REPO}/releases/download/{tags[edition]}/{quote(filename)}#sha256={checksum}"
 
 
-def assets(edition, entries):
+def assets(edition, entries, *, revision=REVISION, tags=TAGS, runs=RUNS):
     """Rebuild the public machine-readable manifest, wheel selectors and integrity list."""
-    header = f"# Rastropy preview from {REVISION} with Astropy {REFERENCE[edition]}."
+    header = f"# Rastropy preview from {revision} with Astropy {REFERENCE[edition]}."
     lines = [header, "# Standard CPython 3.11–3.13 on Linux x86-64, Linux ARM64 or Apple Silicon."]
     if edition == 8:
         lines.append("# Time series only. Install separately from the full Astropy 7 build.")
@@ -142,7 +142,7 @@ def assets(edition, entries):
             f' and sys_platform == "{system.lower()}" and platform_machine == "{machine}"'
         )
         checks.append(item["sha"] + "  " + item["name"])
-    data = dict(tag=TAGS[edition], revision=REVISION, run=RUNS[edition], wheels=entries)
+    data = dict(tag=tags[edition], revision=revision, run=runs[edition], wheels=entries)
     files = {
         "timeseries.txt": ("\n".join(lines) + "\n").encode(),
         "builds.json": (json.dumps(data, indent=2, sort_keys=True) + "\n").encode(),

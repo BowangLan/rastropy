@@ -284,7 +284,17 @@ that two deliberately small calls return to Astropy. It reports
 the native binary fingerprint for comparison with a script profile.
 Correct answers alone cannot identify which implementation ran.
 
-The [current preview records](benchmarks/doctor_check/README.md)
+The [offline comparison](benchmarks/demo_local/README.md) is included
+in [both previews](wheels.md). It uses the same 897 ZTF measurements
+with the local Astropy and Rastropy. All [18 wheel checks](benchmarks/demo_local/v2/README.md)
+matched on 33 Bayesian Blocks boundaries, the eight arrays from
+`BoxLeastSquares.power` and the 11 observations inside the eclipse.
+The CPU measurements supported a speedup in eight and twelve checks,
+respectively. The other repeat timings varied too much to claim a ratio.
+This example searches around a known period. Use the
+[full-grid results](benchmarks/bls_screen/README.md) for recovery.
+
+The [earlier preview records](benchmarks/doctor_check/README.md)
 link the native fingerprints to the two downloadable packages.
 On Linux x86-64 each package installed from a single uv lock across
 CPython 3.11, 3.12 and 3.13. A [public download check](benchmarks/doctor_check/DOWNLOADS.md)

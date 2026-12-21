@@ -191,3 +191,4 @@ if __name__ == "__main__":
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     publish(c.ORIGINAL, check=args.check)
+    publish(c.BALANCED, check=args.check)

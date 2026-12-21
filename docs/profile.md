@@ -41,7 +41,7 @@ uv run rastropy doctor --probe --json
 The command shows the edition, required time-series reference and
 SHA-256 of the installed native library. Compare that digest with the
 `native_sha256` field in a script benchmark or in the `runtime` section
-of a profile. For the [preview checksums](benchmarks/doctor_check/README.md)
+of a profile. For the [preview checksums](benchmarks/demo_local/v2/records.json)
 look for the `native` field. It identifies the Rust binary on disk. The full wheel
 has its own checksum and also contains Python code. An unreadable
 extension reports `null` in JSON. Earlier wheels without `--probe`
@@ -76,6 +76,24 @@ handles the searches. Omitting `--probe` keeps the original behavior.
 It reports runtime conditions without executing any example.
 To check actual observations, use
 [`--explain` on your script](scripts.md#why-did-astropy-handle-this-call).
+
+## Compare two calls locally
+
+The [latest preview wheels](wheels.md) include the light curve for
+one eclipsing binary. From a uv project with Rastropy installed,
+run the following with a **new** output directory.
+
+```sh
+uv run rastropy demo --out my-times
+uv run rastropy demo --check my-times
+```
+
+Open `my-times/compare.html`. The chart shows actual times, the
+implementation that ran and the repeat checks. A noisy measurement
+keeps the two times and withholds the ratio. A fallback lists the
+reason and records no timing for that method. The first command exits
+3 on fallback. The second can still succeed if the record, local
+answers and chart agree. See [what the replay checks](benchmarks/demo_local/README.md#timing-and-verification).
 
 ## Try it on public ZTF observations
 
