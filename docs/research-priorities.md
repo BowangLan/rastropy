@@ -172,11 +172,13 @@ that a native kernel ran. Keep the reference path and the ability to
 disable acceleration for an independent check.
 
 The [Astropy 8.0.3 compatibility study](benchmarks/astropy8_replay/README.md)
-focuses on these two calculations. The candidate wheel shares the
-Rust kernels, requires an exact Astropy version and leaves unrelated
-operations with Astropy. Verify every supported Python and CPU
-combination with the installed wheel. Keep performance measurements
-for each Astropy version separate.
+compared both methods with the installed reference on all nine
+Python and CPU combinations. The [public preview](wheels.md#use-astropy-803)
+uses Astropy for unrelated operations. The two implementations
+wrote the same infrared predictions on each host. Results varied
+between machines even with the reference package. The
+[paired timing study](benchmarks/astropy8_cost/METHOD.md) keeps
+performance measurements for each Astropy version separate.
 
 ## How the original goal is tracked
 

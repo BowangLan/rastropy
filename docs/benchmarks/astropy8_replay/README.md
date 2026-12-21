@@ -8,6 +8,75 @@ build has the same package name and public entry points for the two
 methods. It uses Astropy 8.0.3 for the rest of the Astropy interface.
 Use a separate environment for each build.
 
+## Try the Astropy 8 preview
+
+Download a [compiled wheel](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f)
+with uv in an empty directory. No local Rust installation is needed.
+Use standard CPython 3.11, 3.12 or 3.13 on Linux x86-64, Linux ARM64 or
+Apple Silicon. Check [platform requirements](../../wheels.md#check-your-platform).
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-7e4200f/timeseries.txt
+.venv/bin/rastropy doctor
+```
+
+Run the [same example](../../wheels.md#check-the-selected-implementation)
+with `.venv/bin/python` or check your existing script with
+`.venv/bin/rastropy profile --scope transit-search my_analysis.py`.
+Profiling executes the script. Use `--scope bayesian-blocks` for Blocks.
+Keep the [nine URLs and hashes](../../releases/timeseries8-20261221-7e4200f/builds.json)
+with your analysis. A local version label, `0.13.0+astropy8`, distinguishes
+the preview. Installing it replaces a full installation in the same
+environment.
+
+## What did the builds agree on?
+
+Every [native build job](https://github.com/BowangLan/rastropy/actions/runs/50724058338)
+compared an installed wheel with its own Astropy 8.0.3. Each link below
+opens the machine-readable comparison. Counts refer to the tests run
+on **one** interpreter. x86-64 also exercises the vectorized window
+filter and additional binding tests.
+
+| Host | Python 3.11 | Python 3.12 | Python 3.13 | Tests passed per build |
+|---|---|---|---|---:|
+| Linux x86-64 | [3.11.18](x86311.json) | [3.12.3](x86312.json) | [3.13.18](x86313.json) | 2,113 |
+| Linux ARM64 | [3.11.18](arm311.json) | [3.12.3](arm312.json) | [3.13.18](arm313.json) | 1,539 |
+| Apple Silicon | [3.11.9](apple311.json) | [3.12.10](apple312.json) | [3.13.17](apple313.json) | 1,539 |
+
+On each host both the direct and scoped Blocks calls matched the
+reference on 27 synthetic curves. Of 48 BLS grids, Rust processed 46.
+Two grids contained a period with no fit. In both cases the **entire
+call** went to Astropy. The accelerated searches matched the reference
+on all defined fields, the winning period and the eclipse mask.
+
+All nine builds also matched their installed Astropy on **1,610 fits**
+for 805 of the 823 infrared sources with sufficient observations. Each
+result contained 13,349 edges. Of the two-band fits, 1,538 had at least
+one interior change. Each implementation wrote the same prediction file
+as the other two on its host. Across hosts we observed one fingerprint
+for the block edges but three for the prepared measurements and three
+for the output CSV. Agreement within a host does not guarantee identical
+files across CPUs. Record the hardware and Python environment along
+with your input files.
+
+From the main development checkout, verify the [catalog](catalog.py),
+platform and interpreter identities, release file checksums and recorded
+scientific comparisons offline with
+
+```sh
+uv run --locked --no-sync python -B -m docs.benchmarks.astropy8_replay.catalog
+```
+
+To exercise the public downloads on your own system use
+`bash docs/benchmarks/astropy8_cost/measure.sh "$(mktemp -d)/check" --install-only`
+from a clean checkout. This creates three new virtual environments.
+The [installer check](public.py) compares each of 18 installed files
+to the archive, excluding the index rewritten by uv. It retains runtime
+CPU features separately from the build flags and repeats the comparisons
+above. The [timing protocol](../astropy8_cost/METHOD.md) measures
+the two workloads separately on Python 3.12.
+
 ## Why test a separate wheel?
 
 A dependency upgrade can change the implementation that defines correct

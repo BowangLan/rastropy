@@ -322,8 +322,14 @@ to change the number of visits, clock or signal strength.
 ## Install with uv
 
 Use **Linux x86-64, Linux ARM64 or Apple Silicon** with standard
-CPython 3.11–3.13. The [preview wheels](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
-include the compiled Rust extension. In an empty directory, run
+CPython 3.11–3.13. Both previews include the compiled Rust extension.
+
+| Your environment | What Rastropy accelerates | Install |
+|---|---|---|
+| Astropy 7.2.4 | Time series and the [other supported calls](#common-astropy-calls) | [Full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd) below |
+| Astropy 8.0.3 | Bayesian Blocks and fast `BoxLeastSquares.power` only | [Time-series preview](docs/wheels.md#use-astropy-803) |
+
+For the full preview, run these commands in an empty directory.
 
 ```sh
 uv venv --python 3.12
@@ -367,13 +373,15 @@ historical benchmark checks that read earlier commits. Add
 
 </details>
 
-Rastropy supports Python 3.11–3.13 and Astropy 7.2 through 7.x.
-The preview requirements and `timeseries` extra select **Astropy
-7.2.4** and **NumPy 2.5.5** (2.4.6 on Python 3.11). Astropy 8 is
-outside the current range. Use standard floating-point settings.
+The full source build supports Astropy 7.2 through 7.x. Its
+`timeseries` extra selects **Astropy 7.2.4**. Both preview builds
+use **NumPy 2.5.5** (2.4.6 on Python 3.11). The separate
+[Astropy 8 build](docs/benchmarks/astropy8_replay/README.md)
+uses stock Astropy for everything outside the two time-series
+methods. Use standard floating-point settings.
 Some paths also require particular CPU features.
 
-All [nine public downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
+All [nine Astropy 7 downloads](docs/benchmarks/release_replay/README.md#results-from-the-public-downloads)
 passed installation and time-series checks. On Python 3.12 each
 platform also matched its installed Astropy on 6,535,967 periods
 for J1637+4917. Transit times differed by at most

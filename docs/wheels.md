@@ -1,12 +1,16 @@
 # Install Rastropy without compiling Rust
 
-Use the [time-series preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
+Use the [full preview](https://github.com/BowangLan/rastropy/releases/tag/preview-20261221-b6811fd)
 on **Linux x86-64, Linux ARM64 or Apple Silicon**. A single
 [requirements file](https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd/timeseries.txt)
 chooses the wheel by operating system, CPU and Python version. It
 pins the wheel URL and SHA-256, Astropy 7.2.4 and NumPy 2.4.6 on
 CPython 3.11 or 2.5.5 on CPython 3.12 and 3.13. Other dependencies
 can vary. Record a lockfile to reproduce a particular environment.
+
+For a project using Astropy 8, go to [Use Astropy 8.0.3](#use-astropy-803).
+The two builds have the same package name. Use a separate environment
+for each one.
 
 All [nine public downloads](benchmarks/release_replay/README.md#results-from-the-public-downloads)
 passed installation checks. On each system the Python 3.12 build
@@ -16,6 +20,27 @@ array for **both** libraries. The [largest difference was about
 1.2 picoseconds](benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
 on this grid. The power and winning mask agreed. For reproducibility,
 record your platform and CPU as well as the wheel and Python versions.
+
+## Use Astropy 8.0.3
+
+Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f)
+for **Bayesian Blocks** and fast **`BoxLeastSquares.power`**. All
+other calculations use Astropy. In an empty directory, run
+
+```sh
+uv venv --python 3.12
+uv pip install --only-binary :all: -r https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-7e4200f/timeseries.txt
+.venv/bin/rastropy doctor
+```
+
+Check for `rastropy 0.13.0+astropy8` and `astropy 8.0.3`.
+Try the [same example](#check-the-selected-implementation) in either
+environment. You can use the [Astropy 8 requirements file](https://github.com/BowangLan/rastropy/releases/download/timeseries8-20261221-7e4200f/timeseries.txt)
+in place of the Astropy 7 URL in the uv commands below. The same
+platform and NumPy constraints apply. Building from the repository
+root installs the **Astropy 7** package. Read the
+[compatibility study](benchmarks/astropy8_replay/README.md) and
+[build instructions](../scripts/astropy8/README.md) for details of checks against the original methods.
 
 ## Try it once
 
