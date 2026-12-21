@@ -1,5 +1,31 @@
 # Matching the host Astropy build on ARM64
 
+The [corrected build](https://github.com/BowangLan/rastropy/tree/30d9fe69193360a0104e8787280123c486665991)
+matched the host Astropy wheel in **all 48 BLS searches per system**.
+It ran 46 in Rust and delegated the two with no-fit trials. The run
+compared all 3,216 periods and powers, every defined fitted value,
+all first maxima and all 48 winning masks on each platform.
+
+| Native runner | Different searches before → after | Native Blocks per interface | Other checks |
+|---|---:|---:|---|
+| [Linux ARM64](matched-linux.json) | 25 → 0 | 24 of 27 | [913 Python and 4 Rust tests](https://github.com/BowangLan/rastropy/actions/runs/50701535777/job/156451315083) |
+| [macOS 15 on Apple Silicon](matched-macos.json) | 24 → 0 | 24 of 27 | [913 Python and 4 Rust tests](https://github.com/BowangLan/rastropy/actions/runs/50701535777/job/156451314673) |
+
+Both direct and scoped calls matched all 27 sets of boundaries. Three
+event series had fewer than 32 observations and went to Astropy.
+The [ZTF example](../../../examples/ztf_blocks.py) produced identical
+CSV files with 3,346 boundaries in each job. The two single-observation
+curves in that example also used Astropy. Two further searches of
+100,009 periods exercised a multi-chunk calculation and a fallback.
+
+The [offline tests](../../../tests/test_timeseries_arm_records.py)
+check both sets of records and the comparison code. These are correctness
+results for CPython 3.12.16, Astropy 7.2.4 and NumPy 2.5.5. Runners
+used the same OS versions, reference binaries and build settings for
+the retest. They need not be the same physical machines.
+
+## What failed in the original build?
+
 We found a numerical difference on two native ARM64 machines. In
 [the original run](https://github.com/BowangLan/rastropy/actions/runs/50699569229)
 all 48 BLS searches on each machine agreed on the first peak and
@@ -13,7 +39,8 @@ the change to the arithmetic.
 | [macOS](baseline-macos.json) | 24 / 48 | 20 | 9 | 0 |
 
 Columns can overlap. Two searches on each system contained no-fit
-trials and went back to Astropy. In all 27 Bayesian Blocks cases
+trials and went back to Astropy. In the other 46, 209 individual
+powers differed on Linux and 159 on macOS. In all 27 Bayesian Blocks cases
 the original direct call delegated and the scope stayed inactive.
 Agreement there says nothing about Rust.
 
@@ -73,7 +100,7 @@ estimate how often real periods change.
   [require the expected routes](accepted.py), check the ZTF example,
   long inputs and two searches crossing the 100,000-period chunk
   boundary. Run regression tests on the installed wheel and exercise
-  changed FP controls on the runner. The candidate is under test.
+  changed FP controls on the runner.
 
 ## Scope of the evidence
 

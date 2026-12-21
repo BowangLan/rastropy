@@ -315,9 +315,15 @@ historical benchmark checks that read earlier commits. Add
 Rastropy supports Python 3.11–3.13 and Astropy 7.2 through 7.x.
 The preview requirements and `timeseries` extra select **Astropy
 7.2.4** and **NumPy 2.5.5** (2.4.6 on Python 3.11). Astropy 8 is
-outside the current range. Bayesian Blocks acceleration requires
-Linux x86-64 and standard floating-point settings. Some paths also
-require particular CPU features.
+outside the current range. Use standard floating-point settings.
+Some paths also require particular CPU features.
+
+Building from the current branch on **Apple Silicon or Linux ARM64**?
+The [time-series checks](docs/benchmarks/arm_timeseries/README.md)
+cover Bayesian Blocks and box least squares on both platforms. The
+original ARM64 build could change fitted values. Upgrade to the
+corrected source and run `rastropy doctor`. The timing comparisons
+above used Linux x86-64.
 
 ## Common Astropy calls
 

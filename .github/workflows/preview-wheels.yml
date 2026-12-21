@@ -1,23 +1,25 @@
-name: Build and test Linux preview wheels
+name: Build and test time-series preview wheels
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - .github/workflows/preview-wheels.yml
-      - scripts/build_linux_wheel.sh
+      - scripts/build_preview_wheel.sh
       - scripts/verify_wheel.py
       - scripts/check_timeseries_wheel.py
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.host }}
     timeout-minutes: 35
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         python: ["3.11", "3.12", "3.13"]
+        host: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -30,9 +32,9 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal --no-self-update
           export RUSTUP_TOOLCHAIN=1.100.1
-          bash scripts/build_linux_wheel.sh "${{ matrix.python }}" "$RUNNER_TEMP/preview"
+          bash scripts/build_preview_wheel.sh "${{ matrix.python }}" "$RUNNER_TEMP/preview"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: rastropy-linux-${{ matrix.python }}
+          name: rastropy-${{ matrix.host }}-${{ matrix.python }}
           if-no-files-found: error
           path: ${{ runner.temp }}/preview/wheels/*.whl

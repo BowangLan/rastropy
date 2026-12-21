@@ -115,7 +115,10 @@ Existing aliases of the public function use the same class. Previously bound
 methods may bypass the scope. Do not change the class hierarchy or registry
 while running. Other threads and unrelated contexts delegate. The main
 validated profile uses Astropy 7.2.4, NumPy 2.4.6 or 2.5.5, Linux x86-64
-and standard floating-point controls.
+and standard floating-point controls. The [ARM64 checks](benchmarks/arm_timeseries/README.md)
+also exercise event and measurement paths on native Linux and macOS
+with default floating-point controls. The ARM64 results cover these
+time-series kernels only.
 
 Use [`capture_dispatch(details=True)`](scripts.md#why-did-astropy-handle-this-call)
 outside the scope to identify inactive hooks and explain individual

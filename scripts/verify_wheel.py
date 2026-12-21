@@ -1,4 +1,4 @@
-"""Check a Linux preview wheel against this revision and an isolated installation."""
+"""Check a preview wheel against this revision and its native installation."""
 
 import argparse
 import base64
@@ -6,6 +6,7 @@ import csv
 import hashlib
 import importlib.metadata
 import io
+import platform
 import sys
 import tomllib
 from email.parser import BytesParser
@@ -13,6 +14,11 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+PLATFORMS = {
+    ("Linux", "x86_64"): ("manylinux_2_28_x86_64", "x86_64-unknown-linux-gnu"),
+    ("Linux", "aarch64"): ("manylinux_2_28_aarch64", "aarch64-unknown-linux-gnu"),
+    ("Darwin", "arm64"): ("macosx_11_0_arm64", "aarch64-apple-darwin"),
+}
 
 
 def require(condition, message):
@@ -28,7 +34,10 @@ def verify(path):
     package = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     version = package["version"]
     abi = f"cp{sys.version_info.major}{sys.version_info.minor}"
-    tag = f"{abi}-{abi}-manylinux_2_28_x86_64"
+    key = (platform.system(), platform.machine())
+    require(key in PLATFORMS, "unsupported host")
+    wheel_platform, target = PLATFORMS[key]
+    tag = f"{abi}-{abi}-{wheel_platform}"
     require(path.name == f"rastropy-{version}-{tag}.whl", "wrong interpreter or platform")
     info = f"rastropy-{version}.dist-info/"
     record = info + "RECORD"
@@ -82,6 +91,7 @@ def verify(path):
             require(local.read_bytes() == archive.read(name), f"installation differs for {name}")
         require(Path(_native.__file__).samefile(installed.locate_file(native)), "wrong extension")
         build = _native.build_info()
+        require(build["target"] == target, "wrong native architecture")
         require(
             build["profile"] == "release"
             and build["crate_version"] == version
