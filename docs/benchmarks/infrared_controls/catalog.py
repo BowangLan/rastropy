@@ -18,12 +18,20 @@ from docs.benchmarks.development275.schedule import require, sha
 HERE = Path(__file__).resolve().parent
 HOSTS = HERE.parent / "infrared_survey" / "hosts.csv"
 INPUT = "8e01a6d3a92093945010805ba566dd64996317d92e6f08a8c31a9ea00f613ab8"
-NEWS = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
+MIRRORS = {
+    "idia": "https://vizier.idia.ac.za/viz-bin/asu-tsv",
+    "cfa": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+}
 SOURCE = "J/A+A/644/A69/news"
 DOI = "10.26093/cds/vizier.36440069"
 NAME = re.compile(r"J\d{6}\.\d{2}[+-]\d{6}\.\d")
 COLUMNS = "RAJ2000 DEJ2000 W1mag e_W1mag W2mag e_W2mag xgalProb PS1 AllWISE".split()
-GROUP = 20
+# The first 20-cone request was cut off in transit. Keep responses short
+# and require every field below before accepting any rows from a batch.
+GROUP = 6
+# Requests starting at 264 and 594 returned truncated rows. Query
+# each of these groups in pairs with the same aperture and centers.
+SUBDIVIDE = {264, 594}
 OFFSET = 100_000_000
 
 
@@ -171,7 +179,7 @@ def request(rows, radius=10):
     ).encode("ascii")
 
 
-def fetch(rows):
+def fetch(rows, mirror):
     return subprocess.check_output(
         [
             "curl",
@@ -181,12 +189,12 @@ def fetch(rows):
             "--connect-timeout",
             "30",
             "--max-time",
-            "300",
+            "900",
             "--max-filesize",
             "33554432",
             "--data-binary",
             "@-",
-            NEWS,
+            MIRRORS[mirror],
         ],
         input=request(rows),
     )
@@ -202,7 +210,10 @@ def decode(raw, group, *, radius=10):
     """Require an identified, terminated VizieR response for every position."""
     text = raw.decode("utf-8")
     require(text.endswith("\n\n") and DOI in text and f"#Name: {SOURCE}\n" in text, "catalog")
-    require(not re.search("truncat|overflow|#ERROR|#WARNING", text, re.I), "VizieR status")
+    require(
+        not re.search("truncat|overflow|#ERROR|#WARNING|QUERY_STATUS=ERROR", text, re.I),
+        "VizieR status",
+    )
     parts = text.split("\n#Constraint ")
     require(len(parts) == len(group) + 1, "position coverage")
     fields = {}
@@ -240,7 +251,9 @@ def decode(raw, group, *, radius=10):
 def batches(objects):
     targets = [s for s in objects if NAME.fullmatch(s.name)]
     for i in range(0, len(targets), GROUP):
-        yield f"news{i:03d}.tsv", targets[i : i + GROUP]
+        step = 2 if i in SUBDIVIDE else GROUP
+        for j in range(i, min(i + GROUP, len(targets)), step):
+            yield f"news{j:03d}.tsv", targets[j : j + step]
 
 
 def csv_bytes(rows):
@@ -251,13 +264,14 @@ def csv_bytes(rows):
     return f.getvalue().encode("ascii")
 
 
-def catalog(cache, download=False):
+def catalog(cache, download=False, mirror="idia"):
     objects, fields, inventory = hosts(), {}, []
     cache.mkdir(exist_ok=True, parents=True)
     for key, group in batches(objects):
         path = cache / key
         if download and not path.exists():
-            raw = fetch(group)
+            print("Querying", key, mirror, len(group), flush=True)
+            raw = fetch(group, mirror)
             # Store the actual response, including any failure, before validation.
             with path.open("xb") as f:
                 f.write(raw)
@@ -290,9 +304,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--download", action="store_true", help="query missing VizieR fields")
+    parser.add_argument("--mirror", choices=tuple(MIRRORS), default="idia")
     parser.add_argument("--output", type=Path, help="write new files here instead of checking")
     args = parser.parse_args()
-    products = catalog(args.cache, args.download)
+    products = catalog(args.cache, args.download, args.mirror)
     for name, raw in products.items():
         if args.output:
             args.output.mkdir(exist_ok=True)

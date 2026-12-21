@@ -1,0 +1,821 @@
+[
+  {
+    "file": "news000.tsv",
+    "rows": 822,
+    "centers": 6,
+    "request": "f82e6bac3dc61433be420345fe2d4a08ffdeb10a0a618f35992a3316ab78acca",
+    "records": "d070a0442241f70af1861722d15a51ceb93fe61aff74971d4bddabe5d669d8bb"
+  },
+  {
+    "file": "news006.tsv",
+    "rows": 665,
+    "centers": 6,
+    "request": "02ae96a0045c542ec8c5108d8c4682e840e0e0b076cf044af0e66b7c3e5a24a4",
+    "records": "e2ff3b1cf0ded9d7cda2042e29c0dcf91ca321b34274949093cf78e3ff7b8176"
+  },
+  {
+    "file": "news012.tsv",
+    "rows": 780,
+    "centers": 6,
+    "request": "d80c4fddd00d85a16b9c657ab0a6c217c481823064c65a13161133da761e5dbe",
+    "records": "68d4cd6429b0a8e6da562182b39ac47a4f897b266209defdf7f0ad7bbd2bd065"
+  },
+  {
+    "file": "news018.tsv",
+    "rows": 876,
+    "centers": 6,
+    "request": "7e9c1097950da7ddde98dbba24fed2372d04bccc0d47995a7664467efaf8cd06",
+    "records": "e2cca6db5d8ed8c8bee2539a33a9c8eab73ee4396f95cf77d47ffcf5528c076a"
+  },
+  {
+    "file": "news024.tsv",
+    "rows": 743,
+    "centers": 6,
+    "request": "47cd4590b84b6b1dfdb746305d8f03e91e0384d8f059908a00371b4d098556a3",
+    "records": "3b2c62fe37e276f938befc2981ea56a1fceae5242f4d29178162449d6799d23a"
+  },
+  {
+    "file": "news030.tsv",
+    "rows": 848,
+    "centers": 6,
+    "request": "d58744f617f19bc770cf9a0b49ef4a281d7b29bbb1ea20c676381ed13f99a28c",
+    "records": "0f5dde45d0929b9b4519aceb6973d2505a4655cc374c96712794dcdedcfd3546"
+  },
+  {
+    "file": "news036.tsv",
+    "rows": 716,
+    "centers": 6,
+    "request": "a17277f55e2535dfebdbb4d3afb7909f2c392eda6718b2ea13674ce11e99c4ca",
+    "records": "08695c39dbfd9f24e9b93c9f6b00d45e1b0129c15250c8e0f7e1f271f24749a4"
+  },
+  {
+    "file": "news042.tsv",
+    "rows": 771,
+    "centers": 6,
+    "request": "7713dd741ca02cbac5e05db6328028e7f2167cf7db60098be18f4709b5a87412",
+    "records": "cfa104292c89caaf47e04dfb3fb1d68a0612740c59f33d7da66201c653108a59"
+  },
+  {
+    "file": "news048.tsv",
+    "rows": 959,
+    "centers": 6,
+    "request": "5b15030582f688d5d6f3de3e89ded093a80705e6a8e9872b69287a456fc1e6c9",
+    "records": "781f738c05431a83c710753d7195ec886fc306f5fef6a7f5ebbfde944787374d"
+  },
+  {
+    "file": "news054.tsv",
+    "rows": 700,
+    "centers": 6,
+    "request": "1295076eb6b0a4116c88b657b6c1ae37c7248ef7612ac8c55f6532e288b6bebd",
+    "records": "0b61a328557afa2afffdfd63429ceefd13edbb30540dc4474af637350256ced4"
+  },
+  {
+    "file": "news060.tsv",
+    "rows": 1029,
+    "centers": 6,
+    "request": "064e17d54708cc1825f1ec1252ebd737f12e2cd70b506a367b4f3259e43f9b1d",
+    "records": "ac9e2d09e0ce4bd9abc9befe2e1bc12a54d893ed0be0388ce53f997fb2242815"
+  },
+  {
+    "file": "news066.tsv",
+    "rows": 755,
+    "centers": 6,
+    "request": "85de087c37f6cfdc3451f7a5bcb9e7d46b482180bd96a0e13f080791cf7dfef0",
+    "records": "d0135c6fdb845fac3641bf5a5f31a8fcc58b730d95ce8f50695d18197c23c8e8"
+  },
+  {
+    "file": "news072.tsv",
+    "rows": 974,
+    "centers": 6,
+    "request": "a2bc8ff5819a423eb4c539b2dc5da26f6d04b511b7e50dd119b594251b598432",
+    "records": "80effec74fb0d2cccdc60b725974dce408695b3383cfc46504a3a4bcd366dbed"
+  },
+  {
+    "file": "news078.tsv",
+    "rows": 634,
+    "centers": 6,
+    "request": "4fa1b515589b70ff9ab88623f4cec56072d67d6d32957d77cc9958771e9c8904",
+    "records": "9b540666cfb0961d2d94991f7ddd52aabf3bfe8572b03183af928168d38cfa15"
+  },
+  {
+    "file": "news084.tsv",
+    "rows": 662,
+    "centers": 6,
+    "request": "70d85f28e82a23b3500972e73b91ef9c6b4bd868e5b632dc7440554d71344195",
+    "records": "caa32e114deb499abe5c8dbea6cdeb31d7accf78ac6eafbfe766d757d3fcdabf"
+  },
+  {
+    "file": "news090.tsv",
+    "rows": 506,
+    "centers": 6,
+    "request": "0e3d1e84012d597a1fbf94b5f065681a3aa732dbcc8a3ea7d641162f30c18c28",
+    "records": "8e894458bec57c7cca75137be80e1c61786703fa1fd88906768957928a8288f3"
+  },
+  {
+    "file": "news096.tsv",
+    "rows": 865,
+    "centers": 6,
+    "request": "295766ba97bb5134a70f540c08c10d3b3032b04cb521af94341e834c70e83a6d",
+    "records": "02f25acc0152b1082103ece3f006fdbe9564c6f0688ac06abb0b4420977c3278"
+  },
+  {
+    "file": "news102.tsv",
+    "rows": 822,
+    "centers": 6,
+    "request": "9ad9bff45ce32e887d0102a234f1d15c214598f74b3565336a2e44994abd40c9",
+    "records": "8ce8f009273b4d179588636859ac76c0a0fdbe9f075dd1497fafb54569549374"
+  },
+  {
+    "file": "news108.tsv",
+    "rows": 963,
+    "centers": 6,
+    "request": "518719127d08ff7bb7e4868c8f2a17a362fb4f68d296dc2de69489eade770e99",
+    "records": "8f78fab3368c11edba881240aa15aab168af9fcb1449e247c86767c8d3405216"
+  },
+  {
+    "file": "news114.tsv",
+    "rows": 885,
+    "centers": 6,
+    "request": "9552bc8e592423a05f16f7ea0e45fe20f672f0bf27e00911696169255b75ce7d",
+    "records": "892b36ed7030b06030eac559ce29112be906c7d775eac203b154cbd45fdb57f8"
+  },
+  {
+    "file": "news120.tsv",
+    "rows": 664,
+    "centers": 6,
+    "request": "dbb0efd9cf9dae48011e799bbaa00a1c7afb2e602219a7ed18b1784afb4a6574",
+    "records": "bef2fc5b07ee632a55d150a8f58f7cd0c63322acf29e95b46f52dfb8a27d5f28"
+  },
+  {
+    "file": "news126.tsv",
+    "rows": 794,
+    "centers": 6,
+    "request": "1e690ddf52c083ee62d2189085292f266e47fb7c69f6d863cc29775ed7f99bad",
+    "records": "a59b6a1c2c64dd1fb38208e9a2187f0dbc34005d4ab119c9d9bbfe43aa058ed5"
+  },
+  {
+    "file": "news132.tsv",
+    "rows": 904,
+    "centers": 6,
+    "request": "f6a52c5a61e068c633e14efc127bd30e869f613db017b565ac1038a2fa1eed56",
+    "records": "57a1ca85118dd43b0be51c50baf02623b4a3d22d123232ff47f98a7452c43535"
+  },
+  {
+    "file": "news138.tsv",
+    "rows": 810,
+    "centers": 6,
+    "request": "9ab3645fb27ea740f0a6061154a2897a4ca2df13f76d9bebf4818fd808dc5981",
+    "records": "5112104ec72591d2492ab7a82c6622c6f571acc8aac56fef5533da1cfa41a734"
+  },
+  {
+    "file": "news144.tsv",
+    "rows": 872,
+    "centers": 6,
+    "request": "caa10a398f9b8fcdfd86eb04d02f56625f229bb1a8a9d81fd48640ac4f0eb6d4",
+    "records": "fc42c3df7b5ff10357a1b386b6516e2c8211b1e86a70e0bbdd0583478f47740a"
+  },
+  {
+    "file": "news150.tsv",
+    "rows": 908,
+    "centers": 6,
+    "request": "d8b6331dac6a9623121be0b0ac0fff9857d7d8e9ce14c68803b90483eacc6e07",
+    "records": "03c7ad7d1a1439452a5468ad90757124cd1fefaa89f9b9bbaa830cc8d404bed2"
+  },
+  {
+    "file": "news156.tsv",
+    "rows": 864,
+    "centers": 6,
+    "request": "dbee73a2371b7a6d5039fd9e2ae779bb6bf34d87cf91452950594dc6348418ba",
+    "records": "b1734edf4aee518d64f5dfc0dc74ac47e1296db83c770a31c04f972053a78415"
+  },
+  {
+    "file": "news162.tsv",
+    "rows": 766,
+    "centers": 6,
+    "request": "08bae9b8cfe0b3b0749cd309eb590929f9daef825ae5325a821bb5b5e6e1be3c",
+    "records": "d6063120eed0ddd0194f90da00e8b44b18389251783ba59247a895a0914b1c3b"
+  },
+  {
+    "file": "news168.tsv",
+    "rows": 823,
+    "centers": 6,
+    "request": "f2dc905849585c34e9e0832037ef4cb1dbbc1ae9e2c25bcb4aad5364649c648a",
+    "records": "1ebcb5386276876138651abaf403f39272f70a6f9cc4c1bde89be1710b1810df"
+  },
+  {
+    "file": "news174.tsv",
+    "rows": 685,
+    "centers": 6,
+    "request": "64095c9a5f15e68b31057e7a38d78ed457881e967fa47ee8da7ae18762276a8f",
+    "records": "f5695c0b3a6d49455d21ae86652db7c43f2392882528544c32a1fa50f93abbac"
+  },
+  {
+    "file": "news180.tsv",
+    "rows": 950,
+    "centers": 6,
+    "request": "5152250e8661cc6c2253f5226e029a67587c28db75fe7935128d59f602508c79",
+    "records": "a3881d5cacc678db1d9c72450569eedf13d349900e6854a0d307c556e2efa82c"
+  },
+  {
+    "file": "news186.tsv",
+    "rows": 902,
+    "centers": 6,
+    "request": "3b64ba2216ade42a1191a08679aab458369a94d1779573feffaf785343183309",
+    "records": "679ebae06794766d18c7bdfc71f460901013bb0c8126452b31489fd04ccce042"
+  },
+  {
+    "file": "news192.tsv",
+    "rows": 863,
+    "centers": 6,
+    "request": "006a7f04a3b727c737b18365363f024932d63833ac9089ee02ee85cc8aaa71c9",
+    "records": "72dc2c8d813f4e619c37911ed9f0388edac9c70ba7645c9e98b9ab9043a1faad"
+  },
+  {
+    "file": "news198.tsv",
+    "rows": 929,
+    "centers": 6,
+    "request": "6c92d4b4bbf807f49022755416b2b10b6c513870dcaa3ad7911af9a0b7e28bb5",
+    "records": "0b71e19a3e69dace1f8d607efaf77ad61c8991bab3f663ddd94a971ee821b59a"
+  },
+  {
+    "file": "news204.tsv",
+    "rows": 810,
+    "centers": 6,
+    "request": "3a7c41a09839b3f285375de068cb9f5ae3c6e2c9c8b8e087be1f483a54333b79",
+    "records": "9632f35e8e7e936daa9768d8401ccb333da2a138cea3ab466b84631b13ea7d47"
+  },
+  {
+    "file": "news210.tsv",
+    "rows": 895,
+    "centers": 6,
+    "request": "af320168ff6eee62fd95bdaba23c2cbc4b71e2df9d096e444fd34d36b1fcec8e",
+    "records": "bc74292f7129095d3f196a14707072c99a86ffd8594dc0615cdcd3a1aae47630"
+  },
+  {
+    "file": "news216.tsv",
+    "rows": 890,
+    "centers": 6,
+    "request": "a2a293d6ae10eae64e99b2f90fe9c59214e7479f2901676322a8526057d314a7",
+    "records": "cd42d6dd3cd73a689e341a14c9c553433ed71d32ee788deaf8d5cc4fd6f61072"
+  },
+  {
+    "file": "news222.tsv",
+    "rows": 847,
+    "centers": 6,
+    "request": "672b08210124a6084957aa180a9ecc96b1781f460ddf7c38add0794f7b985362",
+    "records": "55dff88b747c36444858e96ce043a3e384ede9f299b2a1e43fe2ef4fdaa1379e"
+  },
+  {
+    "file": "news228.tsv",
+    "rows": 740,
+    "centers": 6,
+    "request": "e6936b0365c4cfe7aab37b723647647921453dfa7b53f616822fccdc5a3a7871",
+    "records": "bf97171a6ffd0d68727526efdcbfc94de8585020937966ad0d95b9c789c02f99"
+  },
+  {
+    "file": "news234.tsv",
+    "rows": 737,
+    "centers": 6,
+    "request": "c1b01f2d3fb6702ad720e65695a0edabee712dcdb84dd33ddb49725a60f76dfe",
+    "records": "559b2e45b383a9a8b023513d42f5d5f83b138e9c5692c28ea09ae51e228f33d7"
+  },
+  {
+    "file": "news240.tsv",
+    "rows": 600,
+    "centers": 6,
+    "request": "ae9b40abcdc4b3dc0dc6cb43c33114820b1431db53777a199c4cf05dbc3a880f",
+    "records": "b5a70a80876a1a0d7bdb8f0f68c1a1ae28967dba5634befa68bd456fa30706c9"
+  },
+  {
+    "file": "news246.tsv",
+    "rows": 817,
+    "centers": 6,
+    "request": "7855d0b065b6bf0d62e561c1c84c01648d9ca5cabbadc19559f1391eed705861",
+    "records": "7b97311f81564442f1d6a0cc62f3476765e917cdded1fc8a4be3e2f88ad4dbe9"
+  },
+  {
+    "file": "news252.tsv",
+    "rows": 922,
+    "centers": 6,
+    "request": "be7c88b469953cb48debf5b665da9d62d5b8634a530b20d2a4ccfebe2b29ea74",
+    "records": "cbc10041daf234c3d6a4489a5f9ad4009b60a15e66ed449092717aa73d17719a"
+  },
+  {
+    "file": "news258.tsv",
+    "rows": 694,
+    "centers": 6,
+    "request": "28bb3f894f8102f0205c4bb0254831b7150d65e624c195897facc8a542f7a7fb",
+    "records": "440bea61d26799d049bd835c8019fc11b792fd17e0a5cc28b1e241519528a4e5"
+  },
+  {
+    "file": "news264.tsv",
+    "rows": 190,
+    "centers": 2,
+    "request": "77f57c2d7fe966b9d1f73cb74e0c08d75d590fea76585401c506d0194109a4ec",
+    "records": "df86bfa94313f659d24957c62827a4a031bd04bc30c55d280b336aea8b412547"
+  },
+  {
+    "file": "news266.tsv",
+    "rows": 201,
+    "centers": 2,
+    "request": "cd88b6654f5ef045e84b7c654fb9c4e73874b0eac4bec0bff74747e25d22823b",
+    "records": "e1f3caa5930c8a5462315ca23fac40de9f2dff06e679742cc0a91eb0d0b592df"
+  },
+  {
+    "file": "news268.tsv",
+    "rows": 292,
+    "centers": 2,
+    "request": "5b40bcb9be5ce224140a95cb20dc6091245bdfd4ca940aa016c66e22ca6af221",
+    "records": "3cf34c9a5fef7b3e12d25a5eb10756191c8672ceea0a4213bf41ebe77908c3a3"
+  },
+  {
+    "file": "news270.tsv",
+    "rows": 790,
+    "centers": 6,
+    "request": "e19db953c9651bc454bf8e79cd49e5e05e16056889f6aeba6cdcd45f16e84ba6",
+    "records": "b612b17c327d785ab0b4aea0ab397543c55013ad834a720bd3acfe422049ddbc"
+  },
+  {
+    "file": "news276.tsv",
+    "rows": 660,
+    "centers": 6,
+    "request": "03836ccdde9890e8b239b328e531f804486db20965ee3ff933c5e9f4f0ad7ea1",
+    "records": "45070386d7c8ec73e4618594c8b445f503945b8b8fb8f319604b78300e4ee928"
+  },
+  {
+    "file": "news282.tsv",
+    "rows": 977,
+    "centers": 6,
+    "request": "e9ed262763ec0ee4d85df748b101d680409339816b69d7a29d28a1559194d509",
+    "records": "d6617b1e6aad702878a0c5f8febc1696690d9a9842b4893427fcb6854e1beddc"
+  },
+  {
+    "file": "news288.tsv",
+    "rows": 1017,
+    "centers": 6,
+    "request": "c38b15c1ce184344e954bbdf74699ec395b4dd38281668457f7c4504077f5f7d",
+    "records": "a16b2e19ebc12b49a09edffb723a7db8c42cbc6733558bafef564a82d07f0b4d"
+  },
+  {
+    "file": "news294.tsv",
+    "rows": 841,
+    "centers": 6,
+    "request": "e7922f63883af62f6fb3aac0c424ac5386f6893572b86469f5de28c3dc8981cf",
+    "records": "8cb254df2c36328445447c01226ecaad7f5b78be603ba641caef0f86a80e7379"
+  },
+  {
+    "file": "news300.tsv",
+    "rows": 911,
+    "centers": 6,
+    "request": "b7cecb76c93d0b8b64f521323c15226460e12cc0784457c930d8b6e478a25aab",
+    "records": "cb74e0fd4d46a6e4569db0de06b5e1261efbd5e649ad989a2b106b6b17a19888"
+  },
+  {
+    "file": "news306.tsv",
+    "rows": 899,
+    "centers": 6,
+    "request": "222457be4c7d28ba45f51ed46e7e8d7037e288395aca2a93b2d73f92c194cedb",
+    "records": "80227e88dde9223091ca3d823de83fbd22635a50ac144b524daccb0628a79d9d"
+  },
+  {
+    "file": "news312.tsv",
+    "rows": 899,
+    "centers": 6,
+    "request": "253d7e1fc5c0f0152db3c33229a5a2f4a7d6af8a0e24f24db1f2292ebc31c2b6",
+    "records": "034533e4d855e512112415ecffaf43ad9d220c5926b9ec27d996e7152b42c475"
+  },
+  {
+    "file": "news318.tsv",
+    "rows": 720,
+    "centers": 6,
+    "request": "752f681d09b60486db11b81adb5c82b99ef934cd57edeb4d98dd5a4eb49c412a",
+    "records": "5513b9c3cd1cabae8aa2516aa1879a37aee75d3851d14a81009a5a551c5893d2"
+  },
+  {
+    "file": "news324.tsv",
+    "rows": 817,
+    "centers": 6,
+    "request": "f7984e31121fee0f07b453c1d1c89f072472c14b2ab7f2a18aab009c381c2b5b",
+    "records": "7545b13a00092d3d894201b2cde556286eb523b281e57bbeabf20a6796fa6cd2"
+  },
+  {
+    "file": "news330.tsv",
+    "rows": 686,
+    "centers": 6,
+    "request": "9479725a53f6c237eec13177ee280522ad2e3988c23df110113005be8626caca",
+    "records": "35135597e1f346fcce4a0a506b81dd1444e13fa00ebfe2d9fd448be05501f4dd"
+  },
+  {
+    "file": "news336.tsv",
+    "rows": 800,
+    "centers": 6,
+    "request": "b69fe6dc88830020f4bc3560494c0ad68f38c86722c2bcb5611f5dec29379d07",
+    "records": "8cce4259b2bb40ba0a63dc7f1a33735b3323cc67f03231533a818996688b9da7"
+  },
+  {
+    "file": "news342.tsv",
+    "rows": 824,
+    "centers": 6,
+    "request": "64a3b3b5495e9b00acc88be7512ca34e900345725c589d51bdce19ff4d6b2ab0",
+    "records": "39a3cdebbd823e077f468e2f350ed07475120bbefad61735ef0dbc1e7cb1b539"
+  },
+  {
+    "file": "news348.tsv",
+    "rows": 917,
+    "centers": 6,
+    "request": "f28297f07ae8b5adda067b462c558e79189cca543171f8992ac2fb42d7bdcc6b",
+    "records": "ef67bceb9e507b5f675515c33e4d88dbcff0abe7d39ca856b422d8e3a22ebea3"
+  },
+  {
+    "file": "news354.tsv",
+    "rows": 657,
+    "centers": 6,
+    "request": "f51a607a2ecd1c2bb24597266dc40f30cc884361725fb416b15e8024248460f8",
+    "records": "49fca4fe3fdf36800261a1ce2162a5b819b863feb44a31bf89f094a043d4f8f6"
+  },
+  {
+    "file": "news360.tsv",
+    "rows": 743,
+    "centers": 6,
+    "request": "3262d5996aac4980000ae1d59753f4d03539885ffd14e938d004404ed5452231",
+    "records": "94a4098a0aeb5a0ebc9a2ee6d40c549b9ca9650f11e6b162fd1f55e42d2cb0cb"
+  },
+  {
+    "file": "news366.tsv",
+    "rows": 838,
+    "centers": 6,
+    "request": "18d42bb6f3d6840a08743970f2dd42f320f8bde951350245be9a1b39aec2bc0b",
+    "records": "d9cbacaae38799dd59557a778addb692fdd774a88a1ad4b9ee7b4f8e58ab26d9"
+  },
+  {
+    "file": "news372.tsv",
+    "rows": 959,
+    "centers": 6,
+    "request": "b2ea0e9244c34cc0c781b423c0e56a9c7c176696061e62c3c343e694a7af1985",
+    "records": "228286d6f03c52648c93d46f422de34bb7ac53e96998578819dff146ad885298"
+  },
+  {
+    "file": "news378.tsv",
+    "rows": 814,
+    "centers": 6,
+    "request": "086cfe46d075131971e66ec3d9d04f7e7ed554f1f7df4f12e68a58701e3ff39f",
+    "records": "edc62fed7abd9eaed30b3a57ce2cf71f82d2171ad6eaf85a208791ff96c213f4"
+  },
+  {
+    "file": "news384.tsv",
+    "rows": 1013,
+    "centers": 6,
+    "request": "a30f0c66a08f8fd3582e7dd214eb13be6cb0a1952bde9cf35f70da2f518e3bf8",
+    "records": "20d397171266d389c8c4acdab212e72cec5cc2f2f9ccad28d414d735b4981cdf"
+  },
+  {
+    "file": "news390.tsv",
+    "rows": 747,
+    "centers": 6,
+    "request": "3af4b99c4d2eb002618c63a1c33cdda093d2526b4a26fec8a4649f797dc536df",
+    "records": "bf8dd8b0379ee6fa8654c64385df3a7e42507740cbf4ef4108eac7e1e84d06fe"
+  },
+  {
+    "file": "news396.tsv",
+    "rows": 1029,
+    "centers": 6,
+    "request": "9553d60e5d58eabbd0d9ca53830b8f957d9eddc6994a5b9142ad25e3666c3cee",
+    "records": "12dcf1f15a898c53f152d28ca1c2c77637f090b26b5a02f1741b36196c36858d"
+  },
+  {
+    "file": "news402.tsv",
+    "rows": 794,
+    "centers": 6,
+    "request": "52b09f93c767fd8906a5ca374c93065b14d7f322fdbd86fa73606b4bc48e38cd",
+    "records": "4a45dd32846250b9a11f765eb2acf5d8144d2f06b5d0fbdcff164f54e7e18bf6"
+  },
+  {
+    "file": "news408.tsv",
+    "rows": 773,
+    "centers": 6,
+    "request": "d20aada0311007171b4477a3b1db39d8441fe3d1777dbd5d60d2b9d80017628f",
+    "records": "134700df0367f213d416e896a5ab1807278c8aec87dc578e4d2ef98c2227da7f"
+  },
+  {
+    "file": "news414.tsv",
+    "rows": 905,
+    "centers": 6,
+    "request": "cbdc0523a4e153113de21dbe1c0a06d349e69f2b5cd7dbdd0ee9935ca8d89a08",
+    "records": "18e5767e2d9e61a410a51ffe87db1da236d3b978d1b8e6b2a71f3c1755120433"
+  },
+  {
+    "file": "news420.tsv",
+    "rows": 702,
+    "centers": 6,
+    "request": "895199433303dadf1e9fd044eed213c9f208b4790c35e384f3a3d2777e782dd5",
+    "records": "cc928842451e7900a7bceca08b255ea4673e871e0ff3e4acd6997461d9481d67"
+  },
+  {
+    "file": "news426.tsv",
+    "rows": 643,
+    "centers": 6,
+    "request": "819e90adb238a6f04fa1308eed92575d795f028cc18dfe648162b5b03d1d75bf",
+    "records": "90988f59a3ac19aa38edc7d61ac84b01b9448f55eb60b08204446412901b5025"
+  },
+  {
+    "file": "news432.tsv",
+    "rows": 915,
+    "centers": 6,
+    "request": "298217f3c706b9dc415ddb8dac6b6adf5617e9c052b3e3e7bda990c7099a7207",
+    "records": "c27fa74b40b8c1a06825e95201b0a5ab3ea73d066b099c8aab9c96bfcbb3a614"
+  },
+  {
+    "file": "news438.tsv",
+    "rows": 793,
+    "centers": 6,
+    "request": "e1a44208c3391db65d84cd8e41208deb3971af80998b27e7313d30d8c24786a8",
+    "records": "c2c325b666253b144c6dd7ace538b093b2755044d02a24b62f9e3187fc8a68bf"
+  },
+  {
+    "file": "news444.tsv",
+    "rows": 829,
+    "centers": 6,
+    "request": "db3146a26aa4edbb1b1751621031949415d29f89d298a59cdc1dd1b0af4d255e",
+    "records": "56563c94b950c21533c48e5ca6da7f6ffb3b0f675f4a879415fcfada5f24c583"
+  },
+  {
+    "file": "news450.tsv",
+    "rows": 631,
+    "centers": 6,
+    "request": "aa7bf43fb53e74adcba3676efab736c66ce76687e685ac8da15c8a4bb93dd120",
+    "records": "d27a9228c319f1f30cf0cd82f7ed5876875dfd79173cde25a45f30f0f5eb1354"
+  },
+  {
+    "file": "news456.tsv",
+    "rows": 881,
+    "centers": 6,
+    "request": "08e8086bfb85dd2a7b8c46983e0a7b584c35093eb87aff98ad0823c2cd8299c1",
+    "records": "62a15f56688f8118eb3bc63e048cd4779c6abde13cfa425e34478fed4144dd24"
+  },
+  {
+    "file": "news462.tsv",
+    "rows": 842,
+    "centers": 6,
+    "request": "954358abf347fed4c52de12be5d38c532feaba83826294b31e6b29e465d3e39a",
+    "records": "d2c918629e7e7ad21b0788b71f3d18db67aa39b177457f86458ef2df15bda98d"
+  },
+  {
+    "file": "news468.tsv",
+    "rows": 821,
+    "centers": 6,
+    "request": "b3deeaf533bcf392a307d4689cc350445522e1a755cb38d5b4d67e16e89da557",
+    "records": "ce855fba6a39993dab84c1897792e2e7facdad44b2bcf3507d5a8566e0635f3f"
+  },
+  {
+    "file": "news474.tsv",
+    "rows": 832,
+    "centers": 6,
+    "request": "fb8e77c708ceb1a51d4ce445f392a3e16c9edbeb4aa2353bf66a76f4d8e7b593",
+    "records": "e7b4a967dd6dc8197448f0bc32cc3190d2d82e08816ae98e3ebae10def75af9a"
+  },
+  {
+    "file": "news480.tsv",
+    "rows": 695,
+    "centers": 6,
+    "request": "685a4f8fb3b463a5d16e7a46e5683eb278bde9753025141db69f82ccb07d2a61",
+    "records": "647bdbba57fd3d7b848a591382d6dfd327bac773d8bba6a800b9223b2bdbd27f"
+  },
+  {
+    "file": "news486.tsv",
+    "rows": 873,
+    "centers": 6,
+    "request": "d1f82a28eba3d666dac48853849583a16e040bbd26efd3c3112edfacba2e133b",
+    "records": "79ecc95c548773af2983fedfdd55a4051306dcccb97fd45deb009566a6b55abb"
+  },
+  {
+    "file": "news492.tsv",
+    "rows": 929,
+    "centers": 6,
+    "request": "a3af4cc9dd349fb56f41ae4af0904b50fe9fc9220593e7485b9f139627f8b9cf",
+    "records": "7be9fccb2205f91c8f970a40a1c6c241cc9a69a4ad1a5e542196d9c6de10aa1e"
+  },
+  {
+    "file": "news498.tsv",
+    "rows": 667,
+    "centers": 6,
+    "request": "66d0500bdeb9a7d9ae17fc160da33be0770a6150e3ef8fa27f87207ad3af17bf",
+    "records": "024175c3779201355ebf43f58a4786e0ac9978220f33777715da79852b1b9b2b"
+  },
+  {
+    "file": "news504.tsv",
+    "rows": 821,
+    "centers": 6,
+    "request": "e3f326a05b724fc71717827cac7478dc7ba1876c364d531f6fc682579b7cf78f",
+    "records": "e0836e67ffa6af24894be25b2d3d72d9573f60f9621d27dd95e7c367f641307e"
+  },
+  {
+    "file": "news510.tsv",
+    "rows": 886,
+    "centers": 6,
+    "request": "5436f3c6b201a1b25f44c15abd2a94d5808e3f72b8f893ab485e598751ca52b4",
+    "records": "61a9b99c356adfa35b040d76da4068cfaaab10b50b42fefbb14be80222d6bd2b"
+  },
+  {
+    "file": "news516.tsv",
+    "rows": 728,
+    "centers": 6,
+    "request": "6f846ae8bd2b3af061f1f2a4dab624dcdef47ea8bee494cbe0124390cb094236",
+    "records": "1f34367ce66269b749ae0cd2d142bca75fdf8a21a57626a12dad9eeb27f8596b"
+  },
+  {
+    "file": "news522.tsv",
+    "rows": 664,
+    "centers": 6,
+    "request": "29ba497d312bf43325fed27d867a23941edf210352e5ef5cc13de5bf85fa6c04",
+    "records": "908144196b9140092f7cb25dc7f66e12e2d838025d5534d4a3c1e9d07ab41035"
+  },
+  {
+    "file": "news528.tsv",
+    "rows": 1062,
+    "centers": 6,
+    "request": "098df915cc0a0d32ed133546aae19e1f3de5c3b52ff2e3f880cfc6c9114dd328",
+    "records": "86fc5ecf00e3ccb3f8a609dd5208882a16dd5640d0a4fdbf96bc841a06ccef32"
+  },
+  {
+    "file": "news534.tsv",
+    "rows": 732,
+    "centers": 6,
+    "request": "987f021ae1dcc464a6b526ba92dec653b484a0f8293e7dbb6d157b59e9fccd6d",
+    "records": "0d0e489fd094e684fddb7e8d4df6ae5c3821a2f172aec5166bf1f6e67741ac5e"
+  },
+  {
+    "file": "news540.tsv",
+    "rows": 740,
+    "centers": 6,
+    "request": "9d70d20e4b6b85a0548dcb22b45c19dde48ba9273cb43fc04d2df41bc6defcd3",
+    "records": "1f8a9f93f9ee311ab4aaf78b0ef7d7711886455a8ff1201d3a3df37c65e98c6e"
+  },
+  {
+    "file": "news546.tsv",
+    "rows": 674,
+    "centers": 6,
+    "request": "24d4b5cf063ee4f8b399761856d1e8fa7f216cbf1132ee25bf9c8b7990a63209",
+    "records": "65123534c678c3e90c97e3e30ca90d53d39de8273e4f236e07af9be0f18f8488"
+  },
+  {
+    "file": "news552.tsv",
+    "rows": 725,
+    "centers": 6,
+    "request": "71dc270645feb94ea5877f87dedcc5819fd8db9e917d53eed61c5026addab34d",
+    "records": "f26dbecb0618091dbc5c9a7e4e22d9ff32cea952c4da2eab98d3bc3c8a627fdc"
+  },
+  {
+    "file": "news558.tsv",
+    "rows": 815,
+    "centers": 6,
+    "request": "c3af9aa65aa1d30a421d0acb4237d8f14161678076c5333709e6db00a6851d45",
+    "records": "e12c5881c922a2cc4d4592050d1f63c754a9b5f689f0966c9260569a118adcd5"
+  },
+  {
+    "file": "news564.tsv",
+    "rows": 704,
+    "centers": 6,
+    "request": "04c8929fdaeecefe852ec715b274c558b1733c87d964080015b2adde00060965",
+    "records": "a48385970962f5352add4bd3ad0896f60a41e31cab0285025f762cc883a842b5"
+  },
+  {
+    "file": "news570.tsv",
+    "rows": 860,
+    "centers": 6,
+    "request": "9a1a4af346b6545899233f40edb97037c6e69d584c1f2dcbdbb505e929b01e9a",
+    "records": "9bfba39c9b4c1436f4107848697158b5e5775779c30ea2058c0e6a509f81acf6"
+  },
+  {
+    "file": "news576.tsv",
+    "rows": 556,
+    "centers": 6,
+    "request": "8f5e5ae5fcb8bb200b32195a270f91c8a864c5a89acf08b1a6ef5e92a7b381fe",
+    "records": "4c1f70cf66102dac496360a38e178230b95070652dda48d95b2cf5c137078aa2"
+  },
+  {
+    "file": "news582.tsv",
+    "rows": 817,
+    "centers": 6,
+    "request": "4b477f62af6534a6c944b18914b6b7b565cc0a55024de0001a98c65b6a00f678",
+    "records": "c7f74b96a3132d8c6e13b1400e35aa0ba6897271377d25f42e851bdcd306ed21"
+  },
+  {
+    "file": "news588.tsv",
+    "rows": 833,
+    "centers": 6,
+    "request": "613ff72d7d7f9c9ef7d6c3a48ea7a7e918a3a8e96087c0c93f878861f812ac7a",
+    "records": "cd617663e1dd6c69bbd267c23fb543a80f86cc242a866f7df987a3c304abba31"
+  },
+  {
+    "file": "news594.tsv",
+    "rows": 344,
+    "centers": 2,
+    "request": "1f227ef646fbb37e84a25c7a653b8d81ac1444139522da07add7c5591a3cecb1",
+    "records": "e6b047bf3721c7f5dc61b75b7aab68f579206c74952dd3400865a53667ecc16e"
+  },
+  {
+    "file": "news596.tsv",
+    "rows": 218,
+    "centers": 2,
+    "request": "19da12bd3d07a3a906ac0c677b3787e904fdda86a573bfc0593cdd8e8baa6674",
+    "records": "30c87f5dba69eebc39360e4afa6af4cd31d6fb43c9b1071e0942e6647d7c98f8"
+  },
+  {
+    "file": "news598.tsv",
+    "rows": 334,
+    "centers": 2,
+    "request": "3125d8fe9549f2bae9f223883e06ad75f9aba6fee40ee7677d0f9fb511abc88b",
+    "records": "7b63edce1d1d463969709a0633f8775f4b04157f799f03025c5a98c3b82323c6"
+  },
+  {
+    "file": "news600.tsv",
+    "rows": 858,
+    "centers": 6,
+    "request": "e561d44c08f0480713c54c13b7b2b2bca8e03b6e6bcef0233bde7c298ad36c42",
+    "records": "d2a745acadbdab2a57b49e5e3dba2d6b37135c03b8844fc5ea531bcac738254e"
+  },
+  {
+    "file": "news606.tsv",
+    "rows": 835,
+    "centers": 6,
+    "request": "e823a67d98115081330d99528c5cdd74fd628ec310765bfaf8ecf235280b384a",
+    "records": "528015249b553fa4d0d7fdb4227161ef63643c6233568ce7b63af6716148b2e2"
+  },
+  {
+    "file": "news612.tsv",
+    "rows": 676,
+    "centers": 6,
+    "request": "49336b752bc7b5a8536490aebb0a3416b9f4b8c4d98b966313fad0532415a886",
+    "records": "94e77c9b3ee2cb7ee9b35aa7e4df1086f8515bb2be5e1558dfedeb28e66dcaee"
+  },
+  {
+    "file": "news618.tsv",
+    "rows": 628,
+    "centers": 6,
+    "request": "8fd48685a560561d762631fbd12fead1ee4869f6687a423bb41ae504030628db",
+    "records": "9a8f908ef4d16e04075a70c7e99fd2956e5c6533ec6cc823f29700578a8f744c"
+  },
+  {
+    "file": "news624.tsv",
+    "rows": 859,
+    "centers": 6,
+    "request": "0edf4c4c4a4efedcc23a513b6ebfdb310dacc38a80f557d9fbe7d82b2e268d50",
+    "records": "f8866454617a21ef2ff5b861fce702fd2d5a4ad4acf3cedaf13b89988f36729c"
+  },
+  {
+    "file": "news630.tsv",
+    "rows": 794,
+    "centers": 6,
+    "request": "821f9495e35f83f007c1cb4f87ee65ffee667624d165d5d11f8785ef1cf5f811",
+    "records": "8d4d88e7ffb1bcce4b0b2b03c2a1ae0c29067cf32d6c6139c597fdf3c2d050d9"
+  },
+  {
+    "file": "news636.tsv",
+    "rows": 550,
+    "centers": 6,
+    "request": "0df27f2a4833980146d1f401d76c09586e5c3cf567bbb7751cfcf10acdda6535",
+    "records": "3104ba85ad30e6dddb4ca9c503b217b3962493c1c6c106f5bb73a76f3eb71d77"
+  },
+  {
+    "file": "news642.tsv",
+    "rows": 578,
+    "centers": 6,
+    "request": "6424ad4d39f9ace9868f52d20a01b8fef1029bf4d0f6ce0b8ccbb31656620a55",
+    "records": "3ff0a59bf77af304d009346f44cf006dadf5729f15936f4c85cdb71ba2da0f15"
+  },
+  {
+    "file": "news648.tsv",
+    "rows": 460,
+    "centers": 6,
+    "request": "1ac456273b6c326a7a52c44952987f0971fe7be94384f8f6e40a667067522595",
+    "records": "4807161df207c05a16c0ea29119f125bc70a9f9d63de700f365d42c7c3edfdb0"
+  },
+  {
+    "file": "news654.tsv",
+    "rows": 670,
+    "centers": 6,
+    "request": "87d10bd752046e9b192be5d3aa33551012b289750b0f97409c412b30f24d686c",
+    "records": "1bb408a27c982421cf37f9b2a20da35fb202475ec1a2e08b224a1ea08fbb31e7"
+  },
+  {
+    "file": "news660.tsv",
+    "rows": 812,
+    "centers": 6,
+    "request": "e09afe3010b6609cde915b3d067a2a73d54710fc0bcfafd0ba49ab7cf2419bc7",
+    "records": "4c37ad26108ec9d1beb14ff0af0a63a9e2892d06e936fddadb9db4130128e79f"
+  },
+  {
+    "file": "news666.tsv",
+    "rows": 847,
+    "centers": 6,
+    "request": "4d63a57a2a709224860f653d7c81d81575f083a6f211f196b986e96dc02a81bd",
+    "records": "b8d821748bb980e5de3ab728a651555d0860d68a0ed06974523055742715f315"
+  },
+  {
+    "file": "news672.tsv",
+    "rows": 473,
+    "centers": 4,
+    "request": "e8c77ed8b2de208cbf5d5a470cf9e5012897830a048f19577bad3a5ee202a30a",
+    "records": "4887b9f6e5cbbd354c77a7b016e67f5831163fd7b895033f2df2ae9151ad67c7"
+  }
+]
