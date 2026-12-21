@@ -1,0 +1,65 @@
+{
+  "fits": 57154,
+  "hosts": [
+    {
+      "changes": {
+        "review": {
+          "changed": 0,
+          "maximum": 0
+        },
+        "run": {
+          "changed": 0,
+          "maximum": 0
+        }
+      },
+      "csv": "f2181b81671b26751c15c030fb8fde16a343406b418220e11f3c8d0e71806635",
+      "hosts": [
+        "x86-3.11",
+        "x86-3.12"
+      ],
+      "matched": true,
+      "samples": "9648764c0580719bec240a095ea17fd2e486dd140676c096eda9ec489740fd8e",
+      "table": "b2dfbbf50b5ec745faca871e1285c414d3d661e8ab7567e99ea9f2282bac75fe"
+    },
+    {
+      "changes": {
+        "review": {
+          "changed": 18,
+          "maximum": 8.504229194117775e-16
+        },
+        "run": {
+          "changed": 77,
+          "maximum": 5.6923584811804234e-15
+        }
+      },
+      "csv": "3ab39c8f2f41c871cba42cf40d6a451f7abefead1891d8f6b8ffb81091bf2aac",
+      "hosts": [
+        "x86-3.11-limited",
+        "x86-3.12-limited",
+        "arm-3.12"
+      ],
+      "matched": false,
+      "samples": "d6a795ebf728860fcb6a47b9cf3853d849a87fc8977e7d6e4066c402e61a61b8",
+      "table": "c7b1bf6076023a85b5eaf2c0e06ff147d43fc743360b5d96feff3b6f8e2a8795"
+    },
+    {
+      "changes": {
+        "review": {
+          "changed": 18,
+          "maximum": 8.504229194117775e-16
+        },
+        "run": {
+          "changed": 77,
+          "maximum": 5.6923584811804234e-15
+        }
+      },
+      "csv": "8c020813bca4754293e14afa09f02a3da5b3ae332972ad721f7220577ab73f33",
+      "hosts": [
+        "apple-3.12"
+      ],
+      "matched": false,
+      "samples": "16e2f7d750280f2692da655b5eadc931cda0c12ec56aa209fc5be052cdd02a87",
+      "table": "b9834248ddc5a9ce9f86b376b93cf2c2554704f5222ddb6748aae69e68f32a02"
+    }
+  ]
+}

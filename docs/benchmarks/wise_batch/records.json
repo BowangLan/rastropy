@@ -1,0 +1,25 @@
+{
+  "hosts": {
+    "archive": "c9314c78d0972d43b65b55811778a22778691c41c28b519c98c0a7e36d1a23ff",
+    "artifact": 17437698467,
+    "files": {
+      "hosts.csv": "f2181b81671b26751c15c030fb8fde16a343406b418220e11f3c8d0e71806635",
+      "journal.jsonl": "4233b40b70404772134bbd25c11129e90ad63c1ab35cdbbe658ee809a7a2d1e3"
+    },
+    "job": 156774229310,
+    "name": "wise-batch-hosts",
+    "revision": "7886f296b7b6b1925f7932868c8e4882a3754941",
+    "run": 50800825752
+  },
+  "injections": {
+    "archive": "7313c04daf76beeb07e08fa65be8d363b89eb9fa856256aa7e79062d41a3f508",
+    "artifact": 17440052633,
+    "files": {
+      "journal.jsonl": "b0711fef5f02e9854d805d7713fa620c0c65622ace861dd95791f13c09c223be"
+    },
+    "job": 156774228860,
+    "name": "wise-batch-injections",
+    "revision": "7886f296b7b6b1925f7932868c8e4882a3754941",
+    "run": 50800825752
+  }
+}

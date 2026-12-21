@@ -1117,6 +1117,20 @@ The [single-visit experiment](docs/benchmarks/infrared_alerts/TIMING.md)
 took **50.66 CPU seconds with Astropy and 3.28 with Rastropy**,
 including selection and recovery counts.
 
+**What if the review code changes too?** In a [separate comparison](docs/benchmarks/wise_batch/README.md)
+with both solvers using the same batched review, 57,154 fits and the
+recovery counts took **48.86 CPU seconds with Astropy and 1.36 with
+Rastropy**. That’s **35.71× faster**. On 823 observed hosts, including
+reading the FITS data and writing the candidates, the gain was **5.70×**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/wise_batch/comparison-mobile.svg">
+  <img src="docs/benchmarks/wise_batch/comparison.svg" alt="Switching just the Bayesian Blocks solver in the WISE file search took it from 1,739 to 367 ms with original review, or 1,663 to 292 ms with batched review. The injection experiment went from 50.47 to 3.34 seconds or 48.86 to 1.36 seconds respectively.">
+</picture>
+
+[Compare one change at a time](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_batch/compare.html)
+by saving the chart and opening it locally.
+
 <details>
 <summary>Compare both rules and inspect 16 additional alerts on real hosts</summary>
 

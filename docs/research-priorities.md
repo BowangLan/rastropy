@@ -204,8 +204,13 @@ The [57,154 fits](benchmarks/infrared_alerts/TIMING.md) took 47.79
 CPU seconds with Astropy and 416 ms with Rastropy. The full
 single-visit experiment went from 50.66 to 3.28 CPU seconds.
 Selection and counting then consumed 85.9% of the remaining time.
-For this search the next useful improvement would speed up that
-step while preserving each baseline, decision and peak.
+In a [paired follow-up](benchmarks/wise_batch/README.md), batching
+that review with the same Rust solver saved 1.97 CPU seconds. Both
+review programs agreed on 312,679 block boundaries and all decisions.
+The next bottleneck depends on the task. Reviewing candidates now takes
+846 ms of the 1.36 s simulated experiment. Preparing the observations
+takes 235 ms of the 292 ms FITS-to-CSV job. Keep both costs separate
+from the time saved by switching solvers.
 
 [Dividing each visit's exposures](benchmarks/wise_split/README.md)
 recovered only five of the 16 extra alerts in both alternating halves.

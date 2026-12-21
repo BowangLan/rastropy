@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 412 894" width="412" height="894" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Astropy and Rastropy in two WISE searches</title>
+<desc id="summary">Within each pair only the fitting function changes. The second pair also batches the review for both solvers.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="412" height="894" rx="15" class="bg"/>
+<text x="17" y="31" class="muted" font-size="13" font-weight="690" text-anchor="start">WISE   /   CPU TIME   ·   LOWER IS BETTER</text>
+<text x="17" y="70" class="ink" font-size="28" font-weight="770" text-anchor="start">Same fits, less time</text>
+<text x="17" y="101" class="muted" font-size="16" font-weight="500" text-anchor="start">Compare solvers within a pair.</text>
+<text x="17" y="148" class="ink" font-size="20" font-weight="730" text-anchor="start">823 hosts · FITS to CSV</text>
+<text x="17" y="173" class="muted" font-size="15" font-weight="480" text-anchor="start">317,755 exposures · 1,610 fits</text>
+<text x="17" y="209" class="ink" font-size="15" font-weight="680" text-anchor="start">Review one by one</text>
+<text x="395" y="209" class="hit" font-size="16" font-weight="710" text-anchor="end">4.75× faster</text>
+<text x="17" y="238" class="stock" font-size="14" font-weight="650" text-anchor="start">Astropy</text>
+<rect x="98" y="226" width="222" height="13" rx="2" class="stock"/>
+<text x="395" y="238" class="ink" font-size="14" font-weight="650" text-anchor="end">1,739 ms</text>
+<text x="17" y="264" class="rust" font-size="14" font-weight="650" text-anchor="start">Rastropy</text>
+<rect x="98" y="252" width="46.843" height="13" rx="2" class="rust"/>
+<text x="395" y="264" class="ink" font-size="14" font-weight="650" text-anchor="end">367 ms</text>
+<text x="17" y="312" class="ink" font-size="15" font-weight="680" text-anchor="start">Batched review</text>
+<text x="395" y="312" class="hit" font-size="16" font-weight="710" text-anchor="end">5.70× faster</text>
+<text x="17" y="341" class="stock" font-size="14" font-weight="650" text-anchor="start">Astropy</text>
+<rect x="98" y="329" width="212.234" height="13" rx="2" class="stock"/>
+<text x="395" y="341" class="ink" font-size="14" font-weight="650" text-anchor="end">1,663 ms</text>
+<text x="17" y="367" class="rust" font-size="14" font-weight="650" text-anchor="start">Rastropy</text>
+<rect x="98" y="355" width="37.2788" height="13" rx="2" class="rust"/>
+<text x="395" y="367" class="ink" font-size="14" font-weight="650" text-anchor="end">292 ms</text>
+<text x="17" y="406" class="muted" font-size="15" font-weight="500" text-anchor="start">Batching with Rastropy</text>
+<text x="395" y="406" class="ink" font-size="15" font-weight="680" text-anchor="end">1.26× faster</text>
+<line x1="17" x2="395" y1="431" y2="431" class="line"/>
+<text x="17" y="503" class="ink" font-size="20" font-weight="730" text-anchor="start">Flare injection test</text>
+<text x="17" y="528" class="muted" font-size="15" font-weight="480" text-anchor="start">28,898 light curves · 57,154 fits</text>
+<text x="17" y="564" class="ink" font-size="15" font-weight="680" text-anchor="start">Review one by one</text>
+<text x="395" y="564" class="hit" font-size="16" font-weight="710" text-anchor="end">15.08× faster</text>
+<text x="17" y="593" class="stock" font-size="14" font-weight="650" text-anchor="start">Astropy</text>
+<rect x="98" y="581" width="222" height="13" rx="2" class="stock"/>
+<text x="395" y="593" class="ink" font-size="14" font-weight="650" text-anchor="end">50.47 s</text>
+<text x="17" y="619" class="rust" font-size="14" font-weight="650" text-anchor="start">Rastropy</text>
+<rect x="98" y="607" width="14.6933" height="13" rx="2" class="rust"/>
+<text x="395" y="619" class="ink" font-size="14" font-weight="650" text-anchor="end">3.34 s</text>
+<text x="17" y="667" class="ink" font-size="15" font-weight="680" text-anchor="start">Batched review</text>
+<text x="395" y="667" class="hit" font-size="16" font-weight="710" text-anchor="end">35.71× faster</text>
+<text x="17" y="696" class="stock" font-size="14" font-weight="650" text-anchor="start">Astropy</text>
+<rect x="98" y="684" width="214.904" height="13" rx="2" class="stock"/>
+<text x="395" y="696" class="ink" font-size="14" font-weight="650" text-anchor="end">48.86 s</text>
+<text x="17" y="722" class="rust" font-size="14" font-weight="650" text-anchor="start">Rastropy</text>
+<rect x="98" y="710" width="5.99997" height="13" rx="2" class="rust"/>
+<text x="395" y="722" class="ink" font-size="14" font-weight="650" text-anchor="end">1.36 s</text>
+<text x="17" y="761" class="muted" font-size="15" font-weight="500" text-anchor="start">Batching with Rastropy</text>
+<text x="395" y="761" class="ink" font-size="15" font-weight="680" text-anchor="end">2.44× faster</text>
+<line x1="17" x2="395" y1="786" y2="786" class="line"/>
+<text x="17" y="830" class="muted" font-size="14" font-weight="520" text-anchor="start">Blue and red use identical review code</text>
+<text x="17" y="853" class="muted" font-size="14" font-weight="520" text-anchor="start">within a pair. Batching changes the analysis.</text>
+<text x="17" y="876" class="muted" font-size="14" font-weight="520" text-anchor="start">Each task has its own scale.</text>
+</svg>

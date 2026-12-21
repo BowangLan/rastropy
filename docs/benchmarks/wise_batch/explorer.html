@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WISE · Compare the solver and review changes</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #152f46;
+        --muted: #496278;
+        --main: #f2f6fa;
+        --card: white;
+        --line: #d4dfe7;
+        --stock: #225d9b;
+        --rust: #ae224b;
+        --good: #04675b;
+        --review: #aa431e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #ecf8ff;
+          --muted: #bad0e6;
+          --main: #0f1e2d;
+          --card: #182d40;
+          --line: #39516b;
+          --stock: #99cbff;
+          --rust: #ff97aa;
+          --good: #65dec9;
+          --review: #ffb382;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--main);
+        color: var(--ink);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        padding: 25px 18px 44px;
+        max-width: 920px;
+        margin: auto;
+      }
+      p {
+        margin: 0.6em 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.16;
+        letter-spacing: -0.025em;
+        margin: 0.25em 0;
+      }
+      h1 {
+        font-size: clamp(1.76rem, 5.4vw, 2.4rem);
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      strong {
+        font-weight: 700;
+      }
+      .kicker {
+        font-size: 0.8em;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        color: var(--good);
+        text-transform: uppercase;
+      }
+      small,
+      summary,
+      .muted,
+      footer {
+        color: var(--muted);
+      }
+      summary {
+        cursor: pointer;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 20px 0 12px;
+      }
+      select,
+      button {
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 9px 10px;
+        font: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      select {
+        display: block;
+        width: 100%;
+        margin: 4px 0;
+      }
+      label {
+        font-size: 0.93rem;
+        color: var(--muted);
+        font-weight: 630;
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 185px;
+      }
+      label.wide {
+        flex: 2 1 290px;
+      }
+      article {
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        margin: 16px 0;
+        padding: 16px 19px;
+      }
+      #steps {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      button {
+        padding: 7px 12px;
+        font-weight: 610;
+        font-size: 14px;
+      }
+      button[aria-pressed="true"] {
+        color: var(--card);
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      .row {
+        margin: 17px 0;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .label,
+      .time {
+        font-weight: 750;
+      }
+      .track {
+        height: 21px;
+        border-radius: 3px;
+        background: var(--main);
+        margin-top: 6px;
+      }
+      .track span {
+        display: block;
+        border-radius: 3px;
+        height: 100%;
+      }
+      .stock {
+        color: var(--stock);
+      }
+      .rust {
+        color: var(--rust);
+      }
+      #gain {
+        color: var(--good);
+        font-size: 1.46rem;
+        font-weight: 760;
+      }
+      .call {
+        border-radius: 7px;
+        background: var(--main);
+        padding: 13px;
+        font-size: 0.94rem;
+      }
+      code {
+        font-size: 0.94em;
+        overflow-wrap: anywhere;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      dd {
+        margin: 2px 0;
+        font-weight: 670;
+      }
+      section {
+        min-width: 0;
+      }
+      footer,
+      details {
+        font-size: 0.9rem;
+      }
+      @media (max-width: 550px) {
+        main {
+          padding: 14px 10px 28px;
+        }
+        article {
+          padding: 13px;
+        }
+        nav {
+          gap: 4px;
+        }
+        button {
+          padding: 7px 9px;
+        }
+        dl {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">WISE · Two infrared bands</div>
+      <h1>What did Rust speed up?</h1>
+      <p>
+        Compare the same review code to isolate the effect of replacing Astropy’s Bayesian
+        Blocks solver. Or keep the solver and review light curves in batches.
+      </p>
+      <nav>
+        <label
+          >Data<select id="group">
+            <option value="hosts">823 flare hosts</option>
+            <option value="injections">Flare injections</option>
+          </select></label
+        >
+        <label class="wide"
+          >What changes?<select id="pair">
+            <option value="solver">Solver · original review</option>
+            <option value="solver_batch">Solver · batched review</option>
+            <option value="batch_rust">Review · Rastropy fits</option>
+            <option value="batch_stock">Review · Astropy fits</option>
+            <option value="both">Solver and review</option>
+          </select></label
+        >
+        <label
+          >Clock<select id="clock">
+            <option value="cpu">CPU time</option>
+            <option value="wall">Elapsed time</option>
+          </select></label
+        >
+      </nav>
+      <article>
+        <div id="steps" role="group" aria-label="Part of analysis">
+          <button data-k="total">Entire job</button><button data-k="prepare">Prepare</button
+          ><button data-k="fit">Fit</button><button data-k="review">Review</button
+          ><button data-k="finish">Finish</button>
+        </div>
+        <section aria-live="polite">
+          <div id="bars"></div>
+          <div class="top">
+            <div id="gain"></div>
+            <span id="interval" class="muted"></span>
+          </div>
+          <p id="detail"></p>
+          <p class="call" id="code"></p>
+        </section>
+        <details>
+          <summary>Repeat checks and peak memory</summary>
+          <div id="checks"></div>
+          <p>
+            Each time is the median of the primary measurements. Compare their ratios within
+            matched rounds. Both repeat intervals must stay within 0.95–1.05. A faster
+            result also needs a ratio above 1.05 with its lower bound above 1. A slower
+            result needs a ratio below 0.95 with its upper bound below 1.
+          </p>
+        </details>
+      </article>
+      <article>
+        <div class="kicker" id="kind"></div>
+        <h2 id="title"></h2>
+        <p id="summary"></p>
+        <p class="muted" id="scope"></p>
+      </article>
+      <footer>
+        <p>
+          All bars start at zero and share a scale within the selected comparison. Shorter
+          bars mean less time. Each round uses separate processes on the same logical CPU.
+          Intervals use 10,000 whole-round resamples. The two datasets ran on separate
+          machines.
+        </p>
+        <p>
+          All four variants agreed with the local Astropy reference. The observed-host job
+          used the same FITS file and produced the same CSV. The other job used simulated
+          flares and preserved every recorded recovery. The timings exclude installation,
+          imports, verification and recording results.
+        </p>
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      %%DATA%%
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($("records").textContent);
+      const names = {
+        Astropy: "astropy",
+        Rastropy: "rust",
+        "Astropy + batch": "astropy_batch",
+        "Rastropy + batch": "rust_batch",
+      };
+      let focus = "total";
+      const unit = (n) =>
+        n < 0.001
+          ? (n * 1e6).toFixed(1) + " µs"
+          : n < 1
+            ? (n * 1000).toFixed(2) + " ms"
+            : n.toFixed(3) + " s";
+      const range = ([m, low, high]) => low.toFixed(3) + "–" + high.toFixed(3);
+      function redraw() {
+        const observed = $("group").value === "hosts";
+        const d = data[$("group").value],
+          k = $("pair").value,
+          p = d.pairs[k],
+          c = $("clock").value;
+        const r = p.metrics[focus][c];
+        document
+          .querySelectorAll("button")
+          .forEach((b) => b.setAttribute("aria-pressed", String(focus === b.dataset.k)));
+        const times = [r.a, r.b];
+        $("bars").innerHTML = p.arms
+          .map((label, j) => {
+            const color = label.startsWith("Astropy") ? "stock" : "rust";
+            return (
+              '<div class="row"><div class="top"><span class="label ' +
+              color +
+              '">' +
+              label +
+              '</span><span class="time">' +
+              unit(times[j]) +
+              '</span></div><div class="track"><span style="width:' +
+              (100 * times[j]) / Math.max(...times) +
+              "%;background:var(--" +
+              color +
+              ')"></span></div></div>'
+            );
+          })
+          .join("");
+        const caption = {
+          Faster: () => r.ratio[0].toFixed(2) + "× faster",
+          Slower: () => ((1 / r.ratio[0] - 1) * 100).toFixed(1) + "% slower",
+          Withheld: () => "Noisy repeats",
+          Inconclusive: () => "Inconclusive",
+        };
+        $("gain").textContent = caption[r.status]();
+        $("interval").textContent = r.ratio
+          ? "Paired ratio " +
+            r.ratio[0].toFixed(3) +
+            "× · 95% interval " +
+            range(r.ratio) +
+            "×"
+          : "Ratio withheld on this clock";
+        const activity = {
+          total: observed
+            ? "From reading the local FITS file to closing the review CSV."
+            : "From prepared pairs to recovery counts, including the injection calendar.",
+          prepare: observed
+            ? "Read and filter the FITS data, then group the exposures into visits."
+            : "Prepare the times and inject the signals into the matched observations.",
+          fit: "Fit the two bands separately with Bayesian Blocks.",
+          review:
+            "Compute baselines, excess masks, peak dates and single-visit priorities.",
+          finish: observed
+            ? "Write and close the CSV."
+            : "Count all matches and misses for every injection.",
+        };
+        $("detail").textContent =
+          activity[focus] +
+          (r.saved && ["Faster", "Slower"].includes(r.status)
+            ? " Median paired " +
+              (r.saved[0] >= 0 ? "saving" : "increase") +
+              " of " +
+              unit(Math.abs(r.saved[0])) +
+              "."
+            : "");
+        const fitting =
+          "Change <code>from astropy.stats import bayesian_blocks</code> to <code>from rastropy.stats import bayesian_blocks</code>.";
+        const review =
+          "Replace the per-curve review with <code>wise_batch.review(visits, edges)</code>.";
+        $("code").innerHTML =
+          k === "both"
+            ? fitting + " " + review
+            : k.startsWith("solver")
+              ? fitting +
+                " Both sides use the " +
+                (k === "solver" ? "original" : "batched") +
+                " review code."
+              : review +
+                " Both sides use the " +
+                (k === "batch_rust" ? "Rastropy" : "Astropy") +
+                " solver.";
+        $("checks").innerHTML =
+          "<dl>" +
+          p.arms
+            .map(
+              (label, j) =>
+                "<div><dt>" +
+                label +
+                " · repeat interval</dt><dd>" +
+                range(r.controls[j]) +
+                "×</dd></div>",
+            )
+            .join("") +
+          p.arms
+            .map(
+              (label) =>
+                "<div><dt>" +
+                label +
+                " · highest peak</dt><dd>" +
+                d.rss[names[label]].peak.toFixed(1) +
+                " MiB</dd></div>",
+            )
+            .join("") +
+          "</dl><p>Whole primary processes · " +
+          d.n +
+          " rounds · " +
+          d.cpu +
+          "</p>";
+        $("kind").textContent = observed
+          ? "Observed light curves"
+          : "Simulated flares on real observation dates";
+        $("title").textContent = observed
+          ? "238 candidate runs and 38 isolated visits"
+          : "57,154 fits on 28,898 light curves";
+        $("summary").textContent = observed
+          ? "317,755 exposures at 823 published positions yielded 1,610 usable fits. The program keeps adjacent bright visits and lists isolated coincidences separately for review."
+          : "This experiment uses 582 hosts and 582 nearby sources, plus injected light curves. It includes sources with no usable exposure. All four variants matched the 312,679 fitted boundaries and the recovery counts.";
+        $("scope").textContent = observed
+          ? "A review alert alone cannot confirm a flare. The same dates survived three recorded magnitude conversions, though some scores changed."
+          : "Many signals fall between visits. With a 50% flux increase in both bands, the review recovered 9.57% of all 90-day starts.";
+      }
+      document
+        .querySelectorAll("select")
+        .forEach((n) => n.addEventListener("change", redraw));
+      document.querySelectorAll("button").forEach((n) =>
+        n.addEventListener("click", () => {
+          focus = n.dataset.k;
+          redraw();
+        }),
+      );
+      redraw();
+    </script>
+  </body>
+</html>
