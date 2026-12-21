@@ -1,4 +1,49 @@
-# Plan a ZTF eclipse search before spending CPU time
+# How long does a full ZTF eclipse search take?
+
+**Astropy took 407.47 CPU minutes. Rastropy took 31.38.** On the
+same 64 Gaia candidates, both searched 790,775,640 periods in ZTF
+observations. The CSV rows, winning exposures and all defined
+periodogram fields matched. Rastropy saved **376.09 CPU minutes**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="budget-mobile.svg">
+  <img src="budget.svg" alt="The full 64-star search ran 12.99× faster. With initial cuts both implementations searched seven stars, taking 41.39 CPU minutes in Astropy and 3.11 in Rastropy, a 13.31× speedup.">
+</picture>
+
+Both comparisons include reading the photometry, constructing both
+grids, selecting the peaks, applying cuts and writing the results.
+Each total sums eight batches with one CPU per process. We exclude
+imports, downloads and explicit verification. Peak process memory
+including checks reached 1,090 MiB for Astropy and 1,093 MiB for
+Rastropy on the primary full searches.
+
+| Search with the same inputs | Astropy | Rastropy | Speedup | 95% interval |
+|---|---:|---:|---:|---:|
+| [Screened 7](observed-screen.csv) | 41.39 min | 3.11 min | 13.31× | 12.55–14.08× |
+| [All 64](observed-all.csv) | 407.47 min | 31.38 min | 12.99× | 12.21–13.53× |
+
+**Can the seven-star budget cover all 64?** The full Rust search
+finished 10.01 minutes under that Astropy budget, with 9.95 minutes
+left on the repeat. The 95% interval spans 7.72 minutes **over**
+to 24.55 minutes **under** when we resample whole batches. Seven
+batches contain one selected star and one contains none. The result
+depends on which stars pass the cuts and how long their searches take.
+
+**Would we follow up the same sources?** Both programs flagged no
+sources after initial screening. Searching all stars produced one
+lead with a 30.00081-minute period. Its skewness was negative, so
+screening had removed it. Of 2,975 later measurements, 1,129 were in
+the predicted window. Moving the window to a random phase matched or
+exceeded the dimming score 33.98% of the time. It failed the original
+[phase test](../eclipse_selection/METHOD.md#fixed-phase-in-later-observations).
+That check ran separately. A lead alone cannot establish a detection.
+
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_budget/compare.html)
+and open it locally to inspect the lead, see why a star was rejected,
+switch clocks or compare repeats. [Full measurements](REPORT.md) ·
+[All 64 visits](visits.csv) · [Injected signals](../eclipse_selection/README.md).
+
+## Run the search
 
 The [example](../../../examples/ztf_eclipses.py) reads photometry and
 writes one CSV row per star. The default searches every input star.
@@ -96,3 +141,12 @@ quantity of interest is the signed time left after the larger search.
 The [tests](../../../tests/test_eclipse_costs.py) include a repeat
 failure, a budget that just breaks even and individual changes to
 periodogram fields. See the [full design](METHOD.md).
+
+From a synced source checkout, verify every [measurement](REPORT.md#which-jobs-ran)
+against the original ZTF inputs and the earlier searches. Use a
+full Git checkout for `--git`. Omit that option in a shallow checkout.
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.eclipse_budget.charts --check --git
+uv run --locked --no-sync pytest -q tests/test_eclipse_budget_results.py
+```

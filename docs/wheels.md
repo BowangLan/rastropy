@@ -21,6 +21,11 @@ array for **both** libraries. The [largest difference was about
 on this grid. The power and winning mask agreed. For reproducibility,
 record your platform and CPU as well as the wheel and Python versions.
 
+The [97-star replay](benchmarks/release_replay/README.md#check-many-stars-on-linux-x86-64)
+tested the Linux x86-64 CPython 3.12 build on 1,219,725,855 periods.
+All results matched the recorded Astropy comparisons. Rust handled
+193 of 194 grids. One grid with 2,398 invalid fits ran in Astropy.
+
 ## Use Astropy 8.0.3
 
 Choose the [Astropy 8 time-series preview](https://github.com/BowangLan/rastropy/releases/tag/timeseries8-20261221-7e4200f)

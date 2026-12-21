@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 390 804" width="390" height="804" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Search time and follow-up on 64 ZTF stars</title>
+<desc id="summary">Searching 7 stars took Astropy 41.39 CPU minutes and Rastropy 3.11. Both returned 0 leads. Searching 64 stars took Astropy 407.47 CPU minutes and Rastropy 31.38. Both returned 1 lead.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="390" height="804" rx="15" class="bg"/>
+<text x="18" y="35" class="ink" font-size="23" font-weight="725" text-anchor="start">Can we search all 64?</text>
+<text x="18" y="61" class="muted" font-size="15" font-weight="470" text-anchor="start">CPU minutes · shorter is faster</text>
+<text x="18" y="95" class="stock" font-size="16" font-weight="650" text-anchor="start">Astropy · 7 stars</text>
+<text x="372" y="95" class="ink" font-size="16" font-weight="700" text-anchor="end">41.39 min</text>
+<rect x="18" y="104" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="104" width="354" height="15" rx="4" class="stock"/>
+<text x="18" y="151" class="rust" font-size="16" font-weight="650" text-anchor="start">Rastropy · 64 stars</text>
+<text x="372" y="151" class="ink" font-size="16" font-weight="700" text-anchor="end">31.38 min</text>
+<rect x="18" y="160" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="160" width="268.368" height="15" rx="4" class="rust"/>
+<text x="18" y="215" class="ink" font-size="19" font-weight="720" text-anchor="start">10.0 min left · uncertain</text>
+<text x="18" y="240" class="muted" font-size="14" font-weight="480" text-anchor="start">95% interval for time left -7.7 to +24.5 min</text>
+<line x1="18" x2="372" y1="261" y2="261" class="line"/>
+<text x="18" y="298" class="ink" font-size="20" font-weight="715" text-anchor="start">How fast for the same stars?</text>
+<text x="18" y="323" class="muted" font-size="15" font-weight="500" text-anchor="start">Each pair has its own time scale.</text>
+<text x="18" y="366" class="ink" font-size="16" font-weight="700" text-anchor="start">After cuts · 7 stars</text>
+<text x="372" y="366" class="rust" font-size="16" font-weight="700" text-anchor="end">13.31× faster</text>
+<text x="18" y="402" class="stock" font-size="16" font-weight="650" text-anchor="start">Astropy</text>
+<text x="372" y="402" class="ink" font-size="16" font-weight="700" text-anchor="end">41.39 min</text>
+<rect x="18" y="411" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="411" width="354" height="15" rx="4" class="stock"/>
+<text x="18" y="456" class="rust" font-size="16" font-weight="650" text-anchor="start">Rastropy</text>
+<text x="372" y="456" class="ink" font-size="16" font-weight="700" text-anchor="end">3.11 min</text>
+<rect x="18" y="465" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="465" width="26.5866" height="15" rx="4" class="rust"/>
+<text x="18" y="523" class="ink" font-size="15" font-weight="560" text-anchor="start">Both flagged 0 leads among 7 stars.</text>
+<text x="18" y="569" class="ink" font-size="16" font-weight="700" text-anchor="start">All 64 stars</text>
+<text x="372" y="569" class="rust" font-size="16" font-weight="700" text-anchor="end">12.99× faster</text>
+<text x="18" y="605" class="stock" font-size="16" font-weight="650" text-anchor="start">Astropy</text>
+<text x="372" y="605" class="ink" font-size="16" font-weight="700" text-anchor="end">407.47 min</text>
+<rect x="18" y="614" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="614" width="354" height="15" rx="4" class="stock"/>
+<text x="18" y="659" class="rust" font-size="16" font-weight="650" text-anchor="start">Rastropy</text>
+<text x="372" y="659" class="ink" font-size="16" font-weight="700" text-anchor="end">31.38 min</text>
+<rect x="18" y="668" width="354" height="15" rx="4" class="track"/>
+<rect x="18" y="668" width="27.2584" height="15" rx="4" class="rust"/>
+<text x="18" y="726" class="ink" font-size="15" font-weight="560" text-anchor="start">Both flagged 1 lead among 64 stars.</text>
+<text x="18" y="779" class="muted" font-size="15" font-weight="470" text-anchor="start">Later phase test · 0 of 1 passed.</text>
+</svg>

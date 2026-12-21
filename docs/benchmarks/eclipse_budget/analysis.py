@@ -5,8 +5,9 @@ import io
 
 import numpy as np
 
-from docs.benchmarks.development275.schedule import require
+from docs.benchmarks.development275.schedule import require, sha
 from docs.benchmarks.eclipse_budget import study, verify
+from docs.benchmarks.eclipse_selection import phases, signals
 from docs.benchmarks.record_checks import qualify
 
 CLOCKS = ("cpu", "wall")
@@ -174,12 +175,39 @@ def candidates(docs):
     return stars
 
 
+def follow_up(stars):
+    """Replay the original fixed-phase diagnostic only for candidates, outside all clocks."""
+    path = signals.HERE / "later.csv.xz"
+    require(
+        sha(path) == "643e5b5d59d9e9d41663934d5442abf029efe1e79d4d1b0b7897879f3230ac8a",
+        "later photometry",
+    )
+    initial, later = signals.load(), signals.load(path)
+    result = {}
+    for star in stars:
+        if star["status"] != "lead":
+            continue
+        i, key = star["index"], star["source"]
+        signal = signals.assign(i, initial[key])
+        require(star["origin_hjd"] == signal.origin, "discovery time origin")
+        s = signals.prepare(later[key], i, "observed", signal, later=True)
+        require(s.info["eligible"], "held-out coverage")
+        result[key] = phases.prediction(
+            s.time,
+            -s.flux,
+            dict(days=star["days"], center=star["center_days"], duration=star["duration_days"]),
+        )
+    return result
+
+
 def compare(docs):
     verify.coverage(docs)
     grouped = blocks(docs)
+    stars = candidates(docs)
     return dict(
         batches=grouped,
-        stars=candidates(docs),
+        stars=stars,
+        follow_up=follow_up(stars),
         **totals(grouped),
         **{clock: statistics(grouped, clock) for clock in CLOCKS},
     )

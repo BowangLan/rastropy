@@ -160,16 +160,69 @@ The initial macOS job remains recorded as failed.
 
 ## Check many stars on Linux x86-64
 
-[run.py](run.py) checks an installed wheel against its file contents,
-then repeats both ranges for each of the
-[33 known binaries](../bls_screen/README.md) and the
-[64 Gaia stars](../eclipse_selection/METHOD.md) with their original
-photometry. Each completed source adds one row to a new journal.
-Check all 97 before reporting a result. The second study ignores
-only Astropy's six unwritten entries at a trial without a valid fit
-and checks the exact indices of those trials. All applicable
-whole-band fallbacks remain part of the run.
+**All 97 stars matched the earlier Astropy results.** The Linux
+x86-64 CPython 3.12.16 build searched two period ranges per source.
+The wheel used in this replay was the build artifact. Its SHA-256 and
+bytes matched the public `b6811fd` download. The installed package
+matched the archive before and after the run.
 
-This run is for checking answers. For paired measurements use the
-[three-way comparison](../bls_screen/REPORT.md) or the
-[CSV budget protocol](../eclipse_budget/METHOD.md).
+| Archived observations | Stars | Periods | Rust grids | Grids sent to Astropy |
+|---|---:|---:|---:|---:|
+| [Known binaries](../bls_screen/README.md) | 33 | 428,950,215 | 66 | 0 |
+| [Gaia candidates](../eclipse_budget/REPORT.md) | 64 | 790,775,640 | 127 | 1 |
+| **Total** | **97** | **1,219,725,855** | **193** | **1** |
+
+The [journal](survey.jsonl) records the input hashes, installation,
+dispatch and one result digest per source, plus the CSV row digest
+for each Gaia candidate. The [verifier](verify.py) compares these
+with results from the original, independently measured stock calls.
+The checks include power, fitted fields, peak indices and membership
+masks. For Gaia DR2 `1187117793700269952`, **2,398** of 1,902,403
+short-band trials had no fit. The complete band ran in Astropy.
+We check their exact indices and negative-infinite power and exclude
+only [the six unwritten values](../../transit-search.md#trials-without-a-valid-fit)
+at each such trial.
+
+These checks establish agreement on the archived inputs with this
+software and hardware. They cannot establish equality on every
+possible light curve. We paused and resumed the same process under
+memory pressure. This run contributes no timing estimates. For
+paired measurements use the [33-star study](../bls_screen/REPORT.md)
+or the [64-star study](../eclipse_budget/REPORT.md).
+
+### Verify the results offline
+
+From a [synced checkout](../../../README.md#install-with-uv), check
+the existing records and exercise the [negative tests](../../../tests/test_survey_replay.py).
+
+```sh
+uv run --locked --no-sync python -m docs.benchmarks.release_replay.verify
+uv run --locked --no-sync pytest -q tests/test_survey_replay.py
+```
+
+### Rerun all 194 grids
+
+On Linux x86-64 with glibc 2.28 or newer, start at the repository
+root. Allow several gigabytes of free memory. Use a fresh environment
+to keep the installed release separate from the development build.
+The [runner](run.py) never overwrites a journal.
+
+```sh
+out=$(mktemp -d)
+url=https://github.com/BowangLan/rastropy/releases/download/preview-20261221-b6811fd
+file=rastropy-0.13.0-cp312-cp312-manylinux_2_28_x86_64.whl
+curl -fL "$url/$file" -o "$out/$file"
+echo "27780a853804d9e98f5abf89cb1096b1d478f8974a103f248be68c7a69535d2c  $out/$file" | sha256sum -c -
+uv venv --python 3.12.16 "$out/env"
+py="$out/env/bin/python"
+uv pip install --only-binary :all: --python "$py" "$out/${file}[timeseries]"
+uv pip check --python "$py"
+export PYTHONPATH="$PWD"
+"$py" -BPs -m docs.benchmarks.release_replay.run "$out/$file" "$out/replay.jsonl"
+"$py" -BPs -m docs.benchmarks.release_replay.verify "$out/replay.jsonl"
+```
+
+The verifier allows a different host description on this platform.
+It requires the pinned Python version, reference modules, wheel,
+native code and observation hashes. The original journal also has
+a fixed file hash. Use a separate output for a new run.

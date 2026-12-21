@@ -12,6 +12,7 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 | Same work on one CPU | Astropy | Rastropy | Paired speedup |
 |---|---:|---:|---:|
+| [Search 64 Gaia candidates in ZTF photometry, CSV to CSV](docs/benchmarks/eclipse_budget/README.md) · CPU | 407.47 min | 31.38 min | **12.99× faster** |
 | [Search 33 ZTF binaries](docs/benchmarks/bls_screen/README.md) · CPU | 197.86 min | 19.81 min | **9.99× faster** |
 | [Search 823 infrared flare hosts from FITS to CSV](#how-fast-is-the-whole-infrared-search) · elapsed | 920 ms | 208 ms | **4.42× faster** |
 | [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35× faster** |
@@ -140,11 +141,27 @@ by saving the HTML file and opening it locally. It starts on a
 simulated signal that passed the later test despite failing the
 initial variance cut.
 
-**Planning a long search?** [Count the trial periods first](docs/benchmarks/eclipse_budget/README.md).
-On these 64 Gaia candidates, the initial cuts leave
-7 stars and 81.7 million periods. Searching all 64 requires 790.8
-million. The example reads ZTF photometry and writes a CSV with
-the fitted period and the exposure IDs in the winning window.
+### How much time does screening save?
+
+On the original 23,462 measurements, Astropy and Rastropy wrote
+**identical candidate lists**. With the initial cuts, searching
+seven stars was **13.31× faster** in Rastropy. Searching all 64
+was **12.99× faster**, saving **6 hours 16 minutes** of CPU time.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/eclipse_budget/budget-mobile.svg">
+  <img src="docs/benchmarks/eclipse_budget/budget.svg" alt="From CSV to CSV, seven stars took Astropy 41.39 CPU minutes and Rastropy 3.11. All 64 took 407.47 and 31.38 minutes respectively. Only the full search flagged a lead. It failed the later phase test.">
+</picture>
+
+Could Rastropy search all 64 in the time Astropy spent on seven?
+It finished **10 minutes under budget** on this sample. Across
+resampled batches the 95% interval ran from 7.7 minutes over to
+24.5 minutes under. Allow for that uncertainty when planning a search.
+
+[Count the trial periods before running](docs/benchmarks/eclipse_budget/README.md) ·
+[Check the repeats and memory use](docs/benchmarks/eclipse_budget/REPORT.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/eclipse_budget/compare.html)
+and open it locally to inspect a star or switch clocks.
 
 <details>
 <summary><strong>Other light curves</strong> · Kepler, short ZTF grids, simulations and a single eclipse</summary>
@@ -394,7 +411,10 @@ for J1637+4917. Transit times differed by at most
 [1.2 picoseconds on this grid](docs/benchmarks/release_replay/README.md#how-big-was-the-arm-difference)
 between ARM64 and x86-64. Both selected the same 15 observations. The linked wheels
 include the [ARM64 correction](docs/benchmarks/arm_timeseries/README.md).
-The timings above used Linux x86-64.
+On Linux x86-64 the [Python 3.12 wheel replay](docs/benchmarks/release_replay/README.md#check-many-stars-on-linux-x86-64)
+also matched the archived Astropy results on **97 stars and 1.22 billion
+periods**. Rust handled 193 of 194 grids. One grid with invalid fits
+went to Astropy. The timings above used Linux x86-64.
 
 ## Common Astropy calls
 

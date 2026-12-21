@@ -64,6 +64,13 @@ phase test. One shuffle per source produced no leads. These small
 controls cannot estimate survey yield. A CPU/GPU comparison still
 needs equivalent grids, a stated precision and transfer costs.
 
+On the original observations, the [CSV search](benchmarks/eclipse_budget/README.md)
+took 407.47 CPU minutes with Astropy and 31.38 with Rastropy on
+all 64 stars. Astropy spent 41.39 minutes on the seven stars that
+passed the initial cuts. The 95% interval for the difference between
+that budget and the full Rust search includes zero. Count the trial
+periods for the intended stars before budgeting follow-up work.
+
 In 62 of 64 unmodified light curves the highest likelihood favored
 a box longer than half a cycle. Does a different measure of a dip
 change that result? The [scoring comparison](benchmarks/bls_objective/README.md)

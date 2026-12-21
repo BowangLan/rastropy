@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Seven or 64 stars? · Astropy and Rastropy</title>
+<style>
+:root{--bg:#f1f5fa;--paper:#fff;--ink:#122e46;--low:#456075;--edge:#d1deeb;--line:#dbe5ec;
+--stock:#225b9c;--preview:#03725e;--rust:#b01c4d;--tint:#ebf2fc;--dot:#fff}
+@media(prefers-color-scheme:dark){
+:root{--bg:#081525;--paper:#102235;--ink:#eff6ff;--low:#b5c8de;--edge:#334c60;--line:#364d63;
+--stock:#8cc6ff;--preview:#61ddbe;--rust:#ff94b6;--tint:#233b51;--dot:#0b1927}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:984px;margin:auto;padding:24px 22px 40px}
+header{padding:0 3px 3px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4.2vw,39px);letter-spacing:-.04em;line-height:1.15;margin:4px 0 9px}
+h2{font-size:21px;line-height:1.22;letter-spacing:-.025em}
+p{color:var(--low);font-size:15px}p strong{color:var(--ink)}
+.kicker{text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.135em;color:var(--stock)}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:16px;margin-top:15px;padding:21px 23px}
+.row,.choices{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.choices{justify-content:start}
+button,select,input{font:inherit;color:inherit}
+select, button{font-size:14px;border-radius:8px;border:1px solid var(--edge);background:var(--paper);padding:7px 9px;max-width:100%;cursor:pointer}
+button:hover,select:hover{border-color:var(--stock)}
+:focus-visible{outline:3px solid var(--stock);outline-offset:3px}
+button[aria-pressed=true]{background:var(--stock);color:var(--paper);border-color:var(--stock)}
+.choices label{font-size:14px;color:var(--low);min-width:0}
+.choices select{color:var(--ink);margin-left:4px}
+.inline{margin-top:14px}
+.badge{font-size:15px;font-weight:740;color:var(--rust);white-space:normal}
+.stock{--tone:var(--stock)}.preview{--tone:var(--preview)}.rust{--tone:var(--rust)}
+.record{display:grid;grid-template-columns:162px minmax(70px,1fr) 110px;gap:12px;align-items:center;font-size:16px;margin-top:14px}
+.record label,.record .name{color:var(--tone);font-weight:700;font-size:15px}
+.record strong{text-align:right}
+.track{height:16px;background:var(--line);border-radius:4px}
+.track i{display:block;background:var(--tone);height:100%;border-radius:4px}
+.record{grid-template-columns:172px minmax(35px,1fr) 114px}
+.caption{margin-top:14px}
+.strap{font-size:14px;color:var(--low);margin-top:7px}
+#decision{font-size:17px;font-weight:670;color:var(--ink)}
+#comparison strong{color:var(--ink)}
+.comparisons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px;gap:30px}
+.group .record{grid-template-columns:89px minmax(30px,1fr) 119px;gap:10px}
+.group h3,.group h4{font-size:17px;margin:0}
+.group .badge{font-size:16px}
+.stars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;margin-top:16px}
+.stars button{height:38px;font-weight:620;border:0;padding:1px;color:var(--low);background:var(--bg);position:relative;border-radius:6px}
+.stars button.screened{background:var(--stock);color:var(--dot)}
+.stars button.hit{box-shadow:inset 0 0 0 2px var(--preview);color:var(--preview)}
+.stars button.screened.hit{background:var(--preview);color:var(--dot)}
+.stars button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.stars button:hover,.stars button:focus-visible{outline:3px solid var(--rust);outline-offset:1px;z-index:2}
+.stars button.hit::after{content:"";width:6px;height:6px;position:absolute;right:4px;top:4px;border-radius:50%;background:currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:11px;font-size:14px;color:var(--low)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--line)}
+.legend i.selected{background:var(--stock)}.legend i.hit{background:var(--preview);border-radius:50%}
+.rule{border-top:1px solid var(--edge);padding-top:15px;margin-top:17px}
+#source{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+#verdict{font-weight:680;font-size:15px;color:var(--preview)}
+#facts p{margin-top:7px}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+dt{font-size:14px;color:var(--low)}
+dd{margin:2px 0 0;font-weight:680;font-size:19px}
+small,footer{font-size:13px;color:var(--low)}
+small{display:block;margin-top:10px}
+details{margin-top:15px}
+summary{cursor:pointer;color:var(--stock);font-weight:680}
+table{width:100%;margin:12px 0;border-collapse:collapse;font-size:14px;text-align:right}
+th,td{padding:7px 4px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+footer{margin:16px 3px 0}a{color:var(--stock);text-underline-offset:2px}
+@media(max-width:828px){
+.comparisons{grid-template-columns:1fr;gap:20px}
+.stars{grid-template-columns:repeat(8,minmax(0,1fr))}
+dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:575px){
+main{padding:14px 10px 30px}section{padding:16px 13px}h2{font-size:19px}
+.choices{gap:7px}.choices label{font-size:13px}
+.record,.group .record{grid-template-columns:minmax(0,1fr) auto;gap:6px;font-size:14px;margin-top:10px}
+.record .name{font-size:14px}.track{grid-column:1/-1;grid-row:2;height:13px}
+.stars{gap:5px}.stars button{font-size:13px;height:34px}.stars button.hit::after{top:3px;right:3px;width:5px;height:5px}
+dl{gap:10px}dd{font-size:16px}dt{font-size:13px}
+table{font-size:13px}th,td{padding:6px 2px}
+}
+@media(max-width:370px){select{font-size:13px}.record .name,.record strong{font-size:13px}
+.stars button{font-size:12px}.stars button.hit::after{width:4px;height:4px}
+th,td,table{font-size:12px}#source{font-size:16px}}
+</style></head><body>
+<main>
+<header>
+<div class="kicker">ZTF photometry · 23,462 epochs</div>
+<h1>Can we afford to search all 64 stars?</h1>
+<p>Only seven pass the initial variability cuts. Both programs read the same CSV files, fit both grids on each selected star and write identical results for each selection.</p>
+</header>
+<section>
+<div class="row"><h2>The seven-star time budget</h2>
+<div class="choices"><label>Clock<select id="clock"><option value="cpu">CPU</option><option value="wall">Elapsed</option></select></label>
+<label>Visit<select id="pass"><option value="primary">Primary</option><option value="repeat">Repeat</option></select></label></div></div>
+<div id="budget"></div>
+<div class="caption" aria-live="polite"><p id="decision"></p><p class="strap" id="margin"></p></div>
+<div class="rule"><h2>How fast for the same stars?</h2>
+<p class="strap">Each pair has its own scale. A shorter bar means less time.</p>
+<div class="comparisons" id="comparison"></div></div>
+<details id="checks"><summary>Check the repeats and the memory cost</summary>
+<p class="strap">Each control divides the primary time by the repeat. Both control intervals for a comparison must lie within 0.95 to 1.05. Each peak includes checks and startup.</p>
+<table><thead><tr><th>Method</th><th>Control</th><th>95% range</th><th>Peak MiB</th></tr></thead>
+<tbody id="ratios"></tbody></table>
+<p class="strap" id="audit"></p>
+</details>
+</section>
+<section>
+<div class="row"><h2>What would you follow up?</h2>
+<label>Inspect <select id="star" aria-label="Gaia source number"></select></label></div>
+<p id="change" class="strap"></p>
+<div class="stars" id="tiles" role="group" aria-label="Choose one of 64 stars"></div>
+<div class="legend"><span><i class="selected"></i>Passed initial cuts</span><span><i></i>Skipped by cuts</span><span><i class="hit"></i>Dot = lead</span></div>
+<div class="rule" id="facts" aria-live="polite">
+<div class="row"><span id="source"></span><span id="verdict"></span></div>
+<dl>
+<div><dt>Observations</dt><dd id="epochs"></dd></div>
+<div><dt>Period in minutes</dt><dd id="period"></dd></div>
+<div><dt>Inside window</dt><dd id="inside"></dd></div>
+<div><dt>Equal maxima</dt><dd id="ties"></dd></div>
+</dl>
+<p id="pre"></p><p id="post"></p><p id="later"></p><p id="dispatch"></p>
+</div>
+<details id="batches"><summary>Inspect this star’s eight-star batch</summary>
+<p id="batch" class="strap"></p>
+<div id="cost"></div>
+<p class="strap">The bars show the whole batch, including stars skipped by the initial cuts. Reading, checking the input and writing still cost time.</p>
+</details>
+</section>
+<footer>Astropy 7.2.4 and Rastropy 6bf8256 · one logical CPU per process. Each total adds eight batches. Explicit result verification, imports and downloads are excluded. Intervals use 10,000 paired resamples of these eight batches. No lead is a confirmed binary.
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/eclipse_budget">Methods and data</a> ·
+<a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/eclipse_selection">Eclipse recovery</a>
+</footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), data=JSON.parse(el("records").textContent);
+const labels={stock:"Astropy",rust:"Rastropy"};
+const keys=["stock_screen","rust_screen","stock_all","rust_all"];
+const name=k=>labels[k.split("_")[0]]+" · "+(k.endsWith("all")?"64":"7");
+const arm=k=>el("pass").value==="primary"?k:k+"_repeat";
+const metric=()=>el("clock").value;
+const fmt=(v,n=2)=>v.toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const signed=(v,n=2)=>(v>0?"+":"")+fmt(v,n);
+function make(tag,cls="",contents){
+  const e=document.createElement(tag);
+  e.className=cls;
+  if(contents!=null)e.textContent=contents;
+  return e;
+}
+function text(id,contents){el(id).textContent=contents}
+function bar(parent,key,caption,value,top,scale=60){
+  const row=make("div","record "+key.split("_")[0]),track=make("div","track"),fill=make("i");
+  fill.style.width=(100*value/top)+"%";
+  track.append(fill);
+  track.setAttribute("aria-hidden","true");
+  row.append(make("span","name",caption),track,make("strong","",fmt(value/scale)+(scale===60?" min":" s")));
+  parent.append(row);
+}
+function compare(){
+  const cost=data[metric()], totals=k=>cost.sums[arm(k)].work/1e9;
+  const primary=el("pass").value==="primary",budget=cost.budget;
+  const a=totals("stock_screen"),b=totals("rust_all");
+  el("budget").replaceChildren();
+  bar(el("budget"),"stock","Astropy · 7 stars",a,Math.max(a,b));
+  bar(el("budget"),"rust","Rastropy · 64 stars",b,Math.max(a,b));
+  const status={Fits:"Full search fits.",Exceeds:"Full search exceeds the budget.",Inconclusive:"The difference is uncertain.",Withheld:"Repeat check failed. No conclusion."};
+  text("decision",(primary?status[budget.decision]:"Repeat visit.")+" Time left in this pass "+signed((a-b)/60)+" min.");
+  text("margin","Primary 95% interval for time left "+signed(budget.saving[1]/60)+" to "+signed(budget.saving[2]/60)+" min. A negative value means extra time.");
+  el("comparison").replaceChildren();
+  for(const key of ["screen","all"]){
+    const record=cost.policies[key], [ratio,lo,hi]=record.ratio;
+    const c=data.counts[key],group=make("div","group"),title=make("div","row");
+    const outcome={Faster:fmt(ratio)+"× faster",Slower:fmt(100*(1/ratio-1),1)+"% more time",Inconclusive:"Uncertain",Withheld:"Ratio withheld"};
+    title.append(make("h3","",key==="screen"?"7 after cuts":"All 64"),make("span","badge",primary?outcome[record.decision]:"Repeat"));
+    group.append(title);
+    const max=Math.max(totals("stock_"+key),totals("rust_"+key));
+    for(const m of ["stock","rust"])bar(group,m,labels[m],totals(m+"_"+key),max);
+    const note=record.decision==="Withheld"?"Repeat check failed.":(primary?"95% interval for ratio "+fmt(lo)+" to "+fmt(hi)+".":"Repeat ratio "+fmt(record.repeat)+".");
+    group.append(make("small","",note+" "+fmt(c.periods,0)+" periods. Both flagged "+c.leads+" "+(c.leads===1?"lead.":"leads.")));
+    el("comparison").append(group);
+  }
+  el("ratios").replaceChildren();
+  let audit=0;
+  for(const k of keys){
+    const row=make("tr"),[mid,lo,hi]=cost.controls[k];
+    for(const val of [name(k),fmt(mid,3),fmt(lo,3)+"–"+fmt(hi,3),fmt(data.rss[arm(k)]/1024,1)])row.append(make("td","",val));
+    el("ratios").append(row);
+    audit+=cost.sums[arm(k)].audit/1e9;
+  }
+  text("audit","In the selected visit, explicit verification took "+fmt(audit)+" s across all four searches. Decisions use the unrounded bounds.");
+}
+function star(){
+  const i=Number(el("star").value),s=data.stars[i],hit=s.status==="lead";
+  for(const [j,item] of Array.from(el("tiles").children).entries())item.setAttribute("aria-pressed",j===i?"true":"false");
+  text("source","Gaia DR2 "+s.source);
+  text("verdict",hit?"Lead for inspection":"Rejected after fitting");
+  text("epochs",fmt(s.epochs,0));
+  text("period",fmt(s.days*1440,6));
+  text("inside",fmt(s.in_transit,0));
+  text("ties",fmt(s.maxima,0));
+  const fail=[];
+  if(s.variance_ratio<1.5)fail.push("variance ratio below 1.5");
+  if(s.skew<=0)fail.push("nonpositive skew");
+  if(s.faint<5)fail.push("fewer than five faint observations");
+  text("pre",s.selected?"Passed all three initial cuts.":"Skipped by the initial screen due to "+fail.join(", ")+".");
+  const reason=[];
+  if(s.duration_days>0.5*s.days)reason.push("duration exceeds half the period");
+  if(Math.min(Math.abs(s.days-.02),Math.abs(s.days-.1))<=.0005)reason.push("period near 0.02 or 0.1 days");
+  if(s.in_transit<5)reason.push("fewer than five observations inside the window");
+  text("post","The "+s.band+" grid won. "+(hit?"The peak passed all post-search cuts.":"Rejected because "+reason.join(" and ")+"."));
+  const later=data.follow_up[s.source];
+  el("later").hidden=!later;
+  text("later",later?"Separate phase check on "+fmt(later.n,0)+" later observations. "+
+      fmt(later.inside,0)+" fell inside the predicted window. "+
+      (later.tail===null?"No positive rank excess with sufficient coverage. ":
+        fmt(100*later.tail,2)+"% of phase shifts matched or exceeded the dimming score. ")+
+      (later.supported?"Passed":"Failed")+" the 1 in 1,280 threshold.":"");
+  const fallback=Object.keys(s.grid).filter(b=>s.grid[b].no_fit>0);
+  text("dispatch",fmt(s.periods,0)+" periods. "+(fallback.length?
+   fmt(s.no_fit,0)+" trials had no valid fit. Rastropy used Astropy for the "+fallback.join(" and ")+" search.":"Rastropy ran both bands in Rust."));
+  const group=data.batches[s.batch],which=group.counts.screen.searched;
+  text("batch","Batch "+(s.batch+1)+" on "+group.model+". "+which+" of 8 passed the screen.");
+  const val=k=>group.methods[arm(k)][metric()].work/1e9;
+  const maximum=Math.max(...keys.map(val));
+  el("cost").replaceChildren();
+  for(const k of keys)bar(el("cost"),k,name(k)+" stars",val(k),maximum,1);
+}
+const c=data.counts;
+text("change","The screened search flags "+c.screen.leads+" of 7 stars. Searching all 64 flags "+c.all.leads+". Choose a star to inspect its cuts and fitted period.");
+for(const [i,s] of data.stars.entries()){
+  const title="Star "+(i+1)+(s.selected?", passed the screen":", skipped by screen")+(s.status==="lead"?", lead":", rejected");
+  el("star").add(new Option(String(i+1)+" · "+(s.status==="lead"?"Lead":"Rejected"),String(i)));
+  const b=make("button",(s.selected?"screened ":"")+(s.status==="lead"?"hit":""),i+1);
+  b.type="button";
+  b.title=title;
+  b.setAttribute("aria-label",title);
+  b.addEventListener("click",()=>{el("star").value=String(i);star()});
+  el("tiles").append(b);
+}
+el("star").value=String(Math.max(0,data.stars.findIndex(s=>s.status==="lead"&&!s.selected)));
+for(const id of ["pass","clock"])el(id).addEventListener("change",()=>{compare();star()});
+el("star").addEventListener("change",star);
+compare();
+star();
+</script></body></html>
