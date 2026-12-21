@@ -51,6 +51,13 @@ and treats any other change as a failure. The earlier jobs did not
 record which CPU instructions NumPy selected. A matching wheel hash
 alone cannot guarantee an identical science file.
 
+In a [follow-up with saved inputs](../wise_platform/README.md),
+substituting either archived conversion reproduced the corresponding
+file on all three platforms. Stock Astropy also reproduced the third
+file using the saved Apple conversion. All 238 candidates kept their
+rank. We cannot infer the earlier jobs' active instructions from this
+experiment.
+
 **Box least squares on ZTF J1637+4917.** We used the reported
 uncertainties, depth signal-to-noise and all 897 observations. The
 short and long grids contain 1,820,011 and 10,920,062

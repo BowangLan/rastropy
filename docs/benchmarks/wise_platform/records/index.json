@@ -1,0 +1,56 @@
+{
+  "flux-macos-15": {
+    "archive": "605a72f8a454a8cc67bb5cfbc321a6deb7abff1ca2f6d1e72e334cf74b273ee8",
+    "artifact": 17431951061,
+    "files": {
+      "3.12/comparison.json": "ffa7ddbbe371d86744b976e73231998fac2a862c5760da010e8fc1ea200633a4",
+      "3.12/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12/native.csv": "3c687ebf5c700cd472adc86e23cdfd274a4df2f7b1971d8432e72c4abecc496e",
+      "3.12/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f"
+    },
+    "job": 156701560214,
+    "name": "flux-macos-15",
+    "revision": "f548a89eb083841170b22d7ef4ff1818bf07a5aa",
+    "run": 50779383460
+  },
+  "flux-ubuntu-24.04": {
+    "archive": "6100d36de07a28b2c2abcdbe296f4c0e84816fcfaf31b2da567bf40fcd8d643b",
+    "artifact": 17429090888,
+    "files": {
+      "3.11-limited/comparison.json": "701a72c01d94faedeb1aa9c0596349eeb50ec55b646c5987281e1c8f373f82aa",
+      "3.11-limited/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.11-limited/native.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.11-limited/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.11/comparison.json": "684916970b46a899cb3b8da226cee1b927f9ad8651609cb9e1806c392df670bf",
+      "3.11/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.11/native.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.11/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.12-limited/comparison.json": "ed014ff4b81a2d998a3664a10da1d7fbb18739eb68b9b71e9753dbaf41c8f389",
+      "3.12-limited/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12-limited/native.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.12-limited/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.12/comparison.json": "068b1a1a868dbdfc50a973abf2174be8e5cd265c8ca07b001c1a4466e8ab2d19",
+      "3.12/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12/native.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f"
+    },
+    "job": 156701559857,
+    "name": "flux-ubuntu-24.04",
+    "revision": "f548a89eb083841170b22d7ef4ff1818bf07a5aa",
+    "run": 50779383460
+  },
+  "flux-ubuntu-24.04-arm": {
+    "archive": "d4971b031d4e54889e9ce1c9993bcc1fcf95eb6cb6a336166510a7b864ccca81",
+    "artifact": 17428786549,
+    "files": {
+      "3.12/comparison.json": "bb987f45dd281c71102656dcb79029e047a7965a1bb7a075ea6478e236d5f8f0",
+      "3.12/default.csv": "23c4e2f0690919c9493ed12f7c670fe4bbcbd842b4b1032cc164043970a1566c",
+      "3.12/native.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f",
+      "3.12/restricted.csv": "47eb5b59de0383f0dadd1c821f7e33b7dce572fde2f7f8b9af58a9d76bba254f"
+    },
+    "job": 156701560218,
+    "name": "flux-ubuntu-24.04-arm",
+    "revision": "f548a89eb083841170b22d7ef4ff1818bf07a5aa",
+    "run": 50779383460
+  }
+}

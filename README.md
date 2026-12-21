@@ -552,6 +552,9 @@ Match the printed native SHA-256 to the
 Both previews matched the local Astropy in [18 fresh installations](docs/benchmarks/doctor_check/DOWNLOADS.md).
 The WISE search found identical block boundaries on every machine.
 Some candidate scores varied across machines even with the same wheel.
+The [portable WISE example](docs/benchmarks/wise_platform/README.md)
+lets you fit the same 11,076 visits with both libraries. Sharing the
+prepared inputs reproduced the same file across all three platforms.
 
 Run your script with `.venv/bin/python`, or profile it with
 `.venv/bin/rastropy profile analysis.py`. The profile runs the script,

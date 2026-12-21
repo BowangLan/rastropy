@@ -229,6 +229,13 @@ specific explanations. A successful import alone does not establish
 that a native kernel ran. Keep the reference path and the ability to
 disable acceleration for an independent check.
 
+The [WISE platform check](benchmarks/wise_platform/README.md)
+traced differences in candidate scores to the magnitude conversion.
+Sharing the input fluxes made the output files identical across all
+three systems. The [portable example](../examples/wise_visits.py)
+saves and verifies the visit data for a second fit. Keep the actual
+measurements when comparing published scores near a threshold.
+
 The [installation check](profile.md#verify-the-installed-build) now
 compares both time-series scopes with the local Astropy and verifies
 that two deliberately small calls return to Astropy. It reports

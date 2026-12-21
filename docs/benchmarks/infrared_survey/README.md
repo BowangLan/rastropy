@@ -98,6 +98,11 @@ estimate discovery rates in a new population.
 
 ## Why can a replay differ on another computer?
 
+The [three-platform comparison](../wise_platform/README.md)
+now includes the Apple Silicon conversion and a
+[portable visit file](../wise_platform/visits.npz). Use that example
+to try both solvers on the same numbers without rebuilding the inputs.
+
 On the measurement host, both solvers produced byte-identical block
 edges, decisions and CSVs, including every shuffled control. A second
 computer using stock Astropy and the same locked Python packages
