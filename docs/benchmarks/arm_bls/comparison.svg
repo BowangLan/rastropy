@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 960 458" width="960" height="458" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">One observed eclipse search on ARM64</title>
+<desc id="summary">Median CPU seconds for 6,535,967 periods, one worker per search. Linux ARM64. Astropy 8.0.3 202.76 s, Public preview 186.50 s, NEON build 50.15 s. NEON versus Astropy. 4.04× faster. Apple Silicon. Astropy 8.0.3 135.67 s, Public preview 128.97 s, NEON build 28.30 s. NEON versus Astropy. Unstable repeats.</desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="960" height="458" rx="15" class="bg"/>
+<text x="28" y="31" class="muted" font-size="13" font-weight="720" text-anchor="start">ZTF   /   J1637+4917    ·    ARM64</text>
+<text x="28" y="63" class="ink" font-size="27" font-weight="760" text-anchor="start">How long does one eclipse search take on ARM64?</text>
+<text x="28" y="89" class="muted" font-size="16" font-weight="500" text-anchor="start">837 observations   ·   6,535,967 periods   ·   Median CPU time, 6 rounds, 1 worker</text>
+<line x1="28" x2="932" y1="111" y2="111" class="line"/>
+<text x="28" y="149" class="ink" font-size="19" font-weight="740" text-anchor="start">Linux ARM64</text>
+<text x="28" y="183" class="hit" font-size="18" font-weight="710" text-anchor="start">4.04× faster</text>
+<text x="28" y="206" class="muted" font-size="14" font-weight="540" text-anchor="start">NEON vs. Astropy</text>
+<text x="237" y="146" class="stock" font-size="16" font-weight="630" text-anchor="start">Astropy 8.0.3</text>
+<rect x="385" y="134" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="134" width="450" height="14" rx="3" class="stock"/>
+<text x="932" y="146" class="ink" font-size="16" font-weight="690" text-anchor="end">202.8 s</text>
+<text x="237" y="182" class="muted" font-size="16" font-weight="630" text-anchor="start">Public preview</text>
+<rect x="385" y="170" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="170" width="413.925" height="14" rx="3" class="muted"/>
+<text x="932" y="182" class="ink" font-size="16" font-weight="690" text-anchor="end">186.5 s</text>
+<text x="237" y="218" class="rust" font-size="16" font-weight="630" text-anchor="start">NEON build</text>
+<rect x="385" y="206" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="206" width="111.305" height="14" rx="3" class="rust"/>
+<text x="932" y="218" class="ink" font-size="16" font-weight="690" text-anchor="end">50.2 s</text>
+<line x1="28" x2="932" y1="245" y2="245" class="line"/>
+<text x="28" y="283" class="ink" font-size="19" font-weight="740" text-anchor="start">Apple Silicon</text>
+<text x="28" y="317" class="muted" font-size="18" font-weight="710" text-anchor="start">Unstable repeats</text>
+<text x="28" y="340" class="muted" font-size="14" font-weight="540" text-anchor="start">NEON vs. Astropy</text>
+<text x="237" y="280" class="stock" font-size="16" font-weight="630" text-anchor="start">Astropy 8.0.3</text>
+<rect x="385" y="268" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="268" width="301.117" height="14" rx="3" class="stock"/>
+<text x="932" y="280" class="ink" font-size="16" font-weight="690" text-anchor="end">135.7 s</text>
+<text x="237" y="316" class="muted" font-size="16" font-weight="630" text-anchor="start">Public preview</text>
+<rect x="385" y="304" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="304" width="286.236" height="14" rx="3" class="muted"/>
+<text x="932" y="316" class="ink" font-size="16" font-weight="690" text-anchor="end">129.0 s</text>
+<text x="237" y="352" class="rust" font-size="16" font-weight="630" text-anchor="start">NEON build</text>
+<rect x="385" y="340" width="450" height="14" rx="3" class="track"/>
+<rect x="385" y="340" width="62.8036" height="14" rx="3" class="rust"/>
+<text x="932" y="352" class="ink" font-size="16" font-weight="690" text-anchor="end">28.3 s</text>
+<line x1="28" x2="932" y1="380" y2="380" class="line"/>
+<text x="28" y="410" class="ink" font-size="16" font-weight="520" text-anchor="start">All bars use one scale from zero. Every search found the same two tied peaks.</text>
+<text x="28" y="436" class="muted" font-size="15" font-weight="490" text-anchor="start">The preview predates the NEON filter. A ratio requires stable repeats for both methods.</text>
+</svg>

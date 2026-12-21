@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>One eclipse search on ARM64 · Astropy and Rastropy</title>
+<style>
+:root{--bg:#f5f8fb;--paper:#fff;--ink:#132f47;--muted:#445f78;--stock:#255f9c;--rust:#b71e4b;--hit:#047363;--track:#e0e9f1;--line:#d4e1eb;--active:#203d53;--reverse:white;--hint:#9e4411}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2030;--paper:#182d40;--ink:#f3f7ff;--muted:#b2c7d9;--stock:#90c7ff;--rust:#ff91af;--hit:#51d4be;--track:#344f68;--line:#405971;--active:#beddf4;--reverse:#142c40;--hint:#ffb589}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:auto;padding:20px}header b{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+h1{font-size:clamp(22px,3.4vw,31px);line-height:1.2;margin:.32em 0 .38em}p{margin:.45em 0 .9em}h2{font-size:19px;margin:0}h3{font-size:17px;margin:.65em 0 .4em}
+nav,.tabs,.cap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.tabs{justify-content:start}
+button{font:inherit;font-size:15px;font-weight:680;color:inherit;padding:8px 12px;background:var(--paper);border:1px solid var(--line);cursor:pointer;border-radius:8px;min-height:42px}
+[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--reverse)}
+button:hover,summary:hover{text-decoration:underline}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--stock);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}section,details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+section{margin-top:12px}details{margin:12px 0}summary{cursor:pointer;font-weight:700}small,footer,.note,.preview{font-size:14px;color:var(--muted)}
+.note{margin:.65em 0 0}footer{margin-top:14px}a,.stock{color:var(--stock)}.rust{color:var(--rust)}
+.row{display:grid;grid-template-columns:128px 1fr 86px;gap:7px;align-items:center;font-size:15px;margin:13px 0;font-weight:640}
+.row b{white-space:nowrap;color:var(--ink);text-align:right}.row em,.row i{display:block;background:var(--track);border-radius:3px;height:14px}.row i{background:currentColor}
+.metric{color:var(--hit);font-weight:730;font-size:18px;margin:10px 0 0;border-top:1px solid var(--line);padding-top:9px}
+[data-unstable=true]{color:var(--hint)}.repeat{font-size:14px;margin-top:8px}.check{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;font-size:14px;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}td,th{padding:.42em .22em;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}
+#log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}#log h3{margin-bottom:5px}
+@media(max-width:780px){.cards,#log{grid-template-columns:1fr}.cards{gap:0}main{padding:15px}}
+@media(max-width:470px){body{font-size:15px}main{padding:11px}.row{grid-template-columns:105px 1fr 78px;font-size:14px;gap:5px}section,details{padding:12px}small,footer,.note,.preview{font-size:13px}button{padding:7px 10px;font-size:14px}table{font-size:13px}.check{font-size:13px}}
+</style>
+<main>
+<header><b>ZTF · J1637+4917 · Astropy 8.0.3</b>
+<h1>How long does one eclipse search take?</h1>
+<p>We searched 6,535,967 trial periods for the same 837 observations on two ARM64 hosts. The public preview scores each window. The newer Rastropy build uses ARM’s NEON instructions to skip windows that cannot win.</p></header>
+<nav aria-label="Timing options">
+<div class="tabs" role="group" aria-label="Clock"><button id="cpu" aria-pressed="true">CPU time</button><button id="wall" aria-pressed="false">Elapsed time</button></div>
+<div class="tabs" role="group" aria-label="Compare implementations"><button id="new" aria-pressed="true">NEON vs. Astropy</button><button id="prior" aria-pressed="false">NEON vs. preview</button><button id="old" aria-pressed="false">Preview vs. Astropy</button></div>
+</nav>
+<div class="cards" id="cards" aria-live="polite"></div>
+<p class="note">All bars share one scale from zero. Medians use six rounds with one worker. Each round repeats every method. A comparison needs both 95% repeat intervals inside 0.95–1.05. Intervals resample whole rounds.</p>
+<details id="detail"><summary>Inspect individual timings and memory</summary>
+<p id="explain"></p>
+<div id="log"></div>
+</details>
+<details id="evidence"><summary>Did the search recover the published period?</summary>
+<p>Both hosts and all three implementations found two equal peaks with the same 15 in-eclipse observations. The first peak was 1.22 frequency steps from the published period. The second was 0.22 steps away. A rule requiring the first maximum to be within one step counts this as a miss.</p>
+<p>Each implementation returned the same periodogram as its local Astropy reference. Separately, the NEON build was checked on 8,192 generated grids per objective for each of Astropy 7.2.4 and 8.0.3. Undefined no-fit slots are excluded. These tests cover the recorded inputs. They cannot guarantee every possible light curve.</p>
+</details>
+<footer>One target, two hosts · <a href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/arm_bls">Measurements, code and data credits</a></footer>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict"
+const el=id=>document.getElementById(id), docs=JSON.parse(el("records").textContent)
+const labels={stock:"Astropy 8.0.3",preview:"Public preview",rust:"NEON build"},
+pairs={new:"stock / rust",prior:"preview / rust",old:"stock / preview"},
+rpt={stock:"control",preview:"prior",rust:"repeat"},clocks=["cpu","wall"]
+let pair="new",clock="cpu"
+const value=(n,p=3)=>n.toFixed(p),interval=([m,l,h])=>value(m)+" ("+value(l)+"–"+value(h)+")"
+const stable=([,l,h])=>l>=.95&&h<=1.05
+function draw(){
+ for(const key of [...Object.keys(pairs),...clocks])el(key).setAttribute("aria-pressed",String(key===pair||key===clock))
+ const methods=Object.keys(labels), [left,right]=pairs[pair].split(" / ")
+ const maxTime=Math.max(...Object.values(docs).flatMap(d=>methods.map(k=>d.clock[clock].median[k])))
+ const cards=[], rows=[]
+ for(const [key,d] of Object.entries(docs)){
+   const timing=d.clock[clock],t=timing.median,comparison=timing.pairs[pairs[pair]],state=comparison.decision
+   let verdict=state==="Withheld"?"Unstable repeats":state
+   if(state==="Faster")verdict=value(comparison.ratio[0],2)+"× faster"
+   if(state==="Slower")verdict=value(1/comparison.ratio[0],2)+"× slower"
+   const ratio=state==="Withheld"?"No ratio claimed. The highlighted repeat interval crosses the stability limit.":"Paired time ratio and 95% interval · "+interval(comparison.ratio)
+   const bars=methods.map(k=>`<div class="row ${k}"><span>${labels[k]}</span><em><i style="width:${100*t[k]/maxTime}%"></i></em><b>${value(t[k],2)} s</b></div>`).join("")
+   const checks=[left,right].map(k=>`<div class="check" data-unstable="${!stable(timing.checks[k])}"><span>${labels[k]}</span><b>${interval(timing.checks[k])}</b></div>`).join("")
+   cards.push(`<section id="${key}"><h2>${d.platform}</h2><small title="${d.processor}">${key==="arm"?"ARM64 · One pinned logical CPU":d.processor+" · One worker"}</small>${bars}
+     <div class="metric" data-unstable="${state==="Withheld"}">${verdict}</div><b>${labels[right]} vs. ${labels[left]}</b>
+     <p class="note">${ratio}</p><strong class="repeat">Method / repeat, 95% interval</strong>${checks}</section>`)
+   const format=(r,k)=>value(d.visits.find(v=>v.round===r&&v.arm===k)[clock]/1e9,2)
+   let logs=`<div><h3>${d.platform}</h3>`
+   for(const method of methods){
+     const memory=d.memory[method]
+     const body=Array.from({length:7},(_,r)=>`<tr><th scope="row">${r||"Warm-up"}</th><td>${format(r,method)}</td><td>${format(r,rpt[method])}</td></tr>`).join("")
+     logs+=`<h3 class="${method}">${labels[method]}</h3><table aria-label="${d.platform}, ${labels[method]}"><thead><tr><th>Round</th><th>Primary</th><th>Repeat</th></tr></thead><tbody>${body}</tbody></table>
+      <p class="note">Median peak memory ${value(memory.median,1)} MiB · Maximum ${value(memory.maximum,1)} MiB</p>`
+   }
+   rows.push(logs+"</div>")
+ }
+ el("cards").innerHTML=cards.join("")
+ el("log").innerHTML=rows.join("")
+ el("explain").textContent=(clock==="cpu"?"CPU":"Elapsed")+" seconds per search. The warm-up is excluded. Each visit used a fresh process. Primary and repeat visits ran in balanced order. Memory shows process high-water marks for the primary visits."
+}
+for(const c of clocks)el(c).onclick=()=>{clock=c;draw()}
+for(const p of Object.keys(pairs))el(p).onclick=()=>{pair=p;draw()}
+draw()
+</script>
+</html>

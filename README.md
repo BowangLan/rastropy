@@ -545,6 +545,27 @@ eclipse periods, the gains were 13.34× and 1.09× on the two Linux
 hosts. The Apple eclipse repeats were too variable to quote a ratio.
 All nine installations agreed with their local Astropy references.
 
+**Running on ARM64?** The [new Rust build](docs/benchmarks/arm_bls/README.md)
+skips windows that cannot beat the best eclipse fit. In a separate test
+on Linux ARM64 the same search took **202.76 CPU seconds with Astropy**,
+**186.50 with the earlier preview** and **50.15 with the new build**
+(**4.04× faster** than Astropy). Both tied peaks and the same 15
+observations survived. The new Apple Silicon times varied too much
+to quote a speedup.
+
+<details>
+<summary>Compare Astropy, the earlier preview and the new ARM64 build</summary>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/arm_bls/comparison-mobile.svg">
+  <img src="docs/benchmarks/arm_bls/comparison.svg" alt="The ARM64 search took 202.76, 186.50 and 50.15 CPU seconds on Linux and 135.67, 128.97 and 28.30 on Apple Silicon. The Apple repeats were unstable.">
+</picture>
+
+[Compare rounds and clocks](docs/benchmarks/arm_bls/README.md) ·
+[Check the peak, intervals and memory](docs/benchmarks/arm_bls/REPORT.md)
+
+</details>
+
 ## Common Astropy calls
 
 **10 of 11 common calls were faster on the inputs below.** The

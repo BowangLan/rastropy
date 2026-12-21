@@ -1,0 +1,24 @@
+{
+  "apple": {
+    "archive": "eecdb3191b820357860d124031430d24c8a44eeded78dc05fe5f740ed550d5c1",
+    "artifact": 17416581691,
+    "files": {
+      "api7.json": "c498fb98e71e51d6616fc6d3d8d22ccc8502011378040acfbee083e5524688c3",
+      "api8.json": "5dadcb298e62a8983281fb081d3d74b33dc9ea145dd5672a8eda43215c333ed3",
+      "journal.jsonl": "9c308aa64762dd01a81952fc1139ad6ce251e66952ed4ad1130a18bc83635bca"
+    },
+    "job": 156570060393,
+    "run": 50739137288
+  },
+  "arm": {
+    "archive": "826450db3d2966119ef5e57f1ec1f225c8a5e74990346c7993315f13a6f01030",
+    "artifact": 17419526980,
+    "files": {
+      "api7.json": "0555ad256019ebdb56280bcf9fddad7c89c83309cf2c522d3f4324e32c5da352",
+      "api8.json": "feac5f1cc46fb5332bcaab1cc6bc84a01a3147ce95d6aacb94b89860ec07e8ad",
+      "journal.jsonl": "fe7d9cb13a5fb02fba825f0de79970de27e280dfd8b216b104326be513e1488a"
+    },
+    "job": 156570060694,
+    "run": 50739137288
+  }
+}

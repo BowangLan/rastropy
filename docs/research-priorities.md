@@ -222,9 +222,19 @@ between machines even with the reference package. In the
 published preview ran the whole infrared search 3.87× to 5.05×
 faster by CPU time. The J1637 eclipse search improved 13.34× on
 Linux x86-64 and 1.09× on Linux ARM64. Apple eclipse repeats failed
-the stability check. The [ARM64 comparison](benchmarks/arm_bls/METHOD.md)
-checks whether screening windows before scoring saves time without
-changing the peak or either tied mask.
+the stability check.
+
+On the [same grid in a separate comparison](benchmarks/arm_bls/README.md),
+the ARM64 window filter cut Linux CPU time from 202.76 seconds with
+Astropy and 186.50 with the earlier preview to 50.15 seconds. Both
+maxima and the same 15 observations survived on Linux and macOS.
+Median process memory on Linux rose from 520 to 582 MiB relative to
+Astropy. The Apple M1 repeats for the new build still varied too much
+for a speedup claim. These results cover one unweighted likelihood
+search. The proof and the measured grid address different questions.
+The [proof](benchmarks/arm_bls/PROOF.md) bounds the error when rejecting
+windows, while the [comparison](benchmarks/arm_bls/REPORT.md) checks
+the complete returned arrays on each host.
 
 ## How the original goal is tracked
 
