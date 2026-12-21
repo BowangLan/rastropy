@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astropy vs. Rastropy · Search times and project workflows</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f8;--panel:#fff;--text:#132e43;--muted:#456075;--line:#d3dfe6;--stock:#205f9e;--rust:#b0194b;--active:#057364;--tint:#eef9f6;--back:#e5edf2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1825;--panel:#102336;--text:#f2f8ff;--muted:#b5c9d9;--line:#355165;--stock:#8dc7ff;--rust:#ff91af;--active:#67dbbd;--tint:#123839;--back:#243d52}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1008px;padding:26px 20px 36px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;line-height:1.22}
+h2{line-height:1.25;font-size:22px;letter-spacing:-.025em}
+h3{font-size:14px;margin-bottom:5px}
+.note,p{color:var(--muted)}
+p strong{color:var(--text)}
+a{color:var(--stock);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:0;min-height:38px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--stock);outline-offset:2px;position:relative;z-index:4}
+[hidden]{display:none!important}
+.flex,.picker,.legend,.links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.flex{justify-content:space-between}
+.top{margin:16px 0 12px}
+.picker{background:var(--back);border-radius:10px;padding:4px;gap:3px;font-size:14px}
+.picker button{padding:6px 12px;font-weight:600;border-radius:7px}
+.picker [aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px #10263620;color:var(--active)}
+.stock{color:var(--stock)}.rust{color:var(--rust)}
+.legend{gap:19px;font-weight:700;font-size:14px}
+.legend span:before{content:"";display:inline-block;background:currentColor;width:21px;height:9px;border-radius:2px;margin-right:7px}
+#context{margin-top:5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-top:15px}
+.cap{padding:14px 18px;gap:7px;font-size:14px}
+.chart{display:grid;grid-template-columns:1fr}
+.row{text-align:left;display:grid;align-items:center;gap:12px;grid-template-columns:36% minmax(0,1fr) 88px;padding:11px 18px;width:100%;border-top:1px solid var(--line)}
+.row:hover{background:var(--bg)}
+.row[aria-pressed=true]{background:var(--tint);box-shadow:inset 4px 0 var(--active)}
+.row:only-child,.row:last-child{border-radius:0 0 14px 14px}
+.row>span,.row small,.row b{display:block}
+.row .name b{font-size:16px;letter-spacing:-.015em}
+.name small{font-size:13px;color:var(--muted);line-height:1.4}
+.row .time{display:grid;gap:4px 12px;grid-template-columns:minmax(0,1fr) 95px;align-items:center}
+.time i{display:block;height:11px;border-radius:2px}
+.time i.stock{background:var(--stock)}
+.time i.rust{background:var(--rust);border-radius:1px}
+.time b{font-size:14px;text-align:right}
+.ratio{color:var(--rust);font-size:19px;letter-spacing:-.02em;text-align:right;font-weight:750}
+#detail{padding:18px 20px}
+#prompt{font-size:13px;color:var(--muted);margin:10px 2px 0}
+#estimate{font-size:15px;font-weight:650;color:var(--rust)}
+#outcome{margin:8px 0}
+#design,.links,#repeat,#goal{font-size:14px}
+#code{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+#code>div{background:var(--bg);padding:11px;border-radius:9px}
+pre{font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);margin:0}
+details{color:var(--muted);padding-top:10px;font-size:14px}
+summary{font-weight:600;cursor:pointer}
+details p{margin-top:5px}
+.links{margin-top:12px}
+footer{margin:16px 2px;font-size:13px;color:var(--muted)}
+@media(max-width:750px){
+main{padding:17px 11px 27px}
+.cap{padding:12px 14px}.row{padding:10px 13px;gap:8px;grid-template-columns:37% minmax(0,1fr) 88px}
+.row .time{grid-template-columns:minmax(0,1fr) 86px;gap:3px 6px}
+.time b{font-size:13px}.ratio{font-size:18px}
+#code{grid-template-columns:1fr}
+}
+@media(max-width:595px){
+body{font-size:14px}.picker{gap:2px;font-size:13px}
+.picker button{padding:5px 9px}.top{gap:6px}
+.row{grid-template-columns:1fr 80px;gap:4px 6px;padding:10px 12px}
+.row .time{grid-area:2/1/3/-1;gap:3px 12px}
+.name small{font-size:12px}.row .name b{font-size:15px}
+.ratio{align-self:start;line-height:1.35;font-size:17px}
+.cap{font-size:13px}#detail{padding:14px}h2{font-size:19px}
+}
+@media(max-width:400px){pre{font-size:12px}#code>div{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span class="stock">Astropy</span> vs. <span class="rust">Rastropy</span></h1>
+<p id="context"></p>
+<div class="flex top">
+<div class="picker" role="group" aria-label="Benchmark set">
+<button id="science" aria-pressed="true">5 searches</button>
+<button id="projects" aria-pressed="false">10 projects</button>
+</div>
+<div class="picker" id="clocks" role="group" aria-label="Measurement clock">
+<button id="study" aria-pressed="true">As reported</button>
+<button id="cpu" aria-pressed="false">CPU</button>
+<button id="wall" aria-pressed="false">Elapsed</button>
+</div>
+</div>
+</header>
+<section class="panel" aria-label="Time and relative speed">
+<div class="flex cap"><div class="legend"><span class="stock">Astropy</span><span class="rust">Rastropy</span></div><span class="note">Shorter is faster. Compare bars within a row.</span></div>
+<div class="chart" id="chart" role="group" aria-label="Select a comparison"></div>
+</section>
+<p id="prompt">Select a row to see the timing interval, what changed and what the program found.</p>
+<section class="panel" id="detail" aria-live="polite" aria-atomic="true">
+<div class="flex"><h2 id="title"></h2><span id="estimate"></span></div>
+<p id="outcome"></p>
+<div id="code"><div><h3 class="stock">Astropy</h3><pre id="before"></pre></div><div><h3 class="rust">Rastropy</h3><pre id="after"></pre></div></div>
+<p id="design"></p>
+<details id="methods">
+<summary>How were the times compared?</summary>
+<p id="interval"></p><p id="repeat"></p>
+<p>Ratios use paired measurements, so they can differ from dividing the displayed times. The 95% bootstrap intervals describe this experiment. Computers and versions differ between rows.</p>
+</details>
+<div class="links"><a id="report">Study and data</a><a id="source">Measured revision</a><a id="run">Run log</a></div>
+</section>
+<footer><p id="goal"></p></footer>
+<noscript>The controls need JavaScript. Both tables and the interpretation are also available in the README files.</noscript>
+</main>
+<script id="records" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("records").textContent);
+const $=id=>document.getElementById(id);
+const set=(id,value)=>$(id).textContent=value;
+const press=(button,active)=>button.setAttribute("aria-pressed",String(active));
+let mode="science",clock="study",choice=0;
+const speed=x=>x.toFixed(2)+"×";
+function duration(x){
+  if(x<1)return (x*1000).toFixed(x<.1?2:0)+" ms";
+  if(x>=60)return (x/60).toFixed(2)+" min";
+  return x.toFixed(2)+" s";
+}
+function rows(){
+  if(mode==="science"){
+    return Object.values(data.searches).map(d=>{
+      const key=clock==="study"?d.clock:clock;
+      return {...d,...d[key],caption:d.detail+" · "+(key==="cpu"?"CPU":"elapsed")};
+    });
+  }
+  return data.projects.map(d=>({...d,astropy:d.stock,rastropy:d.scoped,
+    ratio:[d.ratio,d.low,d.high],caption:d.detail+(d.eligible?"":" · limited")}));
+}
+function show(){
+  const d=rows()[choice],science=mode==="science",bls=d.method==="BoxLeastSquares.power";
+  document.querySelectorAll(".row").forEach((b,i)=>press(b,i===choice));
+  set("title",d.name);
+  set("estimate",speed(d.ratio[0])+" faster · 95% interval "+d.ratio[1].toFixed(2)+"–"+speed(d.ratio[2]));
+  for(const k of ["code","source","run"])$(k).hidden=!science;
+  $("report").href=d.report;
+  if(science){
+    const call="edges = bayesian_blocks(\n    t, flux, error,\n    fitness=\"measures\",\n    "+d.prior+"\n)";
+    const fit='fit = model.power(\n    periods, durations,\n    method="fast"\n)';
+    const blocks=module=>"from "+module+".stats import (\n    bayesian_blocks,\n)\n"+call;
+    set("before",bls?fit:blocks("astropy"));
+    set("after",bls?'import rastropy as rt\nwith rt.accelerate_transit_search(\n    workers=1\n):\n    '+fit.replaceAll("\n","\n    "):blocks("rastropy"));
+    set("outcome",d.outcome);
+    set("design",d.task+" The snippets illustrate the API change with inputs already prepared.");
+    set("interval",d.interval);
+    set("repeat","95% intervals against a repeat of each implementation. "+d.checks.map((x,i)=>(i?"Rastropy ":"Astropy ")+x[1].toFixed(3)+"–"+x[2].toFixed(3)).join(" · ")+".");
+    $("source").href=d.source;$("run").href=d.log;
+  }else{
+    set("outcome",d.detail+" · "+d.rounds+" measured rounds. "+(d.qualifies?"Meets the 100× criterion.":d.eligible?"Below the 100× criterion.":"This comparison used an adaptation or part of the workflow. It cannot qualify for 100×."));
+    set("design","The baseline runs the astronomy package with stock Astropy. The second run accelerates selected calls with Rastropy. See the study for versions, inputs and timing boundaries.");
+    set("interval","Median elapsed times and median within-round speedup. To count as 100×, the lower interval endpoint must reach 100 and the repeat comparison must be stable.");
+    set("repeat","Astropy compared to its own repeat had a 95% interval of "+d.left.toFixed(3)+"–"+d.right.toFixed(3)+".");
+  }
+}
+function render(){
+  const science=mode==="science";
+  for(const group of ["science","projects"])press($(group),mode===group);
+  for(const k of ["study","cpu","wall"])press($(k),clock===k);
+  $("clocks").hidden=!science;
+  set("context",science?"The same inputs and settings on one logical CPU per process. Each row comes from its own benchmark.":"One of ten project workflows cleared 100×. Two limited runs remain in the denominator.");
+  set("goal",science?"These five searches illustrate selected workloads. For the broader benchmark, switch to the ten project workflows.":"The ten public projects have equal weight. Their frequency among astronomers is unknown.");
+  set("prompt",science?"Select a row for the Python change, measured speedup and science result.":"Select a project for its timing interval and 100× status. Times are elapsed.");
+  const chart=$("chart");chart.replaceChildren();
+  rows().forEach((r,i)=>{
+    const b=document.createElement("button");
+    b.className="row";
+    b.innerHTML='<span class="name"><b></b><small></small></span><span class="time"><i class="stock"></i><b class="stock"></b><i class="rust"></i><b class="rust"></b></span><span class="ratio"></span>';
+    b.querySelector(".name b").textContent=r.name;
+    b.querySelector("small").textContent=r.caption;
+    b.querySelector("i.rust").style.width=(100*r.rastropy/r.astropy)+"%";
+    b.querySelector("b.stock").textContent=duration(r.astropy);
+    b.querySelector("b.rust").textContent=duration(r.rastropy);
+    b.querySelector(".ratio").textContent=speed(r.ratio[0]);
+    b.setAttribute("aria-label",r.name+", "+r.caption+". Astropy "+duration(r.astropy)+", Rastropy "+duration(r.rastropy)+", "+speed(r.ratio[0])+" faster. Details below chart.");
+    b.addEventListener("click",()=>{choice=i;show()});
+    chart.append(b);
+  });
+  show();
+}
+for(const group of ["science","projects"])$(group).onclick=()=>{
+  if(mode===group)return;
+  mode=group;choice=0;render();
+};
+for(const k of ["study","cpu","wall"])$(k).onclick=()=>{clock=k;render()};
+render();
+</script>
+</body>
+</html>

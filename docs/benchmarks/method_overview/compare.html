@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astropy vs. Rastropy · Search times and project workflows</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f8;--panel:#fff;--text:#132e43;--muted:#456075;--line:#d3dfe6;--stock:#205f9e;--rust:#b0194b;--active:#057364;--tint:#eef9f6;--back:#e5edf2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1825;--panel:#102336;--text:#f2f8ff;--muted:#b5c9d9;--line:#355165;--stock:#8dc7ff;--rust:#ff91af;--active:#67dbbd;--tint:#123839;--back:#243d52}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1008px;padding:26px 20px 36px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;line-height:1.22}
+h2{line-height:1.25;font-size:22px;letter-spacing:-.025em}
+h3{font-size:14px;margin-bottom:5px}
+.note,p{color:var(--muted)}
+p strong{color:var(--text)}
+a{color:var(--stock);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:0;min-height:38px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--stock);outline-offset:2px;position:relative;z-index:4}
+[hidden]{display:none!important}
+.flex,.picker,.legend,.links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.flex{justify-content:space-between}
+.top{margin:16px 0 12px}
+.picker{background:var(--back);border-radius:10px;padding:4px;gap:3px;font-size:14px}
+.picker button{padding:6px 12px;font-weight:600;border-radius:7px}
+.picker [aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px #10263620;color:var(--active)}
+.stock{color:var(--stock)}.rust{color:var(--rust)}
+.legend{gap:19px;font-weight:700;font-size:14px}
+.legend span:before{content:"";display:inline-block;background:currentColor;width:21px;height:9px;border-radius:2px;margin-right:7px}
+#context{margin-top:5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-top:15px}
+.cap{padding:14px 18px;gap:7px;font-size:14px}
+.chart{display:grid;grid-template-columns:1fr}
+.row{text-align:left;display:grid;align-items:center;gap:12px;grid-template-columns:36% minmax(0,1fr) 88px;padding:11px 18px;width:100%;border-top:1px solid var(--line)}
+.row:hover{background:var(--bg)}
+.row[aria-pressed=true]{background:var(--tint);box-shadow:inset 4px 0 var(--active)}
+.row:only-child,.row:last-child{border-radius:0 0 14px 14px}
+.row>span,.row small,.row b{display:block}
+.row .name b{font-size:16px;letter-spacing:-.015em}
+.name small{font-size:13px;color:var(--muted);line-height:1.4}
+.row .time{display:grid;gap:4px 12px;grid-template-columns:minmax(0,1fr) 95px;align-items:center}
+.time i{display:block;height:11px;border-radius:2px}
+.time i.stock{background:var(--stock)}
+.time i.rust{background:var(--rust);border-radius:1px}
+.time b{font-size:14px;text-align:right}
+.ratio{color:var(--rust);font-size:19px;letter-spacing:-.02em;text-align:right;font-weight:750}
+#detail{padding:18px 20px}
+#prompt{font-size:13px;color:var(--muted);margin:10px 2px 0}
+#estimate{font-size:15px;font-weight:650;color:var(--rust)}
+#outcome{margin:8px 0}
+#design,.links,#repeat,#goal{font-size:14px}
+#code{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+#code>div{background:var(--bg);padding:11px;border-radius:9px}
+pre{font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);margin:0}
+details{color:var(--muted);padding-top:10px;font-size:14px}
+summary{font-weight:600;cursor:pointer}
+details p{margin-top:5px}
+.links{margin-top:12px}
+footer{margin:16px 2px;font-size:13px;color:var(--muted)}
+@media(max-width:750px){
+main{padding:17px 11px 27px}
+.cap{padding:12px 14px}.row{padding:10px 13px;gap:8px;grid-template-columns:37% minmax(0,1fr) 88px}
+.row .time{grid-template-columns:minmax(0,1fr) 86px;gap:3px 6px}
+.time b{font-size:13px}.ratio{font-size:18px}
+#code{grid-template-columns:1fr}
+}
+@media(max-width:595px){
+body{font-size:14px}.picker{gap:2px;font-size:13px}
+.picker button{padding:5px 9px}.top{gap:6px}
+.row{grid-template-columns:1fr 80px;gap:4px 6px;padding:10px 12px}
+.row .time{grid-area:2/1/3/-1;gap:3px 12px}
+.name small{font-size:12px}.row .name b{font-size:15px}
+.ratio{align-self:start;line-height:1.35;font-size:17px}
+.cap{font-size:13px}#detail{padding:14px}h2{font-size:19px}
+}
+@media(max-width:400px){pre{font-size:12px}#code>div{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span class="stock">Astropy</span> vs. <span class="rust">Rastropy</span></h1>
+<p id="context"></p>
+<div class="flex top">
+<div class="picker" role="group" aria-label="Benchmark set">
+<button id="science" aria-pressed="true">5 searches</button>
+<button id="projects" aria-pressed="false">10 projects</button>
+</div>
+<div class="picker" id="clocks" role="group" aria-label="Measurement clock">
+<button id="study" aria-pressed="true">As reported</button>
+<button id="cpu" aria-pressed="false">CPU</button>
+<button id="wall" aria-pressed="false">Elapsed</button>
+</div>
+</div>
+</header>
+<section class="panel" aria-label="Time and relative speed">
+<div class="flex cap"><div class="legend"><span class="stock">Astropy</span><span class="rust">Rastropy</span></div><span class="note">Shorter is faster. Compare bars within a row.</span></div>
+<div class="chart" id="chart" role="group" aria-label="Select a comparison"></div>
+</section>
+<p id="prompt">Select a row to see the timing interval, what changed and what the program found.</p>
+<section class="panel" id="detail" aria-live="polite" aria-atomic="true">
+<div class="flex"><h2 id="title"></h2><span id="estimate"></span></div>
+<p id="outcome"></p>
+<div id="code"><div><h3 class="stock">Astropy</h3><pre id="before"></pre></div><div><h3 class="rust">Rastropy</h3><pre id="after"></pre></div></div>
+<p id="design"></p>
+<details id="methods">
+<summary>How were the times compared?</summary>
+<p id="interval"></p><p id="repeat"></p>
+<p>Ratios use paired measurements, so they can differ from dividing the displayed times. The 95% bootstrap intervals describe this experiment. Computers and versions differ between rows.</p>
+</details>
+<div class="links"><a id="report">Study and data</a><a id="source">Measured revision</a><a id="run">Run log</a></div>
+</section>
+<footer><p id="goal"></p></footer>
+<noscript>The controls need JavaScript. Both tables and the interpretation are also available in the README files.</noscript>
+</main>
+<script id="records" type="application/json">{"searches":{"eclipse_budget":{"revision":"6bf8256b3f271dfd34c6fdd8cc30bb1ccca81f6c","run":50697080419,"clock":"cpu","cpu":{"astropy":24448.048669448,"rastropy":1882.52846903,"ratio":[12.986814845910516,12.211220330040621,13.527774509740087],"checks":[[0.9993741812027224,0.9967794478065387,1.0017692044217592],[0.9985873312091006,0.9950089864072784,1.0014131566057458]]},"wall":{"astropy":24451.750938513,"rastropy":1882.983187065,"ratio":[12.98564485677956,12.210110759112668,13.526195810949364],"checks":[[0.9993723581686444,0.9967758302625707,1.0017658841022632],[0.9985865785515404,0.995003202074078,1.0014070020304249]]},"name":"64 Gaia candidates","detail":"ZTF · BoxLeastSquares","method":"BoxLeastSquares.power","prior":"ncp_prior=penalty","task":"Read the ZTF observations, test 790,775,640 trial periods and save the candidate list. The times sum eight batches across separate machines.","outcome":"Both CSVs flagged the same lead. Its phase failed a later check on separate observations.","interval":"Ratio of total search times. The interval resamples the eight matched batches.","report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/eclipse_budget/README.md","source":"https://github.com/BowangLan/rastropy/tree/6bf8256b3f271dfd34c6fdd8cc30bb1ccca81f6c","log":"https://github.com/BowangLan/rastropy/actions/runs/50697080419"},"bls_screen":{"revision":"c5ed4346bd43cd2fedd4f9b64246ef5a22886db8","run":50691909323,"clock":"cpu","cpu":{"astropy":11871.501598296,"rastropy":1188.420091379,"ratio":[9.989314119151869,9.650627339859271,10.363711696560616],"checks":[[0.9973081553157402,0.9883445374064357,1.0052035359533407],[0.9928008651484105,0.9786490067601932,1.0059766007580357]]},"wall":{"astropy":11872.79738973,"rastropy":1188.548213113,"ratio":[9.989327533153428,9.650552174917035,10.36379857763806],"checks":[[0.9973082937880146,0.988342279548328,1.005205550715884],[0.9927891469682819,0.9786445480816626,1.0059687382113243]]},"name":"33 known binaries","detail":"ZTF · BoxLeastSquares","method":"BoxLeastSquares.power","prior":"ncp_prior=penalty","task":"Search both period ranges on all 33 stars. The times sum 66 grids across five machines. They exclude the independent verification.","outcome":"Every defined periodogram field matched. Both first maxima recovered 5 of 15 published periods in range. Another four had a matching tied peak.","interval":"Ratio of total search times. The interval resamples targets within each runner.","report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/bls_screen/README.md","source":"https://github.com/BowangLan/rastropy/tree/c5ed4346bd43cd2fedd4f9b64246ef5a22886db8","log":"https://github.com/BowangLan/rastropy/actions/runs/50691909323"},"infrared_survey":{"revision":"76de896598353305edbd04cbc2f1e1f65252ee5b","run":50690152983,"clock":"wall","cpu":{"astropy":0.920347401,"rastropy":0.207855229,"ratio":[4.424475545710629,4.416907393099531,4.431166154084175],"checks":[[0.99509441823903,0.9941088265733857,0.9965991492785986],[0.9952557973573205,0.9941031272378602,0.9962985691792601]]},"wall":{"astropy":0.9203935385,"rastropy":0.207882788,"ratio":[4.424625065594675,4.416586793881159,4.4311698289194545],"checks":[[0.9951337211856861,0.9941044071832926,0.9965954039741458],[0.9952612540481738,0.9941236370795666,0.9962792824653782]]},"name":"823 infrared flare hosts","detail":"WISE · Bayesian Blocks","method":"bayesian_blocks","prior":"ncp_prior=penalty","task":"Read 317,755 WISE exposures from FITS, stack visits, fit both bands and save a CSV. The fitting stage alone sped up by 80.48× on the elapsed clock.","outcome":"Both CSVs had 238 candidates. A total of 225 peaks fell within 90 days of a published date. All 823 objects were known flare hosts.","interval":"Medians of job times and within-round ratios across 36 rounds.","report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/infrared_survey/README.md","source":"https://github.com/BowangLan/rastropy/tree/76de896598353305edbd04cbc2f1e1f65252ee5b","log":"https://github.com/BowangLan/rastropy/actions/runs/50690152983"},"sparse_dispatch":{"revision":"282d7c7ab518daa4b544e36a3b1893454c7a4a98","run":50680292237,"clock":"wall","cpu":{"astropy":1076.146161207,"rastropy":10.039433235,"ratio":[107.3401793985922,106.95097839628009,107.67787588155656],"checks":[[0.9926386667058751,0.9890070017265881,0.9955582226108756],[0.9951177935167,0.990663315337549,0.999228050524214]]},"wall":{"astropy":1076.275241836,"rastropy":10.039469073,"ratio":[107.35424956738257,106.96969486047266,107.69643803171252],"checks":[[0.9926520834063939,0.9890172415299432,0.9955551618434425],[0.9949731541501403,0.9905451608489556,0.9993027840522913]]},"name":"2M simulated light curves","detail":"Bayesian Blocks","method":"bayesian_blocks","prior":"ncp_prior=penalty","task":"Fit and screen two million simulated light curves on prepared arrays. Exposure reads and writing a catalog are outside the timer.","outcome":"All 7,338,268 boundaries matched, including cases where both methods missed the injected signal. These simulations include quiet and variable sources.","interval":"Times sum all draws. The speedup is the median of the ratios on matched draws.","report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/sparse_dispatch/README.md","source":"https://github.com/BowangLan/rastropy/tree/282d7c7ab518daa4b544e36a3b1893454c7a4a98","log":"https://github.com/BowangLan/rastropy/actions/runs/50680292237"},"gaussian_pruning":{"revision":"dbea6ac00e8c70537d7c09e3a935498d5f30756c","run":50675928400,"clock":"cpu","cpu":{"astropy":30.462874915,"rastropy":0.137584849,"ratio":[223.03049417511465,219.8389301746866,226.8688655249706],"checks":[[1.0023924767710977,0.9953960483066693,1.0088889656490339],[0.9804860291832513,0.9583877652807629,1.0183507794303033]]},"wall":{"astropy":30.47056481,"rastropy":0.137607266,"ratio":[223.0646181467307,219.859678313346,226.87959388966013],"checks":[[1.002409331736978,0.9953784759512191,1.0089442403966014],[0.9805582078427413,0.9583998148156173,1.0184283416464346]]},"name":"GJ 1243 flare search","detail":"Kepler · Bayesian Blocks","method":"bayesian_blocks","prior":"p0=0.05","task":"Read 434,164 Kepler measurements, fit GJ 1243 brightness changes, find flare candidates and write the resulting table.","outcome":"Both searches produced 5,974 candidates. Of 6,107 catalog flares, 4,527 shared at least two measurements with a candidate.","interval":"Medians of job times and within-round ratios across 12 rounds.","report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/gaussian_pruning/README.md","source":"https://github.com/BowangLan/rastropy/tree/dbea6ac00e8c70537d7c09e3a935498d5f30756c","log":"https://github.com/BowangLan/rastropy/actions/runs/50675928400"}},"projects":[{"name":"lenstronomy","detail":"Three-lens cosmology","study":298,"rounds":10,"stock":182.1869734905,"scoped":1.750527242,"ratio":104.28004366086189,"low":103.1042854006789,"high":105.08096985828271,"stable":true,"control":0.9996170058457869,"left":0.989403920219663,"right":1.0031952632505732,"eligible":true,"qualifies":true,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development298/REPORT.md"},{"name":"ccdproc","detail":"Detector calibration","study":328,"rounds":40,"stock":0.08130664516666666,"scoped":0.012388334333333334,"ratio":6.564819242858342,"low":6.512902131802893,"high":6.598746663269825,"stable":true,"control":1.0033581234627773,"left":1.002785755068255,"right":1.0041144126706025,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development328/REPORT.md"},{"name":"Gammapy","detail":"Crab gamma-ray spectrum","study":351,"rounds":8,"stock":100.789714841,"scoped":9.868279602,"ratio":10.21343991090051,"low":9.440137323792577,"high":10.773027920727989,"stable":true,"control":1.0074678523021008,"left":0.9959810718350064,"right":1.02500673842458,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development351/REPORT.md"},{"name":"Lightkurve","detail":"Kepler-69 transit search","study":353,"rounds":8,"stock":32.497776725,"scoped":14.163802644,"ratio":2.2959951905170075,"low":2.2816712085711797,"high":2.3058385235249843,"stable":true,"control":0.998903471277147,"left":0.9940350623682936,"right":1.0017736262171126,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development353/REPORT.md"},{"name":"reproject","detail":"Eight-tile M17 mosaic","study":356,"rounds":8,"stock":13.747216408,"scoped":5.4414278885,"ratio":2.5296761048904557,"low":2.4891547242841208,"high":2.539067329207163,"stable":true,"control":1.0008213416199627,"left":0.9943989880629025,"right":1.0054363684412368,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development356/REPORT.md"},{"name":"SunPy","detail":"Solar image reprojection","study":330,"rounds":8,"stock":8.278762184,"scoped":5.241541601,"ratio":1.582822964929566,"low":1.5667505236568755,"high":1.6003438096744491,"stable":true,"control":1.0132740974498269,"left":0.9968488087203847,"right":1.0257876111640325,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development330/REPORT.md"},{"name":"Specutils","detail":"SDSS equivalent width","study":316,"rounds":32,"stock":0.16348523,"scoped":0.140975147,"ratio":1.1620792787617535,"low":1.150944194610327,"high":1.1712933971114727,"stable":true,"control":1.0198142190116335,"left":1.0101692813665382,"right":1.0282605484997678,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development316/REPORT.md"},{"name":"photutils","detail":"Aperture photometry","study":354,"rounds":24,"stock":0.439518526,"scoped":0.3901779735,"ratio":1.1229099269448422,"low":1.1179851471158244,"high":1.1274959894106666,"stable":true,"control":1.0005653081791865,"left":0.9974179903856536,"right":1.004257956746305,"eligible":true,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development354/REPORT.md"},{"name":"Astroplan","detail":"Corrected schedule","study":282,"rounds":8,"stock":10.4450571825,"scoped":5.328101472,"ratio":1.9628425722418057,"low":1.9328693500431522,"high":1.9733914508271404,"stable":true,"control":0.9796247348367734,"left":0.9543776941291087,"right":1.008870080076421,"eligible":false,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development282/REPORT.md"},{"name":"spectral-cube","detail":"H I maps only","study":318,"rounds":16,"stock":0.5970494585,"scoped":0.5556575185,"ratio":1.070045453513552,"low":1.0643166839792182,"high":1.080584758632469,"stable":true,"control":1.0080767110383633,"left":1.0032437075583747,"right":1.014842787909497,"eligible":false,"qualifies":false,"report":"https://github.com/BowangLan/rastropy/blob/main/docs/benchmarks/development318/REPORT.md"}]}</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("records").textContent);
+const $=id=>document.getElementById(id);
+const set=(id,value)=>$(id).textContent=value;
+const press=(button,active)=>button.setAttribute("aria-pressed",String(active));
+let mode="science",clock="study",choice=0;
+const speed=x=>x.toFixed(2)+"×";
+function duration(x){
+  if(x<1)return (x*1000).toFixed(x<.1?2:0)+" ms";
+  if(x>=60)return (x/60).toFixed(2)+" min";
+  return x.toFixed(2)+" s";
+}
+function rows(){
+  if(mode==="science"){
+    return Object.values(data.searches).map(d=>{
+      const key=clock==="study"?d.clock:clock;
+      return {...d,...d[key],caption:d.detail+" · "+(key==="cpu"?"CPU":"elapsed")};
+    });
+  }
+  return data.projects.map(d=>({...d,astropy:d.stock,rastropy:d.scoped,
+    ratio:[d.ratio,d.low,d.high],caption:d.detail+(d.eligible?"":" · limited")}));
+}
+function show(){
+  const d=rows()[choice],science=mode==="science",bls=d.method==="BoxLeastSquares.power";
+  document.querySelectorAll(".row").forEach((b,i)=>press(b,i===choice));
+  set("title",d.name);
+  set("estimate",speed(d.ratio[0])+" faster · 95% interval "+d.ratio[1].toFixed(2)+"–"+speed(d.ratio[2]));
+  for(const k of ["code","source","run"])$(k).hidden=!science;
+  $("report").href=d.report;
+  if(science){
+    const call="edges = bayesian_blocks(\n    t, flux, error,\n    fitness=\"measures\",\n    "+d.prior+"\n)";
+    const fit='fit = model.power(\n    periods, durations,\n    method="fast"\n)';
+    const blocks=module=>"from "+module+".stats import (\n    bayesian_blocks,\n)\n"+call;
+    set("before",bls?fit:blocks("astropy"));
+    set("after",bls?'import rastropy as rt\nwith rt.accelerate_transit_search(\n    workers=1\n):\n    '+fit.replaceAll("\n","\n    "):blocks("rastropy"));
+    set("outcome",d.outcome);
+    set("design",d.task+" The snippets illustrate the API change with inputs already prepared.");
+    set("interval",d.interval);
+    set("repeat","95% intervals against a repeat of each implementation. "+d.checks.map((x,i)=>(i?"Rastropy ":"Astropy ")+x[1].toFixed(3)+"–"+x[2].toFixed(3)).join(" · ")+".");
+    $("source").href=d.source;$("run").href=d.log;
+  }else{
+    set("outcome",d.detail+" · "+d.rounds+" measured rounds. "+(d.qualifies?"Meets the 100× criterion.":d.eligible?"Below the 100× criterion.":"This comparison used an adaptation or part of the workflow. It cannot qualify for 100×."));
+    set("design","The baseline runs the astronomy package with stock Astropy. The second run accelerates selected calls with Rastropy. See the study for versions, inputs and timing boundaries.");
+    set("interval","Median elapsed times and median within-round speedup. To count as 100×, the lower interval endpoint must reach 100 and the repeat comparison must be stable.");
+    set("repeat","Astropy compared to its own repeat had a 95% interval of "+d.left.toFixed(3)+"–"+d.right.toFixed(3)+".");
+  }
+}
+function render(){
+  const science=mode==="science";
+  for(const group of ["science","projects"])press($(group),mode===group);
+  for(const k of ["study","cpu","wall"])press($(k),clock===k);
+  $("clocks").hidden=!science;
+  set("context",science?"The same inputs and settings on one logical CPU per process. Each row comes from its own benchmark.":"One of ten project workflows cleared 100×. Two limited runs remain in the denominator.");
+  set("goal",science?"These five searches illustrate selected workloads. For the broader benchmark, switch to the ten project workflows.":"The ten public projects have equal weight. Their frequency among astronomers is unknown.");
+  set("prompt",science?"Select a row for the Python change, measured speedup and science result.":"Select a project for its timing interval and 100× status. Times are elapsed.");
+  const chart=$("chart");chart.replaceChildren();
+  rows().forEach((r,i)=>{
+    const b=document.createElement("button");
+    b.className="row";
+    b.innerHTML='<span class="name"><b></b><small></small></span><span class="time"><i class="stock"></i><b class="stock"></b><i class="rust"></i><b class="rust"></b></span><span class="ratio"></span>';
+    b.querySelector(".name b").textContent=r.name;
+    b.querySelector("small").textContent=r.caption;
+    b.querySelector("i.rust").style.width=(100*r.rastropy/r.astropy)+"%";
+    b.querySelector("b.stock").textContent=duration(r.astropy);
+    b.querySelector("b.rust").textContent=duration(r.rastropy);
+    b.querySelector(".ratio").textContent=speed(r.ratio[0]);
+    b.setAttribute("aria-label",r.name+", "+r.caption+". Astropy "+duration(r.astropy)+", Rastropy "+duration(r.rastropy)+", "+speed(r.ratio[0])+" faster. Details below chart.");
+    b.addEventListener("click",()=>{choice=i;show()});
+    chart.append(b);
+  });
+  show();
+}
+for(const group of ["science","projects"])$(group).onclick=()=>{
+  if(mode===group)return;
+  mode=group;choice=0;render();
+};
+for(const k of ["study","cpu","wall"])$(k).onclick=()=>{clock=k;render()};
+render();
+</script>
+</body>
+</html>

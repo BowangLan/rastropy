@@ -10,6 +10,27 @@ a `with` block. Astropy handles inputs outside the supported range.
 
 ## Astropy vs. Rastropy
 
+The same Kepler flare search took **30.46 seconds with Astropy** and
+**138 milliseconds with Rastropy**. Both found the same 5,974 candidates.
+For a search that also reads and processes infrared exposures, the
+whole job went from **920 to 208 milliseconds**.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/benchmarks/method_overview/times-mobile.svg">
+  <img src="docs/benchmarks/method_overview/times.svg" alt="Astropy to Rastropy. ZTF eclipse searches fell from 407.47 to 31.38 CPU minutes on 64 candidates and 197.86 to 19.81 on 33 binaries. Bayesian Blocks searches fell from 920 to 208 ms on WISE data, 17.94 min to 10.04 s on two million simulations, and 30.46 s to 138 ms on Kepler data.">
+</picture>
+
+[Compare the code and timing intervals](docs/benchmarks/method_overview/README.md) ·
+[Download the interactive chart](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/method_overview/compare.html)
+and open it locally to switch clocks or explore the ten public projects.
+
+These are five selected searches. In the broader
+[ten-project comparison](#how-fast-are-the-ten-projects),
+**one of ten** reached 100× end to end.
+
+<details>
+<summary>Times, speedups and links to each experiment</summary>
+
 | Same work on one CPU | Astropy | Rastropy | Paired speedup |
 |---|---:|---:|---:|
 | [Search 64 Gaia candidates in ZTF photometry, CSV to CSV](docs/benchmarks/eclipse_budget/README.md) · CPU | 407.47 min | 31.38 min | **12.99× faster** |
@@ -18,10 +39,23 @@ a `with` block. Astropy handles inputs outside the supported range.
 | [Screen two million simulated light curves](#what-about-millions-of-short-light-curves) · elapsed | 17 min 56 s | 10.04 s | **107.35× faster** |
 | [Find candidate flares in Kepler observations](#how-fast-is-bayesian-blocks) · CPU | 30.46 s | 138 ms | **223.03× faster** |
 
-Each row compares the same data and settings. Speedups use paired
-measurements, so dividing the displayed times can give a different
-value. [One of ten project workflows](#how-fast-are-the-ten-projects)
-reached 100× end to end.
+Each pair uses the same data and settings. The ZTF totals sum times
+from several machines with one CPU per process. The simulations start
+from prepared arrays. Speedups use paired measurements, so dividing
+the displayed times can give a different value.
+
+</details>
+
+**What changes in Python?** For the flare searches, switch one import
+and keep the arguments unchanged.
+
+```diff
+-from astropy.stats import bayesian_blocks
++from rastropy.stats import bayesian_blocks
+```
+
+For eclipse searches, [wrap the existing `model.power` call](#what-changes-in-the-search)
+in `with rt.accelerate_transit_search(workers=1):`.
 
 ### How many eclipsing binaries can you search in 30 minutes?
 
