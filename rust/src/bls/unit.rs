@@ -65,7 +65,10 @@ impl Plan {
             guard: self.guard,
             weights: self.weights,
             #[cfg(all(target_arch = "x86_64", rastropy_avx512_intrinsics))]
-            wide: wide::available(),
+            // The complete-grid trial separates ordinary unit weights
+            // from the general inverse-variance filter. Use the same
+            // choice for folding and for every duration of this trial.
+            wide: self.weights.is_some() && wide::available(),
         }
     }
 }

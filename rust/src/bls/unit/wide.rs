@@ -191,6 +191,30 @@ mod tests {
     }
 
     #[test]
+    fn weighted_dispatch_only() {
+        let capable = available();
+        let y = [1.0; 64];
+        for base in [1.0, 1.0 + f64::EPSILON, 0.25, 100.0] {
+            for index in [None, Some(0), Some(1), Some(63)] {
+                let mut w = [base; 64];
+                if let Some(i) = index {
+                    w.fill(1.0);
+                    w[i] = base;
+                }
+                let plan = Plan::for_grid(&y, &w, w.iter().sum(), 256, 4).unwrap();
+                let expected = base != 1.0;
+                assert_eq!(plan.weights.is_some(), expected);
+                assert_eq!(plan.allocate().wide, expected && capable);
+            }
+        }
+        let mut w = [2.0; 64];
+        w[63] = 1.0e-8;
+        assert!(Plan::for_grid(&y, &w, w.iter().sum(), 256, 4).is_none());
+        assert!(Plan::for_grid(&y, &[2.0; 64], 128.0, 256, 3).is_none());
+        assert!(Plan::for_grid(&y, &[2.0; 64], 128.0, 8193, 4).is_none());
+    }
+
+    #[test]
     fn exact_bins_at_ulp_neighbors_cycles_and_all_tails() {
         if !hardware() {
             return;
@@ -263,7 +287,7 @@ mod tests {
             let plan = Plan::for_grid(&y, &w, total_weight, n + 1, 4).unwrap();
             assert_eq!(plan.weights.is_some(), weighted);
             let mut screen = plan.allocate();
-            assert!(screen.wide);
+            assert_eq!(screen.wide, weighted);
             for i in 0..n {
                 bins[i + 1] = bins[i];
                 bins[i + 1].add(&Bin::sample::<false>(y[i], w[i]));

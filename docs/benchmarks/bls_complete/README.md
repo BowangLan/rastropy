@@ -45,7 +45,8 @@ The [decision rule](METHOD.md#decision-rule) requires stable repeats,
 a ratio above 1.05 and a lower bound above one. No individual machine
 showed a qualified slowdown for a weighted setting. On the Xeon 6973P-C
 both weighted totals were inconclusive. Only the two weighted settings
-advance to a separate check of CPU dispatch. The setting still comes
+advance to a [separate check of CPU dispatch](../bls_dispatch/METHOD.md).
+The setting still comes
 from the user's model. Changing weights can [change which period
 wins](../weighted_bls/README.md).
 
