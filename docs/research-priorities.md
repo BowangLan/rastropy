@@ -26,6 +26,9 @@ The two equal maxima for J1637 select the same 15 observations. The
 published period lies closer to the second one. Keep the first-maximum
 score as defined and report ties separately. This distinction matters
 when a search agrees perfectly with Astropy but misses an external label.
+The [initial full-grid experiment](benchmarks/keller-bls/README.md)
+includes the grid construction and both masks. The repeated measurements
+above supersede its single overlapping timing passes.
 
 In the [33-binary study](benchmarks/keller_sample/README.md), the
 same one-hour CPU budget reached eight stars with Astropy and 33
@@ -252,6 +255,12 @@ instead of a single historical mean was smaller. For a 90-day,
 0.0233 percentage points over all possible start dates. On catalog
 hosts the first alert matched five more dates, with 922 extra alerts.
 Keep both the sensitivity and the review cost in a follow-up plan.
+
+The [reporting comparison](benchmarks/wise_notice/README.md) saved
+829 of 1,180 reviews at a cost of 63 of 203 host date matches.
+In the field sample a single source accounted for all changes to
+first-visit recovery. Evaluate recurrence on a larger independent
+field sample before applying the same rule to a live alert stream.
 
 For each population, report all of the following.
 

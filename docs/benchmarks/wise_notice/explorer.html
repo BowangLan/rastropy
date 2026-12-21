@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WISE alerts · What would an observer review?</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7fa;
+        --paper: white;
+        --ink: #152f44;
+        --muted: #45627a;
+        --track: #dce7ef;
+        --accent: #006c5e;
+        --other: #9b4613;
+        --signal: #275e9c;
+        --soft: #e1effc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d2030;
+          --paper: #142f44;
+          --ink: #f3f7fc;
+          --muted: #bacdde;
+          --track: #33516a;
+          --accent: #63e0bf;
+          --other: #ffba80;
+          --signal: #a1d0ff;
+          --soft: #234767;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 982px;
+        margin: auto;
+        padding: 18px;
+      }
+      h1 {
+        font-size: clamp(24px, 3.9vw, 33px);
+        margin: 5px 0 9px;
+        line-height: 1.23;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 12px 0 4px;
+      }
+      p {
+        margin: 6px 0 10px;
+      }
+      section,
+      details {
+        padding: 17px;
+        margin: 12px auto;
+        border: 1px solid var(--track);
+        border-radius: 14px;
+        background: var(--paper);
+      }
+      header b {
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      small,
+      .note,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      a {
+        color: var(--signal);
+      }
+      .buttons,
+      nav,
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 10px;
+      }
+      nav {
+        margin: 6px 0 16px;
+      }
+      label {
+        display: grid;
+        font-size: 14px;
+        font-weight: 650;
+        gap: 4px;
+        flex: auto;
+        min-width: 0;
+      }
+      select,
+      button {
+        font: 600 15px system-ui;
+        color: var(--ink);
+        background: var(--paper);
+        padding: 8px 11px;
+        border: 1px solid var(--muted);
+        border-radius: 7px;
+        cursor: pointer;
+        min-height: 41px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button:hover,
+      summary:hover {
+        text-decoration: underline;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--signal);
+        outline-offset: 2px;
+      }
+      #matrix {
+        display: grid;
+        grid-template-columns: minmax(158px, auto) repeat(2, minmax(0, 1fr));
+        gap: 5px 15px;
+        align-items: center;
+      }
+      #matrix button {
+        color: inherit;
+        font: 600 15px system-ui;
+        text-align: left;
+        border-color: transparent;
+      }
+      #matrix [aria-pressed="true"] {
+        background: var(--soft);
+        border-color: var(--signal);
+        font-weight: 720;
+      }
+      #matrix span {
+        font-weight: 650;
+      }
+      .report {
+        color: var(--other);
+      }
+      .match {
+        color: var(--accent);
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .line strong {
+        width: 59px;
+        text-align: right;
+      }
+      .track {
+        flex: 1;
+        display: block;
+        background: var(--track);
+        border-radius: 3px;
+        height: 14px;
+      }
+      .track i {
+        display: block;
+        background: currentColor;
+        height: 100%;
+        border-radius: 3px;
+      }
+      #meaning {
+        background: var(--bg);
+        padding: 10px 13px;
+        border-radius: 8px;
+        margin: 12px 0;
+      }
+      #name {
+        overflow-wrap: anywhere;
+      }
+      #matrixhead {
+        font-weight: 650;
+        color: var(--muted);
+      }
+      #curve {
+        display: block;
+        width: 100%;
+        color: var(--muted);
+        font: 12px system-ui;
+      }
+      .key {
+        align-items: center;
+        font-size: 14px;
+        gap: 8px 14px;
+      }
+      .key b {
+        font-size: 16px;
+      }
+      .stroke {
+        color: var(--signal);
+      }
+      #selector {
+        margin: 0;
+        min-width: 0;
+        width: 100%;
+        accent-color: var(--signal);
+      }
+      #readout {
+        display: block;
+        background: var(--bg);
+        padding: 9px 12px;
+        border-radius: 9px;
+        margin: 5px auto;
+        font-size: 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      #star {
+        flex: 2 1 330px;
+      }
+      #entry {
+        justify-content: space-between;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 700px) {
+        main {
+          padding: 11px;
+        }
+        section,
+        details {
+          padding: 12px;
+        }
+        body {
+          font-size: 15px;
+        }
+        label {
+          flex: 1 1 190px;
+        }
+        #matrix {
+          gap: 8px;
+          grid-template-columns: 1.15fr 1fr 1fr;
+          font-size: 14px;
+        }
+        #matrix button {
+          font-size: 14px;
+          padding: 6px;
+        }
+        .line {
+          gap: 6px;
+        }
+        .line strong {
+          width: 51px;
+        }
+        #matrix span {
+          font-size: 14px;
+        }
+        .note,
+        small,
+        footer {
+          font-size: 13px;
+        }
+        .buttons button {
+          flex: auto;
+        }
+        #star {
+          flex-basis: 100%;
+        }
+      }
+      @media (max-width: 475px) {
+        .line {
+          flex-direction: column-reverse;
+          align-items: stretch;
+          gap: 3px;
+        }
+        .track {
+          flex: none;
+          height: 9px;
+        }
+        .line strong {
+          width: auto;
+          text-align: left;
+        }
+        button,
+        select {
+          font-size: 14px;
+          padding: 7px;
+        }
+        #matrix {
+          gap: 11px 8px;
+        }
+        #matrixhead {
+          padding-left: 0;
+        }
+        #matrix button {
+          font-size: 13px;
+          padding: 4px;
+        }
+        #matrix span {
+          font-size: 13px;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        #readout {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>WISE · Two-band alerts</b>
+        <h1>What would an observer review?</h1>
+        <p>
+          Compare four ways to report the same flags. Each visit uses only
+          earlier visits to set the baseline. Astropy and Rastropy agreed on all
+          8,989 decisions.
+        </p>
+      </header>
+      <section>
+        <nav>
+          <label
+            >Source sample<select id="sample">
+              <option value="host">582 catalog hosts</option>
+              <option value="field">582 field sources</option>
+            </select></label
+          >
+          <label
+            >Baseline<select id="rule">
+              <option value="blocks">Bayesian Blocks</option>
+              <option value="plain">All earlier visits as one group</option>
+            </select></label
+          >
+        </nav>
+        <div id="matrix"></div>
+        <p id="meaning" aria-live="polite"></p>
+        <p class="note" id="measure"></p>
+      </section>
+      <section>
+        <h2>Follow one source through the survey</h2>
+        <p id="help">
+          Choose a row above, then see which visits led to reports. A match
+          requires at least one report within 90 days of the catalog date.
+        </p>
+        <button type="button" id="example">
+          Show the missed simulated rise
+        </button>
+        <nav>
+          <label
+            >Which sources?<select id="show">
+              <option value="loss">Date match lost</option>
+              <option value="kept">Date match kept</option>
+              <option value="miss">No date match with every flag</option>
+              <option value="all">All sources</option>
+            </select></label
+          >
+          <label
+            >Infrared band<select id="band">
+              <option value="1">W1</option>
+              <option value="2">W2</option>
+            </select></label
+          >
+        </nav>
+        <div class="buttons" id="entry">
+          <label id="star">Source<select id="target"></select></label>
+          <button id="prev" type="button">Previous</button>
+          <button id="next" type="button">Next</button>
+        </div>
+        <h2 id="name"></h2>
+        <p id="result"></p>
+        <div id="plot">
+          <div class="key">
+            <span class="match"><b>●</b> Report</span
+            ><span class="report"><b>×</b> Suppressed flag</span
+            ><span><b>○</b> Other visit</span
+            ><span class="stroke">Shaded ±90 days</span>
+          </div>
+          <svg id="curve" role="img" aria-label="Relative flux over time"></svg>
+          <label
+            >Inspect a visit<input
+              type="range"
+              id="selector"
+              min="0"
+              max="1"
+              value="0"
+          /></label>
+          <output id="readout" for="selector"></output>
+          <div id="simulation" hidden>
+            <h2>What if a flare began at this visit?</h2>
+            <nav>
+              <label
+                >Simulated increase
+                <select id="amplitude">
+                  <option value="flux25">Both bands +25%</option>
+                  <option value="flux50">Both bands +50%</option>
+                  <option value="flux100">Both bands +100%</option>
+                  <option value="error4">Both bands +4× median error</option>
+                  <option value="error8">Both bands +8× median error</option>
+                  <option value="W1_only">W1 only +50%</option>
+                  <option value="W2_only">W2 only +50%</option>
+                </select>
+              </label>
+            </nav>
+            <p id="simAnswer" aria-live="polite"></p>
+            <p class="note">
+              The plot above shows the original measurements. The simulation
+              changes only the current flux for this check. A new report needs a
+              new two-band flag.
+            </p>
+          </div>
+          <p class="note">
+            Dates are Modified Julian Days. The short vertical lines show the
+            reported visit errors. A ring marks the selected visit. The
+            reference date only enters the evaluation.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>How does a flag turn into a report?</summary>
+        <p>
+          Starting on the third visit, an alert requires both bands to be
+          brighter than the earlier baseline by more than five times the noise
+          threshold. The detector considers all earlier points even if the
+          observer skipped a report.
+        </p>
+        <p>
+          <strong>Every flag</strong> sends every alert.
+          <strong>First per source</strong> sends one at most.
+          <strong>Episode start</strong> sends the first one after an unflagged
+          visit. An observing gap alone does not reset an episode.
+        </p>
+        <p>
+          <strong>Start and rise</strong> also sends a report if the flux in
+          both bands has increased by more than five times the combined
+          measurement error since the last report in that episode.
+        </p>
+        <p>
+          The catalog comes from related observations, so agreement with its
+          dates is descriptive. No rate here estimates new discoveries or false
+          alarms.
+        </p>
+      </details>
+      <footer>
+        Offline replay ·
+        <a
+          href="https://github.com/BowangLan/rastropy/tree/main/docs/benchmarks/wise_notice"
+          >Report, assumptions and reproduction</a
+        >
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($("records").textContent),
+        integer = (x) => x.toLocaleString("en-US");
+      const active = () => $("rule").value;
+      let policy = "rise",
+        chosen = 0,
+        options = [],
+        row,
+        coords = [];
+      const matched = (r, p) => r[active()][p].some((i) => r.visits[i][5]);
+      function chart(r) {
+        const v = r.visits,
+          b = +$("band").value,
+          flags = r[active()].every,
+          sent = r[active()][policy];
+        if (!v.length) {
+          $("plot").hidden = true;
+          return;
+        }
+        $("plot").hidden = false;
+        const w = Math.max(240, Math.floor($("curve").clientWidth)),
+          h = w < 481 ? 240 : 259;
+        const left = 64,
+          right = w - 15,
+          top = 32,
+          bottom = h - 41;
+        const t0 = Math.min(r.ref - 112, v[0][0]) - 65,
+          t1 = Math.max(r.ref + 112, v.at(-1)[0]) + 65;
+        const floor = Math.min(...v.map((p) => p[b] - p[b + 2]));
+        const high = Math.max(...v.map((p) => p[b] + p[b + 2])),
+          spread = high - floor || 1;
+        const xx = (t) => left + ((t - t0) / (t1 - t0)) * (right - left),
+          yy = (y) => bottom - ((y - floor) / spread) * (bottom - top);
+        const text = (x, y, s, anchor = "middle") =>
+          `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="currentColor">${s}</text>`;
+        const line = (x, y, a, b, c = "var(--track)", size = 1) =>
+          `<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${size}"/>`;
+        const x = xx(r.ref - 90);
+        let svg = `<rect x="${x}" y="${top - 10}" width="${xx(r.ref + 90) - x}" height="${bottom - top + 20}" fill="var(--soft)"/>`;
+        svg += text(left, 13, "W" + b + " relative flux", "start");
+        for (let j = 0; j < 4; j++) {
+          const value = floor + (j * spread) / 3,
+            y = yy(value);
+          svg +=
+            line(left, y, right, y) +
+            text(left - 5, y + 4, value.toPrecision(3), "end");
+        }
+        const n = w < 430 ? 3 : 5;
+        for (let i = 0; i < n; i++) {
+          const t = t0 + ((t1 - t0) * i) / (n - 1);
+          svg += text(
+            xx(t),
+            bottom + 27,
+            Math.round(t),
+            i === 0 ? "start" : i === n - 1 ? "end" : "middle",
+          );
+        }
+        svg += line(
+          xx(r.ref),
+          top - 11,
+          xx(r.ref),
+          bottom + 9,
+          "var(--signal)",
+        );
+        coords = [];
+        v.forEach((p, i) => {
+          const x = xx(p[0]),
+            y = yy(p[b]),
+            err = p[b + 2];
+          const yes = sent.includes(i),
+            skip = !yes && flags.includes(i);
+          const ink = yes
+            ? "var(--accent)"
+            : skip
+              ? "var(--other)"
+              : "var(--muted)";
+          coords.push([x, y]);
+          svg += line(x, yy(p[b] - err), x, yy(p[b] + err), ink, 1.7);
+          if (skip)
+            svg +=
+              line(x - 4, y - 4, x + 4, y + 4, ink, 2.5) +
+              line(x - 4, y + 4, x + 4, y - 4, ink, 2.5);
+          else
+            svg += `<circle cx="${x}" cy="${y}" r="${yes ? 4.3 : 3.2}" fill="${yes ? ink : "var(--paper)"}" stroke="${ink}" stroke-width="1.6"/>`;
+        });
+        $("curve").setAttribute("viewBox", `0 0 ${w} ${h}`);
+        $("curve").setAttribute(
+          "aria-label",
+          `W${b} flux at ${v.length} visits, ${sent.length} reports. Use the slider to inspect each value.`,
+        );
+        $("curve").innerHTML =
+          svg +
+          '<circle id="ring" fill="none" r="8" stroke="var(--ink)" stroke-width="1.8"/>';
+        $("selector").max = String(v.length - 1);
+        $("selector").disabled = v.length === 1;
+        inspect(chosen);
+      }
+      function inspect(j) {
+        chosen = j;
+        $("selector").value = String(j);
+        $("ring").setAttribute("cx", coords[j][0]);
+        $("ring").setAttribute("cy", coords[j][1]);
+        $("simulation").hidden = !row.pulse;
+        if (row.pulse) {
+          const level = data.levels.indexOf($("amplitude").value);
+          const bits = row.pulse[active()][j][level];
+          const eligible = 1 << data.policies.indexOf(policy);
+          const answer =
+            j < 2
+              ? "Insufficient history"
+              : row[active()].every.includes(j)
+                ? "Flagged before the simulation"
+                : !(bits & 1)
+                  ? "No new flag"
+                  : bits & eligible
+                    ? "New report"
+                    : "New flag suppressed";
+          $("simAnswer").textContent = data.labels[policy] + " · " + answer;
+        }
+        const v = row.visits[j],
+          s = row[active()],
+          sent = s[policy].includes(j);
+        const detail =
+          j < 2
+            ? "Too early to flag"
+            : sent
+              ? "Reported"
+              : s.every.includes(j)
+                ? "Flag suppressed"
+                : "Unflagged";
+        const gap = (v[0] - row.ref).toFixed(2);
+        const unit = (value, error) =>
+          value.toPrecision(5) + " ± " + error.toPrecision(3);
+        $("readout").textContent =
+          `Visit ${j + 1} of ${row.visits.length} · MJD ${v[0].toFixed(3)} · ${gap > 0 ? "+" : ""}${gap} days · ${detail} · ${v[5] ? "Within 90 days" : "Outside 90 days"} · W1 ${unit(v[1], v[3])} · W2 ${unit(v[2], v[4])}`;
+      }
+      function change() {
+        const previous = row;
+        row = data.series[+$("target").value];
+        const s = row[active()],
+          n = s[policy].length;
+        $("name").textContent = row.name + " · " + row.source;
+        $("result").textContent =
+          integer(row.visits.length) +
+          (row.visits.length === 1 ? " visit · " : " visits · ") +
+          s.every.length +
+          (s.every.length === 1 ? " flag · " : " flags · ") +
+          n +
+          " sent · " +
+          (matched(row, policy)
+            ? "Date match"
+            : matched(row, "every")
+              ? "Date match lost"
+              : "No date match") +
+          " · Reference MJD " +
+          row.ref.toFixed(2);
+        if (row !== previous)
+          chosen =
+            s.every.find((i) => row.visits[i][5] && !s[policy].includes(i)) ??
+            s[policy].find((i) => row.visits[i][5]) ??
+            s.every[0] ??
+            0;
+        chart(row);
+      }
+      function candidates() {
+        const sample = $("sample").value;
+        const previous = $("target").value;
+        const groups = { all: [], loss: [], kept: [], miss: [] };
+        data.series.forEach((r, i) => {
+          if (r.sample !== sample) return;
+          groups.all.push(i);
+          groups[
+            matched(r, policy) ? "kept" : matched(r, "every") ? "loss" : "miss"
+          ].push(i);
+        });
+        const hints = {
+          all: "All sources",
+          loss: "Date match lost",
+          kept: "Date match kept",
+          miss: "No date match with every flag",
+        };
+        for (const el of $("show").options) {
+          const n = groups[el.value].length;
+          el.disabled = n === 0;
+          el.textContent = hints[el.value] + " (" + n + ")";
+        }
+        if (!groups[$("show").value].length) $("show").value = "all";
+        options = groups[$("show").value];
+        const select = $("target");
+        select.replaceChildren(
+          ...options.map((i) => new Option(data.series[i].name, i)),
+        );
+        if (previous && options.includes(+previous)) select.value = previous;
+        $("prev").disabled = $("next").disabled = options.length === 1;
+        change();
+      }
+      function render() {
+        const group = $("sample").value,
+          r = data.counts[group][active()];
+        const bar = (n, max, k) =>
+          `<div class="line ${k}"><em class="track"><i style="width:${max ? (100 * n) / max : 0}%"></i></em><strong>${integer(n)}</strong></div>`;
+        const header =
+          '<span id="matrixhead">Report rule</span><span class="report">Reports</span><span class="match">Sources matched</span>';
+        $("matrix").innerHTML =
+          header +
+          data.order
+            .map(
+              (k) =>
+                `<button type="button" id="${k}" aria-pressed="${policy === k}">${data.labels[k]}</button>` +
+                bar(r[k].reports, r.every.reports, "report") +
+                bar(r[k].matched, r.every.matched, "match"),
+            )
+            .join("");
+        for (const k of data.order)
+          $(k).onclick = () => {
+            policy = k;
+            render();
+            $(k).focus({ preventScroll: true });
+          };
+        const p = r[policy];
+        $("meaning").textContent =
+          group === "field"
+            ? p.reports === 0
+              ? "No field source triggered a flag with this baseline."
+              : "Only one field source triggered a flag. All four rules sent that report."
+            : policy === "every"
+              ? `${p.reports} reports from ${p.sources} sources. ${p.repeats} were repeats.`
+              : `${data.labels[policy]} · Reviews saved ${p.saved[0]} · Date matches lost ${p.lost[0]} compared with reviewing every flag.`;
+        $("measure").textContent =
+          "Each scale runs from zero to the every-flag total. " +
+          (group === "host"
+            ? "Dates come from the flare catalog."
+            : "The comparison uses each neighboring host’s date. Field variability is unknown.");
+        candidates();
+      }
+      $("curve").addEventListener("click", (e) => {
+        const rect = $("curve").getBoundingClientRect();
+        const dist = (p) =>
+          Math.hypot(e.clientX - rect.left - p[0], e.clientY - rect.top - p[1]);
+        inspect(
+          coords.reduce(
+            (best, p, i) => (dist(p) < dist(coords[best]) ? i : best),
+            0,
+          ),
+        );
+      });
+      function move(step) {
+        $("target").selectedIndex =
+          ($("target").selectedIndex + step + options.length) % options.length;
+        change();
+      }
+      $("selector").oninput = (e) => inspect(+e.target.value);
+      $("amplitude").onchange = () => inspect(chosen);
+      $("example").onclick = () => {
+        policy = "rise";
+        $("sample").value = "field";
+        $("show").value = "all";
+        $("rule").value = "blocks";
+        $("amplitude").value = "flux25";
+        render();
+        $("target").value = String(data.loss[0]);
+        change();
+        inspect(data.loss[1]);
+        $("amplitude").focus();
+      };
+      $("target").onchange = change;
+      $("show").onchange = candidates;
+      $("prev").onclick = () => move(-1);
+      $("next").onclick = () => move(1);
+      $("rule").onchange = $("sample").onchange = render;
+      $("band").onchange = () => chart(row);
+      window.addEventListener("resize", () => chart(row));
+      render();
+    </script>
+  </body>
+</html>

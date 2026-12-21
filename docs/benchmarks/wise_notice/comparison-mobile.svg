@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 424 654" width="424" height="654" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which WISE visits need review?</title>
+<desc id="summary">Start and rise saves 829 reports but misses 63 additional catalog dates. Counts for 582 catalog hosts using Bayesian Blocks. Every flag sends 1,180 reports and matches 203 hosts. Start and rise sends 351 reports and matches 140 hosts. Episode start sends 248 reports and matches 83 hosts. First per source sends 236 reports and matches 82 hosts. </desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="424" height="654" rx="15" class="bg"/>
+<text x="20" y="37" class="ink" font-size="21" font-weight="750" text-anchor="start">Which WISE visits need review?</text>
+<text x="20" y="66" class="muted" font-size="15" font-weight="530" text-anchor="start">582 catalog hosts   ·   Same Bayesian Blocks fits</text>
+<text x="20" y="116" class="change" font-size="18" font-weight="700" text-anchor="start">Reports to review</text>
+<text x="20" y="157" class="ink" font-size="15" font-weight="540" text-anchor="start">Every flag</text>
+<rect x="163" y="144" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="144" width="174" height="14" rx="2" class="change"/>
+<text x="404" y="157" class="change" font-size="16" font-weight="540" text-anchor="end">1,180</text>
+<text x="20" y="199" class="ink" font-size="15" font-weight="720" text-anchor="start">Start and rise</text>
+<rect x="163" y="186" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="186" width="51.7576" height="14" rx="2" class="change"/>
+<text x="404" y="199" class="change" font-size="16" font-weight="720" text-anchor="end">351</text>
+<text x="20" y="241" class="ink" font-size="15" font-weight="540" text-anchor="start">Episode start</text>
+<rect x="163" y="228" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="228" width="36.5695" height="14" rx="2" class="change"/>
+<text x="404" y="241" class="change" font-size="16" font-weight="540" text-anchor="end">248</text>
+<text x="20" y="283" class="ink" font-size="15" font-weight="540" text-anchor="start">First per source</text>
+<rect x="163" y="270" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="270" width="34.8" height="14" rx="2" class="change"/>
+<text x="404" y="283" class="change" font-size="16" font-weight="540" text-anchor="end">236</text>
+<line x1="20" x2="404" y1="309" y2="309" class="line"/>
+<text x="20" y="352" class="hit" font-size="18" font-weight="700" text-anchor="start">Hosts with a match</text>
+<text x="20" y="393" class="ink" font-size="15" font-weight="540" text-anchor="start">Every flag</text>
+<rect x="163" y="380" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="380" width="174" height="14" rx="2" class="hit"/>
+<text x="404" y="393" class="hit" font-size="16" font-weight="540" text-anchor="end">203</text>
+<text x="20" y="435" class="ink" font-size="15" font-weight="720" text-anchor="start">Start and rise</text>
+<rect x="163" y="422" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="422" width="120" height="14" rx="2" class="hit"/>
+<text x="404" y="435" class="hit" font-size="16" font-weight="720" text-anchor="end">140</text>
+<text x="20" y="477" class="ink" font-size="15" font-weight="540" text-anchor="start">Episode start</text>
+<rect x="163" y="464" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="464" width="71.1429" height="14" rx="2" class="hit"/>
+<text x="404" y="477" class="hit" font-size="16" font-weight="540" text-anchor="end">83</text>
+<text x="20" y="519" class="ink" font-size="15" font-weight="540" text-anchor="start">First per source</text>
+<rect x="163" y="506" width="174" height="14" rx="2" class="track"/>
+<rect x="163" y="506" width="70.2857" height="14" rx="2" class="hit"/>
+<text x="404" y="519" class="hit" font-size="16" font-weight="540" text-anchor="end">82</text>
+<line x1="20" x2="404" y1="551" y2="551" class="line"/>
+<text x="20" y="582" class="ink" font-size="16" font-weight="690" text-anchor="start">829 fewer reviews   ·   63 fewer matches</text>
+<text x="20" y="611" class="muted" font-size="14" font-weight="500" text-anchor="start">A match needs one report within 90 days of</text>
+<text x="20" y="633" class="muted" font-size="14" font-weight="500" text-anchor="start">the catalog date. Full bars show every flag.</text>
+</svg>

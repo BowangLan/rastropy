@@ -59,6 +59,11 @@ within 90 days of its date. This is a replay conditional on the
 [prepared visits](../infrared_controls/METHOD.md), including gaps and
 empty histories. It cannot establish what a live survey would discover.
 
+The [follow-up comparison](../wise_notice/README.md) tested two ways
+to reduce the review queue. Sending reports at the start of a run
+of flags and after significant rises retained 140 of 203 date matches
+for 351 reports.
+
 ## What about flares between visits?
 
 On 582 neighboring field sources we simulated a 90-day increase of

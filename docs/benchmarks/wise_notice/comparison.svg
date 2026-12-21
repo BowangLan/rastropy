@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title summary" viewBox="0 0 984 432" width="984" height="432" font-family="system-ui, DejaVu Sans, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Which WISE visits need review?</title>
+<desc id="summary">Start and rise saves 829 reports but misses 63 additional catalog dates. Counts for 582 catalog hosts using Bayesian Blocks. Every flag sends 1,180 reports and matches 203 hosts. Start and rise sends 351 reports and matches 140 hosts. Episode start sends 248 reports and matches 83 hosts. First per source sends 236 reports and matches 82 hosts. </desc>
+<style>
+.bg{fill:#f7f9fc}.ink{fill:#132e43}.muted{fill:#456075}.track{fill:#dbe5ec}
+.stock{fill:#255f9c}.rust{fill:#b71e4b}.hit{fill:#047363}.change{fill:#a64816}
+.fill{fill:#697e94}.light{fill:#f7f9fc}
+.line{stroke:#c9d7e0;stroke-width:1}.stem{stroke:#89a1b3;stroke-width:3}
+.mark{fill:none;stroke:#f7f9fc;stroke-width:2}
+@media(prefers-color-scheme:dark){
+.bg{fill:#0f2132}.ink{fill:#f2f8ff}.muted{fill:#b5c9d9}.track{fill:#324b60}
+.stock{fill:#8dc7ff}.rust{fill:#ff91af}.hit{fill:#51d4be}.change{fill:#ffb37e}
+.fill{fill:#9eb3c5}.light{fill:#0f2132}
+.line{stroke:#334e65}.stem{stroke:#7592ac}.mark{stroke:#0f2132}}
+</style>
+<rect x="0" y="0" width="984" height="432" rx="15" class="bg"/>
+<text x="26" y="44" class="ink" font-size="30" font-weight="750" text-anchor="start">Which WISE visits need review?</text>
+<text x="26" y="78" class="muted" font-size="18" font-weight="530" text-anchor="start">582 catalog hosts   ·   Same Bayesian Blocks fits</text>
+<text x="218" y="136" class="change" font-size="20" font-weight="700" text-anchor="start">Reports to review</text>
+<text x="26" y="178" class="ink" font-size="18" font-weight="540" text-anchor="start">Every flag</text>
+<rect x="218" y="165" width="279" height="14" rx="2" class="track"/>
+<rect x="218" y="165" width="279" height="14" rx="2" class="change"/>
+<text x="567" y="178" class="change" font-size="18" font-weight="540" text-anchor="end">1,180</text>
+<text x="26" y="222" class="ink" font-size="18" font-weight="720" text-anchor="start">Start and rise</text>
+<rect x="218" y="209" width="279" height="14" rx="2" class="track"/>
+<rect x="218" y="209" width="82.9907" height="14" rx="2" class="change"/>
+<text x="567" y="222" class="change" font-size="18" font-weight="720" text-anchor="end">351</text>
+<text x="26" y="266" class="ink" font-size="18" font-weight="540" text-anchor="start">Episode start</text>
+<rect x="218" y="253" width="279" height="14" rx="2" class="track"/>
+<rect x="218" y="253" width="58.6373" height="14" rx="2" class="change"/>
+<text x="567" y="266" class="change" font-size="18" font-weight="540" text-anchor="end">248</text>
+<text x="26" y="310" class="ink" font-size="18" font-weight="540" text-anchor="start">First per source</text>
+<rect x="218" y="297" width="279" height="14" rx="2" class="track"/>
+<rect x="218" y="297" width="55.8" height="14" rx="2" class="change"/>
+<text x="567" y="310" class="change" font-size="18" font-weight="540" text-anchor="end">236</text>
+<text x="610" y="136" class="hit" font-size="20" font-weight="700" text-anchor="start">Hosts with a match</text>
+<rect x="610" y="165" width="279" height="14" rx="2" class="track"/>
+<rect x="610" y="165" width="279" height="14" rx="2" class="hit"/>
+<text x="959" y="178" class="hit" font-size="18" font-weight="540" text-anchor="end">203</text>
+<rect x="610" y="209" width="279" height="14" rx="2" class="track"/>
+<rect x="610" y="209" width="192.414" height="14" rx="2" class="hit"/>
+<text x="959" y="222" class="hit" font-size="18" font-weight="720" text-anchor="end">140</text>
+<rect x="610" y="253" width="279" height="14" rx="2" class="track"/>
+<rect x="610" y="253" width="114.074" height="14" rx="2" class="hit"/>
+<text x="959" y="266" class="hit" font-size="18" font-weight="540" text-anchor="end">83</text>
+<rect x="610" y="297" width="279" height="14" rx="2" class="track"/>
+<rect x="610" y="297" width="112.7" height="14" rx="2" class="hit"/>
+<text x="959" y="310" class="hit" font-size="18" font-weight="540" text-anchor="end">82</text>
+<line x1="26" x2="958" y1="344" y2="344" class="line"/>
+<text x="26" y="379" class="ink" font-size="18" font-weight="700" text-anchor="start">Start and rise saves 829 reviews and loses 63 matches.</text>
+<text x="26" y="410" class="muted" font-size="15" font-weight="500" text-anchor="start">A match needs a report within 90 days of the catalog date. Each scale runs from zero to the every-flag total.</text>
+</svg>

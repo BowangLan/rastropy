@@ -1241,6 +1241,12 @@ Bayesian Blocks flagged **922 more visits** on 582 catalog hosts.
 Only five more hosts had their first alert near the catalog date.
 The choice of baseline changes that result. Switching solvers preserves it.
 
+**How many alerts need review?** Reporting the start of each bright
+episode and significant rises reduced [1,180 reports to 351](docs/benchmarks/wise_notice/README.md).
+Hosts with a report near the catalog date fell from 203 to 140.
+[Inspect the visits](https://raw.githubusercontent.com/BowangLan/rastropy/main/docs/benchmarks/wise_notice/compare.html)
+to see where the rule skipped a peak. This step comes after the timed search.
+
 ### What about millions of short light curves?
 
 Screening **two million simulated sources** took **17 min 56 s with
